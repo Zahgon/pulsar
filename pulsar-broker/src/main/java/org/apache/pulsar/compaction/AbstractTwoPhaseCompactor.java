@@ -63,444 +63,313 @@ import org.slf4j.LoggerFactory;
  */
 public abstract class AbstractTwoPhaseCompactor<T> extends Compactor {
 
-  @VisibleForTesting
-  static Runnable injectionAfterSeekInPhaseTwo = () -> {};
-  @VisibleForTesting
-  static BiFunction<RawReader, MessageId, CompletableFuture<Void>> injectionPhaseTwoSeek =
-      RawReader::seekAsync;
-  private static final Logger log = LoggerFactory.getLogger(AbstractTwoPhaseCompactor.class);
-  protected static final int MAX_OUTSTANDING = 500;
-  protected final Duration phaseOneLoopReadTimeout;
-  protected final boolean topicCompactionRetainNullKey;
+    @VisibleForTesting
+    static Runnable injectionAfterSeekInPhaseTwo = () -> {
+    };
 
-  public AbstractTwoPhaseCompactor(ServiceConfiguration conf,
-      PulsarClient pulsar,
-      BookKeeper bk,
-      ScheduledExecutorService scheduler) {
-    super(conf, pulsar, bk, scheduler);
-    phaseOneLoopReadTimeout = Duration.ofSeconds(
-        conf.getBrokerServiceCompactionPhaseOneLoopTimeInSeconds());
-    topicCompactionRetainNullKey = conf.isTopicCompactionRetainNullKey();
-  }
+    @VisibleForTesting
+    static BiFunction<RawReader, MessageId, CompletableFuture<Void>> injectionPhaseTwoSeek = RawReader::seekAsync;
 
-  protected abstract Map<String, MessageId> toLatestMessageIdForKey(Map<String, T> latestForKey);
+    private static final Logger log = LoggerFactory.getLogger(AbstractTwoPhaseCompactor.class);
 
-  protected abstract boolean compactMessage(String topic, Map<String, T> latestForKey,
-      RawMessage m, MessageMetadata metadata, MessageId id);
+    protected static final int MAX_OUTSTANDING = 500;
 
+    protected final Duration phaseOneLoopReadTimeout;
 
-  protected abstract boolean compactBatchMessage(String topic, Map<String, T> latestForKey,
-      RawMessage m,
-      MessageMetadata metadata, MessageId id);
+    protected final boolean topicCompactionRetainNullKey;
 
-  @Override
-  protected CompletableFuture<Long> doCompaction(RawReader reader, BookKeeper bk) {
-    return reader.hasMessageAvailableAsync()
-        .thenCompose(available -> {
-          if (available) {
-            return phaseOne(reader).thenCompose(
-                (r) -> phaseTwo(reader, r.from, r.to, r.lastReadId, toLatestMessageIdForKey(r.latestForKey), bk));
-          } else {
-            log.info("Skip compaction of the empty topic {}", reader.getTopic());
-            return CompletableFuture.completedFuture(-1L);
-          }
-        });
-  }
+    public AbstractTwoPhaseCompactor(ServiceConfiguration conf, PulsarClient pulsar, BookKeeper bk, ScheduledExecutorService scheduler) {
+        super(conf, pulsar, bk, scheduler);
+        phaseOneLoopReadTimeout = Duration.ofSeconds(conf.getBrokerServiceCompactionPhaseOneLoopTimeInSeconds());
+        topicCompactionRetainNullKey = conf.isTopicCompactionRetainNullKey();
+    }
 
-  private CompletableFuture<PhaseOneResult> phaseOne(RawReader reader) {
-    Map<String, T> latestForKey = new HashMap<>();
-    CompletableFuture<PhaseOneResult> loopPromise = new CompletableFuture<>();
+    protected abstract Map<String, MessageId> toLatestMessageIdForKey(Map<String, T> latestForKey);
 
-    reader.getLastMessageIdAsync()
-        .thenAccept(lastMessageId -> {
-          log.info("Commencing phase one of compaction for {}, reading to {}",
-              reader.getTopic(), lastMessageId);
-          // Each entry is processed as a whole, discard the batchIndex part deliberately.
-          MessageIdImpl lastImpl = (MessageIdImpl) lastMessageId;
-          MessageIdImpl lastEntryMessageId = new MessageIdImpl(lastImpl.getLedgerId(),
-              lastImpl.getEntryId(),
-              lastImpl.getPartitionIndex());
-          phaseOneLoop(reader, Optional.empty(), Optional.empty(), lastEntryMessageId, latestForKey,
-              loopPromise);
+    protected abstract boolean compactMessage(String topic, Map<String, T> latestForKey, RawMessage m, MessageMetadata metadata, MessageId id);
+
+    protected abstract boolean compactBatchMessage(String topic, Map<String, T> latestForKey, RawMessage m, MessageMetadata metadata, MessageId id);
+
+    @Override
+    protected CompletableFuture<Long> doCompaction(RawReader reader, BookKeeper bk) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private CompletableFuture<PhaseOneResult> phaseOne(RawReader reader) {
+        Map<String, T> latestForKey = new HashMap<>();
+        CompletableFuture<PhaseOneResult> loopPromise = new CompletableFuture<>();
+        reader.getLastMessageIdAsync().thenAccept(lastMessageId -> {
+            log.info("Commencing phase one of compaction for {}, reading to {}", reader.getTopic(), lastMessageId);
+            // Each entry is processed as a whole, discard the batchIndex part deliberately.
+            MessageIdImpl lastImpl = (MessageIdImpl) lastMessageId;
+            MessageIdImpl lastEntryMessageId = new MessageIdImpl(lastImpl.getLedgerId(), lastImpl.getEntryId(), lastImpl.getPartitionIndex());
+            phaseOneLoop(reader, Optional.empty(), Optional.empty(), lastEntryMessageId, latestForKey, loopPromise);
         }).exceptionally(ex -> {
-          loopPromise.completeExceptionally(ex);
-          return null;
+            loopPromise.completeExceptionally(ex);
+            return null;
         });
-
-    return loopPromise;
-  }
-
-  private void phaseOneLoop(RawReader reader,
-      Optional<MessageId> firstMessageId,
-      Optional<MessageId> toMessageId,
-      MessageId lastMessageId,
-      Map<String, T> latestForKey,
-      CompletableFuture<PhaseOneResult> loopPromise) {
-    if (loopPromise.isDone()) {
-      return;
+        return loopPromise;
     }
-    CompletableFuture<RawMessage> future = reader.readNextAsync();
-    FutureUtil.addTimeoutHandling(future,
-        phaseOneLoopReadTimeout, scheduler,
-        () -> FutureUtil.createTimeoutException("Timeout", getClass(), "phaseOneLoop(...)"));
 
-    future.thenAcceptAsync(m -> {
-      try (m) {
-        MessageId id = m.getMessageId();
-        boolean deletedMessage = false;
-        mxBean.addCompactionReadOp(reader.getTopic(), m.getHeadersAndPayload().readableBytes());
-        MessageMetadata metadata = Commands.parseMessageMetadata(m.getHeadersAndPayload());
-        if (Markers.isServerOnlyMarker(metadata)) {
-          mxBean.addCompactionRemovedEvent(reader.getTopic());
-          deletedMessage = true;
-        } else if (RawBatchConverter.isReadableBatch(metadata)) {
-          deletedMessage = compactBatchMessage(reader.getTopic(), latestForKey, m, metadata, id);
-        } else {
-          deletedMessage = compactMessage(reader.getTopic(), latestForKey, m, metadata, id);
+    private void phaseOneLoop(RawReader reader, Optional<MessageId> firstMessageId, Optional<MessageId> toMessageId, MessageId lastMessageId, Map<String, T> latestForKey, CompletableFuture<PhaseOneResult> loopPromise) {
+        if (loopPromise.isDone()) {
+            return;
         }
-        MessageId first = firstMessageId.orElse(deletedMessage ? null : id);
-        MessageId to = deletedMessage ? toMessageId.orElse(null) : id;
-        if (id.compareTo(lastMessageId) == 0) {
-          loopPromise.complete(new PhaseOneResult(first == null ? id : first, to == null ? id : to,
-              lastMessageId, latestForKey));
-        } else {
-          phaseOneLoop(reader,
-              Optional.ofNullable(first),
-              Optional.ofNullable(to),
-              lastMessageId,
-              latestForKey, loopPromise);
-        }
-      }
-    }, scheduler).exceptionally(ex -> {
-      loopPromise.completeExceptionally(ex);
-      return null;
-    });
-  }
-
-  private CompletableFuture<Long> phaseTwo(RawReader reader, MessageId from, MessageId to,
-      MessageId lastReadId,
-      Map<String, MessageId> latestForKey, BookKeeper bk) {
-    Map<String, byte[]> metadata =
-        LedgerMetadataUtils.buildMetadataForCompactedLedger(reader.getTopic(), to.toByteArray());
-    return createLedger(bk, metadata).thenCompose((ledger) -> {
-      log.info(
-          "Commencing phase two of compaction for {}, from {} to {}, compacting {} keys to ledger {}",
-          reader.getTopic(), from, to, latestForKey.size(), ledger.getId());
-      return phaseTwoSeekThenLoop(reader, from, to, lastReadId, latestForKey, bk, ledger);
-    });
-  }
-
-  private CompletableFuture<Long> phaseTwoSeekThenLoop(RawReader reader, MessageId from,
-      MessageId to,
-      MessageId lastReadId, Map<String, MessageId> latestForKey, BookKeeper bk,
-      LedgerHandle ledger) {
-    CompletableFuture<Long> promise = new CompletableFuture<>();
-
-    phaseTwoSeekWithRetry(reader, from).thenCompose((v) -> {
-          injectionAfterSeekInPhaseTwo.run();
-          Semaphore outstanding = new Semaphore(MAX_OUTSTANDING);
-          CompletableFuture<Void> loopPromise = new CompletableFuture<>();
-          phaseTwoLoop(reader, to, latestForKey, ledger, outstanding, loopPromise, MessageId.earliest);
-          return loopPromise;
-        }).thenCompose((v) -> closeLedger(ledger))
-        .thenCompose((v) -> reader.acknowledgeCumulativeAsync(lastReadId,
-            Map.of(COMPACTED_TOPIC_LEDGER_PROPERTY, ledger.getId())))
-        .whenComplete((res, exception) -> {
-          if (exception != null) {
-            deleteLedger(bk, ledger).whenComplete((res2, exception2) -> {
-              if (exception2 != null) {
-                log.warn("Cleanup of ledger {} for failed", ledger, exception2);
-              }
-              // complete with original exception
-              promise.completeExceptionally(exception);
-            });
-          } else {
-            promise.complete(ledger.getId());
-          }
-        });
-    return promise;
-  }
-
-  /**
-   * Seek the compaction subscription to {@code from}, retrying on transient
-   * {@link PulsarClientException.ConnectException}.
-   *
-   * <p>Server-side, {@code PersistentSubscription.resetCursorInternal} disconnects the compaction
-   * consumer before resetting the managed cursor, then sends the success response. This races with
-   * the client: {@code channelInactive} fires on the consumer's {@code ClientCnx} and fails the
-   * in-flight seek future with {@code ConnectException} before the broker's success response
-   * arrives. The seek is idempotent and the cursor is already repositioned server-side, so
-   * retrying after a short backoff lets the client reconnect and the next seek complete normally.
-   * Non-transient failures propagate immediately.
-   */
-  private CompletableFuture<Void> phaseTwoSeekWithRetry(RawReader reader, MessageId from) {
-    CompletableFuture<Void> promise = new CompletableFuture<>();
-    Backoff backoff = Backoff.builder()
-        .initialDelay(Duration.ofMillis(100))
-        .maxBackoff(Duration.ofSeconds(1))
-        .mandatoryStop(Duration.ofSeconds(10))
-        .build();
-    attemptPhaseTwoSeek(reader, from, backoff, promise);
-    return promise;
-  }
-
-  private void attemptPhaseTwoSeek(RawReader reader, MessageId from, Backoff backoff,
-      CompletableFuture<Void> promise) {
-    injectionPhaseTwoSeek.apply(reader, from).whenComplete((v, ex) -> {
-      if (ex == null) {
-        promise.complete(null);
-        return;
-      }
-      Throwable cause = FutureUtil.unwrapCompletionException(ex);
-      if (!(cause instanceof PulsarClientException.ConnectException)) {
-        promise.completeExceptionally(cause);
-        return;
-      }
-      long nextMs = backoff.next().toMillis();
-      if (backoff.isMandatoryStopMade()) {
-        promise.completeExceptionally(cause);
-        return;
-      }
-      log.warn("Phase two seek failed transiently, will retry. topic={} from={} nextMs={}",
-          reader.getTopic(), from, nextMs, cause);
-      scheduler.schedule(() -> attemptPhaseTwoSeek(reader, from, backoff, promise),
-          nextMs, TimeUnit.MILLISECONDS);
-    });
-  }
-
-  private void phaseTwoLoop(RawReader reader, MessageId to, Map<String, MessageId> latestForKey,
-      LedgerHandle lh, Semaphore outstanding, CompletableFuture<Void> promise,
-      MessageId lastCompactedMessageId) {
-    if (promise.isDone()) {
-      return;
-    }
-    reader.readNextAsync().thenAcceptAsync(m -> {
-      if (promise.isDone()) {
-        m.close();
-        return;
-      }
-
-      if (m.getMessageId().compareTo(lastCompactedMessageId) <= 0) {
-        m.close();
-        phaseTwoLoop(reader, to, latestForKey, lh, outstanding, promise, lastCompactedMessageId);
-        return;
-      }
-
-      try {
-        MessageId id = m.getMessageId();
-        Optional<RawMessage> messageToAdd = Optional.empty();
-        mxBean.addCompactionReadOp(reader.getTopic(), m.getHeadersAndPayload().readableBytes());
-        MessageMetadata metadata = Commands.parseMessageMetadata(m.getHeadersAndPayload());
-        if (Markers.isServerOnlyMarker(metadata)) {
-          messageToAdd = Optional.empty();
-        } else if (RawBatchConverter.isReadableBatch(metadata)) {
-          try {
-            messageToAdd = rebatchMessage(reader.getTopic(),
-                m, metadata, (key, subid) -> subid.equals(latestForKey.get(key)),
-                topicCompactionRetainNullKey);
-          } catch (IOException ioe) {
-            log.info("Error decoding batch for message {}. Whole batch will be included in output",
-                id, ioe);
-            messageToAdd = Optional.of(m);
-          }
-        } else {
-          Pair<String, Integer> keyAndSize = extractKeyAndSize(m, metadata);
-          MessageId msg;
-          if (keyAndSize == null) {
-            messageToAdd = topicCompactionRetainNullKey ? Optional.of(m) : Optional.empty();
-          } else if ((msg = latestForKey.get(keyAndSize.getLeft())) != null
-              && msg.equals(id)) { // consider message only if present into latestForKey map
-            if (keyAndSize.getRight() <= 0) {
-              promise.completeExceptionally(new IllegalArgumentException(
-                  "Compaction phase found empty record from sorted key-map"));
-            }
-            messageToAdd = Optional.of(m);
-          }
-        }
-
-        if (messageToAdd.isPresent()) {
-          RawMessage message = messageToAdd.get();
-          try {
-            outstanding.acquire();
-            CompletableFuture<Void> addFuture = addToCompactedLedger(lh, message, reader.getTopic())
-                .whenComplete((res, exception2) -> {
-                  outstanding.release();
-                  if (exception2 != null) {
-                    promise.completeExceptionally(exception2);
-                  }
-                });
-            if (to.equals(id)) {
-              // make sure all inflight writes have finished
-              outstanding.acquire(MAX_OUTSTANDING);
-              addFuture.whenComplete((res, exception2) -> {
-                if (exception2 == null) {
-                  promise.complete(null);
+        CompletableFuture<RawMessage> future = reader.readNextAsync();
+        FutureUtil.addTimeoutHandling(future, phaseOneLoopReadTimeout, scheduler, () -> FutureUtil.createTimeoutException("Timeout", getClass(), "phaseOneLoop(...)"));
+        future.thenAcceptAsync(m -> {
+            try (m) {
+                MessageId id = m.getMessageId();
+                boolean deletedMessage = false;
+                mxBean.addCompactionReadOp(reader.getTopic(), m.getHeadersAndPayload().readableBytes());
+                MessageMetadata metadata = Commands.parseMessageMetadata(m.getHeadersAndPayload());
+                if (Markers.isServerOnlyMarker(metadata)) {
+                    mxBean.addCompactionRemovedEvent(reader.getTopic());
+                    deletedMessage = true;
+                } else if (RawBatchConverter.isReadableBatch(metadata)) {
+                    deletedMessage = compactBatchMessage(reader.getTopic(), latestForKey, m, metadata, id);
+                } else {
+                    deletedMessage = compactMessage(reader.getTopic(), latestForKey, m, metadata, id);
                 }
-              });
-              return;
+                MessageId first = firstMessageId.orElse(deletedMessage ? null : id);
+                MessageId to = deletedMessage ? toMessageId.orElse(null) : id;
+                if (id.compareTo(lastMessageId) == 0) {
+                    loopPromise.complete(new PhaseOneResult(first == null ? id : first, to == null ? id : to, lastMessageId, latestForKey));
+                } else {
+                    phaseOneLoop(reader, Optional.ofNullable(first), Optional.ofNullable(to), lastMessageId, latestForKey, loopPromise);
+                }
             }
-          } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            promise.completeExceptionally(ie);
-          } finally {
-            if (message != m) {
-              message.close();
+        }, scheduler).exceptionally(ex -> {
+            loopPromise.completeExceptionally(ex);
+            return null;
+        });
+    }
+
+    private CompletableFuture<Long> phaseTwo(RawReader reader, MessageId from, MessageId to, MessageId lastReadId, Map<String, MessageId> latestForKey, BookKeeper bk) {
+        Map<String, byte[]> metadata = LedgerMetadataUtils.buildMetadataForCompactedLedger(reader.getTopic(), to.toByteArray());
+        return createLedger(bk, metadata).thenCompose((ledger) -> {
+            log.info("Commencing phase two of compaction for {}, from {} to {}, compacting {} keys to ledger {}", reader.getTopic(), from, to, latestForKey.size(), ledger.getId());
+            return phaseTwoSeekThenLoop(reader, from, to, lastReadId, latestForKey, bk, ledger);
+        });
+    }
+
+    private CompletableFuture<Long> phaseTwoSeekThenLoop(RawReader reader, MessageId from, MessageId to, MessageId lastReadId, Map<String, MessageId> latestForKey, BookKeeper bk, LedgerHandle ledger) {
+        CompletableFuture<Long> promise = new CompletableFuture<>();
+        phaseTwoSeekWithRetry(reader, from).thenCompose((v) -> {
+            injectionAfterSeekInPhaseTwo.run();
+            Semaphore outstanding = new Semaphore(MAX_OUTSTANDING);
+            CompletableFuture<Void> loopPromise = new CompletableFuture<>();
+            phaseTwoLoop(reader, to, latestForKey, ledger, outstanding, loopPromise, MessageId.earliest);
+            return loopPromise;
+        }).thenCompose((v) -> closeLedger(ledger)).thenCompose((v) -> reader.acknowledgeCumulativeAsync(lastReadId, Map.of(COMPACTED_TOPIC_LEDGER_PROPERTY, ledger.getId()))).whenComplete((res, exception) -> {
+            if (exception != null) {
+                deleteLedger(bk, ledger).whenComplete((res2, exception2) -> {
+                    if (exception2 != null) {
+                        log.warn("Cleanup of ledger {} for failed", ledger, exception2);
+                    }
+                    // complete with original exception
+                    promise.completeExceptionally(exception);
+                });
+            } else {
+                promise.complete(ledger.getId());
             }
-          }
-        } else if (to.equals(id)) {
-          // Reached to last-id and phase-one found it deleted-message while iterating on ledger so,
-          // not present under latestForKey. Complete the compaction.
-          try {
-            // make sure all inflight writes have finished
-            outstanding.acquire(MAX_OUTSTANDING);
-            promise.complete(null);
-          } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            promise.completeExceptionally(e);
-          }
-          return;
+        });
+        return promise;
+    }
+
+    /**
+     * Seek the compaction subscription to {@code from}, retrying on transient
+     * {@link PulsarClientException.ConnectException}.
+     *
+     * <p>Server-side, {@code PersistentSubscription.resetCursorInternal} disconnects the compaction
+     * consumer before resetting the managed cursor, then sends the success response. This races with
+     * the client: {@code channelInactive} fires on the consumer's {@code ClientCnx} and fails the
+     * in-flight seek future with {@code ConnectException} before the broker's success response
+     * arrives. The seek is idempotent and the cursor is already repositioned server-side, so
+     * retrying after a short backoff lets the client reconnect and the next seek complete normally.
+     * Non-transient failures propagate immediately.
+     */
+    private CompletableFuture<Void> phaseTwoSeekWithRetry(RawReader reader, MessageId from) {
+        CompletableFuture<Void> promise = new CompletableFuture<>();
+        Backoff backoff = Backoff.builder().initialDelay(Duration.ofMillis(100)).maxBackoff(Duration.ofSeconds(1)).mandatoryStop(Duration.ofSeconds(10)).build();
+        attemptPhaseTwoSeek(reader, from, backoff, promise);
+        return promise;
+    }
+
+    private void attemptPhaseTwoSeek(RawReader reader, MessageId from, Backoff backoff, CompletableFuture<Void> promise) {
+        injectionPhaseTwoSeek.apply(reader, from).whenComplete((v, ex) -> {
+            if (ex == null) {
+                promise.complete(null);
+                return;
+            }
+            Throwable cause = FutureUtil.unwrapCompletionException(ex);
+            if (!(cause instanceof PulsarClientException.ConnectException)) {
+                promise.completeExceptionally(cause);
+                return;
+            }
+            long nextMs = backoff.next().toMillis();
+            if (backoff.isMandatoryStopMade()) {
+                promise.completeExceptionally(cause);
+                return;
+            }
+            log.warn("Phase two seek failed transiently, will retry. topic={} from={} nextMs={}", reader.getTopic(), from, nextMs, cause);
+            scheduler.schedule(() -> attemptPhaseTwoSeek(reader, from, backoff, promise), nextMs, TimeUnit.MILLISECONDS);
+        });
+    }
+
+    private void phaseTwoLoop(RawReader reader, MessageId to, Map<String, MessageId> latestForKey, LedgerHandle lh, Semaphore outstanding, CompletableFuture<Void> promise, MessageId lastCompactedMessageId) {
+        if (promise.isDone()) {
+            return;
         }
-        phaseTwoLoop(reader, to, latestForKey, lh, outstanding, promise, m.getMessageId());
-      } finally {
-        m.close();
-      }
-    }, scheduler).exceptionally(ex -> {
-      promise.completeExceptionally(ex);
-      return null;
-    });
-  }
-
-  protected CompletableFuture<LedgerHandle> createLedger(BookKeeper bk,
-      Map<String, byte[]> metadata) {
-    CompletableFuture<LedgerHandle> bkf = new CompletableFuture<>();
-
-    try {
-      bk.asyncCreateLedger(conf.getManagedLedgerDefaultEnsembleSize(),
-          conf.getManagedLedgerDefaultWriteQuorum(),
-          conf.getManagedLedgerDefaultAckQuorum(),
-          Compactor.COMPACTED_TOPIC_LEDGER_DIGEST_TYPE,
-          Compactor.COMPACTED_TOPIC_LEDGER_PASSWORD,
-          (rc, ledger, ctx) -> {
-            if (rc != BKException.Code.OK) {
-              bkf.completeExceptionally(BKException.create(rc));
-            } else {
-              bkf.complete(ledger);
+        reader.readNextAsync().thenAcceptAsync(m -> {
+            if (promise.isDone()) {
+                m.close();
+                return;
             }
-          }, null, metadata);
-    } catch (Throwable t) {
-      log.error("Encountered unexpected error when creating compaction ledger", t);
-      return FutureUtil.failedFuture(t);
-    }
-    return bkf;
-  }
-
-  protected CompletableFuture<Void> deleteLedger(BookKeeper bk, LedgerHandle lh) {
-    CompletableFuture<Void> bkf = new CompletableFuture<>();
-    try {
-      bk.asyncDeleteLedger(lh.getId(),
-          (rc, ctx) -> {
-            if (rc != BKException.Code.OK) {
-              bkf.completeExceptionally(BKException.create(rc));
-            } else {
-              bkf.complete(null);
+            if (m.getMessageId().compareTo(lastCompactedMessageId) <= 0) {
+                m.close();
+                phaseTwoLoop(reader, to, latestForKey, lh, outstanding, promise, lastCompactedMessageId);
+                return;
             }
-          }, null);
-    } catch (Throwable t) {
-      return FutureUtil.failedFuture(t);
+            try {
+                MessageId id = m.getMessageId();
+                Optional<RawMessage> messageToAdd = Optional.empty();
+                mxBean.addCompactionReadOp(reader.getTopic(), m.getHeadersAndPayload().readableBytes());
+                MessageMetadata metadata = Commands.parseMessageMetadata(m.getHeadersAndPayload());
+                if (Markers.isServerOnlyMarker(metadata)) {
+                    messageToAdd = Optional.empty();
+                } else if (RawBatchConverter.isReadableBatch(metadata)) {
+                    try {
+                        messageToAdd = rebatchMessage(reader.getTopic(), m, metadata, (key, subid) -> subid.equals(latestForKey.get(key)), topicCompactionRetainNullKey);
+                    } catch (IOException ioe) {
+                        log.info("Error decoding batch for message {}. Whole batch will be included in output", id, ioe);
+                        messageToAdd = Optional.of(m);
+                    }
+                } else {
+                    Pair<String, Integer> keyAndSize = extractKeyAndSize(m, metadata);
+                    MessageId msg;
+                    if (keyAndSize == null) {
+                        messageToAdd = topicCompactionRetainNullKey ? Optional.of(m) : Optional.empty();
+                    } else if ((msg = latestForKey.get(keyAndSize.getLeft())) != null && msg.equals(id)) {
+                        // consider message only if present into latestForKey map
+                        if (keyAndSize.getRight() <= 0) {
+                            promise.completeExceptionally(new IllegalArgumentException("Compaction phase found empty record from sorted key-map"));
+                        }
+                        messageToAdd = Optional.of(m);
+                    }
+                }
+                if (messageToAdd.isPresent()) {
+                    RawMessage message = messageToAdd.get();
+                    try {
+                        outstanding.acquire();
+                        CompletableFuture<Void> addFuture = addToCompactedLedger(lh, message, reader.getTopic()).whenComplete((res, exception2) -> {
+                            outstanding.release();
+                            if (exception2 != null) {
+                                promise.completeExceptionally(exception2);
+                            }
+                        });
+                        if (to.equals(id)) {
+                            // make sure all inflight writes have finished
+                            outstanding.acquire(MAX_OUTSTANDING);
+                            addFuture.whenComplete((res, exception2) -> {
+                                if (exception2 == null) {
+                                    promise.complete(null);
+                                }
+                            });
+                            return;
+                        }
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        promise.completeExceptionally(ie);
+                    } finally {
+                        if (message != m) {
+                            message.close();
+                        }
+                    }
+                } else if (to.equals(id)) {
+                    // Reached to last-id and phase-one found it deleted-message while iterating on ledger so,
+                    // not present under latestForKey. Complete the compaction.
+                    try {
+                        // make sure all inflight writes have finished
+                        outstanding.acquire(MAX_OUTSTANDING);
+                        promise.complete(null);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        promise.completeExceptionally(e);
+                    }
+                    return;
+                }
+                phaseTwoLoop(reader, to, latestForKey, lh, outstanding, promise, m.getMessageId());
+            } finally {
+                m.close();
+            }
+        }, scheduler).exceptionally(ex -> {
+            promise.completeExceptionally(ex);
+            return null;
+        });
     }
-    return bkf;
-  }
 
-  protected CompletableFuture<Void> closeLedger(LedgerHandle lh) {
-    CompletableFuture<Void> bkf = new CompletableFuture<>();
-    try {
-      lh.asyncClose((rc, ledger, ctx) -> {
-        if (rc != BKException.Code.OK) {
-          bkf.completeExceptionally(BKException.create(rc));
-        } else {
-          bkf.complete(null);
+    protected CompletableFuture<LedgerHandle> createLedger(BookKeeper bk, Map<String, byte[]> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected CompletableFuture<Void> deleteLedger(BookKeeper bk, LedgerHandle lh) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected CompletableFuture<Void> closeLedger(LedgerHandle lh) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private CompletableFuture<Void> addToCompactedLedger(LedgerHandle lh, RawMessage m, String topic) {
+        CompletableFuture<Void> bkf = new CompletableFuture<>();
+        ByteBuf serialized = m.serialize();
+        try {
+            mxBean.addCompactionWriteOp(topic, m.getHeadersAndPayload().readableBytes());
+            long start = System.nanoTime();
+            lh.asyncAddEntry(serialized, (rc, ledger, eid, ctx) -> {
+                mxBean.addCompactionLatencyOp(topic, System.nanoTime() - start, TimeUnit.NANOSECONDS);
+                if (rc != BKException.Code.OK) {
+                    bkf.completeExceptionally(BKException.create(rc));
+                } else {
+                    bkf.complete(null);
+                }
+            }, null);
+        } catch (Throwable t) {
+            return FutureUtil.failedFuture(t);
         }
-      }, null);
-    } catch (Throwable t) {
-      return FutureUtil.failedFuture(t);
+        return bkf;
     }
-    return bkf;
-  }
 
-  private CompletableFuture<Void> addToCompactedLedger(LedgerHandle lh, RawMessage m,
-      String topic) {
-    CompletableFuture<Void> bkf = new CompletableFuture<>();
-    ByteBuf serialized = m.serialize();
-    try {
-      mxBean.addCompactionWriteOp(topic, m.getHeadersAndPayload().readableBytes());
-      long start = System.nanoTime();
-      lh.asyncAddEntry(serialized,
-          (rc, ledger, eid, ctx) -> {
-            mxBean.addCompactionLatencyOp(topic, System.nanoTime() - start, TimeUnit.NANOSECONDS);
-            if (rc != BKException.Code.OK) {
-              bkf.completeExceptionally(BKException.create(rc));
-            } else {
-              bkf.complete(null);
-            }
-          }, null);
-    } catch (Throwable t) {
-      return FutureUtil.failedFuture(t);
+    protected Pair<String, Integer> extractKeyAndSize(RawMessage m, MessageMetadata msgMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return bkf;
-  }
 
-  /**
-   * Extract the partition key and the payload size for a non-batch message.
-   *
-   * @return a pair of (partitionKey, payloadSize), or null if the message has no partition key.
-   */
-  protected Pair<String, Integer> extractKeyAndSize(RawMessage m, MessageMetadata msgMetadata) {
-    if (msgMetadata.hasPartitionKey()) {
-      int payloadSize;
-      if (msgMetadata.hasNullValue() && msgMetadata.isNullValue()) {
-        payloadSize = 0;
-      } else if (msgMetadata.hasUncompressedSize()) {
-        payloadSize = msgMetadata.getUncompressedSize();
-      } else {
-        ByteBuf headersAndPayload = m.getHeadersAndPayload().duplicate();
-        Commands.skipMessageMetadata(headersAndPayload);
-        payloadSize = headersAndPayload.readableBytes();
-      }
-      return Pair.of(msgMetadata.getPartitionKey(), payloadSize);
-    } else {
-      return null;
+    protected Optional<RawMessage> rebatchMessage(String topic, RawMessage msg, MessageMetadata metadata, BiPredicate<String, MessageId> filter, boolean retainNullKey) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
+    protected static class PhaseOneResult<T> {
 
-  protected Optional<RawMessage> rebatchMessage(String topic, RawMessage msg,
-      MessageMetadata metadata,
-      BiPredicate<String, MessageId> filter,
-      boolean retainNullKey)
-      throws IOException {
-    if (log.isDebugEnabled()) {
-      log.debug("Rebatching message {} for topic {}", msg.getMessageId(), topic);
+        final MessageId from;
+
+        // last undeleted messageId
+        final MessageId to;
+
+        // last read messageId
+        final MessageId lastReadId;
+
+        final Map<String, T> latestForKey;
+
+        PhaseOneResult(MessageId from, MessageId to, MessageId lastReadId, Map<String, T> latestForKey) {
+            this.from = from;
+            this.to = to;
+            this.lastReadId = lastReadId;
+            this.latestForKey = latestForKey;
+        }
     }
-    return RawBatchConverter.rebatchMessage(msg, metadata, filter, retainNullKey);
-  }
 
-  protected static class PhaseOneResult<T> {
-
-    final MessageId from;
-    final MessageId to; // last undeleted messageId
-    final MessageId lastReadId; // last read messageId
-    final Map<String, T> latestForKey;
-
-    PhaseOneResult(MessageId from, MessageId to, MessageId lastReadId,
-        Map<String, T> latestForKey) {
-      this.from = from;
-      this.to = to;
-      this.lastReadId = lastReadId;
-      this.latestForKey = latestForKey;
+    public long getPhaseOneLoopReadTimeoutInSeconds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
-
-  public long getPhaseOneLoopReadTimeoutInSeconds() {
-    return phaseOneLoopReadTimeout.getSeconds();
-  }
 }

@@ -38,120 +38,67 @@ import org.apache.pulsar.common.util.collections.BitSetRecyclable;
 public class MessagePayloadContextImpl implements MessagePayloadContext {
 
     private static final Recycler<MessagePayloadContextImpl> RECYCLER = new Recycler<MessagePayloadContextImpl>() {
+
         @Override
         protected MessagePayloadContextImpl newObject(Handle<MessagePayloadContextImpl> handle) {
-            return new MessagePayloadContextImpl(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     private final Recycler.Handle<MessagePayloadContextImpl> recyclerHandle;
+
     private BrokerEntryMetadata brokerEntryMetadata;
+
     private MessageMetadata messageMetadata;
+
     private SingleMessageMetadata singleMessageMetadata;
+
     private MessageIdImpl messageId;
+
     private ConsumerImpl<?> consumer;
+
     private int redeliveryCount;
+
     private BitSet ackSetInMessageId;
+
     private BitSetRecyclable ackBitSet;
+
     private long consumerEpoch;
 
     private MessagePayloadContextImpl(final Recycler.Handle<MessagePayloadContextImpl> handle) {
         this.recyclerHandle = handle;
     }
 
-    public static MessagePayloadContextImpl get(final BrokerEntryMetadata brokerEntryMetadata,
-                                                @NonNull final MessageMetadata messageMetadata,
-                                                @NonNull final MessageIdImpl messageId,
-                                                @NonNull final ConsumerImpl<?> consumer,
-                                                final int redeliveryCount,
-                                                final List<Long> ackSet,
-                                                final long consumerEpoch) {
-        final MessagePayloadContextImpl context = RECYCLER.get();
-        context.consumerEpoch = consumerEpoch;
-        context.brokerEntryMetadata = brokerEntryMetadata;
-        context.messageMetadata = messageMetadata;
-        context.singleMessageMetadata = new SingleMessageMetadata();
-        context.messageId = messageId;
-        context.consumer = consumer;
-        context.redeliveryCount = redeliveryCount;
-        context.ackSetInMessageId = BatchMessageIdImpl.newAckSet(context.getNumMessages());
-        context.ackBitSet = (ackSet != null && ackSet.size() > 0)
-                ? BitSetRecyclable.valueOf(SafeCollectionUtils.longListToArray(ackSet))
-                : null;
-        return context;
+    public static MessagePayloadContextImpl get(final BrokerEntryMetadata brokerEntryMetadata, @NonNull final MessageMetadata messageMetadata, @NonNull final MessageIdImpl messageId, @NonNull final ConsumerImpl<?> consumer, final int redeliveryCount, final List<Long> ackSet, final long consumerEpoch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recycle() {
-        brokerEntryMetadata = null;
-        messageMetadata = null;
-        singleMessageMetadata = null;
-        messageId = null;
-        consumer = null;
-        redeliveryCount = 0;
-        consumerEpoch = DEFAULT_CONSUMER_EPOCH;
-        ackSetInMessageId = null;
-        if (ackBitSet != null) {
-            ackBitSet.recycle();
-            ackBitSet = null;
-        }
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getProperty(String key) {
-        for (KeyValue keyValue : messageMetadata.getPropertiesList()) {
-            if (keyValue.hasKey() && keyValue.getKey().equals(key)) {
-                return keyValue.getValue();
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumMessages() {
-        return messageMetadata.getNumMessagesInBatch();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isBatch() {
-        return consumer.isBatch(messageMetadata);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> Message<T> getMessageAt(int index,
-                                       int numMessages,
-                                       MessagePayload payload,
-                                       boolean containMetadata,
-                                       Schema<T> schema) {
-        final ByteBuf payloadBuffer = MessagePayloadUtils.convertToByteBuf(payload);
-        try {
-            return consumer.newSingleMessage(index,
-                    numMessages,
-                    brokerEntryMetadata,
-                    messageMetadata,
-                    singleMessageMetadata,
-                    payloadBuffer,
-                    messageId,
-                    schema,
-                    containMetadata,
-                    ackBitSet,
-                    ackSetInMessageId,
-                    redeliveryCount,
-                    consumerEpoch,
-                    false);
-        } finally {
-            payloadBuffer.release();
-        }
+    public <T> Message<T> getMessageAt(int index, int numMessages, MessagePayload payload, boolean containMetadata, Schema<T> schema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> Message<T> asSingleMessage(MessagePayload payload, Schema<T> schema) {
-        final ByteBuf payloadBuffer = MessagePayloadUtils.convertToByteBuf(payload);
-        try {
-            return consumer.newMessage(messageId, brokerEntryMetadata,
-                    messageMetadata, payloadBuffer, schema, redeliveryCount, consumerEpoch);
-        } finally {
-            payloadBuffer.release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

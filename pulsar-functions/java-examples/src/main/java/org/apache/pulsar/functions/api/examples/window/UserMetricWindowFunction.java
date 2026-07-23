@@ -31,13 +31,6 @@ public class UserMetricWindowFunction implements WindowFunction<String, Void> {
 
     @Override
     public Void process(Collection<Record<String>> inputs, WindowContext context) throws Exception {
-
-        for (Record<String> record : inputs) {
-            if (record.getEventTime().isPresent()) {
-                context.recordMetric("MessageEventTime", record.getEventTime().get().doubleValue());
-            }
-        }
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

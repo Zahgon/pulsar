@@ -48,8 +48,11 @@ public class ManagedCursorContainerImpl implements ManagedCursorContainer, Activ
     private long version;
 
     private static class Item {
+
         final ManagedCursor cursor;
+
         Position position;
+
         int idx;
 
         Item(ManagedCursor cursor, Position position, int idx) {
@@ -59,7 +62,8 @@ public class ManagedCursorContainerImpl implements ManagedCursorContainer, Activ
         }
     }
 
-    public ManagedCursorContainerImpl() {}
+    public ManagedCursorContainerImpl() {
+    }
 
     // Used to keep track of slowest cursor.
     private final ArrayList<Item> heap = new ArrayList<>();
@@ -71,267 +75,72 @@ public class ManagedCursorContainerImpl implements ManagedCursorContainer, Activ
 
     private int durableCursorCount;
 
-
-    /**
-     * Add a cursor to the container. The cursor will be optionally tracked for the slowest reader when
-     * a position is passed as the second argument. It is expected that the position is updated with
-     * {@link #cursorUpdated(ManagedCursor, Position)} method when the position changes.
-     *
-     * @param cursor cursor to add
-     * @param position position of the cursor to use for ordering, pass null if the cursor's position shouldn't be
-     *                 tracked for the slowest reader.
-     */
     @Override
     public void add(ManagedCursor cursor, Position position) {
-        long stamp = rwLock.writeLock();
-        try {
-            Item item = new Item(cursor, position, position != null ? heap.size() : -1);
-            cursors.put(cursor.getName(), item);
-            if (position != null) {
-                heap.add(item);
-                if (heap.size() > 1) {
-                    siftUp(item);
-                }
-            }
-            if (cursor.isDurable()) {
-                durableCursorCount++;
-            }
-            version = DataVersion.getNextVersion(version);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedCursor get(String name) {
-        long stamp = rwLock.readLock();
-        try {
-            Item item = cursors.get(name);
-            return item != null ? item.cursor : null;
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean removeCursor(String name) {
-        long stamp = rwLock.writeLock();
-        try {
-            Item item = cursors.remove(name);
-            if (item != null) {
-                if (item.idx >= 0) {
-                    if (heap.size() == 1) {
-                        heap.clear();
-                    } else {
-                        // Move the item to the right end of the heap to be removed
-                        Item lastItem = heap.get(heap.size() - 1);
-                        swap(item, lastItem);
-                        heap.remove(item.idx);
-                        // Update the heap
-                        siftDown(lastItem);
-                    }
-                }
-                if (item.cursor.isDurable()) {
-                    durableCursorCount--;
-                }
-                version = DataVersion.getNextVersion(version);
-                return true;
-            } else {
-                return false;
-            }
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public Pair<Position, Position> cursorUpdated(ManagedCursor cursor, Position newPosition) {
-        requireNonNull(cursor);
-
-        long stamp = rwLock.writeLock();
-        try {
-            Item item = cursors.get(cursor.getName());
-            if (item == null || item.idx == -1) {
-                return null;
-            }
-
-            Position previousSlowestConsumer = heap.get(0).position;
-            item.position = newPosition;
-            version = DataVersion.getNextVersion(version);
-
-            if (heap.size() == 1) {
-                return Pair.of(previousSlowestConsumer, item.position);
-            }
-
-            // When the cursor moves forward, we need to push it toward the
-            // bottom of the tree and push it up if a reset was done
-            if (item.idx == 0 || getParent(item).position.compareTo(item.position) <= 0) {
-                siftDown(item);
-            } else {
-                siftUp(item);
-            }
-            Position newSlowestConsumer = heap.get(0).position;
-            return Pair.of(previousSlowestConsumer, newSlowestConsumer);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateCursor(ManagedCursor cursor, Position newPosition) {
-        cursorUpdated(cursor, newPosition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the slowest reader position for the cursors that are ordered.
-     *
-     * @return the slowest reader position
-     */
     @Override
     public Position getSlowestCursorPosition() {
-        long stamp = rwLock.readLock();
-        try {
-            return heap.isEmpty() ? null : heap.get(0).position;
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedCursor getSlowestCursor() {
-        long stamp = rwLock.readLock();
-        try {
-            return heap.isEmpty() ? null : heap.get(0).cursor;
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return Returns the CursorInfo for the cursor with the oldest position,
-     *         or null if there aren't any tracked cursors
-     */
     @Override
     public CursorInfo getCursorWithOldestPosition() {
-        long stamp = rwLock.readLock();
-        try {
-            if (heap.isEmpty()) {
-                return null;
-            } else {
-                Item item = heap.get(0);
-                return new CursorInfo(item.cursor, item.position, version);
-            }
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check whether there are any cursors.
-     * @return true is there are no cursors and false if there are
-     */
     @Override
     public boolean isEmpty() {
-        long stamp = rwLock.tryOptimisticRead();
-        boolean isEmpty = cursors.isEmpty();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                isEmpty = cursors.isEmpty();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-
-        return isEmpty;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        long stamp = rwLock.tryOptimisticRead();
-        int size = cursors.size();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                size = cursors.size();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check whether there are any durable cursors.
-     * @return true if there are durable cursors and false if there are not
-     */
     @Override
     public boolean hasDurableCursors() {
-        long stamp = rwLock.tryOptimisticRead();
-        int count = durableCursorCount;
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                count = durableCursorCount;
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-
-        return count > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        long stamp = rwLock.readLock();
-        try {
-            StringBuilder sb = new StringBuilder();
-            sb.append('[');
-
-            boolean first = true;
-            for (Item item : cursors.values()) {
-                if (!first) {
-                    sb.append(", ");
-                }
-
-                first = false;
-                sb.append(item.cursor);
-            }
-
-            sb.append(']');
-            return sb.toString();
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Iterator<ManagedCursor> iterator() {
-        final Iterator<Map.Entry<String, Item>> it = cursors.entrySet().iterator();
-        return new Iterator<ManagedCursor>() {
-            @Override
-            public boolean hasNext() {
-                return it.hasNext();
-            }
-
-            @Override
-            public ManagedCursor next() {
-                return it.next().getValue().cursor;
-            }
-
-            @Override
-            public void remove() {
-                throw new IllegalArgumentException("Cannot remove ManagedCursor from container");
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // //////////////////////
-
     /**
      * Push the item up towards the root of the tree (the lowest reading position).
      */
@@ -363,7 +172,6 @@ public class ManagedCursorContainerImpl implements ManagedCursorContainer, Activ
                     j = left;
                 }
             }
-
             if (j != null) {
                 swap(item, j);
             } else {
@@ -378,10 +186,8 @@ public class ManagedCursorContainerImpl implements ManagedCursorContainer, Activ
     private void swap(Item item1, Item item2) {
         int idx1 = item1.idx;
         int idx2 = item2.idx;
-
         heap.set(idx2, item1);
         heap.set(idx1, item2);
-
         // Update the indexes too
         item1.idx = idx2;
         item2.idx = idx1;

@@ -55,187 +55,62 @@ import org.slf4j.LoggerFactory;
 
 /**
  * common part of consume command and read command of pulsar-client.
- *
  */
 public abstract class AbstractCmdConsume extends AbstractCmd {
 
     protected static final Logger LOG = LoggerFactory.getLogger(PulsarClientTool.class);
+
     protected static final String MESSAGE_BOUNDARY = "----- got message -----";
 
     protected ClientBuilder clientBuilder;
+
     protected Authentication authentication;
+
     protected String serviceURL;
 
     public AbstractCmdConsume() {
         // Do nothing
     }
 
-    /**
-     * Set client configuration.
-     *
-     */
     public void updateConfig(ClientBuilder clientBuilder, Authentication authentication, String serviceURL) {
-        this.clientBuilder = clientBuilder;
-        this.authentication = authentication;
-        this.serviceURL = serviceURL;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Interprets the message to create a string representation.
-     *
-     * @param message
-     *            The message to interpret
-     * @param displayHex
-     *            Whether to display BytesMessages in hexdump style, ignored for simple text messages
-     * @return String representation of the message
-     */
-    protected String interpretMessage(Message<?> message, boolean displayHex, boolean printMetadata)
-            throws IOException {
-        StringBuilder sb = new StringBuilder();
-
-        String properties = Arrays.toString(message.getProperties().entrySet().toArray());
-
-        String data;
-        Object value = message.getValue();
-        if (value == null) {
-            data = "null";
-        } else if (value instanceof byte[]) {
-            byte[] msgData = (byte[]) value;
-            data = interpretByteArray(displayHex, msgData);
-        } else if (value instanceof GenericObject) {
-            Map<String, Object> asMap = genericObjectToMap((GenericObject) value, displayHex);
-            data = asMap.toString();
-        } else if (value instanceof ByteBuffer) {
-            data = new String(getBytes((ByteBuffer) value));
-        } else {
-            data = value.toString();
-        }
-
-        sb.append("publishTime:[").append(message.getPublishTime()).append("], ");
-        sb.append("eventTime:[").append(message.getEventTime()).append("], ");
-
-        String key = null;
-        if (message.hasKey()) {
-            key = message.getKey();
-        }
-
-        sb.append("key:[").append(key).append("], ");
-        if (!properties.isEmpty()) {
-            sb.append("properties:").append(properties).append(", ");
-        }
-        sb.append("content:").append(data);
-
-        if (printMetadata) {
-            if (message.getEncryptionCtx().isPresent()) {
-                EncryptionContext encContext = message.getEncryptionCtx().get();
-                if (encContext.getKeys() != null && !encContext.getKeys().isEmpty()) {
-                    sb.append(", ");
-                    sb.append("encryption-keys:").append(", ");
-                    encContext.getKeys().forEach((keyName, keyInfo) -> {
-                        String metadata = Arrays.toString(keyInfo.getMetadata().entrySet().toArray());
-                        sb.append("name:").append(keyName).append(", ").append("key-value:")
-                                .append(Base64.getEncoder().encodeToString(keyInfo.getKeyValue())).append(", ")
-                                .append("metadata:").append(metadata).append(", ");
-
-                    });
-                    sb.append(", ").append("param:").append(Base64.getEncoder().encodeToString(encContext.getParam()))
-                            .append(", ").append("algorithm:").append(encContext.getAlgorithm()).append(", ")
-                            .append("compression-type:").append(encContext.getCompressionType()).append(", ")
-                            .append("uncompressed-size").append(encContext.getUncompressedMessageSize()).append(", ")
-                            .append("batch-size")
-                            .append(encContext.getBatchSize().isPresent() ? encContext.getBatchSize().get() : 1);
-                }
-            }
-            if (message.hasBrokerPublishTime()) {
-                sb.append(", ").append("publish-time:").append(DateFormatter.format(message.getPublishTime()));
-            }
-            sb.append(", ").append("event-time:").append(DateFormatter.format(message.getEventTime()));
-            sb.append(", ").append("message-id:").append(message.getMessageId());
-            sb.append(", ").append("producer-name:").append(message.getProducerName());
-            sb.append(", ").append("sequence-id:").append(message.getSequenceId());
-            sb.append(", ").append("replicated-from:").append(message.getReplicatedFrom());
-            sb.append(", ").append("redelivery-count:").append(message.getRedeliveryCount());
-            sb.append(", ").append("ordering-key:")
-                    .append(message.getOrderingKey() != null ? new String(message.getOrderingKey()) : "");
-            sb.append(", ").append("schema-version:")
-                    .append(message.getSchemaVersion() != null ? new String(message.getSchemaVersion()) : "");
-            if (message.hasIndex()) {
-                sb.append(", ").append("index:").append(message.getIndex());
-            }
-        }
-
-        return sb.toString();
+    protected String interpretMessage(Message<?> message, boolean displayHex, boolean printMetadata) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static String interpretByteArray(boolean displayHex, byte[] msgData) throws IOException {
-        String data;
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        if (!displayHex) {
-            return new String(msgData);
-        } else {
-            HexDump.dump(msgData, 0, out, 0);
-            return out.toString();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected static Map<String, Object> genericObjectToMap(GenericObject value, boolean displayHex)
-            throws IOException {
-        switch (value.getSchemaType()) {
-            case AVRO:
-            case JSON:
-            case PROTOBUF_NATIVE:
-                    return genericRecordToMap((GenericRecord) value, displayHex);
-            case KEY_VALUE:
-                    return keyValueToMap((KeyValue) value.getNativeObject(), displayHex);
-            default:
-                return primitiveValueToMap(value.getNativeObject(), displayHex);
-        }
+    protected static Map<String, Object> genericObjectToMap(GenericObject value, boolean displayHex) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static Map<String, Object> keyValueToMap(KeyValue value, boolean displayHex) throws IOException {
-        if (value == null) {
-            return Map.of("value", "NULL");
-        }
-        return Map.of("key", primitiveValueToMap(value.getKey(), displayHex),
-                "value", primitiveValueToMap(value.getValue(), displayHex));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static Map<String, Object> primitiveValueToMap(Object value, boolean displayHex) throws IOException {
-        if (value == null) {
-            return Map.of("value", "NULL");
-        }
-        if (value instanceof GenericObject) {
-            return genericObjectToMap((GenericObject) value, displayHex);
-        }
-        if (value instanceof byte[]) {
-            value = interpretByteArray(displayHex, (byte[]) value);
-        }
-        return Map.of("value", value.toString(), "type", value.getClass());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected static Map<String, Object> genericRecordToMap(GenericRecord value, boolean displayHex)
-            throws IOException {
-        Map<String, Object> res = new HashMap<>();
-        for (Field f : value.getFields()) {
-            Object fieldValue = value.getField(f);
-            if (fieldValue instanceof GenericRecord) {
-                fieldValue = genericRecordToMap((GenericRecord) fieldValue, displayHex);
-            } else if (fieldValue == null) {
-                fieldValue =  "NULL";
-            } else if (fieldValue instanceof byte[]) {
-                fieldValue = interpretByteArray(displayHex, (byte[]) fieldValue);
-            }
-            res.put(f.getName(), fieldValue);
-        }
-        return res;
+    protected static Map<String, Object> genericRecordToMap(GenericRecord value, boolean displayHex) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @WebSocket
     public static class ConsumerSocket {
+
         private static final String X_PULSAR_MESSAGE_ID = "messageId";
+
         private final CountDownLatch closeLatch;
+
         private Session session;
+
         private CompletableFuture<Void> connected;
+
         final BlockingQueue<String> incomingMessages;
 
         public ConsumerSocket(CompletableFuture<Void> connected) {
@@ -245,47 +120,36 @@ public abstract class AbstractCmdConsume extends AbstractCmd {
         }
 
         public boolean awaitClose(int duration, TimeUnit unit) throws InterruptedException {
-            return this.closeLatch.await(duration, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @OnWebSocketClose
         public void onClose(int statusCode, String reason) {
-            log.info("Connection closed: {} - {}", statusCode, reason);
-            this.session = null;
-            this.closeLatch.countDown();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @OnWebSocketOpen
         public void onConnect(Session session) throws InterruptedException {
-            log.info("Got connect: {}", session);
-            this.session = session;
-            this.connected.complete(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @OnWebSocketMessage
         public synchronized void onMessage(String msg) throws Exception {
-            JsonObject message = new Gson().fromJson(msg, JsonObject.class);
-            JsonObject ack = new JsonObject();
-            String messageId = message.get(X_PULSAR_MESSAGE_ID).getAsString();
-            ack.add("messageId", new JsonPrimitive(messageId));
-            // Acking the proxy
-            this.getSession().sendText(ack.toString(), Callback.NOOP);
-            this.incomingMessages.put(msg);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String receive(long timeout, TimeUnit unit) throws Exception {
-            return incomingMessages.poll(timeout, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Session getSession() {
-            return this.session;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void close() {
-            this.session.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private static final Logger log = LoggerFactory.getLogger(ConsumerSocket.class);
     }
-
 }

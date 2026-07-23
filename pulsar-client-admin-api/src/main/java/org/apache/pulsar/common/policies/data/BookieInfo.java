@@ -24,16 +24,21 @@ import org.apache.pulsar.common.policies.data.impl.BookieInfoImpl;
  * Bookie information.
  */
 public interface BookieInfo {
+
     String getRack();
+
     String getHostname();
 
     interface Builder {
+
         Builder rack(String rack);
+
         Builder hostname(String hostname);
+
         BookieInfo build();
     }
 
     static Builder builder() {
-        return BookieInfoImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

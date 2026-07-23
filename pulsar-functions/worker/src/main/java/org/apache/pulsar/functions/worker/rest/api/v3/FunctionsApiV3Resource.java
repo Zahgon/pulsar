@@ -58,293 +58,157 @@ import org.glassfish.jersey.media.multipart.FormDataParam;
 public class FunctionsApiV3Resource extends FunctionApiResource {
 
     Functions<? extends WorkerService> functions() {
-        return get().getFunctions();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @Path("/{tenant}/{namespace}/{functionName}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public void registerFunction(final @PathParam("tenant") String tenant,
-                                 final @PathParam("namespace") String namespace,
-                                 final @PathParam("functionName") String functionName,
-                                 final @FormDataParam("data") InputStream uploadedInputStream,
-                                 final @FormDataParam("data") FormDataContentDisposition fileDetail,
-                                 final @FormDataParam("url") String functionPkgUrl,
-                                 final @FormDataParam("functionConfig") FunctionConfig functionConfig) {
-
-        functions().registerFunction(tenant, namespace, functionName, uploadedInputStream, fileDetail,
-                functionPkgUrl, functionConfig, authParams());
-
+    public void registerFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @FormDataParam("data") final InputStream uploadedInputStream, @FormDataParam("data") final FormDataContentDisposition fileDetail, @FormDataParam("url") final String functionPkgUrl, @FormDataParam("functionConfig") final FunctionConfig functionConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @PUT
     @Path("/{tenant}/{namespace}/{functionName}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public void updateFunction(final @PathParam("tenant") String tenant,
-                               final @PathParam("namespace") String namespace,
-                               final @PathParam("functionName") String functionName,
-                               final @FormDataParam("data") InputStream uploadedInputStream,
-                               final @FormDataParam("data") FormDataContentDisposition fileDetail,
-                               final @FormDataParam("url") String functionPkgUrl,
-                               final @FormDataParam("functionConfig") FunctionConfig functionConfig,
-                               final @FormDataParam("updateOptions") UpdateOptionsImpl updateOptions) {
-
-        functions().updateFunction(tenant, namespace, functionName, uploadedInputStream, fileDetail,
-                functionPkgUrl, functionConfig, authParams(), updateOptions);
-
+    public void updateFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @FormDataParam("data") final InputStream uploadedInputStream, @FormDataParam("data") final FormDataContentDisposition fileDetail, @FormDataParam("url") final String functionPkgUrl, @FormDataParam("functionConfig") final FunctionConfig functionConfig, @FormDataParam("updateOptions") final UpdateOptionsImpl updateOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @DELETE
     @Path("/{tenant}/{namespace}/{functionName}")
-    public void deregisterFunction(final @PathParam("tenant") String tenant,
-                                   final @PathParam("namespace") String namespace,
-                                   final @PathParam("functionName") String functionName) {
-        functions().deregisterFunction(tenant, namespace, functionName, authParams());
+    public void deregisterFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/{tenant}/{namespace}/{functionName}")
-    public FunctionConfig getFunctionInfo(final @PathParam("tenant") String tenant,
-                                          final @PathParam("namespace") String namespace,
-                                          final @PathParam("functionName") String functionName) {
-        return functions().getFunctionInfo(tenant, namespace, functionName, authParams());
+    public FunctionConfig getFunctionInfo(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Path("/{tenant}/{namespace}")
-    public List<String> listFunctions(final @PathParam("tenant") String tenant,
-                                    final @PathParam("namespace") String namespace) {
-        return functions().listFunctions(tenant, namespace, authParams());
+    public List<String> listFunctions(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
-    @ApiOperation(
-            value = "Displays the status of a Pulsar Function instance",
-            response = FunctionStatus.FunctionInstanceStatus.FunctionInstanceStatusData.class
-    )
-    @ApiResponses(value = {
-            @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"),
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"),
-            @ApiResponse(code = 404, message = "The function doesn't exist")
-    })
+    @ApiOperation(value = "Displays the status of a Pulsar Function instance", response = FunctionStatus.FunctionInstanceStatus.FunctionInstanceStatusData.class)
+    @ApiResponses(value = { @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"), @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"), @ApiResponse(code = 404, message = "The function doesn't exist") })
     @Produces(MediaType.APPLICATION_JSON)
     @Path("/{tenant}/{namespace}/{functionName}/{instanceId}/status")
-    public FunctionStatus.FunctionInstanceStatus.FunctionInstanceStatusData getFunctionInstanceStatus(
-            final @PathParam("tenant") String tenant,
-            final @PathParam("namespace") String namespace,
-            final @PathParam("functionName") String functionName,
-            final @PathParam("instanceId") String instanceId) throws IOException {
-        return functions().getFunctionInstanceStatus(
-                tenant, namespace, functionName, instanceId, uri.getRequestUri(), authParams());
+    public FunctionStatus.FunctionInstanceStatus.FunctionInstanceStatusData getFunctionInstanceStatus(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @PathParam("instanceId") final String instanceId) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
-    @ApiOperation(
-            value = "Displays the status of a Pulsar Function",
-            response = FunctionStatus.class
-    )
-    @ApiResponses(value = {
-            @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"),
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"),
-            @ApiResponse(code = 404, message = "The function doesn't exist")
-    })
+    @ApiOperation(value = "Displays the status of a Pulsar Function", response = FunctionStatus.class)
+    @ApiResponses(value = { @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"), @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"), @ApiResponse(code = 404, message = "The function doesn't exist") })
     @Produces(MediaType.APPLICATION_JSON)
     @Path("/{tenant}/{namespace}/{functionName}/status")
-    public FunctionStatus getFunctionStatus(
-            final @PathParam("tenant") String tenant,
-            final @PathParam("namespace") String namespace,
-            final @PathParam("functionName") String functionName) throws IOException {
-        return functions().getFunctionStatus(
-                tenant, namespace, functionName, uri.getRequestUri(), authParams());
+    public FunctionStatus getFunctionStatus(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
-    @ApiOperation(
-            value = "Displays the stats of a Pulsar Function",
-            response = FunctionStatsImpl.class
-    )
-    @ApiResponses(value = {
-            @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"),
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"),
-            @ApiResponse(code = 404, message = "The function doesn't exist")
-    })
+    @ApiOperation(value = "Displays the stats of a Pulsar Function", response = FunctionStatsImpl.class)
+    @ApiResponses(value = { @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"), @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"), @ApiResponse(code = 404, message = "The function doesn't exist") })
     @Produces(MediaType.APPLICATION_JSON)
     @Path("/{tenant}/{namespace}/{functionName}/stats")
-    public FunctionStatsImpl getFunctionStats(final @PathParam("tenant") String tenant,
-                                              final @PathParam("namespace") String namespace,
-                                              final @PathParam("functionName") String functionName) throws IOException {
-        return functions().getFunctionStats(tenant, namespace, functionName,
-                uri.getRequestUri(), authParams());
+    public FunctionStatsImpl getFunctionStats(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
-    @ApiOperation(
-            value = "Displays the stats of a Pulsar Function instance",
-            response = FunctionInstanceStatsDataImpl.class
-    )
-    @ApiResponses(value = {
-            @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"),
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"),
-            @ApiResponse(code = 404, message = "The function doesn't exist")
-    })
+    @ApiOperation(value = "Displays the stats of a Pulsar Function instance", response = FunctionInstanceStatsDataImpl.class)
+    @ApiResponses(value = { @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"), @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"), @ApiResponse(code = 404, message = "The function doesn't exist") })
     @Produces(MediaType.APPLICATION_JSON)
     @Path("/{tenant}/{namespace}/{functionName}/{instanceId}/stats")
-    public FunctionInstanceStatsDataImpl getFunctionInstanceStats(
-            final @PathParam("tenant") String tenant,
-            final @PathParam("namespace") String namespace,
-            final @PathParam("functionName") String functionName,
-            final @PathParam("instanceId") String instanceId) throws IOException {
-        return functions().getFunctionsInstanceStats(
-                tenant, namespace, functionName, instanceId, uri.getRequestUri(), authParams());
+    public FunctionInstanceStatsDataImpl getFunctionInstanceStats(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @PathParam("instanceId") final String instanceId) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @Path("/{tenant}/{namespace}/{functionName}/trigger")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public String triggerFunction(final @PathParam("tenant") String tenant,
-                                  final @PathParam("namespace") String namespace,
-                                  final @PathParam("functionName") String functionName,
-                                  final @FormDataParam("data") String input,
-                                  final @FormDataParam("dataStream") InputStream uploadedInputStream,
-                                  final @FormDataParam("topic") String topic) {
-        return functions().triggerFunction(tenant, namespace, functionName, input,
-                uploadedInputStream, topic, authParams());
+    public String triggerFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @FormDataParam("data") final String input, @FormDataParam("dataStream") final InputStream uploadedInputStream, @FormDataParam("topic") final String topic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @ApiOperation(value = "Restart function instance", response = Void.class)
-    @ApiResponses(value = {
-            @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"),
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 404, message = "The function does not exist"),
-            @ApiResponse(code = 500, message = "Internal server error")
-    })
+    @ApiResponses(value = { @ApiResponse(code = 307, message = "Current broker doesn't serve the namespace of this function"), @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 404, message = "The function does not exist"), @ApiResponse(code = 500, message = "Internal server error") })
     @Path("/{tenant}/{namespace}/{functionName}/{instanceId}/restart")
     @Consumes(MediaType.APPLICATION_JSON)
-    public void restartFunction(final @PathParam("tenant") String tenant,
-                                final @PathParam("namespace") String namespace,
-                                final @PathParam("functionName") String functionName,
-                                final @PathParam("instanceId") String instanceId) {
-        functions().restartFunctionInstance(tenant, namespace, functionName, instanceId,
-                this.uri.getRequestUri(), authParams());
+    public void restartFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @PathParam("instanceId") final String instanceId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @ApiOperation(value = "Restart all function instances", response = Void.class)
-    @ApiResponses(value = {
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 404, message = "The function does not exist"),
-            @ApiResponse(code = 500, message = "Internal server error")
-    })
+    @ApiResponses(value = { @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 404, message = "The function does not exist"), @ApiResponse(code = 500, message = "Internal server error") })
     @Path("/{tenant}/{namespace}/{functionName}/restart")
     @Consumes(MediaType.APPLICATION_JSON)
-    public void restartFunction(final @PathParam("tenant") String tenant,
-                                final @PathParam("namespace") String namespace,
-                                final @PathParam("functionName") String functionName) {
-        functions().restartFunctionInstances(tenant, namespace, functionName, authParams());
+    public void restartFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @ApiOperation(value = "Stop function instance", response = Void.class)
-    @ApiResponses(value = {
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 404, message = "The function does not exist"),
-            @ApiResponse(code = 500, message = "Internal server error")
-    })
+    @ApiResponses(value = { @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 404, message = "The function does not exist"), @ApiResponse(code = 500, message = "Internal server error") })
     @Path("/{tenant}/{namespace}/{functionName}/{instanceId}/stop")
     @Consumes(MediaType.APPLICATION_JSON)
-    public void stopFunction(final @PathParam("tenant") String tenant,
-                             final @PathParam("namespace") String namespace,
-                             final @PathParam("functionName") String functionName,
-                             final @PathParam("instanceId") String instanceId) {
-        functions().stopFunctionInstance(tenant, namespace, functionName, instanceId,
-                this.uri.getRequestUri(), authParams());
+    public void stopFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @PathParam("instanceId") final String instanceId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @ApiOperation(value = "Stop all function instances", response = Void.class)
-    @ApiResponses(value = {
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 404, message = "The function does not exist"),
-            @ApiResponse(code = 500, message = "Internal server error")
-    })
+    @ApiResponses(value = { @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 404, message = "The function does not exist"), @ApiResponse(code = 500, message = "Internal server error") })
     @Path("/{tenant}/{namespace}/{functionName}/stop")
     @Consumes(MediaType.APPLICATION_JSON)
-    public void stopFunction(final @PathParam("tenant") String tenant,
-                             final @PathParam("namespace") String namespace,
-                             final @PathParam("functionName") String functionName) {
-        functions().stopFunctionInstances(tenant, namespace, functionName, authParams());
+    public void stopFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @ApiOperation(value = "Start function instance", response = Void.class)
-    @ApiResponses(value = {
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 404, message = "The function does not exist"),
-            @ApiResponse(code = 500, message = "Internal server error")
-    })
+    @ApiResponses(value = { @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 404, message = "The function does not exist"), @ApiResponse(code = 500, message = "Internal server error") })
     @Path("/{tenant}/{namespace}/{functionName}/{instanceId}/start")
     @Consumes(MediaType.APPLICATION_JSON)
-    public void startFunction(final @PathParam("tenant") String tenant,
-                              final @PathParam("namespace") String namespace,
-                              final @PathParam("functionName") String functionName,
-                              final @PathParam("instanceId") String instanceId) {
-        functions().startFunctionInstance(tenant, namespace, functionName, instanceId,
-                this.uri.getRequestUri(), authParams());
+    public void startFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @PathParam("instanceId") final String instanceId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @ApiOperation(value = "Start all function instances", response = Void.class)
-    @ApiResponses(value = {
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 404, message = "The function does not exist"),
-            @ApiResponse(code = 500, message = "Internal server error")
-    })
+    @ApiResponses(value = { @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 404, message = "The function does not exist"), @ApiResponse(code = 500, message = "Internal server error") })
     @Path("/{tenant}/{namespace}/{functionName}/start")
     @Consumes(MediaType.APPLICATION_JSON)
-    public void startFunction(final @PathParam("tenant") String tenant,
-                              final @PathParam("namespace") String namespace,
-                              final @PathParam("functionName") String functionName) {
-        functions().startFunctionInstances(tenant, namespace, functionName, authParams());
+    public void startFunction(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @Path("/upload")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public void uploadFunction(final @FormDataParam("data") InputStream uploadedInputStream,
-                               final @FormDataParam("path") String path) {
-        functions().uploadFunction(uploadedInputStream, path, authParams());
+    public void uploadFunction(@FormDataParam("data") final InputStream uploadedInputStream, @FormDataParam("path") final String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/download")
-    public StreamingOutput downloadFunction(final @QueryParam("path") String path) {
-        return functions().downloadFunction(path, authParams());
+    public StreamingOutput downloadFunction(@QueryParam("path") final String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
-    @ApiOperation(
-            value = "Downloads Pulsar Function file data",
-            hidden = true
-    )
+    @ApiOperation(value = "Downloads Pulsar Function file data", hidden = true)
     @Path("/{tenant}/{namespace}/{functionName}/download")
-    public StreamingOutput downloadFunction(
-            @ApiParam(value = "The tenant of functions")
-            final @PathParam("tenant") String tenant,
-            @ApiParam(value = "The namespace of functions")
-            final @PathParam("namespace") String namespace,
-            @ApiParam(value = "The name of functions")
-            final @PathParam("functionName") String functionName,
-            @ApiParam(value = "Whether to download the transform function")
-            final @QueryParam("transform-function") boolean transformFunction) {
-
-        return functions()
-                .downloadFunction(tenant, namespace, functionName, authParams(), transformFunction);
+    public StreamingOutput downloadFunction(@ApiParam(value = "The tenant of functions") @PathParam("tenant") final String tenant, @ApiParam(value = "The namespace of functions") @PathParam("namespace") final String namespace, @ApiParam(value = "The name of functions") @PathParam("functionName") final String functionName, @ApiParam(value = "Whether to download the transform function") @QueryParam("transform-function") final boolean transformFunction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
@@ -358,75 +222,41 @@ public class FunctionsApiV3Resource extends FunctionApiResource {
     }
 
     @POST
-    @ApiOperation(
-        value = "Reload the built-in Functions"
-    )
-    @ApiResponses(value = {
-        @ApiResponse(code = 401, message = "This operation requires super-user access"),
-        @ApiResponse(code = 503, message = "Function worker service is now initializing. Please try again later."),
-        @ApiResponse(code = 500, message = "Internal server error")
-    })
+    @ApiOperation(value = "Reload the built-in Functions")
+    @ApiResponses(value = { @ApiResponse(code = 401, message = "This operation requires super-user access"), @ApiResponse(code = 503, message = "Function worker service is now initializing. Please try again later."), @ApiResponse(code = 500, message = "Internal server error") })
     @Path("/builtins/reload")
     public void reloadBuiltinFunctions() throws IOException {
-        functions().reloadBuiltinFunctions(authParams());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
-    @ApiOperation(
-        value = "Fetches the list of built-in Pulsar functions",
-        response = FunctionDefinition.class,
-        responseContainer = "List"
-    )
-    @ApiResponses(value = {
-        @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"),
-        @ApiResponse(code = 400, message = "Invalid request"),
-        @ApiResponse(code = 408, message = "Request timeout")
-    })
+    @ApiOperation(value = "Fetches the list of built-in Pulsar functions", response = FunctionDefinition.class, responseContainer = "List")
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "The requester doesn't have admin permissions"), @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 408, message = "Request timeout") })
     @Path("/builtins")
     @Produces(MediaType.APPLICATION_JSON)
     public List<FunctionDefinition> getBuiltinFunctions() {
-        return functions().getBuiltinFunctions(authParams());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/{tenant}/{namespace}/{functionName}/state/{key}")
-    public FunctionState getFunctionState(final @PathParam("tenant") String tenant,
-                                          final @PathParam("namespace") String namespace,
-                                          final @PathParam("functionName") String functionName,
-                                          final @PathParam("key") String key) throws IOException {
-        return functions().getFunctionState(tenant, namespace, functionName, key, authParams());
+    public FunctionState getFunctionState(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @PathParam("key") final String key) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @Path("/{tenant}/{namespace}/{functionName}/state/{key}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public void putFunctionState(final @PathParam("tenant") String tenant,
-                                 final @PathParam("namespace") String namespace,
-                                 final @PathParam("functionName") String functionName,
-                                 final @PathParam("key") String key,
-                                 final @FormDataParam("state") FunctionState stateJson) throws IOException {
-        functions().putFunctionState(tenant, namespace, functionName, key, stateJson, authParams());
+    public void putFunctionState(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @PathParam("key") final String key, @FormDataParam("state") final FunctionState stateJson) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @PUT
     @ApiOperation(value = "Updates a Pulsar Function on the worker leader", hidden = true)
-    @ApiResponses(value = {
-            @ApiResponse(code = 403, message = "The requester doesn't have super-user permissions"),
-            @ApiResponse(code = 404, message = "The function does not exist"),
-            @ApiResponse(code = 400, message = "Invalid request"),
-            @ApiResponse(code = 307, message = "Redirecting to the worker leader"),
-            @ApiResponse(code = 200, message = "Pulsar Function successfully updated")
-    })
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "The requester doesn't have super-user permissions"), @ApiResponse(code = 404, message = "The function does not exist"), @ApiResponse(code = 400, message = "Invalid request"), @ApiResponse(code = 307, message = "Redirecting to the worker leader"), @ApiResponse(code = 200, message = "Pulsar Function successfully updated") })
     @Path("/leader/{tenant}/{namespace}/{functionName}")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public void updateFunctionOnWorkerLeader(final @PathParam("tenant") String tenant,
-                                             final @PathParam("namespace") String namespace,
-                                             final @PathParam("functionName") String functionName,
-                                             final @FormDataParam("functionMetaData")
-                                                     InputStream uploadedInputStream,
-                                             final @FormDataParam("delete") boolean delete) {
-
-        functions().updateFunctionOnWorkerLeader(tenant, namespace, functionName, uploadedInputStream,
-                delete, uri.getRequestUri(), authParams());
+    public void updateFunctionOnWorkerLeader(@PathParam("tenant") final String tenant, @PathParam("namespace") final String namespace, @PathParam("functionName") final String functionName, @FormDataParam("functionMetaData") final InputStream uploadedInputStream, @FormDataParam("delete") final boolean delete) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

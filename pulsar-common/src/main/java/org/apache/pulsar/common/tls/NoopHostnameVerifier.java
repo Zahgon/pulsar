@@ -19,7 +19,6 @@
 /**
  * From Apache HTTP client
  */
-
 package org.apache.pulsar.common.tls;
 
 import javax.net.ssl.HostnameVerifier;
@@ -31,12 +30,11 @@ public class NoopHostnameVerifier implements HostnameVerifier {
 
     @Override
     public boolean verify(final String s, final SSLSession sslSession) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final String toString() {
-        return "NO_OP";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

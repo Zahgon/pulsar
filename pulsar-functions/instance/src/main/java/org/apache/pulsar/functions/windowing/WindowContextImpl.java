@@ -37,146 +37,146 @@ public class WindowContextImpl implements WindowContext {
 
     @Override
     public String getTenant() {
-        return this.context.getTenant();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getNamespace() {
-        return this.context.getNamespace();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getFunctionName() {
-        return this.context.getFunctionName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getFunctionId() {
-        return this.context.getFunctionId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getInstanceId() {
-        return this.context.getInstanceId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumInstances() {
-        return this.context.getNumInstances();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getFunctionVersion() {
-        return this.context.getFunctionVersion();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Collection<String> getInputTopics() {
-        return this.context.getInputTopics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getOutputTopic() {
-        return this.context.getOutputTopic();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getOutputSchemaType() {
-        return this.context.getOutputSchemaType();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Logger getLogger() {
-        return this.context.getLogger();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSecret(String secretName) {
-        return this.context.getSecret(secretName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrCounter(String key, long amount) {
-        this.context.incrCounter(key, amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> incrCounterAsync(String key, long amount) {
-        return this.context.incrCounterAsync(key, amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCounter(String key) {
-        return this.context.getCounter(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getCounterAsync(String key) {
-        return this.context.getCounterAsync(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void putState(String key, ByteBuffer value) {
-        this.context.putState(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> putStateAsync(String key, ByteBuffer value) {
-        return this.context.putStateAsync(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuffer getState(String key) {
-        return this.context.getState(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ByteBuffer> getStateAsync(String key) {
-        return this.context.getStateAsync(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteState(String key) {
-        this.context.deleteState(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteStateAsync(String key) {
-        return this.context.deleteStateAsync(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, Object> getUserConfigMap() {
-        return this.context.getUserConfigMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getUserConfigValue(String key) {
-        return this.context.getUserConfigValue(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getUserConfigValueOrDefault(String key, Object defaultValue) {
-        return this.context.getUserConfigValueOrDefault(key, defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordMetric(String metricName, double value) {
-        this.context.recordMetric(metricName, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void fatal(Throwable t) {
-        this.context.fatal(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> CompletableFuture<Void> publish(String topicName, T object) {
-        return this.context.publish(topicName, object);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> publish(String topicName, Object object, String schemaOrSerdeClassName) {
-        return this.context.publish(topicName, object, schemaOrSerdeClassName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

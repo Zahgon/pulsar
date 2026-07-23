@@ -27,24 +27,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class RetryUtil {
+
     private static final Logger log = LoggerFactory.getLogger(RetryUtil.class);
 
-    public static <T> void retryAsynchronously(Supplier<CompletableFuture<T>> supplier, Backoff backoff,
-                                               ScheduledExecutorService scheduledExecutorService,
-                                               CompletableFuture<T> callback) {
-        if (backoff.getMax().isZero() || backoff.getMax().isNegative()) {
-            throw new IllegalArgumentException("Illegal max retry time");
-        }
-        if (backoff.getInitial().isZero() || backoff.getInitial().isNegative()) {
-            throw new IllegalArgumentException("Illegal initial time");
-        }
-        scheduledExecutorService.execute(() ->
-                executeWithRetry(supplier, backoff, scheduledExecutorService, callback));
+    public static <T> void retryAsynchronously(Supplier<CompletableFuture<T>> supplier, Backoff backoff, ScheduledExecutorService scheduledExecutorService, CompletableFuture<T> callback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static <T> void executeWithRetry(Supplier<CompletableFuture<T>> supplier, Backoff backoff,
-                                             ScheduledExecutorService scheduledExecutorService,
-                                             CompletableFuture<T> callback) {
+    private static <T> void executeWithRetry(Supplier<CompletableFuture<T>> supplier, Backoff backoff, ScheduledExecutorService scheduledExecutorService, CompletableFuture<T> callback) {
         supplier.get().whenComplete((result, e) -> {
             if (e != null) {
                 long next = backoff.next().toMillis();
@@ -53,14 +43,11 @@ public class RetryUtil {
                     callback.completeExceptionally(e);
                 } else {
                     log.warn("Execution with retry fail, because of {}, will retry in {} ms", e.getMessage(), next);
-                    scheduledExecutorService.schedule(() ->
-                                    executeWithRetry(supplier, backoff, scheduledExecutorService, callback),
-                            next, TimeUnit.MILLISECONDS);
+                    scheduledExecutorService.schedule(() -> executeWithRetry(supplier, backoff, scheduledExecutorService, callback), next, TimeUnit.MILLISECONDS);
                 }
                 return;
             }
             callback.complete(result);
         });
     }
-
 }

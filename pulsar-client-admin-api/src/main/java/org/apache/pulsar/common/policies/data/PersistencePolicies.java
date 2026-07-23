@@ -27,23 +27,26 @@ import lombok.ToString;
  */
 @ToString
 public class PersistencePolicies implements Cloneable {
+
     private int bookkeeperEnsemble;
+
     private int bookkeeperWriteQuorum;
+
     private int bookkeeperAckQuorum;
+
     private double managedLedgerMaxMarkDeleteRate;
+
     private String managedLedgerStorageClassName;
 
     public PersistencePolicies() {
         this(2, 2, 2, -1, null);
     }
 
-    public PersistencePolicies(int bookkeeperEnsemble, int bookkeeperWriteQuorum, int bookkeeperAckQuorum,
-                               double managedLedgerMaxMarkDeleteRate) {
+    public PersistencePolicies(int bookkeeperEnsemble, int bookkeeperWriteQuorum, int bookkeeperAckQuorum, double managedLedgerMaxMarkDeleteRate) {
         this(bookkeeperEnsemble, bookkeeperWriteQuorum, bookkeeperAckQuorum, managedLedgerMaxMarkDeleteRate, null);
     }
 
-    public PersistencePolicies(int bookkeeperEnsemble, int bookkeeperWriteQuorum, int bookkeeperAckQuorum,
-            double managedLedgerMaxMarkDeleteRate, String managedLedgerStorageClassName) {
+    public PersistencePolicies(int bookkeeperEnsemble, int bookkeeperWriteQuorum, int bookkeeperAckQuorum, double managedLedgerMaxMarkDeleteRate, String managedLedgerStorageClassName) {
         this.bookkeeperEnsemble = bookkeeperEnsemble;
         this.bookkeeperWriteQuorum = bookkeeperWriteQuorum;
         this.bookkeeperAckQuorum = bookkeeperAckQuorum;
@@ -52,47 +55,38 @@ public class PersistencePolicies implements Cloneable {
     }
 
     public int getBookkeeperEnsemble() {
-        return bookkeeperEnsemble;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getBookkeeperWriteQuorum() {
-        return bookkeeperWriteQuorum;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getBookkeeperAckQuorum() {
-        return bookkeeperAckQuorum;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getManagedLedgerMaxMarkDeleteRate() {
-        return managedLedgerMaxMarkDeleteRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getManagedLedgerStorageClassName() {
-        return managedLedgerStorageClassName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
     @Override
     protected PersistencePolicies clone() {
-        return PersistencePolicies.class.cast(super.clone());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(bookkeeperEnsemble, bookkeeperWriteQuorum,
-                bookkeeperAckQuorum, managedLedgerMaxMarkDeleteRate, managedLedgerStorageClassName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof PersistencePolicies) {
-            PersistencePolicies other = (PersistencePolicies) obj;
-            return bookkeeperEnsemble == other.bookkeeperEnsemble
-                    && bookkeeperWriteQuorum == other.bookkeeperWriteQuorum
-                    && bookkeeperAckQuorum == other.bookkeeperAckQuorum
-                    && managedLedgerMaxMarkDeleteRate == other.managedLedgerMaxMarkDeleteRate
-                    && managedLedgerStorageClassName == other.managedLedgerStorageClassName;
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

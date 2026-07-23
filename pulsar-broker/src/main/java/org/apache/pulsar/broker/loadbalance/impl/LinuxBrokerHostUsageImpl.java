@@ -42,36 +42,37 @@ import org.apache.pulsar.broker.loadbalance.LinuxInfoUtils;
 import org.apache.pulsar.policies.data.loadbalancer.ResourceUsage;
 import org.apache.pulsar.policies.data.loadbalancer.SystemResourceUsage;
 
-
 /**
  * Class that will return the broker host usage.
  */
 @Slf4j
 public class LinuxBrokerHostUsageImpl implements BrokerHostUsage {
+
     private long lastCollection;
+
     private double lastTotalNicUsageTx;
+
     private double lastTotalNicUsageRx;
+
     private double lastCpuUsage;
+
     private double lastCpuTotalTime;
+
     private OperatingSystemMXBean systemBean;
+
     private SystemResourceUsage usage;
+
     private final Optional<Double> overrideBrokerNicSpeedGbps;
+
     private final List<String> overrideBrokerNics;
+
     private final boolean isCGroupsEnabled;
 
     public LinuxBrokerHostUsageImpl(PulsarService pulsar) {
-        this(
-            pulsar.getConfiguration().getLoadBalancerHostUsageCheckIntervalMinutes(),
-            pulsar.getConfiguration().getLoadBalancerOverrideBrokerNicSpeedGbps(),
-            pulsar.getConfiguration().getLoadBalancerOverrideBrokerNics(),
-            pulsar.getLoadManagerExecutor()
-        );
+        this(pulsar.getConfiguration().getLoadBalancerHostUsageCheckIntervalMinutes(), pulsar.getConfiguration().getLoadBalancerOverrideBrokerNicSpeedGbps(), pulsar.getConfiguration().getLoadBalancerOverrideBrokerNics(), pulsar.getLoadManagerExecutor());
     }
 
-    public LinuxBrokerHostUsageImpl(int hostUsageCheckIntervalMin,
-                                    Optional<Double> overrideBrokerNicSpeedGbps,
-                                    List<String> overrideBrokerNics,
-                                    ScheduledExecutorService executorService) {
+    public LinuxBrokerHostUsageImpl(int hostUsageCheckIntervalMin, Optional<Double> overrideBrokerNicSpeedGbps, List<String> overrideBrokerNics, ScheduledExecutorService executorService) {
         this.systemBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
         this.lastCollection = 0L;
         this.usage = new SystemResourceUsage();
@@ -80,59 +81,22 @@ public class LinuxBrokerHostUsageImpl implements BrokerHostUsage {
         this.isCGroupsEnabled = isCGroupEnabled();
         // Call now to initialize values before the constructor returns
         calculateBrokerHostUsage();
-        executorService.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::calculateBrokerHostUsage),
-                hostUsageCheckIntervalMin,
-                hostUsageCheckIntervalMin, TimeUnit.MINUTES);
+        executorService.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::calculateBrokerHostUsage), hostUsageCheckIntervalMin, hostUsageCheckIntervalMin, TimeUnit.MINUTES);
     }
 
     @Override
     public SystemResourceUsage getBrokerHostUsage() {
-        return usage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void calculateBrokerHostUsage() {
-        List<String> nics = !overrideBrokerNics.isEmpty() ? overrideBrokerNics : getUsablePhysicalNICs();
-        double totalNicLimit = getTotalNicLimitWithConfiguration(nics);
-        double totalNicUsageTx = getTotalNicUsage(nics, NICUsageType.TX, BitRateUnit.Kilobit);
-        double totalNicUsageRx = getTotalNicUsage(nics, NICUsageType.RX, BitRateUnit.Kilobit);
-        double totalCpuLimit = getTotalCpuLimit(isCGroupsEnabled);
-        long now = System.currentTimeMillis();
-        double elapsedSeconds = (now - lastCollection) / 1000d;
-        if (elapsedSeconds <= 0) {
-            log.warn("elapsedSeconds {} is not expected, skip this round of calculateBrokerHostUsage", elapsedSeconds);
-            return;
-        }
-        SystemResourceUsage usage = new SystemResourceUsage();
-        double cpuUsage = getTotalCpuUsage(elapsedSeconds);
-
-        if (lastCollection == 0L) {
-            usage.setMemory(getMemUsage());
-            usage.setBandwidthIn(new ResourceUsage(0d, totalNicLimit));
-            usage.setBandwidthOut(new ResourceUsage(0d, totalNicLimit));
-        } else {
-            double nicUsageTx = (totalNicUsageTx - lastTotalNicUsageTx) / elapsedSeconds;
-            double nicUsageRx = (totalNicUsageRx - lastTotalNicUsageRx) / elapsedSeconds;
-
-            usage.setMemory(getMemUsage());
-            usage.setBandwidthIn(new ResourceUsage(nicUsageRx, totalNicLimit));
-            usage.setBandwidthOut(new ResourceUsage(nicUsageTx, totalNicLimit));
-        }
-        usage.setCpu(new ResourceUsage(cpuUsage, totalCpuLimit));
-
-        lastTotalNicUsageTx = totalNicUsageTx;
-        lastTotalNicUsageRx = totalNicUsageRx;
-        lastCollection = System.currentTimeMillis();
-        this.usage = usage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     double getTotalNicLimitWithConfiguration(List<String> nics) {
-        // Use the override value as configured. Return the total max speed across all available NICs, converted
-        // from Gbps into Kbps
-        return overrideBrokerNicSpeedGbps.map(BitRateUnit.Gigabit::toKilobit)
-                .map(speed -> speed * nics.size())
-                .orElseGet(() -> getTotalNicLimit(nics, BitRateUnit.Kilobit));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private double getTotalCpuUsage(double elapsedTimeSeconds) {
@@ -167,8 +131,7 @@ public class LinuxBrokerHostUsageImpl implements BrokerHostUsage {
         if (cpuUsageForEntireHost.isEmpty()) {
             return -1;
         }
-        double currentUsage = (cpuUsageForEntireHost.getUsage() - lastCpuUsage)
-                / (cpuUsageForEntireHost.getTotal() - lastCpuTotalTime) * getTotalCpuLimit(isCGroupsEnabled);
+        double currentUsage = (cpuUsageForEntireHost.getUsage() - lastCpuUsage) / (cpuUsageForEntireHost.getTotal() - lastCpuTotalTime) * getTotalCpuLimit(isCGroupsEnabled);
         lastCpuUsage = cpuUsageForEntireHost.getUsage();
         lastCpuTotalTime = cpuUsageForEntireHost.getTotal();
         return currentUsage;
@@ -179,5 +142,4 @@ public class LinuxBrokerHostUsageImpl implements BrokerHostUsage {
         double free = ((double) systemBean.getFreePhysicalMemorySize()) / (1024 * 1024);
         return new ResourceUsage(total - free, total);
     }
-
 }

@@ -26,6 +26,7 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceAudience.Public
 @InterfaceStability.Stable
 public enum OffloadedReadPriority {
+
     /**
      * For offloaded messages, readers will try to read from bookkeeper at first,
      * if messages not exist at bookkeeper then read from offloaded storage.
@@ -44,29 +45,19 @@ public enum OffloadedReadPriority {
     }
 
     public boolean equalsName(String otherName) {
-        return value.equals(otherName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static OffloadedReadPriority fromString(String str) {
-        for (OffloadedReadPriority value : OffloadedReadPriority.values()) {
-            if (value.value.equals(str)) {
-                return value;
-            }
-        }
-
-        throw new IllegalArgumentException("--offloadedReadPriority parameter must be one of "
-                + Arrays.stream(OffloadedReadPriority.values())
-                .map(OffloadedReadPriority::toString)
-                .collect(Collectors.joining(","))
-                + " but got: " + str);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getValue() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

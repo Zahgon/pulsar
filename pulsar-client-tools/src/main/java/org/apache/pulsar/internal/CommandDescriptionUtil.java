@@ -22,19 +22,12 @@ import picocli.CommandLine;
 import picocli.CommandLine.Model.ArgSpec;
 
 public class CommandDescriptionUtil {
+
     public static String getCommandDescription(CommandLine commandLine) {
-        String[] description = commandLine.getCommandSpec().usageMessage().description();
-        if (description != null && description.length != 0) {
-            return description[0];
-        }
-        return "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getArgDescription(ArgSpec argSpec) {
-        String[] description = argSpec.description();
-        if (description != null && description.length != 0) {
-            return description[0];
-        }
-        return "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

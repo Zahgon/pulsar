@@ -34,13 +34,14 @@ public class CmdFunctionWorker extends CmdBase {
      */
     @Getter
     abstract class BaseCommand extends CliCommand {
+
         @Override
         void run() throws Exception {
-            processArguments();
-            runCmd();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void processArguments() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void runCmd() throws Exception;
@@ -51,7 +52,7 @@ public class CmdFunctionWorker extends CmdBase {
 
         @Override
         void runCmd() throws Exception {
-            print(getAdmin().worker().getFunctionsStats());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -60,7 +61,7 @@ public class CmdFunctionWorker extends CmdBase {
 
         @Override
         void runCmd() throws Exception {
-            print(getAdmin().worker().getMetrics());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -69,7 +70,7 @@ public class CmdFunctionWorker extends CmdBase {
 
         @Override
         void runCmd() throws Exception {
-            print(getAdmin().worker().getCluster());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -78,17 +79,16 @@ public class CmdFunctionWorker extends CmdBase {
 
         @Override
         void runCmd() throws Exception {
-            print(getAdmin().worker().getClusterLeader());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the assignments of the functions across the worker cluster")
     class GetFunctionAssignments extends BaseCommand {
 
-
         @Override
         void runCmd() throws Exception {
-            print(getAdmin().worker().getAssignments());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -97,8 +97,7 @@ public class CmdFunctionWorker extends CmdBase {
 
         @Override
         void runCmd() throws Exception {
-            getAdmin().worker().rebalance();
-            print("Rebalance command sent successfully");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -111,5 +110,4 @@ public class CmdFunctionWorker extends CmdBase {
         addCommand("get-function-assignments", new GetFunctionAssignments());
         addCommand("rebalance", new Rebalance());
     }
-
 }

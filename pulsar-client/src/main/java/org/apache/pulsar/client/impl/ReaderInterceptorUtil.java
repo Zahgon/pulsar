@@ -28,62 +28,52 @@ import org.apache.pulsar.client.api.MessageId;
 import org.apache.pulsar.client.api.Reader;
 import org.apache.pulsar.client.api.ReaderInterceptor;
 
-
 /**
  * ReaderInterceptorUtil is used to wrap ReaderInterceptor by ConsumerInterceptor.
  */
 public class ReaderInterceptorUtil {
 
-    public static <T> ConsumerInterceptors<T> convertToConsumerInterceptors(
-            Reader<T> reader, List<ReaderInterceptor<T>> interceptorList) {
-        if (interceptorList == null || interceptorList.isEmpty()) {
-            return null;
-        }
-        List<ConsumerInterceptor<T>> consumerInterceptorList = new ArrayList<>(interceptorList.size());
-        for (ReaderInterceptor<T> readerInterceptor : interceptorList) {
-            consumerInterceptorList.add(getInterceptor(reader, readerInterceptor));
-        }
-        return new ConsumerInterceptors<>(consumerInterceptorList);
+    public static <T> ConsumerInterceptors<T> convertToConsumerInterceptors(Reader<T> reader, List<ReaderInterceptor<T>> interceptorList) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static <T> ConsumerInterceptor<T> getInterceptor(Reader<T> reader, ReaderInterceptor<T> readerInterceptor) {
         return new ConsumerInterceptor<T>() {
+
             @Override
             public void close() {
-                readerInterceptor.close();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public Message<T> beforeConsume(Consumer<T> consumer, Message<T> message) {
-                return readerInterceptor.beforeRead(reader, message);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onAcknowledge(Consumer<T> consumer, MessageId messageId, Throwable exception) {
-                // nothing to do
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
-            public void onAcknowledgeCumulative(Consumer<T> consumer,
-                                                MessageId messageId, Throwable exception) {
-                // nothing to do
+            public void onAcknowledgeCumulative(Consumer<T> consumer, MessageId messageId, Throwable exception) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNegativeAcksSend(Consumer<T> consumer, Set<MessageId> set) {
-                // nothing to do
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onAckTimeoutSend(Consumer<T> consumer, Set<MessageId> set) {
-                // nothing to do
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onPartitionsChange(String topicName, int partitions) {
-                readerInterceptor.onPartitionsChange(topicName, partitions);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
-
 }

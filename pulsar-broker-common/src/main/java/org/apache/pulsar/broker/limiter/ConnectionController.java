@@ -45,19 +45,26 @@ public interface ConnectionController {
     void decreaseConnection(SocketAddress remoteAddress);
 
     enum State {
-        OK, REACH_MAX_CONNECTION_PER_IP, REACH_MAX_CONNECTION;
+
+        OK, REACH_MAX_CONNECTION_PER_IP, REACH_MAX_CONNECTION
     }
 
-
     class DefaultConnectionController implements ConnectionController {
+
         private static final Logger log = LoggerFactory.getLogger(DefaultConnectionController.class);
+
         private static final Map<String, MutableInt> CONNECTIONS = new HashMap<>();
+
         private static final ReentrantLock lock = new ReentrantLock();
+
         private static int totalConnectionNum = 0;
 
         private final int maxConnections;
+
         private final int maxConnectionPerIp;
+
         private final boolean maxConnectionsLimitEnabled;
+
         private final boolean maxConnectionsLimitPerIpEnabled;
 
         public DefaultConnectionController(int maxConnections, int maxConnectionPerIp) {
@@ -69,63 +76,12 @@ public interface ConnectionController {
 
         @Override
         public State increaseConnection(SocketAddress remoteAddress) {
-            if (!maxConnectionsLimitEnabled && !maxConnectionsLimitPerIpEnabled) {
-                return State.OK;
-            }
-            if (!(remoteAddress instanceof InetSocketAddress)
-                    || !isLegalIpAddress(((InetSocketAddress) remoteAddress).getHostString())) {
-                return State.OK;
-            }
-            lock.lock();
-            try {
-                String ip = ((InetSocketAddress) remoteAddress).getHostString();
-                if (maxConnectionsLimitPerIpEnabled) {
-                    CONNECTIONS.computeIfAbsent(ip, (x) -> new MutableInt(0)).increment();
-                }
-                if (maxConnectionsLimitEnabled) {
-                    totalConnectionNum++;
-                }
-                if (maxConnectionsLimitEnabled && totalConnectionNum > maxConnections) {
-                    log.info("Reject connect request from {}, because reached the maximum number of connections {}",
-                            remoteAddress, totalConnectionNum);
-                    return State.REACH_MAX_CONNECTION;
-                }
-                if (maxConnectionsLimitPerIpEnabled && CONNECTIONS.get(ip).getValue() > maxConnectionPerIp) {
-                    log.info("Reject connect request from {}, because reached the maximum number "
-                                    + "of connections per Ip {}",
-                            remoteAddress, CONNECTIONS.get(ip).getValue());
-                    return State.REACH_MAX_CONNECTION_PER_IP;
-                }
-            } catch (Exception e) {
-                log.error("increase connection failed", e);
-            } finally {
-                lock.unlock();
-            }
-            return State.OK;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void decreaseConnection(SocketAddress remoteAddress) {
-            if (!maxConnectionsLimitEnabled && !maxConnectionsLimitPerIpEnabled) {
-                return;
-            }
-            if (!(remoteAddress instanceof InetSocketAddress)
-                    || !isLegalIpAddress(((InetSocketAddress) remoteAddress).getHostString())) {
-                return;
-            }
-            lock.lock();
-            try {
-                String ip = ((InetSocketAddress) remoteAddress).getHostString();
-                MutableInt mutableInt = CONNECTIONS.get(ip);
-                if (maxConnectionsLimitPerIpEnabled && mutableInt != null && mutableInt.decrementAndGet() <= 0) {
-                    CONNECTIONS.remove(ip);
-                }
-                if (maxConnectionsLimitEnabled) {
-                    totalConnectionNum--;
-                }
-            } finally {
-                lock.unlock();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private boolean isLegalIpAddress(String address) {
@@ -134,15 +90,12 @@ public interface ConnectionController {
 
         @VisibleForTesting
         public static int getTotalConnectionNum() {
-            return totalConnectionNum;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @VisibleForTesting
         public static Map<String, MutableInt> getConnections() {
-            return CONNECTIONS;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
-
-
 }

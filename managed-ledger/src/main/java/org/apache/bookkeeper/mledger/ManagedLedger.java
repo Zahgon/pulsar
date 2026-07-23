@@ -134,8 +134,7 @@ public interface ManagedLedger {
      * @return the Position at which the entry has been inserted
      * @throws ManagedLedgerException
      */
-    Position addEntry(byte[] data, int numberOfMessages, int offset, int length) throws InterruptedException,
-            ManagedLedgerException;
+    Position addEntry(byte[] data, int numberOfMessages, int offset, int length) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Append a new entry asynchronously.
@@ -171,9 +170,7 @@ public interface ManagedLedger {
      * @param ctx
      *            opaque context
      */
-    void asyncAddEntry(byte[] data, int numberOfMessages, int offset, int length, AddEntryCallback callback,
-                       Object ctx);
-
+    void asyncAddEntry(byte[] data, int numberOfMessages, int offset, int length, AddEntryCallback callback, Object ctx);
 
     /**
      * Append a new entry asynchronously.
@@ -228,8 +225,7 @@ public interface ManagedLedger {
      * @return the ManagedCursor
      * @throws ManagedLedgerException
      */
-    ManagedCursor openCursor(String name, InitialPosition initialPosition) throws InterruptedException,
-            ManagedLedgerException;
+    ManagedCursor openCursor(String name, InitialPosition initialPosition) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Open a ManagedCursor in this ManagedLedger.
@@ -248,9 +244,7 @@ public interface ManagedLedger {
      * @return the ManagedCursor
      * @throws ManagedLedgerException
      */
-    ManagedCursor openCursor(String name, InitialPosition initialPosition, Map<String, Long> properties,
-                             Map<String, String> cursorProperties)
-            throws InterruptedException, ManagedLedgerException;
+    ManagedCursor openCursor(String name, InitialPosition initialPosition, Map<String, Long> properties, Map<String, String> cursorProperties) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Creates a new cursor whose metadata is not backed by durable storage. A caller can treat the non-durable cursor
@@ -268,9 +262,10 @@ public interface ManagedLedger {
      * @return the new NonDurableCursor
      */
     ManagedCursor newNonDurableCursor(Position startCursorPosition) throws ManagedLedgerException;
+
     ManagedCursor newNonDurableCursor(Position startPosition, String subscriptionName) throws ManagedLedgerException;
-    ManagedCursor newNonDurableCursor(Position startPosition, String subscriptionName, InitialPosition initialPosition,
-                                      boolean isReadCompacted) throws ManagedLedgerException;
+
+    ManagedCursor newNonDurableCursor(Position startPosition, String subscriptionName, InitialPosition initialPosition, boolean isReadCompacted) throws ManagedLedgerException;
 
     /**
      * Delete a ManagedCursor asynchronously.
@@ -348,8 +343,7 @@ public interface ManagedLedger {
      * @param ctx
      *            opaque context
      */
-    void asyncOpenCursor(String name, InitialPosition initialPosition, Map<String, Long> properties,
-                         Map<String, String> cursorProperties, OpenCursorCallback callback, Object ctx);
+    void asyncOpenCursor(String name, InitialPosition initialPosition, Map<String, Long> properties, Map<String, String> cursorProperties, OpenCursorCallback callback, Object ctx);
 
     /**
      * Get a list of all the cursors reading from this ManagedLedger.
@@ -421,21 +415,8 @@ public interface ManagedLedger {
      */
     long getOffloadedSize();
 
-    /**
-     * Resets the exception thrown by the PayloadProcessor during an add entry operation to null.
-     * <p>
-     * **Context:** When an add entry operation fails due to an interceptor, all subsequent incoming add entry
-     * operations will also fail. This behavior ensures message ordering and consistency.
-     * <p>
-     * **Important:** This method MUST only be called after all pending add operations are fully completed
-     * (e.g., after a Topic is unfenced). Calling it prematurely will prevent the Managed Ledger (ML)
-     * from being able to write indefinitely.
-     * <p>
-     * **Implementation Note:** Downstream projects that support the ML PayloadProcessor should implement
-     * this method. Otherwise, do not implement it.
-     */
     default void unfenceForInterceptorException() {
-        // Default implementation does nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -446,7 +427,7 @@ public interface ManagedLedger {
     long getLastOffloadedLedgerId();
 
     /**
-    * Get last suceessful offloaded timestamp. If no successful offload, it returns 0.
+     * Get last suceessful offloaded timestamp. If no successful offload, it returns 0.
      *
      * @return last successful offloaded timestamp
      */
@@ -462,7 +443,6 @@ public interface ManagedLedger {
     void asyncTerminate(TerminateCallback callback, Object ctx);
 
     CompletableFuture<Position> asyncMigrate();
-
 
     /**
      * Add a property to the specified LedgerInfo.
@@ -643,7 +623,7 @@ public interface ManagedLedger {
      * @param value    value of property to add
      * @param callback a callback which will be supplied with the newest properties in managedLedger.
      * @param ctx      a context object which will be passed to the callback on completion.
-     **/
+     */
     void asyncSetProperty(String key, String value, AsyncCallbacks.UpdatePropertiesCallback callback, Object ctx);
 
     /**
@@ -680,8 +660,7 @@ public interface ManagedLedger {
      * @param callback   a callback which will be supplied with the newest properties in managedLedger.
      * @param ctx        a context object which will be passed to the callback on completion.
      */
-    void asyncSetProperties(Map<String, String> properties, AsyncCallbacks.UpdatePropertiesCallback callback,
-        Object ctx);
+    void asyncSetProperties(Map<String, String> properties, AsyncCallbacks.UpdatePropertiesCallback callback, Object ctx);
 
     /**
      * Trim consumed ledgers in background.
@@ -689,16 +668,13 @@ public interface ManagedLedger {
      */
     void trimConsumedLedgersInBackground(CompletableFuture<?> promise);
 
-    /**
-     * Rollover cursors in background if needed.
-     */
-    default void rolloverCursorsInBackground() {}
+    default void rolloverCursorsInBackground() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * If a ledger is lost, this ledger will be skipped after enabled "autoSkipNonRecoverableData", and the method is
-     * used to delete information about this ledger in the ManagedCursor.
-     */
-    default void skipNonRecoverableLedger(long ledgerId){}
+    default void skipNonRecoverableLedger(long ledgerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Roll current ledger if it is full.
@@ -708,12 +684,12 @@ public interface ManagedLedger {
 
     /**
      * Find position by sequenceId.
-     * */
+     */
     CompletableFuture<Position> asyncFindPosition(Predicate<Entry> predicate);
 
     /**
      * Get the ManagedLedgerInterceptor for ManagedLedger.
-     * */
+     */
     ManagedLedgerInterceptor getManagedLedgerInterceptor();
 
     /**
@@ -755,11 +731,8 @@ public interface ManagedLedger {
      */
     void checkCursorsToCacheEntries();
 
-    /**
-     * Get managed ledger attributes.
-     */
     default ManagedLedgerAttributes getManagedLedgerAttributes() {
-        return new ManagedLedgerAttributes(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void asyncReadEntry(Position position, AsyncCallbacks.ReadEntryCallback callback, Object ctx);
@@ -781,28 +754,17 @@ public interface ManagedLedger {
 
     long getCacheSize();
 
-    default CompletableFuture<Position> getLastDispatchablePosition(final Predicate<Entry> predicate,
-                                                                    final Position startPosition) {
-        return CompletableFuture.completedFuture(PositionFactory.EARLIEST);
+    default CompletableFuture<Position> getLastDispatchablePosition(final Predicate<Entry> predicate, final Position startPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Position getFirstPosition();
 
-    /**
-     * Get the timestamp in milliseconds of the last successful add entry operation.
-     *
-     * @return the last add entry time in milliseconds
-     */
     default long getLastAddEntryTime() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the creation timestamp of the managed ledger metadata, or 0 if not available.
-     *
-     * @return the creation timestamp in milliseconds, or 0 if not available
-     */
     default long getMetadataCreationTimestamp() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

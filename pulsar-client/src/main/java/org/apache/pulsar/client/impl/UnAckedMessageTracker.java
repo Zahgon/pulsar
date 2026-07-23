@@ -43,53 +43,60 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class UnAckedMessageTracker implements Closeable {
+
     private static final Logger log = LoggerFactory.getLogger(UnAckedMessageTracker.class);
 
     protected final HashMap<MessageId, HashSet<MessageId>> messageIdPartitionMap;
+
     protected final ArrayDeque<HashSet<MessageId>> timePartitions;
 
     protected final Lock readLock;
+
     protected final Lock writeLock;
 
-    public static final UnAckedMessageTrackerDisabled UNACKED_MESSAGE_TRACKER_DISABLED =
-            new UnAckedMessageTrackerDisabled();
+    public static final UnAckedMessageTrackerDisabled UNACKED_MESSAGE_TRACKER_DISABLED = new UnAckedMessageTrackerDisabled();
+
     protected final long ackTimeoutMillis;
+
     protected final long tickDurationInMs;
 
     private final Counter consumerAckTimeoutsCounter;
 
     private static class UnAckedMessageTrackerDisabled extends UnAckedMessageTracker {
+
         @Override
         public void clear() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         long size() {
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean add(MessageId m) {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean add(MessageId messageId, int redeliveryCount) {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean remove(MessageId m) {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int removeMessagesTill(MessageId msgId) {
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -105,78 +112,35 @@ public class UnAckedMessageTracker implements Closeable {
         this.consumerAckTimeoutsCounter = null;
     }
 
-    protected static final FastThreadLocal<HashSet<MessageId>> TL_MESSAGE_IDS_SET =
-            new FastThreadLocal<HashSet<MessageId>>() {
+    protected static final FastThreadLocal<HashSet<MessageId>> TL_MESSAGE_IDS_SET = new FastThreadLocal<HashSet<MessageId>>() {
+
         @Override
         protected HashSet<MessageId> initialValue() throws Exception {
-            return new HashSet<>();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
-    public UnAckedMessageTracker(PulsarClientImpl client, ConsumerBase<?> consumerBase,
-                                 ConsumerConfigurationData<?> conf) {
+    public UnAckedMessageTracker(PulsarClientImpl client, ConsumerBase<?> consumerBase, ConsumerConfigurationData<?> conf) {
         this.ackTimeoutMillis = conf.getAckTimeoutMillis();
         this.tickDurationInMs = Math.min(conf.getTickDurationMillis(), conf.getAckTimeoutMillis());
         checkArgument(tickDurationInMs > 0 && ackTimeoutMillis >= tickDurationInMs);
         ReentrantReadWriteLock readWriteLock = new ReentrantReadWriteLock();
         this.readLock = readWriteLock.readLock();
         this.writeLock = readWriteLock.writeLock();
-
         InstrumentProvider ip = client.instrumentProvider();
-        consumerAckTimeoutsCounter = ip.newCounter("pulsar.client.consumer.message.ack.timeout", Unit.Messages,
-                "The number of messages that were not acknowledged in the configured timeout period, hence, were "
-                        + "requested by the client to be redelivered",
-                consumerBase.getTopic(),
-                Attributes.builder().put("pulsar.subscription", consumerBase.getSubscription()).build());
-
+        consumerAckTimeoutsCounter = ip.newCounter("pulsar.client.consumer.message.ack.timeout", Unit.Messages, "The number of messages that were not acknowledged in the configured timeout period, hence, were " + "requested by the client to be redelivered", consumerBase.getTopic(), Attributes.builder().put("pulsar.subscription", consumerBase.getSubscription()).build());
         if (conf.getAckTimeoutRedeliveryBackoff() == null) {
             this.messageIdPartitionMap = new HashMap<>();
             this.timePartitions = new ArrayDeque<>();
-
             int blankPartitions = (int) Math.ceil((double) this.ackTimeoutMillis / this.tickDurationInMs);
             for (int i = 0; i < blankPartitions + 1; i++) {
                 timePartitions.add(new HashSet<>(16, 1));
             }
             timeout = client.timer().newTimeout(new TimerTask() {
+
                 @Override
                 public void run(Timeout t) throws Exception {
-                    if (t.isCancelled()) {
-                        return;
-                    }
-
-                    Set<MessageId> messageIds = TL_MESSAGE_IDS_SET.get();
-                    messageIds.clear();
-
-                    writeLock.lock();
-                    try {
-                        HashSet<MessageId> headPartition = timePartitions.removeFirst();
-                        if (!headPartition.isEmpty()) {
-                            consumerAckTimeoutsCounter.add(headPartition.size());
-                            log.info("[{}] {} messages will be re-delivered", consumerBase, headPartition.size());
-                            headPartition.forEach(messageId -> {
-                                if (messageId instanceof ChunkMessageIdImpl) {
-                                    addChunkedMessageIdsAndRemoveFromSequenceMap(messageId, messageIds, consumerBase);
-                                } else {
-                                    messageIds.add(messageId);
-                                }
-                                messageIdPartitionMap.remove(messageId);
-                            });
-                        }
-
-                        headPartition.clear();
-                        timePartitions.addLast(headPartition);
-                    } finally {
-                        try {
-                            timeout = client.timer().newTimeout(this, tickDurationInMs, TimeUnit.MILLISECONDS);
-                        } finally {
-                            writeLock.unlock();
-
-                            if (!messageIds.isEmpty()) {
-                                consumerBase.onAckTimeoutSend(messageIds);
-                                consumerBase.redeliverUnacknowledgedMessages(messageIds);
-                            }
-                        }
-                    }
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             }, this.tickDurationInMs, TimeUnit.MILLISECONDS);
         } else {
@@ -185,105 +149,36 @@ public class UnAckedMessageTracker implements Closeable {
         }
     }
 
-    public static void addChunkedMessageIdsAndRemoveFromSequenceMap(MessageId messageId, Set<MessageId> messageIds,
-                                                                    ConsumerBase<?> consumerBase) {
-        if (messageId instanceof MessageIdImpl) {
-            MessageIdImpl[] chunkedMsgIds = consumerBase.unAckedChunkedMessageIdSequenceMap
-                    .get((MessageIdImpl) messageId);
-            if (chunkedMsgIds != null && chunkedMsgIds.length > 0) {
-                Collections.addAll(messageIds, chunkedMsgIds);
-            }
-            consumerBase.unAckedChunkedMessageIdSequenceMap.remove((MessageIdImpl) messageId);
-        }
+    public static void addChunkedMessageIdsAndRemoveFromSequenceMap(MessageId messageId, Set<MessageId> messageIds, ConsumerBase<?> consumerBase) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void clear() {
-        writeLock.lock();
-        try {
-            messageIdPartitionMap.clear();
-            timePartitions.forEach(tp -> tp.clear());
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean add(MessageId messageId) {
-        if (messageId == null) {
-            return false;
-        }
-
-        writeLock.lock();
-        try {
-            HashSet<MessageId> partition = timePartitions.peekLast();
-            HashSet<MessageId> previousPartition = messageIdPartitionMap.putIfAbsent(messageId, partition);
-            if (previousPartition == null) {
-                return partition.add(messageId);
-            } else {
-                return false;
-            }
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean add(MessageId messageId, int redeliveryCount) {
-        return add(messageId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isEmpty() {
-        readLock.lock();
-        try {
-            return messageIdPartitionMap.isEmpty();
-        } finally {
-            readLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean remove(MessageId messageId) {
-        if (messageId == null) {
-            return false;
-        }
-
-        writeLock.lock();
-        try {
-            boolean removed = false;
-            HashSet<MessageId> exist = messageIdPartitionMap.remove(messageId);
-            if (exist != null) {
-                removed = exist.remove(messageId);
-            }
-            return removed;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long size() {
-        readLock.lock();
-        try {
-            return messageIdPartitionMap.size();
-        } finally {
-            readLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int removeMessagesTill(MessageId msgId) {
-        writeLock.lock();
-        try {
-            int removed = 0;
-            Iterator<Entry<MessageId, HashSet<MessageId>>> iterator = messageIdPartitionMap.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Entry<MessageId, HashSet<MessageId>> entry = iterator.next();
-                MessageId messageId = entry.getKey();
-                if (messageId.compareTo(msgId) <= 0) {
-                    entry.getValue().remove(messageId);
-                    iterator.remove();
-                    removed++;
-                }
-            }
-            return removed;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void stop() {
@@ -301,6 +196,6 @@ public class UnAckedMessageTracker implements Closeable {
 
     @Override
     public void close() {
-        stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

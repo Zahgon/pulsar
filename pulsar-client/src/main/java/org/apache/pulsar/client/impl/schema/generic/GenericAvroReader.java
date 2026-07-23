@@ -37,15 +37,20 @@ import org.apache.pulsar.client.api.schema.SchemaReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 public class GenericAvroReader implements SchemaReader<GenericRecord> {
 
     private final GenericDatumReader<GenericAvroRecord> reader;
+
     private BinaryEncoder encoder;
+
     private final ByteArrayOutputStream byteArrayOutputStream;
+
     private final List<Field> fields;
+
     private final Schema schema;
+
     private final byte[] schemaVersion;
+
     private final int offset;
 
     public GenericAvroReader(Schema schema) {
@@ -54,10 +59,7 @@ public class GenericAvroReader implements SchemaReader<GenericRecord> {
 
     public GenericAvroReader(Schema writerSchema, Schema readerSchema, byte[] schemaVersion) {
         this.schema = readerSchema;
-        this.fields = schema.getFields()
-                .stream()
-                .map(f -> new Field(f.name(), f.pos()))
-                .collect(Collectors.toList());
+        this.fields = schema.getFields().stream().map(f -> new Field(f.name(), f.pos())).collect(Collectors.toList());
         this.schemaVersion = schemaVersion;
         if (writerSchema == null) {
             this.reader = new GenericDatumReader<>(readerSchema);
@@ -66,59 +68,30 @@ public class GenericAvroReader implements SchemaReader<GenericRecord> {
         }
         this.byteArrayOutputStream = new ByteArrayOutputStream();
         this.encoder = EncoderFactory.get().binaryEncoder(this.byteArrayOutputStream, null);
-
         if (schema.getObjectProp(GenericAvroSchema.OFFSET_PROP) != null) {
             this.offset = Integer.parseInt(schema.getObjectProp(GenericAvroSchema.OFFSET_PROP).toString());
         } else {
             this.offset = 0;
         }
-
     }
 
     @Override
     public GenericAvroRecord read(byte[] bytes, int offset, int length) {
-        try {
-            if (offset == 0 && this.offset > 0) {
-                offset = this.offset;
-            }
-            Decoder decoder = DecoderFactory.get().binaryDecoder(bytes, offset, length - offset, null);
-            org.apache.avro.generic.GenericRecord avroRecord =
-                    (org.apache.avro.generic.GenericRecord) reader.read(
-                    null,
-                    decoder);
-            return new GenericAvroRecord(schemaVersion, schema, fields, avroRecord);
-        } catch (IOException | IndexOutOfBoundsException e) {
-            throw new SchemaSerializationException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericRecord read(InputStream inputStream) {
-        try {
-            Decoder decoder = DecoderFactory.get().binaryDecoder(inputStream, null);
-            org.apache.avro.generic.GenericRecord avroRecord =
-                    (org.apache.avro.generic.GenericRecord) reader.read(
-                            null,
-                            decoder);
-            return new GenericAvroRecord(schemaVersion, schema, fields, avroRecord);
-        } catch (IOException | IndexOutOfBoundsException e) {
-            throw new SchemaSerializationException(e);
-        } finally {
-            try {
-                inputStream.close();
-            } catch (IOException e) {
-                log.error("GenericAvroReader close inputStream close error", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getOffset() {
-        return offset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getNativeSchema() {
-        return Optional.of(schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(GenericAvroReader.class);

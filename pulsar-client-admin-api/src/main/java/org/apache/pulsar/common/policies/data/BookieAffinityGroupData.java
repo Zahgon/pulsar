@@ -30,6 +30,7 @@ public interface BookieAffinityGroupData {
     String getBookkeeperAffinityGroupSecondary();
 
     interface Builder {
+
         Builder bookkeeperAffinityGroupPrimary(String bookkeeperAffinityGroupPrimary);
 
         Builder bookkeeperAffinityGroupSecondary(String bookkeeperAffinityGroupSecondary);
@@ -38,6 +39,6 @@ public interface BookieAffinityGroupData {
     }
 
     static Builder builder() {
-        return BookieAffinityGroupDataImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

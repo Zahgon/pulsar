@@ -35,25 +35,15 @@ public class StateChangeListeners {
     }
 
     public void addListener(StateChangeListener listener) {
-        Objects.requireNonNull(listener);
-        stateChangeListeners.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() {
-        this.stateChangeListeners.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Notify all currently added listeners on completion of the future.
-     *
-     * @return future of a new completion stage
-     */
-    public <T> CompletableFuture<T> notifyOnCompletion(CompletableFuture<T> future,
-                                                       String serviceUnit,
-                                                       ServiceUnitStateData data) {
-        return notifyOnArrival(serviceUnit, data).
-                thenCombine(future, (unused, t) -> t).
-                whenComplete((r, ex) -> notify(serviceUnit, data, ex));
+    public <T> CompletableFuture<T> notifyOnCompletion(CompletableFuture<T> future, String serviceUnit, ServiceUnitStateData data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> notifyOnArrival(String serviceUnit, ServiceUnitStateData data) {
@@ -61,21 +51,13 @@ public class StateChangeListeners {
             try {
                 listener.beforeEvent(serviceUnit, data);
             } catch (Throwable ex) {
-                log.error("StateChangeListener: {} exception while notifying arrival event {} for service unit {}",
-                        listener, data, serviceUnit, ex);
+                log.error("StateChangeListener: {} exception while notifying arrival event {} for service unit {}", listener, data, serviceUnit, ex);
             }
         });
         return CompletableFuture.completedFuture(null);
     }
 
     public void notify(String serviceUnit, ServiceUnitStateData data, Throwable t) {
-        stateChangeListeners.forEach(listener -> {
-            try {
-                listener.handleEvent(serviceUnit, data, t);
-            } catch (Throwable ex) {
-                log.error("StateChangeListener: {} exception while handling {} for service unit {}",
-                        listener, data, serviceUnit, ex);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

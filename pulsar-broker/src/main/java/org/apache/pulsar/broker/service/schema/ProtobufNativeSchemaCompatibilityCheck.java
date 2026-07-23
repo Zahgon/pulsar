@@ -32,45 +32,22 @@ public class ProtobufNativeSchemaCompatibilityCheck implements SchemaCompatibili
 
     @Override
     public SchemaType getSchemaType() {
-        return SchemaType.PROTOBUF_NATIVE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException {
-        Descriptor fromDescriptor = ProtobufNativeSchemaUtils.deserialize(from.getData());
-        Descriptor toDescriptor = ProtobufNativeSchemaUtils.deserialize(to.getData());
-        switch (strategy) {
-            case BACKWARD_TRANSITIVE:
-            case BACKWARD:
-            case FORWARD_TRANSITIVE:
-            case FORWARD:
-            case FULL_TRANSITIVE:
-            case FULL:
-                checkRootMessageChange(fromDescriptor, toDescriptor, strategy);
-                return;
-            case ALWAYS_COMPATIBLE:
-                return;
-            default:
-                throw new IncompatibleSchemaException("Unknown SchemaCompatibilityStrategy.");
-        }
+    public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException {
-        for (SchemaData schemaData : from) {
-            checkCompatible(schemaData, to, strategy);
-        }
+    public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void checkRootMessageChange(Descriptor fromDescriptor, Descriptor toDescriptor,
-                                            SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+    private void checkRootMessageChange(Descriptor fromDescriptor, Descriptor toDescriptor, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
         if (!fromDescriptor.getFullName().equals(toDescriptor.getFullName())) {
-            throw new IncompatibleSchemaException("Protobuf root message change is not allowed under the '"
-                    + strategy + "' strategy. Original message name: '" + fromDescriptor.getFullName()
-                    + "', new message name: '" + toDescriptor.getFullName() + "'.");
+            throw new IncompatibleSchemaException("Protobuf root message change is not allowed under the '" + strategy + "' strategy. Original message name: '" + fromDescriptor.getFullName() + "', new message name: '" + toDescriptor.getFullName() + "'.");
         }
     }
-
 }

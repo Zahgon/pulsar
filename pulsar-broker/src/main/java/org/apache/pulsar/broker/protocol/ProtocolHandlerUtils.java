@@ -41,114 +41,24 @@ class ProtocolHandlerUtils {
 
     static final String PULSAR_PROTOCOL_HANDLER_DEFINITION_FILE = "pulsar-protocol-handler.yml";
 
-    /**
-     * Retrieve the protocol handler definition from the provided handler nar package.
-     *
-     * @param narPath the path to the protocol handler NAR package
-     * @return the protocol handler definition
-     * @throws IOException when fail to load the protocol handler or get the definition
-     */
-    public static ProtocolHandlerDefinition getProtocolHandlerDefinition(String narPath, String narExtractionDirectory)
-            throws IOException {
-        try (NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(new File(narPath))
-                .extractionDirectory(narExtractionDirectory)
-                .build()) {
-            return getProtocolHandlerDefinition(ncl);
-        }
+    public static ProtocolHandlerDefinition getProtocolHandlerDefinition(String narPath, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static ProtocolHandlerDefinition getProtocolHandlerDefinition(NarClassLoader ncl) throws IOException {
         String configStr = ncl.getServiceDefinition(PULSAR_PROTOCOL_HANDLER_DEFINITION_FILE);
-
-        return ObjectMapperFactory.getYamlMapper().reader().readValue(
-            configStr, ProtocolHandlerDefinition.class
-        );
+        return ObjectMapperFactory.getYamlMapper().reader().readValue(configStr, ProtocolHandlerDefinition.class);
     }
 
-    /**
-     * Search and load the available protocol handlers.
-     *
-     * @param handlersDirectory the directory where all the protocol handlers are stored
-     * @return a collection of protocol handlers
-     * @throws IOException when fail to load the available protocol handlers from the provided directory.
-     */
-    public static ProtocolHandlerDefinitions searchForHandlers(String handlersDirectory,
-                                                               String narExtractionDirectory) throws IOException {
-        Path path = Paths.get(handlersDirectory).toAbsolutePath().normalize();
-        log.info("Searching for protocol handlers in {}", path);
-
-        ProtocolHandlerDefinitions handlers = new ProtocolHandlerDefinitions();
-        if (!path.toFile().exists()) {
-            log.warn("Protocol handler directory not found");
-            return handlers;
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
-            for (Path archive : stream) {
-                try {
-                    ProtocolHandlerDefinition phDef =
-                        ProtocolHandlerUtils.getProtocolHandlerDefinition(archive.toString(), narExtractionDirectory);
-                    log.info("Found protocol handler from {} : {}", archive, phDef);
-
-                    checkArgument(StringUtils.isNotBlank(phDef.getName()));
-                    checkArgument(StringUtils.isNotBlank(phDef.getHandlerClass()));
-
-                    ProtocolHandlerMetadata metadata = new ProtocolHandlerMetadata();
-                    metadata.setDefinition(phDef);
-                    metadata.setArchivePath(archive);
-
-                    handlers.handlers().put(phDef.getName(), metadata);
-                } catch (Throwable t) {
-                    log.warn("Failed to load connector from {}."
-                        + " It is OK however if you want to use this protocol handler,"
-                        + " please make sure you put the correct protocol handler NAR"
-                        + " package in the handlers directory.", archive, t);
-                }
-            }
-        }
-
-        return handlers;
+    public static ProtocolHandlerDefinitions searchForHandlers(String handlersDirectory, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Load the protocol handler according to the handler definition.
-     *
-     * @param metadata the protocol handler definition.
-     * @return
-     */
-    static ProtocolHandlerWithClassLoader load(ProtocolHandlerMetadata metadata,
-                                               String narExtractionDirectory) throws IOException {
-        final File narFile = metadata.getArchivePath().toAbsolutePath().normalize().toFile();
-        NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(narFile)
-                .parentClassLoader(ProtocolHandler.class.getClassLoader())
-                .extractionDirectory(narExtractionDirectory)
-                .build();
-
-        ProtocolHandlerDefinition phDef = getProtocolHandlerDefinition(ncl);
-        if (StringUtils.isBlank(phDef.getHandlerClass())) {
-            throw new IOException("Protocol handler `" + phDef.getName() + "` does NOT provide a protocol"
-                + " handler implementation");
-        }
-
-        try {
-            Class handlerClass = ncl.loadClass(phDef.getHandlerClass());
-            Object handler = handlerClass.getDeclaredConstructor().newInstance();
-            if (!(handler instanceof ProtocolHandler)) {
-                throw new IOException("Class " + phDef.getHandlerClass()
-                    + " does not implement protocol handler interface");
-            }
-            ProtocolHandler ph = (ProtocolHandler) handler;
-            return new ProtocolHandlerWithClassLoader(ph, ncl);
-        } catch (Throwable t) {
-            rethrowIOException(t);
-            return null;
-        }
+    static ProtocolHandlerWithClassLoader load(ProtocolHandlerMetadata metadata, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void rethrowIOException(Throwable cause)
-            throws IOException {
+    private static void rethrowIOException(Throwable cause) throws IOException {
         if (cause instanceof IOException) {
             throw (IOException) cause;
         } else if (cause instanceof RuntimeException) {
@@ -159,5 +69,4 @@ class ProtocolHandlerUtils {
             throw new IOException(cause.getMessage(), cause);
         }
     }
-
 }

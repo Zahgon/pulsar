@@ -42,110 +42,82 @@ import org.apache.pulsar.common.schema.SchemaInfo;
  * and topic listings for namespace.
  */
 public class InProgressDeduplicationDecoratorLookupService implements LookupService {
-    private final LookupService delegate;
-    private final Supplier<Map<String, String>> lookupPropertiesSupplier;
-    private final InProgressHolder<LookupBrokerKey, CompletableFuture<LookupTopicResult>> topicLookupsInProgress =
-            new InProgressHolder<>();
-    private final InProgressHolder<PartitionedTopicMetadataKey, CompletableFuture<PartitionedTopicMetadata>>
-            partitionedTopicMetadataInProgress = new InProgressHolder<>();
-    private final InProgressHolder<LookupSchemaKey, CompletableFuture<Optional<SchemaInfo>>> schemasInProgress =
-            new InProgressHolder<>();
-    private final InProgressHolder<TopicsUnderNamespaceKey, CompletableFuture<GetTopicsResult>>
-            topicsUnderNamespaceInProgress = new InProgressHolder<>();
 
-    public InProgressDeduplicationDecoratorLookupService(LookupService delegate,
-                                                         Supplier<Map<String, String>> lookupPropertiesSupplier) {
+    private final LookupService delegate;
+
+    private final Supplier<Map<String, String>> lookupPropertiesSupplier;
+
+    private final InProgressHolder<LookupBrokerKey, CompletableFuture<LookupTopicResult>> topicLookupsInProgress = new InProgressHolder<>();
+
+    private final InProgressHolder<PartitionedTopicMetadataKey, CompletableFuture<PartitionedTopicMetadata>> partitionedTopicMetadataInProgress = new InProgressHolder<>();
+
+    private final InProgressHolder<LookupSchemaKey, CompletableFuture<Optional<SchemaInfo>>> schemasInProgress = new InProgressHolder<>();
+
+    private final InProgressHolder<TopicsUnderNamespaceKey, CompletableFuture<GetTopicsResult>> topicsUnderNamespaceInProgress = new InProgressHolder<>();
+
+    public InProgressDeduplicationDecoratorLookupService(LookupService delegate, Supplier<Map<String, String>> lookupPropertiesSupplier) {
         this.delegate = delegate;
         this.lookupPropertiesSupplier = lookupPropertiesSupplier;
     }
 
     @Override
     public void updateServiceUrl(String serviceUrl) throws PulsarClientException {
-        delegate.updateServiceUrl(serviceUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getServiceUrl() {
-        return delegate.getServiceUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public InetSocketAddress resolveHost() {
-        return delegate.resolveHost();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<LookupTopicResult> getBroker(TopicName topicName, Map<String, String> lookupProperties) {
-        Map<String, String> lookupPropertiesToUse =
-                lookupProperties != null ? lookupProperties : lookupPropertiesSupplier.get();
-        return topicLookupsInProgress.getOrComputeIfAbsent(
-                new LookupBrokerKey(topicName.toString(), lookupPropertiesToUse),
-                () -> delegate.getBroker(topicName, lookupPropertiesToUse));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadata(
-            TopicName topicName,
-            boolean metadataAutoCreationEnabled,
-            boolean useFallbackForNonPIP344Brokers) {
-        return partitionedTopicMetadataInProgress.getOrComputeIfAbsent(
-                new PartitionedTopicMetadataKey(topicName, metadataAutoCreationEnabled, useFallbackForNonPIP344Brokers),
-                () -> delegate.getPartitionedTopicMetadata(topicName, metadataAutoCreationEnabled,
-                        useFallbackForNonPIP344Brokers));
+    public CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadata(TopicName topicName, boolean metadataAutoCreationEnabled, boolean useFallbackForNonPIP344Brokers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Optional<SchemaInfo>> getSchema(TopicName topicName, byte[] version) {
-        // all partitions of a partitioned topic share the same schema
-        // therefore, perform the lookup with the partitioned topic name
-        String topicForSchemaLookup = topicName.getPartitionedTopicName();
-        return schemasInProgress.getOrComputeIfAbsent(new LookupSchemaKey(topicForSchemaLookup, version),
-                () -> delegate.getSchema(TopicName.get(topicForSchemaLookup), version));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<GetTopicsResult> getTopicsUnderNamespace(NamespaceName namespace, Mode mode,
-                                                                      String topicPattern, String topicsHash,
-                                                                      Map<String, String> properties) {
-        return topicsUnderNamespaceInProgress.getOrComputeIfAbsent(
-                new TopicsUnderNamespaceKey(namespace, mode, topicPattern, topicsHash, properties),
-                () -> delegate.getTopicsUnderNamespace(namespace, mode, topicPattern, topicsHash, properties));
+    public CompletableFuture<GetTopicsResult> getTopicsUnderNamespace(NamespaceName namespace, Mode mode, String topicPattern, String topicsHash, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        delegate.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isBinaryProtoLookupService() {
-        return delegate.isBinaryProtoLookupService();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class InProgressHolder<K, V extends CompletableFuture<?>> {
+
         private final ConcurrentHashMap<K, V> inProgress = new ConcurrentHashMap<>();
 
         public V getOrComputeIfAbsent(K key, Supplier<V> supplier) {
-            final MutableObject<V> newFutureCreated = new MutableObject<>();
-            try {
-                return inProgress.computeIfAbsent(key, k -> {
-                    V newFuture = supplier.get();
-                    newFutureCreated.setValue(newFuture);
-                    return newFuture;
-                });
-            } finally {
-                V newFutureCreatedValue = newFutureCreated.getValue();
-                if (newFutureCreatedValue != null) {
-                    newFutureCreatedValue.whenComplete((v, ex) -> {
-                        inProgress.remove(key, newFutureCreatedValue);
-                    });
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static final class LookupBrokerKey {
+
         private final String topic;
+
         private final Map<String, String> properties;
 
         private LookupBrokerKey(String topic, Map<String, String> properties) {
@@ -155,24 +127,19 @@ public class InProgressDeduplicationDecoratorLookupService implements LookupServ
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || getClass() != o.getClass()) {
-                return false;
-            }
-
-            LookupBrokerKey lookupBrokerKey = (LookupBrokerKey) o;
-            return Objects.equals(topic, lookupBrokerKey.topic) && properties.equals(lookupBrokerKey.properties);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            int result = Objects.hashCode(topic);
-            result = 31 * result + properties.hashCode();
-            return result;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static final class LookupSchemaKey {
+
         private final String topic;
+
         private final byte[] version;
 
         private LookupSchemaKey(String topic, byte[] version) {
@@ -182,72 +149,60 @@ public class InProgressDeduplicationDecoratorLookupService implements LookupServ
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || getClass() != o.getClass()) {
-                return false;
-            }
-
-            LookupSchemaKey that = (LookupSchemaKey) o;
-            return Objects.equals(topic, that.topic) && Arrays.equals(version, that.version);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            int result = Objects.hashCode(topic);
-            result = 31 * result + Arrays.hashCode(version);
-            return result;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static final class TopicsUnderNamespaceKey {
+
         private final NamespaceName namespace;
+
         private final Mode mode;
+
         private final String topicsPattern;
+
         private final String topicsHash;
+
         private final Map<String, String> properties;
 
-        TopicsUnderNamespaceKey(NamespaceName namespace, Mode mode, String topicsPattern,
-                                String topicsHash, Map<String, String> properties) {
+        TopicsUnderNamespaceKey(NamespaceName namespace, Mode mode, String topicsPattern, String topicsHash, Map<String, String> properties) {
             this.namespace = namespace;
             this.mode = mode;
             this.topicsPattern = topicsPattern;
             this.topicsHash = topicsHash;
-            this.properties = properties != null && !properties.isEmpty()
-                    ? Map.copyOf(properties) : Collections.emptyMap();
+            this.properties = properties != null && !properties.isEmpty() ? Map.copyOf(properties) : Collections.emptyMap();
         }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (o == null || getClass() != o.getClass()) {
-                return false;
-            }
-            TopicsUnderNamespaceKey that = (TopicsUnderNamespaceKey) o;
-            return Objects.equals(namespace, that.namespace) && mode == that.mode && Objects.equals(topicsPattern,
-                that.topicsPattern) && Objects.equals(topicsHash, that.topicsHash) && properties.equals(
-                that.properties);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(namespace, mode, topicsPattern, topicsHash, properties);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "TopicsUnderNamespaceKey{" + "namespace=" + namespace + ", mode=" + mode + ", topicsPattern='"
-                    + topicsPattern + '\'' + ", topicsHash='" + topicsHash + '\'' + ", properties=" + properties + '}';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static final class PartitionedTopicMetadataKey {
+
         private final TopicName topicName;
+
         private final boolean metadataAutoCreationEnabled;
+
         private final boolean useFallbackForNonPIP344Brokers;
 
-        PartitionedTopicMetadataKey(TopicName topicName, boolean metadataAutoCreationEnabled,
-                                    boolean useFallbackForNonPIP344Brokers) {
+        PartitionedTopicMetadataKey(TopicName topicName, boolean metadataAutoCreationEnabled, boolean useFallbackForNonPIP344Brokers) {
             this.topicName = topicName;
             this.metadataAutoCreationEnabled = metadataAutoCreationEnabled;
             this.useFallbackForNonPIP344Brokers = useFallbackForNonPIP344Brokers;
@@ -255,28 +210,17 @@ public class InProgressDeduplicationDecoratorLookupService implements LookupServ
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (o == null || getClass() != o.getClass()) {
-                return false;
-            }
-            PartitionedTopicMetadataKey that = (PartitionedTopicMetadataKey) o;
-            return metadataAutoCreationEnabled == that.metadataAutoCreationEnabled
-                    && useFallbackForNonPIP344Brokers == that.useFallbackForNonPIP344Brokers && Objects.equals(
-                    topicName, that.topicName);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(topicName, metadataAutoCreationEnabled, useFallbackForNonPIP344Brokers);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "PartitionedTopicMetadataKey{" + "topicName=" + topicName + ", metadataAutoCreationEnabled="
-                    + metadataAutoCreationEnabled + ", useFallbackForNonPIP344Brokers=" + useFallbackForNonPIP344Brokers
-                    + '}';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

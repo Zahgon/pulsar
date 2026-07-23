@@ -32,9 +32,11 @@ public class MessagesImpl<T> implements Messages<T> {
     private final List<Message<T>> messageList;
 
     private final int maxNumberOfMessages;
+
     private final long maxSizeOfMessages;
 
     private int currentNumberOfMessages;
+
     private long currentSizeOfMessages;
 
     protected MessagesImpl(int maxNumberOfMessages, long maxSizeOfMessages) {
@@ -44,48 +46,28 @@ public class MessagesImpl<T> implements Messages<T> {
     }
 
     protected boolean canAdd(Message<T> message) {
-        if (currentNumberOfMessages == 0) {
-            // It's ok to add at least one message into a batch.
-            return true;
-        }
-        if (maxNumberOfMessages > 0 && currentNumberOfMessages + 1 > maxNumberOfMessages) {
-            return false;
-        }
-
-        if (maxSizeOfMessages > 0 && currentSizeOfMessages + message.size() > maxSizeOfMessages) {
-            return false;
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void add(Message<T> message) {
-        if (message == null) {
-            return;
-        }
-        checkArgument(canAdd(message), "No more space to add messages.");
-        currentNumberOfMessages++;
-        currentSizeOfMessages += message.size();
-        messageList.add(message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return messageList.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void clear() {
-        this.currentNumberOfMessages = 0;
-        this.currentSizeOfMessages = 0;
-        this.messageList.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     List<Message<T>> getMessageList() {
-        return messageList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Iterator<Message<T>> iterator() {
-        return  messageList.iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

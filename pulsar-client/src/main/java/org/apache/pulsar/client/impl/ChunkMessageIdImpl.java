@@ -25,6 +25,7 @@ import org.apache.pulsar.client.api.MessageIdAdv;
 import org.apache.pulsar.common.api.proto.MessageIdData;
 
 public class ChunkMessageIdImpl extends MessageIdImpl {
+
     private final MessageIdImpl firstChunkMsgId;
 
     public ChunkMessageIdImpl(MessageIdImpl firstChunkMsgId, MessageIdImpl lastChunkMsgId) {
@@ -34,43 +35,30 @@ public class ChunkMessageIdImpl extends MessageIdImpl {
 
     @Override
     public MessageIdAdv getFirstChunkMessageId() {
-        return firstChunkMsgId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessageIdAdv getLastChunkMessageId() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return firstChunkMsgId.toString() + ';' + super.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] toByteArray() {
-
-        // write last chunk message id
-        MessageIdData msgId = super.writeMessageIdData(null, -1, 0);
-
-        // write first chunk message id
-        msgId.setFirstChunkMessageId();
-        firstChunkMsgId.writeMessageIdData(msgId.getFirstChunkMessageId(), -1, 0);
-
-        int size = msgId.getSerializedSize();
-        ByteBuf serialized = Unpooled.buffer(size, size);
-        msgId.writeTo(serialized);
-
-        return serialized.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        return super.equals(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), firstChunkMsgId.hashCode());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.qos;
 
 /**
@@ -24,50 +23,52 @@ package org.apache.pulsar.broker.qos;
  * The rate and capacity of the token bucket are constant and do not change over time.
  */
 class FinalRateAsyncTokenBucket extends AsyncTokenBucket {
+
     private static final double DEFAULT_TARGET_FILL_FACTOR_AFTER_THROTTLING = 0.01d;
+
     private final long capacity;
+
     private final long rate;
+
     private final long ratePeriodNanos;
+
     private final long nanosForOneToken;
+
     private final long targetAmountOfTokensAfterThrottling;
 
-    protected FinalRateAsyncTokenBucket(long capacity, long rate, MonotonicClock clockSource,
-                                        long addTokensResolutionNanos, long ratePeriodNanos, long initialTokens,
-                                        long targetAmountOfTokensAfterThrottling) {
+    protected FinalRateAsyncTokenBucket(long capacity, long rate, MonotonicClock clockSource, long addTokensResolutionNanos, long ratePeriodNanos, long initialTokens, long targetAmountOfTokensAfterThrottling) {
         super(clockSource, addTokensResolutionNanos);
         this.capacity = capacity;
         this.rate = rate;
         this.ratePeriodNanos = ratePeriodNanos != -1 ? ratePeriodNanos : ONE_SECOND_NANOS;
         this.nanosForOneToken = ratePeriodNanos / rate;
-        this.targetAmountOfTokensAfterThrottling = targetAmountOfTokensAfterThrottling >= 0
-                ? targetAmountOfTokensAfterThrottling
-                : (long) (capacity * DEFAULT_TARGET_FILL_FACTOR_AFTER_THROTTLING);
+        this.targetAmountOfTokensAfterThrottling = targetAmountOfTokensAfterThrottling >= 0 ? targetAmountOfTokensAfterThrottling : (long) (capacity * DEFAULT_TARGET_FILL_FACTOR_AFTER_THROTTLING);
         this.tokens = initialTokens;
         getTokens();
     }
 
     @Override
     protected final long getRatePeriodNanos() {
-        return ratePeriodNanos;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected final long getTargetAmountOfTokensAfterThrottling() {
-        return targetAmountOfTokensAfterThrottling;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final long getCapacity() {
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final long getRate() {
-        return rate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected long getNanosForOneToken() {
-        return nanosForOneToken;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -39,94 +39,38 @@ import org.apache.pulsar.io.core.SourceContext;
 import org.apache.pulsar.io.core.annotations.Connector;
 import org.apache.pulsar.io.core.annotations.IOType;
 
-@Connector(
-        name = "dynamodb",
-        type = IOType.SOURCE,
-        help = "A source connector that copies messages from DynamoDB Streams to Pulsar",
-        configClass = DynamoDBSourceConfig.class
-    )
+@Connector(name = "dynamodb", type = IOType.SOURCE, help = "A source connector that copies messages from DynamoDB Streams to Pulsar", configClass = DynamoDBSourceConfig.class)
 @Slf4j
 public class DynamoDBSource extends AbstractAwsConnector implements Source<byte[]> {
 
     private LinkedBlockingQueue<StreamsRecord> queue;
-    private DynamoDBSourceConfig dynamodbSourceConfig;
-    private KinesisClientLibConfiguration kinesisClientLibConfig;
-    private IRecordProcessorFactory recordProcessorFactory;
-    private String workerId;
-    private Worker worker;
-    private Thread workerThread;
-    private Throwable threadEx;
 
+    private DynamoDBSourceConfig dynamodbSourceConfig;
+
+    private KinesisClientLibConfiguration kinesisClientLibConfig;
+
+    private IRecordProcessorFactory recordProcessorFactory;
+
+    private String workerId;
+
+    private Worker worker;
+
+    private Thread workerThread;
+
+    private Throwable threadEx;
 
     @Override
     public void close() throws Exception {
-        worker.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        this.dynamodbSourceConfig = DynamoDBSourceConfig.load(config, sourceContext);
-        checkArgument(isNotBlank(dynamodbSourceConfig.getAwsDynamodbStreamArn()),
-                "empty dynamo-stream arn");
-        // Even if the endpoint is set, it seems to require a region to go with it
-        checkArgument(isNotBlank(dynamodbSourceConfig.getAwsRegion()),
-                     "The aws-region must be set");
-        checkArgument(isNotBlank(dynamodbSourceConfig.getAwsCredentialPluginParam()),
-                "empty aws-credential param");
-
-        if (dynamodbSourceConfig.getInitialPositionInStream() == InitialPositionInStream.AT_TIMESTAMP) {
-            checkArgument((dynamodbSourceConfig.getStartAtTime() != null), "Timestamp must be specified");
-        }
-        queue = new LinkedBlockingQueue<> (dynamodbSourceConfig.getReceiveQueueSize());
-        workerId = InetAddress.getLocalHost().getCanonicalHostName() + ":" + UUID.randomUUID();
-        AwsCredentialProviderPlugin credentialsProvider = createCredentialProvider(
-                dynamodbSourceConfig.getAwsCredentialPluginName(),
-                dynamodbSourceConfig.getAwsCredentialPluginParam());
-
-        AmazonDynamoDBStreams dynamoDBStreamsClient =
-                dynamodbSourceConfig.buildDynamoDBStreamsClient(credentialsProvider);
-        AmazonDynamoDBStreamsAdapterClient adapterClient =
-                new AmazonDynamoDBStreamsAdapterClient(dynamoDBStreamsClient);
-        recordProcessorFactory = new StreamsRecordProcessorFactory(queue, dynamodbSourceConfig);
-
-        kinesisClientLibConfig = new KinesisClientLibConfiguration(dynamodbSourceConfig.getApplicationName(),
-                dynamodbSourceConfig.getAwsDynamodbStreamArn(),
-                credentialsProvider.getCredentialProvider(),
-                workerId)
-                .withRegionName(dynamodbSourceConfig.getAwsRegion())
-                .withInitialPositionInStream(dynamodbSourceConfig.getInitialPositionInStream());
-
-        if (kinesisClientLibConfig.getInitialPositionInStream() == InitialPositionInStream.AT_TIMESTAMP) {
-            kinesisClientLibConfig.withTimestampAtInitialPositionInStream(dynamodbSourceConfig.getStartAtTime());
-        }
-
-        worker = StreamsWorkerFactory.createDynamoDbStreamsWorker(recordProcessorFactory,
-                kinesisClientLibConfig,
-                adapterClient,
-                dynamodbSourceConfig.buildDynamoDBClient(credentialsProvider),
-                dynamodbSourceConfig.buildCloudwatchClient(credentialsProvider));
-
-        workerThread = new Thread(worker);
-        workerThread.setDaemon(true);
-        threadEx = null;
-        workerThread.setUncaughtExceptionHandler((t, ex) -> {
-            threadEx = ex;
-            log.error("Worker died with error", ex);
-        });
-        workerThread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StreamsRecord read() throws Exception {
-        try {
-            return queue.take();
-        } catch (InterruptedException ex) {
-            log.warn("Got interrupted when trying to fetch out of the queue");
-            if (threadEx != null) {
-                log.error("error from scheduler", threadEx);
-            }
-            throw ex;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

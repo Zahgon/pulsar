@@ -38,10 +38,6 @@ public class JacksonJsonWriter<T> implements SchemaWriter<T> {
 
     @Override
     public byte[] write(T message) {
-        try {
-            return objectMapper.writeValueAsBytes(message);
-        } catch (JsonProcessingException e) {
-            throw new SchemaSerializationException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

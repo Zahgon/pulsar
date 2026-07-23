@@ -25,12 +25,14 @@ import org.opensearch.action.bulk.BackoffPolicy;
 import org.opensearch.common.unit.TimeValue;
 
 public class RandomExponentialBackoffPolicy extends BackoffPolicy {
+
     private final RandomExponentialRetry randomExponentialRetry;
+
     private final long start;
+
     private final int numberOfElements;
 
-    public RandomExponentialBackoffPolicy(RandomExponentialRetry randomExponentialRetry,
-                                          long start, int numberOfElements) {
+    public RandomExponentialBackoffPolicy(RandomExponentialRetry randomExponentialRetry, long start, int numberOfElements) {
         this.randomExponentialRetry = randomExponentialRetry;
         assert start >= 0;
         assert numberOfElements >= -1;
@@ -39,12 +41,15 @@ public class RandomExponentialBackoffPolicy extends BackoffPolicy {
     }
 
     public Iterator<TimeValue> iterator() {
-        return new RandomExponentialBackoffIterator(this.start, this.numberOfElements);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     class RandomExponentialBackoffIterator implements Iterator<TimeValue> {
+
         private final int numberOfElements;
+
         private final long start;
+
         private int currentlyConsumed;
 
         RandomExponentialBackoffIterator(long start, int numberOfElements) {
@@ -53,18 +58,11 @@ public class RandomExponentialBackoffPolicy extends BackoffPolicy {
         }
 
         public boolean hasNext() {
-            return numberOfElements == -1 || this.currentlyConsumed < this.numberOfElements;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public TimeValue next() {
-            if (!this.hasNext()) {
-                throw new NoSuchElementException("Only up to " + this.numberOfElements + " elements");
-            } else {
-                long result = RandomExponentialBackoffPolicy.this.randomExponentialRetry
-                        .randomWaitInMs(this.currentlyConsumed, start);
-                ++this.currentlyConsumed;
-                return TimeValue.timeValueMillis(result);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

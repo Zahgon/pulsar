@@ -26,8 +26,8 @@ import lombok.Getter;
  * Currently, we have three hierarchy with priority : topic > namespace > broker.
  */
 public class PolicyHierarchyValue<T> {
-    private static final AtomicReferenceFieldUpdater<PolicyHierarchyValue, Object> VALUE_UPDATER =
-            AtomicReferenceFieldUpdater.newUpdater(PolicyHierarchyValue.class, Object.class, "value");
+
+    private static final AtomicReferenceFieldUpdater<PolicyHierarchyValue, Object> VALUE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(PolicyHierarchyValue.class, Object.class, "value");
 
     @Getter
     private volatile T brokerValue;
@@ -47,13 +47,11 @@ public class PolicyHierarchyValue<T> {
     }
 
     public void updateBrokerValue(T brokerValue) {
-        this.brokerValue = brokerValue;
-        updateValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateNamespaceValue(T namespaceValue) {
-        this.namespaceValue = namespaceValue;
-        updateValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -62,12 +60,7 @@ public class PolicyHierarchyValue<T> {
     }
 
     public void updateTopicValue(T topicValue, boolean isGlobalPolicy) {
-        if (isGlobalPolicy) {
-            this.topicGlobalValue = topicValue;
-        } else {
-            this.topicValue = topicValue;
-        }
-        updateValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void updateValue() {
@@ -85,6 +78,6 @@ public class PolicyHierarchyValue<T> {
     }
 
     public T get() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

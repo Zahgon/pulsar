@@ -55,41 +55,48 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class BlobStoreBackedReadHandleImplV2 implements ReadHandle {
+
     private static final Logger log = LoggerFactory.getLogger(BlobStoreBackedReadHandleImplV2.class);
 
     private final long ledgerId;
+
     private final List<OffloadIndexBlockV2> indices;
+
     private final List<BackedInputStream> inputStreams;
+
     private final List<DataInputStream> dataStreams;
+
     private final ExecutorService executor;
+
     private volatile State state = null;
+
     private final AtomicReference<CompletableFuture<Void>> closeFuture = new AtomicReference<>();
 
     enum State {
-        Opened,
-        Closed
+
+        Opened, Closed
     }
 
     static class GroupedReader {
+
         @Override
         public String toString() {
-            return "GroupedReader{"
-                    + "ledgerId=" + ledgerId
-                    + ", firstEntry=" + firstEntry
-                    + ", lastEntry=" + lastEntry
-                    + '}';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public final long ledgerId;
+
         public final long firstEntry;
+
         public final long lastEntry;
+
         OffloadIndexBlockV2 index;
+
         BackedInputStream inputStream;
+
         DataInputStream dataStream;
 
-        public GroupedReader(long ledgerId, long firstEntry, long lastEntry,
-                             OffloadIndexBlockV2 index,
-                             BackedInputStream inputStream, DataInputStream dataStream) {
+        public GroupedReader(long ledgerId, long firstEntry, long lastEntry, OffloadIndexBlockV2 index, BackedInputStream inputStream, DataInputStream dataStream) {
             this.ledgerId = ledgerId;
             this.firstEntry = firstEntry;
             this.lastEntry = lastEntry;
@@ -99,9 +106,7 @@ public class BlobStoreBackedReadHandleImplV2 implements ReadHandle {
         }
     }
 
-    private BlobStoreBackedReadHandleImplV2(long ledgerId, List<OffloadIndexBlockV2> indices,
-                                            List<BackedInputStream> inputStreams,
-                                            ExecutorService executor) {
+    private BlobStoreBackedReadHandleImplV2(long ledgerId, List<OffloadIndexBlockV2> indices, List<BackedInputStream> inputStreams, ExecutorService executor) {
         this.ledgerId = ledgerId;
         this.indices = indices;
         this.inputStreams = inputStreams;
@@ -115,150 +120,22 @@ public class BlobStoreBackedReadHandleImplV2 implements ReadHandle {
 
     @Override
     public long getId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerMetadata getLedgerMetadata() {
-        //get the most complete one
-        return indices.get(indices.size() - 1).getLedgerMetadata(ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        if (closeFuture.get() != null || !closeFuture.compareAndSet(null, new CompletableFuture<>())) {
-            return closeFuture.get();
-        }
-
-        CompletableFuture<Void> promise = closeFuture.get();
-        executor.execute(() -> {
-            try {
-                IOException first = null;
-                for (OffloadIndexBlockV2 indexBlock : indices) {
-                    try {
-                        indexBlock.close();
-                    } catch (IOException e) {
-                        if (first == null) {
-                            first = e;
-                        } else {
-                            first.addSuppressed(e);
-                        }
-                    }
-                }
-                for (DataInputStream dataStream : dataStreams) {
-                    try {
-                        dataStream.close();
-                    } catch (IOException e) {
-                        if (first == null) {
-                            first = e;
-                        } else {
-                            first.addSuppressed(e);
-                        }
-                    }
-                }
-                state = State.Closed;
-                if (first != null) {
-                    promise.completeExceptionally(first);
-                } else {
-                    promise.complete(null);
-                }
-            } catch (Throwable t) {
-                state = State.Closed;
-                promise.completeExceptionally(t);
-            }
-        });
-        return promise;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<LedgerEntries> readAsync(long firstEntry, long lastEntry) {
-        if (log.isDebugEnabled()) {
-            log.debug("Ledger {}: reading {} - {}", getId(), firstEntry, lastEntry);
-        }
-        CompletableFuture<LedgerEntries> promise = new CompletableFuture<>();
-        executor.execute(() -> {
-            if (state == State.Closed) {
-                log.warn("Reading a closed read handler. Ledger ID: {}, Read range: {}-{}",
-                        ledgerId, firstEntry, lastEntry);
-                promise.completeExceptionally(new ManagedLedgerException.OffloadReadHandleClosedException());
-                return;
-            }
-
-            if (firstEntry > lastEntry
-                    || firstEntry < 0
-                    || lastEntry > getLastAddConfirmed()) {
-                promise.completeExceptionally(new BKException.BKIncorrectParameterException());
-                return;
-            }
-            List<LedgerEntry> entries = new ArrayList<LedgerEntry>();
-            List<GroupedReader> groupedReaders = null;
-            try {
-                groupedReaders = getGroupedReader(firstEntry, lastEntry);
-            } catch (Exception e) {
-                promise.completeExceptionally(e);
-                return;
-            }
-
-            for (GroupedReader groupedReader : groupedReaders) {
-                long entriesToRead = (groupedReader.lastEntry - groupedReader.firstEntry) + 1;
-                long nextExpectedId = groupedReader.firstEntry;
-                try {
-                    while (entriesToRead > 0) {
-                        int length = groupedReader.dataStream.readInt();
-                        if (length < 0) { // hit padding or new block
-                            groupedReader.inputStream
-                                    .seek(groupedReader.index
-                                            .getIndexEntryForEntry(groupedReader.ledgerId, nextExpectedId)
-                                            .getDataOffset());
-                            continue;
-                        }
-                        long entryId = groupedReader.dataStream.readLong();
-
-                        if (entryId == nextExpectedId) {
-                            ByteBuf buf = PulsarByteBufAllocator.DEFAULT.buffer(length, length);
-                            entries.add(LedgerEntryImpl.create(ledgerId, entryId, length, buf));
-                            int toWrite = length;
-                            while (toWrite > 0) {
-                                toWrite -= buf.writeBytes(groupedReader.dataStream, toWrite);
-                            }
-                            entriesToRead--;
-                            nextExpectedId++;
-                        } else if (entryId > nextExpectedId) {
-                            groupedReader.inputStream
-                                    .seek(groupedReader.index
-                                            .getIndexEntryForEntry(groupedReader.ledgerId, nextExpectedId)
-                                            .getDataOffset());
-                            continue;
-                        } else if (entryId < nextExpectedId
-                                && !groupedReader.index.getIndexEntryForEntry(groupedReader.ledgerId, nextExpectedId)
-                                .equals(
-                                        groupedReader.index.getIndexEntryForEntry(groupedReader.ledgerId, entryId))) {
-                            groupedReader.inputStream
-                                    .seek(groupedReader.index
-                                            .getIndexEntryForEntry(groupedReader.ledgerId, nextExpectedId)
-                                            .getDataOffset());
-                            continue;
-                        } else if (entryId > groupedReader.lastEntry) {
-                            log.info("Expected to read {}, but read {}, which is greater than last entry {}",
-                                    nextExpectedId, entryId, groupedReader.lastEntry);
-                            throw new BKException.BKUnexpectedConditionException();
-                        } else {
-                            val skipped = groupedReader.inputStream.skip(length);
-                        }
-                    }
-                } catch (Throwable t) {
-                    if (t instanceof KeyNotFoundException) {
-                        promise.completeExceptionally(new BKException.BKNoSuchLedgerExistsException());
-                    } else {
-                        promise.completeExceptionally(t);
-                    }
-                    entries.forEach(LedgerEntry::close);
-                }
-
-            }
-            promise.complete(LedgerEntriesImpl.create(entries));
-        });
-        return promise;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<GroupedReader> getGroupedReader(long firstEntry, long lastEntry) throws Exception {
@@ -267,15 +144,12 @@ public class BlobStoreBackedReadHandleImplV2 implements ReadHandle {
             final OffloadIndexBlockV2 index = indices.get(i);
             final long startEntryId = index.getStartEntryId(ledgerId);
             if (startEntryId > lastEntry) {
-                log.debug("entries are in earlier indices, skip this segment ledger id: {}, begin entry id: {}",
-                        ledgerId, startEntryId);
+                log.debug("entries are in earlier indices, skip this segment ledger id: {}, begin entry id: {}", ledgerId, startEntryId);
             } else {
-                groupedReaders.add(new GroupedReader(ledgerId, startEntryId, lastEntry, index, inputStreams.get(i),
-                        dataStreams.get(i)));
+                groupedReaders.add(new GroupedReader(ledgerId, startEntryId, lastEntry, index, inputStreams.get(i), dataStreams.get(i)));
                 lastEntry = startEntryId - 1;
             }
         }
-
         checkArgument(firstEntry > lastEntry);
         for (int i = 0; i < groupedReaders.size() - 1; i++) {
             final GroupedReader readerI = groupedReaders.get(i);
@@ -288,77 +162,40 @@ public class BlobStoreBackedReadHandleImplV2 implements ReadHandle {
 
     @Override
     public CompletableFuture<LedgerEntries> readUnconfirmedAsync(long firstEntry, long lastEntry) {
-        return readAsync(firstEntry, lastEntry);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> readLastAddConfirmedAsync() {
-        return CompletableFuture.completedFuture(getLastAddConfirmed());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> tryReadLastAddConfirmedAsync() {
-        return CompletableFuture.completedFuture(getLastAddConfirmed());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLastAddConfirmed() {
-        return getLedgerMetadata().getLastEntryId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLength() {
-        return getLedgerMetadata().getLength();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isClosed() {
-        return getLedgerMetadata().isClosed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<LastConfirmedAndEntry> readLastAddConfirmedAndEntryAsync(long entryId,
-                                                                                      long timeOutInMillis,
-                                                                                      boolean parallel) {
-        CompletableFuture<LastConfirmedAndEntry> promise = new CompletableFuture<>();
-        promise.completeExceptionally(new UnsupportedOperationException());
-        return promise;
+    public CompletableFuture<LastConfirmedAndEntry> readLastAddConfirmedAndEntryAsync(long entryId, long timeOutInMillis, boolean parallel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static ReadHandle open(ScheduledExecutorService executor,
-                                  BlobStore blobStore, String bucket, List<String> keys, List<String> indexKeys,
-                                  VersionCheck versionCheck,
-                                  long ledgerId, int readBufferSize, LedgerOffloaderStats offloaderStats,
-                                  String managedLedgerName)
-            throws IOException, BKException.BKNoSuchLedgerExistsException {
-        List<BackedInputStream> inputStreams = new LinkedList<>();
-        List<OffloadIndexBlockV2> indice = new LinkedList<>();
-        String topicName = TopicName.fromPersistenceNamingEncoding(managedLedgerName);
-        for (int i = 0; i < indexKeys.size(); i++) {
-            String indexKey = indexKeys.get(i);
-            String key = keys.get(i);
-            log.debug("open bucket: {} index key: {}", bucket, indexKey);
-            long startTime = System.nanoTime();
-            Blob blob = blobStore.getBlob(bucket, indexKey);
-            if (blob == null) {
-                log.error("{} not found in container {}", indexKey, bucket);
-                throw new BKException.BKNoSuchLedgerExistsException();
-            }
-            offloaderStats.recordReadOffloadIndexLatency(topicName,
-                    System.nanoTime() - startTime, TimeUnit.NANOSECONDS);
-            log.debug("indexKey blob: {} {}", indexKey, blob);
-            versionCheck.check(indexKey, blob);
-            OffloadIndexBlockV2Builder indexBuilder = OffloadIndexBlockV2Builder.create();
-            OffloadIndexBlockV2 index;
-            try (InputStream payloadStream = blob.getPayload().openStream()) {
-                index = indexBuilder.fromStream(payloadStream);
-            }
-
-            BackedInputStream inputStream = new BlobStoreBackedInputStreamImpl(blobStore, bucket, key,
-                    versionCheck, index.getDataObjectLength(), readBufferSize, offloaderStats, managedLedgerName);
-            inputStreams.add(inputStream);
-            indice.add(index);
-        }
-        return new BlobStoreBackedReadHandleImplV2(ledgerId, indice, inputStreams, executor);
+    public static ReadHandle open(ScheduledExecutorService executor, BlobStore blobStore, String bucket, List<String> keys, List<String> indexKeys, VersionCheck versionCheck, long ledgerId, int readBufferSize, LedgerOffloaderStats offloaderStats, String managedLedgerName) throws IOException, BKException.BKNoSuchLedgerExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

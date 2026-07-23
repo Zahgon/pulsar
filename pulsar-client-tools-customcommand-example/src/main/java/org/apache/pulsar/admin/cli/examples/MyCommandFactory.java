@@ -32,120 +32,73 @@ import org.apache.pulsar.common.policies.data.TopicStats;
 
 @Slf4j
 public class MyCommandFactory implements CustomCommandFactory {
-  @Override
-  public List<CustomCommandGroup> commandGroups(CommandExecutionContext context) {
-    return Arrays.asList(
-            new MyCustomCommandGroup());
-  }
+
+    @Override
+    public List<CustomCommandGroup> commandGroups(CommandExecutionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     private static class MyCustomCommandGroup implements CustomCommandGroup {
+
         @Override
         public String name() {
-          return "customgroup";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String description() {
-          return "Custom group 1 description";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public List<CustomCommand> commands(CommandExecutionContext context) {
-          return Arrays.asList(new Command1(), new Command2());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private static class Command1 implements CustomCommand {
+
             @Override
             public String name() {
-              return "command1";
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String description() {
-              return "Command 1 description";
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public List<ParameterDescriptor> parameters() {
-              return Arrays.asList(
-                  ParameterDescriptor.builder()
-                      .description("Operation type")
-                      .type(ParameterType.STRING)
-                      .names(Arrays.asList("--type", "-t"))
-                      .required(true)
-                      .build(),
-                  ParameterDescriptor.builder()
-                      .description("Topic")
-                      .type(ParameterType.STRING)
-                      .mainParameter(true)
-                      .names(Arrays.asList("topic"))
-                      .required(true)
-                      .build());
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
-            public boolean execute(
-                    Map<String, Object> parameters, CommandExecutionContext context)
-                throws Exception {
-              System.out.println(
-                  "Execute: " + parameters + " properties " + context.getConfiguration());
-              String destination = parameters.getOrDefault("topic", "").toString();
-              TopicStats stats = context.getPulsarAdmin().topics().getStats(destination);
-              System.out.println("Topic stats: " + stats);
-              return false;
+            public boolean execute(Map<String, Object> parameters, CommandExecutionContext context) throws Exception {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         private static class Command2 implements CustomCommand {
+
             @Override
             public String name() {
-                return "command2";
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String description() {
-                return "Command 2 description";
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public List<ParameterDescriptor> parameters() {
-                return Arrays.asList(
-                        ParameterDescriptor.builder()
-                                .description("mystring")
-                                .type(ParameterType.STRING)
-                                .names(Arrays.asList("-s"))
-                                .build(),
-                        ParameterDescriptor.builder()
-                                .description("myint")
-                                .type(ParameterType.INTEGER)
-                                .names(Arrays.asList("-i"))
-                                .build(),
-                        ParameterDescriptor.builder()
-                                .description("myboolean")
-                                .type(ParameterType.BOOLEAN)
-                                .names(Arrays.asList("-b"))
-                                .build(),
-                        ParameterDescriptor.builder()
-                                .description("mybooleanflag")
-                                .type(ParameterType.BOOLEAN_FLAG)
-                                .names(Arrays.asList("-bf"))
-                                .build(),
-                        ParameterDescriptor.builder()
-                                .description("main")
-                                .type(ParameterType.STRING)
-                                .mainParameter(true)
-                                .names(Arrays.asList("main"))
-                                .build());
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
-            public boolean execute(
-                    Map<String, Object> parameters, CommandExecutionContext context)
-                    throws Exception {
-                System.out.println(
-                        "Execute: " + parameters + " properties " + context.getConfiguration());
-                return false;
+            public boolean execute(Map<String, Object> parameters, CommandExecutionContext context) throws Exception {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
-  }
+    }
 }

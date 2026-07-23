@@ -40,6 +40,7 @@ import org.apache.pulsar.metadata.api.extended.SessionEvent;
 
 @Slf4j
 public class TopicResources {
+
     private static final String MANAGED_LEDGER_PATH = "/managed-ledgers";
 
     private final MetadataStoreExtended store;
@@ -53,92 +54,52 @@ public class TopicResources {
         store.registerSessionListener(this::handleSessionEvent);
     }
 
-    /***
-     * List persistent topics names under a namespace, the topic name contains the partition suffix.
-     */
     public CompletableFuture<List<String>> listPersistentTopicsAsync(NamespaceName ns) {
-        String path = MANAGED_LEDGER_PATH + "/" + ns + "/persistent";
-
-        return store.getChildren(path).thenApply(children ->
-                children.stream().map(c -> TopicName.get(TopicDomain.persistent.toString(), ns, decode(c)).toString())
-                        .collect(Collectors.toList())
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<List<String>> getExistingPartitions(TopicName topic) {
-        return getExistingPartitions(topic.getNamespaceObject(), topic.getDomain());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<List<String>> getExistingPartitions(NamespaceName ns, TopicDomain domain) {
-        String topicPartitionPath = MANAGED_LEDGER_PATH + "/" + ns + "/" + domain;
-        return store.getChildren(topicPartitionPath).thenApply(topics ->
-                topics.stream()
-                        .map(s -> String.format("%s://%s/%s", domain.value(), ns, decode(s)))
-                        .collect(Collectors.toList())
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> createPersistentTopicAsync(TopicName topic) {
-        String path = MANAGED_LEDGER_PATH + "/" + topic.getPersistenceNamingEncoding();
-        return store.put(path, new byte[0], Optional.of(-1L))
-                .thenApply(__ -> null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Boolean> persistentTopicExists(TopicName topic) {
-        String path = MANAGED_LEDGER_PATH + "/" + topic.getPersistenceNamingEncoding();
-        return store.exists(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> clearNamespacePersistence(NamespaceName ns) {
-        String path = MANAGED_LEDGER_PATH + "/" + ns;
-        log.info("Clearing namespace persistence for namespace: {}, path {}", ns, path);
-        return store.deleteIfExists(path, Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> clearDomainPersistence(NamespaceName ns) {
-        String path = MANAGED_LEDGER_PATH + "/" + ns + "/persistent";
-        log.info("Clearing domain persistence for namespace: {}, path {}", ns, path);
-        return store.deleteIfExists(path, Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> clearTenantPersistence(String tenant) {
-        String path = MANAGED_LEDGER_PATH + "/" + tenant;
-        log.info("Clearing tenant persistence for tenant: {}, path {}", tenant, path);
-        return store.deleteRecursive(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void handleNotification(Notification notification) {
-        if (topicListeners.isEmpty()) {
-            return;
-        }
-        if (notification.getPath().startsWith(MANAGED_LEDGER_PATH)
-                && (notification.getType() == NotificationType.Created
-                || notification.getType() == NotificationType.Deleted)) {
-            for (Map.Entry<TopicListener, Pattern> entry :
-                    topicListeners.entrySet()) {
-                Matcher matcher = entry.getValue().matcher(notification.getPath());
-                if (matcher.matches()) {
-                    TopicName topicName = TopicName.get(
-                            matcher.group(2), NamespaceName.get(matcher.group(1)), decode(matcher.group(3)));
-                    if (!SystemTopicNames.isSystemTopic(topicName)) {
-                        entry.getKey().onTopicEvent(topicName.toString(), notification.getType());
-                    }
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Pattern namespaceNameToTopicNamePattern(NamespaceName namespaceName) {
-        return Pattern.compile(MANAGED_LEDGER_PATH + "/(" + Pattern.quote(namespaceName.toString()) + ")/("
-                        + TopicDomain.persistent + ")/(" + "[^/]+)");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void registerPersistentTopicListener(TopicListener listener) {
-        topicListeners.put(listener, namespaceNameToTopicNamePattern(listener.getNamespaceName()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void deregisterPersistentTopicListener(TopicListener listener) {
-        topicListeners.remove(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleSessionEvent(SessionEvent sessionEvent) {
@@ -152,10 +113,8 @@ public class TopicResources {
     }
 
     @Deprecated
-    public void registerPersistentTopicListener(
-            NamespaceName namespaceName, BiConsumer<String, NotificationType> listener) {
-        topicListeners.put(new BiConsumerTopicListener(listener, namespaceName),
-                namespaceNameToTopicNamePattern(namespaceName));
+    public void registerPersistentTopicListener(NamespaceName namespaceName, BiConsumer<String, NotificationType> listener) {
+        topicListeners.put(new BiConsumerTopicListener(listener, namespaceName), namespaceNameToTopicNamePattern(namespaceName));
     }
 
     @Deprecated
@@ -166,7 +125,9 @@ public class TopicResources {
     // for backwards compatibility with broker plugins that could be using the BiConsumer based methods
     @Deprecated
     static class BiConsumerTopicListener implements TopicListener {
+
         private final BiConsumer<String, NotificationType> listener;
+
         private final NamespaceName namespaceName;
 
         BiConsumerTopicListener(BiConsumer<String, NotificationType> listener, NamespaceName namespaceName) {
@@ -176,32 +137,32 @@ public class TopicResources {
 
         @Override
         public NamespaceName getNamespaceName() {
-            return namespaceName;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onTopicEvent(String topicName, NotificationType notificationType) {
-            listener.accept(topicName, notificationType);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSessionEvent(SessionEvent sessionEvent) {
-            // ignore
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "BiConsumerTopicListener [listener=" + listener + ", namespaceName=" + namespaceName + "]";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return listener.hashCode();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean equals(Object obj) {
-            return obj instanceof BiConsumerTopicListener && listener.equals(((BiConsumerTopicListener) obj).listener);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

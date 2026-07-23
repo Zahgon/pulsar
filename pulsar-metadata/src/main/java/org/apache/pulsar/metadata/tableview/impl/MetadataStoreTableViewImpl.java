@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.metadata.tableview.impl;
 
 import java.util.ArrayList;
@@ -60,35 +59,41 @@ import org.jspecify.annotations.Nullable;
 public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> {
 
     private static final int FILL_TIMEOUT_IN_MILLIS = 300_000;
+
     private static final long CACHE_REFRESH_FREQUENCY_IN_MILLIS = 600_000;
+
     private final ConcurrentMap<String, T> data;
+
     private final Map<String, T> immutableData;
+
     private final String name;
+
     private final MetadataStore store;
+
     private final MetadataCache<T> cache;
+
     private final Predicate<String> listenPathValidator;
+
     private final BiPredicate<T, T> conflictResolver;
+
     private final List<BiConsumer<String, T>> tailItemListeners;
+
     private final List<BiConsumer<String, T>> existingItemListeners;
+
     private final List<BiConsumer<String, T>> outdatedItemListeners;
+
     private final boolean clearUntrustedData;
+
     private final long timeoutInMillis;
+
     private final String pathPrefix;
+
     private final Consumer<Throwable> tableViewShutDownListener;
 
     @Deprecated
     @Builder
-    public MetadataStoreTableViewImpl(@NonNull Class<T> clazz,
-                                      @NonNull String name,
-                                      @NonNull MetadataStore store,
-                                      @NonNull String pathPrefix,
-                                      @NonNull BiPredicate<T, T> conflictResolver,
-                                      Predicate<String> listenPathValidator,
-                                      List<BiConsumer<String, T>> tailItemListeners,
-                                      List<BiConsumer<String, T>> existingItemListeners,
-                                      long timeoutInMillis) {
-        this(clazz, name, store, pathPrefix, conflictResolver, listenPathValidator, tailItemListeners,
-                existingItemListeners, null, false, timeoutInMillis, null);
+    public MetadataStoreTableViewImpl(@NonNull Class<T> clazz, @NonNull String name, @NonNull MetadataStore store, @NonNull String pathPrefix, @NonNull BiPredicate<T, T> conflictResolver, Predicate<String> listenPathValidator, List<BiConsumer<String, T>> tailItemListeners, List<BiConsumer<String, T>> existingItemListeners, long timeoutInMillis) {
+        this(clazz, name, store, pathPrefix, conflictResolver, listenPathValidator, tailItemListeners, existingItemListeners, null, false, timeoutInMillis, null);
     }
 
     /**
@@ -119,18 +124,7 @@ public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> 
      *        disabled if {@param itemStateOutdatedListeners} is null.
      */
     @Builder
-    public MetadataStoreTableViewImpl(@NonNull Class<T> clazz,
-                                      @NonNull String name,
-                                      @NonNull MetadataStore store,
-                                      @NonNull String pathPrefix,
-                                      @NonNull BiPredicate<T, T> conflictResolver,
-                                      Predicate<String> listenPathValidator,
-                                      List<BiConsumer<String, T>> tailItemListeners,
-                                      List<BiConsumer<String, T>> existingItemListeners,
-                                      @Nullable List<BiConsumer<String, T>> outdatedItemListeners,
-                                      boolean clearUntrustedData,
-                                      long timeoutInMillis,
-                                      @Nullable Consumer<Throwable> tableViewShutDownListener) {
+    public MetadataStoreTableViewImpl(@NonNull Class<T> clazz, @NonNull String name, @NonNull MetadataStore store, @NonNull String pathPrefix, @NonNull BiPredicate<T, T> conflictResolver, Predicate<String> listenPathValidator, List<BiConsumer<String, T>> tailItemListeners, List<BiConsumer<String, T>> existingItemListeners, @Nullable List<BiConsumer<String, T>> outdatedItemListeners, boolean clearUntrustedData, long timeoutInMillis, @Nullable Consumer<Throwable> tableViewShutDownListener) {
         this.name = name;
         this.data = new ConcurrentHashMap<>();
         this.immutableData = Collections.unmodifiableMap(data);
@@ -153,13 +147,7 @@ public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> 
         this.timeoutInMillis = timeoutInMillis;
         this.store = store;
         this.tableViewShutDownListener = tableViewShutDownListener;
-        this.cache = store.getMetadataCache(clazz,
-                MetadataCacheConfig.<T>builder()
-                        .expireAfterWriteMillis(-1)
-                        .refreshAfterWriteMillis(CACHE_REFRESH_FREQUENCY_IN_MILLIS)
-                        .retryBackoff(MetadataCacheConfig.NO_RETRY_BACKOFF_BUILDER)
-                        .asyncReloadConsumer(this::consumeAsyncReload)
-                        .build());
+        this.cache = store.getMetadataCache(clazz, MetadataCacheConfig.<T>builder().expireAfterWriteMillis(-1).refreshAfterWriteMillis(CACHE_REFRESH_FREQUENCY_IN_MILLIS).retryBackoff(MetadataCacheConfig.NO_RETRY_BACKOFF_BUILDER).asyncReloadConsumer(this::consumeAsyncReload).build());
         store.registerListener(this::handleNotification);
         if (store instanceof MetadataStoreExtended metadataStoreExtended) {
             metadataStoreExtended.registerSessionListener(this::handleSessionEvent);
@@ -170,7 +158,7 @@ public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> 
     }
 
     public void start() throws MetadataStoreException {
-        fill();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void consumeAsyncReload(String path, Optional<CacheGetResult<T>> cached) {
@@ -194,88 +182,26 @@ public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> 
     }
 
     boolean updateData(String key, T cur) {
-        MutableBoolean updated = new MutableBoolean();
-        data.compute(key, (k, prev) -> {
-            if (Objects.equals(prev, cur)) {
-                if (log.isDebugEnabled()) {
-                    log.debug("{} skipped item key={} value={} prev={}",
-                            name, key, cur, prev);
-                }
-                updated.setValue(false);
-                return prev;
-            } else {
-                updated.setValue(true);
-                return cur;
-            }
-        });
-        return updated.booleanValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void handleSessionEvent(SessionEvent sessionEvent) {
-        if (CollectionUtils.isEmpty(outdatedItemListeners)) {
-            log.warn("{} Skipped handle metadata store session event {} because does not set itemOutdatedListeners",
-                name, sessionEvent);
-            return;
-        }
-        if (sessionEvent == SessionEvent.SessionLost) {
-            Map<String, T> snapshot = new HashMap<>(data);
-            log.warn("{} clearing owned bundles because metadata store session lost {}",  name, snapshot);
-            for (Map.Entry<String, T> entry : snapshot.entrySet()) {
-                for (var listener : outdatedItemListeners) {
-                    try {
-                        listener.accept(entry.getKey(), entry.getValue());
-                        if (clearUntrustedData) {
-                            data.remove(entry.getKey());
-                        }
-                    } catch (Throwable e) {
-                        if (tableViewShutDownListener == null) {
-                            log.warn("{} failed to listen item whose state is unknown because of metadata store"
-                                    + " session lost. key:{}, val:{}", name, entry.getKey(), entry.getValue(), e);
-                        } else {
-                            log.warn("{} Shutdown table view, because failed to listen item whose state is unknown due"
-                                    + " to metadata store session lost. key:{}, val:{}", name, entry.getKey(),
-                                    entry.getValue(), e);
-                            tableViewShutDownListener.accept(e);
-                        }
-                        break;
-                    }
-                }
-            }
-        } else if (sessionEvent == SessionEvent.SessionReestablished) {
-            log.info("{} Refilling bundle owner list after metadata store session reestablished",  name);
-            // Since just get a session expired issue, we'd better to print the initialize detail logs.
-            fillAsync(null, true).exceptionally(ex -> {
-                if (tableViewShutDownListener == null) {
-                    log.warn("{} failed to fill existing items after session reestablished", name, ex);
-                } else {
-                    log.error("{} Shutdown table view because failed to fill existing items after session"
-                        + " reestablished", name, ex);
-                    tableViewShutDownListener.accept(ex);
-                }
-                return null;
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleTailItem(String key, T val) {
         if (updateData(key, val)) {
             if (log.isDebugEnabled()) {
-                log.debug("{} applying item key={} value={}",
-                        name,
-                        key,
-                        val);
+                log.debug("{} applying item key={} value={}", name, key, val);
             }
             for (var listener : tailItemListeners) {
                 try {
                     listener.accept(key, val);
                 } catch (Throwable e) {
-                    log.error("{} failed to listen tail item key:{}, val:{}",
-                            name,
-                            key, val, e);
+                    log.error("{} failed to listen tail item key:{}, val:{}", name, key, val, e);
                 }
             }
         }
-
     }
 
     private CompletableFuture<Void> doHandleNotification(String path) {
@@ -293,43 +219,34 @@ public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> 
     }
 
     private void handleNotification(org.apache.pulsar.metadata.api.Notification notification) {
-
         if (notification.getType() == NotificationType.ChildrenChanged) {
             return;
         }
-
         String path = notification.getPath();
-
         doHandleNotification(path);
     }
-
 
     private CompletableFuture<Void> handleExisting(String path) {
         if (!isValidPath(path)) {
             return CompletableFuture.completedFuture(null);
         }
-        return cache.get(path)
-                .thenAccept(valOpt -> {
-                    valOpt.ifPresent(val -> {
-                        String key = getKey(path);
-                        updateData(key, val);
-                        if (log.isDebugEnabled()) {
-                            log.debug("{} applying existing item key={} value={}",
-                                    name,
-                                    key,
-                                    val);
-                        }
-                        for (var listener : existingItemListeners) {
-                            try {
-                                listener.accept(key, val);
-                            } catch (Throwable e) {
-                                log.error("{} failed to listen existing item key:{}, val:{}", name, key, val,
-                                        e);
-                                throw e;
-                            }
-                        }
-                    });
-                });
+        return cache.get(path).thenAccept(valOpt -> {
+            valOpt.ifPresent(val -> {
+                String key = getKey(path);
+                updateData(key, val);
+                if (log.isDebugEnabled()) {
+                    log.debug("{} applying existing item key={} value={}", name, key, val);
+                }
+                for (var listener : existingItemListeners) {
+                    try {
+                        listener.accept(key, val);
+                    } catch (Throwable e) {
+                        log.error("{} failed to listen existing item key:{}, val:{}", name, key, val, e);
+                        throw e;
+                    }
+                }
+            });
+        });
     }
 
     /**
@@ -343,16 +260,13 @@ public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> 
             fillAsync(loadedCounter, false).get(maxWaitTime, TimeUnit.MILLISECONDS);
             log.info("{} completed filling existing items with size:{}", name, loadedCounter.get());
         } catch (InterruptedException | ExecutionException | TimeoutException e) {
-            String err = name + " failed to fill existing items in "
-                    + TimeUnit.MILLISECONDS.toSeconds(maxWaitTime) + " secs. Filled count:"
-                    + loadedCounter.get();
+            String err = name + " failed to fill existing items in " + TimeUnit.MILLISECONDS.toSeconds(maxWaitTime) + " secs. Filled count:" + loadedCounter.get();
             log.error(err);
             throw new MetadataStoreException(err, FutureUtil.unwrapCompletionException(e));
         }
     }
 
-    private CompletableFuture<Void> handleExistingLeafs(String rootPath, String path, @Nullable AtomicLong count,
-                                                        boolean printDetails) {
+    private CompletableFuture<Void> handleExistingLeafs(String rootPath, String path, @Nullable AtomicLong count, boolean printDetails) {
         return store.getChildren(path).thenCompose(children -> {
             if (children.isEmpty()) {
                 // Skip root path.
@@ -391,7 +305,6 @@ public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> 
         return handleExistingLeafs(pathPrefix, pathPrefix, loadedCounter, printDetails);
     }
 
-
     private String getPath(String key) {
         return pathPrefix + "/" + key;
     }
@@ -401,61 +314,42 @@ public class MetadataStoreTableViewImpl<T> implements MetadataStoreTableView<T> 
     }
 
     public boolean exists(String key) {
-        return immutableData.containsKey(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public T get(String key) {
-        return data.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> put(String key, T value) {
-        String path = getPath(key);
-        return cache.readModifyUpdateOrCreate(path, (old) -> {
-            if (conflictResolver.test(old.orElse(null), value)) {
-                return value;
-            } else {
-                throw new ConflictException(
-                        String.format("Failed to update from old:%s to value:%s", old, value));
-            }
-        }).thenCompose(__ -> doHandleNotification(path)) // immediately notify local tableview
-        .exceptionally(e -> {
-            if (e.getCause() instanceof MetadataStoreException.BadVersionException) {
-                throw FutureUtil.wrapToCompletionException(new ConflictException(
-                        String.format("Failed to update to value:%s", value)));
-            }
-
-            throw FutureUtil.wrapToCompletionException(e.getCause());
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> delete(String key) {
-        String path = getPath(key);
-        return cache.delete(path)
-                .thenCompose(__ -> doHandleNotification(path)); // immediately notify local tableview
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int size() {
-        return immutableData.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEmpty() {
-        return immutableData.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<Map.Entry<String, T>> entrySet() {
-        return immutableData.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<String> keySet() {
-        return immutableData.keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Collection<T> values() {
-        return immutableData.values();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void forEach(BiConsumer<String, T> action) {
-        immutableData.forEach(action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

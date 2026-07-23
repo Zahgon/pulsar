@@ -16,54 +16,47 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.qos;
 
 /**
  * A builder class for creating instances of {@link FinalRateAsyncTokenBucket}.
  */
-public class FinalRateAsyncTokenBucketBuilder
-        extends AsyncTokenBucketBuilder<FinalRateAsyncTokenBucketBuilder> {
+public class FinalRateAsyncTokenBucketBuilder extends AsyncTokenBucketBuilder<FinalRateAsyncTokenBucketBuilder> {
+
     protected Long capacity;
+
     protected Long initialTokens;
+
     protected Long targetAmountOfTokensAfterThrottling;
+
     protected Long rate;
+
     protected long ratePeriodNanos = AsyncTokenBucket.ONE_SECOND_NANOS;
 
     protected FinalRateAsyncTokenBucketBuilder() {
     }
 
     public FinalRateAsyncTokenBucketBuilder rate(long rate) {
-        this.rate = rate;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FinalRateAsyncTokenBucketBuilder ratePeriodNanos(long ratePeriodNanos) {
-        this.ratePeriodNanos = ratePeriodNanos;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FinalRateAsyncTokenBucketBuilder capacity(long capacity) {
-        this.capacity = capacity;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FinalRateAsyncTokenBucketBuilder initialTokens(long initialTokens) {
-        this.initialTokens = initialTokens;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public FinalRateAsyncTokenBucketBuilder targetAmountOfTokensAfterThrottling(
-            long targetAmountOfTokensAfterThrottling) {
-        this.targetAmountOfTokensAfterThrottling = targetAmountOfTokensAfterThrottling;
-        return this;
+    public FinalRateAsyncTokenBucketBuilder targetAmountOfTokensAfterThrottling(long targetAmountOfTokensAfterThrottling) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AsyncTokenBucket build() {
-        return new FinalRateAsyncTokenBucket(this.capacity != null ? this.capacity : this.rate, this.rate,
-                this.clock, this.addTokensResolutionNanos,
-                this.ratePeriodNanos, this.initialTokens != null ? this.initialTokens : this.rate,
-                this.targetAmountOfTokensAfterThrottling != null ? this.targetAmountOfTokensAfterThrottling : -1
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

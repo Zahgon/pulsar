@@ -22,6 +22,7 @@ import java.util.Map;
 import org.apache.pulsar.client.admin.utils.ReflectionUtils;
 
 public interface AutoFailoverPolicyData {
+
     AutoFailoverPolicyType getPolicyType();
 
     Map<String, String> getParameters();
@@ -29,6 +30,7 @@ public interface AutoFailoverPolicyData {
     void validate();
 
     interface Builder {
+
         Builder policyType(AutoFailoverPolicyType policyType);
 
         Builder parameters(Map<String, String> parameters);
@@ -37,6 +39,6 @@ public interface AutoFailoverPolicyData {
     }
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder("org.apache.pulsar.common.policies.data.AutoFailoverPolicyDataImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

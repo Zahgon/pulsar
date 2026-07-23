@@ -29,20 +29,8 @@ import org.apache.pulsar.common.util.Reflections;
 @Beta
 public interface TransactionBufferProvider {
 
-    /**
-     * Construct a provider from the provided class.
-     *
-     * @param providerClassName the provider class name.
-     * @return an instance of transaction buffer provider.
-     */
     static TransactionBufferProvider newProvider(String providerClassName) throws IOException {
-        try {
-            TransactionBufferProvider transactionBufferProvider = Reflections.createInstance(providerClassName,
-                    TransactionBufferProvider.class, Thread.currentThread().getContextClassLoader());
-            return transactionBufferProvider;
-        } catch (Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -51,358 +51,109 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(1)
 public class BucketDelayedDeliveryTrackerSimpleBenchmark {
 
-    @Param({"1", "2", "4", "8", "16"})
+    @Param({ "1", "2", "4", "8", "16" })
     public int threadCount;
 
     private StampedLock stampedLock;
+
     private boolean testData = true;
+
     private volatile long counter = 0;
 
     @Setup(Level.Trial)
     public void setup() throws Exception {
-        stampedLock = new StampedLock();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @TearDown(Level.Trial)
     public void tearDown() throws Exception {
-        // Cleanup if needed
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =============================================================================
     // STAMPED LOCK OPTIMISTIC READ BENCHMARKS
     // =============================================================================
-
     @Benchmark
     @Threads(1)
     public boolean benchmarkOptimisticReadSingleThreaded() {
-        // Simulate optimistic read like in containsMessage()
-        long stamp = stampedLock.tryOptimisticRead();
-        boolean result = testData; // Simulate reading shared data
-
-        if (!stampedLock.validate(stamp)) {
-            stamp = stampedLock.readLock();
-            try {
-                result = testData;
-            } finally {
-                stampedLock.unlockRead(stamp);
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(2)
     public boolean benchmarkOptimisticReadMultiThreaded() {
-        long stamp = stampedLock.tryOptimisticRead();
-        boolean result = testData;
-
-        if (!stampedLock.validate(stamp)) {
-            stamp = stampedLock.readLock();
-            try {
-                result = testData;
-            } finally {
-                stampedLock.unlockRead(stamp);
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(8)
     public boolean benchmarkOptimisticReadHighConcurrency() {
-        long stamp = stampedLock.tryOptimisticRead();
-        boolean result = testData;
-
-        if (!stampedLock.validate(stamp)) {
-            stamp = stampedLock.readLock();
-            try {
-                result = testData;
-            } finally {
-                stampedLock.unlockRead(stamp);
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(16)
     public boolean benchmarkOptimisticReadExtremeConcurrency() {
-        long stamp = stampedLock.tryOptimisticRead();
-        boolean result = testData;
-
-        if (!stampedLock.validate(stamp)) {
-            stamp = stampedLock.readLock();
-            try {
-                result = testData;
-            } finally {
-                stampedLock.unlockRead(stamp);
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =============================================================================
     // READ:WRITE RATIO BENCHMARKS (as requested)
     // =============================================================================
-
     @Benchmark
     @Threads(4)
     public boolean benchmarkReadWrite10_90() {
-        // 10:90 read:write ratio simulation
-        if (ThreadLocalRandom.current().nextInt(100) < 10) {
-            // Read operation
-            long stamp = stampedLock.tryOptimisticRead();
-            boolean result = testData;
-
-            if (!stampedLock.validate(stamp)) {
-                stamp = stampedLock.readLock();
-                try {
-                    result = testData;
-                } finally {
-                    stampedLock.unlockRead(stamp);
-                }
-            }
-            return result;
-        } else {
-            // Write operation
-            long stamp = stampedLock.writeLock();
-            try {
-                testData = !testData;
-                counter++;
-                return testData;
-            } finally {
-                stampedLock.unlockWrite(stamp);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(4)
     public boolean benchmarkReadWrite20_80() {
-        // 20:80 read:write ratio
-        if (ThreadLocalRandom.current().nextInt(100) < 20) {
-            long stamp = stampedLock.tryOptimisticRead();
-            boolean result = testData;
-
-            if (!stampedLock.validate(stamp)) {
-                stamp = stampedLock.readLock();
-                try {
-                    result = testData;
-                } finally {
-                    stampedLock.unlockRead(stamp);
-                }
-            }
-            return result;
-        } else {
-            long stamp = stampedLock.writeLock();
-            try {
-                testData = !testData;
-                counter++;
-                return testData;
-            } finally {
-                stampedLock.unlockWrite(stamp);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(4)
     public boolean benchmarkReadWrite40_60() {
-        // 40:60 read:write ratio
-        if (ThreadLocalRandom.current().nextInt(100) < 40) {
-            long stamp = stampedLock.tryOptimisticRead();
-            boolean result = testData;
-
-            if (!stampedLock.validate(stamp)) {
-                stamp = stampedLock.readLock();
-                try {
-                    result = testData;
-                } finally {
-                    stampedLock.unlockRead(stamp);
-                }
-            }
-            return result;
-        } else {
-            long stamp = stampedLock.writeLock();
-            try {
-                testData = !testData;
-                counter++;
-                return testData;
-            } finally {
-                stampedLock.unlockWrite(stamp);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(4)
     public boolean benchmarkReadWrite50_50() {
-        // 50:50 read:write ratio
-        if (ThreadLocalRandom.current().nextInt(100) < 50) {
-            long stamp = stampedLock.tryOptimisticRead();
-            boolean result = testData;
-
-            if (!stampedLock.validate(stamp)) {
-                stamp = stampedLock.readLock();
-                try {
-                    result = testData;
-                } finally {
-                    stampedLock.unlockRead(stamp);
-                }
-            }
-            return result;
-        } else {
-            long stamp = stampedLock.writeLock();
-            try {
-                testData = !testData;
-                counter++;
-                return testData;
-            } finally {
-                stampedLock.unlockWrite(stamp);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(4)
     public boolean benchmarkReadWrite60_40() {
-        // 60:40 read:write ratio
-        if (ThreadLocalRandom.current().nextInt(100) < 60) {
-            long stamp = stampedLock.tryOptimisticRead();
-            boolean result = testData;
-
-            if (!stampedLock.validate(stamp)) {
-                stamp = stampedLock.readLock();
-                try {
-                    result = testData;
-                } finally {
-                    stampedLock.unlockRead(stamp);
-                }
-            }
-            return result;
-        } else {
-            long stamp = stampedLock.writeLock();
-            try {
-                testData = !testData;
-                counter++;
-                return testData;
-            } finally {
-                stampedLock.unlockWrite(stamp);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(4)
     public boolean benchmarkReadWrite80_20() {
-        // 80:20 read:write ratio
-        if (ThreadLocalRandom.current().nextInt(100) < 80) {
-            long stamp = stampedLock.tryOptimisticRead();
-            boolean result = testData;
-
-            if (!stampedLock.validate(stamp)) {
-                stamp = stampedLock.readLock();
-                try {
-                    result = testData;
-                } finally {
-                    stampedLock.unlockRead(stamp);
-                }
-            }
-            return result;
-        } else {
-            long stamp = stampedLock.writeLock();
-            try {
-                testData = !testData;
-                counter++;
-                return testData;
-            } finally {
-                stampedLock.unlockWrite(stamp);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(4)
     public boolean benchmarkReadWrite90_10() {
-        // 90:10 read:write ratio - most realistic for production
-        if (ThreadLocalRandom.current().nextInt(100) < 90) {
-            long stamp = stampedLock.tryOptimisticRead();
-            boolean result = testData;
-
-            if (!stampedLock.validate(stamp)) {
-                stamp = stampedLock.readLock();
-                try {
-                    result = testData;
-                } finally {
-                    stampedLock.unlockRead(stamp);
-                }
-            }
-            return result;
-        } else {
-            long stamp = stampedLock.writeLock();
-            try {
-                testData = !testData;
-                counter++;
-                return testData;
-            } finally {
-                stampedLock.unlockWrite(stamp);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =============================================================================
     // HIGH CONCURRENCY SCENARIOS
     // =============================================================================
-
     @Benchmark
     @Threads(8)
     public boolean benchmarkReadWrite90_10_HighConcurrency() {
-        // 90:10 read:write ratio with high concurrency
-        if (ThreadLocalRandom.current().nextInt(100) < 90) {
-            long stamp = stampedLock.tryOptimisticRead();
-            boolean result = testData;
-
-            if (!stampedLock.validate(stamp)) {
-                stamp = stampedLock.readLock();
-                try {
-                    result = testData;
-                } finally {
-                    stampedLock.unlockRead(stamp);
-                }
-            }
-            return result;
-        } else {
-            long stamp = stampedLock.writeLock();
-            try {
-                testData = !testData;
-                counter++;
-                return testData;
-            } finally {
-                stampedLock.unlockWrite(stamp);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(16)
     public boolean benchmarkOptimisticReadContention() {
-        // High contention scenario to test optimistic read fallback behavior
-        long stamp = stampedLock.tryOptimisticRead();
-        boolean result = testData;
-
-        // Simulate some computation
-        if (ThreadLocalRandom.current().nextInt(1000) == 0) {
-            Thread.yield(); // Occasionally yield to increase contention
-        }
-
-        if (!stampedLock.validate(stamp)) {
-            stamp = stampedLock.readLock();
-            try {
-                result = testData;
-            } finally {
-                stampedLock.unlockRead(stamp);
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

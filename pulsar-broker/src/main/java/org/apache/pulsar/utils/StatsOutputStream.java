@@ -24,6 +24,7 @@ import java.util.Deque;
 import org.apache.pulsar.common.util.SimpleTextOutputStream;
 
 public class StatsOutputStream extends SimpleTextOutputStream {
+
     private final Deque<Boolean> separators = new ArrayDeque<>();
 
     public StatsOutputStream(ByteBuf buffer) {
@@ -31,92 +32,59 @@ public class StatsOutputStream extends SimpleTextOutputStream {
     }
 
     public StatsOutputStream startObject() {
-        checkSeparator();
-        separators.addLast(Boolean.FALSE);
-        write('{');
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream startObject(String key) {
-        checkSeparator();
-        write('"').writeEncoded(key).write("\":{");
-        separators.addLast(Boolean.FALSE);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream endObject() {
-        separators.removeLast();
-        write('}');
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream startList() {
-        checkSeparator();
-        separators.addLast(Boolean.FALSE);
-        write('[');
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream startList(String key) {
-        checkSeparator();
-        write('"').writeEncoded(key).write("\":[");
-        separators.addLast(Boolean.FALSE);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream endList() {
-        separators.removeLast();
-        write(']');
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream writePair(String name, boolean value) {
-        checkSeparator();
-        write('"').writeEncoded(name).write("\":").write(value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream writePair(String name, long n) {
-        checkSeparator();
-        write('"').writeEncoded(name).write("\":").write(n);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream writePair(String name, double d) {
-        checkSeparator();
-        write('"').writeEncoded(name).write("\":").write(d);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream writePair(String name, String s) {
-        checkSeparator();
-        write('"').writeEncoded(name).write("\":\"").writeEncoded(s).write('"');
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream writeItem(boolean value) {
-        checkSeparator();
-        super.write(value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream writeItem(long n) {
-        checkSeparator();
-        super.write(n);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsOutputStream writeItem(double d) {
-        checkSeparator();
-        super.write(d);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     StatsOutputStream writeItem(String s) {
-        checkSeparator();
-
-        write('"').writeEncoded(s).write('"');
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkSeparator() {

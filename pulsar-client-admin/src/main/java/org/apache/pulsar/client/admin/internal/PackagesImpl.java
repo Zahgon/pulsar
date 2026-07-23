@@ -53,10 +53,10 @@ import org.asynchttpclient.request.body.multipart.StringPart;
 public class PackagesImpl extends ComponentResource implements Packages {
 
     private final WebTarget packages;
+
     private final AsyncHttpRequestExecutor asyncHttpRequestExecutor;
 
-    public PackagesImpl(WebTarget webTarget, Authentication auth, AsyncHttpRequestExecutor asyncHttpRequestExecutor,
-                        long requestTimeoutMs) {
+    public PackagesImpl(WebTarget webTarget, Authentication auth, AsyncHttpRequestExecutor asyncHttpRequestExecutor, long requestTimeoutMs) {
         super(auth, requestTimeoutMs);
         this.asyncHttpRequestExecutor = asyncHttpRequestExecutor;
         this.packages = webTarget.path("/admin/v3/packages");
@@ -64,152 +64,71 @@ public class PackagesImpl extends ComponentResource implements Packages {
 
     @Override
     public PackageMetadata getMetadata(String packageName) throws PulsarAdminException {
-        return sync(() -> getMetadataAsync(packageName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PackageMetadata> getMetadataAsync(String packageName) {
-        WebTarget path = packages.path(PackageName.get(packageName).toRestPath() + "/metadata");
-        return asyncGetRequest(path, new FutureCallback<PackageMetadata>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateMetadata(String packageName, PackageMetadata metadata) throws PulsarAdminException {
-        sync(() -> updateMetadataAsync(packageName, metadata));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateMetadataAsync(String packageName, PackageMetadata metadata) {
-        WebTarget path = packages.path(PackageName.get(packageName).toRestPath() + "/metadata");
-        return asyncPutRequest(path, Entity.entity(metadata, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void upload(PackageMetadata metadata, String packageName, String path) throws PulsarAdminException {
-        sync(() -> uploadAsync(metadata, packageName, path));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> uploadAsync(PackageMetadata metadata, String packageName, String path) {
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            RequestBuilder builder = Dsl
-                .post(packages.path(PackageName.get(packageName).toRestPath()).getUri().toASCIIString())
-                .addBodyPart(new FilePart("file", new File(path), MediaType.APPLICATION_OCTET_STREAM))
-                .addBodyPart(new StringPart("metadata", new Gson().toJson(metadata), MediaType.APPLICATION_JSON));
-            asyncHttpRequestExecutor.executeRequest(addAuthHeaders(packages, builder).build())
-                .toCompletableFuture()
-                .thenAccept(response -> {
-                    if (response.getStatusCode() < 200 || response.getStatusCode() >= 300) {
-                        future.completeExceptionally(
-                            getApiException(Response
-                                .status(response.getStatusCode())
-                                .entity(response.getResponseBody())
-                                .build()));
-                    } else {
-                        future.complete(null);
-                    }
-                })
-                .exceptionally(throwable -> {
-                    future.completeExceptionally(getApiException(throwable));
-                    return null;
-                });
-        } catch (PulsarAdminException e) {
-            future.completeExceptionally(e);
-        }
-        return future;    }
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
     public void download(String packageName, String path) throws PulsarAdminException {
-        sync(() -> downloadAsync(packageName, path));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> downloadAsync(String packageName, String path) {
-        WebTarget webTarget = packages.path(PackageName.get(packageName).toRestPath());
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            Path destinyPath = Paths.get(path);
-            if (destinyPath.getParent() != null) {
-                Files.createDirectories(destinyPath.getParent());
-            }
-
-            FileChannel os = new FileOutputStream(destinyPath.toFile()).getChannel();
-            RequestBuilder builder = get(webTarget.getUri().toASCIIString());
-
-            CompletableFuture<org.asynchttpclient.Response> responseFuture =
-                asyncHttpRequestExecutor.executeRequest(addAuthHeaders(webTarget, builder).build(),
-                        () -> new AsyncCompletionHandlerBase() {
-
-                            @Override
-                            public State onBodyPartReceived(HttpResponseBodyPart bodyPart) throws Exception {
-                                os.write(bodyPart.getBodyByteBuffer());
-                                return State.CONTINUE;
-                            }
-                    });
-            responseFuture
-                .whenComplete((response, throwable) -> {
-                    try {
-                        os.close();
-                    } catch (IOException e) {
-                        future.completeExceptionally(getApiException(throwable));
-                    }
-                })
-                .thenAccept(response -> {
-                    if (response.getStatusCode() < 200 || response.getStatusCode() >= 300) {
-                        future.completeExceptionally(
-                            getApiException(Response
-                                .status(response.getStatusCode())
-                                .entity(response.getStatusText())
-                                .build()));
-                    } else {
-                        future.complete(null);
-                    }
-                })
-                .exceptionally(throwable -> {
-                    future.completeExceptionally(getApiException(throwable));
-                    return null;
-                });
-        } catch (Exception e) {
-            future.completeExceptionally(getApiException(e));
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void delete(String packageName) throws PulsarAdminException {
-        sync(() -> deleteAsync(packageName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteAsync(String packageName) {
-        PackageName name = PackageName.get(packageName);
-        WebTarget path = packages.path(name.toRestPath());
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> listPackageVersions(String packageName) throws PulsarAdminException {
-        return sync(() -> listPackageVersionsAsync(packageName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public CompletableFuture<List<String>> listPackageVersionsAsync(String packageName) {
-        PackageName name = PackageName.get(packageName);
-        WebTarget path = packages.path(String.format("%s/%s/%s/%s",
-            name.getPkgType().toString(), name.getTenant(), name.getNamespace(), name.getName()));
-        return asyncGetRequest(path, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> listPackages(String type, String namespace) throws PulsarAdminException {
-        return sync(() -> listPackagesAsync(type, namespace));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> listPackagesAsync(String type, String namespace) {
-        WebTarget path = packages.path(type + "/" + NamespaceName.get(namespace).toString());
-        return asyncGetRequest(path, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -44,115 +44,69 @@ import org.slf4j.LoggerFactory;
 public class RangeEntryCacheManagerImpl implements EntryCacheManager {
 
     private volatile long maxSize;
+
     private volatile long evictionTriggerThreshold;
+
     private volatile double cacheEvictionWatermark;
+
     private final AtomicLong currentSize = new AtomicLong(0);
+
     private final ConcurrentMap<String, EntryCache> caches = new ConcurrentHashMap();
+
     private final RangeCacheRemovalQueue rangeCacheRemovalQueue;
+
     private final RangeEntryCacheManagerEvictionHandler evictionHandler;
 
     private final AtomicReference<CompletableFuture<Void>> evictionInProgress = new AtomicReference<>(null);
 
     private final ManagedLedgerFactoryImpl mlFactory;
+
     @Getter
     protected final ManagedLedgerFactoryMBeanImpl mlFactoryMBean;
+
     private final InflightReadsLimiter inflightReadsLimiter;
 
     protected static final double MB = 1024 * 1024;
+
     private static final double evictionTriggerThresholdPercent = 0.98;
 
     @Setter
     private volatile EntryLengthFunction entryLengthFunction = EntryLengthFunction.DEFAULT;
 
-    public RangeEntryCacheManagerImpl(ManagedLedgerFactoryImpl factory, OrderedScheduler scheduledExecutor,
-                                      OpenTelemetry openTelemetry) {
+    public RangeEntryCacheManagerImpl(ManagedLedgerFactoryImpl factory, OrderedScheduler scheduledExecutor, OpenTelemetry openTelemetry) {
         ManagedLedgerFactoryConfig config = factory.getConfig();
         this.maxSize = config.getMaxCacheSize();
-        this.inflightReadsLimiter = new InflightReadsLimiter(config.getManagedLedgerMaxReadsInFlightSize(),
-                config.getManagedLedgerMaxReadsInFlightPermitsAcquireQueueSize(),
-                config.getManagedLedgerMaxReadsInFlightPermitsAcquireTimeoutMillis(),
-                scheduledExecutor, openTelemetry);
+        this.inflightReadsLimiter = new InflightReadsLimiter(config.getManagedLedgerMaxReadsInFlightSize(), config.getManagedLedgerMaxReadsInFlightPermitsAcquireQueueSize(), config.getManagedLedgerMaxReadsInFlightPermitsAcquireTimeoutMillis(), scheduledExecutor, openTelemetry);
         this.evictionTriggerThreshold = (long) (maxSize * evictionTriggerThresholdPercent);
         this.cacheEvictionWatermark = config.getCacheEvictionWatermark();
         this.mlFactory = factory;
         this.mlFactoryMBean = factory.getMbean();
-        this.rangeCacheRemovalQueue = new RangeCacheRemovalQueue(
-                config.getCacheEvictionExtendTTLOfEntriesWithRemainingExpectedReadsMaxTimes(),
-                config.isCacheEvictionExtendTTLOfRecentlyAccessed());
+        this.rangeCacheRemovalQueue = new RangeCacheRemovalQueue(config.getCacheEvictionExtendTTLOfEntriesWithRemainingExpectedReadsMaxTimes(), config.isCacheEvictionExtendTTLOfRecentlyAccessed());
         this.evictionHandler = new RangeEntryCacheManagerEvictionHandler(this, rangeCacheRemovalQueue);
-
         log.info("Initialized managed-ledger entry cache of {} Mb", maxSize / MB);
     }
 
     public EntryCache getEntryCache(ManagedLedger ml) {
-        if (maxSize == 0) {
-            // Cache is disabled
-            return new EntryCacheDisabled((ManagedLedgerImpl) ml);
-        }
-
-        EntryCache newEntryCache =
-                new RangeEntryCacheImpl(this, (ManagedLedgerImpl) ml, mlFactory.getConfig().isCopyEntriesInCache(),
-                        rangeCacheRemovalQueue, entryLengthFunction);
-        EntryCache currentEntryCache = caches.putIfAbsent(ml.getName(), newEntryCache);
-        if (currentEntryCache != null) {
-            return currentEntryCache;
-        } else {
-            return newEntryCache;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateCacheSizeAndThreshold(long maxSize) {
-        this.maxSize = maxSize;
-        this.evictionTriggerThreshold = (long) (maxSize * evictionTriggerThresholdPercent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateCacheEvictionWatermark(double cacheEvictionWatermark) {
-        this.cacheEvictionWatermark = cacheEvictionWatermark;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeEntryCache(String name) {
-        EntryCache entryCache = caches.remove(name);
-        if (entryCache == null) {
-            return;
-        }
-
-        long size = entryCache.getSize();
-        entryCache.clear();
-
-        if (log.isDebugEnabled()) {
-            log.debug("Removed cache for {} - Size: {} -- Current Size: {}", name, size / MB, currentSize.get() / MB);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Trigger an eviction cycle if the cache size is over the threshold.
-     *
-     * @return when eviction is in progress or triggered, return  a future that will be completed when the eviction
-     * cycle is completed
-     */
     Optional<CompletableFuture<Void>> triggerEvictionWhenNeeded() {
-        long currentSize = this.currentSize.get();
-
-        // Trigger a single eviction in background. While the eviction is running we stop inserting entries in the cache
-        if (currentSize > evictionTriggerThreshold) {
-            CompletableFuture<Void> evictionCompletionFuture = null;
-            while (evictionCompletionFuture == null) {
-                evictionCompletionFuture = evictionInProgress.get();
-                if (evictionCompletionFuture == null) {
-                    CompletableFuture<Void> newEvictionFuture = new CompletableFuture<>();
-                    if (evictionInProgress.compareAndSet(null, newEvictionFuture)) {
-                        evictionCompletionFuture = newEvictionFuture;
-                        triggerEvictionToMakeSpace(evictionCompletionFuture);
-                    }
-                }
-            }
-            return Optional.of(evictionCompletionFuture);
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void triggerEvictionToMakeSpace(CompletableFuture<Void> evictionCompletionFuture) {
@@ -176,16 +130,13 @@ public class RangeEntryCacheManagerImpl implements EntryCacheManager {
                 try {
                     long startTime = System.nanoTime();
                     if (log.isDebugEnabled()) {
-                        log.debug("Triggering cache eviction. total size: {} Mb -- Need to discard: {} Mb",
-                                currentSize / MB, sizeToEvict / MB);
+                        log.debug("Triggering cache eviction. total size: {} Mb -- Need to discard: {} Mb", currentSize / MB, sizeToEvict / MB);
                     }
                     evictionHandler.evictEntries(sizeToEvict);
                     if (log.isDebugEnabled()) {
                         long endTime = System.nanoTime();
                         double durationMs = TimeUnit.NANOSECONDS.toMillis(endTime - startTime);
-                        log.debug("Eviction completed. Removed {} Mb in {} ms",
-                                (currentSize - this.currentSize.get()) / MB,
-                                durationMs);
+                        log.debug("Eviction completed. Removed {} Mb in {} ms", (currentSize - this.currentSize.get()) / MB, durationMs);
                     }
                 } finally {
                     mlFactoryMBean.recordCacheEviction();
@@ -195,81 +146,65 @@ public class RangeEntryCacheManagerImpl implements EntryCacheManager {
     }
 
     void entryAdded(long size) {
-        currentSize.addAndGet(size);
-        mlFactoryMBean.recordCacheInsertion();
-        triggerEvictionWhenNeeded();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void entriesRemoved(long size, int count) {
-        mlFactoryMBean.recordNumberOfCacheEntriesEvicted(count);
-        currentSize.addAndGet(-size);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getSize() {
-        return currentSize.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public Pair<Integer, Long> getNonEvictableSize() {
-        return evictionHandler.getNonEvictableSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getMaxSize() {
-        return maxSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getCacheEvictionWatermark() {
-        return cacheEvictionWatermark;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void doCacheEviction() {
-        // this method is expected to be called from the cache eviction executor
-        CompletableFuture<Void> evictionCompletionFuture = new CompletableFuture<>();
-        evictionInProgress.set(evictionCompletionFuture);
-        try {
-            long maxTimestamp = System.nanoTime() - mlFactory.getCacheEvictionTimeThreshold();
-            evictionHandler.invalidateEntriesBeforeTimestampNanos(maxTimestamp);
-            doEvictToWatermarkWhenOverThreshold();
-        } finally {
-            evictionCompletionFuture.complete(null);
-            evictionInProgress.set(null);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        caches.values().forEach(EntryCache::clear);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public InflightReadsLimiter getInflightReadsLimiter() {
-        return inflightReadsLimiter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     @Override
-    public void updateCacheEvictionExtendTTLOfEntriesWithRemainingExpectedReadsMaxTimes(
-            int extendTTLOfEntriesWithRemainingExpectedReadsMaxTimes) {
-        rangeCacheRemovalQueue.setMaxRequeueCountWhenHasExpectedReads(
-                extendTTLOfEntriesWithRemainingExpectedReadsMaxTimes);
+    public void updateCacheEvictionExtendTTLOfEntriesWithRemainingExpectedReadsMaxTimes(int extendTTLOfEntriesWithRemainingExpectedReadsMaxTimes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateCacheEvictionExtendTTLOfRecentlyAccessed(boolean cacheEvictionExtendTTLOfRecentlyAccessed) {
-        rangeCacheRemovalQueue.setExtendTTLOfRecentlyAccessed(cacheEvictionExtendTTLOfRecentlyAccessed);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     RangeCacheRemovalQueue getRangeCacheRemovalQueue() {
-        return rangeCacheRemovalQueue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void forEachEntry(Consumer<RangeCacheEntryWrapper> consumer) {
-        rangeCacheRemovalQueue.forEachEntry(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(RangeEntryCacheManagerImpl.class);

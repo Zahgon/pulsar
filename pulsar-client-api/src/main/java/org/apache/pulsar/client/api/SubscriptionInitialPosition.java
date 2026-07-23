@@ -25,21 +25,19 @@ import org.apache.pulsar.common.classification.InterfaceStability;
  * When creating a consumer, if the subscription does not exist, a new subscription will be created. By default the
  * subscription will be created at the end of the topic. See
  * {@link #subscriptionInitialPosition(SubscriptionInitialPosition)} to configure the initial position behavior.
- *
  */
 @InterfaceAudience.Public
 @InterfaceStability.Stable
 public enum SubscriptionInitialPosition {
+
     /**
      * The latest position which means the start consuming position will be the last message.
      */
     Latest(0),
-
     /**
      * The earliest position which means the start consuming position will be the first message.
      */
     Earliest(1);
-
 
     private final int value;
 
@@ -48,7 +46,6 @@ public enum SubscriptionInitialPosition {
     }
 
     public final int getValue() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

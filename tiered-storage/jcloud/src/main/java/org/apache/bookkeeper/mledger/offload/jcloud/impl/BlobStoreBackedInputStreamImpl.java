@@ -35,26 +35,36 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class BlobStoreBackedInputStreamImpl extends BackedInputStream {
+
     private static final Logger log = LoggerFactory.getLogger(BlobStoreBackedInputStreamImpl.class);
 
     private final BlobStore blobStore;
+
     private final String bucket;
+
     private final String key;
+
     private final VersionCheck versionCheck;
+
     private final ByteBuf buffer;
+
     private final long objectLen;
+
     private final int bufferSize;
+
     private LedgerOffloaderStats offloaderStats;
+
     private String managedLedgerName;
+
     private String topicName;
 
     private long cursor;
+
     private long bufferOffsetStart;
+
     private long bufferOffsetEnd;
 
-    public BlobStoreBackedInputStreamImpl(BlobStore blobStore, String bucket, String key,
-                                          VersionCheck versionCheck,
-                                          long objectLen, int bufferSize) {
+    public BlobStoreBackedInputStreamImpl(BlobStore blobStore, String bucket, String key, VersionCheck versionCheck, long objectLen, int bufferSize) {
         this.blobStore = blobStore;
         this.bucket = bucket;
         this.key = key;
@@ -66,11 +76,7 @@ public class BlobStoreBackedInputStreamImpl extends BackedInputStream {
         this.bufferOffsetStart = this.bufferOffsetEnd = -1;
     }
 
-
-    public BlobStoreBackedInputStreamImpl(BlobStore blobStore, String bucket, String key,
-                                          VersionCheck versionCheck,
-                                          long objectLen, int bufferSize,
-                                          LedgerOffloaderStats offloaderStats, String managedLedgerName) {
+    public BlobStoreBackedInputStreamImpl(BlobStore blobStore, String bucket, String key, VersionCheck versionCheck, long objectLen, int bufferSize, LedgerOffloaderStats offloaderStats, String managedLedgerName) {
         this(blobStore, bucket, key, versionCheck, objectLen, bufferSize);
         this.offloaderStats = offloaderStats;
         this.managedLedgerName = managedLedgerName;
@@ -87,11 +93,9 @@ public class BlobStoreBackedInputStreamImpl extends BackedInputStream {
                 return false;
             }
             long startRange = cursor;
-            long endRange = Math.min(cursor + bufferSize - 1,
-                                     objectLen - 1);
+            long endRange = Math.min(cursor + bufferSize - 1, objectLen - 1);
             if (log.isDebugEnabled()) {
-                log.info("refillBufferIfNeeded {} - {} ({} bytes to fill)",
-                        startRange, endRange, (endRange - startRange));
+                log.info("refillBufferIfNeeded {} - {} ({} bytes to fill)", startRange, endRange, (endRange - startRange));
             }
             try {
                 long startReadTime = System.nanoTime();
@@ -100,7 +104,6 @@ public class BlobStoreBackedInputStreamImpl extends BackedInputStream {
                     throw new KeyNotFoundException(bucket, key, "");
                 }
                 versionCheck.check(key, blob);
-
                 try (InputStream stream = blob.getPayload().openStream()) {
                     buffer.clear();
                     bufferOffsetStart = startRange;
@@ -110,13 +113,11 @@ public class BlobStoreBackedInputStreamImpl extends BackedInputStream {
                     fillBuffer(stream, bytesToCopy);
                     cursor += buffer.readableBytes();
                 }
-
                 // here we can get the metrics
                 // because JClouds streams the content
                 // and actually the HTTP call finishes when the stream is fully read
                 if (this.offloaderStats != null) {
-                    this.offloaderStats.recordReadOffloadDataLatency(topicName,
-                            System.nanoTime() - startReadTime, TimeUnit.NANOSECONDS);
+                    this.offloaderStats.recordReadOffloadDataLatency(topicName, System.nanoTime() - startReadTime, TimeUnit.NANOSECONDS);
                     this.offloaderStats.recordReadOffloadBytes(topicName, endRange - startRange + 1);
                 }
             } catch (Throwable e) {
@@ -134,78 +135,44 @@ public class BlobStoreBackedInputStreamImpl extends BackedInputStream {
     }
 
     void fillBuffer(InputStream is, int bytesToCopy) throws IOException {
-        while (bytesToCopy > 0) {
-            int writeBytes = buffer.writeBytes(is, bytesToCopy);
-            if (writeBytes < 0) {
-                break;
-            }
-            bytesToCopy -= writeBytes;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     ByteBuf getBuffer() {
-        return buffer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int read() throws IOException {
-        if (refillBufferIfNeeded()) {
-            return buffer.readUnsignedByte();
-        } else {
-            return -1;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int read(byte[] b, int off, int len) throws IOException {
-        if (refillBufferIfNeeded()) {
-            int bytesToRead = Math.min(len, buffer.readableBytes());
-            buffer.readBytes(b, off, bytesToRead);
-            return bytesToRead;
-        } else {
-            return -1;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void seek(long position) {
-        log.debug("Seeking to {} on {}/{}, current position {} (bufStart:{}, bufEnd:{})",
-                position, bucket, key, cursor, bufferOffsetStart, bufferOffsetEnd);
-        if (position >= bufferOffsetStart && position <= bufferOffsetEnd) {
-            long newIndex = position - bufferOffsetStart;
-            buffer.readerIndex((int) newIndex);
-        } else {
-            bufferOffsetStart = bufferOffsetEnd = -1;
-            this.cursor = position;
-            buffer.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void seekForward(long position) throws IOException {
-        if (position >= cursor) {
-            seek(position);
-        } else {
-            throw new IOException(String.format("Error seeking, new position %d < current position %d",
-                                                position, cursor));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCurrentPosition() {
-        if (bufferOffsetStart != -1) {
-            return bufferOffsetStart + buffer.readerIndex();
-        }
-        return cursor + buffer.readerIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        buffer.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int available() throws IOException {
-        long available = objectLen - cursor + buffer.readableBytes();
-        return available > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) available;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

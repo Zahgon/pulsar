@@ -36,7 +36,6 @@ import org.apache.pulsar.broker.loadbalance.extensions.models.SplitDecision;
 @Slf4j
 public class SplitManager implements StateChangeListener {
 
-
     private final Map<String, CompletableFuture<Void>> inFlightSplitRequests;
 
     private final SplitCounter counter;
@@ -59,61 +58,16 @@ public class SplitManager implements StateChangeListener {
         });
     }
 
-    public CompletableFuture<Void> waitAsync(CompletableFuture<Void> eventPubFuture,
-                                             String bundle,
-                                             SplitDecision decision,
-                                             long timeout,
-                                             TimeUnit timeoutUnit) {
-        return eventPubFuture
-                .thenCompose(__ -> inFlightSplitRequests.computeIfAbsent(bundle, ignore -> {
-                    log.info("Published the bundle split event for bundle:{}. "
-                                    + "Waiting the split event to complete. Timeout: {} {}",
-                            bundle, timeout, timeoutUnit);
-                    CompletableFuture<Void> future = new CompletableFuture<>();
-                    future.orTimeout(timeout, timeoutUnit).whenComplete((v, ex) -> {
-                        if (ex != null) {
-                            inFlightSplitRequests.remove(bundle);
-                            log.warn("Timed out while waiting for the bundle split event: {}", bundle, ex);
-                        }
-                    });
-                    return future;
-                }))
-                .whenComplete((__, ex) -> {
-                    if (ex != null) {
-                        log.error("Failed the bundle split event for bundle:{}", bundle, ex);
-                        counter.update(Failure, Unknown);
-                    } else {
-                        log.info("Completed the bundle split event for bundle:{}", bundle);
-                        counter.update(decision);
-                    }
-                });
+    public CompletableFuture<Void> waitAsync(CompletableFuture<Void> eventPubFuture, String bundle, SplitDecision decision, long timeout, TimeUnit timeoutUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handleEvent(String serviceUnit, ServiceUnitStateData data, Throwable t) {
-        ServiceUnitState state = ServiceUnitStateData.state(data);
-        if (t != null && inFlightSplitRequests.containsKey(serviceUnit)) {
-            this.complete(serviceUnit, t);
-            return;
-        }
-        switch (state) {
-            case Init -> this.complete(serviceUnit, t);
-            default -> {
-                if (log.isDebugEnabled()) {
-                    log.debug("Handling {} for service unit {}", data, serviceUnit);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() {
-        inFlightSplitRequests.forEach((bundle, future) -> {
-            if (!future.isDone()) {
-                String msg = String.format("Splitting bundle: %s, but the manager already closed.", bundle);
-                log.warn(msg);
-                future.completeExceptionally(new IllegalStateException(msg));
-            }
-        });
-        inFlightSplitRequests.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -38,35 +38,25 @@ public class RabbitMQSinkConfig extends RabbitMQAbstractConfig implements Serial
 
     private static final long serialVersionUID = 1L;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "The exchange to publish the messages on")
+    @FieldDoc(required = true, defaultValue = "", help = "The exchange to publish the messages on")
     private String exchangeName;
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "",
-            help = "The routing key used for publishing the messages")
+    @FieldDoc(required = false, defaultValue = "", help = "The routing key used for publishing the messages")
     private String routingKey;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "topic",
-        help = "The exchange type to publish the messages on")
+    @FieldDoc(required = false, defaultValue = "topic", help = "The exchange type to publish the messages on")
     private String exchangeType = "topic";
 
     public static RabbitMQSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), RabbitMQSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static RabbitMQSinkConfig load(Map<String, Object> map, SinkContext sinkContext) throws IOException {
-        return IOConfigUtils.loadWithSecrets(map, RabbitMQSinkConfig.class, sinkContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate() {
-        super.validate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

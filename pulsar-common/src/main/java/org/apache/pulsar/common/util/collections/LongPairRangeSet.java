@@ -37,7 +37,7 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
 
     /**
      * Adds the specified range (range that contains all values strictly greater than {@code
-    * lower} and less than or equal to {@code upper}.) to this {@code RangeSet} (optional operation). That is, for equal
+     * lower} and less than or equal to {@code upper}.) to this {@code RangeSet} (optional operation). That is, for equal
      * range sets a and b, the result of {@code a.add(range)} is that {@code a} will be the minimal range set for which
      * both {@code a.enclosesAll(b)} and {@code a.encloses(range)}.
      *
@@ -51,7 +51,9 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
      */
     void addOpenClosed(long lowerKey, long lowerValue, long upperKey, long upperValue);
 
-    /** Determines whether any of this range set's member ranges contains {@code value}. */
+    /**
+     * Determines whether any of this range set's member ranges contains {@code value}.
+     */
     boolean contains(long key, long value);
 
     /**
@@ -112,7 +114,6 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
      *
      * This method is optimized on reducing intermediate object creation.
      * {@param action} to do iteration jobs.
-     *
      */
     void forEachRawRange(RawRangeProcessor action);
 
@@ -138,16 +139,11 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
     Range<T> lastRange();
 
     default Map<Long, long[]> toRanges(int maxRanges) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build {@link LongPairRangeSet} using internal ranges returned by {@link #toRanges(int)} .
-     *
-     * @param ranges
-     */
     default void build(Map<Long, long[]> ranges) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -161,6 +157,7 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
      * @param <T> the type of the result.
      */
     interface LongPairConsumer<T> {
+
         T apply(long key, long value);
     }
 
@@ -170,6 +167,7 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
      * @param <T> the type of the result.
      */
     interface RangeBoundConsumer<T> {
+
         LongPair apply(T bound);
     }
 
@@ -178,8 +176,8 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
      * @param <T> - The incoming type of data in the range object.
      */
     interface RangeProcessor<T extends Comparable<T>> {
+
         /**
-         *
          * @param range
          * @return false if there is no further processing required
          */
@@ -195,8 +193,8 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
      * (upperKey, upperValue) in close bound in Range
      */
     interface RawRangeProcessor {
-        boolean processRawRange(long lowerKey, long lowerValue,
-                                long upperKey, long upperValue);
+
+        boolean processRawRange(long lowerKey, long lowerValue, long upperKey, long upperValue);
     }
 
     /**
@@ -207,10 +205,12 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
 
         @SuppressWarnings("checkstyle:ConstantName")
         public static final LongPair earliest = new LongPair(-1, -1);
+
         @SuppressWarnings("checkstyle:ConstantName")
         public static final LongPair latest = new LongPair(Integer.MAX_VALUE, Integer.MAX_VALUE);
 
         private long key;
+
         private long value;
 
         public LongPair(long key, long value) {
@@ -219,29 +219,21 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
         }
 
         public long getKey() {
-            return this.key;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getValue() {
-            return this.value;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int compareTo(LongPair that) {
-            if (this.key != that.key) {
-                return this.key < that.key ? -1 : 1;
-            }
-
-            if (this.value != that.value) {
-                return this.value < that.value ? -1 : 1;
-            }
-
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return key + ":" + value;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -255,6 +247,7 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
         RangeSet<T> set = TreeRangeSet.create();
 
         private final LongPairConsumer<T> consumer;
+
         private final RangeBoundConsumer<T> rangeEndPointConsumer;
 
         public DefaultRangeSet(LongPairConsumer<T> consumer, RangeBoundConsumer<T> reverseConsumer) {
@@ -264,118 +257,94 @@ public interface LongPairRangeSet<T extends Comparable<T>> {
 
         @Override
         public void clear() {
-            set.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void addOpenClosed(long key1, long value1, long key2, long value2) {
-            set.add(Range.openClosed(consumer.apply(key1, value1), consumer.apply(key2, value2)));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean contains(T position) {
-            return set.contains(position);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Range<T> rangeContaining(T position) {
-            return set.rangeContaining(position);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Range<T> rangeContaining(long key, long value) {
-            return this.rangeContaining(consumer.apply(key, value));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void remove(Range<T> range) {
-            set.remove(range);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void removeAtMost(long key, long value) {
-            set.remove(Range.atMost(consumer.apply(key, value)));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return set.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Range<T> span() {
-            try {
-                return set.span();
-            } catch (NoSuchElementException e) {
-                return null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Set<Range<T>> asRanges() {
-            return set.asRanges();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void forEach(RangeProcessor<T> action) {
-            forEach(action, consumer);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void forEach(RangeProcessor<T> action, LongPairConsumer<? extends T> outerConsumer) {
-            for (Range<T> range : asRanges()) {
-                if (!action.process(range)) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void forEachRawRange(RawRangeProcessor action) {
-            for (Range<T> range : asRanges()) {
-                LongPair lowerEndpoint = this.rangeEndPointConsumer.apply(range.lowerEndpoint());
-                LongPair upperEndpoint = this.rangeEndPointConsumer.apply(range.upperEndpoint());
-                if (!action.processRawRange(lowerEndpoint.key, lowerEndpoint.value,
-                        upperEndpoint.key, upperEndpoint.value)) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
 
         @Override
         public boolean contains(long key, long value) {
-            return this.contains(consumer.apply(key, value));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Range<T> firstRange() {
-            Iterator<Range<T>> iterable = set.asRanges().iterator();
-            if (iterable.hasNext()) {
-                return iterable.next();
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Range<T> lastRange() {
-            if (set.asRanges().isEmpty()) {
-                return null;
-            }
-            List<Range<T>> list = Lists.newArrayList(set.asRanges().iterator());
-            return list.get(list.size() - 1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int cardinality(long lowerKey, long lowerValue, long upperKey, long upperValue) {
-            throw new UnsupportedOperationException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int size() {
-            return set.asRanges().size();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return set.toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

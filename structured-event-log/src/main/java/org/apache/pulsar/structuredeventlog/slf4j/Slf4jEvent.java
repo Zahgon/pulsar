@@ -37,17 +37,27 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
 class Slf4jEvent implements Event {
+
     private static final ThreadLocal<Map<Object, Logger>> loggersTLS = ThreadLocal.withInitial(() -> new HashMap<>());
+
     private static final Logger stringLogger = LoggerFactory.getLogger("stevlog");
 
     private final String id;
+
     private final Clock clock;
+
     private String traceId = null;
+
     private String parentId = null;
+
     private List<Object> attributes = null;
+
     private Level level = Level.INFO;
+
     private Throwable throwable = null;
+
     private Instant startTime = null;
+
     private final EventResourcesImpl resources;
 
     Slf4jEvent(Clock clock, EventResourcesImpl parentResources) {
@@ -58,119 +68,82 @@ class Slf4jEvent implements Event {
 
     @Override
     public Event newChildEvent() {
-        return new Slf4jEvent(clock, resources).traceId(traceId).parentId(id);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event traceId(String traceId) {
-        this.traceId = traceId;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event parentId(String parentId) {
-        this.parentId = parentId;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event timed() {
-        startTime = clock.instant();
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event sampled(Object samplingKey, int duration, TimeUnit unit) {
-        throw new UnsupportedOperationException("TODO");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event resources(EventResources other) {
-        if (other instanceof EventResourcesImpl) {
-            this.resources.copyFrom((EventResourcesImpl) other);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event resource(String key, Object value) {
-        resources.resource(key, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event resource(String key, Supplier<String> value) {
-        resources.resource(key, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event attr(String key, Object value) {
-        getAttributes().add(key);
-        getAttributes().add(value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event attr(String key, Supplier<String> value) {
-        this.attr(key, (Object) value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event exception(Throwable t) {
-        this.throwable = t;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event atError() {
-        this.level = Level.ERROR;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event atInfo() {
-        this.level = Level.INFO;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event atWarn() {
-        this.level = Level.WARN;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(Enum<?> event) {
-        EventGroup g = event.getClass().getAnnotation(EventGroup.class);
-        Map<Object, Logger> loggers = loggersTLS.get();
-        Logger logger;
-        if (g != null) {
-            String component = g.component();
-            MDC.put("component", component);
-            // do get, then compute to avoid alloc for compute supplier
-            logger = loggers.get(event);
-            if (logger == null) {
-                logger = loggers.compute(event,
-                        (k, v) -> LoggerFactory.getLogger(
-                                new StringBuilder("stevlog.").append(component)
-                                .append(".").append(event).toString()));
-            }
-        } else {
-            logger = loggers.get(event);
-            if (logger == null) {
-                logger = loggers.compute(event,
-                        (k, v) -> LoggerFactory.getLogger(
-                                new StringBuilder("stevlog.").append(event).toString()));
-            }
-        }
-        logInternal(logger, event.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(String event) {
-        logInternal(stringLogger, event);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void logInternal(Logger logger, String event) {
@@ -190,29 +163,29 @@ class Slf4jEvent implements Event {
                 MDC.put("startTimestamp", startTime.toString());
                 MDC.put("durationMs", String.valueOf(Duration.between(startTime, clock.instant()).toMillis()));
             }
-            switch (level) {
-            case ERROR:
-                if (throwable != null) {
-                    logger.error(event, throwable);
-                } else {
-                    logger.error(event);
-                }
-                break;
-            case WARN:
-                if (throwable != null) {
-                    logger.warn(event, throwable);
-                } else {
-                    logger.warn(event);
-                }
-                break;
-            case INFO:
-            default:
-                if (throwable != null) {
-                    logger.info(event, throwable);
-                } else {
-                    logger.info(event);
-                }
-                break;
+            switch(level) {
+                case ERROR:
+                    if (throwable != null) {
+                        logger.error(event, throwable);
+                    } else {
+                        logger.error(event);
+                    }
+                    break;
+                case WARN:
+                    if (throwable != null) {
+                        logger.warn(event, throwable);
+                    } else {
+                        logger.warn(event);
+                    }
+                    break;
+                case INFO:
+                default:
+                    if (throwable != null) {
+                        logger.info(event, throwable);
+                    } else {
+                        logger.info(event);
+                    }
+                    break;
             }
         } finally {
             MDC.clear();
@@ -221,7 +194,7 @@ class Slf4jEvent implements Event {
 
     @Override
     public void stash() {
-        throw new UnsupportedOperationException("TODO");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<Object> getAttributes() {
@@ -232,15 +205,11 @@ class Slf4jEvent implements Event {
     }
 
     static String randomId() {
-        return Long.toString(
-                ThreadLocalRandom.current().nextLong(0x100000000000000L,
-                                                     0xFFFFFFFFFFFFFFFL),
-                16);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     enum Level {
-        INFO,
-        WARN,
-        ERROR
+
+        INFO, WARN, ERROR
     }
 }

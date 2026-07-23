@@ -82,25 +82,23 @@ import org.slf4j.LoggerFactory;
  */
 public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesService {
 
-    public static final String TOPIC_POLICIES_CACHE_INIT_TIMEOUT_METRIC_NAME =
-            "pulsar.broker.topic.policies.cache.init.timeout.count";
+    public static final String TOPIC_POLICIES_CACHE_INIT_TIMEOUT_METRIC_NAME = "pulsar.broker.topic.policies.cache.init.timeout.count";
 
     private final PulsarService pulsarService;
+
     private final HashSet<String> localCluster;
+
     private final String clusterName;
+
     private final AtomicBoolean closed = new AtomicBoolean(false);
+
     private final LongCounter policyCacheInitTimeoutCounter;
 
-    private final ConcurrentInitializer<NamespaceEventsSystemTopicFactory>
-            namespaceEventsSystemTopicFactoryLazyInitializer = new LazyInitializer<>() {
+    private final ConcurrentInitializer<NamespaceEventsSystemTopicFactory> namespaceEventsSystemTopicFactoryLazyInitializer = new LazyInitializer<>() {
+
         @Override
         protected NamespaceEventsSystemTopicFactory initialize() {
-            try {
-                return new NamespaceEventsSystemTopicFactory(pulsarService.getClient());
-            } catch (PulsarServerException e) {
-                log.error("Create namespace event system topic factory error.", e);
-                throw new RuntimeException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -111,183 +109,95 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
 
     private final Map<NamespaceName, AtomicInteger> ownedBundlesCountPerNamespace = new ConcurrentHashMap<>();
 
-    private final Map<NamespaceName, CompletableFuture<SystemTopicClient.Reader<PulsarEvent>>>
-            readerCaches = new ConcurrentHashMap<>();
+    private final Map<NamespaceName, CompletableFuture<SystemTopicClient.Reader<PulsarEvent>>> readerCaches = new ConcurrentHashMap<>();
 
     final Map<NamespaceName, CompletableFuture<Void>> policyCacheInitMap = new ConcurrentHashMap<>();
 
     @VisibleForTesting
     final Map<TopicName, List<TopicPolicyListener>> listeners = new ConcurrentHashMap<>();
 
-    private final Map<NamespaceName, TopicPolicyMessageHandlerTracker> topicPolicyMessageHandlerTrackers =
-            new ConcurrentHashMap<>();
+    private final Map<NamespaceName, TopicPolicyMessageHandlerTracker> topicPolicyMessageHandlerTrackers = new ConcurrentHashMap<>();
 
     private final AsyncLoadingCache<NamespaceName, SystemTopicClient.Writer<PulsarEvent>> writerCaches;
 
     // Sequencer for policy updates per topic and per policy type (global/local)
     // Key: Pair<TopicName, Boolean (isGlobal)>, Value: CompletableFuture<Void> representing the last update in sequence
-    private final ConcurrentHashMap<Pair<TopicName, Boolean>, CompletableFuture<Void>> topicPolicyUpdateSequencer =
-            new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Pair<TopicName, Boolean>, CompletableFuture<Void>> topicPolicyUpdateSequencer = new ConcurrentHashMap<>();
 
     public SystemTopicBasedTopicPoliciesService(PulsarService pulsarService) {
         this.pulsarService = pulsarService;
         this.clusterName = pulsarService.getConfiguration().getClusterName();
         this.localCluster = Sets.newHashSet(clusterName);
-        this.policyCacheInitTimeoutCounter = pulsarService.getOpenTelemetry().getMeter()
-                .counterBuilder(TOPIC_POLICIES_CACHE_INIT_TIMEOUT_METRIC_NAME)
-                .setDescription("The number of times initializing a namespace's topic policies cache timed out "
-                        + "because the __change_events system-topic reader was stuck. Each occurrence closes the "
-                        + "stuck reader and clears the cached state so topic loading can be retried.")
-                .setUnit("{timeout}")
-                .build();
-        this.writerCaches = Caffeine.newBuilder()
-                .expireAfterAccess(5, TimeUnit.MINUTES)
-                .removalListener((namespaceName, writer, cause) -> {
-                    try {
-                        ((SystemTopicClient.Writer) writer).close();
-                    } catch (Exception e) {
-                        log.error("[{}] Close writer error.", namespaceName, e);
-                    }
-                })
-                .recordStats()
-                .executor(pulsarService.getExecutor())
-                .buildAsync((namespaceName, executor) -> {
-                    if (closed.get()) {
-                        return CompletableFuture.failedFuture(
-                                new BrokerServiceException(getClass().getName() + " is closed."));
-                    }
-                    SystemTopicClient<PulsarEvent> systemTopicClient = getNamespaceEventsSystemTopicFactory()
-                            .createTopicPoliciesSystemTopicClient(namespaceName);
-                    return systemTopicClient.newWriterAsync();
-                });
-
+        this.policyCacheInitTimeoutCounter = pulsarService.getOpenTelemetry().getMeter().counterBuilder(TOPIC_POLICIES_CACHE_INIT_TIMEOUT_METRIC_NAME).setDescription("The number of times initializing a namespace's topic policies cache timed out " + "because the __change_events system-topic reader was stuck. Each occurrence closes the " + "stuck reader and clears the cached state so topic loading can be retried.").setUnit("{timeout}").build();
+        this.writerCaches = Caffeine.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).removalListener((namespaceName, writer, cause) -> {
+            try {
+                ((SystemTopicClient.Writer) writer).close();
+            } catch (Exception e) {
+                log.error("[{}] Close writer error.", namespaceName, e);
+            }
+        }).recordStats().executor(pulsarService.getExecutor()).buildAsync((namespaceName, executor) -> {
+            if (closed.get()) {
+                return CompletableFuture.failedFuture(new BrokerServiceException(getClass().getName() + " is closed."));
+            }
+            SystemTopicClient<PulsarEvent> systemTopicClient = getNamespaceEventsSystemTopicFactory().createTopicPoliciesSystemTopicClient(namespaceName);
+            return systemTopicClient.newWriterAsync();
+        });
         CacheMetricsCollector.CAFFEINE.addCache("system-topic-policies-writer-cache", writerCaches);
     }
 
     @Override
     public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName) {
-        return deleteTopicPoliciesAsync(topicName, false);
-    }
-
-    /**
-     * @param keepGlobalPolicies only be used when a topic was deleted because users removes current
-     *    cluster from the policy "replicatedClusters".
-     *    See also https://github.com/apache/pulsar/blob/master/pip/pip-422.md
-     */
-    @Override
-    public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName,
-                                                            boolean keepGlobalPolicies) {
-        if (NamespaceService.isHeartbeatNamespace(topicName.getNamespaceObject()) || isSelf(topicName)) {
-            return CompletableFuture.completedFuture(null);
-        }
-        TopicName changeEvents = NamespaceEventsSystemTopicFactory.getEventsTopicName(topicName.getNamespaceObject());
-        CompletableFuture<Boolean> changeEventTopicExists = pulsarService.getPulsarResources().getTopicResources()
-                .persistentTopicExists(changeEvents).thenCompose(nonPartitionedExists -> {
-            if (!nonPartitionedExists) {
-                // To check whether partitioned __change_events exists.
-                // Instead of checking partitioned metadata, we check the first partition, because there is a case
-                // does not work if we choose checking partitioned metadata.
-                // The case's details:
-                // 1. Start 2 clusters: c1 and c2.
-                // 2. Enable replication between c1 and c2 with a global ZK.
-                // 3. The partitioned metadata was shared using by c1 and c2.
-                // 4. Pulsar only delete partitions when the topic is deleting from c1, because c2 is still using
-                //    partitioned metadata.
-                return pulsarService.getPulsarResources().getTopicResources()
-                        .persistentTopicExists(changeEvents.getPartition(0));
-            }
-            return CompletableFuture.completedFuture(true);
-        });
-        return changeEventTopicExists.thenCompose(exists -> {
-            // If the system topic named "__change_events" has been deleted, it means all the data in the topic have
-            // been deleted, so we do not need to delete the message that we want to delete again.
-            if (!exists) {
-                log.info("Skip delete topic-level policies because {} has been removed before", changeEvents);
-                return CompletableFuture.completedFuture(null);
-            }
-            // delete local policy
-            return updateTopicPoliciesAsync(topicName, null, false, ActionType.DELETE, true).thenCompose(__ -> {
-                if (keepGlobalPolicies) {
-                    // skip deleting global policy due to PIP-422
-                    return CompletableFuture.completedFuture(null);
-                }
-                // delete global policy
-                return updateTopicPoliciesAsync(topicName, null, true, ActionType.DELETE, true);
-            });
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName,
-                                                            boolean isGlobalPolicy,
-                                                            boolean skipUpdateWhenTopicPolicyDoesntExist,
-                                                            Consumer<TopicPolicies> policyUpdater) {
-        if (NamespaceService.isHeartbeatNamespace(topicName.getNamespaceObject())) {
-            return CompletableFuture.failedFuture(new BrokerServiceException.NotAllowedException(
-                    "Not allowed to update topic policy for the heartbeat topic"));
-        }
-        return updateTopicPoliciesAsync(topicName, policyUpdater, isGlobalPolicy, ActionType.UPDATE,
-                skipUpdateWhenTopicPolicyDoesntExist);
+    public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName, boolean keepGlobalPolicies) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName,
-                                                             Consumer<TopicPolicies> policyUpdater,
-                                                             boolean isGlobalPolicy,
-                                                             ActionType actionType,
-                                                             boolean skipUpdateWhenTopicPolicyDoesntExist) {
+    @Override
+    public CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, boolean isGlobalPolicy, boolean skipUpdateWhenTopicPolicyDoesntExist, Consumer<TopicPolicies> policyUpdater) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, Consumer<TopicPolicies> policyUpdater, boolean isGlobalPolicy, ActionType actionType, boolean skipUpdateWhenTopicPolicyDoesntExist) {
         if (closed.get()) {
             return CompletableFuture.failedFuture(new BrokerServiceException(getClass().getName() + " is closed."));
         }
         TopicName partitionedTopicName = TopicName.get(topicName.getPartitionedTopicName());
         Pair<TopicName, Boolean> sequencerKey = Pair.of(partitionedTopicName, isGlobalPolicy);
-
         CompletableFuture<Void> operationFuture = new CompletableFuture<>();
-
         // Chain the operation on the sequencer for the specific topic and policy type
         topicPolicyUpdateSequencer.compute(sequencerKey, (key, existingFuture) -> {
-            CompletableFuture<Void> chain = (existingFuture == null || existingFuture.isDone())
-                    ? CompletableFuture.completedFuture(null)
-                    : existingFuture;
-
-            return chain.thenCompose(v ->
-                    pulsarService.getPulsarResources().getNamespaceResources()
-                            .getPoliciesAsync(topicName.getNamespaceObject())
-                            .thenCompose(namespacePolicies -> {
-                                if (namespacePolicies.isPresent() && namespacePolicies.get().deleted) {
-                                    log.debug("[{}] skip sending topic policy event since the namespace is deleted",
-                                            topicName);
-                                    return CompletableFuture.completedFuture(null);
-                                }
-                                return getTopicPoliciesAsync(partitionedTopicName,
-                                        isGlobalPolicy ? GetType.GLOBAL_ONLY : GetType.LOCAL_ONLY)
-                                        .thenCompose(currentPolicies -> {
-                                            if (currentPolicies.isEmpty() && skipUpdateWhenTopicPolicyDoesntExist) {
-                                                log.debug("[{}] No existing policies, skipping sending event as "
-                                                        + "requested", topicName);
-                                                return CompletableFuture.completedFuture(null);
-                                            }
-                                            TopicPolicies policiesToUpdate;
-                                            if (actionType == ActionType.DELETE) {
-                                                policiesToUpdate = null; // For delete, policies object is null
-                                            } else {
-                                                policiesToUpdate = currentPolicies.isEmpty()
-                                                        ? createTopicPolicies(isGlobalPolicy)
-                                                        : currentPolicies.get().clone();
-                                                policyUpdater.accept(policiesToUpdate);
-                                            }
-                                            return sendTopicPolicyEventInternal(topicName, actionType, policiesToUpdate,
-                                                    isGlobalPolicy);
-                                        })
-                                        .thenCompose(messageId -> {
-                                            if (messageId == null) {
-                                                return CompletableFuture.completedFuture(null);
-                                            } else {
-                                                // asynchronously wait until the message ID is read by the reader
-                                                return untilMessageIdHasBeenRead(topicName.getNamespaceObject(),
-                                                        messageId);
-                                            }
-                                        });
-                            }));
+            CompletableFuture<Void> chain = (existingFuture == null || existingFuture.isDone()) ? CompletableFuture.completedFuture(null) : existingFuture;
+            return chain.thenCompose(v -> pulsarService.getPulsarResources().getNamespaceResources().getPoliciesAsync(topicName.getNamespaceObject()).thenCompose(namespacePolicies -> {
+                if (namespacePolicies.isPresent() && namespacePolicies.get().deleted) {
+                    log.debug("[{}] skip sending topic policy event since the namespace is deleted", topicName);
+                    return CompletableFuture.completedFuture(null);
+                }
+                return getTopicPoliciesAsync(partitionedTopicName, isGlobalPolicy ? GetType.GLOBAL_ONLY : GetType.LOCAL_ONLY).thenCompose(currentPolicies -> {
+                    if (currentPolicies.isEmpty() && skipUpdateWhenTopicPolicyDoesntExist) {
+                        log.debug("[{}] No existing policies, skipping sending event as " + "requested", topicName);
+                        return CompletableFuture.completedFuture(null);
+                    }
+                    TopicPolicies policiesToUpdate;
+                    if (actionType == ActionType.DELETE) {
+                        // For delete, policies object is null
+                        policiesToUpdate = null;
+                    } else {
+                        policiesToUpdate = currentPolicies.isEmpty() ? createTopicPolicies(isGlobalPolicy) : currentPolicies.get().clone();
+                        policyUpdater.accept(policiesToUpdate);
+                    }
+                    return sendTopicPolicyEventInternal(topicName, actionType, policiesToUpdate, isGlobalPolicy);
+                }).thenCompose(messageId -> {
+                    if (messageId == null) {
+                        return CompletableFuture.completedFuture(null);
+                    } else {
+                        // asynchronously wait until the message ID is read by the reader
+                        return untilMessageIdHasBeenRead(topicName.getNamespaceObject(), messageId);
+                    }
+                });
+            }));
         }).whenComplete((res, ex) -> {
             // remove the current future from the sequencer map, if it is done
             // this would remove the future from the sequencer map when the last operation completes in the chained
@@ -322,15 +232,14 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
     }
 
     private TopicPolicyMessageHandlerTracker getMessageHandlerTracker(NamespaceName namespaceObject) {
-        return topicPolicyMessageHandlerTrackers.computeIfAbsent(namespaceObject,
-                ns -> new TopicPolicyMessageHandlerTracker());
+        return topicPolicyMessageHandlerTrackers.computeIfAbsent(namespaceObject, ns -> new TopicPolicyMessageHandlerTracker());
     }
 
-    private record PendingMessageFuture(MessageId messageId, CompletableFuture<Void> future)
-            implements Comparable<PendingMessageFuture> {
+    private record PendingMessageFuture(MessageId messageId, CompletableFuture<Void> future) implements Comparable<PendingMessageFuture> {
+
         @Override
         public int compareTo(PendingMessageFuture o) {
-            return messageId.compareTo(o.messageId);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -342,78 +251,24 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
      * policies message has been read by the reader and effective.
      */
     private static class TopicPolicyMessageHandlerTracker implements AutoCloseable {
+
         private final List<MessageIdAdv> lastHandledMessageIds = new ArrayList<>();
+
         private final List<PriorityQueue<PendingMessageFuture>> pendingFutures = new ArrayList<>();
+
         private boolean closed = false;
 
-        /**
-         * Called after a message ID has been handled by the reader.
-         * This will update the last handled message ID for the partition and complete any pending futures that are
-         * registered to the handled message ID or before it.
-         * @param messageId the message ID that has been handled
-         */
         public synchronized void handleMessageId(MessageIdAdv messageId) {
-            if (closed) {
-                return;
-            }
-            int partitionIndex = messageId.getPartitionIndex();
-            if (partitionIndex < 0) {
-                partitionIndex = 0;
-            }
-            while (lastHandledMessageIds.size() <= partitionIndex) {
-                lastHandledMessageIds.add(null);
-            }
-            lastHandledMessageIds.set(partitionIndex, messageId);
-            if (pendingFutures.size() > partitionIndex) {
-                PriorityQueue<PendingMessageFuture> pq = pendingFutures.get(partitionIndex);
-                while (!pq.isEmpty() && pq.peek().messageId.compareTo(messageId) <= 0) {
-                    PendingMessageFuture pendingFuture = pq.poll();
-                    completeFuture(pendingFuture.messageId(), pendingFuture.future());
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Adds a pending future for a message ID. If the message ID is already handled, the future will be completed
-         * immediately.
-         * @param messageId the message ID to add the future for
-         * @param future the future to complete when the message ID is handled
-         */
         public synchronized void addPendingFuture(MessageIdAdv messageId, CompletableFuture<Void> future) {
-            if (closed) {
-                completeFuture(messageId, future);
-                return;
-            }
-            int partitionIndex = messageId.getPartitionIndex();
-            if (partitionIndex < 0) {
-                partitionIndex = 0;
-            }
-            while (pendingFutures.size() <= partitionIndex) {
-                pendingFutures.add(new PriorityQueue<>());
-            }
-            MessageIdAdv lastHandledMessageId =
-                    lastHandledMessageIds.size() > partitionIndex ? lastHandledMessageIds.get(partitionIndex) : null;
-            if (lastHandledMessageId != null && lastHandledMessageId.compareTo(messageId) >= 0) {
-                // If the messageId is already handled, complete the future immediately
-                completeFuture(messageId, future);
-                return;
-            }
-            pendingFutures.get(partitionIndex).add(new PendingMessageFuture(messageId, future));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public synchronized void close() {
-            if (!closed) {
-                closed = true;
-                for (PriorityQueue<PendingMessageFuture> pq : pendingFutures) {
-                    while (!pq.isEmpty()) {
-                        PendingMessageFuture pendingFuture = pq.poll();
-                        completeFuture(pendingFuture.messageId(), pendingFuture.future());
-                    }
-                }
-                pendingFutures.clear();
-                lastHandledMessageIds.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void completeFuture(MessageId messageId, CompletableFuture<Void> future) {
@@ -425,77 +280,56 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
         }
     }
 
-
     private static TopicPolicies createTopicPolicies(boolean isGlobalPolicy) {
         TopicPolicies topicPolicies = new TopicPolicies();
         topicPolicies.setIsGlobal(isGlobalPolicy);
         return topicPolicies;
     }
 
-    private CompletableFuture<MessageId> sendTopicPolicyEventInternal(TopicName topicName, ActionType actionType,
-                                                                      @Nullable TopicPolicies policies,
-                                                                      boolean isGlobalPolicy) {
-        return writerCaches.get(topicName.getNamespaceObject())
-                .thenCompose(writer -> {
-                    PulsarEvent event = getPulsarEvent(topicName, actionType, policies, isGlobalPolicy);
-                    String eventKey = getEventKey(event, isGlobalPolicy);
-
-                    if (actionType == ActionType.DELETE) {
-                        var future = writer.deleteAsync(eventKey, event);
-                        future.exceptionally(ex -> {
-                            log.error("Failed to delete {} topic policy [{}] error.",
-                                    isGlobalPolicy ? "global" : "local", topicName, ex);
-                            return null;
-                        });
-                        return future;
-                    } else {
-                        return writer.writeAsync(eventKey, event);
-                    }
-                }).exceptionally(t -> {
-                    // The cached writer will be closed when an exception happens
-                    // This is potentially not a great idea since we should be able to rely on the Pulsar client's
-                    // behavior for restoring a Producer after a failure.
-                    cleanWriterCache(topicName.getNamespaceObject());
-                    throw FutureUtil.wrapToCompletionException(t);
+    private CompletableFuture<MessageId> sendTopicPolicyEventInternal(TopicName topicName, ActionType actionType, @Nullable TopicPolicies policies, boolean isGlobalPolicy) {
+        return writerCaches.get(topicName.getNamespaceObject()).thenCompose(writer -> {
+            PulsarEvent event = getPulsarEvent(topicName, actionType, policies, isGlobalPolicy);
+            String eventKey = getEventKey(event, isGlobalPolicy);
+            if (actionType == ActionType.DELETE) {
+                var future = writer.deleteAsync(eventKey, event);
+                future.exceptionally(ex -> {
+                    log.error("Failed to delete {} topic policy [{}] error.", isGlobalPolicy ? "global" : "local", topicName, ex);
+                    return null;
                 });
+                return future;
+            } else {
+                return writer.writeAsync(eventKey, event);
+            }
+        }).exceptionally(t -> {
+            // The cached writer will be closed when an exception happens
+            // This is potentially not a great idea since we should be able to rely on the Pulsar client's
+            // behavior for restoring a Producer after a failure.
+            cleanWriterCache(topicName.getNamespaceObject());
+            throw FutureUtil.wrapToCompletionException(t);
+        });
     }
 
-    private PulsarEvent getPulsarEvent(TopicName topicName, ActionType actionType, @Nullable TopicPolicies policies,
-                                       boolean isGlobalPolicy) {
+    private PulsarEvent getPulsarEvent(TopicName topicName, ActionType actionType, @Nullable TopicPolicies policies, boolean isGlobalPolicy) {
         PulsarEvent.PulsarEventBuilder builder = PulsarEvent.builder();
         if (!isGlobalPolicy) {
             // we don't need to replicate local policies to remote cluster, so set `replicateTo` to localCluster.
             builder.replicateTo(localCluster);
         }
-        return builder
-                .actionType(actionType)
-                .eventType(EventType.TOPIC_POLICY)
-                .topicPoliciesEvent(
-                        TopicPoliciesEvent.builder()
-                                .domain(topicName.getDomain().toString())
-                                .tenant(topicName.getTenant())
-                                .namespace(topicName.getNamespaceObject().getLocalName())
-                                .topic(TopicName.get(topicName.getPartitionedTopicName()).getLocalName())
-                                .policies(policies)
-                                .build())
-                .build();
+        return builder.actionType(actionType).eventType(EventType.TOPIC_POLICY).topicPoliciesEvent(TopicPoliciesEvent.builder().domain(topicName.getDomain().toString()).tenant(topicName.getTenant()).namespace(topicName.getNamespaceObject().getLocalName()).topic(TopicName.get(topicName.getPartitionedTopicName()).getLocalName()).policies(policies).build()).build();
     }
 
     private void notifyListener(Message<PulsarEvent> msg) {
         // delete policies
         if (msg.getValue() == null) {
-            TopicName topicName = TopicName.get(TopicPoliciesService.unwrapEventKey(msg.getKey())
-                    .getPartitionedTopicName());
+            TopicName topicName = TopicName.get(TopicPoliciesService.unwrapEventKey(msg.getKey()).getPartitionedTopicName());
             notifyListenersForTopic(topicName, null);
             return;
         }
-
         if (!EventType.TOPIC_POLICY.equals(msg.getValue().getEventType())) {
             return;
         }
         TopicPoliciesEvent event = msg.getValue().getTopicPoliciesEvent();
-        TopicName topicName = TopicName.get(event.getDomain(), event.getTenant(),
-                event.getNamespace(), event.getTopic());
+        TopicName topicName = TopicName.get(event.getDomain(), event.getTenant(), event.getNamespace(), event.getTopic());
         notifyListenersForTopic(topicName, event.getPolicies());
     }
 
@@ -525,28 +359,24 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
 
     // this method should only be called from the topic ordered executor thread
     // use notifyListenersForTopic/notifyListenersForTopicAsync instead
-    private static void internalNotifyTopicListeners(TopicName topicName, @Nullable TopicPolicies policies,
-                                  List<TopicPolicyListener> topicListeners) {
+    private static void internalNotifyTopicListeners(TopicName topicName, @Nullable TopicPolicies policies, List<TopicPolicyListener> topicListeners) {
         for (TopicPolicyListener listener : topicListeners) {
             try {
                 listener.onUpdate(policies);
             } catch (Throwable error) {
-                log.error("[{}] Error in notifying listener {} on topic policy update.",
-                        topicName, listener, error);
+                log.error("[{}] Error in notifying listener {} on topic policy update.", topicName, listener, error);
             }
         }
     }
 
-    private CompletableFuture<Void> notifyListenersForTopicAsync(TopicName topicName,
-                                                                 @Nullable TopicPolicies policies) {
+    private CompletableFuture<Void> notifyListenersForTopicAsync(TopicName topicName, @Nullable TopicPolicies policies) {
         // The per-topic value is a CopyOnWriteArrayList, so iterating it later on the executor thread stays
         // safe even if a listener is registered/unregistered between dispatch and execution.
         List<TopicPolicyListener> topicListeners = listeners.get(topicName);
         if (topicListeners == null || topicListeners.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
-        ExecutorService pinnedTopicOrderedExecutor =
-                pulsarService.getBrokerService().getTopicPoliciesNotifyThread(topicName);
+        ExecutorService pinnedTopicOrderedExecutor = pulsarService.getBrokerService().getTopicPoliciesNotifyThread(topicName);
         return CompletableFuture.runAsync(() -> {
             internalNotifyTopicListeners(topicName, policies, topicListeners);
         }, pinnedTopicOrderedExecutor);
@@ -554,189 +384,34 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
 
     @Override
     public CompletableFuture<Optional<TopicPolicies>> getTopicPoliciesAsync(TopicName topicName, GetType type) {
-        requireNonNull(topicName);
-        final var namespace = topicName.getNamespaceObject();
-        if (NamespaceService.isHeartbeatNamespace(namespace) || isSelf(topicName)) {
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-        // When the extensible load manager initializes its channel topic, it will trigger the topic policies
-        // initialization by calling this method. At the moment, the load manager does not start so the lookup
-        // for "__change_events" will fail. In this case, just return an empty policies to avoid deadlock.
-        final var loadManager = pulsarService.getLoadManager().get();
-        if (loadManager == null || !loadManager.started() || closed.get()) {
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-        final CompletableFuture<Boolean> preparedFuture = prepareInitPoliciesCacheAsync(topicName.getNamespaceObject());
-        // switch thread to avoid potential metadata thread cost and recursive deadlock
-        return preparedFuture.thenComposeAsync(inserted -> {
-            // initialized : policies
-            final Mutable<Pair<Boolean, Optional<TopicPolicies>>> policiesFutureHolder = new MutableObject<>();
-            // NOTICE: avoid using any callback with lock scope to avoid deadlock
-            policyCacheInitMap.compute(namespace, (___, existingFuture) -> {
-                if (!inserted || existingFuture != null) {
-                    final var partitionedTopicName = TopicName.get(topicName.getPartitionedTopicName());
-                    final var policies = Optional.ofNullable(switch (type) {
-                        case GLOBAL_ONLY -> globalPoliciesCache.get(partitionedTopicName);
-                        case LOCAL_ONLY -> policiesCache.get(partitionedTopicName);
-                    });
-                    policiesFutureHolder.setValue(Pair.of(true, policies));
-                } else {
-                    policiesFutureHolder.setValue(Pair.of(false, null));
-                }
-                return existingFuture;
-            });
-            final var p = policiesFutureHolder.getValue();
-            if (!p.getLeft()) {
-                log.info("The future of {} has been removed from cache, retry getTopicPolicies again", namespace);
-                return getTopicPoliciesAsync(topicName, type);
-            }
-            return CompletableFuture.completedFuture(p.getRight());
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addOwnedNamespaceBundleAsync(NamespaceBundle namespaceBundle) {
-        NamespaceName namespace = namespaceBundle.getNamespaceObject();
-        if (NamespaceService.isHeartbeatNamespace(namespace)) {
-            return;
-        }
-        AtomicInteger bundlesCount =
-                ownedBundlesCountPerNamespace.computeIfAbsent(namespace, k -> new AtomicInteger(0));
-        int previousCount = bundlesCount.getAndIncrement();
-        if (previousCount == 0) {
-            // initialize policies cache asynchronously on the first bundle load
-            prepareInitPoliciesCacheAsync(namespace).exceptionally(t -> {
-                log.warn("Failed to prepare policies cache for namespace {} due to previously logged error ({}).",
-                        namespace, t.getMessage());
-                return null;
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
-    @NonNull CompletableFuture<Boolean> prepareInitPoliciesCacheAsync(@NonNull NamespaceName namespace) {
-        if (namespace == null) {
-            return FutureUtil.failedFuture(new NullPointerException("Expected NamespaceName should not be null"));
-        }
-        if (closed.get()) {
-            return CompletableFuture.completedFuture(false);
-        }
-        return pulsarService.getPulsarResources().getNamespaceResources().getPoliciesAsync(namespace)
-                .thenCompose(namespacePolicies -> {
-                    if (namespacePolicies.isEmpty() || namespacePolicies.get().deleted) {
-                        log.info("[{}] skip prepare init policies cache since the namespace is deleted",
-                                namespace);
-                        return CompletableFuture.completedFuture(false);
-                    }
-
-                    CompletableFuture<Void> initNamespacePolicyFuture = new CompletableFuture<>();
-                    CompletableFuture<Void> existingFuture =
-                            policyCacheInitMap.putIfAbsent(namespace, initNamespacePolicyFuture);
-                    if (existingFuture == null) {
-                        // Topic loading waits on this future, so a system-topic reader that gets stuck (e.g. after
-                        // __change_events is unloaded and the reconnected reader stops making progress) would pin the
-                        // policy cache for the whole namespace until the broker restarts (issue #25294). Bound the
-                        // initialization so it fails fast and cleans up, letting topic loading retry with a fresh
-                        // reader.
-                        scheduleInitPolicesCacheTimeout(namespace, initNamespacePolicyFuture);
-                        final CompletableFuture<SystemTopicClient.Reader<PulsarEvent>> readerCompletableFuture =
-                                newReader(namespace);
-                        readerCompletableFuture
-                                .thenCompose(reader -> {
-                                    final CompletableFuture<Void> stageFuture = new CompletableFuture<>();
-                                    initPolicesCache(reader, stageFuture);
-                                    return stageFuture
-                                            // Read policies in background
-                                            .thenAccept(__ -> readMorePoliciesAsync(reader, initNamespacePolicyFuture));
-                                }).thenApply(__ -> {
-                                    initNamespacePolicyFuture.complete(null);
-                                    return null;
-                                }).exceptionally(ex -> {
-                                    try {
-                                        // Identity-guarded cleanup: a concurrent timeout cleanup or a namespace unload
-                                        // may already have dropped this future and let a retry install a fresh
-                                        // future/reader, so clean up by namespace key here would clobber that newer
-                                        // attempt. Tear down state only while this future still owns the namespace.
-                                        if (readerCompletableFuture.isCompletedExceptionally()) {
-                                            log.error("[{}] Failed to create reader on __change_events topic",
-                                                    namespace, ex);
-                                            initNamespacePolicyFuture.completeExceptionally(ex);
-                                            cleanupFailedPolicyCacheInit(namespace, initNamespacePolicyFuture, true);
-                                        } else {
-                                            initNamespacePolicyFuture.completeExceptionally(ex);
-                                            cleanupFailedPolicyCacheInit(namespace, initNamespacePolicyFuture,
-                                                    isAlreadyClosedException(ex));
-                                        }
-                                    } catch (Throwable cleanupEx) {
-                                        // Adding this catch to avoid break callback chain
-                                        log.error("[{}] Failed to cleanup reader on __change_events topic",
-                                                namespace, cleanupEx);
-                                    }
-                                    return null;
-                                });
-
-                        return initNamespacePolicyFuture.thenApply(__ -> true);
-                    } else {
-                        return existingFuture.thenApply(__ -> true);
-                    }
-                });
+    @NonNull
+    CompletableFuture<Boolean> prepareInitPoliciesCacheAsync(@NonNull NamespaceName namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<SystemTopicClient.Reader<PulsarEvent>> newReader(NamespaceName ns) {
         return readerCaches.computeIfAbsent(ns, __ -> createSystemTopicClient(ns));
     }
 
-    protected CompletableFuture<SystemTopicClient.Reader<PulsarEvent>> createSystemTopicClient(
-            NamespaceName namespace) {
-        if (closed.get()) {
-            return CompletableFuture.failedFuture(
-                    new BrokerServiceException(getClass().getName() + " is closed."));
-        }
-        try {
-            createSystemTopicFactoryIfNeeded();
-        } catch (PulsarServerException ex) {
-            return FutureUtil.failedFuture(ex);
-        }
-        final SystemTopicClient<PulsarEvent> systemTopicClient = getNamespaceEventsSystemTopicFactory()
-                .createTopicPoliciesSystemTopicClient(namespace);
-        return systemTopicClient.newReaderAsync();
+    protected CompletableFuture<SystemTopicClient.Reader<PulsarEvent>> createSystemTopicClient(NamespaceName namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void removeOwnedNamespaceBundleAsync(NamespaceBundle namespaceBundle) {
-        NamespaceName namespace = namespaceBundle.getNamespaceObject();
-        if (NamespaceService.isHeartbeatNamespace(namespace)) {
-            return;
-        }
-        AtomicInteger bundlesCount = ownedBundlesCountPerNamespace.get(namespace);
-        if (bundlesCount == null || bundlesCount.decrementAndGet() <= 0) {
-            cleanPoliciesCacheInitMap(namespace);
-            cleanWriterCache(namespace);
-            cleanOwnedBundlesCount(namespace);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start(PulsarService pulsarService) {
-
-        pulsarService.getNamespaceService().addNamespaceBundleOwnershipListener(
-                new NamespaceBundleOwnershipListener() {
-
-                    @Override
-                    public void onLoad(NamespaceBundle bundle) {
-                        pulsarService.getOrderedExecutor().executeOrdered(bundle.getNamespaceObject(),
-                                () -> addOwnedNamespaceBundleAsync(bundle));
-                    }
-
-                    @Override
-                    public void unLoad(NamespaceBundle bundle) {
-                        pulsarService.getOrderedExecutor().executeOrdered(bundle.getNamespaceObject(),
-                                () -> removeOwnedNamespaceBundleAsync(bundle));
-                    }
-
-                    @Override
-                    public boolean test(NamespaceBundle namespaceBundle) {
-                        return true;
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -745,25 +420,20 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
      * timeout wins the race to complete {@code initNamespacePolicyFuture}, the cached state is cleared and the stuck
      * reader is closed so a subsequent load retries from scratch rather than waiting until the broker restarts.
      */
-    private void scheduleInitPolicesCacheTimeout(@NonNull NamespaceName namespace,
-                                                 @NonNull CompletableFuture<Void> initNamespacePolicyFuture) {
+    private void scheduleInitPolicesCacheTimeout(@NonNull NamespaceName namespace, @NonNull CompletableFuture<Void> initNamespacePolicyFuture) {
         long timeoutSeconds = pulsarService.getConfiguration().getTopicPoliciesCacheInitTimeoutSeconds();
         if (timeoutSeconds <= 0) {
             return;
         }
         final ScheduledFuture<?> timeoutTask = pulsarService.getExecutor().schedule(() -> {
-            TimeoutException timeoutException = new TimeoutException(String.format(
-                    "Timed out after %d seconds initializing the topic policies cache for namespace %s; the "
-                            + "__change_events reader did not reach the end of the topic", timeoutSeconds, namespace));
+            TimeoutException timeoutException = new TimeoutException(String.format("Timed out after %d seconds initializing the topic policies cache for namespace %s; the " + "__change_events reader did not reach the end of the topic", timeoutSeconds, namespace));
             if (initNamespacePolicyFuture.completeExceptionally(timeoutException)) {
                 policyCacheInitTimeoutCounter.add(1);
-                log.error("[{}] Timed out initializing the topic policies cache after {} seconds; closing the stuck "
-                        + "__change_events reader so the namespace can be loaded again", namespace, timeoutSeconds);
+                log.error("[{}] Timed out initializing the topic policies cache after {} seconds; closing the stuck " + "__change_events reader so the namespace can be loaded again", namespace, timeoutSeconds);
                 try {
                     cleanupFailedPolicyCacheInit(namespace, initNamespacePolicyFuture, true);
                 } catch (Throwable cleanupEx) {
-                    log.error("[{}] Failed to clean up the topic policies cache after init timeout", namespace,
-                            cleanupEx);
+                    log.error("[{}] Failed to clean up the topic policies cache after init timeout", namespace, cleanupEx);
                 }
             }
         }, timeoutSeconds, TimeUnit.SECONDS);
@@ -771,61 +441,9 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
         initNamespacePolicyFuture.whenComplete((__, ex) -> timeoutTask.cancel(false));
     }
 
-    /**
-     * Identity-guarded cleanup for an initialization that failed (it timed out, the {@code __change_events} reader
-     * could not be created, or reading the topic threw), or whose background reader was later closed (an
-     * {@code AlreadyClosedException} surfaced in {@link #readMorePoliciesAsync} after a namespace unload closed the
-     * reader). Unlike {@link #cleanPoliciesCacheInitMap}, which
-     * removes/closes by namespace key unconditionally, this only tears down state that still belongs to
-     * {@code initFuture}. By the time the failure is observed, a concurrent retry — or a namespace-bundle unload that
-     * left the init future orphaned — may already own the namespace with a fresh future and reader; removing by key
-     * would drop that newer future and close its reader, pinning the namespace again. Guarding on identity ensures a
-     * late failure never clobbers a newer initialization.
-     *
-     * @param closeReader when {@code true}, also closes the reader and message-handler tracker that belong to this
-     *                    initialization; when {@code false}, only the init future is dropped, leaving the reader
-     *                    cached for the retry to reuse. The cached policies are intentionally left in place; they
-     *                    are cleared only when the whole namespace is unloaded, so this cleanup cannot race a
-     *                    concurrent re-initialization.
-     */
     @VisibleForTesting
-    void cleanupFailedPolicyCacheInit(@NonNull NamespaceName namespace,
-                                      @NonNull CompletableFuture<Void> initFuture, boolean closeReader) {
-        // Capture the reader before dropping the init future so we only close the reader that belongs to this
-        // initialization, never one a concurrent retry creates immediately afterwards.
-        CompletableFuture<SystemTopicClient.Reader<PulsarEvent>> readerFuture =
-                closeReader ? readerCaches.get(namespace) : null;
-        TopicPolicyMessageHandlerTracker tracker = topicPolicyMessageHandlerTrackers.get(namespace);
-
-        // Identity guard: only proceed while this initialization still owns the namespace's init future.
-        if (!policyCacheInitMap.remove(namespace, initFuture)) {
-            // Superseded by a retry or an unload; that owner is responsible for its own reader/state.
-            return;
-        }
-
-        // Complete the dropped future (a no-op if the caller already completed it) outside any map remapping function,
-        // so awaiting topic loads fail fast and retry instead of hanging until the broker restarts (issue #25294).
-        failPendingPolicyCacheInit(namespace, initFuture);
-        if (!closeReader) {
-            return;
-        }
-
-        // Close the tracker captured above only if it is still the one installed for this namespace, so a
-        // concurrent re-initialization that installed a newer tracker is left untouched.
-        if (tracker != null && topicPolicyMessageHandlerTrackers.remove(namespace, tracker)) {
-            tracker.close();
-        }
-
-        // Remove and close the reader captured above only if it is still the current one, so a reader
-        // created by a later initialization is never closed by this stale cleanup.
-        if (readerFuture != null && readerCaches.remove(namespace, readerFuture)
-                && !readerFuture.isCompletedExceptionally()) {
-            readerFuture.thenCompose(SystemTopicClient.Reader::closeAsync)
-                    .exceptionally(ex -> {
-                        log.warn("[{}] Close change_event reader fail.", namespace, ex);
-                        return null;
-                    });
-        }
+    void cleanupFailedPolicyCacheInit(@NonNull NamespaceName namespace, @NonNull CompletableFuture<Void> initFuture, boolean closeReader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initPolicesCache(SystemTopicClient.Reader<PulsarEvent> reader, CompletableFuture<Void> future) {
@@ -836,8 +454,7 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
         }
         reader.hasMoreEventsAsync().whenComplete((hasMore, ex) -> {
             if (ex != null) {
-                log.error("[{}] Failed to check the move events for the system topic",
-                        reader.getSystemTopic().getTopicName(), ex);
+                log.error("[{}] Failed to check the move events for the system topic", reader.getSystemTopic().getTopicName(), ex);
                 future.completeExceptionally(ex);
                 return;
             }
@@ -849,13 +466,11 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
                         msg.release();
                     }
                     if (log.isDebugEnabled()) {
-                        log.debug("[{}] Loop next event reading for system topic.",
-                                reader.getSystemTopic().getTopicName().getNamespaceObject());
+                        log.debug("[{}] Loop next event reading for system topic.", reader.getSystemTopic().getTopicName().getNamespaceObject());
                     }
                     initPolicesCache(reader, future);
                 }).exceptionally(e -> {
-                    log.error("[{}] Failed to read event from the system topic.",
-                            reader.getSystemTopic().getTopicName(), e);
+                    log.error("[{}] Failed to read event from the system topic.", reader.getSystemTopic().getTopicName(), e);
                     future.completeExceptionally(e);
                     return null;
                 });
@@ -863,7 +478,6 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
                 if (log.isDebugEnabled()) {
                     log.debug("[{}] Reach the end of the system topic.", reader.getSystemTopic().getTopicName());
                 }
-
                 // Optionally re-notify the topic-policy listeners for this namespace with the cached policies.
                 // Topics load their own policies on load (AbstractTopic#initTopicPolicy), so this replay is only
                 // needed for custom plugins that register TopicPolicyListeners and rely on the broadcast; it is
@@ -878,22 +492,12 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
         });
     }
 
-    /**
-     * Re-notifies the registered topic-policy listeners for every topic in {@code namespace} with the currently
-     * cached policies (both local and global). Topics apply their own policies on load, so this is only needed for
-     * custom plugins that register {@link TopicPolicyListener}s and rely on the broadcast when a namespace's policy
-     * cache finishes loading (see {@code topicPolicyListenerReplayEnabled}).
-     */
     @VisibleForTesting
     CompletableFuture<Void> replayTopicPolicyListeners(NamespaceName namespace) {
-        List<CompletableFuture<Void>> notifyFutures = new ArrayList<>();
-        addNamespacePolicyNotifications(policiesCache, namespace, notifyFutures);
-        addNamespacePolicyNotifications(globalPoliciesCache, namespace, notifyFutures);
-        return FutureUtil.waitForAll(notifyFutures);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void addNamespacePolicyNotifications(Map<TopicName, TopicPolicies> cache, NamespaceName namespace,
-                                                 List<CompletableFuture<Void>> notifyFutures) {
+    private void addNamespacePolicyNotifications(Map<TopicName, TopicPolicies> cache, NamespaceName namespace, List<CompletableFuture<Void>> notifyFutures) {
         for (Map.Entry<TopicName, TopicPolicies> entry : cache.entrySet()) {
             if (Objects.equals(entry.getKey().getNamespaceObject(), namespace)) {
                 notifyFutures.add(notifyListenersForTopicAsync(entry.getKey(), entry.getValue()));
@@ -905,33 +509,7 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
     // tracker, the cached policies and the init future. Used when the whole namespace is unloaded.
     @VisibleForTesting
     void cleanPoliciesCacheInitMap(@NonNull NamespaceName namespace) {
-        TopicPolicyMessageHandlerTracker topicPolicyMessageHandlerTracker =
-                topicPolicyMessageHandlerTrackers.remove(namespace);
-        if (topicPolicyMessageHandlerTracker != null) {
-            topicPolicyMessageHandlerTracker.close();
-        }
-
-        CompletableFuture<SystemTopicClient.Reader<PulsarEvent>> readerFuture = readerCaches.remove(namespace);
-        MutableObject<CompletableFuture<Void>> removedInitFuture = new MutableObject<>();
-        policyCacheInitMap.compute(namespace, (k, v) -> {
-            removedInitFuture.setValue(v);
-            policiesCache.entrySet().removeIf(entry -> Objects.equals(entry.getKey().getNamespaceObject(), namespace));
-            globalPoliciesCache.entrySet()
-                    .removeIf(entry -> Objects.equals(entry.getKey().getNamespaceObject(), namespace));
-            return null;
-        });
-        // Complete the removed init future outside the compute() remapping function: completing it can run the
-        // awaiting topic-load callbacks synchronously, and doing that while holding the ConcurrentHashMap bin lock
-        // risks a recursive map update / deadlock (see #24977).
-        failPendingPolicyCacheInit(namespace, removedInitFuture.getValue());
-        if (readerFuture != null && !readerFuture.isCompletedExceptionally()) {
-            readerFuture
-                    .thenCompose(SystemTopicClient.Reader::closeAsync)
-                    .exceptionally(ex -> {
-                        log.warn("[{}] Close change_event reader fail.", namespace, ex);
-                        return null;
-                    });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -939,12 +517,9 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
      * topic loads awaiting it fail fast and retry instead of hanging until the broker restarts (issue #25294).
      * No-op if the future was already completed by its own initialization chain.
      */
-    private void failPendingPolicyCacheInit(@NonNull NamespaceName namespace,
-                                            @Nullable CompletableFuture<Void> initFuture) {
+    private void failPendingPolicyCacheInit(@NonNull NamespaceName namespace, @Nullable CompletableFuture<Void> initFuture) {
         if (initFuture != null && !initFuture.isDone()) {
-            initFuture.completeExceptionally(new BrokerServiceException(
-                    "Topic policies cache initialization for namespace " + namespace
-                            + " was aborted because the cached state was cleared"));
+            initFuture.completeExceptionally(new BrokerServiceException("Topic policies cache initialization for namespace " + namespace + " was aborted because the cached state was cleared"));
         }
     }
 
@@ -962,48 +537,43 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
      * Note: You should not do any blocking call here. because it will affect
      * #{@link SystemTopicBasedTopicPoliciesService#getTopicPoliciesAsync} method to block loading topic.
      */
-    private void readMorePoliciesAsync(SystemTopicClient.Reader<PulsarEvent> reader,
-                                       CompletableFuture<Void> initFuture) {
+    private void readMorePoliciesAsync(SystemTopicClient.Reader<PulsarEvent> reader, CompletableFuture<Void> initFuture) {
         NamespaceName namespaceObject = reader.getSystemTopic().getTopicName().getNamespaceObject();
         if (closed.get()) {
             cleanupFailedPolicyCacheInit(namespaceObject, initFuture, true);
             return;
         }
-        reader.readNextAsync()
-                .thenAccept(msg -> {
-                    try {
-                        refreshTopicPoliciesCache(msg);
-                        try {
-                            getMessageHandlerTracker(namespaceObject).handleMessageId(
-                                    (MessageIdAdv) msg.getMessageId());
-                        } finally {
-                            notifyListener(msg);
-                        }
-                    } finally {
-                        msg.release();
-                    }
-                })
-                .whenComplete((__, ex) -> {
-                    if (ex == null) {
-                        readMorePoliciesAsync(reader, initFuture);
-                    } else {
-                        if (isAlreadyClosedException(ex)) {
-                            log.info("Closing the topic policies reader for {}",
-                                    reader.getSystemTopic().getTopicName());
-                            // Tear down by init-future identity, not by namespace key: this reader may have been
-                            // closed by a namespace unload while a concurrent reload already installed a fresh
-                            // reader and init future for the same namespace (the close only surfaces here, on the
-                            // client executor, afterwards). A namespace-keyed cleanup would clobber that newer
-                            // generation and abort its init with "...aborted because the cached state was cleared",
-                            // failing the reloading topic. cleanupFailedPolicyCacheInit only tears down state that
-                            // still belongs to this initialization, so a superseded reader's late close is a no-op.
-                            cleanupFailedPolicyCacheInit(namespaceObject, initFuture, true);
-                        } else {
-                            log.warn("Read more topic polices exception, read again.", ex);
-                            readMorePoliciesAsync(reader, initFuture);
-                        }
-                    }
-                });
+        reader.readNextAsync().thenAccept(msg -> {
+            try {
+                refreshTopicPoliciesCache(msg);
+                try {
+                    getMessageHandlerTracker(namespaceObject).handleMessageId((MessageIdAdv) msg.getMessageId());
+                } finally {
+                    notifyListener(msg);
+                }
+            } finally {
+                msg.release();
+            }
+        }).whenComplete((__, ex) -> {
+            if (ex == null) {
+                readMorePoliciesAsync(reader, initFuture);
+            } else {
+                if (isAlreadyClosedException(ex)) {
+                    log.info("Closing the topic policies reader for {}", reader.getSystemTopic().getTopicName());
+                    // Tear down by init-future identity, not by namespace key: this reader may have been
+                    // closed by a namespace unload while a concurrent reload already installed a fresh
+                    // reader and init future for the same namespace (the close only surfaces here, on the
+                    // client executor, afterwards). A namespace-keyed cleanup would clobber that newer
+                    // generation and abort its init with "...aborted because the cached state was cleared",
+                    // failing the reloading topic. cleanupFailedPolicyCacheInit only tears down state that
+                    // still belongs to this initialization, so a superseded reader's late close is a no-op.
+                    cleanupFailedPolicyCacheInit(namespaceObject, initFuture, true);
+                } else {
+                    log.warn("Read more topic polices exception, read again.", ex);
+                    readMorePoliciesAsync(reader, initFuture);
+                }
+            }
+        });
     }
 
     private boolean isAlreadyClosedException(Throwable ex) {
@@ -1015,8 +585,7 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
         // delete policies
         if (msg.getValue() == null) {
             boolean isGlobalPolicy = TopicPoliciesService.isGlobalPolicy(msg);
-            TopicName topicName = TopicName.get(TopicPoliciesService.unwrapEventKey(msg.getKey())
-                    .getPartitionedTopicName());
+            TopicName topicName = TopicName.get(TopicPoliciesService.unwrapEventKey(msg.getKey()).getPartitionedTopicName());
             if (isGlobalPolicy) {
                 globalPoliciesCache.remove(topicName);
             } else {
@@ -1026,13 +595,10 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
         }
         if (EventType.TOPIC_POLICY.equals(msg.getValue().getEventType())) {
             TopicPoliciesEvent event = msg.getValue().getTopicPoliciesEvent();
-            TopicName topicName =
-                    TopicName.get(event.getDomain(), event.getTenant(), event.getNamespace(), event.getTopic());
-            switch (msg.getValue().getActionType()) {
+            TopicName topicName = TopicName.get(event.getDomain(), event.getTenant(), event.getNamespace(), event.getTopic());
+            switch(msg.getValue().getActionType()) {
                 case INSERT:
-                    TopicPolicies old = event.getPolicies().isGlobalPolicies()
-                            ? globalPoliciesCache.putIfAbsent(topicName, event.getPolicies())
-                            : policiesCache.putIfAbsent(topicName, event.getPolicies());
+                    TopicPolicies old = event.getPolicies().isGlobalPolicies() ? globalPoliciesCache.putIfAbsent(topicName, event.getPolicies()) : policiesCache.putIfAbsent(topicName, event.getPolicies());
                     if (old != null) {
                         log.warn("Policy insert failed, the topic: {} policy already exist", topicName);
                     }
@@ -1049,13 +615,11 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
                     // However, due to compatibility, it is temporarily retained here
                     // and can be deleted in the future.
                     policiesCache.remove(topicName);
-                    sendTopicPolicyEventInternal(topicName, ActionType.DELETE, null,
-                            event.getPolicies().isGlobalPolicies())
-                            .whenComplete((__, ex) -> {
-                                if (ex != null) {
-                                    log.error("Failed to send delete topic policy event for {}", topicName, ex);
-                                }
-                            });
+                    sendTopicPolicyEventInternal(topicName, ActionType.DELETE, null, event.getPolicies().isGlobalPolicies()).whenComplete((__, ex) -> {
+                        if (ex != null) {
+                            log.error("Failed to send delete topic policy event for {}", topicName, ex);
+                        }
+                    });
                     break;
                 case NONE:
                     break;
@@ -1068,10 +632,7 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
 
     private boolean hasReplicateTo(Message<?> message) {
         if (message instanceof MessageImpl) {
-            return ((MessageImpl<?>) message).hasReplicateTo()
-                    ? (((MessageImpl<?>) message).getReplicateTo().size() == 1
-                    ? !((MessageImpl<?>) message).getReplicateTo().contains(clusterName) : true)
-                    : false;
+            return ((MessageImpl<?>) message).hasReplicateTo() ? (((MessageImpl<?>) message).getReplicateTo().size() == 1 ? !((MessageImpl<?>) message).getReplicateTo().contains(clusterName) : true) : false;
         }
         if (message instanceof TopicMessageImpl) {
             return hasReplicateTo(((TopicMessageImpl<?>) message).getMessage());
@@ -1089,106 +650,59 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
 
     @VisibleForTesting
     NamespaceEventsSystemTopicFactory getNamespaceEventsSystemTopicFactory() {
-        try {
-            return namespaceEventsSystemTopicFactoryLazyInitializer.get();
-        } catch (Exception e) {
-            log.error("Create namespace event system topic factory error.", e);
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @VisibleForTesting
     public Map<NamespaceName, CompletableFuture<SystemTopicClient.Reader<PulsarEvent>>> getReaderCaches() {
-        return readerCaches;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     long getPoliciesCacheSize() {
-        return policiesCache.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     boolean checkReaderIsCached(NamespaceName namespaceName) {
-        return readerCaches.get(namespaceName) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public CompletableFuture<Void> getPoliciesCacheInit(NamespaceName namespaceName) {
-        return policyCacheInitMap.get(namespaceName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean registerListener(TopicName topicName, TopicPolicyListener listener) {
-        listeners.compute(topicName, (k, topicListeners) -> {
-            if (topicListeners == null) {
-                topicListeners = new CopyOnWriteArrayList<>();
-            }
-            topicListeners.add(listener);
-            return topicListeners;
-        });
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void unregisterListener(TopicName topicName, TopicPolicyListener listener) {
-        listeners.compute(topicName, (k, topicListeners) -> {
-            if (topicListeners != null){
-                topicListeners.remove(listener);
-                if (topicListeners.isEmpty()) {
-                    topicListeners = null;
-                }
-            }
-            return topicListeners;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected Map<TopicName, TopicPolicies> getPoliciesCache() {
-        return policiesCache;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected Map<TopicName, List<TopicPolicyListener>> getListeners() {
-        return listeners;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected AsyncLoadingCache<NamespaceName, SystemTopicClient.Writer<PulsarEvent>> getWriterCaches() {
-        return writerCaches;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(SystemTopicBasedTopicPoliciesService.class);
 
     @Override
     public void close() throws Exception {
-        if (closed.compareAndSet(false, true)) {
-            writerCaches.synchronous().invalidateAll();
-            readerCaches.values().forEach(future -> {
-                try {
-                    final var reader = future.getNow(null);
-                    if (reader != null) {
-                        reader.close();
-                        log.info("Closed the reader for topic policies");
-                    } else {
-                        // Avoid blocking the thread that the reader is created
-                        future.thenAccept(SystemTopicClient.Reader::closeAsync).whenComplete((__, e) -> {
-                            if (e == null) {
-                                log.info("Closed the reader for topic policies");
-                            } else {
-                                log.error("Failed to close the reader for topic policies", e);
-                            }
-                        });
-                    }
-                } catch (Throwable ignored) {
-                }
-            });
-            readerCaches.clear();
-            // Release any topic loads still waiting on an in-progress policy cache initialization so they fail
-            // fast instead of hanging until the awaited future is completed indirectly (issue #25294).
-            policyCacheInitMap.forEach(this::failPendingPolicyCacheInit);
-            policyCacheInitMap.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean isSelf(TopicName topicName) {
@@ -1202,6 +716,6 @@ public class SystemTopicBasedTopicPoliciesService implements TopicPoliciesServic
 
     @VisibleForTesting
     public int getTopicPolicyUpdateSequencerSize() {
-        return topicPolicyUpdateSequencer.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

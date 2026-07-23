@@ -20,7 +20,6 @@
  * This class was adapted from NiFi NAR Utils
  * https://github.com/apache/nifi/tree/master/nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-nar-utils
  */
-
 package org.apache.pulsar.common.nar;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -46,75 +45,16 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class NarUnpacker {
+
     private static final ConcurrentHashMap<String, Object> CURRENT_JVM_FILE_LOCKS = new ConcurrentHashMap<>();
 
-    /**
-     * Unpacks the specified nar into the specified base working directory.
-     *
-     * @param nar
-     *            the nar to unpack
-     * @param baseWorkingDirectory
-     *            the directory to unpack to
-     * @return the directory to the unpacked NAR
-     * @throws IOException
-     *             if unable to explode nar
-     */
     public static File unpackNar(final File nar, final File baseWorkingDirectory) throws IOException {
-        return doUnpackNar(nar, baseWorkingDirectory, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
-    static File doUnpackNar(final File nar, final File baseWorkingDirectory, Runnable extractCallback)
-            throws IOException {
-        File parentDirectory = new File(baseWorkingDirectory, nar.getName() + "-unpacked");
-        if (!parentDirectory.exists()) {
-            if (parentDirectory.mkdirs()) {
-                log.info("Created directory {}", parentDirectory);
-            } else if (!parentDirectory.exists()) {
-                throw new IOException("Cannot create " + parentDirectory);
-            }
-        }
-        String md5Sum = Base64.getUrlEncoder().withoutPadding().encodeToString(FileUtils.calculateMd5sum(nar));
-        // ensure that one process can extract the files
-        File lockFile = new File(parentDirectory, "." + md5Sum + ".lock");
-        // prevent OverlappingFileLockException by ensuring that one thread tries to create a lock in this JVM
-        Object localLock = CURRENT_JVM_FILE_LOCKS.computeIfAbsent(lockFile.getAbsolutePath(), key -> new Object());
-        synchronized (localLock) {
-            // create file lock that ensures that other processes
-            // using the same lock file don't execute concurrently
-            try (FileChannel channel = new RandomAccessFile(lockFile, "rw").getChannel();
-                 FileLock lock = channel.lock()) {
-                File narWorkingDirectory = new File(parentDirectory, md5Sum);
-                if (!narWorkingDirectory.exists()) {
-                    File narExtractionTempDirectory = new File(parentDirectory, md5Sum + ".tmp");
-                    if (narExtractionTempDirectory.exists()) {
-                        FileUtils.deleteFile(narExtractionTempDirectory, true);
-                    }
-                    if (!narExtractionTempDirectory.mkdir()) {
-                        throw new IOException("Cannot create " + narExtractionTempDirectory);
-                    }
-                    try {
-                        log.info("Extracting {} to {}", nar, narExtractionTempDirectory);
-                        if (extractCallback != null) {
-                            extractCallback.run();
-                        }
-                        unpack(nar, narExtractionTempDirectory);
-                    } catch (IOException e) {
-                        log.error("There was a problem extracting the nar file. Deleting {} to clean up state.",
-                                narExtractionTempDirectory, e);
-                        try {
-                            FileUtils.deleteFile(narExtractionTempDirectory, true);
-                        } catch (IOException e2) {
-                            log.error("Failed to delete temporary directory {}", narExtractionTempDirectory, e2);
-                        }
-                        throw e;
-                    }
-                    Files.move(narExtractionTempDirectory.toPath(), narWorkingDirectory.toPath(),
-                            StandardCopyOption.ATOMIC_MOVE);
-                }
-                return narWorkingDirectory;
-            }
-        }
+    static File doUnpackNar(final File nar, final File baseWorkingDirectory, Runnable extractCallback) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -160,7 +100,8 @@ public class NarUnpacker {
      *             if the file could not be created.
      */
     private static void makeFile(final InputStream inputStream, final File file) throws IOException {
-        try (final InputStream in = inputStream; final FileOutputStream fos = new FileOutputStream(file)) {
+        try (final InputStream in = inputStream;
+            final FileOutputStream fos = new FileOutputStream(file)) {
             byte[] bytes = new byte[65536];
             int numRead;
             while ((numRead = in.read(bytes)) != -1) {

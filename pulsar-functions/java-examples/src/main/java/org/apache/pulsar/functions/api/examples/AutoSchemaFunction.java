@@ -26,8 +26,9 @@ import org.apache.pulsar.functions.api.Function;
  * Function that deals with Schema.Auto.
  */
 public class AutoSchemaFunction implements Function<GenericRecord, String> {
+
     @Override
     public String process(GenericRecord input, Context context) {
-        return "value-" + input.getField("value");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

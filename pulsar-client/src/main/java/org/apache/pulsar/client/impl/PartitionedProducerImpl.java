@@ -63,103 +63,84 @@ public class PartitionedProducerImpl<T> extends ProducerBase<T> {
     private static final Logger log = LoggerFactory.getLogger(PartitionedProducerImpl.class);
 
     private final Map<Integer, ProducerImpl<T>> producers = new ConcurrentHashMap<>();
+
     private final MessageRouter routerPolicy;
+
     private final PartitionedTopicProducerStatsRecorderImpl stats;
+
     private TopicMetadata topicMetadata;
+
     private final int firstPartitionIndex;
+
     private String overrideProducerName;
 
     // timeout related to auto check and subscribe partition increasement
     private volatile Timeout partitionsAutoUpdateTimeout = null;
+
     TopicsPartitionChangedListener topicsPartitionChangedListener;
+
     CompletableFuture<Void> partitionsAutoUpdateFuture = null;
 
-    public PartitionedProducerImpl(PulsarClientImpl client, String topic, ProducerConfigurationData conf,
-                                   int numPartitions, CompletableFuture<Producer<T>> producerCreatedFuture,
-                                   Schema<T> schema, ProducerInterceptors interceptors) {
+    public PartitionedProducerImpl(PulsarClientImpl client, String topic, ProducerConfigurationData conf, int numPartitions, CompletableFuture<Producer<T>> producerCreatedFuture, Schema<T> schema, ProducerInterceptors interceptors) {
         super(client, topic, conf, producerCreatedFuture, schema, interceptors);
         this.topicMetadata = new TopicMetadataImpl(numPartitions);
         this.routerPolicy = getMessageRouter();
-        stats = client.getConfiguration().getStatsIntervalSeconds() > 0
-                ? new PartitionedTopicProducerStatsRecorderImpl()
-                : null;
-
+        stats = client.getConfiguration().getStatsIntervalSeconds() > 0 ? new PartitionedTopicProducerStatsRecorderImpl() : null;
         // MaxPendingMessagesAcrossPartitions doesn't support partial partition such as SinglePartition correctly
         int maxPendingMessages = conf.getMaxPendingMessages();
         int maxPendingMessagesAcrossPartitions = conf.getMaxPendingMessagesAcrossPartitions();
         if (maxPendingMessagesAcrossPartitions != DEFAULT_MAX_PENDING_MESSAGES_ACROSS_PARTITIONS) {
             int maxPendingMsgsForOnePartition = maxPendingMessagesAcrossPartitions / numPartitions;
-            maxPendingMessages = (maxPendingMessages == DEFAULT_MAX_PENDING_MESSAGES)
-                    ? maxPendingMsgsForOnePartition
-                    : Math.min(maxPendingMessages, maxPendingMsgsForOnePartition);
+            maxPendingMessages = (maxPendingMessages == DEFAULT_MAX_PENDING_MESSAGES) ? maxPendingMsgsForOnePartition : Math.min(maxPendingMessages, maxPendingMsgsForOnePartition);
             conf.setMaxPendingMessages(maxPendingMessages);
         }
-
-
         final List<Integer> indexList;
-        if (conf.isLazyStartPartitionedProducers()
-                && conf.getAccessMode() == ProducerAccessMode.Shared) {
+        if (conf.isLazyStartPartitionedProducers() && conf.getAccessMode() == ProducerAccessMode.Shared) {
             // try to create producer at least one partition
-            indexList = Collections.singletonList(routerPolicy
-                    .choosePartition(((TypedMessageBuilderImpl<T>) newMessage()).getMessage(), topicMetadata));
+            indexList = Collections.singletonList(routerPolicy.choosePartition(((TypedMessageBuilderImpl<T>) newMessage()).getMessage(), topicMetadata));
         } else {
             // try to create producer for all partitions
             indexList = IntStream.range(0, topicMetadata.numPartitions()).boxed().collect(Collectors.toList());
         }
-
         firstPartitionIndex = indexList.get(0);
         start(indexList);
-
         // start track and auto subscribe partition increasement
         if (conf.isAutoUpdatePartitions()) {
             topicsPartitionChangedListener = new TopicsPartitionChangedListener();
-            partitionsAutoUpdateTimeout = client.timer()
-                .newTimeout(partitionsAutoUpdateTimerTask,
-                        conf.getAutoUpdatePartitionsIntervalSeconds(), TimeUnit.SECONDS);
+            partitionsAutoUpdateTimeout = client.timer().newTimeout(partitionsAutoUpdateTimerTask, conf.getAutoUpdatePartitionsIntervalSeconds(), TimeUnit.SECONDS);
         }
     }
 
     private MessageRouter getMessageRouter() {
         MessageRouter messageRouter;
-
         MessageRoutingMode messageRouteMode = conf.getMessageRoutingMode();
-
-        switch (messageRouteMode) {
+        switch(messageRouteMode) {
             case CustomPartition:
                 messageRouter = Objects.requireNonNull(conf.getCustomMessageRouter());
                 break;
             case SinglePartition:
-                messageRouter = new SinglePartitionMessageRouterImpl(
-                        ThreadLocalRandom.current().nextInt(topicMetadata.numPartitions()), conf.getHashingScheme());
+                messageRouter = new SinglePartitionMessageRouterImpl(ThreadLocalRandom.current().nextInt(topicMetadata.numPartitions()), conf.getHashingScheme());
                 break;
             case RoundRobinPartition:
             default:
-                messageRouter = new RoundRobinPartitionMessageRouterImpl(
-                        conf.getHashingScheme(),
-                        ThreadLocalRandom.current().nextInt(topicMetadata.numPartitions()),
-                        conf.isBatchingEnabled(),
-                        TimeUnit.MICROSECONDS.toMillis(conf.batchingPartitionSwitchFrequencyIntervalMicros()));
+                messageRouter = new RoundRobinPartitionMessageRouterImpl(conf.getHashingScheme(), ThreadLocalRandom.current().nextInt(topicMetadata.numPartitions()), conf.isBatchingEnabled(), TimeUnit.MICROSECONDS.toMillis(conf.batchingPartitionSwitchFrequencyIntervalMicros()));
         }
-
         return messageRouter;
     }
 
     @Override
     public String getProducerName() {
-        return producers.get(firstPartitionIndex).getProducerName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLastSequenceId() {
-        // Return the highest sequence id across all partitions. This will be correct,
-        // since there is a single id generator across all partitions for the same producer
-        return producers.values().stream().map(Producer::getLastSequenceId).mapToLong(Long::longValue).max().orElse(-1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void start(List<Integer> indexList) {
         AtomicReference<Throwable> createFail = new AtomicReference<Throwable>();
         AtomicInteger completed = new AtomicInteger();
-
         final BiConsumer<Boolean, Throwable> afterCreatingProducer = (failFast, createException) -> {
             final Runnable closeRunnable = () -> {
                 log.error("[{}] Could not create partitioned producer.", topic, createFail.get().getCause());
@@ -169,7 +150,6 @@ public class PartitionedProducerImpl<T> extends ProducerBase<T> {
                     return null;
                 });
             };
-
             if (createException != null) {
                 setState(State.Failed);
                 createFail.compareAndSet(null, createException);
@@ -192,7 +172,6 @@ public class PartitionedProducerImpl<T> extends ProducerBase<T> {
                 }
             }
         };
-
         final ProducerImpl<T> firstProducer = createProducer(indexList.get(0));
         firstProducer.producerCreatedFuture().handle((prod, createException) -> {
             afterCreatingProducer.accept(true, createException);
@@ -219,297 +198,94 @@ public class PartitionedProducerImpl<T> extends ProducerBase<T> {
     private ProducerImpl<T> createProducer(final int partitionIndex, final Optional<String> overrideProducerName) {
         return producers.computeIfAbsent(partitionIndex, (idx) -> {
             String partitionName = TopicName.get(topic).getPartition(idx).toString();
-            return client.newProducerImpl(partitionName, idx,
-                    conf, schema, interceptors, new CompletableFuture<>(), overrideProducerName);
+            return client.newProducerImpl(partitionName, idx, conf, schema, interceptors, new CompletableFuture<>(), overrideProducerName);
         });
     }
 
     @Override
     CompletableFuture<MessageId> internalSendAsync(Message<?> message) {
-        return internalSendWithTxnAsync(message, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     CompletableFuture<MessageId> internalSendWithTxnAsync(Message<?> message, Transaction txn) {
-        CompletableFuture<MessageId> completableFuture = new CompletableFuture<>();
-        if (txn != null && !((TransactionImpl) txn).checkIfOpen(completableFuture)) {
-            return completableFuture;
-        }
-        int partition = routerPolicy.choosePartition(message, topicMetadata);
-        checkArgument(partition >= 0 && partition < topicMetadata.numPartitions(),
-                "Illegal partition index chosen by the message routing policy: " + partition);
-
-        if (conf.isLazyStartPartitionedProducers() && !producers.containsKey(partition)) {
-            final ProducerImpl<T> newProducer = createProducer(partition, Optional.ofNullable(overrideProducerName));
-            final State createState = newProducer.producerCreatedFuture().handle((prod, createException) -> {
-                if (createException != null) {
-                    log.error("[{}] Could not create internal producer. partitionIndex: {}", topic, partition,
-                            createException);
-                    try {
-                        producers.remove(partition, newProducer);
-                        newProducer.close();
-                    } catch (PulsarClientException e) {
-                        log.error("[{}] Could not close internal producer. partitionIndex: {}", topic, partition, e);
-                    }
-                    return State.Failed;
-                }
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Created internal producer. partitionIndex: {}", topic, partition);
-                }
-                return State.Ready;
-            }).join();
-            if (createState == State.Failed) {
-                return FutureUtil.failedFuture(new PulsarClientException.NotConnectedException());
-            }
-        }
-
-        switch (getState()) {
-            case Ready:
-            case Connecting:
-                break; // Ok
-            case Closing:
-            case Closed:
-                return FutureUtil.failedFuture(
-                        new PulsarClientException.AlreadyClosedException("Producer already closed"));
-            case ProducerFenced:
-                return FutureUtil.failedFuture(
-                        new PulsarClientException.ProducerFencedException("Producer was fenced"));
-            case Terminated:
-                return FutureUtil.failedFuture(
-                        new PulsarClientException.TopicTerminatedException("Topic was terminated"));
-            case Failed:
-            case Uninitialized:
-                return FutureUtil.failedFuture(new PulsarClientException.NotConnectedException());
-        }
-
-        return producers.get(partition).internalSendWithTxnAsync(message, txn);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> flushAsync() {
-        return CompletableFuture.allOf(
-                producers.values().stream().map(ProducerImpl::flushAsync).toArray(CompletableFuture[]::new));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void triggerFlush() {
-        producers.values().forEach(ProducerImpl::triggerFlush);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isConnected() {
-        // returns false if any of the partition is not connected
-        return producers.values().stream().allMatch(ProducerImpl::isConnected);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLastDisconnectedTimestamp() {
-        long lastDisconnectedTimestamp = 0;
-        Optional<ProducerImpl<T>> p = producers.values().stream()
-                .max(Comparator.comparingLong(ProducerImpl::getLastDisconnectedTimestamp));
-        if (p.isPresent()) {
-            lastDisconnectedTimestamp = p.get().getLastDisconnectedTimestamp();
-        }
-        return lastDisconnectedTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        if (getState() == State.Closing || getState() == State.Closed) {
-            return CompletableFuture.completedFuture(null);
-        }
-        setState(State.Closing);
-
-        if (partitionsAutoUpdateTimeout != null) {
-            partitionsAutoUpdateTimeout.cancel();
-            partitionsAutoUpdateTimeout = null;
-        }
-
-        AtomicReference<Throwable> closeFail = new AtomicReference<Throwable>();
-        AtomicInteger completed = new AtomicInteger((int) producers.size());
-        CompletableFuture<Void> closeFuture = new CompletableFuture<>();
-        for (Producer<T> producer : producers.values()) {
-            if (producer != null) {
-                producer.closeAsync().handle((closed, ex) -> {
-                    if (ex != null) {
-                        closeFail.compareAndSet(null, ex);
-                    }
-                    if (completed.decrementAndGet() == 0) {
-                        if (closeFail.get() == null) {
-                            setState(State.Closed);
-                            closeFuture.complete(null);
-                            log.info("[{}] Closed Partitioned Producer", topic);
-                            client.cleanupProducer(this);
-                        } else {
-                            setState(State.Failed);
-                            closeFuture.completeExceptionally(closeFail.get());
-                            log.error("[{}] Could not close Partitioned Producer", topic, closeFail.get().getCause());
-                        }
-                    }
-
-                    return null;
-                });
-            }
-
-        }
-
-        return closeFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized ProducerStatsRecorderImpl getStats() {
-        if (stats == null) {
-            return null;
-        }
-        stats.reset();
-        producers.forEach(
-                (partition, producer) -> stats.updateCumulativeStats(producer.getTopic(), producer.getStats()));
-        return stats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<ProducerImpl<T>> getProducers() {
-        return producers.values().stream()
-                .sorted(Comparator.comparingInt(e -> TopicName.getPartitionIndex(e.getTopic())))
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     String getHandlerName() {
-        return "partition-producer";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // This listener is triggered when topics partitions are updated.
     private class TopicsPartitionChangedListener implements PartitionsChangedListener {
+
         // Check partitions changes of passed in topics, and add new topic partitions.
         @Override
         public CompletableFuture<Void> onTopicsExtended(Collection<String> topicsExtended) {
-            CompletableFuture<Void> future = new CompletableFuture<>();
-            if (topicsExtended.isEmpty() || !topicsExtended.contains(topic)) {
-                future.complete(null);
-                return future;
-            }
-
-            client.getPartitionsForTopic(topic, false).thenCompose(list -> {
-                int oldPartitionNumber = topicMetadata.numPartitions();
-                int currentPartitionNumber = list.size();
-
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] partitions number. old: {}, new: {}",
-                            topic, oldPartitionNumber, currentPartitionNumber);
-                }
-
-                if (oldPartitionNumber == currentPartitionNumber) {
-                    // topic partition number not changed
-                    future.complete(null);
-                    return future;
-                } else if (oldPartitionNumber < currentPartitionNumber) {
-                    if (conf.isLazyStartPartitionedProducers() && conf.getAccessMode() == ProducerAccessMode.Shared) {
-                        topicMetadata = new TopicMetadataImpl(currentPartitionNumber);
-                        future.complete(null);
-                        // call interceptor with the metadata change
-                        onPartitionsChange(topic, currentPartitionNumber);
-                        return future;
-                    } else {
-                        List<CompletableFuture<Producer<T>>> futureList = list
-                                .subList(oldPartitionNumber, currentPartitionNumber)
-                                .stream()
-                                .map(partitionName -> {
-                                    int partitionIndex = TopicName.getPartitionIndex(partitionName);
-                                    return producers.computeIfAbsent(partitionIndex, (idx) -> new ProducerImpl<>(
-                                            client, partitionName, conf, new CompletableFuture<>(),
-                                            idx, schema, interceptors,
-                                            Optional.ofNullable(overrideProducerName))).producerCreatedFuture();
-                                }).collect(Collectors.toList());
-
-                        FutureUtil.waitForAll(futureList)
-                                .thenAccept(finalFuture -> {
-                                    if (log.isDebugEnabled()) {
-                                        log.debug(
-                                                "[{}] success create producers for extended partitions."
-                                                        + " old: {}, new: {}",
-                                                topic, oldPartitionNumber, currentPartitionNumber);
-                                    }
-                                    topicMetadata = new TopicMetadataImpl(currentPartitionNumber);
-                                    future.complete(null);
-                                })
-                                .exceptionally(ex -> {
-                                    // error happened, remove
-                                    log.warn("[{}] fail create producers for extended partitions. old: {}, new: {}",
-                                            topic, oldPartitionNumber, currentPartitionNumber);
-                                    IntStream.range(oldPartitionNumber, (int) producers.size())
-                                            .forEach(i -> producers.remove(i).closeAsync());
-                                    future.completeExceptionally(ex);
-                                    return null;
-                                });
-                        // call interceptor with the metadata change
-                        onPartitionsChange(topic, currentPartitionNumber);
-                        return future;
-                    }
-                } else {
-                    log.error("[{}] not support shrink topic partitions. old: {}, new: {}",
-                            topic, oldPartitionNumber, currentPartitionNumber);
-                    future.completeExceptionally(new NotSupportedException("not support shrink topic partitions"));
-                }
-                return future;
-            }).exceptionally(throwable -> {
-                log.error("[{}] Auto getting partitions failed", topic, throwable);
-                future.completeExceptionally(throwable);
-                return null;
-            });
-
-            return future;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private TimerTask partitionsAutoUpdateTimerTask = new TimerTask() {
+
         @Override
         public void run(Timeout timeout) throws Exception {
-            try {
-                if (timeout.isCancelled() || getState() != State.Ready) {
-                    return;
-                }
-
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] run partitionsAutoUpdateTimerTask for partitioned producer", topic);
-                }
-
-                // if last auto update not completed yet, do nothing.
-                if (partitionsAutoUpdateFuture == null || partitionsAutoUpdateFuture.isDone()) {
-                    partitionsAutoUpdateFuture =
-                            topicsPartitionChangedListener.onTopicsExtended(List.of(topic));
-                }
-            } catch (Throwable th) {
-                log.warn("Encountered error in partition auto update timer task for partition producer."
-                        + " Another task will be scheduled.", th);
-            } finally {
-                // schedule the next re-check task
-                partitionsAutoUpdateTimeout = client.timer()
-                        .newTimeout(partitionsAutoUpdateTimerTask,
-                                conf.getAutoUpdatePartitionsIntervalSeconds(), TimeUnit.SECONDS);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     @VisibleForTesting
     public CompletableFuture<Void> getPartitionsAutoUpdateFuture() {
-        return partitionsAutoUpdateFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public Timeout getPartitionsAutoUpdateTimeout() {
-        return partitionsAutoUpdateTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public CompletableFuture<Void> getOriginalLastSendFuture() {
-        return CompletableFuture.allOf(
-                producers.values().stream().map(ProducerImpl::getOriginalLastSendFuture)
-                        .toArray(CompletableFuture[]::new));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumOfPartitions() {
-        return topicMetadata.numPartitions();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

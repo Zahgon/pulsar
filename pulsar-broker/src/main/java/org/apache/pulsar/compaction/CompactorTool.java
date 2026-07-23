@@ -55,145 +55,34 @@ import picocli.CommandLine.ScopeType;
 public class CompactorTool {
 
     private static class Arguments {
+
         public enum CompactorType {
-            PUBLISHING,
-            EVENT_TIME
+
+            PUBLISHING, EVENT_TIME
         }
 
-        @Option(names = {"-c", "--broker-conf"}, description = "Configuration file for Broker")
+        @Option(names = { "-c", "--broker-conf" }, description = "Configuration file for Broker")
         private String brokerConfigFile = "conf/broker.conf";
 
-        @Option(names = {"-t", "--topic"}, description = "Topic to compact", required = true)
+        @Option(names = { "-t", "--topic" }, description = "Topic to compact", required = true)
         private String topic;
 
-        @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message")
+        @Option(names = { "-h", "--help" }, usageHelp = true, description = "Show this help message")
         private boolean help = false;
 
-        @Option(names = {"-g", "--generate-docs"}, description = "Generate docs")
+        @Option(names = { "-g", "--generate-docs" }, description = "Generate docs")
         private boolean generateDocs = false;
 
-        @Option(names = {"-ct", "--compactor-type"}, description = "Choose compactor type, "
-                + "valid types are [PUBLISHING, EVENT_TIME]")
+        @Option(names = { "-ct", "--compactor-type" }, description = "Choose compactor type, " + "valid types are [PUBLISHING, EVENT_TIME]")
         private CompactorType compactorType = CompactorType.PUBLISHING;
     }
 
     public static PulsarClient createClient(ServiceConfiguration brokerConfig) throws PulsarClientException {
-        ClientBuilder clientBuilder = PulsarClient.builder()
-                .memoryLimit(0, SizeUnit.BYTES);
-
-        // Apply all arbitrary configuration. This must be called before setting any fields annotated as
-        // @Secret on the ClientConfigurationData object because of the way they are serialized.
-        // See https://github.com/apache/pulsar/issues/8509 for more information.
-        clientBuilder.loadConf(PropertiesUtils.filterAndMapProperties(brokerConfig.getProperties(), "brokerClient_"));
-
-        if (isNotBlank(brokerConfig.getBrokerClientAuthenticationPlugin())) {
-            clientBuilder.authentication(brokerConfig.getBrokerClientAuthenticationPlugin(),
-                    brokerConfig.getBrokerClientAuthenticationParameters());
-        }
-
-        AdvertisedListener internalListener = ServiceConfigurationUtils.getInternalListener(brokerConfig, "pulsar+ssl");
-        if (internalListener.getBrokerServiceUrlTls() != null && brokerConfig.isBrokerClientTlsEnabled()) {
-            clientBuilder.serviceUrl(internalListener.getBrokerServiceUrlTls().toString())
-                    .allowTlsInsecureConnection(brokerConfig.isTlsAllowInsecureConnection())
-                    .enableTlsHostnameVerification(brokerConfig.isTlsHostnameVerificationEnabled())
-                    .sslFactoryPlugin(brokerConfig.getBrokerClientSslFactoryPlugin())
-                    .sslFactoryPluginParams(brokerConfig.getBrokerClientSslFactoryPluginParams());
-            if (brokerConfig.isBrokerClientTlsEnabledWithKeyStore()) {
-                clientBuilder.useKeyStoreTls(true)
-                        .tlsKeyStoreType(brokerConfig.getBrokerClientTlsKeyStoreType())
-                        .tlsKeyStorePath(brokerConfig.getBrokerClientTlsKeyStore())
-                        .tlsKeyStorePassword(brokerConfig.getBrokerClientTlsKeyStorePassword())
-                        .tlsTrustStoreType(brokerConfig.getBrokerClientTlsTrustStoreType())
-                        .tlsTrustStorePath(brokerConfig.getBrokerClientTlsTrustStore())
-                        .tlsTrustStorePassword(brokerConfig.getBrokerClientTlsTrustStorePassword());
-            } else {
-                clientBuilder.tlsTrustCertsFilePath(brokerConfig.getBrokerClientTrustCertsFilePath())
-                        .tlsKeyFilePath(brokerConfig.getBrokerClientKeyFilePath())
-                        .tlsCertificateFilePath(brokerConfig.getBrokerClientCertificateFilePath());
-            }
-        } else {
-            internalListener = ServiceConfigurationUtils.getInternalListener(brokerConfig, "pulsar");
-            clientBuilder.serviceUrl(internalListener.getBrokerServiceUrl().toString());
-        }
-
-        return clientBuilder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) throws Exception {
-        Arguments arguments = new Arguments();
-        CommandLine commander = new CommandLine(arguments);
-        commander.setCommandName("PulsarTopicCompactor");
-        commander.parseArgs(args);
-        if (arguments.help) {
-            commander.usage(commander.getOut());
-            System.exit(0);
-        }
-
-        if (arguments.generateDocs) {
-            CmdGenerateDocs cmd = new CmdGenerateDocs("pulsar");
-            cmd.addCommand("compact-topic", arguments);
-            cmd.run(null);
-            System.exit(0);
-        }
-
-        // init broker config
-        if (isBlank(arguments.brokerConfigFile)) {
-            commander.usage(commander.getOut());
-            throw new IllegalArgumentException("Need to specify a configuration file for broker");
-        }
-
-        final String filepath = Path.of(arguments.brokerConfigFile).toAbsolutePath().normalize().toString();
-        log.info(String.format("read configuration file %s", filepath));
-        final ServiceConfiguration brokerConfig =
-                PulsarConfigurationLoader.create(filepath, ServiceConfiguration.class);
-
-
-        if (isBlank(brokerConfig.getMetadataStoreUrl())) {
-            final String message = String.format("""
-                    Need to specify `metadataStoreUrl` or `zookeeperServers` in configuration file
-                    or specify configuration file path from command line.
-                    now configuration file path is=[%s]
-                    """, filepath);
-            throw new IllegalArgumentException(message);
-        }
-
-        @Cleanup(value = "shutdownNow")
-        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(
-                new ThreadFactoryBuilder().setNameFormat("compaction-%d").setDaemon(true).build());
-
-        @Cleanup
-        MetadataStoreExtended store = MetadataStoreExtended.create(brokerConfig.getMetadataStoreUrl(),
-                MetadataStoreConfig.builder()
-                        .sessionTimeoutMillis((int) brokerConfig.getMetadataStoreSessionTimeoutMillis())
-                        .metadataStoreName(MetadataStoreConfig.METADATA_STORE)
-                        .build());
-
-        @Cleanup
-        BookKeeperClientFactory bkClientFactory = new BookKeeperClientFactoryImpl();
-
-        @Cleanup(value = "shutdownGracefully")
-        EventLoopGroup eventLoopGroup = EventLoopUtil.newEventLoopGroup(1, false,
-                new DefaultThreadFactory("compactor-io"));
-
-        @Cleanup
-        BookKeeper bk = bkClientFactory.create(brokerConfig, store, eventLoopGroup, Optional.empty(), null).get();
-
-        @Cleanup
-        PulsarClient pulsar = createClient(brokerConfig);
-
-        Compactor compactor = null;
-
-        switch (arguments.compactorType) {
-            case PUBLISHING:
-                compactor = new PublishingOrderCompactor(brokerConfig, pulsar, bk, scheduler);
-                break;
-            case EVENT_TIME:
-                compactor = new EventTimeOrderCompactor(brokerConfig, pulsar, bk, scheduler);
-                break;
-        }
-
-        long ledgerId = compactor.compact(arguments.topic).get();
-        log.info("Compaction of topic {} complete. Compacted to ledger {}", arguments.topic, ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(CompactorTool.class);

@@ -41,7 +41,7 @@ public interface Subscription extends MessageExpirer {
     CompletableFuture<Void> addConsumer(Consumer consumer);
 
     default void removeConsumer(Consumer consumer) throws BrokerServiceException {
-        removeConsumer(consumer, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void removeConsumer(Consumer consumer, boolean isResetCursor) throws BrokerServiceException;
@@ -59,7 +59,7 @@ public interface Subscription extends MessageExpirer {
     long getNumberOfEntriesInBacklog(boolean getPreciseBacklog);
 
     default long getNumberOfEntriesDelayed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     List<Consumer> getConsumers();
@@ -107,7 +107,7 @@ public interface Subscription extends MessageExpirer {
     boolean isSubscriptionMigrated();
 
     default void processReplicatedSubscriptionSnapshot(ReplicatedSubscriptionsSnapshot snapshot) {
-        // Default is no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<Void> endTxn(long txnidMostBits, long txnidLeastBits, int txnAction, long lowWaterMark);
@@ -115,24 +115,15 @@ public interface Subscription extends MessageExpirer {
     CompletableFuture<AnalyzeBacklogResult> analyzeBacklog(Optional<Position> position);
 
     default int getNumberOfSameAddressConsumers(final String clientAddress) {
-        int count = 0;
-        if (clientAddress != null) {
-            for (Consumer consumer : getConsumers()) {
-                if (clientAddress.equals(consumer.getClientAddress())) {
-                    count++;
-                }
-            }
-        }
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Subscription utils
     static boolean isCumulativeAckMode(SubType subType) {
-        return SubType.Exclusive.equals(subType) || SubType.Failover.equals(subType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static boolean isIndividualAckMode(SubType subType) {
-        return SubType.Shared.equals(subType) || SubType.Key_Shared.equals(subType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

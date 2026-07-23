@@ -27,19 +27,17 @@ import org.apache.pulsar.io.core.SourceContext;
 public abstract class PushPulsarSource<T> extends PulsarSource<T> {
 
     private LinkedBlockingQueue<Record<T>> queue;
+
     private static final int DEFAULT_QUEUE_LENGTH = 1000;
 
-    public PushPulsarSource(PulsarClient pulsarClient,
-                            PulsarSourceConfig pulsarSourceConfig,
-                            Map<String, String> properties,
-                            ClassLoader functionClassLoader) {
+    public PushPulsarSource(PulsarClient pulsarClient, PulsarSourceConfig pulsarSourceConfig, Map<String, String> properties, ClassLoader functionClassLoader) {
         super(pulsarClient, pulsarSourceConfig, properties, functionClassLoader);
         this.queue = new LinkedBlockingQueue<>(this.getQueueLength());
     }
 
     @Override
     public Record<T> read() throws Exception {
-        return queue.take();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -51,26 +49,11 @@ public abstract class PushPulsarSource<T> extends PulsarSource<T> {
      */
     public abstract void open(Map<String, Object> config, SourceContext sourceContext) throws Exception;
 
-    /**
-     * Attach a consumer function to this Source. This is invoked by the implementation
-     * to pass messages whenever there is data to be pushed to Pulsar.
-     *
-     * @param record next message from source which should be sent to a Pulsar topic
-     */
     public void consume(Record<T> record) {
-        try {
-            queue.put(record);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get length of the queue that records are push onto
-     * Users can override this method to customize the queue length.
-     * @return queue length
-     */
     public int getQueueLength() {
-        return DEFAULT_QUEUE_LENGTH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

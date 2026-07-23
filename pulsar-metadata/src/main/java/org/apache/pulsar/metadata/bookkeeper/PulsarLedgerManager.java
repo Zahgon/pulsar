@@ -56,19 +56,21 @@ import org.apache.zookeeper.AsyncCallback;
 public class PulsarLedgerManager implements LedgerManager {
 
     private final String ledgerRootPath;
+
     private final MetadataStore store;
+
     private final MetadataCache<LedgerMetadata> cache;
+
     private final LedgerMetadataSerDe serde;
 
     private final LegacyHierarchicalLedgerManager legacyLedgerManager;
+
     private final LongHierarchicalLedgerManager longLedgerManager;
 
-    private final ScheduledExecutorService scheduler = Executors
-            .newSingleThreadScheduledExecutor(new DefaultThreadFactory("pulsar-bk-ledger-manager-scheduler"));
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("pulsar-bk-ledger-manager-scheduler"));
 
     // ledger metadata listeners
-    protected final ConcurrentMap<Long, Set<BookkeeperInternalCallbacks.LedgerMetadataListener>> listeners =
-            new ConcurrentHashMap<>();
+    protected final ConcurrentMap<Long, Set<BookkeeperInternalCallbacks.LedgerMetadataListener>> listeners = new ConcurrentHashMap<>();
 
     PulsarLedgerManager(MetadataStore store, String ledgersRootPath) {
         this.ledgerRootPath = ledgersRootPath;
@@ -77,17 +79,17 @@ public class PulsarLedgerManager implements LedgerManager {
         this.longLedgerManager = new LongHierarchicalLedgerManager(store, scheduler, ledgerRootPath);
         this.serde = new LedgerMetadataSerDe();
         this.cache = store.getMetadataCache(new MetadataSerde<LedgerMetadata>() {
+
             @Override
             public byte[] serialize(String path, LedgerMetadata value) throws IOException {
-                return serde.serialize(value);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public LedgerMetadata deserialize(String path, byte[] content, Stat stat) throws IOException {
-                return serde.parseConfig(content, getLedgerId(path), Optional.of(stat.getCreationTimestamp()));
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
-
         store.registerListener(this::handleDataNotification);
     }
 
@@ -95,7 +97,6 @@ public class PulsarLedgerManager implements LedgerManager {
         if (ex instanceof CompletionException || ex instanceof ExecutionException) {
             return mapToBkException(ex.getCause());
         }
-
         if (ex instanceof MetadataStoreException.NotFoundException) {
             BKException bke = BKException.create(BKException.Code.NoSuchLedgerExistsOnMetadataServerException);
             bke.initCause(ex);
@@ -113,193 +114,45 @@ public class PulsarLedgerManager implements LedgerManager {
             bke.initCause(ex);
             return bke;
         }
-
         return ex;
     }
 
     @Override
-    public CompletableFuture<Versioned<LedgerMetadata>> createLedgerMetadata(long ledgerId,
-                                                                             LedgerMetadata inputMetadata) {
-        final LedgerMetadata metadata;
-        if (inputMetadata.getMetadataFormatVersion() > LedgerMetadataSerDe.METADATA_FORMAT_VERSION_2) {
-            metadata = LedgerMetadataBuilder.from(inputMetadata).withId(ledgerId).build();
-        } else {
-            metadata = inputMetadata;
-        }
-
-        final byte[] data;
-        try {
-            data = serde.serialize(metadata);
-        } catch (IOException ioe) {
-            return FutureUtil.failedFuture(new BKException.BKMetadataSerializationException(ioe));
-        }
-
-        CompletableFuture<Versioned<LedgerMetadata>> promise = new CompletableFuture<>();
-
-        store.put(getLedgerPath(ledgerId), data, Optional.of(-1L))
-                .whenComplete((stat, ex) -> {
-                    if (ex != null) {
-                        log.error("Failed to create ledger {}: {}", ledgerId, ex.getMessage());
-                        promise.completeExceptionally(mapToBkException(ex));
-                        return;
-                    }
-
-                    Versioned<LedgerMetadata> result = new Versioned(metadata, new LongVersion(stat.getVersion()));
-                    promise.complete(result);
-                });
-
-        return promise;
+    public CompletableFuture<Versioned<LedgerMetadata>> createLedgerMetadata(long ledgerId, LedgerMetadata inputMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeLedgerMetadata(long ledgerId, Version version) {
-        Optional<Long> existingVersion = Optional.empty();
-        if (Version.NEW == version) {
-            log.error("Request to delete ledger {} metadata with version set to the initial one", ledgerId);
-            return FutureUtil.failedFuture(new BKException.BKMetadataVersionException());
-        } else if (Version.ANY != version) {
-            if (!(version instanceof LongVersion)) {
-                log.info("Not an instance of ZKVersion: {}", ledgerId);
-                return FutureUtil.failedFuture(new BKException.BKMetadataVersionException());
-            } else {
-                existingVersion = Optional.of(((LongVersion) version).getLongVersion());
-            }
-        }
-
-        CompletableFuture<Void> promise = new CompletableFuture<>();
-        store.delete(getLedgerPath(ledgerId), existingVersion)
-                .whenComplete((result, ex) -> {
-                    if (ex != null) {
-                        log.error("Failed to remove ledger metadata {}: {}", ledgerId, ex.getMessage());
-                        promise.completeExceptionally(mapToBkException(ex));
-                        return;
-                    }
-
-                    promise.complete(result);
-                    // remove listener on ledgerId
-                    Set<BookkeeperInternalCallbacks.LedgerMetadataListener> listenerSet = listeners.remove(ledgerId);
-                    if (null != listenerSet) {
-                        if (log.isDebugEnabled()) {
-                            log.debug(
-                                    "Remove registered ledger metadata listeners on ledger {} after ledger is deleted.",
-                                    ledgerId);
-                        }
-                    } else {
-                        if (log.isDebugEnabled()) {
-                            log.debug("No ledger metadata listeners to remove from ledger {} when it's being deleted.",
-                                    ledgerId);
-                        }
-                    }
-                });
-
-        return promise;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Versioned<LedgerMetadata>> readLedgerMetadata(long ledgerId) {
-        CompletableFuture<Versioned<LedgerMetadata>> promise = new CompletableFuture<>();
-        String ledgerPath = getLedgerPath(ledgerId);
-        cache.getWithStats(ledgerPath)
-                .thenAccept(optRes -> {
-                    if (!optRes.isPresent()) {
-                        if (log.isDebugEnabled()) {
-                            log.debug("No such ledger: {} at path {}", ledgerId, ledgerPath);
-                        }
-                        promise.completeExceptionally(new BKException.BKNoSuchLedgerExistsOnMetadataServerException());
-                        return;
-                    }
-
-                    Stat stat = optRes.get().getStat();
-                    LongVersion version = new LongVersion(stat.getVersion());
-                    LedgerMetadata metadata = optRes.get().getValue();
-                    promise.complete(new Versioned<>(metadata, version));
-                }).exceptionally(ex -> {
-                    log.error("Could not read metadata for ledger: {}: {}", ledgerId, ex.getMessage());
-                    promise.completeExceptionally(new BKException.ZKException(ex.getCause()));
-                    return null;
-                });
-        return promise;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Versioned<LedgerMetadata>> writeLedgerMetadata(long ledgerId, LedgerMetadata metadata,
-                                                                            Version currentVersion) {
-
-        if (!(currentVersion instanceof LongVersion)) {
-            return FutureUtil.failedFuture(new BKException.BKMetadataVersionException());
-        }
-        final LongVersion zv = (LongVersion) currentVersion;
-
-        final byte[] data;
-        try {
-            data = serde.serialize(metadata);
-        } catch (IOException ioe) {
-            return FutureUtil.failedFuture(new BKException.BKMetadataSerializationException(ioe));
-        }
-
-        CompletableFuture<Versioned<LedgerMetadata>> promise = new CompletableFuture<>();
-
-        store.put(getLedgerPath(ledgerId),
-                        data, Optional.of(zv.getLongVersion()))
-                .thenAccept(stat -> {
-                    promise.complete(new Versioned<>(metadata, new LongVersion(stat.getVersion())));
-                }).exceptionally(ex -> {
-                    if (ex.getCause() instanceof MetadataStoreException.BadVersionException) {
-                        promise.completeExceptionally(new BKException.BKMetadataVersionException());
-                    } else {
-                        log.warn("Conditional update ledger metadata failed: {}", ex.getMessage());
-                        promise.completeExceptionally(new BKException.ZKException(ex.getCause()));
-                    }
-                    return null;
-                });
-        return promise;
+    public CompletableFuture<Versioned<LedgerMetadata>> writeLedgerMetadata(long ledgerId, LedgerMetadata metadata, Version currentVersion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void registerLedgerMetadataListener(long ledgerId,
-                                               BookkeeperInternalCallbacks.LedgerMetadataListener listener) {
-        if (listener == null) {
-            return;
-        }
-
-        if (log.isDebugEnabled()) {
-            log.debug("Registered ledger metadata listener {} on ledger {}.", listener, ledgerId);
-        }
-        Set<BookkeeperInternalCallbacks.LedgerMetadataListener> listenerSet =
-                listeners.computeIfAbsent(ledgerId, k -> new HashSet<>());
-        synchronized (listenerSet) {
-            listenerSet.add(listener);
-        }
-        new ReadLedgerMetadataTask(ledgerId).run();
+    public void registerLedgerMetadataListener(long ledgerId, BookkeeperInternalCallbacks.LedgerMetadataListener listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void unregisterLedgerMetadataListener(long ledgerId,
-                                                 BookkeeperInternalCallbacks.LedgerMetadataListener listener) {
-        Set<BookkeeperInternalCallbacks.LedgerMetadataListener> listenerSet = listeners.get(ledgerId);
-        if (listenerSet == null) {
-            return;
-        }
-        synchronized (listenerSet) {
-            if (listenerSet.remove(listener)) {
-                if (log.isDebugEnabled()) {
-                    log.debug("Unregistered ledger metadata listener {} on ledger {}.", listener, ledgerId);
-                }
-            }
-            if (listenerSet.isEmpty()) {
-                listeners.remove(ledgerId, listenerSet);
-            }
-        }
+    public void unregisterLedgerMetadataListener(long ledgerId, BookkeeperInternalCallbacks.LedgerMetadataListener listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Pattern ledgerPathRegex = Pattern.compile(".*/L[0-9]+$");
 
     private void handleDataNotification(Notification n) {
-        if (!n.getPath().startsWith(ledgerRootPath)
-                || !ledgerPathRegex.matcher(n.getPath()).matches()) {
+        if (!n.getPath().startsWith(ledgerRootPath) || !ledgerPathRegex.matcher(n.getPath()).matches()) {
             return;
         }
-
         final long ledgerId;
         try {
             ledgerId = getLedgerId(n.getPath());
@@ -307,19 +160,16 @@ public class PulsarLedgerManager implements LedgerManager {
             log.warn("Received invalid ledger path {} : ", n.getPath(), ioe);
             return;
         }
-
-        switch (n.getType()) {
+        switch(n.getType()) {
             case Modified:
                 new ReadLedgerMetadataTask(ledgerId).run();
                 break;
-
             case Deleted:
                 Set<BookkeeperInternalCallbacks.LedgerMetadataListener> listenerSet = listeners.get(ledgerId);
                 if (listenerSet != null) {
                     synchronized (listenerSet) {
                         if (log.isDebugEnabled()) {
-                            log.debug("Removed ledger metadata listeners on ledger {} : {}",
-                                    ledgerId, listenerSet);
+                            log.debug("Removed ledger metadata listeners on ledger {} : {}", ledgerId, listenerSet);
                         }
                         for (BookkeeperInternalCallbacks.LedgerMetadataListener l : listenerSet) {
                             l.onChanged(ledgerId, null);
@@ -328,12 +178,10 @@ public class PulsarLedgerManager implements LedgerManager {
                     }
                 } else {
                     if (log.isDebugEnabled()) {
-                        log.debug("No ledger metadata listeners to remove from ledger {} after it's deleted.",
-                                ledgerId);
+                        log.debug("No ledger metadata listeners to remove from ledger {} after it's deleted.", ledgerId);
                     }
                 }
                 break;
-
             case Created:
             case ChildrenChanged:
             default:
@@ -345,40 +193,22 @@ public class PulsarLedgerManager implements LedgerManager {
     }
 
     @Override
-    public void asyncProcessLedgers(BookkeeperInternalCallbacks.Processor<Long> processor,
-                                    AsyncCallback.VoidCallback finalCb, Object context, int successRc, int failureRc) {
-        // Process the old 31-bit id ledgers first.
-        legacyLedgerManager.asyncProcessLedgers(processor, (rc, path, ctx) -> {
-            if (rc == failureRc) {
-                // If it fails, return the failure code to the callback
-                finalCb.processResult(rc, path, ctx);
-            } else {
-                // If it succeeds, proceed with our own recursive ledger processing for the 63-bit id ledgers
-                longLedgerManager.asyncProcessLedgers(processor, finalCb, context, successRc, failureRc);
-            }
-        }, context, successRc, failureRc);
+    public void asyncProcessLedgers(BookkeeperInternalCallbacks.Processor<Long> processor, AsyncCallback.VoidCallback finalCb, Object context, int successRc, int failureRc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerRangeIterator getLedgerRanges(long ledgerId) {
-        LedgerRangeIterator iteratorA = new LegacyHierarchicalLedgerRangeIterator(store, ledgerRootPath);
-        LedgerRangeIterator iteratorB = new LongHierarchicalLedgerRangeIterator(store, ledgerRootPath);
-        return new CombinedLedgerRangeIterator(iteratorA, iteratorB);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        scheduler.shutdownNow();
-        try {
-            scheduler.awaitTermination(10, TimeUnit.SECONDS);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new IOException(ie);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getLedgerPath(long ledgerId) {
-        return this.ledgerRootPath + StringUtils.getHybridHierarchicalLedgerPath(ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long getLedgerId(String ledgerPath) throws IOException {
@@ -388,7 +218,6 @@ public class PulsarLedgerManager implements LedgerManager {
         String hierarchicalPath = ledgerPath.substring(ledgerRootPath.length() + 1);
         return StringUtils.stringToLongHierarchicalLedgerId(hierarchicalPath);
     }
-
 
     /**
      * ReadLedgerMetadataTask class.
@@ -403,17 +232,7 @@ public class PulsarLedgerManager implements LedgerManager {
 
         @Override
         public void run() {
-            if (null != listeners.get(ledgerId)) {
-                if (log.isDebugEnabled()) {
-                    log.debug("Re-read ledger metadata for {}.", ledgerId);
-                }
-                readLedgerMetadata(ledgerId)
-                        .whenComplete((metadata, exception) -> handleMetadata(metadata, exception));
-            } else {
-                if (log.isDebugEnabled()) {
-                    log.debug("Ledger metadata listener for ledger {} is already removed.", ledgerId);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void handleMetadata(Versioned<LedgerMetadata> result, Throwable exception) {
@@ -431,14 +250,12 @@ public class PulsarLedgerManager implements LedgerManager {
                         }
                     });
                 }
-            } else if (BKException.getExceptionCode(exception)
-                    == BKException.Code.NoSuchLedgerExistsOnMetadataServerException) {
+            } else if (BKException.getExceptionCode(exception) == BKException.Code.NoSuchLedgerExistsOnMetadataServerException) {
                 // the ledger is removed, do nothing
                 Set<BookkeeperInternalCallbacks.LedgerMetadataListener> listenerSet = listeners.remove(ledgerId);
                 if (null != listenerSet) {
                     if (log.isDebugEnabled()) {
-                        log.debug("Removed ledger metadata listener set on ledger {} as its ledger is deleted : {}",
-                                ledgerId, listenerSet.size());
+                        log.debug("Removed ledger metadata listener set on ledger {} as its ledger is deleted : {}", ledgerId, listenerSet.size());
                     }
                     // notify `null` as indicator that a ledger is deleted
                     // make this behavior consistent with `NodeDeleted` watched event.
@@ -449,19 +266,13 @@ public class PulsarLedgerManager implements LedgerManager {
                     }
                 }
             } else {
-                log.warn("Failed on read ledger metadata of ledger {}: {}",
-                        ledgerId, BKException.getExceptionCode(exception));
+                log.warn("Failed on read ledger metadata of ledger {}: {}", ledgerId, BKException.getExceptionCode(exception));
                 scheduler.schedule(this, 10, TimeUnit.SECONDS);
             }
         }
     }
 
-    /**
-     * whether the child of ledgersRootPath is a top level parent znode for
-     * ledgers (in HierarchicalLedgerManager) or znode of a ledger (in
-     * FlatLedgerManager).
-     */
     public boolean isLedgerParentNode(String path) {
-        return path.matches(StringUtils.HIERARCHICAL_LEDGER_PARENT_NODE_REGEX);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

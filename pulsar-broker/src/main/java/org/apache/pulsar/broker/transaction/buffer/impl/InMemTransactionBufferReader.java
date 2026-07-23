@@ -36,14 +36,16 @@ import org.apache.pulsar.client.api.transaction.TxnID;
 public class InMemTransactionBufferReader implements TransactionBufferReader {
 
     private final TxnID txnId;
+
     private final Iterator<Entry<Long, ByteBuf>> entries;
+
     private final long committedAtLedgerId;
+
     private final long committedAtEntryId;
 
     // the iterator should hold the references to the entries
     // so when the reader is closed, all the entries can be released.
-    public InMemTransactionBufferReader(TxnID txnId, Iterator<Entry<Long, ByteBuf>> entries, long committedAtLedgerId,
-                                        long committedAtEntryId) {
+    public InMemTransactionBufferReader(TxnID txnId, Iterator<Entry<Long, ByteBuf>> entries, long committedAtLedgerId, long committedAtEntryId) {
         this.txnId = txnId;
         this.entries = entries;
         this.committedAtLedgerId = committedAtLedgerId;
@@ -52,46 +54,11 @@ public class InMemTransactionBufferReader implements TransactionBufferReader {
 
     @Override
     public synchronized CompletableFuture<List<TransactionEntry>> readNext(int numEntries) {
-        CompletableFuture<List<TransactionEntry>> readFuture = new CompletableFuture<>();
-
-        if (numEntries <= 0) {
-            readFuture.completeExceptionally(new IllegalArgumentException(
-                "`numEntries` should be larger than 0"
-            ));
-            return readFuture;
-        }
-
-        List<TransactionEntry> txnEntries = new ArrayList<>(numEntries);
-        int i = 0;
-        while (i < numEntries && entries.hasNext()) {
-            Entry<Long, ByteBuf> entry = entries.next();
-            TransactionEntry txnEntry = new TransactionEntryImpl(
-                txnId,
-                entry.getKey(),
-                EntryImpl.create(-1L, -1L, entry.getValue()),
-                committedAtLedgerId,
-                committedAtEntryId,
-                -1
-            );
-            txnEntries.add(txnEntry);
-            ++i;
-        }
-
-        if (txnEntries.isEmpty()) {
-            readFuture.completeExceptionally(new TransactionBufferException.EndOfTransactionException(
-                "No more entries found in transaction `" + txnId + "`"
-            ));
-        } else {
-            readFuture.complete(txnEntries);
-        }
-        return readFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() {
-        while (entries.hasNext()) {
-            Entry<Long, ByteBuf> entry = entries.next();
-            entry.getValue().release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

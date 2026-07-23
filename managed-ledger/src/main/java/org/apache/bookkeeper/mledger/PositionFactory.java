@@ -25,10 +25,12 @@ import org.apache.bookkeeper.mledger.impl.ImmutablePositionImpl;
  * Factory for creating {@link Position} instances.
  */
 public final class PositionFactory {
+
     /**
      * Earliest position.
      */
     public static final Position EARLIEST = create(-1, -1);
+
     /**
      * Latest position.
      */
@@ -37,29 +39,11 @@ public final class PositionFactory {
     private PositionFactory() {
     }
 
-    /**
-     * Create a new position.
-     *
-     * @param ledgerId ledger id
-     * @param entryId entry id
-     * @return new position
-     */
     public static Position create(long ledgerId, long entryId) {
-        return new ImmutablePositionImpl(ledgerId, entryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new position or returns the other instance if it's immutable.
-     *
-     * @param other other position
-     * @return new position
-     */
     public static Position create(Position other) {
-        Objects.requireNonNull(other, "Position cannot be null");
-        if (other instanceof ImmutablePositionImpl) {
-            // Return the same instance if it's already an ImmutablePositionImpl
-            return other;
-        }
-        return new ImmutablePositionImpl(other);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -43,8 +43,7 @@ public class InMemoryDelayedDeliveryTracker extends AbstractDelayedDeliveryTrack
 
     // timestamp -> ledgerId -> entryId
     // AVL tree -> OpenHashMap -> RoaringBitmap
-    protected final Long2ObjectSortedMap<Long2ObjectSortedMap<Roaring64Bitmap>>
-            delayedMessageMap = new Long2ObjectAVLTreeMap<>();
+    protected final Long2ObjectSortedMap<Long2ObjectSortedMap<Roaring64Bitmap>> delayedMessageMap = new Long2ObjectAVLTreeMap<>();
 
     // If we detect that all messages have fixed delay time, such that the delivery is
     // always going to be in FIFO order, then we can avoid pulling all the messages in
@@ -64,23 +63,17 @@ public class InMemoryDelayedDeliveryTracker extends AbstractDelayedDeliveryTrack
 
     // The bit count to trim to reduce memory occupation.
     private final int timestampPrecisionBitCnt;
+
     private final long precisionMillis;
 
     // Count of delayed messages in the tracker.
     private final AtomicLong delayedMessagesCount = new AtomicLong(0);
 
-    InMemoryDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer,
-                                   long tickTimeMillis,
-                                   boolean isDelayedDeliveryDeliverAtTimeStrict,
-                                   long fixedDelayDetectionLookahead) {
-        this(dispatcher, timer, tickTimeMillis, Clock.systemUTC(), isDelayedDeliveryDeliverAtTimeStrict,
-                fixedDelayDetectionLookahead);
+    InMemoryDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer, long tickTimeMillis, boolean isDelayedDeliveryDeliverAtTimeStrict, long fixedDelayDetectionLookahead) {
+        this(dispatcher, timer, tickTimeMillis, Clock.systemUTC(), isDelayedDeliveryDeliverAtTimeStrict, fixedDelayDetectionLookahead);
     }
 
-    public InMemoryDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer,
-                                          long tickTimeMillis, Clock clock,
-                                          boolean isDelayedDeliveryDeliverAtTimeStrict,
-                                          long fixedDelayDetectionLookahead) {
+    public InMemoryDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer, long tickTimeMillis, Clock clock, boolean isDelayedDeliveryDeliverAtTimeStrict, long fixedDelayDetectionLookahead) {
         super(dispatcher, timer, tickTimeMillis, clock, isDelayedDeliveryDeliverAtTimeStrict);
         this.fixedDelayDetectionLookahead = fixedDelayDetectionLookahead;
         this.timestampPrecisionBitCnt = calculateTimestampPrecisionBitCnt(tickTimeMillis);
@@ -117,33 +110,7 @@ public class InMemoryDelayedDeliveryTracker extends AbstractDelayedDeliveryTrack
 
     @Override
     public boolean addMessage(long ledgerId, long entryId, long deliverAt) {
-        if (deliverAt < 0 || deliverAt <= getCutoffTime()) {
-            messagesHaveFixedDelay = false;
-            return false;
-        }
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Add message {}:{} -- Delivery in {} ms ", dispatcher.getName(), ledgerId, entryId,
-                    deliverAt - clock.millis());
-        }
-
-        long timestamp = roundTimestamp(deliverAt);
-        Roaring64Bitmap bitmap = delayedMessageMap.computeIfAbsent(timestamp, k -> new Long2ObjectRBTreeMap<>())
-            .computeIfAbsent(ledgerId, k -> new Roaring64Bitmap());
-        // Roaring64Bitmap does not store duplicates, so track if it a new element
-        // so we can keep delayedMessagesCount in sync
-        boolean isNew = !bitmap.contains(entryId);
-
-        if (isNew) {
-            bitmap.addLong(entryId);
-            delayedMessagesCount.incrementAndGet();
-        }
-
-        updateTimer();
-
-        checkAndUpdateHighest(deliverAt);
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -175,131 +142,45 @@ public class InMemoryDelayedDeliveryTracker extends AbstractDelayedDeliveryTrack
         if (deliverAt < (highestDeliveryTimeTracked - tickTimeMillis)) {
             messagesHaveFixedDelay = false;
         }
-
         highestDeliveryTimeTracked = Math.max(highestDeliveryTimeTracked, deliverAt);
     }
 
-    /**
-     * Return true if there's at least a message that is scheduled to be delivered already.
-     */
     @Override
     public boolean hasMessageAvailable() {
-        boolean hasMessageAvailable = !delayedMessageMap.isEmpty()
-                && delayedMessageMap.firstLongKey() <= getCutoffTime();
-        if (!hasMessageAvailable) {
-            updateTimer();
-        }
-        return hasMessageAvailable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a set of position of messages that have already reached.
-     */
     @Override
     public NavigableSet<Position> getScheduledMessages(int maxMessages) {
-        int n = maxMessages;
-        NavigableSet<Position> positions = new TreeSet<>();
-        long cutoffTime = getCutoffTime();
-
-        while (n > 0 && !delayedMessageMap.isEmpty()) {
-            long timestamp = delayedMessageMap.firstLongKey();
-            if (timestamp > cutoffTime) {
-                break;
-            }
-
-            LongSet ledgerIdToDelete = new LongOpenHashSet();
-            Long2ObjectSortedMap<Roaring64Bitmap> ledgerMap = delayedMessageMap.get(timestamp);
-            for (Long2ObjectMap.Entry<Roaring64Bitmap> ledgerEntry : ledgerMap.long2ObjectEntrySet()) {
-                long ledgerId = ledgerEntry.getLongKey();
-                Roaring64Bitmap entryIds = ledgerEntry.getValue();
-                long cardinality = entryIds.getLongCardinality();
-                if (cardinality <= n) {
-                    int cardinalityInt = (int) cardinality;
-                    entryIds.forEach(entryId -> {
-                        positions.add(PositionFactory.create(ledgerId, entryId));
-                    });
-                    n -= cardinalityInt;
-                    delayedMessagesCount.addAndGet(-cardinalityInt);
-                    ledgerIdToDelete.add(ledgerId);
-                } else {
-                    Roaring64Bitmap entryIdsToRemove = new Roaring64Bitmap();
-                    entryIds.stream().limit(n).forEach(entryId -> {
-                        positions.add(PositionFactory.create(ledgerId, entryId));
-                        entryIdsToRemove.addLong(entryId);
-                    });
-                    entryIds.andNot(entryIdsToRemove);
-                    delayedMessagesCount.addAndGet(-n);
-                    n = 0;
-                }
-                if (n <= 0) {
-                    break;
-                }
-            }
-            for (long ledgerId : ledgerIdToDelete) {
-                ledgerMap.remove(ledgerId);
-            }
-            if (ledgerMap.isEmpty()) {
-                delayedMessageMap.remove(timestamp);
-            }
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Get scheduled messages - found {}", dispatcher.getName(), positions.size());
-        }
-
-        if (delayedMessageMap.isEmpty()) {
-            // Reset to initial state
-            highestDeliveryTimeTracked = 0;
-            messagesHaveFixedDelay = true;
-            if (delayedMessagesCount.get() != 0) {
-                log.warn("[{}] Delayed message tracker is empty, but delayedMessagesCount is {}",
-                        dispatcher.getName(), delayedMessagesCount.get());
-            }
-        }
-
-        updateTimer();
-        return positions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> clear() {
-        this.delayedMessageMap.clear();
-        this.delayedMessagesCount.set(0);
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfDelayedMessages() {
-        return delayedMessagesCount.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method rely on Roaring64Bitmap::getLongSizeInBytes to calculate the memory usage of the buffer.
-     * The memory usage of the buffer is not accurate, because Roaring64Bitmap::getLongSizeInBytes will
-     * overestimate the memory usage of the buffer a lot.
-     * @return the memory usage of the buffer
-     */
     @Override
     public long getBufferMemoryUsage() {
-        return delayedMessageMap.values().stream().mapToLong(
-                ledgerMap -> ledgerMap.values().stream().mapToLong(
-                        Roaring64Bitmap::getLongSizeInBytes).sum()).sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        super.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldPauseAllDeliveries() {
-        // Pause deliveries if we know all delays are fixed within the lookahead window
-        return fixedDelayDetectionLookahead > 0
-                && messagesHaveFixedDelay
-                && getNumberOfDelayedMessages() >= fixedDelayDetectionLookahead
-                && !hasMessageAvailable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected long nextDeliveryTime() {
-        return delayedMessageMap.firstLongKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

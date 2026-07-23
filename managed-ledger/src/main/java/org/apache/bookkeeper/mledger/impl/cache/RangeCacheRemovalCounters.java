@@ -25,14 +25,19 @@ import io.netty.util.Recycler;
  * are recycled to avoid creating new instances.
  */
 class RangeCacheRemovalCounters {
+
     private final Recycler.Handle<RangeCacheRemovalCounters> recyclerHandle;
+
     private static final Recycler<RangeCacheRemovalCounters> RECYCLER = new Recycler<RangeCacheRemovalCounters>() {
+
         @Override
         protected RangeCacheRemovalCounters newObject(Handle<RangeCacheRemovalCounters> recyclerHandle) {
-            return new RangeCacheRemovalCounters(recyclerHandle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
+
     int removedEntries;
+
     long removedSize;
 
     private RangeCacheRemovalCounters(Recycler.Handle<RangeCacheRemovalCounters> recyclerHandle) {
@@ -40,20 +45,14 @@ class RangeCacheRemovalCounters {
     }
 
     static <T> RangeCacheRemovalCounters create() {
-        RangeCacheRemovalCounters results = RECYCLER.get();
-        results.removedEntries = 0;
-        results.removedSize = 0;
-        return results;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recycle() {
-        removedEntries = 0;
-        removedSize = 0;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void entryRemoved(long size) {
-        removedSize += size;
-        removedEntries++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -23,6 +23,7 @@ import org.eclipse.jetty.ee8.websocket.server.JettyWebSocketServlet;
 import org.eclipse.jetty.ee8.websocket.server.JettyWebSocketServletFactory;
 
 public class WebSocketReaderServlet extends JettyWebSocketServlet {
+
     private static final transient long serialVersionUID = 1L;
 
     public static final String SERVLET_PATH = "/ws/v2/reader";
@@ -36,13 +37,6 @@ public class WebSocketReaderServlet extends JettyWebSocketServlet {
 
     @Override
     public void configure(JettyWebSocketServletFactory factory) {
-        factory.setMaxTextMessageSize(service.getConfig().getWebSocketMaxTextFrameSize());
-        if (service.getConfig().getWebSocketSessionIdleTimeoutMillis() > 0) {
-            factory.setIdleTimeout(Duration.ofMillis(service.getConfig().getWebSocketSessionIdleTimeoutMillis()));
-        }
-        factory.setCreator((request, response) -> {
-            ReaderHandler readerHandler = new ReaderHandler(service, request.getHttpServletRequest(), response);
-            return readerHandler.isAllowConnect() && response.getStatusCode() < 400 ? readerHandler : null;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

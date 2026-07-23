@@ -72,6 +72,7 @@ public interface OffloadIndexBlock extends Closeable, OffloadIndexBlockV2 {
      * An input stream which knows the size of the stream upfront.
      */
     class IndexInputStream extends FilterInputStream {
+
         final long streamSize;
 
         public IndexInputStream(InputStream in, long streamSize) {
@@ -79,25 +80,20 @@ public interface OffloadIndexBlock extends Closeable, OffloadIndexBlockV2 {
             this.streamSize = streamSize;
         }
 
-        /**
-         * @return the number of bytes in the stream.
-         */
         public long getStreamSize() {
-            return streamSize;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     default OffloadIndexEntry getIndexEntryForEntry(long ledgerId, long messageEntryId) throws IOException {
-        return getIndexEntryForEntry(messageEntryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long getStartEntryId(long ledgerId) {
-        return 0; //Offload index block v1 always start with 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default LedgerMetadata getLedgerMetadata(long ledgerId) {
-        return getLedgerMetadata();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }
-

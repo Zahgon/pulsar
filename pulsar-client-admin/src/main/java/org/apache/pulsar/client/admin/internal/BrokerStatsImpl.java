@@ -31,7 +31,6 @@ import org.apache.pulsar.policies.data.loadbalancer.LoadManagerReport;
 
 /**
  * Pulsar Admin API client.
- *
  */
 public class BrokerStatsImpl extends BaseResource implements BrokerStats {
 
@@ -44,78 +43,65 @@ public class BrokerStatsImpl extends BaseResource implements BrokerStats {
 
     @Override
     public String getMetrics() throws PulsarAdminException {
-        return sync(this::getMetricsAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> getMetricsAsync() {
-        WebTarget path = adminV2BrokerStats.path("/metrics");
-        return asyncGetRequest(path, new FutureCallback<String>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AllocatorStats getAllocatorStats(String allocatorName) throws PulsarAdminException {
-        return sync(() -> getAllocatorStatsAsync(allocatorName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<AllocatorStats> getAllocatorStatsAsync(String allocatorName) {
-        WebTarget path = adminV2BrokerStats.path("/allocator-stats").path(allocatorName);
-        return asyncGetRequest(path, new FutureCallback<AllocatorStats>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getMBeans() throws PulsarAdminException {
-        return sync(this::getMBeansAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> getMBeansAsync() {
-        WebTarget path = adminV2BrokerStats.path("/mbeans");
-        return asyncGetRequest(path, new FutureCallback<String>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getTopics() throws PulsarAdminException {
-        return sync(this::getTopicsAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> getTopicsAsync() {
-        WebTarget path = adminV2BrokerStats.path("/topics");
-        return asyncGetRequest(path, new FutureCallback<String>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LoadManagerReport getLoadReport() throws PulsarAdminException {
-        return sync(this::getLoadReportAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<LoadManagerReport> getLoadReportAsync() {
-        WebTarget path = adminV2BrokerStats.path("/load-report");
-        return asyncGetRequest(path, new FutureCallback<LoadManagerReport>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getPendingBookieOpsStats() throws PulsarAdminException {
-        return sync(this::getPendingBookieOpsStatsAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> getPendingBookieOpsStatsAsync() {
-        WebTarget path = adminV2BrokerStats.path("/bookieops");
-        return asyncGetRequest(path, new FutureCallback<String>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public JsonObject getBrokerResourceAvailability(String namespace) throws PulsarAdminException {
-        try {
-            NamespaceName ns = NamespaceName.get(namespace);
-            String json = request(adminV2BrokerStats.path("/broker-resource-availability").path(ns.toString()))
-                    .get(String.class);
-            return new Gson().fromJson(json, JsonObject.class);
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

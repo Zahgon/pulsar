@@ -32,15 +32,8 @@ import org.apache.pulsar.transaction.coordinator.proto.TxnStatus;
 @Beta
 public interface TransactionMetadataStore {
 
-    /**
-     * Query the {@link TxnStatus} of a given transaction <tt>txnid</tt>.
-     *
-     * @param txnid transaction id
-     * @return a future represents the result of this operation.
-     *         it returns {@link TxnStatus} of the given transaction.
-     */
     default CompletableFuture<TxnStatus> getTxnStatus(TxnID txnid) {
-        return getTxnMeta(txnid).thenApply(TxnMeta::status);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -56,7 +49,7 @@ public interface TransactionMetadataStore {
      * Create a new transaction in the transaction metadata store.
      *
      * @param timeoutInMills the timeout duration of the transaction in mills
-*      @param owner the role which is the owner of the transaction
+     *      @param owner the role which is the owner of the transaction
      * @return a future represents the result of creating a new transaction.
      *         it returns {@link TxnID} as the identifier for identifying the
      *         transaction.
@@ -70,8 +63,7 @@ public interface TransactionMetadataStore {
      * @param partitions the list of partitions that a transaction produces to
      * @return a future represents the result of this operation
      */
-    CompletableFuture<Void> addProducedPartitionToTxn(
-        TxnID txnid, List<String> partitions);
+    CompletableFuture<Void> addProducedPartitionToTxn(TxnID txnid, List<String> partitions);
 
     /**
      * Add the acked partitions to transaction identified by <tt>txnid</tt>.
@@ -80,8 +72,7 @@ public interface TransactionMetadataStore {
      * @param partitions the list of partitions that a transaction acknowledge to
      * @return a future represents the result of the operation
      */
-    CompletableFuture<Void> addAckedPartitionToTxn(
-        TxnID txnid, List<TransactionSubscription> partitions);
+    CompletableFuture<Void> addAckedPartitionToTxn(TxnID txnid, List<TransactionSubscription> partitions);
 
     /**
      * Update the transaction from <tt>expectedStatus</tt> to <tt>newStatus</tt>.
@@ -95,15 +86,10 @@ public interface TransactionMetadataStore {
      * @param isTimeout the update txn status operation is it timeout
      * @return a future represents the result of the operation
      */
-    CompletableFuture<Void> updateTxnStatus(
-        TxnID txnid, TxnStatus newStatus, TxnStatus expectedStatus, boolean isTimeout);
+    CompletableFuture<Void> updateTxnStatus(TxnID txnid, TxnStatus newStatus, TxnStatus expectedStatus, boolean isTimeout);
 
-    /**
-     * Get the low water mark of this tc, in order to delete unless transaction in transaction buffer and pending ack.
-     * @return long {@link long} the lowWaterMark
-     */
     default long getLowWaterMark() {
-        return Long.MIN_VALUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -133,13 +119,8 @@ public interface TransactionMetadataStore {
      */
     TransactionMetadataStoreStats getMetadataStoreStats();
 
-    /**
-     * Get the transaction metadata store OpenTelemetry attributes.
-     *
-     * @return TransactionMetadataStoreAttributes {@link TransactionMetadataStoreAttributes}
-     */
     default TransactionMetadataStoreAttributes getAttributes() {
-        return new TransactionMetadataStoreAttributes(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

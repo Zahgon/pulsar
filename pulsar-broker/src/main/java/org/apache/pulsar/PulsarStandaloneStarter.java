@@ -39,16 +39,16 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
 
     private static final String PULSAR_CONFIG_FILE = "pulsar.config.file";
 
-    @Option(names = {"-g", "--generate-docs"}, description = "Generate docs")
+    @Option(names = { "-g", "--generate-docs" }, description = "Generate docs")
     private boolean generateDocs = false;
+
     private Thread shutdownThread;
+
     @Setter(AccessLevel.PACKAGE)
     private boolean testMode;
 
     public PulsarStandaloneStarter(String[] args) throws Exception {
-
         CommandLine commander = new CommandLine(this);
-
         try {
             commander.parseArgs(args);
             if (this.isHelp()) {
@@ -58,9 +58,7 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
             if (Strings.isNullOrEmpty(this.getConfigFile())) {
                 String configFile = System.getProperty(PULSAR_CONFIG_FILE);
                 if (Strings.isNullOrEmpty(configFile)) {
-                    throw new IllegalArgumentException(
-                            "Config file not specified. Please use -c, --config-file or -Dpulsar.config.file to "
-                                    + "specify the config file.");
+                    throw new IllegalArgumentException("Config file not specified. Please use -c, --config-file or -Dpulsar.config.file to " + "specify the config file.");
                 }
                 this.setConfigFile(configFile);
             }
@@ -70,7 +68,6 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
                 cmd.run(null);
                 exit(0);
             }
-
             if (this.isNoBroker() && this.isOnlyBroker()) {
                 log.error("Only one option is allowed between '--no-broker' and '--only-broker'");
                 commander.usage(commander.getOut());
@@ -81,12 +78,9 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
             log.error(e.getMessage());
             exit(1);
         }
-
         try (FileInputStream inputStream = new FileInputStream(this.getConfigFile())) {
-            this.config = PulsarConfigurationLoader.create(
-                    inputStream, ServiceConfiguration.class);
+            this.config = PulsarConfigurationLoader.create(inputStream, ServiceConfiguration.class);
         }
-
         if (this.getAdvertisedAddress() != null) {
             // Use advertised address from command line
             config.setAdvertisedAddress(this.getAdvertisedAddress());
@@ -96,7 +90,6 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
         } else {
             // Use advertised or advertisedListeners address from config file
         }
-
         // Set ZK server's host to localhost
         // Priority: args > conf > default
         if (!argsContains(args, "--zookeeper-port")) {
@@ -104,7 +97,7 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
                 String[] metadataStoreUrl = config.getMetadataStoreUrl().split(",")[0].split(":");
                 if (metadataStoreUrl.length == 2) {
                     this.setZkPort(Integer.parseInt(metadataStoreUrl[1]));
-                } else if ((metadataStoreUrl.length == 3)){
+                } else if ((metadataStoreUrl.length == 3)) {
                     String zkPort = metadataStoreUrl[2];
                     if (zkPort.contains("/")) {
                         this.setZkPort(Integer.parseInt(zkPort.substring(0, zkPort.lastIndexOf("/"))));
@@ -118,42 +111,22 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
 
     @Override
     public synchronized void start() throws Exception {
-        registerShutdownHook();
-        super.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void registerShutdownHook() {
-        if (shutdownThread != null) {
-            throw new IllegalStateException("Shutdown hook already registered");
-        }
-        shutdownThread = new Thread(() -> {
-            try {
-                doClose(false);
-            } catch (Exception e) {
-                log.error("Shutdown failed: {}", e.getMessage(), e);
-            } finally {
-                if (!testMode) {
-                    LogManager.shutdown();
-                }
-            }
-        });
-        Runtime.getRuntime().addShutdownHook(shutdownThread);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // simulate running the shutdown hook, for testing
     @VisibleForTesting
     void runShutdownHook() {
-        if (!testMode) {
-            throw new IllegalStateException("Not in test mode");
-        }
-        Runtime.getRuntime().removeShutdownHook(shutdownThread);
-        shutdownThread.run();
-        shutdownThread = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        doClose(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void doClose(boolean removeShutdownHook) {
@@ -165,7 +138,7 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
     }
 
     protected void exit(int status) {
-        System.exit(status);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean argsContains(String[] args, String arg) {
@@ -173,15 +146,6 @@ public class PulsarStandaloneStarter extends PulsarStandalone {
     }
 
     public static void main(String[] args) throws Exception {
-        // Start standalone
-        PulsarStandaloneStarter standalone = new PulsarStandaloneStarter(args);
-        try {
-            standalone.start();
-        } catch (Throwable th) {
-            log.error("Failed to start pulsar service.", th);
-            LogManager.shutdown();
-            Runtime.getRuntime().exit(1);
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

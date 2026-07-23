@@ -22,6 +22,7 @@ package org.apache.pulsar.packages.management.core.common;
  * PackageType used to identify the package type. Currently we have three types of packages, function, sink and source.
  */
 public enum PackageType {
+
     FUNCTION("function"), SINK("sink"), SOURCE("source");
 
     private final String value;
@@ -31,20 +32,15 @@ public enum PackageType {
     }
 
     public String value() {
-        return this.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PackageType getEnum(String value) {
-        for (PackageType e : values()) {
-            if (e.value.equalsIgnoreCase(value)) {
-                return e;
-            }
-        }
-        throw new IllegalArgumentException("Invalid package domain: '" + value + "'");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return this.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

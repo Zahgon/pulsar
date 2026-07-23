@@ -25,9 +25,7 @@ import org.apache.pulsar.broker.PulsarService;
  */
 public class LoadDataStoreFactory {
 
-    public static <T> LoadDataStore<T> create(PulsarService pulsar, String name,
-                                              Class<T> clazz)
-            throws LoadDataStoreException {
-        return new TableViewLoadDataStoreImpl<>(pulsar, name, clazz);
+    public static <T> LoadDataStore<T> create(PulsarService pulsar, String name, Class<T> clazz) throws LoadDataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

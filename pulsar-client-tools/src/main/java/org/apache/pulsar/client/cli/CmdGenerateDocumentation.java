@@ -42,58 +42,14 @@ public class CmdGenerateDocumentation extends AbstractCmd {
     @Spec
     private CommandSpec pulsarClientCommandSpec;
 
-    @Option(names = {"-n", "--command-names"}, description = "List of command names")
+    @Option(names = { "-n", "--command-names" }, description = "List of command names")
     private List<String> commandNames = new ArrayList<>();
 
     public int run() throws PulsarClientException {
-        if (commandNames == null || commandNames.isEmpty()) {
-            pulsarClientCommandSpec.parent().subcommands().forEach((k, v) -> {
-                if (k.equals("generate_documentation")) {
-                    return;
-                }
-                this.generateDocument(k, v);
-            });
-        } else {
-            commandNames.forEach(module -> {
-                CommandLine commandLine = pulsarClientCommandSpec.parent().subcommands().get(module);
-                if (commandLine == null) {
-                    return;
-                }
-                if (commandLine.getCommandName().equals("generate_documentation")) {
-                    return;
-                }
-                this.generateDocument(module, commandLine);
-            });
-        }
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String generateDocument(String module, CommandLine parentCmd) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("## ").append(module).append("\n\n");
-        sb.append(getCommandDescription(parentCmd)).append("\n");
-        sb.append("\n\n```shell\n")
-                .append("$ pulsar-client ").append(module).append(" [options]")
-                .append("\n```");
-        sb.append("\n\n");
-        sb.append("|Flag|Description|Default|\n");
-        sb.append("|---|---|---|\n");
-
-        List<ArgSpec> options = parentCmd.getCommandSpec().args();
-        options.forEach(ele -> {
-            if (ele.hidden() || !(ele instanceof OptionSpec)) {
-                return;
-            }
-
-            String argDescription = getArgDescription(ele);
-            String descriptions = argDescription.replace("\n", " ");
-            sb.append("| `").append(Arrays.toString(((OptionSpec) ele).names()))
-                    .append("` | ").append(descriptions)
-                    .append("|").append(ele.defaultValue()).append("|\n");
-            sb.append("|\n");
-        });
-        System.out.println(sb.toString());
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

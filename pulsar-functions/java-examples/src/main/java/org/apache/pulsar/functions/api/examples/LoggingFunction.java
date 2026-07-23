@@ -31,8 +31,6 @@ public class LoggingFunction implements Function<String, String> {
 
     @Override
     public String process(String input, Context context) {
-        context.getLogger().info(input + "-log");
-        return String.format("%s!", input);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

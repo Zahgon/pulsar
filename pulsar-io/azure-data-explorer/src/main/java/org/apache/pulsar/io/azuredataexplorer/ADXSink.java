@@ -56,68 +56,36 @@ import org.apache.pulsar.io.core.annotations.Connector;
 import org.apache.pulsar.io.core.annotations.IOType;
 import org.jspecify.annotations.NonNull;
 
-@Connector(
-        name = "adx",
-        type = IOType.SINK,
-        help = "The ADXSink is used for moving messages from Pulsar to ADX.",
-        configClass = ADXSinkConfig.class
-)
+@Connector(name = "adx", type = IOType.SINK, help = "The ADXSink is used for moving messages from Pulsar to ADX.", configClass = ADXSinkConfig.class)
 @Slf4j
 public class ADXSink implements Sink<byte[]> {
+
     private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+
     IngestionProperties ingestionProperties;
+
     private IngestClient ingestClient;
+
     private List<Record<byte[]>> incomingRecordsList;
+
     private int batchSize;
+
     private long batchTimeMs;
+
     private ScheduledExecutorService adxSinkExecutor;
+
     private int maxRetryAttempts;
+
     private long retryBackOffTime;
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        log.info("Open ADX Sink");
-        // Azure data explorer, initializations
-        ADXSinkConfig adxConfig = ADXSinkConfig.load(config, sinkContext);
-        adxConfig.validate();
-        ConnectionStringBuilder kcsb = getConnectionStringBuilder(adxConfig);
-        if (kcsb == null) {
-            throw new Exception("Kusto Connection String NULL");
-        }
-        log.debug("ConnectionString created: {}.", kcsb);
-        ingestClient = adxConfig.getManagedIdentityId() != null
-                ? IngestClientFactory.createManagedStreamingIngestClient(kcsb) :
-                IngestClientFactory.createClient(kcsb);
-        ingestionProperties = new IngestionProperties(adxConfig.getDatabase(), adxConfig.getTable());
-        ingestionProperties.setIngestionMapping(adxConfig.getMappingRefName(),
-                getParseMappingRefType(adxConfig.getMappingRefType()));
-        ingestionProperties.setReportLevel(IngestionProperties.IngestionReportLevel.FAILURES_AND_SUCCESSES);
-        ingestionProperties.setReportMethod(IngestionProperties.IngestionReportMethod.TABLE);
-        ingestionProperties.setFlushImmediately(adxConfig.isFlushImmediately());
-        ingestionProperties.setDataFormat(IngestionProperties.DataFormat.MULTIJSON);
-        log.debug("Ingestion Properties:  {}", ingestionProperties.toString());
-
-        maxRetryAttempts = adxConfig.getMaxRetryAttempts() + 1;
-        retryBackOffTime = adxConfig.getRetryBackOffTime();
-        /*incoming records list will hold incoming messages,
-         flushExecutor executes the flushData according to batch time */
-        batchSize = adxConfig.getBatchSize();
-        batchTimeMs = adxConfig.getBatchTimeMs();
-        incomingRecordsList = new ArrayList<>();
-        adxSinkExecutor = Executors.newScheduledThreadPool(1);
-        adxSinkExecutor.scheduleAtFixedRate(this::sinkData, batchTimeMs, batchTimeMs, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<byte[]> record) {
-        int runningSize;
-        synchronized (this) {
-            incomingRecordsList.add(record);
-            runningSize = incomingRecordsList.size();
-        }
-        if (runningSize == batchSize) {
-            adxSinkExecutor.execute(this::sinkData);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void sinkData() {
@@ -129,7 +97,6 @@ public class ADXSink implements Sink<byte[]> {
             recordsToSink = incomingRecordsList;
             incomingRecordsList = new ArrayList<>();
         }
-
         List<ADXPulsarEvent> eventsToSink = new LinkedList<>();
         for (Record<byte[]> record : recordsToSink) {
             try {
@@ -142,10 +109,8 @@ public class ADXSink implements Sink<byte[]> {
         try {
             for (int retryAttempts = 0; true; retryAttempts++) {
                 try {
-                    StreamSourceInfo streamSourceInfo =
-                            new StreamSourceInfo(new ByteArrayInputStream(mapper.writeValueAsBytes(eventsToSink)));
-                    IngestionResult ingestionResult =
-                            ingestClient.ingestFromStream(streamSourceInfo, ingestionProperties);
+                    StreamSourceInfo streamSourceInfo = new StreamSourceInfo(new ByteArrayInputStream(mapper.writeValueAsBytes(eventsToSink)));
+                    IngestionResult ingestionResult = ingestClient.ingestFromStream(streamSourceInfo, ingestionProperties);
                     if (ingestionResult instanceof TableReportIngestionResult) {
                         // If TableReportIngestionResult returned then the ingestion status is from streaming ingest
                         IngestionStatus ingestionStatus = ingestionResult.getIngestionStatusCollection().get(0);
@@ -159,8 +124,7 @@ public class ADXSink implements Sink<byte[]> {
                     return;
                 } catch (IngestionServiceException exception) {
                     Throwable innerException = exception.getCause();
-                    if (innerException instanceof KustoDataExceptionBase
-                            && ((KustoDataExceptionBase) innerException).isPermanent()) {
+                    if (innerException instanceof KustoDataExceptionBase && ((KustoDataExceptionBase) innerException).isPermanent()) {
                         recordsToSink.forEach(Record::fail);
                         throw new ConnectException(exception.getMessage());
                     }
@@ -171,14 +135,13 @@ public class ADXSink implements Sink<byte[]> {
                     throw new ConnectException(exception.getMessage());
                 }
             }
-
         } catch (Exception ex) {
             log.error("Failed to publish the message to ADX cluster", ex);
         }
     }
 
     private boolean hasStreamingSucceeded(@NonNull IngestionStatus status) {
-        switch (status.status) {
+        switch(status.status) {
             case Succeeded:
             case Queued:
             case Pending:
@@ -188,49 +151,32 @@ public class ADXSink implements Sink<byte[]> {
                 String failureStatus = status.getFailureStatus();
                 String details = status.getDetails();
                 UUID ingestionSourceId = status.getIngestionSourceId();
-                log.warn("A batch of streaming records has {} ingestion: table:{}, database:{}, operationId: {},"
-                                + "ingestionSourceId: {}{}{}.\n"
-                                + "Status is final and therefore ingestion won't be retried and data won't reach dlq",
-                        status.getStatus(),
-                        status.getTable(),
-                        status.getDatabase(),
-                        status.getOperationId(),
-                        ingestionSourceId,
-                        (StringUtils.isNotEmpty(failureStatus) ? (", failure: " + failureStatus) : ""),
-                        (StringUtils.isNotEmpty(details) ? (", details: " + details) : ""));
+                log.warn("A batch of streaming records has {} ingestion: table:{}, database:{}, operationId: {}," + "ingestionSourceId: {}{}{}.\n" + "Status is final and therefore ingestion won't be retried and data won't reach dlq", status.getStatus(), status.getTable(), status.getDatabase(), status.getOperationId(), ingestionSourceId, (StringUtils.isNotEmpty(failureStatus) ? (", failure: " + failureStatus) : ""), (StringUtils.isNotEmpty(details) ? (", details: " + details) : ""));
                 return true;
             case Failed:
         }
         return false;
     }
 
-    private void backOffForRemainingAttempts(int retryAttempts, Exception exception, List<Record<byte[]>> records)
-            throws PulsarClientException.ConnectException {
+    private void backOffForRemainingAttempts(int retryAttempts, Exception exception, List<Record<byte[]>> records) throws PulsarClientException.ConnectException {
         if (retryAttempts < maxRetryAttempts) {
             long sleepTimeMs = retryBackOffTime;
-            log.error(
-                    "Failed to ingest records into Kusto, backing off and retrying ingesting records "
-                            + "after {} milliseconds.",
-                    sleepTimeMs);
+            log.error("Failed to ingest records into Kusto, backing off and retrying ingesting records " + "after {} milliseconds.", sleepTimeMs);
             try {
                 TimeUnit.MILLISECONDS.sleep(sleepTimeMs);
                 throw new InterruptedException();
             } catch (InterruptedException interruptedErr) {
                 records.forEach(Record::fail);
-                throw new PulsarClientException.ConnectException(String.format(
-                        "Retrying ingesting records into KustoDB was interrupted after retryAttempts=%s",
-                        retryAttempts + 1)
-                );
+                throw new PulsarClientException.ConnectException(String.format("Retrying ingesting records into KustoDB was interrupted after retryAttempts=%s", retryAttempts + 1));
             }
         } else {
             records.forEach(Record::fail);
-            throw new PulsarClientException.ConnectException(
-                    String.format("Retry attempts exhausted, failed to ingest records into KustoDB. Exception: %s",
-                            exception.getMessage()));
+            throw new PulsarClientException.ConnectException(String.format("Retry attempts exhausted, failed to ingest records into KustoDB. Exception: %s", exception.getMessage()));
         }
     }
 
-    private @NonNull ADXPulsarEvent getADXPulsarEvent(@NonNull Record<byte[]> record) throws Exception {
+    @NonNull
+    private ADXPulsarEvent getADXPulsarEvent(@NonNull Record<byte[]> record) throws Exception {
         ADXPulsarEvent event = new ADXPulsarEvent();
         record.getEventTime().ifPresent(time -> event.setEventTime(Instant.ofEpochMilli(time)));
         record.getKey().ifPresent(event::setKey);
@@ -245,40 +191,32 @@ public class ADXSink implements Sink<byte[]> {
         if (mappingRefType == null || mappingRefType.isEmpty()) {
             return null;
         }
-        return switch (mappingRefType) {
-            case "CSV" -> IngestionMapping.IngestionMappingKind.CSV;
-            case "AVRO" -> IngestionMapping.IngestionMappingKind.AVRO;
-            case "JSON" -> IngestionMapping.IngestionMappingKind.JSON;
-            case "PARQUET" -> IngestionMapping.IngestionMappingKind.PARQUET;
-            default -> null;
+        return switch(mappingRefType) {
+            case "CSV" ->
+                IngestionMapping.IngestionMappingKind.CSV;
+            case "AVRO" ->
+                IngestionMapping.IngestionMappingKind.AVRO;
+            case "JSON" ->
+                IngestionMapping.IngestionMappingKind.JSON;
+            case "PARQUET" ->
+                IngestionMapping.IngestionMappingKind.PARQUET;
+            default ->
+                null;
         };
     }
 
     private ConnectionStringBuilder getConnectionStringBuilder(@NonNull ADXSinkConfig adxConfig) {
-
         if (adxConfig.getManagedIdentityId() != null) {
             if ("system".equalsIgnoreCase(adxConfig.getManagedIdentityId())) {
                 return ConnectionStringBuilder.createWithAadManagedIdentity(adxConfig.getClusterUrl());
             }
-            ConnectionStringBuilder.createWithAadManagedIdentity(adxConfig.getClusterUrl(),
-                    adxConfig.getManagedIdentityId());
+            ConnectionStringBuilder.createWithAadManagedIdentity(adxConfig.getClusterUrl(), adxConfig.getManagedIdentityId());
         }
-        return ConnectionStringBuilder.createWithAadApplicationCredentials(adxConfig.getClusterUrl(),
-                adxConfig.getAppId(), adxConfig.getAppKey(), adxConfig.getTenantId());
+        return ConnectionStringBuilder.createWithAadApplicationCredentials(adxConfig.getClusterUrl(), adxConfig.getAppId(), adxConfig.getAppKey(), adxConfig.getTenantId());
     }
 
     @Override
     public void close() throws Exception {
-        ingestClient.close();
-        adxSinkExecutor.shutdown();
-        try {
-            if (!adxSinkExecutor.awaitTermination(2 * batchTimeMs, TimeUnit.MILLISECONDS)) {
-                adxSinkExecutor.shutdownNow();
-            }
-        } catch (InterruptedException ie) {
-            adxSinkExecutor.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
-        log.info("Kusto ingest client closed.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

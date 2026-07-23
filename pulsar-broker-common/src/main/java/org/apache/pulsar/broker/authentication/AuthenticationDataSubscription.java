@@ -24,7 +24,9 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class AuthenticationDataSubscription implements AuthenticationDataSource {
+
     private final AuthenticationDataSource authData;
+
     private final String subscription;
 
     public AuthenticationDataSubscription(AuthenticationDataSource authData, String subscription) {
@@ -34,61 +36,61 @@ public class AuthenticationDataSubscription implements AuthenticationDataSource 
 
     @Override
     public boolean hasDataFromCommand() {
-        return hasAuthData() && authData.hasDataFromCommand();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getCommandData() {
-        return hasAuthData() ? authData.getCommandData() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasDataFromPeer() {
-        return hasAuthData() && authData.hasDataFromPeer();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SocketAddress getPeerAddress() {
-        return hasAuthData() ? authData.getPeerAddress() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasDataFromTls() {
-        return hasAuthData() && authData.hasDataFromTls();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Certificate[] getTlsCertificates() {
-        return hasAuthData() ? authData.getTlsCertificates() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasSubscription() {
-        return this.subscription != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSubscription() {
-        return subscription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasDataFromHttp() {
-        return hasAuthData() && authData.hasDataFromHttp();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getHttpAuthType() {
-        return hasAuthData() ? authData.getHttpAuthType() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getHttpHeader(String name) {
-        return hasAuthData() ? authData.getHttpHeader(name) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AuthenticationDataSource getAuthData() {
-        return authData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean hasAuthData() {

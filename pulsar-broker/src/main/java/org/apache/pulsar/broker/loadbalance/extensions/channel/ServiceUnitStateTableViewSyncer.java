@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.loadbalance.extensions.channel;
 
 import static org.apache.pulsar.broker.ServiceConfiguration.ServiceUnitTableViewSyncerType.SystemTopicToMetadataStoreSyncer;
@@ -51,45 +50,30 @@ import org.jspecify.annotations.NonNull;
  */
 @Slf4j
 public class ServiceUnitStateTableViewSyncer implements Closeable {
+
     private static final int MAX_CONCURRENT_SYNC_COUNT = 100;
+
     private static final int SYNC_WAIT_TIME_IN_SECS = 300;
+
     private static final long RECONCILE_INTERVAL_IN_MILLIS = 5_000;
+
     private static final BiConsumer<String, ServiceUnitStateData> NOOP_CONSUMER = (__, ___) -> {
     };
+
     private volatile int syncWaitTimeInSecs = SYNC_WAIT_TIME_IN_SECS;
+
     private PulsarService pulsar;
+
     private volatile ServiceUnitStateTableView systemTopicTableView;
+
     private volatile ServiceUnitStateTableView metadataStoreTableView;
+
     private volatile boolean isActive = false;
+
     private final ObjectWriter jsonWriter = ObjectMapperFactory.getMapper().writer();
 
-
-    public void start(PulsarService pulsar)
-            throws IOException, TimeoutException, InterruptedException, ExecutionException {
-        if (!pulsar.getConfiguration().isLoadBalancerServiceUnitTableViewSyncerEnabled()) {
-            return;
-        }
-
-        if (isActive) {
-            return;
-        }
-        this.pulsar = pulsar;
-
-        try {
-
-            syncExistingItems();
-            // disable compaction
-            if (!configureSystemTopics(pulsar, 0)) {
-                throw new IllegalStateException("Failed to disable compaction");
-            }
-            syncTailItems();
-
-            isActive = true;
-
-        } catch (Throwable e) {
-            log.error("Failed to start ServiceUnitStateTableViewSyncer", e);
-            throw e;
-        }
+    public void start(PulsarService pulsar) throws IOException, TimeoutException, InterruptedException, ExecutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> syncToSystemTopic(String key, ServiceUnitStateData data) {
@@ -110,39 +94,22 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
         return data == null ? dst.delete(key) : dst.put(key, data);
     }
 
-    private CompletableFuture<Void> logIfFailed(CompletableFuture<Void> future, String key,
-                                                ServiceUnitStateData data, String dst) {
+    private CompletableFuture<Void> logIfFailed(CompletableFuture<Void> future, String key, ServiceUnitStateData data, String dst) {
         return future.whenComplete((__, e) -> {
             if (e != null && !(e instanceof PulsarClientException.AlreadyClosedException)) {
-                log.warn("Failed to sync tableview item; sizes may diverge until the next update;"
-                        + " dst={} serviceUnit={} data={}", dst, key, data, e);
+                log.warn("Failed to sync tableview item; sizes may diverge until the next update;" + " dst={} serviceUnit={} data={}", dst, key, data, e);
             }
         });
     }
 
-    private void syncExistingItems()
-            throws IOException, ExecutionException, InterruptedException, TimeoutException {
+    private void syncExistingItems() throws IOException, ExecutionException, InterruptedException, TimeoutException {
         long started = System.currentTimeMillis();
-
         @Cleanup
         ServiceUnitStateTableView metadataStoreTableView = new ServiceUnitStateMetadataStoreTableViewImpl();
-        metadataStoreTableView.start(
-                pulsar,
-                NOOP_CONSUMER,
-                NOOP_CONSUMER,
-                NOOP_CONSUMER
-        );
-
+        metadataStoreTableView.start(pulsar, NOOP_CONSUMER, NOOP_CONSUMER, NOOP_CONSUMER);
         @Cleanup
         ServiceUnitStateTableView systemTopicTableView = new ServiceUnitStateTableViewImpl();
-        systemTopicTableView.start(
-                pulsar,
-                NOOP_CONSUMER,
-                NOOP_CONSUMER,
-                NOOP_CONSUMER
-        );
-
-
+        systemTopicTableView.start(pulsar, NOOP_CONSUMER, NOOP_CONSUMER, NOOP_CONSUMER);
         var syncer = pulsar.getConfiguration().getLoadBalancerServiceUnitTableViewSyncer();
         ServiceUnitStateTableView src;
         ServiceUnitStateTableView dst;
@@ -157,72 +124,38 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
             src = metadataStoreTableView;
             dst = systemTopicTableView;
         }
-
         if (!waitUntilSynced(src, dst, started)) {
-            throw new TimeoutException(
-                    syncer + " failed to sync existing items in tableviews. MetadataStoreTableView.size: "
-                            + metadataStoreTableView.entrySet().size()
-                            + ", SystemTopicTableView.size: " + systemTopicTableView.entrySet().size() + " in "
-                            + syncWaitTimeInSecs + " secs");
+            throw new TimeoutException(syncer + " failed to sync existing items in tableviews. MetadataStoreTableView.size: " + metadataStoreTableView.entrySet().size() + ", SystemTopicTableView.size: " + systemTopicTableView.entrySet().size() + " in " + syncWaitTimeInSecs + " secs");
         }
-
-        log.info("Synced existing items MetadataStoreTableView.size:{} , "
-                        + "SystemTopicTableView.size: {} in {} secs",
-                metadataStoreTableView.entrySet().size(), systemTopicTableView.entrySet().size(),
-                TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis() - started));
+        log.info("Synced existing items MetadataStoreTableView.size:{} , " + "SystemTopicTableView.size: {} in {} secs", metadataStoreTableView.entrySet().size(), systemTopicTableView.entrySet().size(), TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis() - started));
     }
 
     private void syncTailItems() throws InterruptedException, IOException, TimeoutException {
         long started = System.currentTimeMillis();
-
         if (metadataStoreTableView != null) {
             metadataStoreTableView.close();
             metadataStoreTableView = null;
         }
-
         if (systemTopicTableView != null) {
             systemTopicTableView.close();
             systemTopicTableView = null;
         }
-
         this.metadataStoreTableView = new ServiceUnitStateMetadataStoreTableViewImpl();
-        this.metadataStoreTableView.start(
-                pulsar,
-                this::syncToSystemTopic,
-                NOOP_CONSUMER,
-                NOOP_CONSUMER
-        );
+        this.metadataStoreTableView.start(pulsar, this::syncToSystemTopic, NOOP_CONSUMER, NOOP_CONSUMER);
         log.info("Started MetadataStoreTableView");
-
         this.systemTopicTableView = new ServiceUnitStateTableViewImpl();
-        this.systemTopicTableView.start(
-                pulsar,
-                this::syncToMetadataStore,
-                NOOP_CONSUMER,
-                NOOP_CONSUMER
-        );
+        this.systemTopicTableView.start(pulsar, this::syncToMetadataStore, NOOP_CONSUMER, NOOP_CONSUMER);
         log.info("Started SystemTopicTableView");
-
         var syncer = pulsar.getConfiguration().getLoadBalancerServiceUnitTableViewSyncer();
         var src = syncer == SystemTopicToMetadataStoreSyncer ? systemTopicTableView : metadataStoreTableView;
         var dst = syncer == SystemTopicToMetadataStoreSyncer ? metadataStoreTableView : systemTopicTableView;
         if (!waitUntilSynced(src, dst, started)) {
-            throw new TimeoutException(
-                    syncer + " failed to sync tableviews. MetadataStoreTableView.size: "
-                            + metadataStoreTableView.entrySet().size()
-                            + ", SystemTopicTableView.size: " + systemTopicTableView.entrySet().size() + " in "
-                            + syncWaitTimeInSecs + " secs");
+            throw new TimeoutException(syncer + " failed to sync tableviews. MetadataStoreTableView.size: " + metadataStoreTableView.entrySet().size() + ", SystemTopicTableView.size: " + systemTopicTableView.entrySet().size() + " in " + syncWaitTimeInSecs + " secs");
         }
-
-
-        log.info("Successfully started ServiceUnitStateTableViewSyncer MetadataStoreTableView.size:{} , "
-                        + "SystemTopicTableView.size: {} in {} secs",
-                metadataStoreTableView.entrySet().size(), systemTopicTableView.entrySet().size(),
-                TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis() - started));
+        log.info("Successfully started ServiceUnitStateTableViewSyncer MetadataStoreTableView.size:{} , " + "SystemTopicTableView.size: {} in {} secs", metadataStoreTableView.entrySet().size(), systemTopicTableView.entrySet().size(), TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis() - started));
     }
 
-    private void syncExistingItemsToMetadataStore(ServiceUnitStateTableView src)
-            throws JsonProcessingException, ExecutionException, InterruptedException, TimeoutException {
+    private void syncExistingItemsToMetadataStore(ServiceUnitStateTableView src) throws JsonProcessingException, ExecutionException, InterruptedException, TimeoutException {
         // Directly use store to sync existing items to metadataStoreTableView(otherwise, they are conflicted out)
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         var srcIter = src.entrySet().iterator();
@@ -233,24 +166,19 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
         }
     }
 
-    private void maybeWaitCompletion(List<CompletableFuture<Void>> futures, boolean forceWait)
-            throws InterruptedException, ExecutionException, TimeoutException {
+    private void maybeWaitCompletion(List<CompletableFuture<Void>> futures, boolean forceWait) throws InterruptedException, ExecutionException, TimeoutException {
         if (!futures.isEmpty() && (futures.size() == MAX_CONCURRENT_SYNC_COUNT || forceWait)) {
-            FutureUtil.waitForAll(futures)
-                    .get(pulsar.getConfiguration().getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS);
+            FutureUtil.waitForAll(futures).get(pulsar.getConfiguration().getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS);
             futures.clear();
         }
     }
 
-    private @NonNull CompletableFuture<Void> writeToMetadataStore(String key, ServiceUnitStateData value)
-            throws JsonProcessingException {
-        return pulsar.getLocalMetadataStore().put(ServiceUnitStateMetadataStoreTableViewImpl.PATH_PREFIX + "/" + key,
-                jsonWriter.writeValueAsBytes(value), Optional.empty()).thenApply(__ -> null);
+    @NonNull
+    private CompletableFuture<Void> writeToMetadataStore(String key, ServiceUnitStateData value) throws JsonProcessingException {
+        return pulsar.getLocalMetadataStore().put(ServiceUnitStateMetadataStoreTableViewImpl.PATH_PREFIX + "/" + key, jsonWriter.writeValueAsBytes(value), Optional.empty()).thenApply(__ -> null);
     }
 
-    private void syncExistingItemsToSystemTopic(ServiceUnitStateTableView src,
-                                                ServiceUnitStateTableView dst)
-            throws ExecutionException, InterruptedException, TimeoutException {
+    private void syncExistingItemsToSystemTopic(ServiceUnitStateTableView src, ServiceUnitStateTableView dst) throws ExecutionException, InterruptedException, TimeoutException {
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         var srcIter = src.entrySet().iterator();
         while (srcIter.hasNext()) {
@@ -260,8 +188,7 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
         }
     }
 
-    private void clean(ServiceUnitStateTableView dst)
-            throws ExecutionException, InterruptedException, TimeoutException {
+    private void clean(ServiceUnitStateTableView dst) throws ExecutionException, InterruptedException, TimeoutException {
         var dstIter = dst.entrySet().iterator();
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         while (dstIter.hasNext()) {
@@ -271,8 +198,7 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
         }
     }
 
-    private boolean waitUntilSynced(ServiceUnitStateTableView src, ServiceUnitStateTableView dst, long started)
-            throws InterruptedException {
+    private boolean waitUntilSynced(ServiceUnitStateTableView src, ServiceUnitStateTableView dst, long started) throws InterruptedException {
         long lastReconciled = started;
         while (src.entrySet().size() != dst.entrySet().size()) {
             long now = System.currentTimeMillis();
@@ -285,9 +211,7 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
             // sync — so without reconciliation the views would never converge.
             if (now - lastReconciled >= RECONCILE_INTERVAL_IN_MILLIS) {
                 if (log.isDebugEnabled()) {
-                    log.debug("Tableviews not synced yet; reconciling; srcSize={} dstSize={} elapsedSecs={}",
-                            src.entrySet().size(), dst.entrySet().size(),
-                            TimeUnit.MILLISECONDS.toSeconds(now - started));
+                    log.debug("Tableviews not synced yet; reconciling; srcSize={} dstSize={} elapsedSecs={}", src.entrySet().size(), dst.entrySet().size(), TimeUnit.MILLISECONDS.toSeconds(now - started));
                 }
                 reconcile(src, dst, started);
                 lastReconciled = now;
@@ -308,8 +232,7 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
      * for the next reconcile pass. Runs on the caller's (load manager) thread with each batch
      * bounded by the metadata store operation timeout.
      */
-    private void reconcile(ServiceUnitStateTableView src, ServiceUnitStateTableView dst, long started)
-            throws InterruptedException {
+    private void reconcile(ServiceUnitStateTableView src, ServiceUnitStateTableView dst, long started) throws InterruptedException {
         // Snapshot the destination entries before iterating the source so that a key arriving
         // in the destination through a concurrent tail sync cannot be misclassified as stale.
         var staleDstItems = new HashMap<String, ServiceUnitStateData>();
@@ -320,8 +243,7 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
             List<CompletableFuture<Void>> futures = new ArrayList<>();
             for (var e : src.entrySet()) {
                 if (staleDstItems.remove(e.getKey()) == null) {
-                    log.info("Reconciling item missing from the destination tableview; serviceUnit={}",
-                            e.getKey());
+                    log.info("Reconciling item missing from the destination tableview; serviceUnit={}", e.getKey());
                     if (dst.isMetadataStoreBased()) {
                         // Write directly to the store like syncExistingItemsToMetadataStore
                         // does; the view's put() would conflict the item out.
@@ -338,8 +260,7 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
                 // to the destination implementation) is propagated to the source by the tail
                 // listener instead of being deleted here.
                 if (e.getValue().timestamp() < started && src.get(e.getKey()) == null) {
-                    log.info("Reconciling stale item in the destination tableview; serviceUnit={}",
-                            e.getKey());
+                    log.info("Reconciling stale item in the destination tableview; serviceUnit={}", e.getKey());
                     futures.add(dst.delete(e.getKey()));
                     maybeWaitCompletion(futures, false);
                 }
@@ -354,46 +275,15 @@ public class ServiceUnitStateTableViewSyncer implements Closeable {
 
     @Override
     public void close() throws IOException {
-        if (!isActive) {
-            return;
-        }
-
-        if (!configureSystemTopics(pulsar, COMPACTION_THRESHOLD)) {
-            throw new IllegalStateException("Failed to enable compaction");
-        }
-
-        try {
-            if (systemTopicTableView != null) {
-                systemTopicTableView.close();
-                systemTopicTableView = null;
-                log.info("Closed SystemTopicTableView");
-            }
-        } catch (Exception e) {
-            log.error("Failed to close SystemTopicTableView", e);
-            throw e;
-        }
-
-        try {
-            if (metadataStoreTableView != null) {
-                metadataStoreTableView.close();
-                metadataStoreTableView = null;
-                log.info("Closed MetadataStoreTableView");
-            }
-        } catch (Exception e) {
-            log.error("Failed to close MetadataStoreTableView", e);
-            throw e;
-        }
-
-        log.info("Successfully closed ServiceUnitStateTableViewSyncer.");
-        isActive = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isActive() {
-        return isActive;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public void setSyncWaitTimeInSecs(int syncWaitTimeInSecs) {
-        this.syncWaitTimeInSecs = syncWaitTimeInSecs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

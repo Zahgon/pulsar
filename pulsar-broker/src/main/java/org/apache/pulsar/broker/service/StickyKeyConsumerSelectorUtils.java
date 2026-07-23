@@ -27,25 +27,10 @@ import org.apache.pulsar.common.util.Murmur3_32Hash;
  * Internal utility class for {@link StickyKeyConsumerSelector} implementations.
  */
 class StickyKeyConsumerSelectorUtils {
+
     private static final Hash HASH_INSTANCE = Murmur3_32Hash.getInstance();
 
-    /**
-     * Generates a sticky key hash from the given sticky key within the specified range.
-     * This method shouldn't be used by other classes than {@link StickyKeyConsumerSelector} implementations.
-     * To create a sticky key hash, use {@link StickyKeyConsumerSelector#makeStickyKeyHash(byte[])} instead which
-     * is an instance method of a {@link StickyKeyConsumerSelector}.
-     *
-     * @param stickyKey the sticky key to hash
-     * @param fullHashRange hash range to generate the hash value within
-     * @return the generated hash value, ensuring it is not zero (since zero is a special value in dispatchers)
-     */
     static int makeStickyKeyHash(byte[] stickyKey, Range fullHashRange) {
-        int hashValue = HASH_INSTANCE.makeHash(stickyKey) % fullHashRange.size() + fullHashRange.getStart();
-        // Avoid using STICKY_KEY_HASH_NOT_SET as hash value
-        if (hashValue == STICKY_KEY_HASH_NOT_SET) {
-            // use next value as hash value
-            hashValue = STICKY_KEY_HASH_NOT_SET + 1;
-        }
-        return hashValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

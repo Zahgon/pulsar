@@ -27,7 +27,7 @@ import org.apache.pulsar.client.api.MessageCrypto;
 import org.apache.pulsar.client.api.PulsarClientException;
 import org.apache.pulsar.common.api.proto.MessageMetadata;
 
-/***
+/**
  * This class is used in scenarios where the payload of the message has been encrypted and the producer does not need
  * to encrypt it again.
  * It discards payload encryption and only relies {@link #metadataModifierForSend} to set the encryption info into the
@@ -35,8 +35,8 @@ import org.apache.pulsar.common.api.proto.MessageMetadata;
  */
 public class WSSDummyMessageCryptoImpl implements MessageCrypto<MessageMetadata, MessageMetadata> {
 
-    public static final WSSDummyMessageCryptoImpl INSTANCE_FOR_CONSUMER =
-            new WSSDummyMessageCryptoImpl(msgMetadata -> {});
+    public static final WSSDummyMessageCryptoImpl INSTANCE_FOR_CONSUMER = new WSSDummyMessageCryptoImpl(msgMetadata -> {
+    });
 
     private final Consumer<MessageMetadata> metadataModifierForSend;
 
@@ -45,33 +45,27 @@ public class WSSDummyMessageCryptoImpl implements MessageCrypto<MessageMetadata,
     }
 
     @Override
-    public void addPublicKeyCipher(Set keyNames, CryptoKeyReader keyReader)
-            throws PulsarClientException.CryptoException {}
+    public void addPublicKeyCipher(Set keyNames, CryptoKeyReader keyReader) throws PulsarClientException.CryptoException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
     public boolean removeKeyCipher(String keyName) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getMaxOutputSize(int inputLen) {
-        return inputLen;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean decrypt(Supplier<MessageMetadata> messageMetadataSupplier, ByteBuffer payload, ByteBuffer outBuffer,
-                           CryptoKeyReader keyReader) {
-        outBuffer.put(payload);
-        outBuffer.flip();
-        return true;
+    public boolean decrypt(Supplier<MessageMetadata> messageMetadataSupplier, ByteBuffer payload, ByteBuffer outBuffer, CryptoKeyReader keyReader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public synchronized void encrypt(Set<String> encKeys, CryptoKeyReader keyReader,
-                                    Supplier<MessageMetadata> messageMetadataSupplier,
-                                    ByteBuffer payload, ByteBuffer outBuffer) throws PulsarClientException {
-        outBuffer.put(payload);
-        outBuffer.flip();
-        metadataModifierForSend.accept(messageMetadataSupplier.get());
+    public synchronized void encrypt(Set<String> encKeys, CryptoKeyReader keyReader, Supplier<MessageMetadata> messageMetadataSupplier, ByteBuffer payload, ByteBuffer outBuffer) throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -27,20 +27,35 @@ import org.apache.pulsar.common.stats.Metrics;
 public class NamespaceStats {
 
     public double msgRateIn;
+
     public double msgThroughputIn;
+
     public double msgRateOut;
+
     public double msgThroughputOut;
+
     public double storageSize;
+
     public double msgBacklog;
+
     public double msgReplBacklog;
+
     public double maxMsgReplDelayInSeconds;
+
     public int consumerCount;
+
     public int producerCount;
+
     public int replicatorCount;
+
     public long subsCount;
+
     public static final String BRK_ADD_ENTRY_LATENCY_PREFIX = "brk_AddEntryLatencyBuckets";
+
     public long[] addLatencyBucket = new long[ENTRY_LATENCY_BUCKETS_USEC.length + 1];
+
     public static final String[] ADD_LATENCY_BUCKET_KEYS = new String[ENTRY_LATENCY_BUCKETS_USEC.length + 1];
+
     private int ratePeriodInSeconds = 1;
 
     static {
@@ -49,12 +64,9 @@ public class NamespaceStats {
             String key;
             // example of key : "<metric_key>_0.0_0.5"
             if (i == 0 && ENTRY_LATENCY_BUCKETS_USEC.length > 0) {
-                key = String.format("%s_0.0_%1.1f",
-                        BRK_ADD_ENTRY_LATENCY_PREFIX, ENTRY_LATENCY_BUCKETS_USEC[i] / 1000.0);
+                key = String.format("%s_0.0_%1.1f", BRK_ADD_ENTRY_LATENCY_PREFIX, ENTRY_LATENCY_BUCKETS_USEC[i] / 1000.0);
             } else if (i < ENTRY_LATENCY_BUCKETS_USEC.length) {
-                key = String.format("%s_%1.1f_%1.1f",
-                        BRK_ADD_ENTRY_LATENCY_PREFIX, ENTRY_LATENCY_BUCKETS_USEC[i - 1] / 1000.0,
-                        ENTRY_LATENCY_BUCKETS_USEC[i] / 1000.0);
+                key = String.format("%s_%1.1f_%1.1f", BRK_ADD_ENTRY_LATENCY_PREFIX, ENTRY_LATENCY_BUCKETS_USEC[i - 1] / 1000.0, ENTRY_LATENCY_BUCKETS_USEC[i] / 1000.0);
             } else {
                 key = String.format("%s_OVERFLOW", BRK_ADD_ENTRY_LATENCY_PREFIX);
             }
@@ -68,58 +80,18 @@ public class NamespaceStats {
     }
 
     public void reset() {
-        this.msgRateIn = 0;
-        this.msgThroughputIn = 0;
-        this.msgRateOut = 0;
-        this.msgThroughputOut = 0;
-        this.storageSize = 0;
-        this.msgBacklog = 0;
-        this.msgReplBacklog = 0;
-        this.maxMsgReplDelayInSeconds = 0;
-        this.consumerCount = 0;
-        this.producerCount = 0;
-        this.replicatorCount = 0;
-        this.subsCount = 0;
-        clear(addLatencyBucket);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Metrics add(String namespace) {
-
-        Map<String, String> dimensionMap = new HashMap<>();
-        dimensionMap.put("namespace", namespace);
-        Metrics dMetrics = Metrics.create(dimensionMap);
-        dMetrics.put("brk_in_rate", msgRateIn);
-        dMetrics.put("brk_in_tp_rate", msgThroughputIn);
-        dMetrics.put("brk_out_rate", msgRateOut);
-        dMetrics.put("brk_out_tp_rate", msgThroughputOut);
-        dMetrics.put("brk_storage_size", storageSize);
-        dMetrics.put("brk_no_of_producers", producerCount);
-        dMetrics.put("brk_no_of_subscriptions", subsCount);
-        dMetrics.put("brk_no_of_replicators", replicatorCount);
-        dMetrics.put("brk_no_of_consumers", consumerCount);
-        dMetrics.put("brk_msg_backlog", msgBacklog);
-        dMetrics.put("brk_replication_backlog", msgReplBacklog);
-        dMetrics.put("brk_max_replication_delay_second", maxMsgReplDelayInSeconds);
-        // add add-latency metrics
-        for (int i = 0; i < this.addLatencyBucket.length; i++) {
-            dMetrics.put(ADD_LATENCY_BUCKET_KEYS[i], this.addLatencyBucket[i] / ratePeriodInSeconds);
-        }
-        return dMetrics;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void add(long[] src, long[] dest) {
-        if (src != null && dest != null && src.length == dest.length) {
-            for (int i = 0; i < src.length; i++) {
-                dest[i] += src[i];
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void clear(long[] list) {
-        if (list != null) {
-            Arrays.fill(list, 0);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

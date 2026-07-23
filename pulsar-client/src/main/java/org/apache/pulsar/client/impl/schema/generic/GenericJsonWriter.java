@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.client.impl.schema.generic;
 
 import com.fasterxml.jackson.databind.ObjectWriter;
@@ -37,10 +36,6 @@ public class GenericJsonWriter implements SchemaWriter<GenericRecord> {
 
     @Override
     public byte[] write(GenericRecord message) {
-        try {
-            return objectWriter.writeValueAsBytes(((GenericJsonRecord) message).getJsonNode());
-        } catch (IOException ioe) {
-            throw new SchemaSerializationException(ioe);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

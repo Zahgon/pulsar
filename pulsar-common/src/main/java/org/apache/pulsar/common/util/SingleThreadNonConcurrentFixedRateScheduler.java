@@ -34,8 +34,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class SingleThreadNonConcurrentFixedRateScheduler extends ScheduledThreadPoolExecutor
-        implements ScheduledExecutorService {
+public class SingleThreadNonConcurrentFixedRateScheduler extends ScheduledThreadPoolExecutor implements ScheduledExecutorService {
 
     // Since the class DelayedWorkQueue uses "getDelay" to compare objects that are different types, the sequence
     // number can be the same between objects of different types.
@@ -51,10 +50,12 @@ public class SingleThreadNonConcurrentFixedRateScheduler extends ScheduledThread
         super.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
         super.setRemoveOnCancelPolicy(false);
         // Trigger worker thread creation.
-        submit(() -> {});
+        submit(() -> {
+        });
     }
 
     private static final class SafeRunnable implements Runnable {
+
         private final Runnable task;
 
         SafeRunnable(Runnable task) {
@@ -63,70 +64,32 @@ public class SingleThreadNonConcurrentFixedRateScheduler extends ScheduledThread
 
         @Override
         public void run() {
-            try {
-                task.run();
-            } catch (Throwable t) {
-                log.warn("Unexpected throwable from task {}: {}", task.getClass(), t.getMessage(), t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ScheduledFuture<?> schedule(Runnable command, long delay, TimeUnit unit) {
-        return super.schedule(new SafeRunnable(command), delay, unit);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public ScheduledFuture<?> scheduleWithFixedDelay(Runnable command,
-                                                     long initialDelay, long delay, TimeUnit unit) {
-        return super.scheduleWithFixedDelay(new SafeRunnable(command), initialDelay, delay, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ScheduledFuture<?> scheduleAtFixedRate(Runnable command,
-                                                  long initialDelay, long period, TimeUnit unit) {
-        return super.scheduleAtFixedRate(new SafeRunnable(command), initialDelay, period, unit);
+    public ScheduledFuture<?> scheduleWithFixedDelay(Runnable command, long initialDelay, long delay, TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    public ScheduledFuture<?> scheduleAtFixedRate(Runnable command, long initialDelay, long period, TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
     public Future<?> submit(Runnable task) {
-        return super.submit(new SafeRunnable(task));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /***
-     * Different with {@link #scheduleAtFixedRate(Runnable, long, long, TimeUnit)}, If the execution time of the next
-     * period task > period: New tasks will trigger be dropped, instead, execute the next period task after the current
-     * time.
-     */
-    public ScheduledFuture<?> scheduleAtFixedRateNonConcurrently(Runnable command,
-                                                                 long initialDelay,
-                                                                 long period,
-                                                                 TimeUnit unit) {
-        if (command == null || unit == null) {
-            throw new NullPointerException();
-        }
-        if (period <= 0L) {
-            throw new IllegalArgumentException("period can not be null");
-        }
-        ScheduledFutureTask<Void> sft =
-                new ScheduledFutureTask<Void>(command,
-                        null,
-                        triggerTime(initialDelay, unit),
-                        unit.toNanos(period),
-                        fixRateTaskSequencerGenerator.getAndIncrement());
-        RunnableScheduledFuture<Void> t = decorateTask(command, sft);
-        sft.outerTask = t;
-        delayedExecute(t);
-        return t;
+    public ScheduledFuture<?> scheduleAtFixedRateNonConcurrently(Runnable command, long initialDelay, long period, TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -191,82 +154,56 @@ public class SingleThreadNonConcurrentFixedRateScheduler extends ScheduledThread
         return delay;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setContinueExistingPeriodicTasksAfterShutdownPolicy(boolean flag) {
-        throw new IllegalArgumentException("Not support to set continueExistingPeriodicTasksAfterShutdownPolicy, it is"
-                + " always false");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean getContinueExistingPeriodicTasksAfterShutdownPolicy() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setExecuteExistingDelayedTasksAfterShutdownPolicy(boolean flag) {
-        throw new IllegalArgumentException("Not support to set executeExistingDelayedTasksAfterShutdownPolicy, it is"
-                + " always false");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean getExecuteExistingDelayedTasksAfterShutdownPolicy() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * Since the method "remove(runnable)" of DelayedWorkQueue is expensive if the tasks in the queue is not the same
-     * type, we denied the remove policy.
-     */
     @Override
     public void setRemoveOnCancelPolicy(boolean value) {
-        throw new IllegalArgumentException("Not support to set removeOnCancelPolicy, it is always false");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean getRemoveOnCancelPolicy() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setRejectedExecutionHandler(RejectedExecutionHandler handler) {
-        super.setRejectedExecutionHandler(handler);
-        this.rejectedExecutionHandler = handler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public RejectedExecutionHandler getRejectedExecutionHandler() {
-        return rejectedExecutionHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private class ScheduledFutureTask<V>
-            extends FutureTask<V> implements RunnableScheduledFuture<V> {
+    private class ScheduledFutureTask<V> extends FutureTask<V> implements RunnableScheduledFuture<V> {
 
-        /** Sequence number to break ties FIFO. */
+        /**
+         * Sequence number to break ties FIFO.
+         */
         private final long sequenceNumber;
 
-        /** The nanoTime-based time when the task is enabled to execute. */
+        /**
+         * The nanoTime-based time when the task is enabled to execute.
+         */
         private volatile long time;
 
         /**
@@ -277,15 +214,16 @@ public class SingleThreadNonConcurrentFixedRateScheduler extends ScheduledThread
          */
         private final long period;
 
-        /** The actual task to be re-enqueued by reExecutePeriodic. */
+        /**
+         * The actual task to be re-enqueued by reExecutePeriodic.
+         */
         RunnableScheduledFuture<V> outerTask = this;
 
         /**
          * Creates a periodic action with given nanoTime-based initial
          * trigger time and period.
          */
-        ScheduledFutureTask(Runnable r, V result, long triggerTime,
-                            long period, long sequenceNumber) {
+        ScheduledFutureTask(Runnable r, V result, long triggerTime, long period, long sequenceNumber) {
             super(r, result);
             this.time = triggerTime;
             this.period = period;
@@ -294,49 +232,25 @@ public class SingleThreadNonConcurrentFixedRateScheduler extends ScheduledThread
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof ScheduledFutureTask<?> that)) {
-                return false;
-            }
-            return sequenceNumber == that.sequenceNumber && time == that.time && period == that.period
-                    && Objects.equals(outerTask, that.outerTask);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(sequenceNumber, time, period, outerTask);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getDelay(TimeUnit unit) {
-            return unit.convert(time - System.nanoTime(), NANOSECONDS);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int compareTo(Delayed other) {
-            if (other == this) { // compare zero if same object
-                return 0;
-            }
-            if (other instanceof ScheduledFutureTask) {
-                ScheduledFutureTask<?> x = (ScheduledFutureTask<?>) other;
-                long diff = time - x.time;
-                if (diff < 0) {
-                    return -1;
-                } else if (diff > 0) {
-                    return 1;
-                } else if (sequenceNumber < x.sequenceNumber) {
-                    return -1;
-                } else {
-                    return 1;
-                }
-            }
-            long diff = getDelay(NANOSECONDS) - other.getDelay(NANOSECONDS);
-            return (diff < 0) ? -1 : (diff > 0) ? 1 : 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Returns {@code true} if this is a periodic (not a one-shot) action.
-         */
         public boolean isPeriodic() {
-            return period != 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -353,24 +267,11 @@ public class SingleThreadNonConcurrentFixedRateScheduler extends ScheduledThread
         }
 
         public boolean cancel(boolean mayInterruptIfRunning) {
-            // The racy read of heapIndex below is benign:
-            // if heapIndex < 0, then OOTA guarantees that we have surely
-            // been removed; else we recheck under lock in remove()
-            return super.cancel(mayInterruptIfRunning);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Overrides FutureTask version so as to reset/requeue if periodic.
-         */
         public void run() {
-            if (!canRunInCurrentRunState(this)) {
-                cancel(false);
-            } else if (!isPeriodic()) {
-                super.run();
-            } else if (super.runAndReset()) {
-                setNextRunTime();
-                reExecutePeriodic(outerTask);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

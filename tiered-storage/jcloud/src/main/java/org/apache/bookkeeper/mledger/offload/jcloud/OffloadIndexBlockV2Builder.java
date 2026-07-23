@@ -74,10 +74,7 @@ public interface OffloadIndexBlockV2Builder {
      */
     OffloadIndexBlockV2 fromStream(InputStream is) throws IOException;
 
-    /**
-     * create an OffloadIndexBlockBuilder.
-     */
     static OffloadIndexBlockV2Builder create() {
-        return new OffloadIndexBlockV2BuilderImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

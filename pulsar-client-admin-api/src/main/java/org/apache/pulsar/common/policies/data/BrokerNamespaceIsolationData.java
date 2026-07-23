@@ -22,6 +22,7 @@ import java.util.List;
 import org.apache.pulsar.client.admin.utils.ReflectionUtils;
 
 public interface BrokerNamespaceIsolationData {
+
     String getBrokerName();
 
     String getPolicyName();
@@ -31,6 +32,7 @@ public interface BrokerNamespaceIsolationData {
     List<String> getNamespaceRegex();
 
     interface Builder {
+
         Builder brokerName(String brokerName);
 
         Builder policyName(String policyName);
@@ -43,9 +45,6 @@ public interface BrokerNamespaceIsolationData {
     }
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder(
-                "org.apache.pulsar.common.policies.data.BrokerNamespaceIsolationDataImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-
 }

@@ -31,61 +31,38 @@ import org.apache.pulsar.packages.management.core.common.PackageType;
  * Helper class to work with configuration.
  */
 public class Utils {
+
     public static final String HTTP = "http";
+
     public static final String FILE = "file";
+
     public static final String BUILTIN = "builtin";
 
     public static boolean isFunctionPackageUrlSupported(String functionPkgUrl) {
-        return isNotBlank(functionPkgUrl) && (functionPkgUrl.startsWith(HTTP)
-                || functionPkgUrl.startsWith(FILE)
-                || hasPackageTypePrefix(functionPkgUrl));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean hasPackageTypePrefix(String destPkgUrl) {
-        return Arrays.stream(PackageType.values()).anyMatch(type -> destPkgUrl.startsWith(type.toString())
-                && destPkgUrl.contains("://"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void inferMissingFunctionName(FunctionConfig functionConfig) {
-        if (!StringUtils.isEmpty(functionConfig.getClassName())) {
-            String[] domains = functionConfig.getClassName().split("\\.");
-            if (domains.length == 0) {
-                functionConfig.setName(functionConfig.getClassName());
-            } else {
-                functionConfig.setName(domains[domains.length - 1]);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void inferMissingTenant(FunctionConfig functionConfig) {
-        functionConfig.setTenant(PUBLIC_TENANT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void inferMissingNamespace(FunctionConfig functionConfig) {
-        functionConfig.setNamespace(DEFAULT_NAMESPACE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void inferMissingArguments(SourceConfig sourceConfig) {
-        if (sourceConfig.getTenant() == null) {
-            sourceConfig.setTenant(PUBLIC_TENANT);
-        }
-        if (sourceConfig.getNamespace() == null) {
-            sourceConfig.setNamespace(DEFAULT_NAMESPACE);
-        }
-        if (sourceConfig.getParallelism() == null) {
-            sourceConfig.setParallelism(1);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void inferMissingArguments(SinkConfig sinkConfig) {
-        if (sinkConfig.getTenant() == null) {
-            sinkConfig.setTenant(PUBLIC_TENANT);
-        }
-        if (sinkConfig.getNamespace() == null) {
-            sinkConfig.setNamespace(DEFAULT_NAMESPACE);
-        }
-        if (sinkConfig.getParallelism() == null) {
-            sinkConfig.setParallelism(1);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

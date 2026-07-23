@@ -59,36 +59,38 @@ class ProcessRuntime implements Runtime {
     // The thread that invokes the function
     @Getter
     private Process process;
+
     @Getter
     private List<String> processArgs;
+
     private int instancePort;
+
     private int metricsPort;
+
     @Getter
     private Throwable deathException;
+
     private ManagedChannel channel;
+
     private InstanceControlGrpc.InstanceControlFutureStub stub;
+
     private ScheduledFuture timer;
+
     private InstanceConfig instanceConfig;
+
     private final Long expectedHealthCheckInterval;
+
     private final SecretsProviderConfigurator secretsProviderConfigurator;
+
     private final String extraDependenciesDir;
+
     private final String narExtractionDirectory;
+
     private static final long GRPC_TIMEOUT_SECS = 5;
+
     private final String funcLogDir;
 
-    ProcessRuntime(InstanceConfig instanceConfig,
-                   String instanceFile,
-                   String extraDependenciesDir,
-                   String narExtractionDirectory,
-                   String logDirectory,
-                   String codeFile,
-                   String transformFunctionFile,
-                   String pulsarServiceUrl,
-                   String stateStorageServiceUrl,
-                   AuthenticationConfig authConfig,
-                   SecretsProviderConfigurator secretsProviderConfigurator,
-                   Long expectedHealthCheckInterval,
-                   String pulsarWebServiceUrl) throws Exception {
+    ProcessRuntime(InstanceConfig instanceConfig, String instanceFile, String extraDependenciesDir, String narExtractionDirectory, String logDirectory, String codeFile, String transformFunctionFile, String pulsarServiceUrl, String stateStorageServiceUrl, AuthenticationConfig authConfig, SecretsProviderConfigurator secretsProviderConfigurator, Long expectedHealthCheckInterval, String pulsarWebServiceUrl) throws Exception {
         this.instanceConfig = instanceConfig;
         this.instancePort = instanceConfig.getPort();
         this.metricsPort = instanceConfig.getMetricsPort();
@@ -96,14 +98,12 @@ class ProcessRuntime implements Runtime {
         this.secretsProviderConfigurator = secretsProviderConfigurator;
         this.funcLogDir = RuntimeUtils.genFunctionLogFolder(logDirectory, instanceConfig);
         String logConfigFile = null;
-        String secretsProviderClassName =
-                secretsProviderConfigurator.getSecretsProviderClassName(instanceConfig.getFunctionDetails());
+        String secretsProviderClassName = secretsProviderConfigurator.getSecretsProviderClassName(instanceConfig.getFunctionDetails());
         String secretsProviderConfig = null;
         if (secretsProviderConfigurator.getSecretsProviderConfig(instanceConfig.getFunctionDetails()) != null) {
-            secretsProviderConfig = new Gson()
-                    .toJson(secretsProviderConfigurator.getSecretsProviderConfig(instanceConfig.getFunctionDetails()));
+            secretsProviderConfig = new Gson().toJson(secretsProviderConfigurator.getSecretsProviderConfig(instanceConfig.getFunctionDetails()));
         }
-        switch (instanceConfig.getFunctionDetails().getRuntime()) {
+        switch(instanceConfig.getFunctionDetails().getRuntime()) {
             case JAVA:
                 String logConfigPath = System.getProperty("pulsar.functions.log.conf");
                 if (log.isDebugEnabled()) {
@@ -112,7 +112,8 @@ class ProcessRuntime implements Runtime {
                 // Added null check to prevent test failures
                 if (logConfigPath != null && Files.exists(Paths.get(logConfigPath))) {
                     logConfigFile = logConfigPath;
-                } else { // Keeping existing file for backwards compatibility
+                } else {
+                    // Keeping existing file for backwards compatibility
                     logConfigFile = "java_instance_log4j2.xml";
                 }
                 break;
@@ -124,251 +125,54 @@ class ProcessRuntime implements Runtime {
         }
         this.extraDependenciesDir = extraDependenciesDir;
         this.narExtractionDirectory = narExtractionDirectory;
-        this.processArgs = RuntimeUtils.composeCmd(
-            instanceConfig,
-            instanceFile,
-            // DONT SET extra dependencies here (for python or go runtime),
-            // since process runtime is using Java ProcessBuilder,
-            // we have to set the environment variable via ProcessBuilder
-            FunctionDetails.Runtime.JAVA == instanceConfig.getFunctionDetails().getRuntime()
-                    ? extraDependenciesDir : null,
-            logDirectory,
-            codeFile,
-            transformFunctionFile,
-            pulsarServiceUrl,
-            stateStorageServiceUrl,
-            authConfig,
-            instanceConfig.getInstanceName(),
-            instanceConfig.getPort(),
-            expectedHealthCheckInterval,
-            logConfigFile,
-            secretsProviderClassName,
-            secretsProviderConfig,
-            false,
-            null,
-            null,
-                narExtractionDirectory,
-                null,
-                pulsarWebServiceUrl);
+        this.processArgs = RuntimeUtils.composeCmd(instanceConfig, instanceFile, // DONT SET extra dependencies here (for python or go runtime),
+        // since process runtime is using Java ProcessBuilder,
+        // we have to set the environment variable via ProcessBuilder
+        FunctionDetails.Runtime.JAVA == instanceConfig.getFunctionDetails().getRuntime() ? extraDependenciesDir : null, logDirectory, codeFile, transformFunctionFile, pulsarServiceUrl, stateStorageServiceUrl, authConfig, instanceConfig.getInstanceName(), instanceConfig.getPort(), expectedHealthCheckInterval, logConfigFile, secretsProviderClassName, secretsProviderConfig, false, null, null, narExtractionDirectory, null, pulsarWebServiceUrl);
     }
 
-    /**
-     * The core logic that initialize the process container and executes the function.
-     */
     @Override
     public void start() {
-        java.lang.Runtime.getRuntime().addShutdownHook(new Thread(() -> process.destroy()));
-
-        // Note: we create the expected log folder before the function process logger attempts to create it
-        // This is because if multiple instances are launched they can encounter a race condition creation of the dir.
-
-        log.info("Creating function log directory {}", funcLogDir);
-
-        try {
-            Files.createDirectories(Paths.get(funcLogDir));
-        } catch (IOException e) {
-            log.info("Exception when creating log folder : {}", funcLogDir, e);
-            throw new RuntimeException("Log folder creation error");
-        }
-
-        log.info("Created or found function log directory {}", funcLogDir);
-
-        startProcess();
-        if (channel == null && stub == null) {
-            channel = ManagedChannelBuilder.forAddress("127.0.0.1", instancePort)
-                    .usePlaintext()
-                    .build();
-            stub = InstanceControlGrpc.newFutureStub(channel);
-
-            timer = InstanceCache.getInstanceCache().getScheduledExecutorService()
-                    .scheduleAtFixedRate(catchingAndLoggingThrowables(() -> {
-                        CompletableFuture<InstanceCommunication.HealthCheckResult> result = healthCheck();
-                        try {
-                            result.get();
-                        } catch (Exception e) {
-                            log.error("Health check failed for {}-{}",
-                                    instanceConfig.getFunctionDetails().getName(),
-                                    instanceConfig.getInstanceId(), e);
-                        }
-                    }), expectedHealthCheckInterval, expectedHealthCheckInterval, TimeUnit.SECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void join() throws Exception {
-        process.waitFor();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() throws InterruptedException {
-        if (timer != null) {
-            timer.cancel(false);
-        }
-        if (channel != null) {
-            channel.shutdown();
-        }
-        channel = null;
-        stub = null;
-
-        // kill process
-        if (process != null) {
-            process.destroy();
-            int i = 0;
-            // gracefully terminate at first
-            while (process.isAlive()) {
-                Thread.sleep(100);
-                if (i > 100) {
-                    break;
-                }
-                i++;
-            }
-
-            // forcibly kill after timeout
-            if (process.isAlive()) {
-                log.warn("Process for instance {} did not exit within timeout. Forcibly killing process...",
-                        FunctionCommon.getFullyQualifiedInstanceId(
-                                instanceConfig.getFunctionDetails().getTenant(),
-                                instanceConfig.getFunctionDetails().getNamespace(),
-                                instanceConfig.getFunctionDetails().getName(), instanceConfig.getInstanceId()));
-                process.destroyForcibly();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<FunctionStatus> getFunctionStatus(int instanceId) {
-        CompletableFuture<FunctionStatus> retval = new CompletableFuture<>();
-        if (stub == null) {
-            retval.completeExceptionally(new RuntimeException("Not alive"));
-            return retval;
-        }
-        if (!isAlive()) {
-            FunctionStatus.Builder builder = FunctionStatus.newBuilder();
-            builder.setRunning(false);
-            if (deathException != null && deathException.getMessage() != null) {
-                builder.setFailureException(deathException.getMessage());
-            }
-            retval.complete(builder.build());
-            return retval;
-        }
-        ListenableFuture<FunctionStatus> response = stub.withDeadlineAfter(GRPC_TIMEOUT_SECS, TimeUnit.SECONDS)
-                .getFunctionStatus(Empty.newBuilder().build());
-        Futures.addCallback(response, new FutureCallback<FunctionStatus>() {
-            @Override
-            public void onFailure(Throwable throwable) {
-                FunctionStatus.Builder builder = FunctionStatus.newBuilder();
-                builder.setRunning(false);
-                if (deathException != null) {
-                    builder.setFailureException(deathException.getMessage());
-                } else {
-                    builder.setFailureException(throwable.getMessage());
-                }
-                retval.complete(builder.build());
-            }
-
-            @Override
-            public void onSuccess(InstanceCommunication.FunctionStatus t) {
-                retval.complete(t);
-            }
-        }, MoreExecutors.directExecutor());
-        return retval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<InstanceCommunication.MetricsData> getAndResetMetrics() {
-        CompletableFuture<InstanceCommunication.MetricsData> retval = new CompletableFuture<>();
-        if (stub == null) {
-            retval.completeExceptionally(new RuntimeException("Not alive"));
-            return retval;
-        }
-        ListenableFuture<InstanceCommunication.MetricsData> response =
-                stub.withDeadlineAfter(GRPC_TIMEOUT_SECS, TimeUnit.SECONDS)
-                        .getAndResetMetrics(Empty.newBuilder().build());
-        Futures.addCallback(response, new FutureCallback<InstanceCommunication.MetricsData>() {
-            @Override
-            public void onFailure(Throwable throwable) {
-                retval.completeExceptionally(throwable);
-            }
-
-            @Override
-            public void onSuccess(InstanceCommunication.MetricsData t) {
-                retval.complete(t);
-            }
-        }, MoreExecutors.directExecutor());
-        return retval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> resetMetrics() {
-        CompletableFuture<Void> retval = new CompletableFuture<>();
-        if (stub == null) {
-            retval.completeExceptionally(new RuntimeException("Not alive"));
-            return retval;
-        }
-        ListenableFuture<Empty> response =
-                stub.withDeadlineAfter(GRPC_TIMEOUT_SECS, TimeUnit.SECONDS).resetMetrics(Empty.newBuilder().build());
-        Futures.addCallback(response, new FutureCallback<Empty>() {
-            @Override
-            public void onFailure(Throwable throwable) {
-                retval.completeExceptionally(throwable);
-            }
-
-            @Override
-            public void onSuccess(Empty t) {
-                retval.complete(null);
-            }
-        }, MoreExecutors.directExecutor());
-        return retval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<InstanceCommunication.MetricsData> getMetrics(int instanceId) {
-        CompletableFuture<InstanceCommunication.MetricsData> retval = new CompletableFuture<>();
-        if (stub == null) {
-            retval.completeExceptionally(new RuntimeException("Not alive"));
-            return retval;
-        }
-        ListenableFuture<InstanceCommunication.MetricsData> response =
-                stub.withDeadlineAfter(GRPC_TIMEOUT_SECS, TimeUnit.SECONDS).getMetrics(Empty.newBuilder().build());
-        Futures.addCallback(response, new FutureCallback<InstanceCommunication.MetricsData>() {
-            @Override
-            public void onFailure(Throwable throwable) {
-                retval.completeExceptionally(throwable);
-            }
-
-            @Override
-            public void onSuccess(InstanceCommunication.MetricsData t) {
-                retval.complete(t);
-            }
-        }, MoreExecutors.directExecutor());
-        return retval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getPrometheusMetrics() throws IOException {
-        return RuntimeUtils.getPrometheusMetrics(metricsPort);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<InstanceCommunication.HealthCheckResult> healthCheck() {
-        CompletableFuture<InstanceCommunication.HealthCheckResult> retval = new CompletableFuture<>();
-        if (stub == null) {
-            retval.completeExceptionally(new RuntimeException("Not alive"));
-            return retval;
-        }
-        ListenableFuture<InstanceCommunication.HealthCheckResult> response =
-                stub.withDeadlineAfter(GRPC_TIMEOUT_SECS, TimeUnit.SECONDS).healthCheck(Empty.newBuilder().build());
-        Futures.addCallback(response, new FutureCallback<InstanceCommunication.HealthCheckResult>() {
-            @Override
-            public void onFailure(Throwable throwable) {
-                retval.completeExceptionally(throwable);
-            }
-
-            @Override
-            public void onSuccess(InstanceCommunication.HealthCheckResult t) {
-                retval.complete(t);
-            }
-        }, MoreExecutors.directExecutor());
-        return retval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void startProcess() {
@@ -378,8 +182,7 @@ class ProcessRuntime implements Runtime {
             if (StringUtils.isNotEmpty(extraDependenciesDir)) {
                 processBuilder.environment().put("PYTHONPATH", "${PYTHONPATH}:" + extraDependenciesDir);
             }
-            secretsProviderConfigurator
-                    .configureProcessRuntimeSecretsProvider(processBuilder, instanceConfig.getFunctionDetails());
+            secretsProviderConfigurator.configureProcessRuntimeSecretsProvider(processBuilder, instanceConfig.getFunctionDetails());
             log.info("ProcessBuilder starting the process with args {}", String.join(" ", processBuilder.command()));
             process = processBuilder.start();
         } catch (Exception ex) {
@@ -398,16 +201,7 @@ class ProcessRuntime implements Runtime {
 
     @Override
     public boolean isAlive() {
-        if (process == null) {
-            return false;
-        }
-        if (!process.isAlive()) {
-            if (deathException == null) {
-                tryExtractingDeathException();
-            }
-            return false;
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void tryExtractingDeathException() {

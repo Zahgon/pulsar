@@ -28,28 +28,45 @@ import java.util.Map;
  * This object is populated using meta data in zookeeper without actually bringing the topic online.
  */
 public class PersistentOfflineTopicStats {
-    /** Space used to store the messages for the topic (bytes). */
+
+    /**
+     * Space used to store the messages for the topic (bytes).
+     */
     public long storageSize;
 
-    /** Total number of messages. */
+    /**
+     * Total number of messages.
+     */
     public long totalMessages;
 
-    /** Total backlog. */
+    /**
+     * Total backlog.
+     */
     public long messageBacklog;
 
-    /** Broker host where this stat was generated. */
+    /**
+     * Broker host where this stat was generated.
+     */
     public final String brokerName;
 
-    /** Offline topic name. */
+    /**
+     * Offline topic name.
+     */
     public final String topicName;
 
-    /** Data ledger ids. */
+    /**
+     * Data ledger ids.
+     */
     public List<LedgerDetails> dataLedgerDetails;
 
-    /** Cursor ledger ids and backlog. */
+    /**
+     * Cursor ledger ids and backlog.
+     */
     public Map<String, CursorDetails> cursorDetails;
 
-    /** Timestamp when stat was generated. */
+    /**
+     * Timestamp when stat was generated.
+     */
     public Date statGeneratedAt;
 
     public PersistentOfflineTopicStats(String topicName, String brokerName) {
@@ -61,19 +78,16 @@ public class PersistentOfflineTopicStats {
     }
 
     public void reset() {
-        this.storageSize = 0;
-        this.totalMessages = 0;
-        this.messageBacklog = 0;
-        this.dataLedgerDetails.clear();
-        this.cursorDetails.clear();
-        this.statGeneratedAt.setTime(System.currentTimeMillis());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Details about a cursor.
      */
     public static class CursorDetails {
+
         public long cursorBacklog;
+
         public long cursorLedgerId;
 
         public CursorDetails(long cursorBacklog, long cursorLedgerId) {
@@ -83,20 +97,24 @@ public class PersistentOfflineTopicStats {
     }
 
     public void addCursorDetails(String cursor, long backlog, long ledgerId) {
-        this.cursorDetails.put(cursor, new CursorDetails(backlog, ledgerId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addLedgerDetails(long entries, long timestamp, long size, long ledgerId) {
-        this.dataLedgerDetails.add(new LedgerDetails(entries, timestamp, size, ledgerId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Details about a ledger.
      */
     public static class LedgerDetails {
+
         public long entries;
+
         public long timestamp;
+
         public long size;
+
         public long ledgerId;
 
         public LedgerDetails(long entries, long timestamp, long size, long ledgerId) {

@@ -38,52 +38,31 @@ public class HbaseSinkConfig extends HbaseAbstractConfig {
 
     private static final long serialVersionUID = 1245636479605735555L;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "The hbase table rowkey name")
+    @FieldDoc(required = true, defaultValue = "", help = "The hbase table rowkey name")
     private String rowKeyName;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "The hbase table column family name")
+    @FieldDoc(required = true, defaultValue = "", help = "The hbase table column family name")
     private String familyName;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "The hbase table column qualifier names")
+    @FieldDoc(required = true, defaultValue = "", help = "The hbase table column qualifier names")
     private List<String> qualifierNames;
 
-    @FieldDoc(
-       defaultValue = "1000l",
-       help = "The hbase operation time in milliseconds")
+    @FieldDoc(defaultValue = "1000l", help = "The hbase operation time in milliseconds")
     private long batchTimeMs = 1000L;
 
-    @FieldDoc(
-        defaultValue = "200",
-        help = "The batch size of write to the hbase table"
-    )
+    @FieldDoc(defaultValue = "200", help = "The batch size of write to the hbase table")
     private int batchSize = 200;
 
     public static HbaseSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), HbaseSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static HbaseSinkConfig load(Map<String, Object> map) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.readValue(mapper.writeValueAsString(map), HbaseSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate() {
-        super.validate();
-        Preconditions.checkNotNull(rowKeyName, "rowKeyName property not set.");
-        Preconditions.checkNotNull(familyName, "familyName property not set.");
-        Preconditions.checkNotNull(qualifierNames, "qualifierNames property not set.");
-        Preconditions.checkArgument(batchTimeMs > 0, "batchTimeMs must be a positive long.");
-        Preconditions.checkArgument(batchSize > 0, "batchSize must be a positive integer.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

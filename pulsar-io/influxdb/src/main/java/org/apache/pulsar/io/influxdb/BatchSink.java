@@ -39,36 +39,24 @@ import org.apache.pulsar.io.core.Sink;
  */
 @Slf4j
 public abstract class BatchSink<T, R> implements Sink<R> {
+
     private int batchSize;
+
     private List<Record<R>> incomingList;
+
     private ScheduledExecutorService flushExecutor;
 
     protected void init(long batchTimeMs, int batchSize) {
-        this.batchSize = batchSize;
-
-        incomingList = Lists.newArrayList();
-        flushExecutor = Executors.newSingleThreadScheduledExecutor();
-        flushExecutor.scheduleAtFixedRate(this::flush, batchTimeMs, batchTimeMs, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void write(Record<R> record) {
-        int currentSize;
-        synchronized (this) {
-            if (null != record) {
-                incomingList.add(record);
-            }
-            currentSize = incomingList.size();
-        }
-
-        if (currentSize >= batchSize) {
-            flushExecutor.execute(this::flush);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void flush() {
-        List<Record<R>>  toFlushList;
-
+        List<Record<R>> toFlushList;
         synchronized (this) {
             if (incomingList.isEmpty()) {
                 return;
@@ -76,10 +64,9 @@ public abstract class BatchSink<T, R> implements Sink<R> {
             toFlushList = incomingList;
             incomingList = Lists.newArrayList();
         }
-
         val points = Lists.<T>newArrayListWithExpectedSize(toFlushList.size());
         if (CollectionUtils.isNotEmpty(toFlushList)) {
-            for (Record<R> record: toFlushList) {
+            for (Record<R> record : toFlushList) {
                 try {
                     points.add(buildPoint(record));
                 } catch (Exception e) {
@@ -89,7 +76,6 @@ public abstract class BatchSink<T, R> implements Sink<R> {
                 }
             }
         }
-
         try {
             if (CollectionUtils.isNotEmpty(points)) {
                 writePoints(points);
@@ -105,24 +91,14 @@ public abstract class BatchSink<T, R> implements Sink<R> {
 
     @Override
     public void close() throws Exception {
-        if (null != flushExecutor) {
-            flushExecutor.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Object getFiled(GenericRecord record, String fieldName) {
-        List<Field> fields = record.getFields();
-        val fieldMatch = fields.stream()
-                .filter(field -> fieldName.equals(field.getName()))
-                .findAny()
-                .orElse(null);
-        if (null != fieldMatch) {
-            return record.getField(fieldMatch);
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract T buildPoint(Record<R> message) throws Exception;
+
     protected abstract void writePoints(List<T> points) throws Exception;
 }

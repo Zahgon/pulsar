@@ -25,7 +25,9 @@ import java.util.Objects;
  * Holder for a scope and a set of associated labels.
  */
 public class ScopeContext {
+
     private final String scope;
+
     private final Map<String, String> labels;
 
     public ScopeContext(String scope, Map<String, String> labels) {
@@ -34,23 +36,16 @@ public class ScopeContext {
     }
 
     public String getScope() {
-        return scope;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        ScopeContext that = (ScopeContext) o;
-        return Objects.equals(scope, that.scope) && Objects.equals(labels, that.labels);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(scope, labels);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

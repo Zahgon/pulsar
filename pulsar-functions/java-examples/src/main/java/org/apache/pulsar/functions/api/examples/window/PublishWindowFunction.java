@@ -28,12 +28,9 @@ import org.apache.pulsar.functions.api.WindowFunction;
  * to publish to a desired topic based on config.
  */
 public class PublishWindowFunction implements WindowFunction<String, Void> {
+
     @Override
     public Void process(Collection<Record<String>> input, WindowContext context) throws Exception {
-        String publishTopic = (String) context.getUserConfigValueOrDefault("publish-topic", "publishtopic");
-        String output = String.format("%s!", input);
-        context.publish(publishTopic, output);
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

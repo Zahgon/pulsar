@@ -21,11 +21,10 @@ package org.apache.pulsar.metadata.impl.batching;
 import java.util.concurrent.CompletableFuture;
 
 public interface MetadataOp {
+
     enum Type {
-        GET,
-        GET_CHILDREN,
-        PUT,
-        DELETE
+
+        GET, GET_CHILDREN, PUT, DELETE
     }
 
     Type getType();
@@ -37,19 +36,19 @@ public interface MetadataOp {
     long created();
 
     default OpGet asGet() {
-        return (OpGet) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default OpDelete asDelete() {
-        return (OpDelete) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default OpGetChildren asGetChildren() {
-        return (OpGetChildren) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default OpPut asPut() {
-        return (OpPut) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getPath();

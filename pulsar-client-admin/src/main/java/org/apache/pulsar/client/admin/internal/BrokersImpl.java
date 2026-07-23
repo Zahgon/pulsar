@@ -35,6 +35,7 @@ import org.apache.pulsar.common.policies.data.NamespaceOwnershipStatus;
 import org.apache.pulsar.common.util.Codec;
 
 public class BrokersImpl extends BaseResource implements Brokers {
+
     private final WebTarget adminBrokers;
 
     public BrokersImpl(WebTarget web, Authentication auth, long requestTimeoutMs) {
@@ -44,186 +45,145 @@ public class BrokersImpl extends BaseResource implements Brokers {
 
     @Override
     public List<String> getActiveBrokers() throws PulsarAdminException {
-        return sync(() -> getActiveBrokersAsync(null));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getActiveBrokersAsync() {
-        return getActiveBrokersAsync(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getActiveBrokers(String cluster) throws PulsarAdminException {
-        return sync(() -> getActiveBrokersAsync(cluster));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getActiveBrokersAsync(String cluster) {
-        WebTarget path = cluster == null ? adminBrokers : adminBrokers.path(cluster);
-        return asyncGetRequest(path, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BrokerInfo getLeaderBroker() throws PulsarAdminException {
-        return sync(() -> getLeaderBrokerAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<BrokerInfo> getLeaderBrokerAsync() {
-        WebTarget path = adminBrokers.path("leaderBroker");
-        return asyncGetRequest(path, new FutureCallback<BrokerInfo>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Map<String, NamespaceOwnershipStatus> getOwnedNamespaces(String cluster, String brokerId)
-            throws PulsarAdminException {
-        return sync(() -> getOwnedNamespacesAsync(cluster, brokerId));
+    public Map<String, NamespaceOwnershipStatus> getOwnedNamespaces(String cluster, String brokerId) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Map<String, NamespaceOwnershipStatus>> getOwnedNamespacesAsync(
-            String cluster, String brokerId) {
-        WebTarget path = adminBrokers.path(cluster).path(brokerId).path("ownedNamespaces");
-        return asyncGetRequest(path, new FutureCallback<Map<String, NamespaceOwnershipStatus>>(){});
+    public CompletableFuture<Map<String, NamespaceOwnershipStatus>> getOwnedNamespacesAsync(String cluster, String brokerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateDynamicConfiguration(String configName, String configValue) throws PulsarAdminException {
-        sync(() -> updateDynamicConfigurationAsync(configName, configValue));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateDynamicConfigurationAsync(String configName, String configValue) {
-        String value = Codec.encode(configValue);
-        WebTarget path = adminBrokers.path("configuration").path(configName).path(value);
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteDynamicConfiguration(String configName) throws PulsarAdminException {
-        sync(() -> deleteDynamicConfigurationAsync(configName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteDynamicConfigurationAsync(String configName) {
-        WebTarget path = adminBrokers.path("configuration").path(configName);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getAllDynamicConfigurations() throws PulsarAdminException {
-        return sync(this::getAllDynamicConfigurationsAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, String>> getAllDynamicConfigurationsAsync() {
-        WebTarget path = adminBrokers.path("configuration").path("values");
-        return asyncGetRequest(path, new FutureCallback<Map<String, String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getDynamicConfigurationNames() throws PulsarAdminException {
-        return sync(this::getDynamicConfigurationNamesAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getDynamicConfigurationNamesAsync() {
-        WebTarget path = adminBrokers.path("configuration");
-        return asyncGetRequest(path, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getRuntimeConfigurations() throws PulsarAdminException {
-        return sync(this::getRuntimeConfigurationsAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, String>> getRuntimeConfigurationsAsync() {
-        WebTarget path = adminBrokers.path("configuration").path("runtime");
-        return asyncGetRequest(path, new FutureCallback<Map<String, String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public InternalConfigurationData getInternalConfigurationData() throws PulsarAdminException {
-        return sync(this::getInternalConfigurationDataAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<InternalConfigurationData> getInternalConfigurationDataAsync() {
-        WebTarget path = adminBrokers.path("internal-configuration");
-        return asyncGetRequest(path, new FutureCallback<InternalConfigurationData>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void backlogQuotaCheck() throws PulsarAdminException {
-        sync(this::backlogQuotaCheckAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> backlogQuotaCheckAsync() {
-        WebTarget path = adminBrokers.path("backlog-quota-check");
-        return asyncGetRequest(path, new FutureCallback<Void>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void healthcheck() throws PulsarAdminException {
-        sync(() -> healthcheckAsync(Optional.empty()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> healthcheckAsync() {
-        return healthcheckAsync(Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void healthcheck(Optional<String> brokerId) throws PulsarAdminException {
-        sync(() -> healthcheckAsync(brokerId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> healthcheckAsync(Optional<String> brokerId) {
-        WebTarget path = adminBrokers.path("health");
-        if (brokerId.isPresent()) {
-            path = path.queryParam("brokerId", brokerId.get());
-        }
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        asyncGetRequest(path,
-                new InvocationCallback<String>() {
-                    @Override
-                    public void completed(String result) {
-                        if (!"ok".equalsIgnoreCase(result.trim())) {
-                            future.completeExceptionally(
-                                    new PulsarAdminException("Healthcheck returned unexpected result: " + result));
-                        } else {
-                            future.complete(null);
-                        }
-                    }
-
-                    @Override
-                    public void failed(Throwable throwable) {
-                        future.completeExceptionally(getApiException(throwable.getCause()));
-                    }
-                });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> shutDownBrokerGracefully(int maxConcurrentUnloadPerSec,
-                                                            boolean forcedTerminateTopic) {
-        WebTarget path = adminBrokers.path("shutdown")
-                .queryParam("maxConcurrentUnloadPerSec", maxConcurrentUnloadPerSec)
-                .queryParam("forcedTerminateTopic", forcedTerminateTopic);
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> shutDownBrokerGracefully(int maxConcurrentUnloadPerSec, boolean forcedTerminateTopic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getVersion() throws PulsarAdminException {
-        return sync(this::getVersionAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<String> getVersionAsync() {
-        WebTarget path = adminBrokers.path("version");
-
-        return asyncGetRequest(path, new FutureCallback<String>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

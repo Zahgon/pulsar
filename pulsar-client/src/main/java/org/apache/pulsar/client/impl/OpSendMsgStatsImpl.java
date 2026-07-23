@@ -22,52 +22,60 @@ import lombok.Builder;
 
 @Builder
 public class OpSendMsgStatsImpl implements OpSendMsgStats {
+
     private long uncompressedSize;
+
     private long sequenceId;
+
     private int retryCount;
+
     private long batchSizeByte;
+
     private int numMessagesInBatch;
+
     private long highestSequenceId;
+
     private int totalChunks;
+
     private int chunkId;
 
     @Override
     public long getUncompressedSize() {
-        return uncompressedSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getSequenceId() {
-        return sequenceId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getRetryCount() {
-        return retryCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getBatchSizeByte() {
-        return batchSizeByte;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumMessagesInBatch() {
-        return numMessagesInBatch;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getHighestSequenceId() {
-        return highestSequenceId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getTotalChunks() {
-        return totalChunks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getChunkId() {
-        return chunkId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -42,13 +42,18 @@ public class FileConfigStore implements ConfigStore {
     @Data
     @NoArgsConstructor
     public static class FileConfig {
+
         private LinkedHashMap<String, ConfigEntry> configs = new LinkedHashMap<>();
+
         private String last;
     }
 
     private final ObjectMapper mapper = new ObjectMapper();
+
     private final File file;
+
     private final ConfigEntry defaultConfig;
+
     private FileConfig fileConfig;
 
     public FileConfigStore(File file, ConfigEntry defaultConfig) throws IOException {
@@ -67,7 +72,7 @@ public class FileConfigStore implements ConfigStore {
     }
 
     private void read() throws IOException {
-        try (final BufferedInputStream buffered = new BufferedInputStream(new FileInputStream(file));) {
+        try (final BufferedInputStream buffered = new BufferedInputStream(new FileInputStream(file))) {
             try {
                 fileConfig = mapper.readValue(buffered, FileConfig.class);
             } catch (MismatchedInputException mismatchedInputException) {
@@ -77,60 +82,38 @@ public class FileConfigStore implements ConfigStore {
     }
 
     private void write() throws IOException {
-        try (final BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(new FileOutputStream(file));) {
+        try (final BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(new FileOutputStream(file))) {
             mapper.writeValue(bufferedOutputStream, fileConfig);
         }
     }
 
     @Override
     public void putConfig(ConfigEntry entry) throws IOException {
-        if (DEFAULT_CONFIG.equals(entry.getName())) {
-            throw new IllegalArgumentException("'" + DEFAULT_CONFIG + "' can't be modified.");
-        }
-        ConfigStore.cleanupValue(entry);
-        fileConfig.configs.put(entry.getName(), entry);
-        write();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ConfigEntry getConfig(String name) {
-        if (DEFAULT_CONFIG.equals(name)) {
-            return defaultConfig;
-        }
-        return fileConfig.configs.get(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void deleteConfig(String name) throws IOException{
-        if (DEFAULT_CONFIG.equals(name)) {
-            throw new IllegalArgumentException("'" + DEFAULT_CONFIG + "' can't be deleted.");
-        }
-        final ConfigEntry old = fileConfig.configs.remove(name);
-        if (old != null) {
-            write();
-        }
+    public void deleteConfig(String name) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<ConfigEntry> listConfigs() {
-        List<ConfigEntry> all = new ArrayList<>(fileConfig.configs.values());
-        if (defaultConfig != null) {
-            all.add(0, defaultConfig);
-        }
-        return all;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLastUsed(String name) throws IOException {
-        fileConfig.last = name;
-        write();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ConfigEntry getLastUsed() throws IOException {
-        if (fileConfig.last != null) {
-            return getConfig(fileConfig.last);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

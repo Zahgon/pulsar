@@ -43,44 +43,38 @@ public final class AuthPoliciesImpl implements AuthPolicies {
     private Map<String, Set<String>> subscriptionAuthentication = new TreeMap<>();
 
     public static AuthPolicies.Builder builder() {
-        return new AuthPoliciesImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public static class AuthPoliciesImplBuilder implements AuthPolicies.Builder {
+
         private Map<String, Set<AuthAction>> namespaceAuthentication = new TreeMap<>();
-        private Map<String, Map<String, Set<AuthAction>>> topicAuthentication = new TreeMap<>();;
-        private Map<String, Set<String>> subscriptionAuthentication = new TreeMap<>();;
+
+        private Map<String, Map<String, Set<AuthAction>>> topicAuthentication = new TreeMap<>();
+
+        private Map<String, Set<String>> subscriptionAuthentication = new TreeMap<>();
 
         AuthPoliciesImplBuilder() {
         }
 
-        public AuthPoliciesImplBuilder namespaceAuthentication(
-                Map<String, Set<AuthAction>> namespaceAuthentication) {
-            this.namespaceAuthentication = namespaceAuthentication;
-            return this;
+        public AuthPoliciesImplBuilder namespaceAuthentication(Map<String, Set<AuthAction>> namespaceAuthentication) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public AuthPoliciesImplBuilder topicAuthentication(
-                Map<String, Map<String, Set<AuthAction>>> topicAuthentication) {
-            this.topicAuthentication = topicAuthentication;
-            return this;
+        public AuthPoliciesImplBuilder topicAuthentication(Map<String, Map<String, Set<AuthAction>>> topicAuthentication) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public AuthPoliciesImplBuilder subscriptionAuthentication(
-                Map<String, Set<String>> subscriptionAuthentication) {
-            this.subscriptionAuthentication = subscriptionAuthentication;
-            return this;
+        public AuthPoliciesImplBuilder subscriptionAuthentication(Map<String, Set<String>> subscriptionAuthentication) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public AuthPoliciesImpl build() {
-            return new AuthPoliciesImpl(namespaceAuthentication, topicAuthentication, subscriptionAuthentication);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String toString() {
-            return "AuthPoliciesImpl.AuthPoliciesImplBuilder(namespaceAuthentication=" + this.namespaceAuthentication
-                    + ", topicAuthentication=" + this.topicAuthentication + ", subscriptionAuthentication="
-                    + this.subscriptionAuthentication + ")";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

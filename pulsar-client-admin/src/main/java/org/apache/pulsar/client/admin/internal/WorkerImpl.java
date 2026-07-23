@@ -38,6 +38,7 @@ import org.apache.pulsar.common.stats.Metrics;
 public class WorkerImpl extends BaseResource implements Worker {
 
     private final WebTarget workerStats;
+
     private final WebTarget worker;
 
     public WorkerImpl(WebTarget web, Authentication auth, long requestTimeoutMs) {
@@ -48,68 +49,61 @@ public class WorkerImpl extends BaseResource implements Worker {
 
     @Override
     public List<WorkerFunctionInstanceStats> getFunctionsStats() throws PulsarAdminException {
-        return sync(() -> getFunctionsStatsAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<WorkerFunctionInstanceStats>> getFunctionsStatsAsync() {
-        WebTarget path = workerStats.path("functionsmetrics");
-        return asyncGetRequest(path, new GenericType<List<WorkerFunctionInstanceStats>>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Collection<Metrics> getMetrics() throws PulsarAdminException {
-        return sync(() -> getMetricsAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Collection<Metrics>> getMetricsAsync() {
-        WebTarget path = workerStats.path("metrics");
-        return asyncGetRequest(path, new GenericType<List<Metrics>>() {})
-                .thenApply(list -> list);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<WorkerInfo> getCluster() throws PulsarAdminException {
-        return sync(() -> getClusterAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<WorkerInfo>> getClusterAsync() {
-        WebTarget path = worker.path("cluster");
-        return asyncGetRequest(path, new GenericType<List<WorkerInfo>>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public WorkerInfo getClusterLeader() throws PulsarAdminException {
-        return sync(() -> getClusterLeaderAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<WorkerInfo> getClusterLeaderAsync() {
-        WebTarget path = worker.path("cluster").path("leader");
-        return asyncGetRequest(path, new GenericType<WorkerInfo>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, Collection<String>> getAssignments() throws PulsarAdminException {
-        return sync(() -> getAssignmentsAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, Collection<String>>> getAssignmentsAsync() {
-        WebTarget path = worker.path("assignments");
-        return asyncGetRequest(path, new GenericType<Map<String, Collection<String>>>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void rebalance() throws PulsarAdminException {
-        sync(this::rebalanceAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> rebalanceAsync() {
-        final WebTarget path = worker.path("rebalance");
-        return asyncPutRequest(path,  Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

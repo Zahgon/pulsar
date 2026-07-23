@@ -52,73 +52,12 @@ public class AdditionalServlets implements AutoCloseable {
         this.servlets = servlets;
     }
 
-    /**
-     * Load the additional servlet for the given <tt>servlet name</tt> list.
-     *
-     * @param conf the pulsar service configuration
-     * @return the collection of additional servlet
-     */
     public static AdditionalServlets load(PulsarConfiguration conf) throws IOException {
-        String additionalServletDirectory = conf.getProperties().getProperty(ADDITIONAL_SERVLET_DIRECTORY);
-        if (additionalServletDirectory == null) {
-            // Compatible with the current proxy configuration
-            additionalServletDirectory = conf.getProperties().getProperty(PROXY_ADDITIONAL_SERVLET_DIRECTORY);
-        }
-
-        String additionalServlets = conf.getProperties().getProperty(ADDITIONAL_SERVLETS);
-        if (additionalServlets == null) {
-            additionalServlets = conf.getProperties().getProperty(PROXY_ADDITIONAL_SERVLETS);
-        }
-
-        String narExtractionDirectory = conf.getProperties().getProperty(NAR_EXTRACTION_DIRECTORY);
-        if (StringUtils.isBlank(narExtractionDirectory)) {
-            narExtractionDirectory = NarClassLoader.DEFAULT_NAR_EXTRACTION_DIR;
-        }
-
-        if (additionalServletDirectory == null || additionalServlets == null) {
-            return null;
-        }
-
-        String[] additionalServletsList = additionalServlets.split(",");
-        if (additionalServletsList.length == 0) {
-            return null;
-        }
-
-        AdditionalServletDefinitions definitions =
-                AdditionalServletUtils.searchForServlets(additionalServletDirectory
-                        , narExtractionDirectory);
-        ImmutableMap.Builder<String, AdditionalServletWithClassLoader> builder = ImmutableMap.builder();
-
-        for (String servletName : additionalServletsList) {
-            AdditionalServletMetadata definition = definitions.servlets().get(servletName);
-            if (null == definition) {
-                throw new RuntimeException("No additional servlet is found for name `" + servletName
-                        + "`. Available additional servlet are : " + definitions.servlets());
-            }
-
-            AdditionalServletWithClassLoader servletWithClassLoader;
-            try {
-                servletWithClassLoader = AdditionalServletUtils.load(definition, narExtractionDirectory);
-                if (servletWithClassLoader != null) {
-                    builder.put(servletName, servletWithClassLoader);
-                }
-                log.info("Successfully loaded additional servlet for name `{}`", servletName);
-            } catch (IOException e) {
-                log.error("Failed to load the additional servlet for name `" + servletName + "`", e);
-                throw new RuntimeException("Failed to load the additional servlet for name `" + servletName + "`");
-            }
-        }
-
-        Map<String, AdditionalServletWithClassLoader> servlets = builder.build();
-        if (!servlets.isEmpty()) {
-            return new AdditionalServlets(servlets);
-        }
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        servlets.values().forEach(AdditionalServletWithClassLoader::close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

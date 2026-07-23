@@ -19,10 +19,14 @@
 package org.apache.bookkeeper.mledger;
 
 public interface EntryReadCountHandler {
+
     int getExpectedReadCount();
+
     void incrementExpectedReadCount();
+
     void markRead();
+
     default boolean hasExpectedReads() {
-        return getExpectedReadCount() >= 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

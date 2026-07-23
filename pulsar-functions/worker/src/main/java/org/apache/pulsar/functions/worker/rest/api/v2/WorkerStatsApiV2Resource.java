@@ -52,30 +52,24 @@ public class WorkerStatsApiV2Resource implements Supplier<WorkerService> {
     public static final String ATTRIBUTE_WORKERSTATS_SERVICE = "worker-stats";
 
     private WorkerService workerService;
+
     @Context
     protected ServletContext servletContext;
+
     @Context
     protected HttpServletRequest httpRequest;
 
     @Override
     public synchronized WorkerService get() {
-        if (this.workerService == null) {
-            this.workerService = (WorkerService) servletContext.getAttribute(ATTRIBUTE_WORKERSTATS_SERVICE);
-        }
-        return this.workerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Workers<? extends WorkerService> workers() {
-        return get().getWorkers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     AuthenticationParameters authParams() {
-        return AuthenticationParameters.builder()
-                .clientRole(clientAppId())
-                .originalPrincipal(httpRequest.getHeader(FunctionApiResource.ORIGINAL_PRINCIPAL_HEADER))
-                .clientAuthenticationDataSource((AuthenticationDataSource)
-                        httpRequest.getAttribute(AuthenticationFilter.AuthenticatedDataAttributeName))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -83,40 +77,24 @@ public class WorkerStatsApiV2Resource implements Supplier<WorkerService> {
      */
     @Deprecated
     public String clientAppId() {
-        return httpRequest != null
-                ? (String) httpRequest.getAttribute(AuthenticationFilter.AuthenticatedRoleAttributeName)
-                : null;
+        return httpRequest != null ? (String) httpRequest.getAttribute(AuthenticationFilter.AuthenticatedRoleAttributeName) : null;
     }
 
     @GET
     @Path("/metrics")
-    @ApiOperation(
-            value = "Gets the metrics for Monitoring",
-            notes = "Request should be executed by Monitoring agent on each worker to fetch the worker-metrics",
-            response = org.apache.pulsar.common.stats.Metrics.class,
-            responseContainer = "List")
-    @ApiResponses(value = {
-            @ApiResponse(code = 401, message = "Don't have admin permission"),
-            @ApiResponse(code = 503, message = "Worker service is not running")
-    })
+    @ApiOperation(value = "Gets the metrics for Monitoring", notes = "Request should be executed by Monitoring agent on each worker to fetch the worker-metrics", response = org.apache.pulsar.common.stats.Metrics.class, responseContainer = "List")
+    @ApiResponses(value = { @ApiResponse(code = 401, message = "Don't have admin permission"), @ApiResponse(code = 503, message = "Worker service is not running") })
     @Produces(MediaType.APPLICATION_JSON)
     public List<org.apache.pulsar.common.stats.Metrics> getMetrics() throws Exception {
-        return workers().getWorkerMetrics(authParams());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/functionsmetrics")
-    @ApiOperation(
-            value = "Get metrics for all functions owned by worker",
-            notes = "Requested should be executed by Monitoring agent on each worker to fetch the metrics",
-            response = WorkerFunctionInstanceStats.class,
-            responseContainer = "List")
-    @ApiResponses(value = {
-            @ApiResponse(code = 401, message = "Don't have admin permission"),
-            @ApiResponse(code = 503, message = "Worker service is not running")
-    })
+    @ApiOperation(value = "Get metrics for all functions owned by worker", notes = "Requested should be executed by Monitoring agent on each worker to fetch the metrics", response = WorkerFunctionInstanceStats.class, responseContainer = "List")
+    @ApiResponses(value = { @ApiResponse(code = 401, message = "Don't have admin permission"), @ApiResponse(code = 503, message = "Worker service is not running") })
     @Produces(MediaType.APPLICATION_JSON)
     public List<WorkerFunctionInstanceStats> getStats() throws IOException {
-        return workers().getFunctionsMetrics(authParams());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

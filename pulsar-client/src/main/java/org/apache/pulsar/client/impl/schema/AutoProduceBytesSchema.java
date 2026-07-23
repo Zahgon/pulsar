@@ -34,7 +34,9 @@ public class AutoProduceBytesSchema<T> implements Schema<byte[]> {
 
     @Setter
     private volatile boolean requireSchemaValidation = true;
+
     private volatile Schema<T> schema;
+
     private final boolean userProvidedSchema;
 
     public AutoProduceBytesSchema() {
@@ -45,9 +47,7 @@ public class AutoProduceBytesSchema<T> implements Schema<byte[]> {
         this.schema = schema;
         this.userProvidedSchema = true;
         SchemaInfo schemaInfo = schema.getSchemaInfo();
-        this.requireSchemaValidation = schemaInfo != null
-                                       && schemaInfo.getType() != SchemaType.BYTES
-                                       && schemaInfo.getType() != SchemaType.NONE;
+        this.requireSchemaValidation = schemaInfo != null && schemaInfo.getType() != SchemaType.BYTES && schemaInfo.getType() != SchemaType.NONE;
     }
 
     private AutoProduceBytesSchema(AutoProduceBytesSchema<T> other) {
@@ -57,10 +57,7 @@ public class AutoProduceBytesSchema<T> implements Schema<byte[]> {
     }
 
     public void setSchema(Schema<T> schema) {
-        this.schema = schema;
-        this.requireSchemaValidation = schema.getSchemaInfo() != null
-            && SchemaType.BYTES != schema.getSchemaInfo().getType()
-            && SchemaType.NONE != schema.getSchemaInfo().getType();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void ensureSchemaInitialized() {
@@ -68,67 +65,40 @@ public class AutoProduceBytesSchema<T> implements Schema<byte[]> {
     }
 
     public boolean schemaInitialized() {
-        return schema != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasUserProvidedSchema() {
-        return userProvidedSchema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(byte[] message) {
-        ensureSchemaInitialized();
-
-        schema.validate(message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] encode(byte[] message) {
-        ensureSchemaInitialized();
-
-        if (requireSchemaValidation) {
-            // verify if the message can be decoded by the underlying schema
-            Schema<T> localSchema = schema;
-            if (localSchema instanceof KeyValueSchema && ((KeyValueSchema) localSchema).getKeyValueEncodingType()
-                    .equals(KeyValueEncodingType.SEPARATED)) {
-                ((KeyValueSchema) localSchema).getValueSchema().validate(message);
-            } else {
-                localSchema.validate(message);
-            }
-        }
-
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] decode(byte[] bytes, byte[] schemaVersion) {
-        ensureSchemaInitialized();
-
-        if (requireSchemaValidation) {
-            // verify the message can be detected by the underlying schema
-            schema.decode(bytes, schemaVersion);
-        }
-
-        return bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        ensureSchemaInitialized();
-
-        return schema.getSchemaInfo();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getNativeSchema() {
-        return Optional
-                .ofNullable(schema)
-                .map(s->s.getNativeSchema())
-                .orElse(Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<byte[]> clone() {
-        return new AutoProduceBytesSchema<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

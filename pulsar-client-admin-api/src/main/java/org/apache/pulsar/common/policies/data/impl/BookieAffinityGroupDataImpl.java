@@ -32,30 +32,29 @@ import org.apache.pulsar.common.policies.data.BookieAffinityGroupData;
 public final class BookieAffinityGroupDataImpl implements BookieAffinityGroupData {
 
     private String bookkeeperAffinityGroupPrimary;
+
     private String bookkeeperAffinityGroupSecondary;
 
     public static BookieAffinityGroupDataImplBuilder builder() {
-        return new BookieAffinityGroupDataImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class BookieAffinityGroupDataImplBuilder implements BookieAffinityGroupData.Builder {
+
         private String bookkeeperAffinityGroupPrimary;
+
         private String bookkeeperAffinityGroupSecondary;
 
-        public BookieAffinityGroupDataImplBuilder bookkeeperAffinityGroupPrimary(
-                String bookkeeperAffinityGroupPrimary) {
-            this.bookkeeperAffinityGroupPrimary = bookkeeperAffinityGroupPrimary;
-            return this;
+        public BookieAffinityGroupDataImplBuilder bookkeeperAffinityGroupPrimary(String bookkeeperAffinityGroupPrimary) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public BookieAffinityGroupDataImplBuilder bookkeeperAffinityGroupSecondary(
-                String bookkeeperAffinityGroupSecondary) {
-            this.bookkeeperAffinityGroupSecondary = bookkeeperAffinityGroupSecondary;
-            return this;
+        public BookieAffinityGroupDataImplBuilder bookkeeperAffinityGroupSecondary(String bookkeeperAffinityGroupSecondary) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BookieAffinityGroupDataImpl build() {
-            return new BookieAffinityGroupDataImpl(bookkeeperAffinityGroupPrimary, bookkeeperAffinityGroupSecondary);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

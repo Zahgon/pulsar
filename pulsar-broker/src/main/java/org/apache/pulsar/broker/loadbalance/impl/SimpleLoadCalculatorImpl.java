@@ -27,20 +27,11 @@ public class SimpleLoadCalculatorImpl implements LoadCalculator {
 
     @Override
     public ResourceDescription getResourceDescription(ServiceRequest srvRequest) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recalibrateResourceUsagePerServiceUnit(LoadReport loadReport) {
-        // Based on each load report, calculate the average resource required by each service request characteristics
-        // i.e. from the load report, we calculate that # of topics and # of consumers are related to memory
-        // usage, # of msg/s is counted toward NIC inbw and outbw and CPU, # of connections are related to the # of
-        // threads, etc.
-        // For example, based on the the current usage number of CPU on the broker and the total # of msg/s in all
-        // ServiceUnit reports, we can estimate that 1 msg/s is corresponding to 0.5% CPU at average.
-        // Hence, the resourceUsageCalibers will need to record that per 1 ServiceUnit feature of "msgInRate", the
-        // calibrated resource cost is:
-        // "msgInRate" => { "CPU": 0.5, "NIC-inbw": 200 }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

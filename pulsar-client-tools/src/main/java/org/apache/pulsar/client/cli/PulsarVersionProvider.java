@@ -22,8 +22,9 @@ import org.apache.pulsar.PulsarVersion;
 import picocli.CommandLine.IVersionProvider;
 
 public class PulsarVersionProvider implements IVersionProvider {
+
     @Override
     public String[] getVersion() {
-        return new String[]{"Current version of pulsar client is: " + PulsarVersion.getVersion()};
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

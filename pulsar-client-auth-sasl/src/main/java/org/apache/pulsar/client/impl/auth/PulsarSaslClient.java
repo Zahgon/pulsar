@@ -43,17 +43,17 @@ import org.apache.pulsar.common.sasl.SaslConstants;
  */
 @Slf4j
 public class PulsarSaslClient {
+
     private final SaslClient saslClient;
+
     private final Subject clientSubject;
 
     public PulsarSaslClient(String serverHostname, String serverType, Subject subject) throws SaslException {
         checkArgument(subject != null, "Cannot create SASL client with NULL JAAS subject");
         checkArgument(!Strings.isNullOrEmpty(serverHostname), "Cannot create SASL client with NUll server name");
-        if (!serverType.equals(SaslConstants.SASL_BROKER_PROTOCOL) && !serverType
-                                                                           .equals(SaslConstants.SASL_PROXY_PROTOCOL)) {
+        if (!serverType.equals(SaslConstants.SASL_BROKER_PROTOCOL) && !serverType.equals(SaslConstants.SASL_PROXY_PROTOCOL)) {
             log.warn("The server type {} is not recommended", serverType);
         }
-
         String serverPrincipal = serverType.toLowerCase() + "/" + serverHostname;
         this.clientSubject = subject;
         if (clientSubject.getPrincipals().isEmpty()) {
@@ -62,72 +62,42 @@ public class PulsarSaslClient {
         // GSSAPI/Kerberos
         final Object[] principals = clientSubject.getPrincipals().toArray();
         final Principal clientPrincipal = (Principal) principals[0];
-
         final KerberosName clientKerberosName = new KerberosName(clientPrincipal.getName());
         KerberosName serviceKerberosName = new KerberosName(serverPrincipal + "@" + clientKerberosName.getRealm());
         final String serviceName = serviceKerberosName.getServiceName();
         final String serviceHostname = serviceKerberosName.getHostName();
         final String clientPrincipalName = clientKerberosName.toString();
-        log.info("Using JAAS/SASL/GSSAPI auth to connect to server Principal {},",
-            serverPrincipal);
-
+        log.info("Using JAAS/SASL/GSSAPI auth to connect to server Principal {},", serverPrincipal);
         try {
             this.saslClient = Subject.doAs(clientSubject, new PrivilegedExceptionAction<SaslClient>() {
+
                 @Override
                 public SaslClient run() throws SaslException {
-                    String[] mechs = {"GSSAPI"};
-                    return Sasl.createSaslClient(mechs, clientPrincipalName, serviceName, serviceHostname, null,
-                        new ClientCallbackHandler());
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         } catch (PrivilegedActionException err) {
             log.error("GSSAPI client error", err.getCause());
             throw new SaslException("error while booting GSSAPI client", err.getCause());
         }
-
         if (saslClient == null) {
             throw new SaslException("Cannot create JVM SASL Client");
         }
-
     }
 
     public AuthData evaluateChallenge(final AuthData saslToken) throws AuthenticationException {
-        if (saslToken == null) {
-            throw new AuthenticationException("saslToken is null");
-        }
-        try {
-            if (clientSubject != null) {
-                final byte[] retval = Subject.doAs(clientSubject, new PrivilegedExceptionAction<byte[]>() {
-                    @Override
-                    public byte[] run() throws SaslException {
-                        return saslClient.evaluateChallenge(saslToken.getBytes());
-                    }
-                });
-                return AuthData.of(retval);
-
-            } else {
-                return AuthData.of(saslClient.evaluateChallenge(saslToken.getBytes()));
-            }
-        } catch (Exception e) {
-            log.error("SASL error", e.getCause());
-            throw new AuthenticationException("SASL/JAAS error" + e.getCause());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasInitialResponse() {
-        return saslClient.hasInitialResponse();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static class ClientCallbackHandler implements CallbackHandler {
+
         @Override
         public void handle(Callback[] callbacks) throws UnsupportedCallbackException {
-            for (Callback callback : callbacks) {
-                if (callback instanceof AuthorizeCallback) {
-                    handleAuthorizeCallback((AuthorizeCallback) callback);
-                } else {
-                    throw new UnsupportedCallbackException(callback, "Unrecognized SASL GSSAPI Client Callback.");
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void handleAuthorizeCallback(AuthorizeCallback ac) {
@@ -141,14 +111,11 @@ public class PulsarSaslClient {
             if (ac.isAuthorized()) {
                 ac.setAuthorizedID(authzid);
             }
-            log.info("Successfully authenticated. authenticationID: {};  authorizationID: {}.",
-                authid, authzid);
+            log.info("Successfully authenticated. authenticationID: {};  authorizationID: {}.", authid, authzid);
         }
     }
 
-
     public boolean isComplete() {
-        return saslClient.isComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

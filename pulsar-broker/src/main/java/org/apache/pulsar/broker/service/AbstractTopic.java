@@ -105,6 +105,7 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     protected static final long POLICY_UPDATE_FAILURE_RETRY_TIME_SECONDS = 60;
 
     protected final String topic;
+
     protected final NamespaceName namespace;
 
     // Reference to the CompletableFuture returned when creating this topic in BrokerService.
@@ -149,37 +150,43 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     protected volatile Boolean isAllowAutoUpdateSchema;
 
     protected volatile PublishRateLimiter topicPublishRateLimiter;
+
     protected volatile ResourceGroupPublishLimiter resourceGroupPublishLimiter;
 
     @Getter
     protected boolean resourceGroupRateLimitingEnabled;
 
     private LongAdder bytesInCounter = new LongAdder();
+
     private LongAdder msgInCounter = new LongAdder();
+
     private LongAdder systemTopicBytesInCounter = new LongAdder();
+
     private final LongAdder filteredEntriesCounter = new LongAdder();
 
-    private static final AtomicLongFieldUpdater<AbstractTopic> RATE_LIMITED_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(AbstractTopic.class, "publishRateLimitedTimes");
+    private static final AtomicLongFieldUpdater<AbstractTopic> RATE_LIMITED_UPDATER = AtomicLongFieldUpdater.newUpdater(AbstractTopic.class, "publishRateLimitedTimes");
+
     protected volatile long publishRateLimitedTimes = 0L;
-    private static final AtomicLongFieldUpdater<AbstractTopic> TOTAL_RATE_LIMITED_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(AbstractTopic.class, "totalPublishRateLimitedCounter");
+
+    private static final AtomicLongFieldUpdater<AbstractTopic> TOTAL_RATE_LIMITED_UPDATER = AtomicLongFieldUpdater.newUpdater(AbstractTopic.class, "totalPublishRateLimitedCounter");
+
     protected volatile long totalPublishRateLimitedCounter = 0L;
 
-    private static final AtomicIntegerFieldUpdater<AbstractTopic> USER_CREATED_PRODUCER_COUNTER_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(AbstractTopic.class, "userCreatedProducerCount");
+    private static final AtomicIntegerFieldUpdater<AbstractTopic> USER_CREATED_PRODUCER_COUNTER_UPDATER = AtomicIntegerFieldUpdater.newUpdater(AbstractTopic.class, "userCreatedProducerCount");
+
     protected volatile int userCreatedProducerCount = 0;
 
     protected volatile Optional<Long> topicEpoch = Optional.empty();
+
     private volatile boolean hasExclusiveProducer;
+
     // pointer to the exclusive producer
     private volatile String exclusiveProducerName;
 
-    private final Queue<Pair<Producer, CompletableFuture<Optional<Long>>>> waitingExclusiveProducers =
-            new ConcurrentLinkedQueue<>();
+    private final Queue<Pair<Producer, CompletableFuture<Optional<Long>>>> waitingExclusiveProducers = new ConcurrentLinkedQueue<>();
 
-    private static final AtomicLongFieldUpdater<AbstractTopic> USAGE_COUNT_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(AbstractTopic.class, "usageCount");
+    private static final AtomicLongFieldUpdater<AbstractTopic> USAGE_COUNT_UPDATER = AtomicLongFieldUpdater.newUpdater(AbstractTopic.class, "usageCount");
+
     private volatile long usageCount = 0;
 
     // Effective per-subscription policies, merged from the local and global topic policies with local precedence.
@@ -190,19 +197,31 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     // subscriptionPolicies is volatile because it is read on dispatch threads (getSubscriptionDispatchRate) while it
     // is updated on the policy-update thread. localSubscriptionPolicies/globalSubscriptionPolicies are only ever read
     // and written on the (single) policy-update thread, so they don't need to be volatile.
-    private volatile Map<String/*subscription*/, SubscriptionPolicies> subscriptionPolicies = Collections.emptyMap();
-    private Map<String/*subscription*/, SubscriptionPolicies> localSubscriptionPolicies = Collections.emptyMap();
-    private Map<String/*subscription*/, SubscriptionPolicies> globalSubscriptionPolicies = Collections.emptyMap();
+    private volatile Map<String, SubscriptionPolicies> /*subscription*/
+    subscriptionPolicies = Collections.emptyMap();
+
+    private Map<String, SubscriptionPolicies> /*subscription*/
+    localSubscriptionPolicies = Collections.emptyMap();
+
+    private Map<String, SubscriptionPolicies> /*subscription*/
+    globalSubscriptionPolicies = Collections.emptyMap();
 
     protected final LongAdder msgOutFromRemovedSubscriptions = new LongAdder();
+
     protected final LongAdder bytesOutFromRemovedSubscriptions = new LongAdder();
+
     protected final LongAdder bytesOutFromRemovedSystemSubscriptions = new LongAdder();
+
     protected volatile Pair<String, List<EntryFilter>> entryFilters;
+
     protected volatile boolean transferring = false;
+
     private volatile List<PublishRateLimiter> activeRateLimiters;
+
     protected final Clock clock;
 
     protected Set<String> additionalSystemCursorNames = new TreeSet<>();
+
     private final ExecutorService topicPoliciesNotifyThread;
 
     public AbstractTopic(String topic, BrokerService brokerService) {
@@ -211,59 +230,51 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
         // Pin the per-topic policies-notify thread once. BrokerService#getTopicPoliciesNotifyThread centralizes
         // the topic-to-thread mapping so it stays consistent with SystemTopicBasedTopicPoliciesService. In unit
         // tests that construct topics with a mock BrokerService this returns null (the thread is unused there).
-        this.topicPoliciesNotifyThread =
-                brokerService.getTopicPoliciesNotifyThread(TopicName.getPartitionedTopicName(topic));
+        this.topicPoliciesNotifyThread = brokerService.getTopicPoliciesNotifyThread(TopicName.getPartitionedTopicName(topic));
         this.clock = brokerService.getClock();
         this.brokerService = brokerService;
         this.producers = new ConcurrentHashMap<>();
         this.isFenced = false;
         ServiceConfiguration config = brokerService.pulsar().getConfiguration();
         this.replicatorPrefix = config.getReplicatorPrefix();
-
         topicPolicies = new HierarchyTopicPolicies();
         updateTopicPolicyByBrokerConfig();
-
         this.lastActive = System.nanoTime();
-        topicPublishRateLimiter = new PublishRateLimiterImpl(brokerService.getPulsar().getMonotonicClock(),
-            producer -> {
-                producer.getCnx().getThrottleTracker().markThrottled(ThrottleType.TopicPublishRate);
-            }, producer -> {
-                producer.getCnx().getThrottleTracker().unmarkThrottled(ThrottleType.TopicPublishRate);
-            });
+        topicPublishRateLimiter = new PublishRateLimiterImpl(brokerService.getPulsar().getMonotonicClock(), producer -> {
+            producer.getCnx().getThrottleTracker().markThrottled(ThrottleType.TopicPublishRate);
+        }, producer -> {
+            producer.getCnx().getThrottleTracker().unmarkThrottled(ThrottleType.TopicPublishRate);
+        });
         updateActiveRateLimiters();
-
         additionalSystemCursorNames = brokerService.pulsar().getConfiguration().getAdditionalSystemCursorNames();
     }
 
     public SubscribeRate getSubscribeRate() {
-        return this.topicPolicies.getSubscribeRate().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DispatchRateImpl getSubscriptionDispatchRate(String subscriptionName) {
-        return Optional.ofNullable(subscriptionPolicies.get(subscriptionName))
-                .map(SubscriptionPolicies::getDispatchRate)
-                .map(DispatchRateImpl::normalize)
-                .orElse(this.topicPolicies.getSubscriptionDispatchRate().get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SchemaCompatibilityStrategy getSchemaCompatibilityStrategy() {
-        return this.topicPolicies.getSchemaCompatibilityStrategy().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DispatchRateImpl getDispatchRate() {
-        return this.topicPolicies.getDispatchRate().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public EntryFilters getEntryFiltersPolicy() {
-        return this.topicPolicies.getEntryFilters().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<EntryFilter> getEntryFilters() {
-        return this.entryFilters.getRight();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DispatchRateImpl getReplicatorDispatchRate() {
-        return this.topicPolicies.getReplicatorDispatchRate().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private SchemaCompatibilityStrategy formatSchemaCompatibilityStrategy(SchemaCompatibilityStrategy strategy) {
@@ -271,85 +282,12 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     }
 
     protected void updateTopicPolicy(TopicPolicies data) {
-        boolean isGlobalPolicies = data.isGlobalPolicies();
-        if (!isSystemTopic()) {
-            // Only use namespace level setting for system topic.
-            topicPolicies.getReplicationClusters().updateTopicValue(data.getReplicationClusters(), isGlobalPolicies);
-            topicPolicies.getSchemaCompatibilityStrategy()
-                    .updateTopicValue(formatSchemaCompatibilityStrategy(data.getSchemaCompatibilityStrategy()),
-                            isGlobalPolicies);
-        }
-        topicPolicies.getRetentionPolicies().updateTopicValue(data.getRetentionPolicies(), isGlobalPolicies);
-        topicPolicies.getDispatcherPauseOnAckStatePersistentEnabled()
-                .updateTopicValue(data.getDispatcherPauseOnAckStatePersistentEnabled(), isGlobalPolicies);
-        topicPolicies.getMaxSubscriptionsPerTopic()
-                .updateTopicValue(normalizeValue(data.getMaxSubscriptionsPerTopic()), isGlobalPolicies);
-        topicPolicies.getMaxUnackedMessagesOnConsumer()
-                .updateTopicValue(normalizeValue(data.getMaxUnackedMessagesOnConsumer()), isGlobalPolicies);
-        topicPolicies.getMaxUnackedMessagesOnSubscription()
-                .updateTopicValue(normalizeValue(data.getMaxUnackedMessagesOnSubscription()), isGlobalPolicies);
-        topicPolicies.getMaxProducersPerTopic().updateTopicValue(normalizeValue(data.getMaxProducerPerTopic()),
-                isGlobalPolicies);
-        topicPolicies.getMaxConsumerPerTopic().updateTopicValue(normalizeValue(data.getMaxConsumerPerTopic()),
-                isGlobalPolicies);
-        topicPolicies.getMaxConsumersPerSubscription()
-                .updateTopicValue(normalizeValue(data.getMaxConsumersPerSubscription()), isGlobalPolicies);
-        topicPolicies.getInactiveTopicPolicies().updateTopicValue(data.getInactiveTopicPolicies(), isGlobalPolicies);
-        topicPolicies.getDeduplicationEnabled().updateTopicValue(data.getDeduplicationEnabled(), isGlobalPolicies);
-        topicPolicies.getDeduplicationSnapshotIntervalSeconds().updateTopicValue(
-                data.getDeduplicationSnapshotIntervalSeconds(), isGlobalPolicies);
-        topicPolicies.getSubscriptionTypesEnabled().updateTopicValue(
-                CollectionUtils.isEmpty(data.getSubscriptionTypesEnabled()) ? null :
-                        EnumSet.copyOf(data.getSubscriptionTypesEnabled()), isGlobalPolicies);
-        Arrays.stream(BacklogQuota.BacklogQuotaType.values()).forEach(type ->
-                this.topicPolicies.getBackLogQuotaMap().get(type).updateTopicValue(
-                        data.getBackLogQuotaMap() == null ? null : data.getBackLogQuotaMap().get(type.toString()),
-                        isGlobalPolicies));
-        topicPolicies.getTopicMaxMessageSize().updateTopicValue(normalizeValue(data.getMaxMessageSize()),
-                isGlobalPolicies);
-        topicPolicies.getMessageTTLInSeconds().updateTopicValue(normalizeValue(data.getMessageTTLInSeconds()),
-                isGlobalPolicies);
-        topicPolicies.getSubscriptionExpirationTimeInMinutes()
-                .updateTopicValue(normalizeValue(data.getSubscriptionExpirationTimeInMinutes()), isGlobalPolicies);
-        topicPolicies.getPublishRate().updateTopicValue(PublishRate.normalize(data.getPublishRate()), isGlobalPolicies);
-        topicPolicies.getDelayedDeliveryEnabled().updateTopicValue(data.getDelayedDeliveryEnabled(), isGlobalPolicies);
-        topicPolicies.getReplicatorDispatchRate().updateTopicValue(
-            DispatchRateImpl.normalize(data.getReplicatorDispatchRate()), isGlobalPolicies);
-        topicPolicies.getDelayedDeliveryTickTimeMillis().updateTopicValue(data.getDelayedDeliveryTickTimeMillis(),
-                isGlobalPolicies);
-        topicPolicies.getDelayedDeliveryMaxDelayInMillis().updateTopicValue(data.getDelayedDeliveryMaxDelayInMillis(),
-                isGlobalPolicies);
-        topicPolicies.getSubscribeRate().updateTopicValue(
-                SubscribeRate.normalize(data.getSubscribeRate()), isGlobalPolicies);
-        topicPolicies.getSubscriptionDispatchRate().updateTopicValue(
-            DispatchRateImpl.normalize(data.getSubscriptionDispatchRate()), isGlobalPolicies);
-        topicPolicies.getCompactionThreshold().updateTopicValue(data.getCompactionThreshold(), isGlobalPolicies);
-        topicPolicies.getDispatchRate().updateTopicValue(DispatchRateImpl.normalize(data.getDispatchRate()),
-                isGlobalPolicies);
-        topicPolicies.getSchemaValidationEnforced().updateTopicValue(data.getSchemaValidationEnforced(),
-                isGlobalPolicies);
-        topicPolicies.getEntryFilters().updateTopicValue(data.getEntryFilters(), isGlobalPolicies);
-        topicPolicies.getDispatcherPauseOnAckStatePersistentEnabled()
-                .updateTopicValue(data.getDispatcherPauseOnAckStatePersistentEnabled(), isGlobalPolicies);
-
-        // Merge instead of assigning directly: keep the local and global per-subscription policies separately and
-        // recompute the effective map with local precedence, so applying the (default-empty) global map does not
-        // clear the local per-subscription policies during the local-before-global initialization.
-        if (isGlobalPolicies) {
-            globalSubscriptionPolicies = data.getSubscriptionPolicies();
-        } else {
-            localSubscriptionPolicies = data.getSubscriptionPolicies();
-        }
-        subscriptionPolicies = mergeSubscriptionPolicies(globalSubscriptionPolicies, localSubscriptionPolicies);
-
-        updateEntryFilters();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Merges the global and local per-subscription policies with local precedence: a subscription present in the
     // local policies keeps its local value; otherwise the global value (if any) is used.
-    private static Map<String, SubscriptionPolicies> mergeSubscriptionPolicies(
-            Map<String, SubscriptionPolicies> globalSubscriptionPolicies,
-            Map<String, SubscriptionPolicies> localSubscriptionPolicies) {
+    private static Map<String, SubscriptionPolicies> mergeSubscriptionPolicies(Map<String, SubscriptionPolicies> globalSubscriptionPolicies, Map<String, SubscriptionPolicies> localSubscriptionPolicies) {
         if (globalSubscriptionPolicies.isEmpty()) {
             return localSubscriptionPolicies;
         }
@@ -362,64 +300,7 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     }
 
     protected void updateTopicPolicyByNamespacePolicy(Policies namespacePolicies) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}]updateTopicPolicyByNamespacePolicy,data={}", topic, namespacePolicies);
-        }
-        if (!isSystemTopic()) {
-            updateNamespacePublishRate(namespacePolicies, brokerService.getPulsar().getConfig().getClusterName());
-            updateNamespaceDispatchRate(namespacePolicies, brokerService.getPulsar().getConfig().getClusterName());
-        }
-        topicPolicies.getRetentionPolicies().updateNamespaceValue(namespacePolicies.retention_policies);
-        topicPolicies.getCompactionThreshold().updateNamespaceValue(namespacePolicies.compaction_threshold);
-        topicPolicies.getReplicationClusters().updateNamespaceValue(
-                new ArrayList<>(CollectionUtils.emptyIfNull(namespacePolicies.replication_clusters)));
-        topicPolicies.getMaxUnackedMessagesOnConsumer()
-                .updateNamespaceValue(normalizeValue(namespacePolicies.max_unacked_messages_per_consumer));
-        topicPolicies.getMaxUnackedMessagesOnSubscription()
-                .updateNamespaceValue(normalizeValue(namespacePolicies.max_unacked_messages_per_subscription));
-        topicPolicies.getMessageTTLInSeconds()
-                .updateNamespaceValue(normalizeValue(namespacePolicies.message_ttl_in_seconds));
-        topicPolicies.getSubscriptionExpirationTimeInMinutes()
-                .updateNamespaceValue(normalizeValue(namespacePolicies.subscription_expiration_time_minutes));
-        topicPolicies.getMaxSubscriptionsPerTopic()
-                .updateNamespaceValue(normalizeValue(namespacePolicies.max_subscriptions_per_topic));
-        topicPolicies.getMaxProducersPerTopic()
-                .updateNamespaceValue(normalizeValue(namespacePolicies.max_producers_per_topic));
-        topicPolicies.getMaxConsumerPerTopic()
-                .updateNamespaceValue(normalizeValue(namespacePolicies.max_consumers_per_topic));
-        topicPolicies.getMaxConsumersPerSubscription()
-                .updateNamespaceValue(normalizeValue(namespacePolicies.max_consumers_per_subscription));
-        topicPolicies.getInactiveTopicPolicies().updateNamespaceValue(namespacePolicies.inactive_topic_policies);
-        topicPolicies.getDeduplicationEnabled().updateNamespaceValue(namespacePolicies.deduplicationEnabled);
-        topicPolicies.getDeduplicationSnapshotIntervalSeconds().updateNamespaceValue(
-                namespacePolicies.deduplicationSnapshotIntervalSeconds);
-        topicPolicies.getDelayedDeliveryEnabled().updateNamespaceValue(
-                Optional.ofNullable(namespacePolicies.delayed_delivery_policies)
-                        .map(DelayedDeliveryPolicies::isActive).orElse(null));
-        topicPolicies.getDelayedDeliveryTickTimeMillis().updateNamespaceValue(
-                Optional.ofNullable(namespacePolicies.delayed_delivery_policies)
-                        .map(DelayedDeliveryPolicies::getTickTime).orElse(null));
-        topicPolicies.getDelayedDeliveryMaxDelayInMillis().updateNamespaceValue(
-                Optional.ofNullable(namespacePolicies.delayed_delivery_policies)
-                        .map(DelayedDeliveryPolicies::getMaxDeliveryDelayInMillis).orElse(null));
-        topicPolicies.getSubscriptionTypesEnabled().updateNamespaceValue(
-                subTypeStringsToEnumSet(namespacePolicies.subscription_types_enabled));
-        updateNamespaceReplicatorDispatchRate(namespacePolicies,
-            brokerService.getPulsar().getConfig().getClusterName());
-        Arrays.stream(BacklogQuota.BacklogQuotaType.values()).forEach(
-                type -> this.topicPolicies.getBackLogQuotaMap().get(type)
-                        .updateNamespaceValue(MapUtils.getObject(namespacePolicies.backlog_quota_map, type)));
-        updateNamespaceSubscribeRate(namespacePolicies, brokerService.getPulsar().getConfig().getClusterName());
-        updateNamespaceSubscriptionDispatchRate(namespacePolicies,
-            brokerService.getPulsar().getConfig().getClusterName());
-        updateSchemaCompatibilityStrategyNamespaceValue(namespacePolicies);
-        topicPolicies.getSchemaValidationEnforced().updateNamespaceValue(namespacePolicies.schema_validation_enforced);
-        topicPolicies.getEntryFilters().updateNamespaceValue(namespacePolicies.entryFilters);
-
-        topicPolicies.getDispatcherPauseOnAckStatePersistentEnabled().updateNamespaceValue(
-                namespacePolicies.dispatcherPauseOnAckStatePersistentEnabled);
-
-        updateEntryFilters();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Integer normalizeValue(Integer policyValue) {
@@ -435,79 +316,55 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     }
 
     private void updateNamespaceSubscribeRate(Policies namespacePolicies, String cluster) {
-        topicPolicies.getSubscribeRate()
-            .updateNamespaceValue(SubscribeRate.normalize(namespacePolicies.clusterSubscribeRate.get(cluster)));
+        topicPolicies.getSubscribeRate().updateNamespaceValue(SubscribeRate.normalize(namespacePolicies.clusterSubscribeRate.get(cluster)));
     }
 
     private void updateNamespaceSubscriptionDispatchRate(Policies namespacePolicies, String cluster) {
-        topicPolicies.getSubscriptionDispatchRate()
-            .updateNamespaceValue(DispatchRateImpl.normalize(namespacePolicies.subscriptionDispatchRate.get(cluster)));
+        topicPolicies.getSubscriptionDispatchRate().updateNamespaceValue(DispatchRateImpl.normalize(namespacePolicies.subscriptionDispatchRate.get(cluster)));
     }
 
     private void updateNamespaceReplicatorDispatchRate(Policies namespacePolicies, String cluster) {
-        topicPolicies.getReplicatorDispatchRate()
-            .updateNamespaceValue(DispatchRateImpl.normalize(namespacePolicies.replicatorDispatchRate.get(cluster)));
+        topicPolicies.getReplicatorDispatchRate().updateNamespaceValue(DispatchRateImpl.normalize(namespacePolicies.replicatorDispatchRate.get(cluster)));
     }
 
-    private void updateSchemaCompatibilityStrategyNamespaceValue(Policies namespacePolicies){
+    private void updateSchemaCompatibilityStrategyNamespaceValue(Policies namespacePolicies) {
         if (isSystemTopic()) {
             return;
         }
-
         SchemaCompatibilityStrategy strategy = namespacePolicies.schema_compatibility_strategy;
         if (SchemaCompatibilityStrategy.isUndefined(namespacePolicies.schema_compatibility_strategy)) {
-            strategy = SchemaCompatibilityStrategy.fromAutoUpdatePolicy(
-                    namespacePolicies.schema_auto_update_compatibility_strategy);
+            strategy = SchemaCompatibilityStrategy.fromAutoUpdatePolicy(namespacePolicies.schema_auto_update_compatibility_strategy);
         }
-        topicPolicies.getSchemaCompatibilityStrategy()
-                .updateNamespaceValue(formatSchemaCompatibilityStrategy(strategy));
+        topicPolicies.getSchemaCompatibilityStrategy().updateNamespaceValue(formatSchemaCompatibilityStrategy(strategy));
     }
 
     private void updateNamespacePublishRate(Policies namespacePolicies, String cluster) {
-        topicPolicies.getPublishRate().updateNamespaceValue(
-            PublishRate.normalize(
-                namespacePolicies.publishMaxMessageRate != null
-                    ? namespacePolicies.publishMaxMessageRate.get(cluster)
-                    : null));
+        topicPolicies.getPublishRate().updateNamespaceValue(PublishRate.normalize(namespacePolicies.publishMaxMessageRate != null ? namespacePolicies.publishMaxMessageRate.get(cluster) : null));
     }
 
     private void updateTopicPolicyByBrokerConfig() {
         ServiceConfiguration config = brokerService.pulsar().getConfiguration();
-        topicPolicies.getInactiveTopicPolicies().updateBrokerValue(new InactiveTopicPolicies(
-                config.getBrokerDeleteInactiveTopicsMode(),
-                config.getBrokerDeleteInactiveTopicsMaxInactiveDurationSeconds(),
-                config.isBrokerDeleteInactiveTopicsEnabled()));
-
+        topicPolicies.getInactiveTopicPolicies().updateBrokerValue(new InactiveTopicPolicies(config.getBrokerDeleteInactiveTopicsMode(), config.getBrokerDeleteInactiveTopicsMaxInactiveDurationSeconds(), config.isBrokerDeleteInactiveTopicsEnabled()));
         updateBrokerSubscriptionTypesEnabled();
         topicPolicies.getMaxSubscriptionsPerTopic().updateBrokerValue(config.getMaxSubscriptionsPerTopic());
         topicPolicies.getMaxProducersPerTopic().updateBrokerValue(config.getMaxProducersPerTopic());
         topicPolicies.getMaxConsumerPerTopic().updateBrokerValue(config.getMaxConsumersPerTopic());
         topicPolicies.getMaxConsumersPerSubscription().updateBrokerValue(config.getMaxConsumersPerSubscription());
         topicPolicies.getDeduplicationEnabled().updateBrokerValue(config.isBrokerDeduplicationEnabled());
-        topicPolicies.getRetentionPolicies().updateBrokerValue(
-                new RetentionPolicies(config.getDefaultRetentionTimeInMinutes(), config.getDefaultRetentionSizeInMB()));
-        topicPolicies.getDeduplicationSnapshotIntervalSeconds()
-                .updateBrokerValue(config.getBrokerDeduplicationSnapshotIntervalSeconds());
+        topicPolicies.getRetentionPolicies().updateBrokerValue(new RetentionPolicies(config.getDefaultRetentionTimeInMinutes(), config.getDefaultRetentionSizeInMB()));
+        topicPolicies.getDeduplicationSnapshotIntervalSeconds().updateBrokerValue(config.getBrokerDeduplicationSnapshotIntervalSeconds());
         topicPolicies.getMaxUnackedMessagesOnConsumer().updateBrokerValue(config.getMaxUnackedMessagesPerConsumer());
-        topicPolicies.getMaxUnackedMessagesOnSubscription()
-                .updateBrokerValue(config.getMaxUnackedMessagesPerSubscription());
+        topicPolicies.getMaxUnackedMessagesOnSubscription().updateBrokerValue(config.getMaxUnackedMessagesPerSubscription());
         //init backlogQuota
-        topicPolicies.getBackLogQuotaMap()
-                .get(BacklogQuota.BacklogQuotaType.destination_storage)
-                .updateBrokerValue(brokerService.getBacklogQuotaManager().getDefaultQuota());
-        topicPolicies.getBackLogQuotaMap()
-                .get(BacklogQuota.BacklogQuotaType.message_age)
-                .updateBrokerValue(brokerService.getBacklogQuotaManager().getDefaultQuota());
-
+        topicPolicies.getBackLogQuotaMap().get(BacklogQuota.BacklogQuotaType.destination_storage).updateBrokerValue(brokerService.getBacklogQuotaManager().getDefaultQuota());
+        topicPolicies.getBackLogQuotaMap().get(BacklogQuota.BacklogQuotaType.message_age).updateBrokerValue(brokerService.getBacklogQuotaManager().getDefaultQuota());
         topicPolicies.getTopicMaxMessageSize().updateBrokerValue(config.getMaxMessageSize());
         topicPolicies.getMessageTTLInSeconds().updateBrokerValue(config.getTtlDurationDefaultInSeconds());
-        topicPolicies.getSubscriptionExpirationTimeInMinutes()
-                .updateBrokerValue(config.getSubscriptionExpirationTimeMinutes());
+        topicPolicies.getSubscriptionExpirationTimeInMinutes().updateBrokerValue(config.getSubscriptionExpirationTimeMinutes());
         topicPolicies.getPublishRate().updateBrokerValue(publishRateInBroker(config));
         topicPolicies.getDelayedDeliveryEnabled().updateBrokerValue(config.isDelayedDeliveryEnabled());
         topicPolicies.getDelayedDeliveryTickTimeMillis().updateBrokerValue(config.getDelayedDeliveryTickTimeMillis());
-        topicPolicies.getDelayedDeliveryMaxDelayInMillis()
-                .updateBrokerValue(config.getDelayedDeliveryMaxDelayInMillis());
+        topicPolicies.getDelayedDeliveryMaxDelayInMillis().updateBrokerValue(config.getDelayedDeliveryMaxDelayInMillis());
         topicPolicies.getCompactionThreshold().updateBrokerValue(config.getBrokerServiceCompactionThresholdInBytes());
         topicPolicies.getReplicationClusters().updateBrokerValue(Collections.emptyList());
         SchemaCompatibilityStrategy schemaCompatibilityStrategy = config.getSchemaCompatibilityStrategy();
@@ -517,46 +374,28 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
         }
         topicPolicies.getSubscribeRate().updateBrokerValue(subscribeRateInBroker(config));
         topicPolicies.getSubscriptionDispatchRate().updateBrokerValue(subscriptionDispatchRateInBroker(config));
-        topicPolicies.getSchemaCompatibilityStrategy()
-                .updateBrokerValue(formatSchemaCompatibilityStrategy(schemaCompatibilityStrategy));
+        topicPolicies.getSchemaCompatibilityStrategy().updateBrokerValue(formatSchemaCompatibilityStrategy(schemaCompatibilityStrategy));
         topicPolicies.getDispatchRate().updateBrokerValue(dispatchRateInBroker(config));
         topicPolicies.getSchemaValidationEnforced().updateBrokerValue(config.isSchemaValidationEnforced());
-        topicPolicies.getEntryFilters().updateBrokerValue(new EntryFilters(String.join(",",
-                config.getEntryFilterNames())));
-        topicPolicies.getDispatcherPauseOnAckStatePersistentEnabled()
-                .updateBrokerValue(config.isDispatcherPauseOnAckStatePersistentEnabled());
+        topicPolicies.getEntryFilters().updateBrokerValue(new EntryFilters(String.join(",", config.getEntryFilterNames())));
+        topicPolicies.getDispatcherPauseOnAckStatePersistentEnabled().updateBrokerValue(config.isDispatcherPauseOnAckStatePersistentEnabled());
         updateEntryFilters();
     }
 
     private DispatchRateImpl dispatchRateInBroker(ServiceConfiguration config) {
-        return DispatchRateImpl.builder()
-                .dispatchThrottlingRateInMsg(config.getDispatchThrottlingRatePerTopicInMsg())
-                .dispatchThrottlingRateInByte(config.getDispatchThrottlingRatePerTopicInByte())
-                .ratePeriodInSecond(1)
-                .build();
+        return DispatchRateImpl.builder().dispatchThrottlingRateInMsg(config.getDispatchThrottlingRatePerTopicInMsg()).dispatchThrottlingRateInByte(config.getDispatchThrottlingRatePerTopicInByte()).ratePeriodInSecond(1).build();
     }
 
     private SubscribeRate subscribeRateInBroker(ServiceConfiguration config) {
-        return new SubscribeRate(
-            config.getSubscribeThrottlingRatePerConsumer(),
-            config.getSubscribeRatePeriodPerConsumerInSecond()
-        );
+        return new SubscribeRate(config.getSubscribeThrottlingRatePerConsumer(), config.getSubscribeRatePeriodPerConsumerInSecond());
     }
 
     private DispatchRateImpl subscriptionDispatchRateInBroker(ServiceConfiguration config) {
-        return DispatchRateImpl.builder()
-            .dispatchThrottlingRateInMsg(config.getDispatchThrottlingRatePerSubscriptionInMsg())
-            .dispatchThrottlingRateInByte(config.getDispatchThrottlingRatePerSubscriptionInByte())
-            .ratePeriodInSecond(1)
-            .build();
+        return DispatchRateImpl.builder().dispatchThrottlingRateInMsg(config.getDispatchThrottlingRatePerSubscriptionInMsg()).dispatchThrottlingRateInByte(config.getDispatchThrottlingRatePerSubscriptionInByte()).ratePeriodInSecond(1).build();
     }
 
     private DispatchRateImpl replicatorDispatchRateInBroker(ServiceConfiguration config) {
-        return DispatchRateImpl.builder()
-            .dispatchThrottlingRateInMsg(config.getDispatchThrottlingRatePerReplicatorInMsg())
-            .dispatchThrottlingRateInByte(config.getDispatchThrottlingRatePerReplicatorInByte())
-            .ratePeriodInSecond(1)
-            .build();
+        return DispatchRateImpl.builder().dispatchThrottlingRateInMsg(config.getDispatchThrottlingRatePerReplicatorInMsg()).dispatchThrottlingRateInByte(config.getDispatchThrottlingRatePerReplicatorInByte()).ratePeriodInSecond(1).build();
     }
 
     private EnumSet<SubType> subTypeStringsToEnumSet(Set<String> getSubscriptionTypesEnabled) {
@@ -581,302 +420,131 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     }
 
     public boolean isProducersExceeded(String producerName) {
-        String replicatorPrefix = brokerService.getPulsar().getConfig().getReplicatorPrefix() + ".";
-        boolean isRemote = producerName.startsWith(replicatorPrefix);
-        return isProducersExceeded(isRemote);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean isProducersExceeded(Producer producer) {
-        return isProducersExceeded(producer.isRemote());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean isProducersExceeded(boolean isRemote) {
-        if (isSystemTopic() || isRemote) {
-            return false;
-        }
-        Integer maxProducers = topicPolicies.getMaxProducersPerTopic().get();
-        return maxProducers != null && maxProducers > 0
-                && maxProducers <= USER_CREATED_PRODUCER_COUNTER_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected TopicPolicyListener getTopicPolicyListener() {
-        return topicPolicyListener;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void unregisterTopicPolicyListener() {
-        brokerService.getPulsar().getTopicPoliciesService()
-                .unregisterListener(TopicName.getPartitionedTopicName(topic), getTopicPolicyListener());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Registers the topic-policy listener and applies the topic's initial policies (global and local) to this topic.
-     * Shared by {@link org.apache.pulsar.broker.service.persistent.PersistentTopic} and
-     * {@link org.apache.pulsar.broker.service.nonpersistent.NonPersistentTopic} so both load their own policies on
-     * topic load, which removes the need to broadcast every topic's policy when a namespace's policy cache finishes
-     * loading (see {@code topicPolicyListenerReplayEnabled}).
-     *
-     * <p>Each call re-initializes the listener wrapper and, whatever the outcome, always completes its initialization
-     * afterwards, so the wrapper never stays in the buffering phase (dropping updates) even if policy loading fails.
-     * This makes the method safe to run again (e.g. a future retry); runs are expected to be serialized.
-     */
     protected CompletableFuture<Void> initTopicPolicy() {
-        final var topicPoliciesService = brokerService.getPulsar().getTopicPoliciesService();
-        final var partitionedTopicName = TopicName.getPartitionedTopicName(topic);
-
-        // Begin a fresh initialization phase: updates are buffered until initialization completes below. This resets
-        // any previous phase so the method can be run again.
-        topicPolicyListener.startInitialization();
-        CompletableFuture<Void> initTopicPolicyFuture =
-                topicPoliciesService.registerListenerAsync(partitionedTopicName, topicPolicyListener)
-                        .thenCompose(registered -> {
-                            if (!registered) {
-                                return CompletableFuture.completedFuture(null);
-                            }
-                            if (ExtensibleLoadManagerImpl.isInternalTopic(topic)) {
-                                // Internal topics don't load topic-level policies
-                                return CompletableFuture.completedFuture(null);
-                            }
-                            // future for fetching global topic policies
-                            CompletableFuture<Optional<TopicPolicies>> globalPoliciesFuture =
-                                    topicPoliciesService.getTopicPoliciesAsync(partitionedTopicName,
-                                            TopicPoliciesService.GetType.GLOBAL_ONLY);
-                            // future for fetching local topic policies
-                            CompletableFuture<Optional<TopicPolicies>> localPoliciesFuture =
-                                    topicPoliciesService.getTopicPoliciesAsync(partitionedTopicName,
-                                            TopicPoliciesService.GetType.LOCAL_ONLY);
-                            return globalPoliciesFuture.thenCombine(localPoliciesFuture, (global, local) -> {
-                                // finally update the topic policies with the latest value or loaded value
-                                return CompletableFuture.runAsync(() ->
-                                                topicPolicyListener.completeInitialization(global.orElse(null),
-                                                        local.orElse(null)),
-                                        getPoliciesNotifyThread());
-                            }).thenCompose(Function.identity());
-                        });
-        // Whatever the outcome -- success, failure, or the listener not being registered -- make sure the wrapper
-        // leaves the initialization (buffering) phase, so it forwards any buffered value plus all future live updates
-        // instead of dropping them. This is a no-op when the loaded policies were already applied above. Return the
-        // whenComplete stage (not initTopicPolicyFuture) so the returned future completes only after this has run, and
-        // whenComplete's pass-through semantics carry the original success or failure to the caller's initialize().
-        return initTopicPolicyFuture.whenCompleteAsync((v, ex) -> {
-            topicPolicyListener.completeInitializationUnlessAlreadyCompleted();
-        }, getPoliciesNotifyThread());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean isSameAddressProducersExceeded(Producer producer) {
-        if (isSystemTopic() || producer.isRemote()) {
-            return false;
-        }
-        final int maxSameAddressProducers = brokerService.pulsar().getConfiguration()
-                .getMaxSameAddressProducersPerTopic();
-
-        if (maxSameAddressProducers > 0
-                && getNumberOfSameAddressProducers(producer.getClientAddress()) >= maxSameAddressProducers) {
-            return true;
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumberOfSameAddressProducers(final String clientAddress) {
-        int count = 0;
-        if (clientAddress != null) {
-            for (Producer producer : producers.values()) {
-                if (clientAddress.equals(producer.getClientAddress())) {
-                    count++;
-                }
-            }
-        }
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isConsumersExceededOnTopic() {
-        if (isSystemTopic()) {
-            return false;
-        }
-        Integer maxConsumersPerTopic = topicPolicies.getMaxConsumerPerTopic().get();
-        if (maxConsumersPerTopic != null && maxConsumersPerTopic > 0
-                && maxConsumersPerTopic <= getNumberOfConsumers()) {
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean isSameAddressConsumersExceededOnTopic(Consumer consumer) {
-        if (isSystemTopic()) {
-            return false;
-        }
-        final int maxSameAddressConsumers = brokerService.pulsar().getConfiguration()
-                .getMaxSameAddressConsumersPerTopic();
-
-        if (maxSameAddressConsumers > 0
-                && getNumberOfSameAddressConsumers(consumer.getClientAddress()) >= maxSameAddressConsumers) {
-            return true;
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public abstract int getNumberOfConsumers();
+
     public abstract int getNumberOfSameAddressConsumers(String clientAddress);
 
-    protected int getNumberOfSameAddressConsumers(final String clientAddress,
-            final Collection<? extends Subscription> subscriptions) {
-        int count = 0;
-        if (clientAddress != null) {
-            for (Subscription subscription : subscriptions) {
-                count += subscription.getNumberOfSameAddressConsumers(clientAddress);
-            }
-        }
-        return count;
+    protected int getNumberOfSameAddressConsumers(final String clientAddress, final Collection<? extends Subscription> subscriptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected int getNumberOfConsumers(final Collection<? extends Subscription> subscriptions) {
-        int count = 0;
-        for (Subscription subscription : subscriptions) {
-            count += subscription.getConsumers().size();
-        }
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> addConsumerToSubscription(Subscription subscription, Consumer consumer) {
-        if (isConsumersExceededOnTopic()) {
-            log.warn("[{}] Attempting to add consumer to topic which reached max consumers limit", topic);
-            return FutureUtil.failedFuture(new ConsumerBusyException("Topic reached max consumers limit"));
-        }
-
-        if (isSameAddressConsumersExceededOnTopic(consumer)) {
-            log.warn("[{}] Attempting to add consumer to topic which reached max same address consumers limit", topic);
-            return FutureUtil.failedFuture(new ConsumerBusyException("Topic reached max same address consumers limit"));
-        }
-
-        return subscription.addConsumer(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Consumer getActiveConsumer(Subscription subscription) {
-        Dispatcher dispatcher = subscription.getDispatcher();
-        if (dispatcher instanceof AbstractDispatcherSingleActiveConsumer) {
-            return ((AbstractDispatcherSingleActiveConsumer) dispatcher).getActiveConsumer();
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean hasProducersActive() {
-        return !producers.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean hasActiveReplicators() {
-        for (Replicator replicator : getReplicators().values()) {
-            if (replicator.isConnected()) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean hasLocalProducers() {
-        if (producers.isEmpty()) {
-            return false;
-        }
-        for (Producer producer : producers.values()) {
-            if (!producer.isRemote()) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void disconnectReplicatorsIfNoTrafficAndBacklog() {
-        for (Replicator replicator : getReplicators().values()) {
-            if (replicator instanceof PersistentReplicator persistentReplicator) {
-                persistentReplicator.disconnectIfNoTrafficAndBacklog();
-            }
-        }
-        for (Replicator replicator : getShadowReplicators().values()) {
-            if (replicator instanceof PersistentReplicator persistentReplicator) {
-                persistentReplicator.disconnectIfNoTrafficAndBacklog();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("topic", topic).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, Producer> getProducers() {
-        return producers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public BrokerService getBrokerService() {
-        return brokerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getName() {
-        return topic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEncryptionRequired() {
-        return isEncryptionRequired;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean getSchemaValidationEnforced() {
-        return topicPolicies.getSchemaValidationEnforced().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void markBatchMessagePublished() {
-        this.hasBatchMessagePublished = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getReplicatorPrefix() {
-        return replicatorPrefix;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String getSchemaId() {
-        String base = TopicName.get(getName()).getPartitionedTopicName();
-        return TopicName.get(base).getSchemaName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     @Override
     public CompletableFuture<Boolean> hasSchema() {
-        return brokerService.pulsar().getSchemaRegistryService().getSchema(getSchemaId()).thenApply(Objects::nonNull)
-                .exceptionally(e -> {
-                    Throwable ex = e.getCause();
-                    if (brokerService.pulsar().getConfig().isSchemaLedgerForceRecovery()
-                            && (ex instanceof SchemaException && !((SchemaException) ex).isRecoverable())) {
-                        return false;
-                    }
-                    throw ex instanceof CompletionException ? (CompletionException) ex : new CompletionException(ex);
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaVersion> addSchema(SchemaData schema) {
-        if (schema == null) {
-            return CompletableFuture.completedFuture(SchemaVersion.Empty);
-        }
-
-        String id = getSchemaId();
-        SchemaRegistryService schemaRegistryService = brokerService.pulsar().getSchemaRegistryService();
-
-        if (allowAutoUpdateSchema()) {
-            return schemaRegistryService.putSchemaIfAbsent(id, schema, getSchemaCompatibilityStrategy());
-        } else {
-            return schemaRegistryService.trimDeletedSchemaAndGetList(id).thenCompose(schemaAndMetadataList ->
-                    schemaRegistryService.getSchemaVersionBySchemaData(schemaAndMetadataList, schema)
-                            .thenCompose(schemaVersion -> {
-                                if (schemaVersion == null) {
-                                    return FutureUtil.failedFuture(new IncompatibleSchemaException(
-                                            "Schema not found and schema auto updating is disabled."));
-                                } else {
-                                    return CompletableFuture.completedFuture(schemaVersion);
-                                }
-                            }));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean allowAutoUpdateSchema() {
@@ -891,133 +559,32 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
 
     @Override
     public CompletableFuture<SchemaVersion> deleteSchema() {
-        return brokerService.deleteSchema(TopicName.get(getName()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> checkSchemaCompatibleForConsumer(SchemaData schema) {
-        String id = getSchemaId();
-        return brokerService.pulsar()
-                .getSchemaRegistryService()
-                .checkConsumerCompatibility(id, schema, getSchemaCompatibilityStrategy());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Optional<Long>> addProducer(Producer producer,
-                                                         CompletableFuture<Void> producerQueuedFuture) {
-        checkArgument(producer.getTopic() == this);
-
-        return brokerService.checkTopicNsOwnership(getName())
-                .thenCompose(__ ->
-                        incrementTopicEpochIfNeeded(producer, producerQueuedFuture))
-                .thenCompose(producerEpoch -> {
-                    lock.writeLock().lock();
-                    try {
-                        checkTopicFenced();
-                        if (isMigrated()) {
-                            log.warn("[{}] Attempting to add producer to a migrated topic", topic);
-                            throw new TopicMigratedException("Topic was already migrated");
-                        } else if (isTerminated()) {
-                            log.warn("[{}] Attempting to add producer to a terminated topic", topic);
-                            throw new TopicTerminatedException("Topic was already terminated");
-                        }
-                        return internalAddProducer(producer).thenApply(ignore -> {
-                            USAGE_COUNT_UPDATER.incrementAndGet(this);
-                            if (log.isDebugEnabled()) {
-                                log.debug("[{}] [{}] Added producer -- count: {}", topic, producer.getProducerName(),
-                                        USAGE_COUNT_UPDATER.get(this));
-                            }
-                            return producerEpoch;
-                        });
-                    } catch (BrokerServiceException e) {
-                        return FutureUtil.failedFuture(e);
-                    } finally {
-                        lock.writeLock().unlock();
-                    }
-                });
+    public CompletableFuture<Optional<Long>> addProducer(Producer producer, CompletableFuture<Void> producerQueuedFuture) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected CompletableFuture<Optional<Long>> incrementTopicEpochIfNeeded(Producer producer,
-            CompletableFuture<Void> producerQueuedFuture) {
-        lock.writeLock().lock();
-        try {
-            switch (producer.getAccessMode()) {
-            case Shared:
-                if (hasExclusiveProducer || !waitingExclusiveProducers.isEmpty()) {
-                    return FutureUtil.failedFuture(
-                            new ProducerBusyException(
-                                    "Topic has an existing exclusive producer: " + exclusiveProducerName));
-                } else {
-                    // Normal producer getting added, we don't need a new epoch
-                    return CompletableFuture.completedFuture(topicEpoch);
-                }
-
-            case Exclusive:
-                if (hasExclusiveProducer || !waitingExclusiveProducers.isEmpty()) {
-                    return FutureUtil.failedFuture(
-                            new ProducerFencedException(
-                                    "Topic has an existing exclusive producer: " + exclusiveProducerName));
-                } else if (!producers.isEmpty()) {
-                    return FutureUtil.failedFuture(new ProducerFencedException("Topic has existing shared producers"));
-                }
-                return handleTopicEpochForExclusiveProducer(producer);
-            case ExclusiveWithFencing:
-                if (hasExclusiveProducer || !producers.isEmpty()) {
-                    // clear all waiting producers
-                    // otherwise closing any producer will trigger the promotion
-                    // of the next pending producer
-                    List<Pair<Producer, CompletableFuture<Optional<Long>>>> waitingExclusiveProducersCopy =
-                            new ArrayList<>(waitingExclusiveProducers);
-                    waitingExclusiveProducers.clear();
-                    waitingExclusiveProducersCopy.forEach((Pair<Producer,
-                                                           CompletableFuture<Optional<Long>>> handle) -> {
-                        log.info("[{}] Failing waiting producer {}", topic, handle.getKey());
-                        handle.getValue().completeExceptionally(new ProducerFencedException("Fenced out"));
-                        handle.getKey().close(true);
-                    });
-                    producers.forEach((k, currentProducer) -> {
-                        log.info("[{}] Fencing out producer {}", topic, currentProducer);
-                        currentProducer.close(true);
-                    });
-                }
-                return handleTopicEpochForExclusiveProducer(producer);
-            case WaitForExclusive: {
-                if (hasExclusiveProducer || !producers.isEmpty()) {
-                    CompletableFuture<Optional<Long>> future = new CompletableFuture<>();
-                    log.info("[{}] Queuing producer {} since there's already a producer", topic, producer);
-                    waitingExclusiveProducers.add(Pair.of(producer, future));
-                    producerQueuedFuture.complete(null);
-                    return future;
-                }
-                return handleTopicEpochForExclusiveProducer(producer);
-            }
-
-            default:
-                return FutureUtil.failedFuture(
-                        new BrokerServiceException("Invalid producer access mode: " + producer.getAccessMode()));
-            }
-
-        } catch (Exception e) {
-            log.error("[{}] Encountered unexpected error during exclusive producer creation", topic, e);
-            return FutureUtil.failedFuture(new BrokerServiceException(e));
-        } finally {
-            lock.writeLock().unlock();
-        }
+    protected CompletableFuture<Optional<Long>> incrementTopicEpochIfNeeded(Producer producer, CompletableFuture<Void> producerQueuedFuture) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Optional<Long>> handleTopicEpochForExclusiveProducer(Producer producer) {
-        if (producer.getTopicEpoch().isPresent()
-                && producer.getTopicEpoch().get() < topicEpoch.orElse(-1L)) {
+        if (producer.getTopicEpoch().isPresent() && producer.getTopicEpoch().get() < topicEpoch.orElse(-1L)) {
             // If a producer reconnects, but all the topic epoch has already moved forward, this producer needs
             // to be fenced, because a new producer had been present in between.
-            return FutureUtil.failedFuture(new ProducerFencedException(
-                    String.format("Topic epoch has already moved. Current epoch: %d, Producer epoch: %d",
-                            topicEpoch.get(), producer.getTopicEpoch().get())));
+            return FutureUtil.failedFuture(new ProducerFencedException(String.format("Topic epoch has already moved. Current epoch: %d, Producer epoch: %d", topicEpoch.get(), producer.getTopicEpoch().get())));
         }
         // There are currently no existing producers
         hasExclusiveProducer = true;
         exclusiveProducerName = producer.getProducerName();
-
         CompletableFuture<Long> future;
         if (producer.getTopicEpoch().isPresent()) {
             future = setTopicEpoch(producer.getTopicEpoch().get());
@@ -1029,7 +596,6 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
             exclusiveProducerName = null;
             return null;
         });
-
         return future.thenApply(epoch -> {
             topicEpoch = Optional.of(epoch);
             return topicEpoch;
@@ -1042,37 +608,17 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
 
     @Override
     public void recordAddLatency(long latency, TimeUnit unit) {
-        addEntryLatencyStatsUsec.addValue(unit.toMicros(latency));
-
-        brokerService.getPulsarStats().recordPublishLatency(latency, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long increasePublishLimitedTimes() {
-        TOTAL_RATE_LIMITED_UPDATER.incrementAndGet(this);
-        return RATE_LIMITED_UPDATER.incrementAndGet(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public void incrementPublishCount(Producer producer, int numOfMessages, long msgSizeInBytes) {
-        handlePublishThrottling(producer, numOfMessages, msgSizeInBytes);
-
-        // increase counters
-        bytesInCounter.add(msgSizeInBytes);
-        msgInCounter.add(numOfMessages);
-
-        if (isSystemTopic()) {
-            systemTopicBytesInCounter.add(msgSizeInBytes);
-        }
-
-        if (producer.isRemote()) {
-            var remoteClusterName = producer.getRemoteCluster();
-            var replicator = getReplicators().get(remoteClusterName);
-            if (replicator != null) {
-                replicator.getStats().incrementPublishCount(numOfMessages, msgSizeInBytes);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handlePublishThrottling(Producer producer, int numOfMessages, long msgSizeInBytes) {
@@ -1094,34 +640,15 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     }
 
     public void updateDispatchRateLimiter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     protected void checkTopicFenced() throws BrokerServiceException {
-        if (isFenced) {
-            log.warn("[{}] Attempting to add producer to a fenced topic", topic);
-            throw new BrokerServiceException.TopicFencedException("Topic is temporarily unavailable");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> internalAddProducer(Producer producer) {
-        if (isSameAddressProducersExceeded(producer)) {
-            log.warn("[{}] Attempting to add producer to topic which reached max same address producers limit", topic);
-            return CompletableFuture.failedFuture(new BrokerServiceException.ProducerBusyException(
-                    "Topic '" + topic + "' reached max same address producers limit"));
-        }
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] {} Got request to create producer ", topic, producer.getProducerName());
-        }
-
-        Producer existProducer = producers.putIfAbsent(producer.getProducerName(), producer);
-        if (existProducer != null) {
-            return tryOverwriteOldProducer(existProducer, producer);
-        } else if (!producer.isRemote()) {
-            USER_CREATED_PRODUCER_COUNTER_UPDATER.incrementAndGet(this);
-        }
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> tryOverwriteOldProducer(Producer oldProducer, Producer newProducer) {
@@ -1129,8 +656,7 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
             oldProducer.close(false);
             if (!producers.replace(newProducer.getProducerName(), oldProducer, newProducer)) {
                 // Met concurrent update, throw exception here so that client can try reconnect later.
-                return CompletableFuture.failedFuture(new BrokerServiceException.NamingException("Producer with name '"
-                        + newProducer.getProducerName() + "' replace concurrency error"));
+                return CompletableFuture.failedFuture(new BrokerServiceException.NamingException("Producer with name '" + newProducer.getProducerName() + "' replace concurrency error"));
             } else {
                 handleProducerRemoved(oldProducer);
                 return CompletableFuture.completedFuture(null);
@@ -1141,9 +667,7 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
             if (!Objects.equals(oldProducer.getCnx(), newProducer.getCnx())) {
                 return oldProducer.getCnx().checkConnectionLiveness().thenCompose(previousIsActive -> {
                     if (previousIsActive.isEmpty() || previousIsActive.get()) {
-                        return CompletableFuture.failedFuture(new BrokerServiceException.NamingException(
-                                "Producer with name '" + newProducer.getProducerName()
-                                        + "' is already connected to topic '" + topic + "'"));
+                        return CompletableFuture.failedFuture(new BrokerServiceException.NamingException("Producer with name '" + newProducer.getProducerName() + "' is already connected to topic '" + topic + "'"));
                     } else {
                         // If the connection of the previous producer is not active, the method
                         // "cnx().checkConnectionLiveness()" will trigger the close for it and kick off the previous
@@ -1155,101 +679,42 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
                     }
                 });
             }
-            return CompletableFuture.failedFuture(new BrokerServiceException.NamingException(
-                    "Producer with name '" + newProducer.getProducerName() + "' is already connected to topic '"
-                            + topic + "'"));
+            return CompletableFuture.failedFuture(new BrokerServiceException.NamingException("Producer with name '" + newProducer.getProducerName() + "' is already connected to topic '" + topic + "'"));
         }
     }
 
-    private boolean isUserProvidedProducerName(Producer producer){
+    private boolean isUserProvidedProducerName(Producer producer) {
         //considered replicator producer as generated name producer
         return producer.isUserProvidedProducerName() && !producer.getProducerName().startsWith(replicatorPrefix);
     }
 
-
     @Override
     public void removeProducer(Producer producer) {
-        checkArgument(producer.getTopic() == this);
-
-        if (producers.remove(producer.getProducerName(), producer)) {
-            if (!producer.isRemote()) {
-                USER_CREATED_PRODUCER_COUNTER_UPDATER.decrementAndGet(this);
-            }
-            handleProducerRemoved(producer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void handleProducerRemoved(Producer producer) {
-        // decrement usage only if this was a valid producer close
-        USAGE_COUNT_UPDATER.decrementAndGet(this);
-        // this conditional check is an optimization so we only need to acquire the write lock
-        // and execute following routine when:
-        // 1. If there was an exclusive producer before.
-        // 2. If this was the last producer closed and there are waiting exclusive producers
-        if (hasExclusiveProducer || (producers.isEmpty() && !waitingExclusiveProducers.isEmpty())) {
-            lock.writeLock().lock();
-            try {
-                hasExclusiveProducer = false;
-                exclusiveProducerName = null;
-                Pair<Producer, CompletableFuture<Optional<Long>>> nextWaitingProducer =
-                        waitingExclusiveProducers.poll();
-                if (nextWaitingProducer != null) {
-                    Producer nextProducer = nextWaitingProducer.getKey();
-                    CompletableFuture<Optional<Long>> producerFuture = nextWaitingProducer.getValue();
-                    hasExclusiveProducer = true;
-                    exclusiveProducerName = nextProducer.getProducerName();
-
-                    CompletableFuture<Long> future;
-                    if (nextProducer.getTopicEpoch().isPresent()) {
-                        future = setTopicEpoch(nextProducer.getTopicEpoch().get());
-                    } else {
-                        future = incrementTopicEpoch(topicEpoch);
-                    }
-
-                    future.thenAccept(epoch -> {
-                        topicEpoch = Optional.of(epoch);
-                        producerFuture.complete(topicEpoch);
-                    }).exceptionally(ex -> {
-                        hasExclusiveProducer = false;
-                        exclusiveProducerName = null;
-                        producerFuture.completeExceptionally(ex);
-                        return null;
-                    });
-                }
-            } finally {
-                lock.writeLock().unlock();
-            }
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] [{}] Removed producer -- count: {}", topic, producer.getProducerName(),
-                    USAGE_COUNT_UPDATER.get(this));
-        }
-        lastActive = System.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void handleConsumerAdded(String subscriptionName, String consumerName) {
-        USAGE_COUNT_UPDATER.incrementAndGet(this);
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] [{}] [{}] Added consumer -- count: {}", topic, subscriptionName,
-                    consumerName, USAGE_COUNT_UPDATER.get(this));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void decrementUsageCount() {
-        USAGE_COUNT_UPDATER.decrementAndGet(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long currentUsageCount() {
-        return usageCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public PublishRateLimiter getTopicPublishRateLimiter() {
-        return topicPublishRateLimiter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PublishRateLimiter getBrokerPublishRateLimiter() {
-        return brokerService.getBrokerPublishRateLimiter();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1261,12 +726,7 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     public void updateResourceGroupLimiter(Optional<Policies> optPolicies) {
         Policies policies;
         try {
-            policies = optPolicies.orElseGet(() ->
-                brokerService.pulsar()
-                    .getPulsarResources()
-                    .getNamespaceResources()
-                    .getPoliciesIfCached(TopicName.get(topic).getNamespaceObject())
-                    .orElseGet(Policies::new));
+            policies = optPolicies.orElseGet(() -> brokerService.pulsar().getPulsarResources().getNamespaceResources().getPoliciesIfCached(TopicName.get(topic).getNamespaceObject()).orElseGet(Policies::new));
         } catch (Exception e) {
             log.warn("[{}] Error getting policies {} and publish throttling will be disabled", topic, e.getMessage());
             policies = new Policies();
@@ -1275,89 +735,47 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     }
 
     public void updateResourceGroupLimiter(@NonNull Policies namespacePolicies) {
-        requireNonNull(namespacePolicies);
-        // attach the resource-group level rate limiters, if set
-        String rgName = namespacePolicies.resource_group_name;
-        if (rgName != null) {
-            final ResourceGroup resourceGroup =
-                    brokerService.getPulsar().getResourceGroupServiceManager().resourceGroupGet(rgName);
-            if (resourceGroup != null) {
-                this.resourceGroupRateLimitingEnabled = true;
-                this.resourceGroupPublishLimiter = resourceGroup.getResourceGroupPublishLimiter();
-                log.info("Using resource group {} rate limiter for topic {}", rgName, topic);
-            }
-        } else {
-            if (this.resourceGroupRateLimitingEnabled) {
-                this.resourceGroupPublishLimiter = null;
-                this.resourceGroupRateLimitingEnabled = false;
-            }
-        }
-        updateActiveRateLimiters();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateEntryFilters() {
-        if (isSystemTopic()) {
-            entryFilters = Pair.of(null, Collections.emptyList());
-            return;
-        }
-        final EntryFilters entryFiltersPolicy = getEntryFiltersPolicy();
-        if (entryFiltersPolicy == null || StringUtils.isBlank(entryFiltersPolicy.getEntryFilterNames())) {
-            entryFilters = Pair.of(null, Collections.emptyList());
-            return;
-        }
-        final String entryFilterNames = entryFiltersPolicy.getEntryFilterNames();
-        if (entryFilters != null && entryFilterNames.equals(entryFilters.getLeft())) {
-            return;
-        }
-        try {
-            final List<EntryFilter> filters =
-                    brokerService.getEntryFilterProvider().loadEntryFiltersForPolicy(entryFiltersPolicy);
-            entryFilters = Pair.of(entryFilterNames, filters);
-        } catch (Throwable e) {
-            log.error("Failed to load entry filters on topic {}: {}", topic, e.getMessage());
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgInCounter() {
-        return this.msgInCounter.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getBytesInCounter() {
-        return this.bytesInCounter.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgOutCounter() {
-        return msgOutFromRemovedSubscriptions.longValue()
-                + sumSubscriptions(AbstractSubscription::getMsgOutCounter);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getSystemTopicBytesInCounter() {
-        return systemTopicBytesInCounter.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getBytesOutCounter() {
-        return bytesOutFromRemovedSubscriptions.longValue()
-                + sumSubscriptions(AbstractSubscription::getBytesOutCounter);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalPublishRateLimitCounter() {
-        return TOTAL_RATE_LIMITED_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long sumSubscriptions(ToLongFunction<AbstractSubscription> toCounter) {
-        return getSubscriptions().values().stream()
-                .map(AbstractSubscription.class::cast)
-                .mapToLong(toCounter)
-                .sum();
+        return getSubscriptions().values().stream().map(AbstractSubscription.class::cast).mapToLong(toCounter).sum();
     }
 
     public boolean isDeleteWhileInactive() {
-        return topicPolicies.getInactiveTopicPolicies().get().isDeleteWhileInactive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean deletePartitionedTopicMetadataWhileInactive() {
-        return brokerService.pulsar().getConfiguration().isBrokerDeleteInactivePartitionedTopicMetadataEnabled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract boolean isTerminated();
@@ -1365,178 +783,105 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     protected abstract boolean isMigrated();
 
     public boolean isTransferring() {
-        return transferring;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(AbstractTopic.class);
 
     public InactiveTopicPolicies getInactiveTopicPolicies() {
-        return topicPolicies.getInactiveTopicPolicies().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> deleteTopicPolicies() {
-        if (TopicName.get(getName()).isPartitioned()) {
-            return CompletableFuture.completedFuture(null);
-        }
-        return brokerService.pulsar().getTopicPoliciesService().deleteTopicPoliciesAsync(TopicName.get(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected int getWaitingProducersCount() {
-        return waitingExclusiveProducers.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean isExceedMaximumMessageSize(int size, PublishContext publishContext) {
-        if (publishContext.isChunked()) {
-            //skip topic level max message check if it's chunk message.
-            return false;
-        }
-        int topicMaxMessageSize = topicPolicies.getTopicMaxMessageSize().get();
-        if (topicMaxMessageSize <= 0) {
-            //invalid setting means this check is disabled.
-            return false;
-        }
-        if (topicMaxMessageSize >= brokerService.pulsar().getConfiguration().getMaxMessageSize()) {
-            //broker setting does not contain message header and already handled in client and frameDecoder.
-            return false;
-        }
-        return size > topicMaxMessageSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * update topic publish dispatcher for this topic.
-     */
     public void updatePublishRateLimiter() {
-        PublishRate publishRate = topicPolicies.getPublishRate().get();
-        if (publishRate.publishThrottlingRateInByte > 0 || publishRate.publishThrottlingRateInMsg > 0) {
-            log.info("Enabling publish rate limiting {} on topic {}", publishRate, getName());
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("Disabling publish throttling for {}", this.topic);
-            }
-        }
-        this.topicPublishRateLimiter.update(publishRate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // subscriptionTypesEnabled is dynamic and can be updated online.
     public void updateBrokerSubscriptionTypesEnabled() {
-        topicPolicies.getSubscriptionTypesEnabled().updateBrokerValue(
-            subTypeStringsToEnumSet(brokerService.pulsar().getConfiguration().getSubscriptionTypesEnabled()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HierarchyTopicPolicies getHierarchyTopicPolicies() {
-        return topicPolicies;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateBrokerSubscriptionDispatchRate() {
-                topicPolicies.getSubscriptionDispatchRate().updateBrokerValue(
-                    subscriptionDispatchRateInBroker(brokerService.pulsar().getConfiguration()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateBrokerReplicatorDispatchRate() {
-        topicPolicies.getReplicatorDispatchRate().updateBrokerValue(
-            replicatorDispatchRateInBroker(brokerService.pulsar().getConfiguration()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateBrokerDispatchRate() {
-        topicPolicies.getDispatchRate().updateBrokerValue(
-            dispatchRateInBroker(brokerService.pulsar().getConfiguration()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateBrokerDispatchPauseOnAckStatePersistentEnabled() {
-        topicPolicies.getDispatcherPauseOnAckStatePersistentEnabled().updateBrokerValue(
-                brokerService.pulsar().getConfiguration().isDispatcherPauseOnAckStatePersistentEnabled());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addFilteredEntriesCount(int filtered) {
-        this.filteredEntriesCounter.add(filtered);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getFilteredEntriesCount() {
-        return this.filteredEntriesCounter.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateBrokerPublishRate() {
-        topicPolicies.getPublishRate().updateBrokerValue(
-            publishRateInBroker(brokerService.pulsar().getConfiguration()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateBrokerSubscribeRate() {
-        topicPolicies.getSubscribeRate().updateBrokerValue(
-            subscribeRateInBroker(brokerService.pulsar().getConfiguration()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<ClusterUrl>> getMigratedClusterUrlAsync() {
-        return getMigratedClusterUrlAsync(brokerService.getPulsar(), topic);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<Boolean> isClusterMigrationEnabled(PulsarService pulsar,
-            String topic) {
-        return getMigratedClusterUrlAsync(pulsar, topic).thenApply(url -> url.isPresent());
+    public static CompletableFuture<Boolean> isClusterMigrationEnabled(PulsarService pulsar, String topic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<Optional<ClusterUrl>> getMigratedClusterUrlAsync(PulsarService pulsar,
-            String topic) {
-        CompletableFuture<Optional<ClusterUrl>> result = new CompletableFuture<>();
-        pulsar.getPulsarResources().getClusterResources().getClusterPoliciesResources()
-                .getClusterPoliciesAsync(pulsar.getConfig().getClusterName())
-                .thenCombine(isNamespaceMigrationEnabledAsync(pulsar, topic),
-                        ((clusterData, isNamespaceMigrationEnabled) -> {
-                            Optional<ClusterUrl> url = (clusterData.isPresent() && (clusterData.get().isMigrated()
-                                    || isNamespaceMigrationEnabled))
-                                            ? Optional.ofNullable(clusterData.get().getMigratedClusterUrl())
-                                            : Optional.empty();
-                            return url;
-                        }))
-                .thenAccept(res -> {
-                    // cluster policies future is completed by metadata-store thread and continuing further
-                    // processing in the same metadata store can cause deadlock while creating topic as
-                    // create topic path may have blocking call on metadata-store. so, complete future on a
-                    // separate thread to avoid deadlock.
-                    pulsar.getExecutor().execute(() -> result.complete(res));
-                }).exceptionally(ex -> {
-                    pulsar.getExecutor().execute(() -> result.completeExceptionally(ex.getCause()));
-                    return null;
-                });
-        return result;
+    public static CompletableFuture<Optional<ClusterUrl>> getMigratedClusterUrlAsync(PulsarService pulsar, String topic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static CompletableFuture<Boolean> isNamespaceMigrationEnabledAsync(PulsarService pulsar, String topic) {
-        return pulsar.getPulsarResources().getLocalPolicies()
-                .getLocalPoliciesAsync(TopicName.get(topic).getNamespaceObject())
-                .thenApply(policies -> policies.isPresent() && policies.get().migrated);
+        return pulsar.getPulsarResources().getLocalPolicies().getLocalPoliciesAsync(TopicName.get(topic).getNamespaceObject()).thenApply(policies -> policies.isPresent() && policies.get().migrated);
     }
 
     public boolean isSystemCursor(String sub) {
-        return COMPACTION_SUBSCRIPTION.equals(sub)
-                || (additionalSystemCursorNames != null && additionalSystemCursorNames.contains(sub));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Map<String, String> getCustomMetricLabelsMap(PulsarService pulsar, TopicName topicName) {
-        Map<String, String> properties = fetchTopicPropertiesFromCache(pulsar, topicName);
-        if (MapUtils.isEmpty(properties)) {
-            return Collections.emptyMap();
-        }
-        Map<String, String> customMetricLabels = new HashMap<>();
-        Set<String> allowedCustomLabelKeys = getAllowedTopicPropertyKeysForMetrics(pulsar, topicName);
-        for (Map.Entry<String, String> entry : properties.entrySet()) {
-            if (allowedCustomLabelKeys.contains(entry.getKey())) {
-                customMetricLabels.put(entry.getKey(), entry.getValue());
-            }
-        }
-        return customMetricLabels;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Set<String> getAllowedTopicPropertyKeysForMetrics(PulsarService pulsar, TopicName topicName) {
         Set<String> allowedKeys = pulsar.getConfiguration().getAllowedTopicPropertyKeysForMetrics();
-
         NamespaceResources namespaceResources = pulsar.getPulsarResources().getNamespaceResources();
         NamespaceName namespaceName = topicName.getNamespaceObject();
         Optional<Policies> policies = namespaceResources.getPoliciesIfCachedAndAsyncLoad(namespaceName);
         if (policies.isPresent() && policies.get().allowed_topic_property_keys_for_metrics != null) {
             allowedKeys = policies.get().allowed_topic_property_keys_for_metrics;
         }
-
         return allowedKeys;
     }
 
@@ -1545,13 +890,11 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
         if (!topicName.isPersistent()) {
             return Collections.emptyMap();
         }
-
         if (!topicName.isPartitioned()) {
             return getNonPartitionedPropertiesAsync(pulsarService, topicName);
         }
         TopicName partitionedTopicName = TopicName.getPartitionedTopicName(topicName.toString());
-        PartitionedTopicMetadata metadata = pulsarService.getBrokerService()
-            .fetchPartitionedTopicMetadataIfCachedAndAsyncLoad(partitionedTopicName);
+        PartitionedTopicMetadata metadata = pulsarService.getBrokerService().fetchPartitionedTopicMetadataIfCachedAndAsyncLoad(partitionedTopicName);
         if (metadata.partitions == 0) {
             return getNonPartitionedPropertiesAsync(pulsarService, topicName);
         } else {
@@ -1559,10 +902,8 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
         }
     }
 
-    private static Map<String, String> getNonPartitionedPropertiesAsync(PulsarService pulsarService,
-                                                                        TopicName topicName) {
-        Optional<Topic> topicOptional = pulsarService.getBrokerService().getTopicIfExists(topicName.toString())
-            .getNow(Optional.empty());
+    private static Map<String, String> getNonPartitionedPropertiesAsync(PulsarService pulsarService, TopicName topicName) {
+        Optional<Topic> topicOptional = pulsarService.getBrokerService().getTopicIfExists(topicName.toString()).getNow(Optional.empty());
         if (topicOptional.isPresent()) {
             return ((PersistentTopic) topicOptional.get()).getManagedLedger().getProperties();
         } else {
@@ -1571,6 +912,6 @@ public abstract class AbstractTopic implements Topic, TopicPolicyListener {
     }
 
     protected ExecutorService getPoliciesNotifyThread() {
-        return topicPoliciesNotifyThread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,8 +30,7 @@ import org.apache.pulsar.common.policies.data.NonPersistentPartitionedTopicStats
  * This class is not thread-safe.
  */
 @SuppressFBWarnings("EQ_DOESNT_OVERRIDE_EQUALS")
-public class NonPersistentPartitionedTopicStatsImpl extends NonPersistentTopicStatsImpl
-        implements NonPersistentPartitionedTopicStats {
+public class NonPersistentPartitionedTopicStatsImpl extends NonPersistentTopicStatsImpl implements NonPersistentPartitionedTopicStats {
 
     @Getter
     public PartitionedTopicMetadata metadata;
@@ -52,9 +51,6 @@ public class NonPersistentPartitionedTopicStatsImpl extends NonPersistentTopicSt
 
     @Override
     public void reset() {
-        super.reset();
-        partitions.clear();
-        metadata.partitions = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

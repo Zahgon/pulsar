@@ -20,7 +20,6 @@
  * This file is derived from LocalBookkeeperEnsemble from Apache BookKeeper
  * http://bookkeeper.apache.org
  */
-
 package org.apache.pulsar.zookeeper;
 
 import static org.apache.bookkeeper.stream.protocol.ProtocolConstants.DEFAULT_STREAM_CONF;
@@ -85,10 +84,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class LocalBookkeeperEnsemble {
+
     protected static final Logger LOG = LoggerFactory.getLogger(LocalBookkeeperEnsemble.class);
+
     public static final int CONNECTION_TIMEOUT = 30000;
 
     int numberOfBookies;
+
     private final boolean clearOldData;
 
     private static class BasePortManager implements Supplier<Integer> {
@@ -101,47 +103,29 @@ public class LocalBookkeeperEnsemble {
 
         @Override
         public synchronized Integer get() {
-            return port++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private final Supplier<Integer> portManager;
 
-
     public LocalBookkeeperEnsemble(int numberOfBookies, int zkPort, Supplier<Integer> portManager) {
         this(numberOfBookies, zkPort, 4181, null, null, true, null, portManager);
     }
 
-    public LocalBookkeeperEnsemble(int numberOfBookies, int zkPort, int bkBasePort, String zkDataDirName,
-            String bkDataDirName, boolean clearOldData) {
+    public LocalBookkeeperEnsemble(int numberOfBookies, int zkPort, int bkBasePort, String zkDataDirName, String bkDataDirName, boolean clearOldData) {
         this(numberOfBookies, zkPort, bkBasePort, 4181, zkDataDirName, bkDataDirName, clearOldData, null);
     }
 
-    public LocalBookkeeperEnsemble(int numberOfBookies, int zkPort, int bkBasePort, String zkDataDirName,
-            String bkDataDirName, boolean clearOldData, String advertisedAddress) {
+    public LocalBookkeeperEnsemble(int numberOfBookies, int zkPort, int bkBasePort, String zkDataDirName, String bkDataDirName, boolean clearOldData, String advertisedAddress) {
         this(numberOfBookies, zkPort, bkBasePort, 4181, zkDataDirName, bkDataDirName, clearOldData, advertisedAddress);
     }
 
-    public LocalBookkeeperEnsemble(int numberOfBookies,
-                                   int zkPort,
-                                   int bkBasePort,
-                                   int streamStoragePort,
-                                   String zkDataDirName,
-                                   String bkDataDirName,
-                                   boolean clearOldData,
-                                   String advertisedAddress) {
-        this(numberOfBookies, zkPort, streamStoragePort, zkDataDirName, bkDataDirName, clearOldData, advertisedAddress,
-                bkBasePort != 0 ? new BasePortManager(bkBasePort) : () -> 0);
+    public LocalBookkeeperEnsemble(int numberOfBookies, int zkPort, int bkBasePort, int streamStoragePort, String zkDataDirName, String bkDataDirName, boolean clearOldData, String advertisedAddress) {
+        this(numberOfBookies, zkPort, streamStoragePort, zkDataDirName, bkDataDirName, clearOldData, advertisedAddress, bkBasePort != 0 ? new BasePortManager(bkBasePort) : () -> 0);
     }
 
-    public LocalBookkeeperEnsemble(int numberOfBookies,
-            int zkPort,
-            int streamStoragePort,
-            String zkDataDirName,
-            String bkDataDirName,
-            boolean clearOldData,
-            String advertisedAddress,
-            Supplier<Integer> portManager) {
+    public LocalBookkeeperEnsemble(int numberOfBookies, int zkPort, int streamStoragePort, String zkDataDirName, String bkDataDirName, boolean clearOldData, String advertisedAddress, Supplier<Integer> portManager) {
         this.numberOfBookies = numberOfBookies;
         this.portManager = portManager;
         this.streamStoragePort = streamStoragePort;
@@ -154,24 +138,33 @@ public class LocalBookkeeperEnsemble {
     }
 
     private String hostPort;
+
     private final String advertisedAddress;
+
     private int zkPort;
 
     NIOServerCnxnFactory serverFactory;
+
     ZooKeeperServer zks;
+
     DatadirCleanupManager zkDataCleanupManager;
+
     ZooKeeper zkc;
 
     static int zkSessionTimeOut = 5000;
+
     String zkDataDirName;
 
     // BookKeeper variables
     String bkDataDirName;
+
     LifecycleComponentStack[] bookieComponents;
+
     ServerConfiguration[] bsConfs;
 
     // Stream/Table Storage
     StreamStorageLifecycleComponent streamStorage;
+
     int streamStoragePort;
 
     // directories created by this instance
@@ -189,62 +182,40 @@ public class LocalBookkeeperEnsemble {
         LOG.info("Starting ZK server");
         // ServerStats.registerAsConcrete();
         // ClientBase.setupTestEnv();
-
-        File zkDataDir = isNotBlank(zkDataDirName) ? Files.createDirectories(Paths.get(zkDataDirName)).toFile()
-                : createTempDirectory("zktest");
-
+        File zkDataDir = isNotBlank(zkDataDirName) ? Files.createDirectories(Paths.get(zkDataDirName)).toFile() : createTempDirectory("zktest");
         if (this.clearOldData) {
             LOG.info("Wiping Zookeeper data directory at {}", zkDataDir.getAbsolutePath());
             cleanDirectory(zkDataDir);
         }
-
         try {
             // Allow all commands on ZK control port
             System.setProperty("zookeeper.4lw.commands.whitelist", "*");
             zks = new ZooKeeperServer(zkDataDir, zkDataDir, ZooKeeperServer.DEFAULT_TICK_TIME);
-
             serverFactory = new NIOServerCnxnFactory();
             serverFactory.configure(new InetSocketAddress(zkPort), maxCC);
             serverFactory.startup(zks);
-
-            zkDataCleanupManager = new DatadirCleanupManager(zkDataDir, zkDataDir, 3, 1 /* hour */);
+            zkDataCleanupManager = new DatadirCleanupManager(zkDataDir, zkDataDir, 3, 1);
             zkDataCleanupManager.start();
         } catch (Exception e) {
             LOG.error("Exception while instantiating ZooKeeper", e);
-
             if (serverFactory != null) {
                 serverFactory.shutdown();
             }
             throw new IOException(e);
         }
-
         this.zkPort = serverFactory.getLocalPort();
         this.hostPort = "127.0.0.1:" + zkPort;
-
         boolean b = waitForServerUp(hostPort, CONNECTION_TIMEOUT);
-
         LOG.info("ZooKeeper server up: {}", b);
         LOG.debug("Local ZK started (port: {}, data_directory: {})", zkPort, zkDataDir.getAbsolutePath());
     }
 
     public void disconnectZookeeper(ZooKeeper zooKeeper) {
-        ServerCnxn serverCnxn = getZookeeperServerConnection(zooKeeper);
-        try {
-            LOG.info("disconnect ZK server side connection {}", serverCnxn);
-            Class<?> disconnectReasonClass = Class.forName("org.apache.zookeeper.server.ServerCnxn$DisconnectReason");
-            Method method = serverCnxn.getClass().getMethod("close", disconnectReasonClass);
-            method.invoke(serverCnxn, Stream.of(disconnectReasonClass.getEnumConstants()).filter(s ->
-                    s.toString().equals("CONNECTION_CLOSE_FORCED")).findFirst().get());
-        } catch (Exception ex) {
-            throw new RuntimeException(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ServerCnxn getZookeeperServerConnection(ZooKeeper zooKeeper) {
-        return StreamSupport.stream(serverFactory.getConnections().spliterator(), false)
-            .filter((cnxn) -> cnxn.getSessionId() == zooKeeper.getSessionId())
-            .findFirst()
-            .orElse(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initializeZookeper() throws IOException {
@@ -264,10 +235,8 @@ public class LocalBookkeeperEnsemble {
                 zkc.create("/ledgers/available/readonly", new byte[0], Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT);
             }
             if (zkc.exists("/bookies", false) == null) {
-                zkc.create("/bookies", "{}".getBytes(), Ids.OPEN_ACL_UNSAFE,
-                        CreateMode.PERSISTENT);
+                zkc.create("/bookies", "{}".getBytes(), Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT);
             }
-
             // No need to create an entry for each requested bookie anymore as the
             // BookieServers will register themselves with ZooKeeper on startup.
         } catch (KeeperException e) {
@@ -281,42 +250,31 @@ public class LocalBookkeeperEnsemble {
     private void runBookies(ServerConfiguration baseConf) throws Exception {
         LOG.info("Starting Bookie(s)");
         // Create Bookie Servers (B1, B2, B3)
-
         bookieComponents = new LifecycleComponentStack[numberOfBookies];
         bsConfs = new ServerConfiguration[numberOfBookies];
-
         for (int i = 0; i < numberOfBookies; i++) {
-
-            File bkDataDir = isNotBlank(bkDataDirName)
-                    ? Files.createDirectories(Paths.get(bkDataDirName + i)).toFile()
-                    : createTempDirectory("bk" + i + "test");
-
+            File bkDataDir = isNotBlank(bkDataDirName) ? Files.createDirectories(Paths.get(bkDataDirName + i)).toFile() : createTempDirectory("bk" + i + "test");
             if (this.clearOldData) {
                 LOG.info("Wiping Bookie data directory at {}", bkDataDir.getAbsolutePath());
                 cleanDirectory(bkDataDir);
             }
-
             int bookiePort = portManager.get();
             String bookieId = "bk" + i + "test";
             // Ensure registration Z-nodes are cleared when standalone service is restarted ungracefully
-            deleteBookieRegistrationZnode(
-                    String.format("/ledgers/available/%s:%d", baseConf.getAdvertisedAddress(), bookiePort));
+            deleteBookieRegistrationZnode(String.format("/ledgers/available/%s:%d", baseConf.getAdvertisedAddress(), bookiePort));
             deleteBookieRegistrationZnode(String.format("/ledgers/available/%s", bookieId));
-
             bsConfs[i] = new ServerConfiguration(baseConf);
             // override settings
             bsConfs[i].setBookiePort(bookiePort);
             bsConfs[i].setBookieId(bookieId);
             String zkServers = "127.0.0.1:" + zkPort;
             String metadataServiceUriStr = "zk://" + zkServers + "/ledgers";
-
             // zookeeper servers
             bsConfs[i].setProperty("metadataServiceUri", metadataServiceUriStr);
             bsConfs[i].setJournalDirName(bkDataDir.getPath());
             bsConfs[i].setLedgerDirNames(new String[] { bkDataDir.getPath() });
             bsConfs[i].setAllocatorPoolingPolicy(PoolingPolicy.UnpooledHeap);
             bsConfs[i].setAllowEphemeralPorts(true);
-
             startBK(i);
         }
     }
@@ -332,297 +290,78 @@ public class LocalBookkeeperEnsemble {
     }
 
     public void runStreamStorage(CompositeConfiguration conf) throws Exception {
-        String zkServers = "127.0.0.1:" + zkPort;
-        String metadataServiceUriStr = "zk://" + zkServers + "/ledgers";
-        URI metadataServiceUri = URI.create(metadataServiceUriStr);
-
-        // zookeeper servers
-        conf.setProperty("metadataServiceUri", metadataServiceUriStr);
-        // dlog settings
-        conf.setProperty("dlog.bkcEnsembleSize", 1);
-        conf.setProperty("dlog.bkcWriteQuorumSize", 1);
-        conf.setProperty("dlog.bkcAckQuorumSize", 1);
-        // stream storage port
-        conf.setProperty("storageserver.grpc.port", streamStoragePort);
-
-        // storage server settings
-        conf.setProperty("storage.range.store.dirs", bkDataDirName + "/ranges/data");
-
-        // initialize the stream storage metadata
-        ClusterInitializer initializer = new ZkClusterInitializer(zkServers);
-        initializer.initializeCluster(metadataServiceUri, 2);
-
-        // load the stream storage component
-        ServerConfiguration serverConf = new ServerConfiguration();
-        serverConf.loadConf(conf);
-        BookieConfiguration bkConf = new BookieConfiguration(serverConf);
-
-        this.streamStorage = new StreamStorageLifecycleComponent(bkConf, NullStatsLogger.INSTANCE);
-        this.streamStorage.start();
-        LOG.debug("Local BK stream storage started (port: {})", streamStoragePort);
-
-        // create a default namespace
-        try (StorageAdminClient admin = StorageClientBuilder.newBuilder()
-             .withSettings(StorageClientSettings.newBuilder()
-                 .serviceUri("bk://localhost:" + streamStoragePort)
-                 .backoffPolicy(Backoff.Jitter.of(
-                     Type.EXPONENTIAL,
-                     1000,
-                     10000,
-                     30
-                 ))
-                 .build())
-            .buildAdmin()) {
-
-            try {
-                NamespaceProperties ns = FutureUtils.result(admin.getNamespace("default"));
-                LOG.info("'default' namespace for table service : {}", ns);
-            } catch (NamespaceNotFoundException nnfe) {
-                LOG.info("Creating default namespace");
-                try {
-                    NamespaceProperties ns =
-                        FutureUtils.result(admin.createNamespace("default", NamespaceConfiguration.newBuilder()
-                            .setDefaultStreamConf(DEFAULT_STREAM_CONF)
-                            .build()));
-                    LOG.info("Successfully created 'default' namespace :\n{}", ns);
-                } catch (NamespaceExistsException nee) {
-                    // namespace already exists
-                    LOG.warn("Namespace 'default' already existed.");
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void start(boolean enableStreamStorage) throws  Exception {
-        LOG.debug("Local ZK/BK starting ...");
-        ServerConfiguration conf = new ServerConfiguration();
-        // Use minimal configuration requiring less memory for unit tests
-        conf.setLedgerStorageClass(DbLedgerStorage.class.getName());
-        conf.setProperty("dbStorage_writeCacheMaxSizeMb", 2);
-        conf.setProperty("dbStorage_readAheadCacheMaxSizeMb", 1);
-        conf.setProperty("dbStorage_rocksDB_writeBufferSizeMB", 1);
-        conf.setProperty("dbStorage_rocksDB_blockCacheSize", 1024 * 1024);
-        conf.setFlushInterval(60000);
-        conf.setJournalSyncData(false);
-        conf.setProperty("journalMaxGroupWaitMSec", 0L);
-        conf.setAllowLoopback(true);
-        conf.setGcWaitTime(60000);
-        conf.setNumAddWorkerThreads(0);
-        conf.setNumReadWorkerThreads(0);
-        conf.setNumHighPriorityWorkerThreads(0);
-        conf.setNumJournalCallbackThreads(0);
-        conf.setServerNumIOThreads(1);
-        conf.setNumLongPollWorkerThreads(1);
-        conf.setAllocatorPoolingPolicy(PoolingPolicy.UnpooledHeap);
-
-        runZookeeper(1000);
-        initializeZookeper();
-        runBookies(conf);
-
-        if (enableStreamStorage) {
-            runStreamStorage(new CompositeConfiguration());
-        }
+    public void start(boolean enableStreamStorage) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void start() throws Exception {
-        start(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startStandalone() throws Exception {
-        startStandalone(new ServerConfiguration(), false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startStandalone(ServerConfiguration conf, boolean enableStreamStorage) throws Exception {
-        LOG.debug("Local ZK/BK starting ...");
-        conf.setAdvertisedAddress(advertisedAddress);
-
-        runZookeeper(1000);
-        initializeZookeper();
-        runBookies(conf);
-        if (enableStreamStorage) {
-            runStreamStorage(new CompositeConfiguration());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void stopBK(int i) {
-        bookieComponents[i].close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void stopBK() {
-        LOG.debug("Local ZK/BK stopping ...");
-        for (LifecycleComponent bookie : bookieComponents) {
-            bookie.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startBK(int i) throws Exception {
-        File bkDataDir = new File(bsConfs[i].getLedgerDirNames()[0]);
-
-        try {
-            bookieComponents[i] = org.apache.bookkeeper.server.Main
-                    .buildBookieServer(new BookieConfiguration(bsConfs[i]));
-            bookieComponents[i].start();
-        } catch (BookieException.InvalidCookieException ice) {
-            LOG.warn("Invalid cookie found for bookie {}", i, ice);
-
-            // InvalidCookieException can happen if the machine IP has changed
-            // Since we are running here a local bookie that is always accessed
-            // from localhost, we can ignore the error
-            for (String path : zkc.getChildren("/ledgers/cookies", false)) {
-                LOG.info("deleting zk node {}", "/ledgers/cookies/" + path);
-                zkc.delete("/ledgers/cookies/" + path, -1);
-            }
-
-            // Also clean the on-disk directory and cookie,
-            // cookie validation fails on non-empty dirs
-            // even if the cookie file is deleted
-            LOG.info("Recursively deleting data directory {}", bkDataDir);
-            FileUtils.deleteDirectory(bkDataDir);
-
-            bookieComponents[i] = org.apache.bookkeeper.server.Main
-                    .buildBookieServer(new BookieConfiguration(bsConfs[i]));
-            bookieComponents[i].start();
-        }
-
-
-        LOG.info("Local BK[{}] started (port: {}, data_directory: {})", i, bsConfs[i].getBookiePort(),
-                bkDataDir.getAbsolutePath());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startBK() throws Exception {
-        for (int i = 0; i < numberOfBookies; i++) {
-            startBK(i);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void stop() throws Exception {
-        if (null != streamStorage) {
-            LOG.debug("Local bk stream storage stopping ...");
-            streamStorage.close();
-        }
-
-        LOG.debug("Local ZK/BK stopping ...");
-        for (LifecycleComponent bookie : bookieComponents) {
-            try {
-                if (bookie != null) {
-                    bookie.close();
-                }
-            } catch (Exception e) {
-                LOG.warn("failed to shutdown bookie", e);
-            }
-        }
-
-        zkc.close();
-        zks.shutdown();
-        serverFactory.shutdown();
-
-        if (zkDataCleanupManager != null) {
-            zkDataCleanupManager.shutdown();
-        }
-        LOG.debug("Local ZK/BK stopped");
-        for (File managedDir : temporaryDirectories) {
-            LOG.info("deleting test directory {}", managedDir);
-            FileUtils.deleteDirectory(managedDir);
-        }
-        temporaryDirectories.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* Watching SyncConnected event from ZooKeeper */
     public static class ZKConnectionWatcher implements Watcher {
+
         private final CountDownLatch clientConnectLatch = new CountDownLatch(1);
 
         @Override
         public void process(WatchedEvent event) {
-            if (event.getState() == KeeperState.SyncConnected) {
-                clientConnectLatch.countDown();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // Waiting for the SyncConnected event from the ZooKeeper server
         public void waitForConnection() throws IOException {
-            try {
-                if (!clientConnectLatch.await(zkSessionTimeOut, TimeUnit.MILLISECONDS)) {
-                    throw new IOException("Couldn't connect to zookeeper server");
-                }
-            } catch (InterruptedException e) {
-                throw new IOException("Interrupted when connecting to zookeeper server", e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static boolean waitForServerUp(String hp, long timeout) {
-        long start = System.currentTimeMillis();
-        String[] split = hp.split(":");
-        String host = split[0];
-        int port = Integer.parseInt(split[1]);
-        while (true) {
-            try {
-                Socket sock = new Socket(host, port);
-                BufferedReader reader = null;
-                try {
-                    OutputStream outstream = sock.getOutputStream();
-                    outstream.write("stat".getBytes());
-                    outstream.flush();
-
-                    reader = new BufferedReader(new InputStreamReader(sock.getInputStream()));
-                    String line = reader.readLine();
-                    if (line != null && line.startsWith("Zookeeper version:")) {
-                        LOG.info("Server UP");
-                        return true;
-                    }
-                } finally {
-                    sock.close();
-                    if (reader != null) {
-                        reader.close();
-                    }
-                }
-            } catch (IOException e) {
-                // ignore as this is expected
-                LOG.info("server " + hp + " not up " + e);
-            }
-
-            if (System.currentTimeMillis() > start + timeout) {
-                break;
-            }
-            try {
-                Thread.sleep(250);
-            } catch (InterruptedException e) {
-                // ignore
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ZooKeeper getZkClient() {
-        return zkc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ZooKeeperServer getZkServer() {
-        return zks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * just for testing, avoid direct access to the bookie to start/stop etc.
-     * @return bookies
-     */
     public BookieServer[] getBookies() {
-        BookieServer[] bookies = new BookieServer[bookieComponents.length];
-        int i = 0;
-        for (LifecycleComponentStack stack: bookieComponents) {
-            for (int numComp = 0; numComp < stack.getNumComponents(); numComp++) {
-                LifecycleComponent subcomp = stack.getComponent(numComp);
-                if (subcomp instanceof BookieService) {
-                    BookieService svc = (BookieService) subcomp;
-                    bookies[i] = svc.getServer();
-                    break;
-                }
-            }
-            i++;
-        }
-        return bookies;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getZookeeperPort() {
-        return zkPort;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

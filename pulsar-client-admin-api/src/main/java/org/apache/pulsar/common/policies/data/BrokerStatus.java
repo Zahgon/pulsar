@@ -24,6 +24,7 @@ import org.apache.pulsar.common.policies.data.impl.BrokerStatusImpl;
  * Information about the broker status.
  */
 public interface BrokerStatus extends Comparable<BrokerStatus> {
+
     String getBrokerAddress();
 
     boolean isActive();
@@ -31,6 +32,7 @@ public interface BrokerStatus extends Comparable<BrokerStatus> {
     int getLoadFactor();
 
     interface Builder {
+
         Builder brokerAddress(String brokerAddress);
 
         Builder active(boolean active);
@@ -41,6 +43,6 @@ public interface BrokerStatus extends Comparable<BrokerStatus> {
     }
 
     static Builder builder() {
-        return BrokerStatusImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

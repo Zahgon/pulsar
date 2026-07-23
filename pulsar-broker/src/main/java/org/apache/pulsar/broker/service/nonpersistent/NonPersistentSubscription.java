@@ -51,17 +51,23 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class NonPersistentSubscription extends AbstractSubscription {
+
     private final NonPersistentTopic topic;
+
     private volatile NonPersistentDispatcher dispatcher;
+
     private final String topicName;
+
     private final String subName;
+
     private final String fullName;
 
     private static final int FALSE = 0;
+
     private static final int TRUE = 1;
-    private static final AtomicIntegerFieldUpdater<NonPersistentSubscription> IS_FENCED_UPDATER =
-            AtomicIntegerFieldUpdater
-                    .newUpdater(NonPersistentSubscription.class, "isFenced");
+
+    private static final AtomicIntegerFieldUpdater<NonPersistentSubscription> IS_FENCED_UPDATER = AtomicIntegerFieldUpdater.newUpdater(NonPersistentSubscription.class, "isFenced");
+
     @SuppressWarnings("unused")
     private volatile int isFenced = FALSE;
 
@@ -69,237 +75,113 @@ public class NonPersistentSubscription extends AbstractSubscription {
 
     private KeySharedMode keySharedMode = null;
 
-    public NonPersistentSubscription(NonPersistentTopic topic, String subscriptionName,
-                                     Map<String, String> properties) {
+    public NonPersistentSubscription(NonPersistentTopic topic, String subscriptionName, Map<String, String> properties) {
         this.topic = topic;
         this.topicName = topic.getName();
         this.subName = subscriptionName;
         this.fullName = MoreObjects.toStringHelper(this).add("topic", topicName).add("name", subName).toString();
         IS_FENCED_UPDATER.set(this, FALSE);
-        this.subscriptionProperties = properties != null
-                ? Collections.unmodifiableMap(properties) : Collections.emptyMap();
+        this.subscriptionProperties = properties != null ? Collections.unmodifiableMap(properties) : Collections.emptyMap();
     }
 
     @Override
     public BrokerInterceptor interceptor() {
-        return this.topic.getBrokerService().getInterceptor();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getName() {
-        return this.subName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Topic getTopic() {
-        return topic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isReplicated() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized CompletableFuture<Void> addConsumer(Consumer consumer) {
-        if (IS_FENCED_UPDATER.get(this) == TRUE) {
-            log.warn("Attempting to add consumer {} on a fenced subscription", consumer);
-            return FutureUtil.failedFuture(new SubscriptionFencedException("Subscription is fenced"));
-        }
-
-        if (dispatcher == null || !dispatcher.isConsumerConnected()) {
-            Dispatcher previousDispatcher = null;
-
-            switch (consumer.subType()) {
-            case Exclusive:
-                if (dispatcher == null || dispatcher.getType() != SubType.Exclusive) {
-                    previousDispatcher = dispatcher;
-                    dispatcher = new NonPersistentDispatcherSingleActiveConsumer(SubType.Exclusive, 0, topic, this);
-                }
-                break;
-            case Shared:
-                if (dispatcher == null || dispatcher.getType() != SubType.Shared) {
-                    previousDispatcher = dispatcher;
-                    dispatcher = new NonPersistentDispatcherMultipleConsumers(topic, this);
-                }
-                break;
-            case Failover:
-                int partitionIndex = TopicName.getPartitionIndex(topicName);
-                if (partitionIndex < 0) {
-                    // For non partition topics, assume index 0 to pick a predictable consumer
-                    partitionIndex = 0;
-                }
-
-                if (dispatcher == null || dispatcher.getType() != SubType.Failover) {
-                    previousDispatcher = dispatcher;
-                    dispatcher = new NonPersistentDispatcherSingleActiveConsumer(SubType.Failover, partitionIndex,
-                            topic, this);
-                }
-                break;
-            case Key_Shared:
-                KeySharedMeta ksm = consumer.getKeySharedMeta();
-                if (dispatcher == null || dispatcher.getType() != SubType.Key_Shared
-                        || !((NonPersistentStickyKeyDispatcherMultipleConsumers) dispatcher)
-                                .hasSameKeySharedPolicy(ksm)) {
-                    previousDispatcher = dispatcher;
-                    this.dispatcher = new NonPersistentStickyKeyDispatcherMultipleConsumers(topic, this, ksm);
-                }
-                break;
-            default:
-                return FutureUtil.failedFuture(new ServerMetadataException("Unsupported subscription type"));
-            }
-
-            if (previousDispatcher != null) {
-                previousDispatcher.close().thenRun(() -> {
-                    log.info("[{}][{}] Successfully closed previous dispatcher", topicName, subName);
-                }).exceptionally(ex -> {
-                    log.error("[{}][{}] Failed to close previous dispatcher", topicName, subName, ex);
-                    return null;
-                });
-            }
-        } else {
-            Optional<CompletableFuture<Void>> compatibilityError =
-                    checkForConsumerCompatibilityErrorWithDispatcher(dispatcher, consumer);
-            if (compatibilityError.isPresent()) {
-                return compatibilityError.get();
-            }
-        }
-
-        return dispatcher.addConsumer(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void removeConsumer(Consumer consumer, boolean isResetCursor) throws BrokerServiceException {
-        if (dispatcher != null) {
-            dispatcher.removeConsumer(consumer);
-        }
-        // preserve accumulative stats form removed consumer
-        ConsumerStatsImpl stats = consumer.getStats();
-        bytesOutFromRemovedConsumers.add(stats.bytesOutCounter);
-        msgOutFromRemovedConsumer.add(stats.msgOutCounter);
-        // Unsubscribe when all the consumers disconnected.
-        if (dispatcher != null && CollectionUtils.isEmpty(dispatcher.getConsumers())) {
-            topic.unsubscribe(subName);
-        }
-
-        // invalid consumer remove will throw an exception
-        // decrement usage is triggered only for valid consumer close
-        topic.decrementUsageCount();
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] [{}] [{}] Removed consumer -- count: {}", topic.getName(), subName, consumer.consumerName(),
-                    topic.currentUsageCount());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void consumerFlow(Consumer consumer, int additionalNumberOfMessages) {
-        dispatcher.consumerFlow(consumer, additionalNumberOfMessages);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void acknowledgeMessage(List<Position> position, AckType ackType, Map<String, Long> properties) {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return fullName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getTopicName() {
-        return this.topicName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SubType getType() {
-        return dispatcher != null ? dispatcher.getType() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getTypeString() {
-        SubType type = getType();
-        if (type == null) {
-            return "None";
-        }
-
-        switch (type) {
-        case Exclusive:
-            return "Exclusive";
-        case Failover:
-            return "Failover";
-        case Shared:
-            return "Shared";
-        case Key_Shared:
-            return "Key_Shared";
-        }
-
-        return "Null";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> clearBacklog() {
-        // No-op
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> skipMessages(int numMessagesToSkip) {
-        // No-op
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> resetCursor(long timestamp) {
-        // No-op
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Entry> peekNthMessage(int messagePosition) {
-        // No-op
-        return CompletableFuture.completedFuture(null); // TODO: throw exception
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfEntriesInBacklog(boolean getPreciseBacklog) {
-        // No-op
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public NonPersistentDispatcher getDispatcher() {
-        return this.dispatcher;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isSubscriptionMigrated() {
-        return topic.isMigrated();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Disconnect all consumers from this subscription.
-     *
-     * @return CompletableFuture indicating the completion of the operation.
-     */
     @Override
     public synchronized CompletableFuture<Void> disconnect(Optional<BrokerLookupData> assignedBrokerLookupData) {
-        CompletableFuture<Void> closeFuture = new CompletableFuture<>();
-
-        (dispatcher != null
-                ? dispatcher.disconnectAllConsumers(false, assignedBrokerLookupData)
-                : CompletableFuture.completedFuture(null))
-                .thenRun(() -> {
-                    log.info("[{}][{}] Successfully disconnected subscription consumers", topicName, subName);
-                    closeFuture.complete(null);
-                }).exceptionally(exception -> {
-                    log.error("[{}][{}] Error disconnecting subscription consumers", topicName, subName, exception);
-                    closeFuture.completeExceptionally(exception);
-                    return null;
-                });
-
-        return closeFuture;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> fence() {
@@ -307,57 +189,19 @@ public class NonPersistentSubscription extends AbstractSubscription {
         return CompletableFuture.completedFuture(null);
     }
 
-
-    /**
-     * Fence this subscription and optionally disconnect all consumers.
-     *
-     * @return CompletableFuture indicating the completion of the operation.
-     */
     @Override
-    public synchronized CompletableFuture<Void> close(boolean disconnectConsumers,
-                                                      Optional<BrokerLookupData> assignedBrokerLookupData) {
-        CompletableFuture<Void> closeFuture = new CompletableFuture<>();
-
-        // block any further consumers on this subscription
-        IS_FENCED_UPDATER.set(this, TRUE);
-
-        (dispatcher != null
-                ? dispatcher.close(disconnectConsumers, assignedBrokerLookupData)
-                : CompletableFuture.completedFuture(null))
-                .thenRun(() -> {
-                    log.info("[{}][{}] Successfully closed subscription", topicName, subName);
-                    closeFuture.complete(null);
-                }).exceptionally(exception -> {
-                    IS_FENCED_UPDATER.set(this, FALSE);
-                    if (dispatcher != null) {
-                        dispatcher.reset();
-                    }
-                    log.error("[{}][{}] Error closing subscription", topicName, subName, exception);
-                    closeFuture.completeExceptionally(exception);
-                    return null;
-                });
-
-        return closeFuture;
+    public synchronized CompletableFuture<Void> close(boolean disconnectConsumers, Optional<BrokerLookupData> assignedBrokerLookupData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Delete the subscription by closing and deleting its managed cursor if no consumers are connected to it. Handle
-     * unsubscribe call from admin layer.
-     *
-     * @return CompletableFuture indicating the completion of delete operation
-     */
     @Override
     public CompletableFuture<Void> delete() {
-        return delete(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Forcefully close all consumers and deletes the subscription.
-     * @return
-     */
     @Override
     public CompletableFuture<Void> deleteForcefully() {
-        return delete(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -370,11 +214,8 @@ public class NonPersistentSubscription extends AbstractSubscription {
      */
     private CompletableFuture<Void> delete(boolean closeIfConsumersConnected) {
         CompletableFuture<Void> deleteFuture = new CompletableFuture<>();
-
         log.info("[{}][{}] Unsubscribing", topicName, subName);
-
         CompletableFuture<Void> closeSubscriptionFuture = new CompletableFuture<>();
-
         if (closeIfConsumersConnected) {
             this.close(true, Optional.empty()).thenRun(() -> {
                 closeSubscriptionFuture.complete(null);
@@ -392,7 +233,6 @@ public class NonPersistentSubscription extends AbstractSubscription {
                 return null;
             });
         }
-
         // cursor close handles pending delete (ack) operations
         closeSubscriptionFuture.thenCompose(v -> topic.unsubscribe(subName)).thenAccept(v -> {
             synchronized (this) {
@@ -415,185 +255,91 @@ public class NonPersistentSubscription extends AbstractSubscription {
             deleteFuture.completeExceptionally(exception);
             return null;
         });
-
         return deleteFuture;
     }
 
-    /**
-     * Handle unsubscribe command from the client API Check with the dispatcher is this consumer can proceed with
-     * unsubscribe.
-     *
-     * @param consumer consumer object that is initiating the unsubscribe operation
-     * @return CompletableFuture indicating the completion of ubsubscribe operation
-     */
     @Override
     public CompletableFuture<Void> doUnsubscribe(Consumer consumer) {
-        return doUnsubscribe(consumer, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Handle unsubscribe command from the client API Check with the dispatcher is this consumer can proceed with
-     * unsubscribe.
-     *
-     * @param consumer consumer object that is initiating the unsubscribe operation
-     * @param force unsubscribe forcefully by disconnecting consumers and closing subscription
-     * @return CompletableFuture indicating the completion of unsubscribe operation
-     */
     @Override
     public CompletableFuture<Void> doUnsubscribe(Consumer consumer, boolean force) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            if (force || dispatcher.canUnsubscribe(consumer)) {
-                consumer.close();
-                return delete(force);
-            }
-            future.completeExceptionally(
-                    new ServerMetadataException("Unconnected or shared consumer attempting to unsubscribe"));
-        } catch (BrokerServiceException e) {
-            log.warn("Error removing consumer {}", consumer);
-            future.completeExceptionally(e);
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Consumer> getConsumers() {
-        Dispatcher dispatcher = this.dispatcher;
-        if (dispatcher != null) {
-            return dispatcher.getConsumers();
-        } else {
-            return Collections.emptyList();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean expireMessages(int messageTTLInSeconds) {
-        throw new UnsupportedOperationException("Expire message by timestamp is not supported for"
-                + " non-persistent topic.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> expireMessagesAsync(int messageTTLInSeconds) {
-        return CompletableFuture.failedFuture(new UnsupportedOperationException("Expire message by timestamp is not"
-                + " supported for non-persistent topic."));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean expireMessages(Position position) {
-        throw new UnsupportedOperationException("Expire message by position is not supported for"
-                + " non-persistent topic.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public NonPersistentSubscriptionStatsImpl getStats(GetStatsOptions getStatsOptions) {
-        NonPersistentSubscriptionStatsImpl subStats = new NonPersistentSubscriptionStatsImpl();
-        subStats.bytesOutCounter = bytesOutFromRemovedConsumers.longValue();
-        subStats.msgOutCounter = msgOutFromRemovedConsumer.longValue();
-
-        NonPersistentDispatcher dispatcher = this.dispatcher;
-        if (dispatcher != null) {
-            dispatcher.getConsumers().forEach(consumer -> {
-                ConsumerStatsImpl consumerStats = consumer.getStats();
-                if (!getStatsOptions.isExcludeConsumers()) {
-                    subStats.consumers.add(consumerStats);
-                }
-                subStats.msgRateOut += consumerStats.msgRateOut;
-                subStats.messageAckRate += consumerStats.messageAckRate;
-                subStats.msgThroughputOut += consumerStats.msgThroughputOut;
-                subStats.bytesOutCounter += consumerStats.bytesOutCounter;
-                subStats.msgOutCounter += consumerStats.msgOutCounter;
-                subStats.msgRateRedeliver += consumerStats.msgRateRedeliver;
-            });
-
-            subStats.filterProcessedMsgCount = dispatcher.getFilterProcessedMsgCount();
-            subStats.filterAcceptedMsgCount = dispatcher.getFilterAcceptedMsgCount();
-            subStats.filterRejectedMsgCount = dispatcher.getFilterRejectedMsgCount();
-            subStats.filterRescheduledMsgCount = dispatcher.getFilterRescheduledMsgCount();
-            subStats.dispatchThrottledMsgEventsBySubscriptionLimit =
-                    dispatcher.getDispatchThrottledMsgEventsBySubscriptionLimit();
-            subStats.dispatchThrottledBytesEventsBySubscriptionLimit =
-                    dispatcher.getDispatchThrottledBytesBySubscriptionLimit();
-            subStats.dispatchThrottledMsgEventsByBrokerLimit =
-                    dispatcher.getDispatchThrottledMsgEventsByBrokerLimit();
-            subStats.dispatchThrottledBytesEventsByBrokerLimit =
-                    dispatcher.getDispatchThrottledBytesEventsByBrokerLimit();
-            subStats.dispatchThrottledMsgEventsByTopicLimit =
-                    dispatcher.getDispatchThrottledMsgEventsByTopicLimit();
-            subStats.dispatchThrottledBytesEventsByTopicLimit =
-                    dispatcher.getDispatchThrottledBytesEventsByTopicLimit();
-        }
-
-        subStats.type = getTypeString();
-        subStats.msgDropRate = dispatcher.getMessageDropRate().getValueRate();
-
-        KeySharedMode keySharedMode = this.keySharedMode;
-        if (getType() == SubType.Key_Shared && keySharedMode != null) {
-            subStats.keySharedMode = keySharedMode.toString();
-        }
-
-        return subStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void redeliverUnacknowledgedMessages(Consumer consumer, long consumerEpoch) {
-     // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void redeliverUnacknowledgedMessages(Consumer consumer, List<Position> positions) {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addUnAckedMessages(int unAckMessages) {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getExpiredMessageRate() {
-        // No-op
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void markTopicWithBatchMessagePublished() {
-        topic.markBatchMessagePublished();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> resetCursor(Position position) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> endTxn(long txnidMostBits, long txnidLeastBits, int txnAction, long lowWaterMark) {
-        CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-        completableFuture.completeExceptionally(
-                new Exception("Unsupported operation end txn for NonPersistentSubscription"));
-        return completableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<AnalyzeBacklogResult> analyzeBacklog(Optional<Position> position) {
-        CompletableFuture<AnalyzeBacklogResult> completableFuture = new CompletableFuture<>();
-        completableFuture.completeExceptionally(
-                new Exception("Unsupported operation analyzeBacklog for NonPersistentSubscription"));
-        return completableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(NonPersistentSubscription.class);
 
     public Map<String, String> getSubscriptionProperties() {
-        return subscriptionProperties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateSubscriptionProperties(Map<String, String> subscriptionProperties) {
-        if (subscriptionProperties == null || subscriptionProperties.isEmpty()) {
-          this.subscriptionProperties = Collections.emptyMap();
-        } else {
-           this.subscriptionProperties = Collections.unmodifiableMap(subscriptionProperties);
-        }
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

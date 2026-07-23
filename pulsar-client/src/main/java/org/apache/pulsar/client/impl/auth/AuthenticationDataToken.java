@@ -26,8 +26,11 @@ import java.util.function.Supplier;
 import org.apache.pulsar.client.api.AuthenticationDataProvider;
 
 public class AuthenticationDataToken implements AuthenticationDataProvider {
+
     public static final String HTTP_HEADER_NAME = "Authorization";
+
     private final Supplier<String> tokenSupplier;
+
     private Map<String, String> headers = new HashMap<>();
 
     public AuthenticationDataToken(Supplier<String> tokenSupplier) {
@@ -39,22 +42,22 @@ public class AuthenticationDataToken implements AuthenticationDataProvider {
 
     @Override
     public boolean hasDataForHttp() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<Map.Entry<String, String>> getHttpHeaders() {
-        return this.headers.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasDataFromCommand() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getCommandData() {
-        return getToken();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String getToken() {

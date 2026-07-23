@@ -33,61 +33,24 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class ClassLoaderUtils {
-    /**
-     * Load a jar.
-     *
-     * @param jar file of jar
-     * @return classloader
-     * @throws MalformedURLException
-     */
+
     public static ClassLoader loadJar(File jar) throws MalformedURLException {
-        java.net.URL url = jar.toURI().toURL();
-        return AccessController.doPrivileged(
-            (PrivilegedAction<URLClassLoader>) () -> new URLClassLoader(new URL[]{url}));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ClassLoader extractClassLoader(File packageFile) throws Exception {
-        if (packageFile != null) {
-            return loadJar(packageFile);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Class<?> loadClass(String className, ClassLoader classLoader) throws ClassNotFoundException {
-        Class<?> objectClass;
-        try {
-            objectClass = Class.forName(className);
-        } catch (ClassNotFoundException | NoClassDefFoundError e) {
-            if (classLoader != null) {
-                objectClass = classLoader.loadClass(className);
-            } else {
-                throw e;
-            }
-        }
-        return objectClass;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void implementsClass(String className, Class<?> klass, ClassLoader classLoader) {
-        Class<?> objectClass;
-        try {
-            objectClass = loadClass(className, classLoader);
-        } catch (ClassNotFoundException | NoClassDefFoundError e) {
-            throw new IllegalArgumentException("Cannot find/load class " + className);
-        }
-
-        if (!klass.isAssignableFrom(objectClass)) {
-            throw new IllegalArgumentException(
-                    String.format("%s does not implement %s", className, klass.getName()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void closeClassLoader(ClassLoader classLoader) {
-        if (classLoader instanceof Closeable) {
-            try {
-                ((Closeable) classLoader).close();
-            } catch (IOException e) {
-                log.error("Error closing classloader {}", classLoader, e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

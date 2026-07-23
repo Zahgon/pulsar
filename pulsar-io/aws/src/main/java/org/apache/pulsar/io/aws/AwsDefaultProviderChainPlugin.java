@@ -24,23 +24,24 @@ import java.io.IOException;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 
 public class AwsDefaultProviderChainPlugin implements AwsCredentialProviderPlugin {
+
     @Override
     public void init(String param) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AWSCredentialsProvider getCredentialProvider() {
-        return new DefaultAWSCredentialsProviderChain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public software.amazon.awssdk.auth.credentials.AwsCredentialsProvider getV2CredentialsProvider() {
-        return DefaultCredentialsProvider.create();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -37,6 +37,7 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceStability.Evolving
 @Deprecated
 public interface ProducerStats extends Serializable {
+
     /**
      * @return the number of messages published in the last interval
      */
@@ -122,10 +123,7 @@ public interface ProducerStats extends Serializable {
      */
     int getPendingQueueSize();
 
-    /**
-     * @return stats for each partition if topic is partitioned topic
-     */
     default Map<String, ProducerStats> getPartitionStats() {
-        return Collections.emptyMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

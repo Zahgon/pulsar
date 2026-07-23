@@ -30,24 +30,23 @@ import org.apache.pulsar.common.policies.data.AutoSubscriptionCreationOverride;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AutoSubscriptionCreationOverrideImpl implements AutoSubscriptionCreationOverride {
+
     private boolean allowAutoSubscriptionCreation;
 
     public static AutoSubscriptionCreationOverrideImplBuilder builder() {
-        return new AutoSubscriptionCreationOverrideImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static class AutoSubscriptionCreationOverrideImplBuilder
-            implements AutoSubscriptionCreationOverride.Builder {
+    public static class AutoSubscriptionCreationOverrideImplBuilder implements AutoSubscriptionCreationOverride.Builder {
+
         private boolean allowAutoSubscriptionCreation;
 
-        public AutoSubscriptionCreationOverrideImplBuilder allowAutoSubscriptionCreation(
-                boolean allowAutoSubscriptionCreation) {
-            this.allowAutoSubscriptionCreation = allowAutoSubscriptionCreation;
-            return this;
+        public AutoSubscriptionCreationOverrideImplBuilder allowAutoSubscriptionCreation(boolean allowAutoSubscriptionCreation) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public AutoSubscriptionCreationOverrideImpl build() {
-            return new AutoSubscriptionCreationOverrideImpl(allowAutoSubscriptionCreation);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

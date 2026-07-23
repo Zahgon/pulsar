@@ -94,11 +94,8 @@ public interface ModularLoadManager {
      */
     void writeBrokerDataOnZooKeeper();
 
-    /**
-     * As any broker, write the local broker data to ZooKeeper, forced or not.
-     */
     default void writeBrokerDataOnZooKeeper(boolean force) {
-        writeBrokerDataOnZooKeeper();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -144,15 +141,9 @@ public interface ModularLoadManager {
     @Deprecated
     BundleData getBundleDataOrDefault(String bundle);
 
-    /**
-     * Asynchronously fetch bundle's load report data.
-     *
-     * @param bundle
-     * @return future of the bundle data
-     */
     @SuppressWarnings("deprecation")
     default CompletableFuture<BundleData> getBundleDataOrDefaultAsync(String bundle) {
-        return CompletableFuture.completedFuture(getBundleDataOrDefault(bundle));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String setNamespaceBundleAffinity(String bundle, String broker);

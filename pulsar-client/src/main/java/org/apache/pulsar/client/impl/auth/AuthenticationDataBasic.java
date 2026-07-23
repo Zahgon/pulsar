@@ -26,8 +26,11 @@ import java.util.Set;
 import org.apache.pulsar.client.api.AuthenticationDataProvider;
 
 public class AuthenticationDataBasic implements AuthenticationDataProvider {
+
     private static final String HTTP_HEADER_NAME = "Authorization";
+
     private final String commandAuthToken;
+
     private final Map<String, String> headers;
 
     public AuthenticationDataBasic(String userId, String password) {
@@ -37,29 +40,32 @@ public class AuthenticationDataBasic implements AuthenticationDataProvider {
     public AuthenticationDataBasic(String userInfo) {
         String httpAuthToken = "Basic " + Base64.getEncoder().encodeToString(userInfo.getBytes());
         this.commandAuthToken = userInfo;
-        this.headers = Collections.unmodifiableMap(new HashMap<String, String>(){{
-            put(HTTP_HEADER_NAME, httpAuthToken);
-            put(PULSAR_AUTH_METHOD_NAME, AuthenticationBasic.AUTH_METHOD_NAME);
-        }});
+        this.headers = Collections.unmodifiableMap(new HashMap<String, String>() {
+
+            {
+                put(HTTP_HEADER_NAME, httpAuthToken);
+                put(PULSAR_AUTH_METHOD_NAME, AuthenticationBasic.AUTH_METHOD_NAME);
+            }
+        });
     }
 
     @Override
     public boolean hasDataForHttp() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<Map.Entry<String, String>> getHttpHeaders() {
-        return this.headers.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasDataFromCommand() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getCommandData() {
-        return commandAuthToken;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -32,38 +32,36 @@ import org.apache.pulsar.functions.proto.Function;
  * when referencing connector or function files is enabled, or matches one of the additional url patterns.
  */
 public class PackageUrlValidator {
+
     private final Path connectionsDirectory;
+
     private final Path functionsDirectory;
+
     private final List<Pattern> additionalConnectionsPatterns;
+
     private final List<Pattern> additionalFunctionsPatterns;
 
     public PackageUrlValidator(WorkerConfig workerConfig) {
-        this.connectionsDirectory = resolveDirectory(workerConfig.getEnableReferencingConnectorDirectoryFiles(),
-                workerConfig.getConnectorsDirectory());
-        this.functionsDirectory = resolveDirectory(workerConfig.getEnableReferencingFunctionsDirectoryFiles(),
-                workerConfig.getFunctionsDirectory());
-        this.additionalConnectionsPatterns =
-                compilePatterns(workerConfig.getAdditionalEnabledConnectorUrlPatterns());
-        this.additionalFunctionsPatterns =
-                compilePatterns(workerConfig.getAdditionalEnabledFunctionsUrlPatterns());
+        this.connectionsDirectory = resolveDirectory(workerConfig.getEnableReferencingConnectorDirectoryFiles(), workerConfig.getConnectorsDirectory());
+        this.functionsDirectory = resolveDirectory(workerConfig.getEnableReferencingFunctionsDirectoryFiles(), workerConfig.getFunctionsDirectory());
+        this.additionalConnectionsPatterns = compilePatterns(workerConfig.getAdditionalEnabledConnectorUrlPatterns());
+        this.additionalFunctionsPatterns = compilePatterns(workerConfig.getAdditionalEnabledFunctionsUrlPatterns());
     }
 
     private static Path resolveDirectory(Boolean enabled, String directory) {
-        return enabled != null && enabled
-                ? Path.of(directory).normalize().toAbsolutePath() : null;
+        return enabled != null && enabled ? Path.of(directory).normalize().toAbsolutePath() : null;
     }
 
     private static List<Pattern> compilePatterns(List<String> additionalPatterns) {
-        return additionalPatterns != null ? additionalPatterns.stream().map(Pattern::compile).collect(
-                Collectors.toList()) : Collections.emptyList();
+        return additionalPatterns != null ? additionalPatterns.stream().map(Pattern::compile).collect(Collectors.toList()) : Collections.emptyList();
     }
 
     boolean isValidFunctionsPackageUrl(URI functionPkgUrl) {
-        return doesMatch(functionPkgUrl, functionsDirectory, additionalFunctionsPatterns);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isValidConnectionsPackageUrl(URI functionPkgUrl) {
-        return doesMatch(functionPkgUrl, connectionsDirectory, additionalConnectionsPatterns);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean doesMatch(URI functionPkgUrl, Path directory, List<Pattern> patterns) {
@@ -83,19 +81,6 @@ public class PackageUrlValidator {
     }
 
     public boolean isValidPackageUrl(Function.FunctionDetails.ComponentType componentType, String functionPkgUrl) {
-        URI uri = URI.create(functionPkgUrl);
-        if (componentType == null) {
-            // if component type is not specified, we need to check both functions and connections
-            return isValidFunctionsPackageUrl(uri) || isValidConnectionsPackageUrl(uri);
-        }
-        switch (componentType) {
-            case FUNCTION:
-                return isValidFunctionsPackageUrl(uri);
-            case SINK:
-            case SOURCE:
-                return isValidConnectionsPackageUrl(uri);
-            default:
-                throw new IllegalArgumentException("Unknown component type: " + componentType);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -35,89 +35,19 @@ import org.apache.pulsar.common.util.SimpleTextOutputStream;
  */
 public class PrometheusMetricsGeneratorUtils {
 
-    public static void generate(String cluster, OutputStream out,
-                                List<PrometheusRawMetricsProvider> metricsProviders)
-            throws IOException {
-        ByteBuf buf = PulsarByteBufAllocator.DEFAULT.heapBuffer();
-        try {
-            SimpleTextOutputStream stream = new SimpleTextOutputStream(buf);
-            generateSystemMetrics(stream, cluster);
-            if (metricsProviders != null) {
-                for (PrometheusRawMetricsProvider metricsProvider : metricsProviders) {
-                    metricsProvider.generate(stream);
-                }
-            }
-            out.write(buf.array(), buf.arrayOffset(), buf.readableBytes());
-        } finally {
-            buf.release();
-        }
+    public static void generate(String cluster, OutputStream out, List<PrometheusRawMetricsProvider> metricsProviders) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void generateSystemMetrics(SimpleTextOutputStream stream, String cluster) {
-        Enumeration<Collector.MetricFamilySamples> metricFamilySamples =
-                CollectorRegistry.defaultRegistry.metricFamilySamples();
-        while (metricFamilySamples.hasMoreElements()) {
-            Collector.MetricFamilySamples metricFamily = metricFamilySamples.nextElement();
-
-            // Write type of metric
-            stream.write("# TYPE ").write(metricFamily.name).write(getTypeNameSuffix(metricFamily.type)).write(' ')
-                    .write(getTypeStr(metricFamily.type)).write('\n');
-
-            for (int i = 0; i < metricFamily.samples.size(); i++) {
-                Collector.MetricFamilySamples.Sample sample = metricFamily.samples.get(i);
-                stream.write(sample.name);
-                stream.write("{");
-                if (!sample.labelNames.contains("cluster")) {
-                    stream.write("cluster=\"").write(cluster).write('"');
-                    // If label is empty, should not append ','.
-                    if (!CollectionUtils.isEmpty(sample.labelNames)){
-                        stream.write(",");
-                    }
-                }
-                for (int j = 0; j < sample.labelNames.size(); j++) {
-                    String labelValue = sample.labelValues.get(j);
-                    if (labelValue != null && labelValue.indexOf('"') > -1) {
-                        labelValue = labelValue.replace("\"", "\\\"");
-                    }
-                    if (j > 0) {
-                        stream.write(",");
-                    }
-                    stream.write(sample.labelNames.get(j));
-                    stream.write("=\"");
-                    stream.write(labelValue);
-                    stream.write('"');
-                }
-
-                stream.write("} ");
-                stream.write(Collector.doubleToGoString(sample.value));
-                stream.write('\n');
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String getTypeNameSuffix(Collector.Type type) {
-        if (type.equals(Collector.Type.INFO)) {
-            return "_info";
-        }
-        return "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String getTypeStr(Collector.Type type) {
-        switch (type) {
-            case COUNTER:
-                return "counter";
-            case GAUGE:
-            case INFO:
-                return "gauge";
-            case SUMMARY:
-                return "summary";
-            case HISTOGRAM:
-                return "histogram";
-            case UNKNOWN:
-            default:
-                return "unknown";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }
-

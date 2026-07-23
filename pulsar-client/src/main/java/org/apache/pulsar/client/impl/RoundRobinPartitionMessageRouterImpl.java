@@ -37,31 +37,26 @@ public class RoundRobinPartitionMessageRouterImpl extends MessageRouterBase {
 
     private static final long serialVersionUID = 1L;
 
-    private static final AtomicIntegerFieldUpdater<RoundRobinPartitionMessageRouterImpl> PARTITION_INDEX_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(RoundRobinPartitionMessageRouterImpl.class, "partitionIndex");
+    private static final AtomicIntegerFieldUpdater<RoundRobinPartitionMessageRouterImpl> PARTITION_INDEX_UPDATER = AtomicIntegerFieldUpdater.newUpdater(RoundRobinPartitionMessageRouterImpl.class, "partitionIndex");
+
     @SuppressWarnings("unused")
     private volatile int partitionIndex = 0;
 
     private final int startPtnIdx;
+
     private final boolean isBatchingEnabled;
+
     private final long partitionSwitchMs;
 
     private final Clock clock;
 
     private static final Clock SYSTEM_CLOCK = Clock.systemUTC();
 
-    public RoundRobinPartitionMessageRouterImpl(HashingScheme hashingScheme,
-                                                int startPtnIdx,
-                                                boolean isBatchingEnabled,
-                                                long partitionSwitchMs) {
+    public RoundRobinPartitionMessageRouterImpl(HashingScheme hashingScheme, int startPtnIdx, boolean isBatchingEnabled, long partitionSwitchMs) {
         this(hashingScheme, startPtnIdx, isBatchingEnabled, partitionSwitchMs, SYSTEM_CLOCK);
     }
 
-    public RoundRobinPartitionMessageRouterImpl(HashingScheme hashingScheme,
-                                                int startPtnIdx,
-                                                boolean isBatchingEnabled,
-                                                long partitionSwitchMs,
-                                                Clock clock) {
+    public RoundRobinPartitionMessageRouterImpl(HashingScheme hashingScheme, int startPtnIdx, boolean isBatchingEnabled, long partitionSwitchMs, Clock clock) {
         super(hashingScheme);
         PARTITION_INDEX_UPDATER.set(this, startPtnIdx);
         this.startPtnIdx = startPtnIdx;
@@ -72,17 +67,6 @@ public class RoundRobinPartitionMessageRouterImpl extends MessageRouterBase {
 
     @Override
     public int choosePartition(Message<?> msg, TopicMetadata topicMetadata) {
-        // If the message has a key, it supersedes the round robin routing policy
-        if (msg.hasKey()) {
-            return signSafeMod(hash.makeHash(msg.getKey()), topicMetadata.numPartitions());
-        }
-
-        if (isBatchingEnabled) { // if batching is enabled, choose partition on `partitionSwitchMs` boundary.
-            long currentMs = clock.millis();
-            return signSafeMod(currentMs / partitionSwitchMs + startPtnIdx, topicMetadata.numPartitions());
-        } else {
-            return signSafeMod(PARTITION_INDEX_UPDATER.getAndIncrement(this), topicMetadata.numPartitions());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

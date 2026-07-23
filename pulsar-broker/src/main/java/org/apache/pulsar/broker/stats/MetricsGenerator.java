@@ -30,42 +30,37 @@ import org.apache.pulsar.common.stats.JvmMetrics;
 import org.apache.pulsar.common.stats.Metrics;
 
 public class MetricsGenerator {
+
     private final PulsarService pulsar;
 
     private final JvmMetrics jvmMetrics;
 
     public MetricsGenerator(PulsarService pulsar) {
         this.pulsar = pulsar;
-        this.jvmMetrics = JvmMetrics.create(pulsar.getExecutor(), "brk",
-                pulsar.getConfiguration().getJvmGCMetricsLoggerClassName());
+        this.jvmMetrics = JvmMetrics.create(pulsar.getExecutor(), "brk", pulsar.getConfiguration().getJvmGCMetricsLoggerClassName());
     }
 
     public Collection<Metrics> generate() {
-        return merge(collect());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<Metrics> collect() {
         List<Metrics> metricsCollection = new ArrayList<Metrics>();
-
         // add the collectors here
         metricsCollection.addAll(jvmMetrics.generate());
         metricsCollection.addAll(new ManagedLedgerCacheMetrics(pulsar).generate());
         metricsCollection.addAll(new ManagedLedgerMetrics(pulsar).generate());
         metricsCollection.addAll(pulsar.getBrokerService().getTopicMetrics());
         metricsCollection.addAll(pulsar.getLoadManager().get().getLoadBalancingMetrics());
-
         return metricsCollection;
     }
 
     private Collection<Metrics> merge(List<Metrics> metricsCollection) {
-
         // map by dimension map -> metrics
         // since dimension map is unique
         Map<Map<String, String>, Metrics> mergedMetrics = new HashMap<>();
-
         for (Metrics metrics : metricsCollection) {
             Map<String, String> dimensionKey = metrics.getDimensions();
-
             if (!mergedMetrics.containsKey(dimensionKey)) {
                 // create new one
                 mergedMetrics.put(dimensionKey, metrics);
@@ -74,7 +69,6 @@ public class MetricsGenerator {
                 mergedMetrics.get(dimensionKey).putAll(metrics.getMetrics());
             }
         }
-
         return mergedMetrics.values();
     }
 }

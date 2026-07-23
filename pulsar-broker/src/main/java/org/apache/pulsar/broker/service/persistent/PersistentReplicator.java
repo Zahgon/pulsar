@@ -80,32 +80,34 @@ import org.apache.pulsar.common.util.Codec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public abstract class PersistentReplicator extends AbstractReplicator
-        implements Replicator, ReadEntriesCallback, DeleteCallback, MessageExpirer {
+public abstract class PersistentReplicator extends AbstractReplicator implements Replicator, ReadEntriesCallback, DeleteCallback, MessageExpirer {
 
     protected final PersistentTopic topic;
+
     protected final ManagedCursor cursor;
+
     protected final String localSchemaTopicName;
 
     protected Optional<DispatchRateLimiter> dispatchRateLimiter = Optional.empty();
+
     private final Object dispatchRateLimiterLock = new Object();
 
     private volatile int readBatchSize;
+
     private final int readMaxSizeBytes;
 
     private final int producerQueueThreshold;
 
     protected final Rate msgOut = new Rate();
+
     protected final Rate msgExpired = new Rate();
 
     protected int messageTTLInSeconds = 0;
 
-    private final Backoff readFailureBackoff = Backoff.builder()
-            .initialDelay(Duration.ofSeconds(1))
-            .maxBackoff(Duration.ofMinutes(1))
-            .build();
+    private final Backoff readFailureBackoff = Backoff.builder().initialDelay(Duration.ofSeconds(1)).maxBackoff(Duration.ofMinutes(1)).build();
 
     private final PersistentMessageExpiryMonitor expiryMonitor;
+
     // for connected subscriptions, message expiry will be checked if the backlog is greater than this threshold
     private static final int MINIMUM_BACKLOG_FOR_EXPIRY_CHECK = 1000;
 
@@ -115,34 +117,24 @@ public abstract class PersistentReplicator extends AbstractReplicator
     protected volatile int waitForCursorRewindingRefCnf = 0;
 
     protected enum ReasonOfWaitForCursorRewinding {
-        Failed_Publishing,
-        Fetching_Schema,
-        Disconnecting,
-        Terminating;
+
+        Failed_Publishing, Fetching_Schema, Disconnecting, Terminating
     }
+
     protected ReasonOfWaitForCursorRewinding reasonOfWaitForCursorRewinding = null;
 
     protected final LinkedList<InFlightTask> inFlightTasks = new LinkedList<>();
 
-    public PersistentReplicator(String localCluster, PersistentTopic localTopic, ManagedCursor cursor,
-                                String remoteCluster, String remoteTopic,
-                                BrokerService brokerService, PulsarClientImpl replicationClient,
-                                PulsarAdmin replicationAdmin)
-            throws PulsarServerException {
-        super(localCluster, localTopic, remoteCluster, remoteTopic, localTopic.getReplicatorPrefix(),
-                brokerService, replicationClient, replicationAdmin);
+    public PersistentReplicator(String localCluster, PersistentTopic localTopic, ManagedCursor cursor, String remoteCluster, String remoteTopic, BrokerService brokerService, PulsarClientImpl replicationClient, PulsarAdmin replicationAdmin) throws PulsarServerException {
+        super(localCluster, localTopic, remoteCluster, remoteTopic, localTopic.getReplicatorPrefix(), brokerService, replicationClient, replicationAdmin);
         this.topic = localTopic;
         this.localSchemaTopicName = TopicName.getPartitionedTopicName(localTopicName).toString();
         this.cursor = Objects.requireNonNull(cursor);
-        this.expiryMonitor = new PersistentMessageExpiryMonitor(localTopic,
-                Codec.decode(cursor.getName()), cursor, null);
-
+        this.expiryMonitor = new PersistentMessageExpiryMonitor(localTopic, Codec.decode(cursor.getName()), cursor, null);
         readBatchSize = getMaxReadBatchSize();
         readMaxSizeBytes = brokerService.pulsar().getConfiguration().getDispatcherMaxReadSizeBytes();
         producerQueueThreshold = (int) (producerQueueSize * 0.9);
-
         this.initializeDispatchRateLimiterIfNeeded();
-
         startProducer();
     }
 
@@ -152,70 +144,32 @@ public abstract class PersistentReplicator extends AbstractReplicator
 
     @Override
     protected void setProducerAndTriggerReadEntries(Producer<byte[]> producer) {
-        /**
-         * 1. Try change state to {@link Started}.
-         * 2. Atoms modify multiple properties if change state success, to avoid another thread get a null value
-         *    producer when the state is {@link Started}.
-         */
-        Pair<Boolean, State> changeStateRes;
-        changeStateRes = compareSetAndGetState(Starting, Started);
-        if (changeStateRes.getLeft()) {
-            if (!(producer instanceof ProducerImpl)) {
-                log.error("[{}] The partitions count between two clusters is not the same, the replicator can not be"
-                        + " created successfully: {}", replicatorId, state);
-                doCloseProducerAsync(producer, () -> {});
-                throw new ClassCastException(producer.getClass().getName() + " can not be cast to ProducerImpl");
-            }
-            this.producer = (ProducerImpl) producer;
-            // Trigger a new read.
-            log.info("[{}] Created replicator producer, Replicator state: {}", replicatorId, state);
-            backOff.reset();
-            // activate cursor: so, entries can be cached.
-            this.cursor.setActive();
-
-            // read entries
-            readMoreEntries();
-        } else {
-            if (changeStateRes.getRight() == Started) {
-                // Since only one task can call "producerBuilder.createAsync()", this scenario is not expected.
-                // So print a warn log.
-                log.warn("[{}] Replicator was already started by another thread while creating the producer."
-                        + " Closing the producer newly created. Replicator state: {}", replicatorId, state);
-            } else if (changeStateRes.getRight() == Terminating || changeStateRes.getRight() == Terminated) {
-                log.info("[{}] Replicator was terminated, so close the producer. Replicator state: {}",
-                        replicatorId, state);
-            } else {
-                log.error("[{}] Replicator state is not expected, so close the producer. Replicator state: {}",
-                        replicatorId, changeStateRes.getRight());
-            }
-            // Close the producer if change the state fail.
-            doCloseProducerAsync(producer, () -> {});
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Position getReplicatorReadPosition() {
-        return cursor.getMarkDeletedPosition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfEntriesInBacklog() {
-        return cursor.getNumberOfEntriesInBacklog(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMessageExpiredCount() {
-        return expiryMonitor.getTotalMessageExpired();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void disableReplicatorRead() {
-        // deactivate cursor after successfully close the producer
-        this.cursor.setInactive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private record ReadLimits(int messages, long bytes) {
+
         public boolean isReadable() {
-            return messages > 0 && bytes > 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -224,7 +178,6 @@ public abstract class PersistentReplicator extends AbstractReplicator
      * Also limits to current readBatchSize and readMaxSizeBytes.
      */
     private ReadLimits getReadLimits(int permits) {
-
         // return 0, if Producer queue is full, it will pause read entries.
         if (permits <= 0) {
             if (log.isDebugEnabled()) {
@@ -232,10 +185,8 @@ public abstract class PersistentReplicator extends AbstractReplicator
             }
             return new ReadLimits(0, 0);
         }
-
         long readLimitOnMsg;
         long readLimitOnByte;
-
         // handle rate limit
         if (dispatchRateLimiter.isPresent() && dispatchRateLimiter.get().isDispatchRateLimitingEnabled()) {
             DispatchRateLimiter rateLimiter = dispatchRateLimiter.get();
@@ -245,14 +196,7 @@ public abstract class PersistentReplicator extends AbstractReplicator
             // no permits from rate limit when either limit is 0
             if (readLimitOnByte == 0 || readLimitOnMsg == 0) {
                 if (log.isDebugEnabled()) {
-                    log.debug("[{}] Message-read exceeded topic replicator rate limit,"
-                                    + " dispatchRateOnMsg: {}, dispatchRateOnByte: {},"
-                                    + " readLimitOnMsg: {}, readLimitOnByte: {}",
-                            replicatorId,
-                            rateLimiter.getDispatchRateOnMsg(),
-                            rateLimiter.getDispatchRateOnByte(),
-                            readLimitOnMsg,
-                            readLimitOnByte);
+                    log.debug("[{}] Message-read exceeded topic replicator rate limit," + " dispatchRateOnMsg: {}, dispatchRateOnByte: {}," + " readLimitOnMsg: {}, readLimitOnByte: {}", replicatorId, rateLimiter.getDispatchRateOnMsg(), rateLimiter.getDispatchRateOnByte(), readLimitOnMsg, readLimitOnByte);
                 }
                 return new ReadLimits(-1, -1);
             }
@@ -264,269 +208,47 @@ public abstract class PersistentReplicator extends AbstractReplicator
             readLimitOnMsg = permits;
             readLimitOnByte = readMaxSizeBytes;
         }
-
         // limit messages to current read batch size
         readLimitOnMsg = Math.min(readLimitOnMsg, readBatchSize);
-
         return new ReadLimits((int) readLimitOnMsg, readLimitOnByte);
     }
 
     public void disconnectIfNoTrafficAndBacklog() {
-        // Disabled the feature.
-        int threshold = brokerService.getPulsar().getConfig().getBrokerReplicationInactiveThresholdSeconds();
-        if (threshold <= 0) {
-            return;
-        }
-        // Has backlog.
-        long backlog = getNumberOfEntriesInBacklog();
-        if (backlog > 0) {
-            return;
-        }
-        // Already disconnected.
-        if (state != Started) {
-            return;
-        }
-
-        // Disconnect if no backlog and no traffic for a long time.
-        if (System.currentTimeMillis() - latestPublishTime > threshold * 1000L) {
-            log.info("Disconnecting replication producers since no producer is active for a long time."
-                    + " brokerReplicationInactiveThresholdSeconds: {}", threshold);
-            disconnect();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void readMoreEntries() {
-        if (state.equals(Terminated) || state.equals(Terminating)) {
-            return;
-        }
-        InFlightTask newInFlightTask = null;
-        ReadLimits readLimits = null;
-        synchronized (inFlightTasks) {
-            if (hasPendingRead()) {
-                log.debug("Skip the reading because there is a pending read task");
-            } else if (waitForCursorRewindingRefCnf > 0) {
-                log.debug("Skip the reading due to new detected schema");
-            } else if (state != Started) {
-                log.debug("Skip the reading because producer has not started");
-            } else {
-                int permits = getPermitsIfNoPendingRead();
-                if (permits > 0) {
-                    if (!isWritable()) {
-                        log.debug("Throttling replication traffic to a single message permit because producer is not "
-                                + "writable");
-                        // Minimize the read size if the producer is disconnected or the window is already full.
-                        permits = 1;
-                    }
-
-                    readLimits = getReadLimits(permits);
-                    if (readLimits.isReadable()) {
-                        newInFlightTask = createOrRecycleInFlightTaskIntoQueue(cursor.getReadPosition(),
-                                readLimits.messages);
-                    } else {
-                        // no rate limiter permits from rate limit
-                        if (log.isDebugEnabled()) {
-                            log.debug("[{}] Throttling replication traffic. Messages To Read {}, Bytes To Read {}",
-                                    replicatorId, readLimits.messages, readLimits.bytes);
-                        }
-                    }
-                }
-            }
-        }
-        if (newInFlightTask == null) {
-            // no permits from rate limit
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Not scheduling read due to pending read or no permits.", replicatorId);
-            }
-            if (!hasPendingRead()) {
-                topic.getBrokerService().executor().schedule(
-                        () -> readMoreEntries(), MESSAGE_RATE_BACKOFF_MS, TimeUnit.MILLISECONDS);
-            }
-            return;
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Schedule read of {} messages or {} bytes", replicatorId,
-                    newInFlightTask.readingEntries, readLimits.bytes);
-        }
-        cursor.asyncReadEntriesOrWait(newInFlightTask.readingEntries, readLimits.bytes, this,
-                newInFlightTask/* Context object */, topic.getMaxReadPosition());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void readEntriesComplete(List<Entry> entries, Object ctx) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Read entries complete of {} messages", replicatorId, entries.size());
-        }
-        InFlightTask inFlightTask = (InFlightTask) ctx;
-
-        latestPublishTime = System.currentTimeMillis();
-        // The read result must be discarded because the replicator is terminating or the cursor was
-        // rewound while this read was in flight (e.g. after a failed publish or a schema change).
-        if (state == State.Terminated || state == State.Terminating
-                || inFlightTask.isSkipReadResultDueToCursorRewind()) {
-            for (Entry entry : entries) {
-                entry.release();
-            }
-            boolean resumeReads = state != State.Terminated && state != State.Terminating;
-            // Hold the inFlightTasks lock (the same lock doRewindCursor() and readMoreEntries()'s
-            // read-scheduling path use) so completing the task and rewinding the cursor here are atomic with
-            // respect to readMoreEntries(), which reads both the free read slot and the cursor read position
-            // under that lock; otherwise a concurrent read could observe the freed slot but the stale
-            // (advanced) read position.
-            synchronized (inFlightTasks) {
-                if (resumeReads) {
-                    // The discarded read already advanced the cursor read position past these still-unacked
-                    // messages (ManagedCursor advances the read position when a read completes), which
-                    // overwrites the earlier doRewindCursor(). Rewind again so the messages are re-read;
-                    // otherwise they stay stranded behind the read position and the backlog never drains.
-                    // rewind() resets the read position to the mark-delete position, so only unacked
-                    // messages are re-read; entries already acknowledged (replicated) are skipped on the
-                    // re-read. This makes the recovery at-least-once, with duplicates bounded to the
-                    // messages that were in flight when the rewind happened.
-                    cursor.rewind();
-                }
-                // Complete the task with an empty result so it releases its permit and no longer counts
-                // as a pending cursor read. Without this, a pending read that could not be cancelled
-                // (cursor.cancelPendingReadRequest() returns false for an already-dispatched read, which
-                // is the common case when there is a backlog) would stay entries == null forever, keeping
-                // hasPendingRead() permanently true and stalling replication.
-                if (inFlightTask.getEntries() == null) {
-                    inFlightTask.setEntries(Collections.emptyList());
-                }
-            }
-            if (resumeReads) {
-                // Resume reading on the broker executor rather than calling readMoreEntries() directly:
-                // cursor reads can complete inline (cache hit), so a direct call risks deep
-                // readEntriesComplete -> readMoreEntries recursion (StackOverflowError), the same hazard
-                // PersistentDispatcherMultipleConsumers.readMoreEntriesAsync() guards against.
-                topic.getBrokerService().executor().execute(this::readMoreEntries);
-            }
-            return;
-        }
-
-        // Retry to trigger read completes if it is not started.
-        ManagedLedgerImpl ml = (ManagedLedgerImpl) cursor.getManagedLedger();
-        Runnable retryReplicateEntries = () -> {
-            long estimatedTimeStampProducerConnected = this.estimatedTimeStampProducerConnected;
-            long delayMillis;
-            if (estimatedTimeStampProducerConnected > System.currentTimeMillis()) {
-                delayMillis = (estimatedTimeStampProducerConnected - System.currentTimeMillis()) + 100;
-            } else {
-                delayMillis = 100;
-            }
-            ml.getScheduledExecutor().schedule(() -> {
-                ml.getExecutor().execute(() -> {
-                    readEntriesComplete(entries, ctx);
-                });
-            }, delayMillis, TimeUnit.MILLISECONDS);
-        };
-
-        // Retry.
-        if (state == Disconnecting ||  state == Starting) {
-            retryReplicateEntries.run();
-            return;
-        }
-        // Start producer and retry.
-        if (state == Disconnected) {
-            startProducer();
-            retryReplicateEntries.run();
-            return;
-        }
-
-        // After set entries, the next reading can be start.
-        inFlightTask.setEntries(entries);
-
-        // After the replicator starts, the speed will be gradually increased.
-        int maxReadBatchSize = getMaxReadBatchSize();
-        if (readBatchSize < maxReadBatchSize) {
-            int newReadBatchSize = Math.min(readBatchSize * 2, maxReadBatchSize);
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Increasing read batch size from {} to {}", replicatorId, readBatchSize,
-                        newReadBatchSize);
-            }
-
-            readBatchSize = newReadBatchSize;
-        }
-
-        readFailureBackoff.reduceToHalf();
-
-        boolean atLeastOneMessageSentForReplication = replicateEntries(entries, inFlightTask);
-
-        if (atLeastOneMessageSentForReplication && !isWritable()) {
-            // Don't read any more entries until the current pending entries are persisted
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Pausing replication traffic. at-least-one: {} is-writable: {}", replicatorId,
-                        atLeastOneMessageSentForReplication, isWritable());
-            }
-        } else {
-            readMoreEntries();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract boolean replicateEntries(List<Entry> entries, InFlightTask inFlightTask);
 
     protected CompletableFuture<SchemaInfo> getSchemaInfo(MessageImpl msg) throws ExecutionException {
-        if (msg.getSchemaVersion() == null || msg.getSchemaVersion().length == 0) {
-            return CompletableFuture.completedFuture(null);
-        }
-        return client.getSchemaProviderLoadingCache().get(localSchemaTopicName)
-                .getSchemaByVersion(msg.getSchemaVersion());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateCursorState() {
-        if (isConnected()) {
-            cursor.setActive();
-        } else {
-            cursor.setInactive();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static final class ProducerSendCallback implements SendCallback {
+
         private PersistentReplicator replicator;
+
         private Entry entry;
+
         private MessageImpl msg;
+
         private InFlightTask inFlightTask;
 
         @Override
         public void sendComplete(Throwable exception, OpSendMsgStats opSendMsgStats) {
-            if (exception != null && !(exception instanceof PulsarClientException.InvalidMessageException)) {
-                log.error("[{}] Error producing on remote broker， in-flight messages: {}, producer pending queue size:"
-                        + " {}",
-                        replicator.replicatorId, replicator.inFlightTasks,
-                        replicator.producer.getPendingQueueSize(), exception);
-                // cursor should be rewound since it was incremented when readMoreEntries
-                replicator.beforeTerminateOrCursorRewinding(ReasonOfWaitForCursorRewinding.Failed_Publishing);
-                replicator.doRewindCursor(false);
-                // The failed send has completed from the producer queue perspective. The cursor rewind
-                // makes the entry readable again, so this in-flight task must release its permit.
-                inFlightTask.incCompletedEntries();
-            } else {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Message persisted on remote broker", replicator.replicatorId, exception);
-                }
-                inFlightTask.incCompletedEntries();
-                replicator.cursor.asyncDelete(entry.getPosition(), replicator, entry.getPosition());
-            }
-            entry.release();
-
-            // In general, we schedule a new batch read operation when the occupied queue size gets smaller than half
-            // the max size, unless another read operation is already in progress.
-            // If the producer is not currently writable (disconnected or TCP window full), we want to defer the reads
-            // until we have emptied the whole queue, and at that point we will read a batch of 1 single message if the
-            // producer is still not "writable".
-            int permits = replicator.getPermitsIfNoPendingRead();
-            if (replicator.producerQueueSize - permits < replicator.producerQueueThreshold) {
-                if (replicator.producerQueueSize == permits || replicator.producer.isWritable()) {
-                    replicator.readMoreEntries();
-                } else {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] Not resuming reads. pending: {} is-writable: {}",
-                                replicator.replicatorId, replicator.producerQueueSize - permits,
-                                replicator.producer.isWritable());
-                    }
-                }
-            }
-
-            recycle();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private final Handle<ProducerSendCallback> recyclerHandle;
@@ -535,20 +257,15 @@ public abstract class PersistentReplicator extends AbstractReplicator
             this.recyclerHandle = recyclerHandle;
         }
 
-        static ProducerSendCallback create(PersistentReplicator replicator, Entry entry, MessageImpl msg,
-                                           InFlightTask inFlightTask) {
-            ProducerSendCallback sendCallback = RECYCLER.get();
-            sendCallback.replicator = replicator;
-            sendCallback.entry = entry;
-            sendCallback.msg = msg;
-            sendCallback.inFlightTask = inFlightTask;
-            return sendCallback;
+        static ProducerSendCallback create(PersistentReplicator replicator, Entry entry, MessageImpl msg, InFlightTask inFlightTask) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void recycle() {
             inFlightTask = null;
             replicator = null;
-            entry = null; //already released and recycled on sendComplete
+            //already released and recycled on sendComplete
+            entry = null;
             if (msg != null) {
                 msg.recycle();
                 msg = null;
@@ -557,65 +274,37 @@ public abstract class PersistentReplicator extends AbstractReplicator
         }
 
         private static final Recycler<ProducerSendCallback> RECYCLER = new Recycler<ProducerSendCallback>() {
+
             @Override
             protected ProducerSendCallback newObject(Handle<ProducerSendCallback> handle) {
-                return new ProducerSendCallback(handle);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
 
         @Override
         public void addCallback(MessageImpl<?> msg, SendCallback scb) {
-            // noop
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public SendCallback getNextSendCallback() {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public MessageImpl<?> getNextMessage() {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<MessageId> getFuture() {
-            return CompletableFuture.completedFuture(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public void readEntriesFailed(ManagedLedgerException exception, Object ctx) {
-        completeFailedReadTask(ctx);
-        if (state != Started) {
-            log.info("[{}] Replicator was disconnected while reading entries."
-                            + " Stop reading. Replicator state: {}",
-                    replicatorId, STATE_UPDATER.get(this));
-            return;
-        }
-
-        // Reduce read batch size to avoid flooding bookies with retries
-        readBatchSize = brokerService.pulsar().getConfiguration().getDispatcherMinReadBatchSize();
-
-        long waitTimeMillis = readFailureBackoff.next().toMillis();
-
-        if (exception instanceof CursorAlreadyClosedException) {
-            log.warn("[{}] Error reading entries because replicator is"
-                            + " already deleted and cursor is already closed {}, ({})",
-                    replicatorId, ctx, exception.getMessage(), exception);
-            // replicator is already deleted and cursor is already closed so, producer should also be disconnected.
-            terminate();
-            return;
-        } else if (!(exception instanceof TooManyRequestsException)) {
-            log.error("[{}] Error reading entries at {}. Retrying to read in {}s. ({})",
-                    replicatorId, ctx, waitTimeMillis / 1000.0, exception.getMessage(), exception);
-        } else {
-            log.debug("[{}] Throttled by bookies while reading at {}. Retrying to read in {}s. ({})",
-                    replicatorId, ctx, waitTimeMillis / 1000.0, exception.getMessage(),
-                    exception);
-        }
-
-        brokerService.executor().schedule(this::readMoreEntries, waitTimeMillis, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void completeFailedReadTask(Object ctx) {
@@ -623,283 +312,115 @@ public abstract class PersistentReplicator extends AbstractReplicator
             log.error("[{}] Unexpected read entries failed context {}", replicatorId, ctx);
             return;
         }
-
         InFlightTask inFlightTask = (InFlightTask) ctx;
         if (inFlightTask.entries == null) {
             inFlightTask.setEntries(Collections.emptyList());
         } else {
-            log.error("[{}] Unexpected completed in-flight task in read entries failed callback. inFlightTask={}",
-                    replicatorId, inFlightTask);
+            log.error("[{}] Unexpected completed in-flight task in read entries failed callback. inFlightTask={}", replicatorId, inFlightTask);
         }
     }
 
     public CompletableFuture<Void> clearBacklog() {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Backlog size before clearing: {}", replicatorId,
-                    cursor.getNumberOfEntriesInBacklog(false));
-        }
-
-        cursor.asyncClearBacklog(new ClearBacklogCallback() {
-            @Override
-            public void clearBacklogComplete(Object ctx) {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Backlog size after clearing: {}", replicatorId,
-                            cursor.getNumberOfEntriesInBacklog(false));
-                }
-                future.complete(null);
-            }
-
-            @Override
-            public void clearBacklogFailed(ManagedLedgerException exception, Object ctx) {
-                log.error("[{}] Failed to clear backlog", replicatorId, exception);
-                future.completeExceptionally(exception);
-            }
-        }, null);
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> skipMessages(int numMessagesToSkip) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Skipping {} messages, current backlog {}", replicatorId,
-                    numMessagesToSkip, cursor.getNumberOfEntriesInBacklog(false));
-        }
-        cursor.asyncSkipEntries(numMessagesToSkip, IndividualDeletedEntries.Exclude,
-                new AsyncCallbacks.SkipEntriesCallback() {
-                    @Override
-                    public void skipEntriesComplete(Object ctx) {
-                        if (log.isDebugEnabled()) {
-                            log.debug("[{}] Skipped {} messages, new backlog {}", replicatorId,
-                                    numMessagesToSkip, cursor.getNumberOfEntriesInBacklog(false));
-                        }
-                        future.complete(null);
-                    }
-
-                    @Override
-                    public void skipEntriesFailed(ManagedLedgerException exception, Object ctx) {
-                        log.error("[{}] Failed to skip {} messages", replicatorId,
-                                numMessagesToSkip, exception);
-                        future.completeExceptionally(exception);
-                    }
-                }, null);
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Entry> peekNthMessage(int messagePosition) {
-        CompletableFuture<Entry> future = new CompletableFuture<>();
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Getting message at position {}", replicatorId,
-                    messagePosition);
-        }
-
-        cursor.asyncGetNthEntry(messagePosition, IndividualDeletedEntries.Exclude, new ReadEntryCallback() {
-
-            @Override
-            public void readEntryFailed(ManagedLedgerException exception, Object ctx) {
-                future.completeExceptionally(exception);
-            }
-
-            @Override
-            public void readEntryComplete(Entry entry, Object ctx) {
-                future.complete(entry);
-            }
-
-            @Override
-            public String toString() {
-                return String.format("Replication [%s] peek Nth message",
-                        PersistentReplicator.this.producer.getProducerName());
-            }
-        }, null);
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteComplete(Object ctx) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Deleted message at {}", replicatorId, ctx);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteFailed(ManagedLedgerException exception, Object ctx) {
-        log.error("[{}] Failed to delete message at {}: {}", replicatorId, ctx,
-                exception.getMessage(), exception);
-        if (exception instanceof CursorAlreadyClosedException) {
-            log.warn("[{}] Asynchronous ack failure because replicator is already deleted and cursor is already"
-                            + " closed {}, ({})", replicatorId, ctx, exception.getMessage(), exception);
-            // replicator is already deleted and cursor is already closed so, producer should also be disconnected.
-            terminate();
-            return;
-        }
-        if (ctx instanceof Position) {
-            Position deletedEntry = (Position) ctx;
-            if (deletedEntry.compareTo(cursor.getMarkDeletedPosition()) > 0) {
-                brokerService.getPulsar().getExecutor().schedule(
-                        () -> cursor.asyncDelete(deletedEntry, this, deletedEntry), 10,
-                        TimeUnit.SECONDS);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateRates() {
-        msgOut.calculateRate();
-        msgExpired.calculateRate();
-        expiryMonitor.updateRates();
-
-        stats.msgRateOut = msgOut.getRate();
-        stats.msgThroughputOut = msgOut.getValueRate();
-        stats.msgRateExpired = msgExpired.getRate() + expiryMonitor.getMessageExpiryRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ReplicatorStatsImpl computeStats() {
-        stats.replicationBacklog = cursor.getNumberOfEntriesInBacklog(false);
-        stats.connected = isConnected();
-        stats.replicationDelayInSeconds = TimeUnit.MILLISECONDS.toSeconds(getReplicationDelayMs());
-
-        ProducerImpl producer = this.producer;
-        if (producer != null) {
-            stats.outboundConnection = producer.getConnectionId();
-            stats.outboundConnectedSince = producer.getConnectedSince();
-        } else {
-            stats.outboundConnection = null;
-            stats.outboundConnectedSince = null;
-        }
-
-        return stats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateMessageTTL(int messageTTLInSeconds) {
-        this.messageTTLInSeconds = messageTTLInSeconds;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean expireMessages(int messageTTLInSeconds) {
-        long backlog = cursor.getNumberOfEntriesInBacklog(false);
-        if ((backlog == 0) || (backlog < MINIMUM_BACKLOG_FOR_EXPIRY_CHECK
-                        && !topic.isOldestMessageExpired(cursor, messageTTLInSeconds))) {
-            // don't do anything for almost caught-up connected subscriptions
-            return false;
-        }
-
-        return expiryMonitor.expireMessages(messageTTLInSeconds);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> expireMessagesAsync(int messageTTLInSeconds) {
-        long backlog = cursor.getNumberOfEntriesInBacklog(false);
-        if (backlog == 0) {
-            return CompletableFuture.completedFuture(false);
-        } else if (backlog < MINIMUM_BACKLOG_FOR_EXPIRY_CHECK) {
-            return topic.isOldestMessageExpiredAsync(cursor, messageTTLInSeconds).thenCompose(oldestMsgExpired -> {
-                if (oldestMsgExpired) {
-                    return expiryMonitor.expireMessagesAsync(messageTTLInSeconds);
-                } else {
-                    return CompletableFuture.completedFuture(false);
-                }
-            });
-        }
-        return expiryMonitor.expireMessagesAsync(messageTTLInSeconds);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean expireMessages(Position position) {
-        return expiryMonitor.expireMessages(position);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<DispatchRateLimiter> getRateLimiter() {
-        return dispatchRateLimiter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initializeDispatchRateLimiterIfNeeded() {
-        synchronized (dispatchRateLimiterLock) {
-            if (!dispatchRateLimiter.isPresent()
-                    && DispatchRateLimiter.isDispatchRateEnabled(topic.getReplicatorDispatchRate())) {
-                this.dispatchRateLimiter = Optional.of(
-                        topic.getBrokerService().getDispatchRateLimiterFactory()
-                                .createReplicatorDispatchRateLimiter(topic, Codec.decode(cursor.getName())));
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateRateLimiter() {
-        initializeDispatchRateLimiterIfNeeded();
-        dispatchRateLimiter.ifPresent(DispatchRateLimiter::updateDispatchRate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void checkReplicatedSubscriptionMarker(Position position, MessageImpl<?> msg, ByteBuf payload) {
-        if (!msg.getMessageBuilder().hasMarkerType()) {
-            // No marker is defined
-            return;
-        }
-
-        int markerType = msg.getMessageBuilder().getMarkerType();
-
-        if (!(msg.getMessageBuilder().hasReplicatedFrom()
-                && remoteCluster.equals(msg.getMessageBuilder().getReplicatedFrom()))) {
-            // Only consider markers that are coming from the same cluster that this
-            // replicator instance is assigned to.
-            // All the replicators will see all the markers, but we need to only process
-            // it once.
-            return;
-        }
-
-        switch (markerType) {
-        case MarkerType.REPLICATED_SUBSCRIPTION_SNAPSHOT_REQUEST_VALUE:
-        case MarkerType.REPLICATED_SUBSCRIPTION_SNAPSHOT_RESPONSE_VALUE:
-        case MarkerType.REPLICATED_SUBSCRIPTION_UPDATE_VALUE:
-            topic.receivedReplicatedSubscriptionMarker(position, markerType, payload);
-            break;
-
-        default:
-            // Do nothing
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void doReleaseResources() {
-        dispatchRateLimiter.ifPresent(DispatchRateLimiter::close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(PersistentReplicator.class);
 
     @VisibleForTesting
     public ManagedCursor getCursor() {
-        return cursor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     protected static class InFlightTask {
+
         Position readPos;
+
         int readingEntries;
+
         volatile List<Entry> entries;
+
         volatile int completedEntries;
+
         volatile boolean skipReadResultDueToCursorRewind;
+
         final String replicatorId;
 
         public synchronized void incCompletedEntries() {
-            if (!CollectionUtils.isEmpty(entries) && completedEntries < entries.size()) {
-                completedEntries++;
-            } else {
-                log.error("Unexpected calling of increase completed entries. {}", this.toString());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         synchronized void recycle(Position readStart, int readingEntries) {
-            this.readPos = readStart;
-            this.readingEntries = readingEntries;
-            this.entries = null;
-            this.completedEntries = 0;
-            this.skipReadResultDueToCursorRewind = false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public InFlightTask(Position readPos, int readingEntries, String replicatorId) {
@@ -909,110 +430,38 @@ public abstract class PersistentReplicator extends AbstractReplicator
         }
 
         public boolean isDone() {
-            if (entries == null) {
-                return false;
-            }
-            if (entries != null && entries.isEmpty()) {
-                return true;
-            }
-            return completedEntries >= entries.size();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "Replicator InFlightTask "
-                + "{replicatorId=" + replicatorId
-                + ", readPos=" + readPos
-                + ", readingEntries=" + readingEntries
-                + ", readoutEntries=" + (entries == null ? "-1" : entries.size())
-                + ", completedEntries=" + completedEntries
-                + ", skipReadResultDueToCursorRewound=" + skipReadResultDueToCursorRewind
-                + "}";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @VisibleForTesting
     InFlightTask createOrRecycleInFlightTaskIntoQueue(Position readPos, int readingEntries) {
-        synchronized (inFlightTasks) {
-            // Reuse projects that has done.
-            if (!inFlightTasks.isEmpty()) {
-                InFlightTask first = inFlightTasks.peek();
-                if (first.isDone()) {
-                    // Remove from the first index, and add to the latest index.
-                    inFlightTasks.poll();
-                    first.recycle(readPos, readingEntries);
-                    inFlightTasks.add(first);
-                    return first;
-                }
-            }
-            // New project if nothing can be reused.
-            InFlightTask task = new InFlightTask(readPos, readingEntries, replicatorId);
-            inFlightTasks.add(task);
-            return task;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected int getPermitsIfNoPendingRead() {
-        synchronized (inFlightTasks) {
-            for (InFlightTask task : inFlightTasks) {
-                boolean hasPendingCursorRead = task.readPos != null && task.entries == null;
-                if (hasPendingCursorRead) {
-                    // Skip the current reading if there is a pending cursor reading.
-                    return 0;
-                }
-            }
-            return producerQueueSize - getInflightMessagesCount();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected int getInflightMessagesCount() {
-        int inFlight = 0;
-        synchronized (inFlightTasks) {
-            for (InFlightTask task : inFlightTasks) {
-                if (task.isDone()) {
-                    continue;
-                }
-                if (task.entries == null) {
-                    inFlight += task.readingEntries;
-                    continue;
-                }
-                inFlight += Math.max(task.entries.size() - task.completedEntries, 0);
-            }
-        }
-        return inFlight;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> beforeDisconnect() {
-        // Ensure no in-flight task.
-        synchronized (inFlightTasks) {
-            for (PersistentReplicator.InFlightTask task : inFlightTasks) {
-                if (!task.isDone() && task.readPos.compareTo(cursor.getManagedLedger().getLastConfirmedEntry()) < 0) {
-                    return CompletableFuture.failedFuture(new BrokerServiceException
-                            .TopicBusyException("Cannot close a replicator with backlog"));
-                }
-            }
-            return CompletableFuture.completedFuture(null);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void beforeTerminateOrCursorRewinding(ReasonOfWaitForCursorRewinding reason) {
-        synchronized (inFlightTasks) {
-            boolean hasCanceledPendingRead = cursor.cancelPendingReadRequest();
-            reasonOfWaitForCursorRewinding = reason;
-            waitForCursorRewindingRefCnf += 1;
-            cancelPendingReadTasks(hasCanceledPendingRead);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void doRewindCursor(boolean triggerReadMoreEntries) {
-        synchronized (inFlightTasks) {
-            cursor.rewind();
-            waitForCursorRewindingRefCnf -= 1;
-            reasonOfWaitForCursorRewinding = null;
-        }
-        if (triggerReadMoreEntries) {
-            readMoreEntries();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void cancelPendingReadTasks(boolean canceledPendingRead) {
@@ -1022,8 +471,7 @@ public abstract class PersistentReplicator extends AbstractReplicator
                 task.setSkipReadResultDueToCursorRewind(true);
                 if (task.entries == null) {
                     if (readingTask != null) {
-                        log.error("Unexpected state because there are more than one tasks' state is pending read. {}",
-                            inFlightTasks);
+                        log.error("Unexpected state because there are more than one tasks' state is pending read. {}", inFlightTasks);
                     }
                     readingTask = task;
                 }
@@ -1039,25 +487,15 @@ public abstract class PersistentReplicator extends AbstractReplicator
 
     @Override
     public void beforeTerminate() {
-        beforeTerminateOrCursorRewinding(ReasonOfWaitForCursorRewinding.Terminating);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean hasPendingRead() {
-        synchronized (inFlightTasks) {
-            for (InFlightTask task : inFlightTasks) {
-                // The purpose of calling "getReadPos" instead of calling "readPos" is to make the test
-                // "testReplicationTaskStoppedAfterTopicClosed" can counter the calling times of "readMoreEntries".
-                if (task.getReadPos() != null && task.entries == null) {
-                    // Skip the current reading if there is a pending cursor reading.
-                    return true;
-                }
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     String getReplicatorId() {
-        return  replicatorId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

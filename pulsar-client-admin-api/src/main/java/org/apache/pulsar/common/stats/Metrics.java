@@ -48,54 +48,42 @@ public class Metrics {
         this.dimensions = unmodifiableDimensionMap;
     }
 
-    /**
-     * Creates a metrics object with the dimensions map immutable.
-     *
-     * @param dimensionMap
-     * @return
-     */
     public static Metrics create(Map<String, String> dimensionMap) {
-        // make the dimensions map unmodifiable and immutable;
-        Map<String, String> map = new TreeMap<>();
-        map.putAll(dimensionMap);
-        return new Metrics(Collections.unmodifiableMap(map));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void put(String metricsName, Object value) {
-        metrics.put(metricsName, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Object> getMetrics() {
-        return Collections.unmodifiableMap(this.metrics);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void putAll(Map<String, Object> metrics) {
-        this.metrics.putAll(metrics);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> getDimensions() {
-        // already unmodifiable
-        return this.dimensions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getDimension(String dimensionName) {
-        return dimensions.get(dimensionName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        // the business key will be my metrics dimension [ immutable ]
-        return Objects.hashCode(dimensions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        // the business key will be my metrics dimension [ immutable ]
-        return (obj instanceof Metrics) && Objects.equals(this.dimensions, ((Metrics) obj).dimensions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return String.format("dimensions=[%s], metrics=[%s]", dimensions, metrics);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

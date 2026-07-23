@@ -37,15 +37,23 @@ import org.apache.pulsar.client.api.PulsarClient;
 public class LogAppender implements Appender {
 
     private static final String LOG_LEVEL = "loglevel";
+
     private static final String INSTANCE = "instance";
+
     private static final String FQN = "fqn";
 
     private PulsarClient pulsarClient;
+
     private String logTopic;
+
     private String fqn;
+
     private String instance;
+
     private State state;
+
     private ErrorHandler errorHandler;
+
     private Producer<byte[]> producer;
 
     public LogAppender(PulsarClient pulsarClient, String logTopic, String fqn, String instance) {
@@ -58,90 +66,61 @@ public class LogAppender implements Appender {
 
     @Override
     public void append(LogEvent logEvent) {
-        producer.newMessage()
-                .value(logEvent.getMessage().getFormattedMessage().getBytes(StandardCharsets.UTF_8))
-                .property(LOG_LEVEL, logEvent.getLevel().name())
-                .property(INSTANCE, instance)
-                .property(FQN, fqn)
-                .sendAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getName() {
-        return fqn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Layout<? extends Serializable> getLayout() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean ignoreExceptions() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ErrorHandler getHandler() {
-        return errorHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setHandler(ErrorHandler errorHandler) {
-        if (errorHandler == null) {
-            throw new RuntimeException("The log error handler cannot be set to null");
-        }
-        if (isStarted()) {
-            throw new RuntimeException("The log error handler cannot be changed once the appender is started");
-        }
-        this.errorHandler = errorHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public State getState() {
-        return state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize() {
-        this.state = State.INITIALIZED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() {
-        this.state = State.STARTING;
-        try {
-            producer = pulsarClient.newProducer()
-                    .topic(logTopic)
-                    .blockIfQueueFull(false)
-                    .enableBatching(true)
-                    .compressionType(CompressionType.LZ4)
-                    .batchingMaxPublishDelay(100, TimeUnit.MILLISECONDS)
-                    .property("function", fqn)
-                    .create();
-        } catch (Exception e) {
-            throw new RuntimeException("Error starting LogTopic Producer for function " + fqn, e);
-        }
-        this.state = State.STARTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        this.state = State.STOPPING;
-        if (producer != null) {
-            producer.closeAsync();
-            producer = null;
-        }
-        this.state = State.STOPPED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isStarted() {
-        return state == State.STARTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isStopped() {
-        return state == State.STOPPED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -25,6 +25,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode
 public class BundleData implements Comparable<BundleData> {
+
     // Short term data for this bundle. The time frame of this data is
     // determined by the number of short term samples
     // and the bundle update period.
@@ -71,48 +72,36 @@ public class BundleData implements Comparable<BundleData> {
         longTermData = new TimeAverageMessageData(numLongSamples, defaultStats);
     }
 
-    /**
-     * Update the historical data for this bundle.
-     *
-     * @param newSample
-     *            The bundle stats to update this data with.
-     */
     public void update(final NamespaceBundleStats newSample) {
-        shortTermData.update(newSample);
-        longTermData.update(newSample);
-        this.topics = (int) newSample.topics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TimeAverageMessageData getShortTermData() {
-        return shortTermData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setShortTermData(TimeAverageMessageData shortTermData) {
-        this.shortTermData = shortTermData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TimeAverageMessageData getLongTermData() {
-        return longTermData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setLongTermData(TimeAverageMessageData longTermData) {
-        this.longTermData = longTermData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getTopics() {
-        return topics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTopics(int topics) {
-        this.topics = topics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(BundleData o) {
-        int result = this.shortTermData.compareTo(o.shortTermData);
-        if (result == 0) {
-            result = this.longTermData.compareTo(o.longTermData);
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,6 +30,7 @@ import org.apache.pulsar.common.policies.data.BookiesClusterInfo;
 import org.apache.pulsar.common.policies.data.BookiesRackConfiguration;
 
 public class BookiesImpl extends BaseResource implements Bookies {
+
     private final WebTarget adminBookies;
 
     public BookiesImpl(WebTarget web, Authentication auth, long requestTimeoutMs) {
@@ -39,59 +40,51 @@ public class BookiesImpl extends BaseResource implements Bookies {
 
     @Override
     public BookiesRackConfiguration getBookiesRackInfo() throws PulsarAdminException {
-        return sync(this::getBookiesRackInfoAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<BookiesClusterInfo> getBookiesAsync() {
-        WebTarget path = adminBookies.path("all");
-        return asyncGetRequest(path, new FutureCallback<BookiesClusterInfo>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BookiesClusterInfo getBookies() throws PulsarAdminException {
-        return sync(this::getBookiesAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<BookiesRackConfiguration> getBookiesRackInfoAsync() {
-        WebTarget path = adminBookies.path("racks-info");
-        return asyncGetRequest(path, new FutureCallback<BookiesRackConfiguration>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BookieInfo getBookieRackInfo(String bookieAddress) throws PulsarAdminException {
-        return sync(() -> getBookieRackInfoAsync(bookieAddress));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<BookieInfo> getBookieRackInfoAsync(String bookieAddress) {
-        WebTarget path = adminBookies.path("racks-info").path(bookieAddress);
-        return asyncGetRequest(path, new FutureCallback<BookieInfo>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteBookieRackInfo(String bookieAddress) throws PulsarAdminException {
-        sync(() -> deleteBookieRackInfoAsync(bookieAddress));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteBookieRackInfoAsync(String bookieAddress) {
-        WebTarget path = adminBookies.path("racks-info").path(bookieAddress);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateBookieRackInfo(String bookieAddress, String group, BookieInfo bookieInfo)
-            throws PulsarAdminException {
-        sync(() -> updateBookieRackInfoAsync(bookieAddress, group, bookieInfo));
+    public void updateBookieRackInfo(String bookieAddress, String group, BookieInfo bookieInfo) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateBookieRackInfoAsync(
-            String bookieAddress, String group, BookieInfo bookieInfo) {
-        WebTarget path = adminBookies.path("racks-info").path(bookieAddress).queryParam("group", group);
-        return asyncPostRequest(path, Entity.entity(bookieInfo, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> updateBookieRackInfoAsync(String bookieAddress, String group, BookieInfo bookieInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

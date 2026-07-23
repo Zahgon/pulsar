@@ -24,63 +24,20 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Coalesces repeated automatic offload triggers into at most one active run and one follow-up run.
  */
 final class AutomaticOffloadTriggerController {
+
     private static final int IDLE = 0;
+
     private static final int RUNNING = 1;
+
     private static final int RUNNING_WITH_PENDING_TRIGGER = 2;
 
     private final AtomicInteger state = new AtomicInteger(IDLE);
 
-    /**
-     * Records an automatic offload trigger.
-     *
-     * @return true when the caller must start a new automatic offload run
-     */
     boolean requestRun() {
-        while (true) {
-            int current = state.get();
-            switch (current) {
-                case IDLE:
-                    if (state.compareAndSet(IDLE, RUNNING)) {
-                        return true;
-                    }
-                    break;
-                case RUNNING:
-                    if (state.compareAndSet(RUNNING, RUNNING_WITH_PENDING_TRIGGER)) {
-                        return false;
-                    }
-                    break;
-                case RUNNING_WITH_PENDING_TRIGGER:
-                    return false;
-                default:
-                    throw new IllegalStateException("Unknown automatic offload trigger state: " + current);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Records completion of the current automatic offload run.
-     *
-     * @return true when the caller must immediately start one coalesced follow-up run
-     */
     boolean completeRun() {
-        while (true) {
-            int current = state.get();
-            switch (current) {
-                case IDLE:
-                    return false;
-                case RUNNING:
-                    if (state.compareAndSet(RUNNING, IDLE)) {
-                        return false;
-                    }
-                    break;
-                case RUNNING_WITH_PENDING_TRIGGER:
-                    if (state.compareAndSet(RUNNING_WITH_PENDING_TRIGGER, RUNNING)) {
-                        return true;
-                    }
-                    break;
-                default:
-                    throw new IllegalStateException("Unknown automatic offload trigger state: " + current);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -37,19 +37,20 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Connects with MetadataStore and sets watch to listen changes for active broker list.
- *
  */
 public class MetadataStoreCacheLoader implements Closeable {
 
     private final LoadManagerReportResources loadReportResources;
+
     private final int operationTimeoutMs;
 
     private volatile List<LoadManagerReport> availableBrokers;
+
     private final FutureUtil.Sequencer<Void> sequencer;
+
     private final AtomicBoolean refreshInProgress = new AtomicBoolean(false);
 
-    private final OrderedScheduler orderedExecutor = OrderedScheduler.newSchedulerBuilder().numThreads(8)
-            .name("pulsar-metadata-cache-loader-ordered-cache").build();
+    private final OrderedScheduler orderedExecutor = OrderedScheduler.newSchedulerBuilder().numThreads(8).name("pulsar-metadata-cache-loader-ordered-cache").build();
 
     public static final String LOADBALANCE_BROKERS_ROOT = "/loadbalance/brokers";
 
@@ -60,68 +61,39 @@ public class MetadataStoreCacheLoader implements Closeable {
         init();
     }
 
-    /**
-     * Initialize ZooKeeper session and creates broker cache list.
-     *
-     * @throws Exception
-     */
     public void init() throws Exception {
-        loadReportResources.getStore().registerListener((n) -> {
-            if (LOADBALANCE_BROKERS_ROOT.equals(n.getPath()) && NotificationType.ChildrenChanged.equals(n.getType())) {
-                sequencer.sequential(this::reloadBrokers);
-            }
-        });
-        if (loadReportResources.getStore() instanceof MetadataStoreExtended) {
-            ((MetadataStoreExtended) loadReportResources.getStore()).registerSessionListener(sessionEvent ->
-                    sequencer.sequential(this::reloadBrokers));
-        }
-        // Do initial fetch of brokers list
-        reloadBrokers().get(operationTimeoutMs, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> reloadBrokers() {
-        return loadReportResources.getChildrenAsync(LOADBALANCE_BROKERS_ROOT)
-                .thenComposeAsync(brokerNodes -> updateBrokerList(brokerNodes).thenRun(() ->
-                        log.info("Successfully updated broker info {}", brokerNodes)))
-                .exceptionally(ex -> {
-                    log.warn("Error updating broker info after broker list changed", ex);
-                    return null;
-                });
+        return loadReportResources.getChildrenAsync(LOADBALANCE_BROKERS_ROOT).thenComposeAsync(brokerNodes -> updateBrokerList(brokerNodes).thenRun(() -> log.info("Successfully updated broker info {}", brokerNodes))).exceptionally(ex -> {
+            log.warn("Error updating broker info after broker list changed", ex);
+            return null;
+        });
     }
 
     public List<LoadManagerReport> getAvailableBrokers() {
-        List<LoadManagerReport> brokers = availableBrokers;
-        if (CollectionUtils.isEmpty(brokers) && refreshInProgress.compareAndSet(false, true)) {
-            // Avoid blocking the caller (which may be a Netty IO thread): refresh the cache in the
-            // background and return the current snapshot. The cache is otherwise kept up to date by the
-            // metadata-store listener, so an empty snapshot means there are no active brokers.
-            sequencer.sequential(this::reloadBrokers).whenComplete((__, ex) -> refreshInProgress.set(false));
-        }
-        return brokers == null ? new ArrayList<>() : brokers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        orderedExecutor.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> updateBrokerList(List<String> brokerNodes) {
         CompletableFuture<Void> future = new CompletableFuture<>();
-
         if (brokerNodes.isEmpty()) {
             availableBrokers = new ArrayList<>();
             future.complete(null);
             return future;
         }
-
         List<CompletableFuture<Optional<LoadManagerReport>>> loadReportFutureList = new ArrayList<>();
         for (String broker : brokerNodes) {
             loadReportFutureList.add(loadReportResources.getAsync(LOADBALANCE_BROKERS_ROOT + '/' + broker));
         }
-
         FutureUtil.waitForAll(loadReportFutureList).thenRun(() -> {
             List<LoadManagerReport> newAvailableBrokers = new ArrayList<>(brokerNodes.size());
-
             for (CompletableFuture<Optional<LoadManagerReport>> loadReportFuture : loadReportFutureList) {
                 try {
                     Optional<LoadManagerReport> loadReport = loadReportFuture.get();
@@ -133,17 +105,14 @@ public class MetadataStoreCacheLoader implements Closeable {
                     return;
                 }
             }
-
             availableBrokers = newAvailableBrokers;
             future.complete(null);
         }).exceptionally(ex -> {
             future.completeExceptionally(ex);
             return null;
         });
-
         return future;
     }
 
     private static final Logger log = LoggerFactory.getLogger(MetadataStoreCacheLoader.class);
-
 }

@@ -50,21 +50,23 @@ import org.apache.pulsar.metadata.cache.impl.MetadataCacheImpl;
 public class FaultInjectionMetadataStore implements MetadataStoreExtended {
 
     private final MetadataStoreExtended store;
+
     private final AtomicReference<MetadataStoreException> alwaysFail;
+
     private final CopyOnWriteArrayList<Failure> failures;
+
     private final List<Consumer<SessionEvent>> sessionListeners = new CopyOnWriteArrayList<>();
 
     public enum OperationType {
-        GET,
-        GET_CHILDREN,
-        EXISTS,
-        PUT,
-        DELETE,
+
+        GET, GET_CHILDREN, EXISTS, PUT, DELETE
     }
 
     @Data
     private static class Failure {
+
         private final MetadataStoreException exception;
+
         private final BiPredicate<OperationType, String> predicate;
     }
 
@@ -76,104 +78,62 @@ public class FaultInjectionMetadataStore implements MetadataStoreExtended {
 
     @Override
     public CompletableFuture<Optional<GetResult>> get(String path) {
-        Optional<MetadataStoreException> ex = programmedFailure(OperationType.GET, path);
-        if (ex.isPresent()) {
-            return FutureUtil.failedFuture(ex.get());
-        }
-
-        return store.get(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getChildren(String path) {
-        Optional<MetadataStoreException> ex = programmedFailure(OperationType.GET_CHILDREN, path);
-        if (ex.isPresent()) {
-            return FutureUtil.failedFuture(ex.get());
-        }
-
-        return store.getChildren(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getChildrenFromStore(String path) {
-        Optional<MetadataStoreException> ex = programmedFailure(OperationType.GET_CHILDREN, path);
-        if (ex.isPresent()) {
-            return FutureUtil.failedFuture(ex.get());
-        }
-
-        return store.getChildrenFromStore(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> exists(String path) {
-        Optional<MetadataStoreException> ex = programmedFailure(OperationType.EXISTS, path);
-        if (ex.isPresent()) {
-            return FutureUtil.failedFuture(ex.get());
-        }
-
-        return store.exists(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion) {
-        Optional<MetadataStoreException> ex = programmedFailure(OperationType.PUT, path);
-        if (ex.isPresent()) {
-            return FutureUtil.failedFuture(ex.get());
-        }
-
-        return store.put(path, value, expectedVersion);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion,
-                                       EnumSet<CreateOption> options) {
-        Optional<MetadataStoreException> ex = programmedFailure(OperationType.PUT, path);
-        if (ex.isPresent()) {
-            return FutureUtil.failedFuture(ex.get());
-        }
-
-        return store.put(path, value, expectedVersion, options);
+    public CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion, EnumSet<CreateOption> options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> delete(String path, Optional<Long> expectedVersion) {
-        Optional<MetadataStoreException> ex = programmedFailure(OperationType.DELETE, path);
-        if (ex.isPresent()) {
-            return FutureUtil.failedFuture(ex.get());
-        }
-
-        return store.delete(path, expectedVersion);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteRecursive(String path) {
-        Optional<MetadataStoreException> ex = programmedFailure(OperationType.DELETE, path);
-        if (ex.isPresent()) {
-            return FutureUtil.failedFuture(ex.get());
-        }
-
-        return store.deleteRecursive(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerListener(Consumer<Notification> listener) {
-        store.registerListener(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> MetadataCache<T> getMetadataCache(Class<T> clazz, MetadataCacheConfig cacheConfig) {
-        return injectMetadataStoreInMetadataCache(store.getMetadataCache(clazz, cacheConfig));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> MetadataCache<T> getMetadataCache(TypeReference<T> typeRef, MetadataCacheConfig cacheConfig) {
-        return injectMetadataStoreInMetadataCache(store.getMetadataCache(typeRef, cacheConfig));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> MetadataCache<T> getMetadataCache(String cacheName, MetadataSerde<T> serde,
-                                                 MetadataCacheConfig cacheConfig) {
-        return injectMetadataStoreInMetadataCache(store.getMetadataCache(serde, cacheConfig));
+    public <T> MetadataCache<T> getMetadataCache(String cacheName, MetadataSerde<T> serde, MetadataCacheConfig cacheConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
@@ -181,42 +141,40 @@ public class FaultInjectionMetadataStore implements MetadataStoreExtended {
         if (metadataCache instanceof MetadataCacheImpl) {
             FieldUtils.writeField(metadataCache, "store", this, true);
         } else {
-            throw new UnsupportedOperationException("Metadata cache implementation "
-                    + metadataCache.getClass().getName() + " not supported by FaultInjectionMetadataStore");
+            throw new UnsupportedOperationException("Metadata cache implementation " + metadataCache.getClass().getName() + " not supported by FaultInjectionMetadataStore");
         }
         return metadataCache;
     }
 
     @Override
     public void registerSessionListener(Consumer<SessionEvent> listener) {
-        store.registerSessionListener(listener);
-        sessionListeners.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> handleMetadataEvent(MetadataEvent event) {
-        return store.handleMetadataEvent(event);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        store.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void failConditional(MetadataStoreException ex, BiPredicate<OperationType, String> predicate) {
-        failures.add(new Failure(ex, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAlwaysFail(MetadataStoreException ex) {
-        this.alwaysFail.set(ex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void unsetAlwaysFail() {
-        this.alwaysFail.set(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void triggerSessionEvent(SessionEvent event) {
-        sessionListeners.forEach(l -> l.accept(event));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Optional<MetadataStoreException> programmedFailure(OperationType op, String path) {

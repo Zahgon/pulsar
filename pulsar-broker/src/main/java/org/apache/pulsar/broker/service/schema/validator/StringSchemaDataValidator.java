@@ -28,25 +28,18 @@ import org.apache.pulsar.common.protocol.schema.SchemaData;
 class StringSchemaDataValidator implements SchemaDataValidator {
 
     public static final StringSchemaDataValidator of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final StringSchemaDataValidator INSTANCE = new StringSchemaDataValidator();
 
     private static final String PY_NONE_SCHEMA_INFO = "null";
 
-    private StringSchemaDataValidator() {}
+    private StringSchemaDataValidator() {
+    }
 
     @Override
     public void validate(SchemaData schemaData) throws InvalidSchemaDataException {
-        byte[] data = schemaData.getData();
-        if (null != data && data.length > 0) {
-            // python send 'null' string as schema data
-            String schemaDataStr = new String(data, UTF_8);
-            if (!PY_NONE_SCHEMA_INFO.equals(schemaDataStr)) {
-                throw new InvalidSchemaDataException("Invalid schema definition data for string schema : '"
-                    + schemaDataStr + "'");
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

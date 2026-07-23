@@ -31,6 +31,7 @@ import org.asynchttpclient.netty.ssl.DefaultSslEngineFactory;
 public class PulsarHttpAsyncSslEngineFactory extends DefaultSslEngineFactory {
 
     private final PulsarSslFactory pulsarSslFactory;
+
     private final String host;
 
     public PulsarHttpAsyncSslEngineFactory(PulsarSslFactory pulsarSslFactory, String host) {
@@ -40,22 +41,11 @@ public class PulsarHttpAsyncSslEngineFactory extends DefaultSslEngineFactory {
 
     @Override
     protected void configureSslEngine(SSLEngine sslEngine, AsyncHttpClientConfig config) {
-        super.configureSslEngine(sslEngine, config);
-        if (StringUtils.isNotBlank(host)) {
-            SSLParameters parameters = sslEngine.getSSLParameters();
-            parameters.setServerNames(Collections.singletonList(new SNIHostName(host)));
-            sslEngine.setSSLParameters(parameters);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SSLEngine newSslEngine(AsyncHttpClientConfig config, String peerHost, int peerPort) {
-        SSLContext sslContext = this.pulsarSslFactory.getInternalSslContext();
-        SSLEngine sslEngine = config.isDisableHttpsEndpointIdentificationAlgorithm()
-                ? sslContext.createSSLEngine() :
-                sslContext.createSSLEngine(domain(peerHost), peerPort);
-        configureSslEngine(sslEngine, config);
-        return  sslEngine;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

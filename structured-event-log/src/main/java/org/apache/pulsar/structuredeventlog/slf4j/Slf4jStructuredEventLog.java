@@ -25,22 +25,24 @@ import org.apache.pulsar.structuredeventlog.EventResourcesImpl;
 import org.apache.pulsar.structuredeventlog.StructuredEventLog;
 
 public class Slf4jStructuredEventLog implements StructuredEventLog {
+
     public static final Slf4jStructuredEventLog INSTANCE = new Slf4jStructuredEventLog();
+
     // Visible for testing
     Clock clock = Clock.systemUTC();
 
     @Override
     public Event newRootEvent() {
-        return new Slf4jEvent(clock, null).traceId(Slf4jEvent.randomId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EventResources newEventResources() {
-        return new EventResourcesImpl(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event unstash() {
-        throw new UnsupportedOperationException("TODO");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

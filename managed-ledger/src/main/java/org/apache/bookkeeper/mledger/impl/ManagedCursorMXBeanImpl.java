@@ -25,13 +25,17 @@ import org.apache.bookkeeper.mledger.ManagedCursorMXBean;
 public class ManagedCursorMXBeanImpl implements ManagedCursorMXBean {
 
     private final LongAdder persistLedgeSucceed = new LongAdder();
+
     private final LongAdder persistLedgeFailed = new LongAdder();
 
     private final LongAdder persistZookeeperSucceed = new LongAdder();
+
     private final LongAdder persistZookeeperFailed = new LongAdder();
 
     private final LongAdder writeCursorLedgerSize = new LongAdder();
+
     private final LongAdder writeCursorLedgerLogicalSize = new LongAdder();
+
     private final LongAdder readCursorLedgerSize = new LongAdder();
 
     private final ManagedCursor managedCursor;
@@ -42,76 +46,66 @@ public class ManagedCursorMXBeanImpl implements ManagedCursorMXBean {
 
     @Override
     public String getName() {
-        return this.managedCursor.getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getLedgerName() {
-        return this.managedCursor.getManagedLedger().getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void persistToLedger(boolean success) {
-        if (success) {
-            persistLedgeSucceed.increment();
-        } else {
-            persistLedgeFailed.increment();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void persistToZookeeper(boolean success) {
-        if (success) {
-            persistZookeeperSucceed.increment();
-        } else {
-            persistZookeeperFailed.increment();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getPersistLedgerSucceed() {
-        return persistLedgeSucceed.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getPersistLedgerErrors() {
-        return persistLedgeFailed.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getPersistZookeeperSucceed() {
-        return persistZookeeperSucceed.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getPersistZookeeperErrors() {
-        return persistZookeeperFailed.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addWriteCursorLedgerSize(final long size) {
-        writeCursorLedgerSize.add(
-                size * managedCursor.getManagedLedger().getConfig().getWriteQuorumSize());
-        writeCursorLedgerLogicalSize.add(size);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addReadCursorLedgerSize(final long size) {
-        readCursorLedgerSize.add(size);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getWriteCursorLedgerSize() {
-        return writeCursorLedgerSize.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getWriteCursorLedgerLogicalSize() {
-        return writeCursorLedgerLogicalSize.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getReadCursorLedgerSize() {
-        return readCursorLedgerSize.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -71,103 +71,103 @@ public class ConnectionPool implements AutoCloseable {
     protected final ConcurrentMap<Key, CompletableFuture<ClientCnx>> pool;
 
     private final Bootstrap bootstrap;
+
     private final PulsarChannelInitializer channelInitializerHandler;
+
     private final ClientConfigurationData clientConfig;
+
     private final EventLoopGroup eventLoopGroup;
+
     private final int maxConnectionsPerHosts;
+
     private final boolean isSniProxy;
 
     protected final AddressResolver<InetSocketAddress> addressResolver;
+
     private DnsResolverGroupImpl dnsResolverGroup;
+
     private final boolean shouldCloseDnsResolver;
 
-
-    /** Maximum idle time, released if exceeded. **/
+    /**
+     * Maximum idle time, released if exceeded. *
+     */
     @VisibleForTesting
     int connectionMaxIdleSeconds;
-    /** How often to check for idle connections. **/
+
+    /**
+     * How often to check for idle connections. *
+     */
     private int idleDetectionIntervalSeconds;
-    /** Do you want to automatically clean up unused connections. **/
+
+    /**
+     * Do you want to automatically clean up unused connections. *
+     */
     private boolean autoReleaseIdleConnectionsEnabled;
-    /** Async release useless connections task. **/
+
+    /**
+     * Async release useless connections task. *
+     */
     private ScheduledFuture asyncReleaseUselessConnectionsTask;
 
     private final Counter connectionsTcpFailureCounter;
+
     private final Counter connectionsHandshakeFailureCounter;
 
     @Value
     private static class Key {
+
         InetSocketAddress logicalAddress;
+
         InetSocketAddress physicalAddress;
+
         int randomKey;
     }
 
-    public ConnectionPool(InstrumentProvider instrumentProvider,
-                          ClientConfigurationData conf, EventLoopGroup eventLoopGroup,
-                          ScheduledExecutorService scheduledExecutorService) throws PulsarClientException {
+    public ConnectionPool(InstrumentProvider instrumentProvider, ClientConfigurationData conf, EventLoopGroup eventLoopGroup, ScheduledExecutorService scheduledExecutorService) throws PulsarClientException {
         this(instrumentProvider, conf, eventLoopGroup, null, scheduledExecutorService);
     }
 
-    public ConnectionPool(InstrumentProvider instrumentProvider,
-                          ClientConfigurationData conf, EventLoopGroup eventLoopGroup,
-                          Supplier<ClientCnx> clientCnxSupplier,
-                          ScheduledExecutorService scheduledExecutorService) throws PulsarClientException {
-        this(instrumentProvider, conf, eventLoopGroup, clientCnxSupplier, Optional.empty(),
-                scheduledExecutorService);
+    public ConnectionPool(InstrumentProvider instrumentProvider, ClientConfigurationData conf, EventLoopGroup eventLoopGroup, Supplier<ClientCnx> clientCnxSupplier, ScheduledExecutorService scheduledExecutorService) throws PulsarClientException {
+        this(instrumentProvider, conf, eventLoopGroup, clientCnxSupplier, Optional.empty(), scheduledExecutorService);
     }
 
     @Builder(builderClassName = "ConnectionPoolBuilder")
-    public ConnectionPool(@NonNull InstrumentProvider instrumentProvider,
-                          @NonNull ClientConfigurationData conf, @NonNull EventLoopGroup eventLoopGroup,
-                          Supplier<ClientCnx> clientCnxSupplier,
-                          @NonNull Optional<Supplier<AddressResolver<InetSocketAddress>>> addressResolverSupplier,
-                          ScheduledExecutorService scheduledExecutorService)
-            throws PulsarClientException {
+    public ConnectionPool(@NonNull InstrumentProvider instrumentProvider, @NonNull ClientConfigurationData conf, @NonNull EventLoopGroup eventLoopGroup, Supplier<ClientCnx> clientCnxSupplier, @NonNull Optional<Supplier<AddressResolver<InetSocketAddress>>> addressResolverSupplier, ScheduledExecutorService scheduledExecutorService) throws PulsarClientException {
         if (clientCnxSupplier == null) {
             clientCnxSupplier = () -> new ClientCnx(instrumentProvider, conf, eventLoopGroup);
         }
         this.eventLoopGroup = eventLoopGroup;
         this.clientConfig = conf;
         this.maxConnectionsPerHosts = conf.getConnectionsPerBroker();
-        boolean sniProxyExpected = clientConfig.getProxyProtocol() != null
-                && StringUtils.isNotBlank(clientConfig.getProxyServiceUrl());
+        boolean sniProxyExpected = clientConfig.getProxyProtocol() != null && StringUtils.isNotBlank(clientConfig.getProxyServiceUrl());
         this.isSniProxy = clientConfig.isUseTls() && sniProxyExpected;
         if (!this.isSniProxy && sniProxyExpected) {
             log.warn("Disabling SNI proxy because tls is not enabled");
         }
-
         pool = new ConcurrentHashMap<>();
         bootstrap = new Bootstrap();
         bootstrap.group(eventLoopGroup);
         bootstrap.channel(EventLoopUtil.getClientSocketChannelClass(eventLoopGroup));
-
         bootstrap.option(ChannelOption.CONNECT_TIMEOUT_MILLIS, conf.getConnectionTimeoutMs());
         bootstrap.option(ChannelOption.TCP_NODELAY, conf.isUseTcpNoDelay());
         bootstrap.option(ChannelOption.ALLOCATOR, PulsarByteBufAllocator.DEFAULT);
-
         try {
-            channelInitializerHandler = new PulsarChannelInitializer(conf, clientCnxSupplier,
-                    scheduledExecutorService);
+            channelInitializerHandler = new PulsarChannelInitializer(conf, clientCnxSupplier, scheduledExecutorService);
             bootstrap.handler(channelInitializerHandler);
         } catch (Exception e) {
             log.error("Failed to create channel initializer");
             throw new PulsarClientException(e);
         }
-
         this.shouldCloseDnsResolver = !addressResolverSupplier.isPresent();
-        this.addressResolver =
-                addressResolverSupplier.orElseGet(() -> createAddressResolver(conf, eventLoopGroup)).get();
+        this.addressResolver = addressResolverSupplier.orElseGet(() -> createAddressResolver(conf, eventLoopGroup)).get();
         // Auto release useless connections. see: https://github.com/apache/pulsar/issues/15516.
         this.connectionMaxIdleSeconds = conf.getConnectionMaxIdleSeconds();
         this.autoReleaseIdleConnectionsEnabled = connectionMaxIdleSeconds > 0;
         if (autoReleaseIdleConnectionsEnabled) {
             // Start async task for release useless connections.
             this.idleDetectionIntervalSeconds = connectionMaxIdleSeconds;
-            if (this.idleDetectionIntervalSeconds < IDLE_DETECTION_INTERVAL_SECONDS_MIN){
-                log.warn("Connection idle detect interval seconds default same as max idle seconds, but max idle"
-                                + " seconds less than " + IDLE_DETECTION_INTERVAL_SECONDS_MIN + ", to avoid checking"
-                                + " connection status too much, use default value : "
-                                + IDLE_DETECTION_INTERVAL_SECONDS_MIN);
+            if (this.idleDetectionIntervalSeconds < IDLE_DETECTION_INTERVAL_SECONDS_MIN) {
+                log.warn("Connection idle detect interval seconds default same as max idle seconds, but max idle" + " seconds less than " + IDLE_DETECTION_INTERVAL_SECONDS_MIN + ", to avoid checking" + " connection status too much, use default value : " + IDLE_DETECTION_INTERVAL_SECONDS_MIN);
                 this.idleDetectionIntervalSeconds = IDLE_DETECTION_INTERVAL_SECONDS_MIN;
             }
             asyncReleaseUselessConnectionsTask = eventLoopGroup.scheduleWithFixedDelay(() -> {
@@ -178,18 +178,11 @@ public class ConnectionPool implements AutoCloseable {
                 }
             }, idleDetectionIntervalSeconds, idleDetectionIntervalSeconds, TimeUnit.SECONDS);
         }
-
-        connectionsTcpFailureCounter =
-                instrumentProvider.newCounter("pulsar.client.connection.failed", Unit.Connections,
-                        "The number of failed connection attempts", null,
-                        Attributes.builder().put("pulsar.failure.type", "tcp-failed").build());
-        connectionsHandshakeFailureCounter = instrumentProvider.newCounter("pulsar.client.connection.failed",
-                Unit.Connections, "The number of failed connection attempts", null,
-                Attributes.builder().put("pulsar.failure.type", "handshake").build());
+        connectionsTcpFailureCounter = instrumentProvider.newCounter("pulsar.client.connection.failed", Unit.Connections, "The number of failed connection attempts", null, Attributes.builder().put("pulsar.failure.type", "tcp-failed").build());
+        connectionsHandshakeFailureCounter = instrumentProvider.newCounter("pulsar.client.connection.failed", Unit.Connections, "The number of failed connection attempts", null, Attributes.builder().put("pulsar.failure.type", "handshake").build());
     }
 
-    private Supplier<AddressResolver<InetSocketAddress>> createAddressResolver(ClientConfigurationData conf,
-                                                                               EventLoopGroup eventLoopGroup) {
+    private Supplier<AddressResolver<InetSocketAddress>> createAddressResolver(ClientConfigurationData conf, EventLoopGroup eventLoopGroup) {
         if (dnsResolverGroup == null) {
             dnsResolverGroup = new DnsResolverGroupImpl(conf);
         }
@@ -199,104 +192,33 @@ public class ConnectionPool implements AutoCloseable {
     private static final Random random = new Random();
 
     public int genRandomKeyToSelectCon() {
-        if (maxConnectionsPerHosts == 0) {
-            return -1;
-        }
-        return signSafeMod(random.nextInt(), maxConnectionsPerHosts);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<ClientCnx> getConnection(final ServiceNameResolver serviceNameResolver) {
-        InetSocketAddress address = serviceNameResolver.resolveHost();
-        CompletableFuture<ClientCnx> clientCnxCompletableFuture = getConnection(address);
-        clientCnxCompletableFuture.whenComplete(
-                (__, throwable) -> serviceNameResolver.markHostAvailability(address, throwable == null));
-        return clientCnxCompletableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<ClientCnx> getConnection(final InetSocketAddress address) {
-        if (maxConnectionsPerHosts == 0) {
-            return getConnection(address, address, -1);
-        }
-        return getConnection(address, address, signSafeMod(random.nextInt(), maxConnectionsPerHosts));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void closeAllConnections() {
-        pool.values().forEach(future -> {
-            if (future.isDone()) {
-                if (!future.isCompletedExceptionally()) {
-                    // Connection was already created successfully, the join will not throw any exception
-                    future.join().close();
-                } else {
-                    // If the future already failed, there's nothing we have to do
-                }
-            } else {
-                // The future is still pending: just register to make sure it gets closed if the operation will
-                // succeed
-                future.thenAccept(ClientCnx::close);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-            /**
-     * Get a connection from the pool.
-     * <p>
-     * The connection can either be created or be coming from the pool itself.
-     * <p>
-     * When specifying multiple addresses, the logicalAddress is used as a tag for the broker, while the physicalAddress
-     * is where the connection is actually happening.
-     * <p>
-     * These two addresses can be different when the client is forced to connect through a proxy layer. Essentially, the
-     * pool is using the logical address as a way to decide whether to reuse a particular connection.
-     *
-     * @param logicalAddress
-     *            the address to use as the broker tag
-     * @param physicalAddress
-     *            the real address where the TCP connection should be made
-     * @return a future that will produce the ClientCnx object
-     */
-    public CompletableFuture<ClientCnx> getConnection(InetSocketAddress logicalAddress,
-            InetSocketAddress physicalAddress, final int randomKey) {
-        if (maxConnectionsPerHosts == 0) {
-            // Disable pooling
-            return createConnection(new Key(logicalAddress, physicalAddress, -1));
-        }
-        Key key = new Key(logicalAddress, physicalAddress, randomKey);
-        CompletableFuture<ClientCnx> completableFuture = pool.computeIfAbsent(key, k -> createConnection(key));
-        if (completableFuture.isCompletedExceptionally()) {
-            // we cannot cache a failed connection, so we remove it from the pool
-            // there is a race condition in which
-            // cleanupConnection is called before caching this result
-            // and so the clean up fails
-            pool.remove(key, completableFuture);
-            return completableFuture;
-        }
 
-        return completableFuture.thenCompose(clientCnx -> {
-            // If connection already release, create a new one.
-            if (clientCnx.getIdleState().isReleased()) {
-                pool.remove(key, completableFuture);
-                return pool.computeIfAbsent(key, k -> createConnection(key));
-            }
-            // Try use exists connection.
-            if (clientCnx.getIdleState().tryMarkUsingAndClearIdleTime()) {
-                return CompletableFuture.completedFuture(clientCnx);
-            } else {
-                // If connection already release, create a new one.
-                pool.remove(key, completableFuture);
-                return pool.computeIfAbsent(key, k -> createConnection(key));
-            }
-        });
+    public CompletableFuture<ClientCnx> getConnection(InetSocketAddress logicalAddress, InetSocketAddress physicalAddress, final int randomKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<ClientCnx> createConnection(Key key) {
         if (log.isDebugEnabled()) {
             log.debug("Connection for {} not found in cache", key.logicalAddress);
         }
-
         final CompletableFuture<ClientCnx> cnxFuture = new CompletableFuture<>();
         // Trigger async connect to broker
         createConnection(key.logicalAddress, key.physicalAddress).thenAccept(channel -> {
             log.info("[{}] Connected to server", channel);
-
             channel.closeFuture().addListener(v -> {
                 // Remove connection from pool when it gets closed
                 if (log.isDebugEnabled()) {
@@ -304,7 +226,6 @@ public class ConnectionPool implements AutoCloseable {
                 }
                 pool.remove(key, cnxFuture);
             });
-
             // We are connected to broker, but need to wait until the connect/connected handshake is
             // complete
             final ClientCnx cnx = (ClientCnx) channel.pipeline().get("handler");
@@ -315,7 +236,6 @@ public class ConnectionPool implements AutoCloseable {
                 cnxFuture.completeExceptionally(new ChannelException("Connection already closed"));
                 return;
             }
-
             cnx.connectionFuture().thenRun(() -> {
                 if (log.isDebugEnabled()) {
                     log.debug("[{}] Connection handshake completed", cnx.channel());
@@ -342,35 +262,25 @@ public class ConnectionPool implements AutoCloseable {
             });
             return null;
         });
-
         return cnxFuture;
     }
 
     /**
      * Resolve DNS asynchronously and attempt to connect to any IP address returned by DNS server.
      */
-    private CompletableFuture<Channel> createConnection(InetSocketAddress logicalAddress,
-                                                        InetSocketAddress unresolvedPhysicalAddress) {
+    private CompletableFuture<Channel> createConnection(InetSocketAddress logicalAddress, InetSocketAddress unresolvedPhysicalAddress) {
         CompletableFuture<List<InetSocketAddress>> resolvedAddress;
         try {
             if (isSniProxy) {
                 URI proxyURI = new URI(clientConfig.getProxyServiceUrl());
-                resolvedAddress =
-                        resolveName(InetSocketAddress.createUnresolved(proxyURI.getHost(), proxyURI.getPort()));
+                resolvedAddress = resolveName(InetSocketAddress.createUnresolved(proxyURI.getHost(), proxyURI.getPort()));
             } else {
                 resolvedAddress = resolveName(unresolvedPhysicalAddress);
             }
-            return resolvedAddress.thenCompose(
-                    inetAddresses -> connectToResolvedAddresses(
-                            logicalAddress,
-                            unresolvedPhysicalAddress,
-                            inetAddresses.iterator(),
-                            isSniProxy ? unresolvedPhysicalAddress : null)
-            );
+            return resolvedAddress.thenCompose(inetAddresses -> connectToResolvedAddresses(logicalAddress, unresolvedPhysicalAddress, inetAddresses.iterator(), isSniProxy ? unresolvedPhysicalAddress : null));
         } catch (URISyntaxException e) {
             log.error("Invalid Proxy url {}", clientConfig.getProxyServiceUrl(), e);
-            return FutureUtil
-                    .failedFuture(new InvalidServiceURL("Invalid url " + clientConfig.getProxyServiceUrl(), e));
+            return FutureUtil.failedFuture(new InvalidServiceURL("Invalid url " + clientConfig.getProxyServiceUrl(), e));
         }
     }
 
@@ -378,146 +288,66 @@ public class ConnectionPool implements AutoCloseable {
      * Try to connect to a sequence of IP addresses until a successful connection can be made, or fail if no
      * address is working.
      */
-    private CompletableFuture<Channel> connectToResolvedAddresses(InetSocketAddress logicalAddress,
-                                                                  InetSocketAddress unresolvedPhysicalAddress,
-                                                                  Iterator<InetSocketAddress> resolvedPhysicalAddress,
-                                                                  InetSocketAddress sniHost) {
+    private CompletableFuture<Channel> connectToResolvedAddresses(InetSocketAddress logicalAddress, InetSocketAddress unresolvedPhysicalAddress, Iterator<InetSocketAddress> resolvedPhysicalAddress, InetSocketAddress sniHost) {
         CompletableFuture<Channel> future = new CompletableFuture<>();
-
         // Successfully connected to server
-        connectToAddress(logicalAddress, resolvedPhysicalAddress.next(), unresolvedPhysicalAddress, sniHost)
-                .thenAccept(future::complete)
-                .exceptionally(exception -> {
-                    if (resolvedPhysicalAddress.hasNext()) {
-                        // Try next IP address
-                        connectToResolvedAddresses(logicalAddress, unresolvedPhysicalAddress,
-                                resolvedPhysicalAddress, sniHost)
-                                .thenAccept(future::complete)
-                                .exceptionally(ex -> {
-                                    // This is already unwinding the recursive call
-                                    future.completeExceptionally(ex);
-                                    return null;
-                                });
-                    } else {
-                        // Failed to connect to any IP address
-                        future.completeExceptionally(exception);
-                    }
+        connectToAddress(logicalAddress, resolvedPhysicalAddress.next(), unresolvedPhysicalAddress, sniHost).thenAccept(future::complete).exceptionally(exception -> {
+            if (resolvedPhysicalAddress.hasNext()) {
+                // Try next IP address
+                connectToResolvedAddresses(logicalAddress, unresolvedPhysicalAddress, resolvedPhysicalAddress, sniHost).thenAccept(future::complete).exceptionally(ex -> {
+                    // This is already unwinding the recursive call
+                    future.completeExceptionally(ex);
                     return null;
                 });
-
+            } else {
+                // Failed to connect to any IP address
+                future.completeExceptionally(exception);
+            }
+            return null;
+        });
         return future;
     }
 
     CompletableFuture<List<InetSocketAddress>> resolveName(InetSocketAddress unresolvedAddress) {
-        CompletableFuture<List<InetSocketAddress>> future = new CompletableFuture<>();
-        addressResolver.resolveAll(unresolvedAddress).addListener((Future<List<InetSocketAddress>> resolveFuture) -> {
-            if (resolveFuture.isSuccess()) {
-                future.complete(resolveFuture.get());
-            } else {
-                future.completeExceptionally(resolveFuture.cause());
-            }
-        });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Attempt to establish a TCP connection to an already resolved single IP address.
      */
-    private CompletableFuture<Channel> connectToAddress(InetSocketAddress logicalAddress,
-                                                        InetSocketAddress physicalAddress,
-                                                        InetSocketAddress unresolvedPhysicalAddress,
-                                                        InetSocketAddress sniHost) {
+    private CompletableFuture<Channel> connectToAddress(InetSocketAddress logicalAddress, InetSocketAddress physicalAddress, InetSocketAddress unresolvedPhysicalAddress, InetSocketAddress sniHost) {
         if (clientConfig.isUseTls()) {
-            return toCompletableFuture(bootstrap.register())
-                    .thenCompose(channel -> channelInitializerHandler
-                            .initTls(channel, sniHost != null ? sniHost : physicalAddress))
-                    .thenCompose(channelInitializerHandler::initSocks5IfConfig)
-                    .thenCompose(ch ->
-                            channelInitializerHandler.initializeClientCnx(ch, logicalAddress,
-                                    unresolvedPhysicalAddress))
-                    .thenCompose(channel -> connectToPhysicalAddress(channel, physicalAddress));
+            return toCompletableFuture(bootstrap.register()).thenCompose(channel -> channelInitializerHandler.initTls(channel, sniHost != null ? sniHost : physicalAddress)).thenCompose(channelInitializerHandler::initSocks5IfConfig).thenCompose(ch -> channelInitializerHandler.initializeClientCnx(ch, logicalAddress, unresolvedPhysicalAddress)).thenCompose(channel -> connectToPhysicalAddress(channel, physicalAddress));
         } else {
-            return toCompletableFuture(bootstrap.register())
-                    .thenCompose(channelInitializerHandler::initSocks5IfConfig)
-                    .thenCompose(ch ->
-                            channelInitializerHandler.initializeClientCnx(ch, logicalAddress,
-                                    unresolvedPhysicalAddress))
-                    .thenCompose(channel -> connectToPhysicalAddress(channel, physicalAddress));
+            return toCompletableFuture(bootstrap.register()).thenCompose(channelInitializerHandler::initSocks5IfConfig).thenCompose(ch -> channelInitializerHandler.initializeClientCnx(ch, logicalAddress, unresolvedPhysicalAddress)).thenCompose(channel -> connectToPhysicalAddress(channel, physicalAddress));
         }
     }
 
     protected CompletableFuture<Channel> connectToPhysicalAddress(Channel channel, InetSocketAddress physicalAddress) {
-        return toCompletableFuture(channel.connect(physicalAddress));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void releaseConnection(ClientCnx cnx) {
-        if (maxConnectionsPerHosts == 0) {
-            //Disable pooling
-            if (cnx.channel().isActive()) {
-                if (log.isDebugEnabled()) {
-                    log.debug("close connection due to pooling disabled.");
-                }
-                cnx.close();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        closeAllConnections();
-        if (shouldCloseDnsResolver) {
-            addressResolver.close();
-        }
-        if (dnsResolverGroup != null) {
-            dnsResolverGroup.close();
-        }
-        if (asyncReleaseUselessConnectionsTask != null && !asyncReleaseUselessConnectionsTask.isCancelled()) {
-            asyncReleaseUselessConnectionsTask.cancel(false);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     int getPoolSize() {
-        return pool.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(ConnectionPool.class);
 
-    public void doMarkAndReleaseUselessConnections(){
-        if (!autoReleaseIdleConnectionsEnabled){
-            return;
-        }
-        List<Runnable> releaseIdleConnectionTaskList = new ArrayList<>();
-        for (Map.Entry<Key,  CompletableFuture<ClientCnx>> entry : pool.entrySet()) {
-                CompletableFuture<ClientCnx> future = entry.getValue();
-                // Ensure connection has been connected.
-                if (!future.isDone()) {
-                    continue;
-                }
-                if (future.isCompletedExceptionally()) {
-                    continue;
-                }
-                final ClientCnx clientCnx = future.join();
-                if (clientCnx == null) {
-                    continue;
-                }
-                // Detect connection idle-stat.
-                clientCnx.getIdleState().doIdleDetect(connectionMaxIdleSeconds);
-                // Try release useless connection.
-                if (clientCnx.getIdleState().isReleasing()) {
-                    releaseIdleConnectionTaskList.add(() -> {
-                        if (clientCnx.getIdleState().tryMarkReleasedAndCloseConnection()) {
-                            pool.remove(entry.getKey(), future);
-                        }
-                    });
-                }
-            }
-        // Do release idle connections.
-        releaseIdleConnectionTaskList.forEach(Runnable::run);
+    public void doMarkAndReleaseUselessConnections() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<CompletableFuture<ClientCnx>> getConnections() {
-        return Collections.unmodifiableSet(
-                pool.values().stream().collect(Collectors.toSet()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

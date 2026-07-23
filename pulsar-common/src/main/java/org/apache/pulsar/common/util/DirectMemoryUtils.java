@@ -20,8 +20,8 @@ package org.apache.pulsar.common.util;
 
 // CHECKSTYLE.OFF: IllegalImport
 import io.netty.util.internal.PlatformDependent;
-// CHECKSTYLE.ON: IllegalImport
 
+// CHECKSTYLE.ON: IllegalImport
 public class DirectMemoryUtils {
 
     /**
@@ -31,7 +31,6 @@ public class DirectMemoryUtils {
     private static final long JVM_MAX_DIRECT_MEMORY = PlatformDependent.estimateMaxDirectMemory();
 
     public static long jvmMaxDirectMemory() {
-        return JVM_MAX_DIRECT_MEMORY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

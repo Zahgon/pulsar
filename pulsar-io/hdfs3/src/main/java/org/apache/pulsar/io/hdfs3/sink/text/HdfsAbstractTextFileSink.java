@@ -43,36 +43,24 @@ public abstract class HdfsAbstractTextFileSink<K, V> extends HdfsAbstractSink<K,
 
     @Override
     protected void createWriter() throws IOException {
-        writer = new OutputStreamWriter(new BufferedOutputStream(openHdfsStream()), getEncoding());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        writer.close();
-        super.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<V> record) {
-       try {
-           KeyValue<K, V> kv = extractKeyValue(record);
-           writer.write(kv.getValue().toString());
-
-           if (hdfsSinkConfig.getSeparator() != '\u0000') {
-              writer.write(hdfsSinkConfig.getSeparator());
-           }
-           unackedRecords.put(record);
-        } catch (IOException | InterruptedException e) {
-            LOG.error("Unable to write to file " + getPath(), e);
-            record.fail();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private OutputStream openHdfsStream() throws IOException {
-       if (hdfsSinkConfig.getCompression() != null) {
-          return getCompressionCodec().createOutputStream(getHdfsStream());
-       } else {
-          return getHdfsStream();
-       }
+        if (hdfsSinkConfig.getCompression() != null) {
+            return getCompressionCodec().createOutputStream(getHdfsStream());
+        } else {
+            return getHdfsStream();
+        }
     }
 }

@@ -34,38 +34,35 @@ public interface TransactionBufferClientStats {
 
     void close();
 
-
-    static TransactionBufferClientStats create(PulsarService pulsarService, boolean exposeTopicMetrics,
-                                               TransactionBufferHandler handler, boolean enableTxnCoordinator) {
-        return enableTxnCoordinator
-                ? TransactionBufferClientStatsImpl.getInstance(pulsarService, exposeTopicMetrics, handler) : NOOP;
+    static TransactionBufferClientStats create(PulsarService pulsarService, boolean exposeTopicMetrics, TransactionBufferHandler handler, boolean enableTxnCoordinator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     TransactionBufferClientStats NOOP = new TransactionBufferClientStats() {
+
         @Override
         public void recordAbortFailed(String topic) {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void recordCommitFailed(String topic) {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void recordAbortLatency(String topic, long nanos) {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void recordCommitLatency(String topic, long nanos) {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 }

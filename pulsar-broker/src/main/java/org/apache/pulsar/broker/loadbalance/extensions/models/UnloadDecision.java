@@ -29,16 +29,20 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class UnloadDecision {
+
     Unload unload;
+
     Label label;
+
     Reason reason;
 
     public enum Label {
-        Success,
-        Skip,
-        Failure
+
+        Success, Skip, Failure
     }
+
     public enum Reason {
+
         Overloaded,
         Underloaded,
         HitCount,
@@ -58,19 +62,14 @@ public class UnloadDecision {
     }
 
     public void clear() {
-        unload = null;
-        label = null;
-        reason = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void skip(Reason reason) {
-        label = Skip;
-        this.reason = reason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void succeed(Reason reason) {
-        this.label = Success;
-        this.reason = reason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

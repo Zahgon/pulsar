@@ -27,6 +27,6 @@ public class ProtobufSchemaCompatibilityCheck extends AvroSchemaCompatibilityChe
 
     @Override
     public SchemaType getSchemaType() {
-        return SchemaType.PROTOBUF;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

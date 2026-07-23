@@ -43,125 +43,62 @@ public class CustomCommandFactoryProvider {
     @VisibleForTesting
     static final String COMMAND_FACTORY_ENTRY = "command_factory";
 
-    /**
-     * create a Command Factory.
-     */
-    public static List<CustomCommandFactory> createCustomCommandFactories(
-            Properties conf) throws IOException {
-        String names = conf.getProperty("customCommandFactories", "");
-        List<CustomCommandFactory> result = new ArrayList<>();
-        if (names.isEmpty()) {
-            // early exit
-            return result;
-        }
-
-        String directory = conf.getProperty("cliExtensionsDirectory", "cliextensions");
-        String narExtractionDirectory = NarClassLoader.DEFAULT_NAR_EXTRACTION_DIR;
-        CustomCommandFactoryDefinitions definitions = searchForCustomCommandFactories(directory,
-                narExtractionDirectory);
-        for (String name : names.split(",")) {
-            CustomCommandFactoryMetaData metaData = definitions.getFactories().get(name);
-            if (null == metaData) {
-                throw new RuntimeException("No factory is found for name `" + name
-                        + "`. Available names are : " + definitions.getFactories());
-            }
-            CustomCommandFactory factory = load(metaData, narExtractionDirectory);
-            if (factory != null) {
-                result.add(factory);
-            }
-            log.debug("Successfully loaded command factory for name `{}`", name);
-        }
-        return result;
+    public static List<CustomCommandFactory> createCustomCommandFactories(Properties conf) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static CustomCommandFactoryDefinitions searchForCustomCommandFactories(String directory,
-                                                                       String narExtractionDirectory)
-            throws IOException {
+    private static CustomCommandFactoryDefinitions searchForCustomCommandFactories(String directory, String narExtractionDirectory) throws IOException {
         Path path = Paths.get(directory).toAbsolutePath().normalize();
         log.debug("Searching for command factories  in {}", path);
-
         CustomCommandFactoryDefinitions customCommandFactoryDefinitions = new CustomCommandFactoryDefinitions();
         if (!path.toFile().exists()) {
             log.error("Pulsar command factories directory not found");
             return customCommandFactoryDefinitions;
         }
-
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
             for (Path archive : stream) {
                 try {
-                    CustomCommandFactoryDefinition def =
-                            getCustomCommandFactoryDefinition(archive.toString(), narExtractionDirectory);
+                    CustomCommandFactoryDefinition def = getCustomCommandFactoryDefinition(archive.toString(), narExtractionDirectory);
                     log.debug("Found command factory from {} : {}", archive, def);
-
                     checkArgument(StringUtils.isNotBlank(def.getName()));
                     checkArgument(StringUtils.isNotBlank(def.getFactoryClass()));
-
                     CustomCommandFactoryMetaData metadata = new CustomCommandFactoryMetaData();
                     metadata.setDefinition(def);
                     metadata.setArchivePath(archive);
-
                     customCommandFactoryDefinitions.getFactories().put(def.getName(), metadata);
                 } catch (Throwable t) {
-                    log.warn("Failed to load command factories from {}."
-                            + " It is OK however if you want to use this command factory,"
-                            + " please make sure you put the correct NAR"
-                            + " package in the directory.", archive, t);
+                    log.warn("Failed to load command factories from {}." + " It is OK however if you want to use this command factory," + " please make sure you put the correct NAR" + " package in the directory.", archive, t);
                 }
             }
         }
-
         return customCommandFactoryDefinitions;
     }
 
-    private static CustomCommandFactoryDefinition getCustomCommandFactoryDefinition(String narPath,
-                                                                                    String narExtractionDirectory)
-            throws IOException {
-        try (NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(new File(narPath))
-                .extractionDirectory(narExtractionDirectory)
-                .build()) {
+    private static CustomCommandFactoryDefinition getCustomCommandFactoryDefinition(String narPath, String narExtractionDirectory) throws IOException {
+        try (NarClassLoader ncl = NarClassLoaderBuilder.builder().narFile(new File(narPath)).extractionDirectory(narExtractionDirectory).build()) {
             return getCustomCommandFactoryDefinition(ncl);
         }
     }
 
     @VisibleForTesting
     static CustomCommandFactoryDefinition getCustomCommandFactoryDefinition(NarClassLoader ncl) throws IOException {
-        String configStr;
-
-        try {
-            configStr = ncl.getServiceDefinition(COMMAND_FACTORY_ENTRY + ".yaml");
-        } catch (NoSuchFileException e) {
-            configStr = ncl.getServiceDefinition(COMMAND_FACTORY_ENTRY + ".yml");
-        }
-
-        return ObjectMapperFactory.getYamlMapper().reader().readValue(
-                configStr, CustomCommandFactoryDefinition.class
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static CustomCommandFactory load(CustomCommandFactoryMetaData metadata,
-                                                   String narExtractionDirectory)
-            throws IOException {
+    private static CustomCommandFactory load(CustomCommandFactoryMetaData metadata, String narExtractionDirectory) throws IOException {
         final File narFile = metadata.getArchivePath().toAbsolutePath().normalize().toFile();
-        NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(narFile)
-                .parentClassLoader(CustomCommandFactory.class.getClassLoader())
-                .extractionDirectory(narExtractionDirectory)
-                .build();
+        NarClassLoader ncl = NarClassLoaderBuilder.builder().narFile(narFile).parentClassLoader(CustomCommandFactory.class.getClassLoader()).extractionDirectory(narExtractionDirectory).build();
         CustomCommandFactoryDefinition def = getCustomCommandFactoryDefinition(ncl);
         if (StringUtils.isBlank(def.getFactoryClass())) {
-            throw new IOException("Command Factory `" + def.getName() + "` does NOT provide a Command Factory"
-                    + " implementation");
+            throw new IOException("Command Factory `" + def.getName() + "` does NOT provide a Command Factory" + " implementation");
         }
-
         try {
             Class commandFactoryClass = ncl.loadClass(def.getFactoryClass());
             Object factory = commandFactoryClass.getDeclaredConstructor().newInstance();
             if (!(factory instanceof CustomCommandFactory)) {
-                throw new IOException("Class " + def.getFactoryClass()
-                        + " does not implement CustomCommandFactory interface");
+                throw new IOException("Class " + def.getFactoryClass() + " does not implement CustomCommandFactory interface");
             }
-           return (CustomCommandFactory) factory;
+            return (CustomCommandFactory) factory;
         } catch (Exception e) {
             if (e instanceof IOException) {
                 throw (IOException) e;

@@ -28,24 +28,28 @@ import org.apache.bookkeeper.mledger.Entry;
 
 /**
  * Interceptor for ManagedLedger.
- * */
+ */
 @InterfaceAudience.LimitedPrivate
 @InterfaceStability.Stable
 public interface ManagedLedgerInterceptor {
+
     /**
      * An operation to add an entry to a ledger.
      */
     interface AddEntryOperation {
+
         /**
          * Get the data to be written to the ledger.
          * @return data to be written to the ledger
          */
         ByteBuf getData();
+
         /**
          * Set the data to be written to the ledger.
          * @param data data to be written to the ledger
          */
         void setData(ByteBuf data);
+
         /**
          * Get the operation context object.
          * @return context the context object
@@ -61,12 +65,8 @@ public interface ManagedLedgerInterceptor {
      */
     void beforeAddEntry(AddEntryOperation op, int numberOfMessages);
 
-    /**
-     * Intercept When add entry failed.
-     * @param numberOfMessages
-     */
-    default void afterFailedAddEntry(int numberOfMessages){
-
+    default void afterFailedAddEntry(int numberOfMessages) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -79,6 +79,7 @@ public interface ManagedLedgerInterceptor {
      * A handle for reading the last ledger entry.
      */
     interface LastEntryHandle {
+
         /**
          * Read the last entry from the ledger.
          * The caller is responsible for releasing the entry.
@@ -104,6 +105,7 @@ public interface ManagedLedgerInterceptor {
      * A reference handle to the payload processor.
      */
     interface PayloadProcessorHandle {
+
         /**
          * To obtain the processed data.
          * @return processed data
@@ -115,23 +117,12 @@ public interface ManagedLedgerInterceptor {
          */
         void release();
     }
-    /**
-     * Intercept after entry is read from ledger, before it gets cached.
-     * @param dataReadFromLedger data from ledger
-     * @return handle to the processor
-     */
-    default PayloadProcessorHandle processPayloadBeforeEntryCache(ByteBuf dataReadFromLedger){
-        return null;
+
+    default PayloadProcessorHandle processPayloadBeforeEntryCache(ByteBuf dataReadFromLedger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intercept before payload gets written to ledger.
-     * @param ctx the operation context object
-     * @param dataToBeStoredInLedger data to be stored in ledger
-     * @return handle to the processor
-     */
-    default PayloadProcessorHandle processPayloadBeforeLedgerWrite(Object ctx,
-                                                                   ByteBuf dataToBeStoredInLedger) {
-        return null;
+    default PayloadProcessorHandle processPayloadBeforeLedgerWrite(Object ctx, ByteBuf dataToBeStoredInLedger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

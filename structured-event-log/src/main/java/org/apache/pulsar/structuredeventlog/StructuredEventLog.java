@@ -34,6 +34,7 @@ package org.apache.pulsar.structuredeventlog;
  * </pre>
  */
 public interface StructuredEventLog {
+
     /**
      * Create a new root event. Root events occur in response to some external stimulus, such as
      * a user request, a timer being triggered or a threshold being crossed.
@@ -80,10 +81,7 @@ public interface StructuredEventLog {
      */
     Event unstash();
 
-    /**
-     * Create a new logger object, from which root events can be created.
-     */
     static StructuredEventLog get() {
-        return Initializer.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

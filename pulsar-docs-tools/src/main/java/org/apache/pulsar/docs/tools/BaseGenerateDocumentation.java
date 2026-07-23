@@ -45,11 +45,10 @@ public abstract class BaseGenerateDocumentation implements Callable<Integer> {
 
     CommandLine commander;
 
-    @Option(names = {"-c", "--class-names"}, description =
-            "List of class names, generate documentation based on the annotations in the Class")
+    @Option(names = { "-c", "--class-names" }, description = "List of class names, generate documentation based on the annotations in the Class")
     private List<String> classNames = new ArrayList<>();
 
-    @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help.")
+    @Option(names = { "-h", "--help" }, usageHelp = true, description = "Show this help.")
     boolean help;
 
     public BaseGenerateDocumentation() {
@@ -58,20 +57,11 @@ public abstract class BaseGenerateDocumentation implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (classNames != null) {
-            for (String className : classNames) {
-                System.out.println(generateDocumentByClassName(className));
-            }
-        }
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean run(String[] args) throws Exception {
-        if (args.length == 0) {
-            commander.usage(commander.getOut());
-            return false;
-        }
-        return commander.execute(args) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract String generateDocumentByClassName(String className) throws Exception;
@@ -88,8 +78,7 @@ public abstract class BaseGenerateDocumentation implements Callable<Integer> {
 
     private Annotation getFieldContextAnnotation(Field field) {
         for (Annotation annotation : field.getAnnotations()) {
-            if (annotation.annotationType().getCanonicalName()
-                    .equals("org.apache.pulsar.common.configuration.FieldContext")) {
+            if (annotation.annotationType().getCanonicalName().equals("org.apache.pulsar.common.configuration.FieldContext")) {
                 return annotation;
             }
         }
@@ -97,6 +86,7 @@ public abstract class BaseGenerateDocumentation implements Callable<Integer> {
     }
 
     private static class FieldContextWrapper {
+
         private final Object fieldContext;
 
         public FieldContextWrapper(Object fieldContext) {
@@ -105,130 +95,56 @@ public abstract class BaseGenerateDocumentation implements Callable<Integer> {
 
         @SneakyThrows
         String doc() {
-            return (String) MethodUtils.invokeMethod(fieldContext, "doc");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SneakyThrows
         Class type() {
-            return (Class) MethodUtils.invokeMethod(fieldContext, "type");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SneakyThrows
         boolean required() {
-            return (boolean) MethodUtils.invokeMethod(fieldContext, "required");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SneakyThrows
         boolean deprecated() {
-            return (boolean) MethodUtils.invokeMethod(fieldContext, "deprecated");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SneakyThrows
         boolean dynamic() {
-            return (boolean) MethodUtils.invokeMethod(fieldContext, "dynamic");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SneakyThrows
         String category() {
-            return (String) MethodUtils.invokeMethod(fieldContext, "category");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    protected void writeDocListByFieldContext(List<Pair<Field, FieldContextWrapper>> fieldList,
-                                              StringBuilder sb, Object obj) throws Exception {
-        for (Pair<Field, FieldContextWrapper> fieldPair : fieldList) {
-            FieldContextWrapper fieldContext = fieldPair.getValue();
-            final Field field = fieldPair.getKey();
-            field.setAccessible(true);
-
-            sb.append("### ").append(field.getName()).append("\n");
-            sb.append(fieldContext.doc().replace(">", "\\>")).append("\n\n");
-            sb.append("**Type**: `").append(field.getType().getCanonicalName()).append("`\n\n");
-            sb.append("**Default**: `").append(field.get(obj)).append("`\n\n");
-            sb.append("**Dynamic**: `").append(fieldContext.dynamic()).append("`\n\n");
-            sb.append("**Category**: ").append(fieldContext.category()).append("\n\n");
-        }
+    protected void writeDocListByFieldContext(List<Pair<Field, FieldContextWrapper>> fieldList, StringBuilder sb, Object obj) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void writeDocListByApiModel(List<Field> fieldList, StringBuilder sb, Object obj) throws Exception {
-        for (Field field : fieldList) {
-            ApiModelProperty modelProperty = field.getAnnotation(ApiModelProperty.class);
-            field.setAccessible(true);
-
-            String name = StringUtils.isBlank(modelProperty.name()) ? field.getName() : modelProperty.name();
-            sb.append("### ").append(name).append("\n");
-            sb.append(modelProperty.value().replace(">", "\\>")).append("\n\n");
-            sb.append("**Type**: `").append(field.getType().getCanonicalName()).append("`\n\n");
-            sb.append("**Default**: `").append(field.get(obj)).append("`\n\n");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static class CategoryComparator implements Comparator<Pair<Field, FieldContextWrapper>>, Serializable {
+
         @Override
         public int compare(Pair<Field, FieldContextWrapper> o1, Pair<Field, FieldContextWrapper> o2) {
-            FieldContextWrapper o1Context = o1.getValue();
-            FieldContextWrapper o2Context = o2.getValue();
-
-            if (o1Context.category().equals(o2Context.category())) {
-                return o1.getKey().getName().compareTo(o2.getKey().getName());
-            }
-            return o1Context.category().compareTo(o2Context.category());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     protected String generateDocByFieldContext(String className, String type) throws Exception {
-        final StringBuilder sb = new StringBuilder();
-
-        Class<?> clazz = Class.forName(className);
-        Object obj = clazz.getDeclaredConstructor().newInstance();
-        Field[] fields = clazz.getDeclaredFields();
-        List<Pair<Field, FieldContextWrapper>> fieldList = new ArrayList<>(fields.length);
-        for (Field field : fields) {
-            final Annotation fieldContextAnnotation = getFieldContextAnnotation(field);
-
-            if (fieldContextAnnotation != null) {
-                fieldList.add(Pair.of(field, new FieldContextWrapper(fieldContextAnnotation)));
-            }
-        }
-        fieldList.sort(new CategoryComparator());
-        List<Pair<Field, FieldContextWrapper>> requiredFields =
-                fieldList.stream().filter(p -> p.getValue().required()).collect(Collectors.toList());
-        List<Pair<Field, FieldContextWrapper>> optionalFields =
-                fieldList.stream().filter(p -> !p.getValue().required() && !p.getValue().deprecated())
-                        .collect(Collectors.toList());
-        List<Pair<Field, FieldContextWrapper>> deprecatedFields =
-                fieldList.stream().filter(p -> p.getValue().deprecated()).collect(Collectors.toList());
-
-        sb.append("# ").append(type).append("\n\n");
-        sb.append("## Required\n");
-        writeDocListByFieldContext(requiredFields, sb, obj);
-        sb.append("## Optional\n");
-        writeDocListByFieldContext(optionalFields, sb, obj);
-        sb.append("## Deprecated\n");
-        writeDocListByFieldContext(deprecatedFields, sb, obj);
-
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String generateDocByApiModelProperty(String className, String type) throws Exception {
-        final StringBuilder sb = new StringBuilder();
-
-        Class<?> clazz = Class.forName(className);
-        Object obj = clazz.getDeclaredConstructor().newInstance();
-        Field[] fields = clazz.getDeclaredFields();
-        ArrayList<Field> fieldList = new ArrayList<>(Arrays.asList(fields));
-
-        fieldList.removeIf(f -> f.getAnnotation(ApiModelProperty.class) == null);
-        fieldList.sort(Comparator.comparing(Field::getName));
-        List<Field> requiredFields = fieldList.stream().filter(isRequiredApiModel).collect(Collectors.toList());
-        List<Field> optionalFields = fieldList.stream().filter(isOptionalApiModel).collect(Collectors.toList());
-
-        sb.append("# ").append(type).append("\n\n");
-        sb.append("## Required\n");
-        writeDocListByApiModel(requiredFields, sb, obj);
-        sb.append("## Optional\n");
-        writeDocListByApiModel(optionalFields, sb, obj);
-
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

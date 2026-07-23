@@ -27,11 +27,15 @@ import org.apache.pulsar.common.stats.Rate;
 public class TopicStats {
 
     double msgRateIn;
+
     double msgByteIn;
+
     double msgRateOut;
+
     double msgByteOut;
 
     Rate msgInRate;
+
     Rate msgOutRate;
 
     public TopicStats() {
@@ -40,12 +44,6 @@ public class TopicStats {
     }
 
     public void calculate() {
-        msgInRate.calculateRate();
-        msgOutRate.calculateRate();
-        msgRateIn = msgInRate.getRate();
-        msgByteIn = msgInRate.getValueRate();
-        msgRateOut = msgOutRate.getRate();
-        msgByteOut = msgOutRate.getValueRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

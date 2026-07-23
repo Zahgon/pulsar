@@ -26,11 +26,13 @@ import com.google.common.collect.Interners;
  * which is more efficient than String.intern().
  */
 public class StringInterner {
+
     private static final StringInterner INSTANCE = new StringInterner();
+
     private final Interner<String> interner;
 
     public static String intern(String sample) {
-        return INSTANCE.doIntern(sample);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private StringInterner() {
@@ -38,9 +40,6 @@ public class StringInterner {
     }
 
     String doIntern(String sample) {
-        if (sample == null) {
-            return null;
-        }
-        return interner.intern(sample);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

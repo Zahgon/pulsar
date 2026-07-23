@@ -30,6 +30,6 @@ class TopicMetadataImpl implements TopicMetadata {
 
     @Override
     public int numPartitions() {
-        return numPartitions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

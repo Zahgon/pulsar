@@ -27,28 +27,22 @@ import org.apache.pulsar.common.policies.data.NonPersistentSubscriptionStats;
  * Statistics for subscription to non-persistent topics.
  */
 @SuppressFBWarnings("EQ_DOESNT_OVERRIDE_EQUALS")
-public class NonPersistentSubscriptionStatsImpl
-        extends SubscriptionStatsImpl
-        implements NonPersistentSubscriptionStats {
+public class NonPersistentSubscriptionStatsImpl extends SubscriptionStatsImpl implements NonPersistentSubscriptionStats {
 
     /**
      * for non-persistent topic: broker drops msg for subscription if none of the consumer available for message
      * delivery.
-     **/
+     */
     @Getter
     public double msgDropRate;
 
     public void reset() {
-        super.reset();
-        msgDropRate = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // if the stats are added for the 1st time, we will need to make a copy of these stats and add it to the current
     // stats
     public NonPersistentSubscriptionStatsImpl add(NonPersistentSubscriptionStatsImpl stats) {
-        Objects.requireNonNull(stats);
-        super.add(stats);
-        this.msgDropRate += stats.msgDropRate;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

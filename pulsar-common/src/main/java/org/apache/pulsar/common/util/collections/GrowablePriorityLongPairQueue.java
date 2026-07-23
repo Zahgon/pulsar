@@ -36,10 +36,13 @@ import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 public class GrowablePriorityLongPairQueue {
 
     private long[] data;
+
     private int capacity;
-    private static final AtomicIntegerFieldUpdater<GrowablePriorityLongPairQueue> SIZE_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(GrowablePriorityLongPairQueue.class, "size");
+
+    private static final AtomicIntegerFieldUpdater<GrowablePriorityLongPairQueue> SIZE_UPDATER = AtomicIntegerFieldUpdater.newUpdater(GrowablePriorityLongPairQueue.class, "size");
+
     private volatile int size = 0;
+
     private static final long EmptyItem = -1L;
 
     public GrowablePriorityLongPairQueue() {
@@ -57,6 +60,7 @@ public class GrowablePriorityLongPairQueue {
      * Predicate to checks for a key-value pair where both of them have long types.
      */
     public interface LongPairPredicate {
+
         boolean test(long v1, long v2);
     }
 
@@ -64,131 +68,36 @@ public class GrowablePriorityLongPairQueue {
      * Represents a function that accepts two long arguments.
      */
     public interface LongPairConsumer {
+
         void accept(long v1, long v2);
     }
 
     public synchronized void add(long item1, long item2) {
-
-        if (this.size >= this.capacity) {
-            expandArray();
-        }
-
-        int lastIndex = this.size << 1;
-        data[lastIndex] = item1;
-        data[lastIndex + 1] = item2;
-
-        int loc = lastIndex;
-
-        // Swap with parent until parent not larger
-        while (loc > 0 && compare(loc, parent(loc)) < 0) {
-            swap(loc, parent(loc));
-            loc = parent(loc);
-        }
-
-        SIZE_UPDATER.incrementAndGet(this);
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void forEach(LongPairConsumer processor) {
-        int index = 0;
-        for (int i = 0; i < this.size; i++) {
-            processor.accept(data[index], data[index + 1]);
-            index = index + 2;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a new list of all keys (makes a copy)
-     */
     public Set<LongPair> items() {
-        Set<LongPair> items = new HashSet<>(this.size);
-        forEach((item1, item2) -> items.add(new LongPair(item1, item2)));
-        return items;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a new list of keys with max provided numberOfItems (makes a copy)
-     */
     public Set<LongPair> items(int numberOfItems) {
-        Set<LongPair> items = new HashSet<>(this.size);
-        forEach((item1, item2) -> {
-            if (items.size() < numberOfItems) {
-                items.add(new LongPair(item1, item2));
-            }
-        });
-
-        return items;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes all of the elements of this collection that satisfy the given predicate.
-     *
-     * @param filter
-     *            a predicate which returns {@code true} for elements to be removed
-     *
-     * @return number of removed values
-     */
     public synchronized int removeIf(LongPairPredicate filter) {
-        int removedValues = 0;
-        int index = 0;
-        long[] deletedItems = new long[size * 2];
-        int deleteItemsIndex = 0;
-        // collect eligible items for deletion
-        for (int i = 0; i < this.size; i++) {
-            if (filter.test(data[index], data[index + 1])) {
-                deletedItems[deleteItemsIndex++] = data[index];
-                deletedItems[deleteItemsIndex++] = data[index + 1];
-                removedValues++;
-            }
-            index = index + 2;
-        }
-
-        // delete collected items
-        deleteItemsIndex = 0;
-        for (int deleteItem = 0; deleteItem < removedValues; deleteItem++) {
-            // delete item from the heap
-            index = 0;
-            for (int i = 0; i < this.size; i++) {
-                if (data[index] == deletedItems[deleteItemsIndex]
-                        && data[index + 1] == deletedItems[deleteItemsIndex + 1]) {
-                    removeAtWithoutLock(index);
-                }
-                index = index + 2;
-            }
-            deleteItemsIndex = deleteItemsIndex + 2;
-        }
-        return removedValues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It removes all occurrence of given pair from the queue.
-     *
-     * @param item1
-     * @param item2
-     * @return
-     */
     public synchronized boolean remove(long item1, long item2) {
-        boolean removed = false;
-
-        int index = 0;
-        for (int i = 0; i < this.size; i++) {
-            if (data[index] == item1 && data[index + 1] == item2) {
-                removeAtWithoutLock(index);
-                removed = true;
-            }
-            index = index + 2;
-        }
-
-        return removed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes min element from the heap.
-     *
-     * @return
-     */
     public LongPair remove() {
-        return removeAt(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized LongPair removeAt(int index) {
@@ -217,47 +126,27 @@ public class GrowablePriorityLongPairQueue {
     }
 
     public synchronized LongPair peek() {
-        if (this.size > 0) {
-            return new LongPair(data[0], data[1]);
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEmpty() {
-        return this.size == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int capacity() {
-        return this.capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void clear() {
-        int index = 0;
-        for (int i = 0; i < this.size; i++) {
-            data[index] = -1;
-            data[index + 1] = -1;
-            index = index + 2;
-        }
-
-        this.size = 0;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int size() {
-        return this.size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized boolean exists(long item1, long item2) {
-
-        int index = 0;
-        for (int i = 0; i < this.size; i++) {
-            if (data[index] == item1 && data[index + 1] == item2) {
-                return true;
-            }
-            index = index + 2;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int compare(int index1, int index2) {
@@ -271,7 +160,6 @@ public class GrowablePriorityLongPairQueue {
     private void expandArray() {
         this.capacity = capacity * 2;
         long[] newData = new long[2 * this.capacity];
-
         int index = 0;
         for (int i = 0; i < this.size; i++) {
             newData[index] = data[index];
@@ -307,7 +195,6 @@ public class GrowablePriorityLongPairQueue {
         int left = leftChild(index);
         int right = rightChild(index);
         int smallest;
-
         if (left <= lastIndex && compare(left, index) < 0) {
             smallest = left;
         } else {
@@ -323,23 +210,20 @@ public class GrowablePriorityLongPairQueue {
     }
 
     private static final long HashMixer = 0xc6a4a7935bd1e995L;
+
     private static final int R = 47;
 
     static final long hash(long key1, long key2) {
-        long hash = key1 * HashMixer;
-        hash ^= hash >>> R;
-        hash *= HashMixer;
-        hash += 31 + (key2 * HashMixer);
-        hash ^= hash >>> R;
-        hash *= HashMixer;
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Class representing two long values.
      */
     public static class LongPair implements Comparable<LongPair> {
+
         public final long first;
+
         public final long second;
 
         public LongPair(long first, long second) {
@@ -349,32 +233,22 @@ public class GrowablePriorityLongPairQueue {
 
         @Override
         public boolean equals(Object obj) {
-            if (obj instanceof LongPair) {
-                LongPair other = (LongPair) obj;
-                return first == other.first && second == other.second;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return (int) hash(first, second);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int compareTo(LongPair o) {
-            if (first != o.first) {
-                return Long.compare(first, o.first);
-            } else {
-                return Long.compare(second, o.second);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "LongPair [first=" + first + ", second=" + second + "]";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
-
 }

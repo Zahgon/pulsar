@@ -21,27 +21,23 @@ package org.apache.pulsar.broker.service;
 import io.netty.util.Recycler;
 
 public class EntryBatchSizes {
+
     private int[] sizes = new int[100];
 
     public int getBatchSize(int entryIdx) {
-        return sizes[entryIdx];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int setBatchSize(int entryIdx, int batchSize) {
-        return sizes[entryIdx] = batchSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recyle() {
-        handle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static EntryBatchSizes get(int entriesListSize) {
-        EntryBatchSizes ebs = RECYCLER.get();
-
-        if (ebs.sizes.length < entriesListSize) {
-            ebs.sizes = new int[entriesListSize];
-        }
-        return ebs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private EntryBatchSizes(Recycler.Handle<EntryBatchSizes> handle) {
@@ -49,10 +45,12 @@ public class EntryBatchSizes {
     }
 
     private final Recycler.Handle<EntryBatchSizes> handle;
+
     private static final Recycler<EntryBatchSizes> RECYCLER = new Recycler<EntryBatchSizes>() {
+
         @Override
         protected EntryBatchSizes newObject(Handle<EntryBatchSizes> handle) {
-            return new EntryBatchSizes(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 }

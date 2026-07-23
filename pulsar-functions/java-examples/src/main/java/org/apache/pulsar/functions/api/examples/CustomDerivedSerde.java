@@ -25,18 +25,14 @@ import org.apache.pulsar.functions.api.SerDe;
  *  Example to derived object serialization.
  */
 public class CustomDerivedSerde implements SerDe<CustomDerivedObject> {
+
     @Override
     public CustomDerivedObject deserialize(byte[] bytes) {
-        ByteBuffer buffer = ByteBuffer.wrap(bytes);
-        return new CustomDerivedObject(buffer.getLong(), buffer.getInt());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] serialize(CustomDerivedObject object) {
-        ByteBuffer buffer = ByteBuffer.allocate(12);
-        buffer.putLong(object.getBaseValue());
-        buffer.putInt(object.getDerivedValue());
-        return buffer.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

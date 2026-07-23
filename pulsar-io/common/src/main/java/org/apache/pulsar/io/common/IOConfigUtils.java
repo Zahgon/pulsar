@@ -41,24 +41,19 @@ public class IOConfigUtils {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     public static <T> T loadWithSecrets(Map<String, Object> map, Class<T> clazz, SourceContext sourceContext) {
-        return loadWithSecrets(map, clazz, secretName -> sourceContext.getSecret(secretName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> T loadWithSecrets(Map<String, Object> map, Class<T> clazz, SinkContext sinkContext) {
-        return loadWithSecrets(map, clazz, secretName -> sinkContext.getSecret(secretName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Map<String, Object> loadConfigFromJsonString(String config) throws JsonProcessingException {
-        if (config == null || config.isEmpty()) {
-            return Collections.emptyMap();
-        }
-        return MAPPER.readValue(config, new TypeReference<>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static <T> T loadWithSecrets(Map<String, Object> map, Class<T> clazz,
-                                         Function<String, String> secretsGetter) {
+    private static <T> T loadWithSecrets(Map<String, Object> map, Class<T> clazz, Function<String, String> secretsGetter) {
         Map<String, Object> configs = new HashMap<>(map);
-
         for (Field field : getAllFields(clazz)) {
             field.setAccessible(true);
             for (Annotation annotation : field.getAnnotations()) {

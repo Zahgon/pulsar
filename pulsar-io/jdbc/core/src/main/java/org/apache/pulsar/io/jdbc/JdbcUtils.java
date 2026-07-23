@@ -39,18 +39,26 @@ public class JdbcUtils {
 
     @Data(staticConstructor = "of")
     public static class TableId {
+
         private final String catalogName;
+
         private final String schemaName;
+
         private final String tableName;
     }
 
     @Data(staticConstructor = "of")
     public static class ColumnId {
+
         private final TableId tableId;
+
         private final String name;
+
         // SQL type from java.sql.Types
         private final int type;
+
         private final String typeName;
+
         // column position in table
         private final int position;
     }
@@ -60,21 +68,20 @@ public class JdbcUtils {
     @EqualsAndHashCode
     @ToString
     public static class TableDefinition {
+
         private final TableId tableId;
+
         private final List<ColumnId> columns;
+
         private final List<ColumnId> nonKeyColumns;
+
         private final List<ColumnId> keyColumns;
 
         private TableDefinition(TableId tableId, List<ColumnId> columns) {
             this(tableId, columns, null, null);
         }
 
-        private TableDefinition(
-                TableId tableId,
-                List<ColumnId> columns,
-                List<ColumnId> nonKeyColumns,
-                List<ColumnId> keyColumns
-        ) {
+        private TableDefinition(TableId tableId, List<ColumnId> columns, List<ColumnId> nonKeyColumns, List<ColumnId> keyColumns) {
             this.tableId = tableId;
             this.columns = columns;
             this.nonKeyColumns = nonKeyColumns;
@@ -82,145 +89,39 @@ public class JdbcUtils {
         }
 
         public static TableDefinition of(TableId tableId, List<ColumnId> columns) {
-            return new TableDefinition(tableId, columns);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public static TableDefinition of(TableId tableId, List<ColumnId> columns,
-                                         List<ColumnId> nonKeyColumns, List<ColumnId> keyColumns) {
-            return new TableDefinition(tableId, columns, nonKeyColumns, keyColumns);
+        public static TableDefinition of(TableId tableId, List<ColumnId> columns, List<ColumnId> nonKeyColumns, List<ColumnId> keyColumns) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
-    /**
-     * Get the {@link TableId} for the given tableName.
-     */
     public static TableId getTableId(Connection connection, String tableName) throws Exception {
-        DatabaseMetaData metadata = connection.getMetaData();
-        try (ResultSet rs = metadata.getTables(null, null, tableName, new String[]{"TABLE", "PARTITIONED TABLE"})) {
-            if (rs.next()) {
-                String catalogName = rs.getString(1);
-                String schemaName = rs.getString(2);
-                String gotTableName = rs.getString(3);
-                checkState(tableName.equals(gotTableName),
-                        "TableName not match: " + tableName + " Got: " + gotTableName);
-                if (log.isDebugEnabled()) {
-                    log.debug("Get Table: {}, {}, {}", catalogName, schemaName, tableName);
-                }
-                return TableId.of(catalogName, schemaName, tableName);
-            } else {
-                throw new Exception("Not able to find table: " + tableName);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link TableDefinition} for the given table.
-     */
-    public static TableDefinition getTableDefinition(
-            Connection connection,
-            TableId tableId,
-            List<String> keyList,
-            List<String> nonKeyList,
-            boolean excludeNonDeclaredFields
-    ) throws Exception {
-        TableDefinition table = TableDefinition.of(
-                tableId, Lists.newArrayList(), Lists.newArrayList(), Lists.newArrayList());
-
-        keyList = keyList == null ? Collections.emptyList() : keyList;
-        nonKeyList = nonKeyList == null ? Collections.emptyList() : nonKeyList;
-
-        try (ResultSet rs = connection.getMetaData().getColumns(
-                tableId.getCatalogName(),
-                tableId.getSchemaName(),
-                tableId.getTableName(),
-                null
-        )) {
-            while (rs.next()) {
-                final String columnName = rs.getString(4);
-
-                final int sqlDataType = rs.getInt(5);
-                final String typeName = rs.getString(6);
-                final int position = rs.getInt(17);
-
-                if (log.isDebugEnabled()) {
-                    log.debug("Get column. name: {}, data type: {}, position: {}", columnName, typeName, position);
-                }
-
-                ColumnId columnId = ColumnId.of(tableId, columnName, sqlDataType, typeName, position);
-
-                if (keyList.contains(columnName)) {
-                    table.keyColumns.add(columnId);
-                    table.columns.add(columnId);
-                } else if (nonKeyList.contains(columnName)) {
-                    table.nonKeyColumns.add(columnId);
-                    table.columns.add(columnId);
-                } else if (!excludeNonDeclaredFields) {
-                    table.columns.add(columnId);
-                }
-            }
-            return table;
-        }
+    public static TableDefinition getTableDefinition(Connection connection, TableId tableId, List<String> keyList, List<String> nonKeyList, boolean excludeNonDeclaredFields) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String buildInsertSql(TableDefinition table) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("INSERT INTO ");
-        builder.append(table.tableId.getTableName());
-        builder.append("(");
-
-        table.columns.forEach(columnId -> builder.append(columnId.getName()).append(","));
-        builder.deleteCharAt(builder.length() - 1);
-
-        builder.append(") VALUES(");
-        IntStream.range(0, table.columns.size() - 1).forEach(i -> builder.append("?,"));
-        builder.append("?)");
-
-        return builder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String combationWhere(List<ColumnId> columnIds) {
-        StringBuilder builder = new StringBuilder();
-        if (!columnIds.isEmpty()) {
-            builder.append(" WHERE ");
-            StringJoiner whereJoiner = new StringJoiner(" AND ");
-            columnIds.forEach((columnId -> {
-                StringJoiner equals = new StringJoiner("=");
-                equals.add(columnId.getName()).add("?");
-                whereJoiner.add(equals.toString());
-            }));
-            builder.append(whereJoiner.toString());
-            return builder.toString();
-        }
-        return "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String buildUpdateSql(TableDefinition table) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("UPDATE ");
-        builder.append(table.tableId.getTableName());
-        builder.append(" SET ");
-        StringJoiner setJoiner = buildUpdateSqlSetPart(table);
-        builder.append(setJoiner);
-        builder.append(combationWhere(table.keyColumns));
-        return builder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static StringJoiner buildUpdateSqlSetPart(TableDefinition table) {
-        if (table.nonKeyColumns.isEmpty()) {
-            throw new IllegalStateException("UPDATE operations are not supported if 'nonKey' config is not set.");
-        }
-        StringJoiner setJoiner = new StringJoiner(",");
-
-        table.nonKeyColumns.forEach((columnId) -> {
-            StringJoiner equals = new StringJoiner("=");
-            equals.add(columnId.getName()).add("? ");
-            setJoiner.add(equals.toString());
-        });
-        return setJoiner;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String buildDeleteSql(TableDefinition table) {
-        return "DELETE FROM " + table.tableId.getTableName() + combationWhere(table.keyColumns);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

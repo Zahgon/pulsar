@@ -40,6 +40,7 @@ import org.apache.commons.lang3.tuple.Pair;
  * is used instead to update the cursor position.
  */
 public interface ActiveManagedCursorContainer extends Iterable<ManagedCursor> {
+
     /**
      * Adds a cursor to the container with the specified position.
      *
@@ -109,23 +110,11 @@ public interface ActiveManagedCursorContainer extends Iterable<ManagedCursor> {
      */
     int size();
 
-    /**
-     * Returns the number of cursors that are at the same position or before the given cursor.
-     * This is currently used in the cacheEvictionByExpectedReadCount cache eviction algorithm implementation
-     * to estimate how many reads are expected to be performed by cursors for a given position.
-     * @param cursor the cursor for which to count the number of cursors at the same position or before
-     * @return the number of cursors at the same position or before the given cursor, includes the cursor itself
-     */
     default int getNumberOfCursorsAtSamePositionOrBefore(ManagedCursor cursor) {
-        throw new UnsupportedOperationException("This method is not supported by this implementation");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if added entries should be cached. By default, added entries are cached if the container is not
-     * empty. The implementation can override this method to change the default behavior.
-     * @return true if added entries should be cached, false otherwise
-     */
     default boolean shouldCacheAddedEntry() {
-        return !isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

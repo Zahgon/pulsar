@@ -37,7 +37,9 @@ public class ClusterServiceCoordinator implements AutoCloseable {
     @Getter
     @Setter
     private static class TimerTaskInfo {
+
         private long interval;
+
         private Runnable task;
 
         public TimerTaskInfo(long interval, Runnable task) {
@@ -47,23 +49,21 @@ public class ClusterServiceCoordinator implements AutoCloseable {
     }
 
     private final String workerId;
+
     private final Map<String, TimerTaskInfo> tasks = new HashMap<>();
+
     private final ScheduledExecutorService executor;
+
     private final LeaderService leaderService;
+
     private final Supplier<Boolean> isLeader;
 
     public ClusterServiceCoordinator(String workerId, LeaderService leaderService, Supplier<Boolean> isLeader) {
-        this(workerId, leaderService, isLeader, Executors.newSingleThreadScheduledExecutor(
-                new ExecutorProvider.ExtendedThreadFactory("cluster-service-coordinator-timer")));
+        this(workerId, leaderService, isLeader, Executors.newSingleThreadScheduledExecutor(new ExecutorProvider.ExtendedThreadFactory("cluster-service-coordinator-timer")));
     }
 
     @VisibleForTesting
-    ClusterServiceCoordinator(
-            String workerId,
-            LeaderService leaderService,
-            Supplier<Boolean> isLeader,
-            ScheduledExecutorService executor
-    ) {
+    ClusterServiceCoordinator(String workerId, LeaderService leaderService, Supplier<Boolean> isLeader, ScheduledExecutorService executor) {
         this.workerId = workerId;
         this.leaderService = leaderService;
         this.isLeader = isLeader;
@@ -71,30 +71,15 @@ public class ClusterServiceCoordinator implements AutoCloseable {
     }
 
     public void addTask(String taskName, long interval, Runnable task) {
-        tasks.put(taskName, new TimerTaskInfo(interval, task));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void start() {
-        log.info("/** Starting cluster service coordinator **/");
-        for (Map.Entry<String, TimerTaskInfo> entry : this.tasks.entrySet()) {
-            TimerTaskInfo timerTaskInfo = entry.getValue();
-            String taskName = entry.getKey();
-            this.executor.scheduleAtFixedRate(catchingAndLoggingThrowables(() -> {
-                if (isLeader.get()) {
-                    try {
-                        timerTaskInfo.getTask().run();
-                    } catch (Exception e) {
-                        log.error("Cluster timer task {} failed with exception.", taskName, e);
-                    }
-                }
-            }), timerTaskInfo.getInterval(), timerTaskInfo.getInterval(), TimeUnit.MILLISECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        log.info("Stopping Cluster Service Coordinator for worker {}", this.workerId);
-        this.executor.shutdown();
-        log.info("Stopped Cluster Service Coordinator for worker {}", this.workerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -31,73 +31,34 @@ import org.apache.pulsar.common.stats.MetricsUtil;
 public class AuthenticationMetricsToken extends AuthenticationMetrics {
 
     @Deprecated
-    private static final Counter expiredTokenMetrics = Counter.build()
-            .name("pulsar_expired_token_total")
-            .help("Pulsar expired token")
-            .register();
+    private static final Counter expiredTokenMetrics = Counter.build().name("pulsar_expired_token_total").help("Pulsar expired token").register();
+
     public static final String EXPIRED_TOKEN_COUNTER_METRIC_NAME = "pulsar.authentication.token.expired.count";
+
     private LongCounter expiredTokensCounter;
 
-    private static final List<Long> TOKEN_DURATION_BUCKET_BOUNDARIES_SECONDS = List.of(
-            TimeUnit.MINUTES.toSeconds(5),
-            TimeUnit.MINUTES.toSeconds(10),
-            TimeUnit.HOURS.toSeconds(1),
-            TimeUnit.HOURS.toSeconds(4),
-            TimeUnit.DAYS.toSeconds(1),
-            TimeUnit.DAYS.toSeconds(7),
-            TimeUnit.DAYS.toSeconds(14),
-            TimeUnit.DAYS.toSeconds(30),
-            TimeUnit.DAYS.toSeconds(90),
-            TimeUnit.DAYS.toSeconds(180),
-            TimeUnit.DAYS.toSeconds(270),
-            TimeUnit.DAYS.toSeconds(365));
+    private static final List<Long> TOKEN_DURATION_BUCKET_BOUNDARIES_SECONDS = List.of(TimeUnit.MINUTES.toSeconds(5), TimeUnit.MINUTES.toSeconds(10), TimeUnit.HOURS.toSeconds(1), TimeUnit.HOURS.toSeconds(4), TimeUnit.DAYS.toSeconds(1), TimeUnit.DAYS.toSeconds(7), TimeUnit.DAYS.toSeconds(14), TimeUnit.DAYS.toSeconds(30), TimeUnit.DAYS.toSeconds(90), TimeUnit.DAYS.toSeconds(180), TimeUnit.DAYS.toSeconds(270), TimeUnit.DAYS.toSeconds(365));
 
     @Deprecated
-    private static final Histogram expiringTokenMinutesMetrics = Histogram.build()
-            .name("pulsar_expiring_token_minutes")
-            .help("The remaining time of expiring token in minutes")
-            .buckets(TOKEN_DURATION_BUCKET_BOUNDARIES_SECONDS.stream()
-                    .map(TimeUnit.SECONDS::toMinutes)
-                    .mapToDouble(Double::valueOf)
-                    .toArray())
-            .register();
+    private static final Histogram expiringTokenMinutesMetrics = Histogram.build().name("pulsar_expiring_token_minutes").help("The remaining time of expiring token in minutes").buckets(TOKEN_DURATION_BUCKET_BOUNDARIES_SECONDS.stream().map(TimeUnit.SECONDS::toMinutes).mapToDouble(Double::valueOf).toArray()).register();
+
     public static final String EXPIRING_TOKEN_HISTOGRAM_METRIC_NAME = "pulsar.authentication.token.expiry.duration";
+
     private DoubleHistogram expiringTokenSeconds;
 
-    public AuthenticationMetricsToken(OpenTelemetry openTelemetry, String providerName,
-                                      String authMethod) {
+    public AuthenticationMetricsToken(OpenTelemetry openTelemetry, String providerName, String authMethod) {
         super(openTelemetry, providerName, authMethod);
-
         var meter = openTelemetry.getMeter(AuthenticationMetrics.INSTRUMENTATION_SCOPE_NAME);
-        expiredTokensCounter = meter.counterBuilder(EXPIRED_TOKEN_COUNTER_METRIC_NAME)
-                .setDescription("The total number of expired tokens")
-                .setUnit("{token}")
-                .build();
-        expiringTokenSeconds = meter.histogramBuilder(EXPIRING_TOKEN_HISTOGRAM_METRIC_NAME)
-                .setExplicitBucketBoundariesAdvice(
-                        TOKEN_DURATION_BUCKET_BOUNDARIES_SECONDS.stream().map(Double::valueOf).toList())
-                .setDescription("The remaining time of expiring token in seconds")
-                .setUnit("s")
-                .build();
+        expiredTokensCounter = meter.counterBuilder(EXPIRED_TOKEN_COUNTER_METRIC_NAME).setDescription("The total number of expired tokens").setUnit("{token}").build();
+        expiringTokenSeconds = meter.histogramBuilder(EXPIRING_TOKEN_HISTOGRAM_METRIC_NAME).setExplicitBucketBoundariesAdvice(TOKEN_DURATION_BUCKET_BOUNDARIES_SECONDS.stream().map(Double::valueOf).toList()).setDescription("The remaining time of expiring token in seconds").setUnit("s").build();
     }
 
     public void recordTokenDuration(Long durationMs) {
-        if (durationMs == null) {
-            // Special case signals a token without expiry. OpenTelemetry supports reporting infinite values.
-            expiringTokenSeconds.record(Double.POSITIVE_INFINITY);
-        } else if (durationMs > 0) {
-            expiringTokenMinutesMetrics.observe(durationMs / 60_000.0d);
-            expiringTokenSeconds.record(MetricsUtil.convertToSeconds(durationMs, TimeUnit.MILLISECONDS));
-        } else {
-            // Duration can be negative if token expires at processing time. OpenTelemetry does not support negative
-            // values, so record token expiry instead.
-            recordTokenExpired();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordTokenExpired() {
-        expiredTokenMetrics.inc();
-        expiredTokensCounter.add(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting

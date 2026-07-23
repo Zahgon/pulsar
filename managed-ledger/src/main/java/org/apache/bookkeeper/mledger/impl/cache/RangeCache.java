@@ -44,9 +44,14 @@ import org.apache.commons.lang3.tuple.Pair;
  */
 @Slf4j
 class RangeCache {
+
     private final ConcurrentNavigableMap<Position, RangeCacheEntryWrapper> entries;
+
     private final RangeCacheRemovalQueue removalQueue;
-    private final AtomicLong size; // Total size of values stored in cache
+
+    // Total size of values stored in cache
+    private final AtomicLong size;
+
     private final String managedLedgerName;
 
     /**
@@ -67,58 +72,20 @@ class RangeCache {
         this.size = new AtomicLong(0);
     }
 
-    /**
-     * Insert.
-     *
-     * @param key
-     * @param value       ref counted value with at least 1 ref to pass on the cache
-     * @param entryLength size of the entry in bytes
-     * @return whether the entry was inserted in the cache
-     */
     public boolean put(Position key, ReferenceCountedEntry value, int entryLength) {
-        // retain value so that it's not released before we put it in the cache and calculate the weight
-        value.retain();
-        try {
-            if (!value.matchesPosition(key)) {
-                throw new IllegalArgumentException("Value '" + value + "' does not match key '" + key + "'");
-            }
-            boolean added = RangeCacheEntryWrapper.withNewInstance(this, key, value, entryLength, newWrapper -> {
-                if (entries.putIfAbsent(key, newWrapper) == null && removalQueue.addEntry(newWrapper)) {
-                    this.size.addAndGet(entryLength);
-                    return true;
-                } else {
-                    // recycle the new wrapper as it was not used
-                    newWrapper.recycle();
-                    return false;
-                }
-            });
-            return added;
-        } finally {
-            value.release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Insert to cache with entry length determined directly from the value.
-     * This method is used in tests.
-     * @param key
-     * @param value
-     * @return
-     */
     public boolean put(Position key, ReferenceCountedEntry value) {
-        return put(key, value, value.getLength());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean exists(Position key) {
-        return key != null ? entries.containsKey(key) : true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the value associated with the key and increment the reference count of it.
-     * The caller is responsible for releasing the reference.
-     */
     public ReferenceCountedEntry get(Position key) {
-        return getValueFromWrapper(key, entries.get(key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ReferenceCountedEntry getValueFromWrapper(Position key, RangeCacheEntryWrapper valueWrapper) {
@@ -134,8 +101,7 @@ class RangeCache {
      * @apiNote the returned value must be released if it's not null
      */
     private ReferenceCountedEntry getValueMatchingEntry(Map.Entry<Position, RangeCacheEntryWrapper> entry) {
-        ReferenceCountedEntry valueMatchingEntry =
-                RangeCacheEntryWrapper.getValueMatchingMapEntry(entry, managedLedgerName);
+        ReferenceCountedEntry valueMatchingEntry = RangeCacheEntryWrapper.getValueMatchingMapEntry(entry, managedLedgerName);
         return getRetainedValueMatchingKey(entry.getKey(), valueMatchingEntry);
     }
 
@@ -167,107 +133,20 @@ class RangeCache {
         }
     }
 
-    /**
-     *
-     * @param first
-     *            the first key in the range
-     * @param last
-     *            the last key in the range (inclusive)
-     * @return a collections of the value found in cache
-     */
     public Collection<ReferenceCountedEntry> getRange(Position first, Position last) {
-        List<ReferenceCountedEntry> values = new ArrayList();
-
-        // Return the values of the entries found in cache
-        for (Map.Entry<Position, RangeCacheEntryWrapper> entry : entries.subMap(first, true, last, true)
-                .entrySet()) {
-            ReferenceCountedEntry value = getValueMatchingEntry(entry);
-            if (value != null) {
-                values.add(value);
-            }
-        }
-
-        return values;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @param first
-     * @param last
-     * @param lastInclusive
-     * @return an pair of ints, containing the number of removed entries and the total size
-     */
     public Pair<Integer, Long> removeRange(Position first, Position last, boolean lastInclusive) {
-        if (log.isDebugEnabled()) {
-            log.debug("Removing entries in range [{}, {}], lastInclusive: {}", first, last, lastInclusive);
-        }
-        RangeCacheRemovalCounters counters = RangeCacheRemovalCounters.create();
-        Map<Position, RangeCacheEntryWrapper> subMap = entries.subMap(first, true, last, lastInclusive);
-        for (Map.Entry<Position, RangeCacheEntryWrapper> entry : subMap.entrySet()) {
-            removeEntryWithWriteLock(entry.getKey(), entry.getValue(), counters);
-        }
-        return handleRemovalResult(counters);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    boolean removeEntryWithWriteLock(Position expectedKey, RangeCacheEntryWrapper entryWrapper,
-                                     RangeCacheRemovalCounters counters) {
-        return entryWrapper.withWriteLock(e -> {
-            if (e.key == null || e.key != expectedKey) {
-                // entry has already been removed
-                return false;
-            }
-            return removeEntry(e.key, e.value, e, counters, false);
-        });
+    boolean removeEntryWithWriteLock(Position expectedKey, RangeCacheEntryWrapper entryWrapper, RangeCacheRemovalCounters counters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove the entry from the cache. This must be called within a function passed to
-     * {@link RangeCacheEntryWrapper#withWriteLock(Function)}.
-     * @param key the expected key of the entry
-     * @param value the expected value of the entry
-     * @param entryWrapper the entry wrapper instance
-     * @param counters the removal counters
-     * @return true if the entry was removed, false otherwise
-     */
-    boolean removeEntry(Position key, ReferenceCountedEntry value, RangeCacheEntryWrapper entryWrapper,
-                        RangeCacheRemovalCounters counters, boolean updateSize) {
-        // always remove the entry from the map
-        entries.remove(key, entryWrapper);
-        if (value == null) {
-            // the wrapper has already been recycled and contains another key
-            return false;
-        }
-        try {
-            // add extra retain to avoid value being released while we are removing it
-            value.retain();
-        } catch (IllegalReferenceCountException e) {
-            return false;
-        }
-        try {
-            if (!value.matchesPosition(key)) {
-                return false;
-            }
-            long removedSize = entryWrapper.markRemoved(key, value);
-            if (removedSize > -1) {
-                counters.entryRemoved(removedSize);
-                if (updateSize) {
-                    size.addAndGet(-removedSize);
-                }
-                if (value.refCnt() > 1) {
-                    // remove the cache reference
-                    value.release();
-                } else {
-                    log.info("Unexpected refCnt {} for key {}, removed entry without releasing the value",
-                            value.refCnt(), key);
-                }
-                return true;
-            } else {
-                return false;
-            }
-        } finally {
-            // remove the extra retain
-            value.release();
-        }
+    boolean removeEntry(Position key, ReferenceCountedEntry value, RangeCacheEntryWrapper entryWrapper, RangeCacheRemovalCounters counters, boolean updateSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Pair<Integer, Long> handleRemovalResult(RangeCacheRemovalCounters counters) {
@@ -277,34 +156,15 @@ class RangeCache {
         return result;
     }
 
-    /**
-     * Just for testing. Getting the number of entries is very expensive on the concurrent map
-     */
     protected long getNumberOfEntries() {
-        return entries.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getSize() {
-        return size.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove all the entries from the cache.
-     *
-     * @return size of removed entries
-     */
     public Pair<Integer, Long> clear() {
-        if (log.isDebugEnabled()) {
-            log.debug("Clearing the cache with {} entries and size {}", entries.size(), size.get());
-        }
-        RangeCacheRemovalCounters counters = RangeCacheRemovalCounters.create();
-        while (!Thread.currentThread().isInterrupted()) {
-            Map.Entry<Position, RangeCacheEntryWrapper> entry = entries.firstEntry();
-            if (entry == null) {
-                break;
-            }
-            removeEntryWithWriteLock(entry.getKey(), entry.getValue(), counters);
-        }
-        return handleRemovalResult(counters);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

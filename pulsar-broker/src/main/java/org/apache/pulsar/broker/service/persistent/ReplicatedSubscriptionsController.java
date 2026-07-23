@@ -58,7 +58,9 @@ import org.apache.pulsar.opentelemetry.annotations.PulsarDeprecatedMetric;
  */
 @Slf4j
 public class ReplicatedSubscriptionsController implements AutoCloseable, Topic.PublishContext {
+
     private final PersistentTopic topic;
+
     private final String localCluster;
 
     // The timestamp of when the last snapshot was initiated
@@ -70,24 +72,16 @@ public class ReplicatedSubscriptionsController implements AutoCloseable, Topic.P
 
     private final ScheduledFuture<?> timer;
 
-    private final ConcurrentMap<String, ReplicatedSubscriptionsSnapshotBuilder> pendingSnapshots =
-            new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, ReplicatedSubscriptionsSnapshotBuilder> pendingSnapshots = new ConcurrentHashMap<>();
 
-    @PulsarDeprecatedMetric(
-            newMetricName = OpenTelemetryReplicatedSubscriptionStats.SNAPSHOT_OPERATION_COUNT_METRIC_NAME)
+    @PulsarDeprecatedMetric(newMetricName = OpenTelemetryReplicatedSubscriptionStats.SNAPSHOT_OPERATION_COUNT_METRIC_NAME)
     @Deprecated
-    private static final Gauge pendingSnapshotsMetric = Gauge
-            .build("pulsar_replicated_subscriptions_pending_snapshots",
-                    "Counter of currently pending snapshots")
-            .register();
+    private static final Gauge pendingSnapshotsMetric = Gauge.build("pulsar_replicated_subscriptions_pending_snapshots", "Counter of currently pending snapshots").register();
 
     // timeouts use SnapshotOperationResult.TIMEOUT.attributes on the same metric
-    @PulsarDeprecatedMetric(
-            newMetricName = OpenTelemetryReplicatedSubscriptionStats.SNAPSHOT_OPERATION_COUNT_METRIC_NAME)
+    @PulsarDeprecatedMetric(newMetricName = OpenTelemetryReplicatedSubscriptionStats.SNAPSHOT_OPERATION_COUNT_METRIC_NAME)
     @Deprecated
-    private static final Counter timedoutSnapshotsMetric = Counter
-            .build().name("pulsar_replicated_subscriptions_timedout_snapshots")
-            .help("Counter of timed out snapshots").register();
+    private static final Counter timedoutSnapshotsMetric = Counter.build().name("pulsar_replicated_subscriptions_timedout_snapshots").help("Counter of timed out snapshots").register();
 
     private final OpenTelemetryReplicatedSubscriptionStats stats;
 
@@ -95,78 +89,32 @@ public class ReplicatedSubscriptionsController implements AutoCloseable, Topic.P
         this.topic = topic;
         this.localCluster = localCluster;
         var pulsar = topic.getBrokerService().pulsar();
-        timer = pulsar.getExecutor()
-                .scheduleAtFixedRate(catchingAndLoggingThrowables(this::startNewSnapshot), 0,
-                        pulsar.getConfiguration().getReplicatedSubscriptionsSnapshotFrequencyMillis(),
-                        TimeUnit.MILLISECONDS);
+        timer = pulsar.getExecutor().scheduleAtFixedRate(catchingAndLoggingThrowables(this::startNewSnapshot), 0, pulsar.getConfiguration().getReplicatedSubscriptionsSnapshotFrequencyMillis(), TimeUnit.MILLISECONDS);
         stats = pulsar.getOpenTelemetryReplicatedSubscriptionStats();
     }
 
     public void receivedReplicatedSubscriptionMarker(Position position, int markerType, ByteBuf payload) {
-        try {
-            switch (markerType) {
-            case MarkerType.REPLICATED_SUBSCRIPTION_SNAPSHOT_REQUEST_VALUE:
-                receivedSnapshotRequest(Markers.parseReplicatedSubscriptionsSnapshotRequest(payload));
-                break;
-
-            case MarkerType.REPLICATED_SUBSCRIPTION_SNAPSHOT_RESPONSE_VALUE:
-                receivedSnapshotResponse(position, Markers.parseReplicatedSubscriptionsSnapshotResponse(payload));
-                break;
-
-            case MarkerType.REPLICATED_SUBSCRIPTION_UPDATE_VALUE:
-                receiveSubscriptionUpdated(Markers.parseReplicatedSubscriptionsUpdate(payload));
-                break;
-
-            default:
-                // Ignore
-            }
-        } catch (IOException e) {
-            log.warn("[{}] Failed to parse marker: {}", topic.getName(), e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void localSubscriptionUpdated(String subscriptionName,
-                                         ReplicatedSubscriptionSnapshotCache.SnapshotResult snapshot) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}][{}] Updating subscription to snapshot {}", topic, subscriptionName,
-                    snapshot.clusters().stream()
-                            .map(entry -> String.format("%s -> %s", entry.cluster(), entry.position()))
-                            .collect(Collectors.toList()));
-        }
-
-        Map<String, MarkersMessageIdData> clusterIds = new TreeMap<>();
-        for (ReplicatedSubscriptionSnapshotCache.ClusterEntry cluster : snapshot.clusters()) {
-            clusterIds.put(cluster.cluster(), new MarkersMessageIdData().setLedgerId(cluster.position().getLedgerId())
-                    .setEntryId(cluster.position().getEntryId()));
-        }
-
-        ByteBuf subscriptionUpdate = Markers.newReplicatedSubscriptionsUpdate(subscriptionName, clusterIds);
-        writeMarker(subscriptionUpdate);
+    public void localSubscriptionUpdated(String subscriptionName, ReplicatedSubscriptionSnapshotCache.SnapshotResult snapshot) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void receivedSnapshotRequest(ReplicatedSubscriptionsSnapshotRequest request) {
         Replicator replicator = topic.getReplicators().get(request.getSourceCluster());
         if (replicator == null) {
-            log.warn("[{}] Received replicated subscription snapshot request {} from cluster {}, but no replicator is"
-                            + " configured for that cluster. Ignoring the request.",
-                    topic.getName(), request.getSnapshotId(), request.getSourceCluster());
+            log.warn("[{}] Received replicated subscription snapshot request {} from cluster {}, but no replicator is" + " configured for that cluster. Ignoring the request.", topic.getName(), request.getSnapshotId(), request.getSourceCluster());
             return;
         }
-
         // Send response containing the current last written message id. The response
         // marker we're publishing locally and then replicating will have a higher
         // message id.
         Position lastMsgId = topic.getLastPosition();
         if (log.isDebugEnabled()) {
-            log.debug("[{}][{}] Received snapshot request. Last msg id: {}",
-                    topic.getBrokerService().pulsar().getBrokerId(), topic.getName(), lastMsgId);
+            log.debug("[{}][{}] Received snapshot request. Last msg id: {}", topic.getBrokerService().pulsar().getBrokerId(), topic.getName(), lastMsgId);
         }
-
-        ByteBuf marker = Markers.newReplicatedSubscriptionsSnapshotResponse(
-                request.getSnapshotId(),
-                request.getSourceCluster(),
-                localCluster,
-                lastMsgId.getLedgerId(), lastMsgId.getEntryId());
+        ByteBuf marker = Markers.newReplicatedSubscriptionsSnapshotResponse(request.getSnapshotId(), request.getSourceCluster(), localCluster, lastMsgId.getLedgerId(), lastMsgId.getEntryId());
         writeMarker(marker);
     }
 
@@ -175,12 +123,10 @@ public class ReplicatedSubscriptionsController implements AutoCloseable, Topic.P
         ReplicatedSubscriptionsSnapshotBuilder builder = pendingSnapshots.get(snapshotId);
         if (builder == null) {
             if (log.isDebugEnabled()) {
-                log.debug("[{}] Received late reply for timed-out snapshot {} from {}", topic.getName(), snapshotId,
-                        response.getCluster().getCluster());
+                log.debug("[{}] Received late reply for timed-out snapshot {} from {}", topic.getName(), snapshotId, response.getCluster().getCluster());
             }
             return;
         }
-
         builder.receivedSnapshotResponse(position, response);
     }
 
@@ -192,37 +138,29 @@ public class ReplicatedSubscriptionsController implements AutoCloseable, Topic.P
                 updatedMessageId = cmid.getMessageId();
             }
         }
-
         if (updatedMessageId == null) {
             // No updates for this cluster, ignore
             return;
         }
-
         Position pos = PositionFactory.create(updatedMessageId.getLedgerId(), updatedMessageId.getEntryId());
-
         if (log.isDebugEnabled()) {
             log.debug("[{}][{}] Received update for subscription to {}", topic, update.getSubscriptionName(), pos);
         }
-
         PersistentSubscription sub = topic.getSubscription(update.getSubscriptionName());
         if (sub != null) {
             sub.acknowledgeMessage(Collections.singletonList(pos), AckType.Cumulative, Collections.emptyMap());
         } else {
             // Subscription doesn't exist. We need to force the creation of the subscription in this cluster.
-            log.info("[{}][{}] Creating subscription at {}:{} after receiving update from replicated subscription",
-                    topic, update.getSubscriptionName(), updatedMessageId.getLedgerId(), pos);
-            topic.createSubscription(update.getSubscriptionName(), InitialPosition.Earliest,
-                            true /* replicateSubscriptionState */, Collections.emptyMap())
-                    .thenAccept(subscriptionCreated -> {
-                        subscriptionCreated.acknowledgeMessage(Collections.singletonList(pos),
-                                AckType.Cumulative, Collections.emptyMap());
-                    });
+            log.info("[{}][{}] Creating subscription at {}:{} after receiving update from replicated subscription", topic, update.getSubscriptionName(), updatedMessageId.getLedgerId(), pos);
+            topic.createSubscription(update.getSubscriptionName(), InitialPosition.Earliest, true, /* replicateSubscriptionState */
+            Collections.emptyMap()).thenAccept(subscriptionCreated -> {
+                subscriptionCreated.acknowledgeMessage(Collections.singletonList(pos), AckType.Cumulative, Collections.emptyMap());
+            });
         }
     }
 
     private void startNewSnapshot() {
         cleanupTimedOutSnapshots();
-
         if (lastCompletedSnapshotStartTime == 0 && !pendingSnapshots.isEmpty()) {
             // 1. If the remote cluster has disabled subscription replication or there's an incorrect config,
             //    it will not respond to SNAPSHOT_REQUEST. Therefore, lastCompletedSnapshotStartTime will remain 0,
@@ -234,54 +172,42 @@ public class ReplicatedSubscriptionsController implements AutoCloseable, Topic.P
             // In other words, when hit this case, The frequency of sending SNAPSHOT_REQUEST
             // will use `replicatedSubscriptionsSnapshotTimeoutSeconds`.
             if (log.isDebugEnabled()) {
-                log.debug("[{}] PendingSnapshot exists but has never succeeded. "
-                        + "Skipping snapshot creation until pending snapshot timeout.", topic.getName());
+                log.debug("[{}] PendingSnapshot exists but has never succeeded. " + "Skipping snapshot creation until pending snapshot timeout.", topic.getName());
             }
             return;
         }
-
-        if (topic.getLastMaxReadPositionMovedForwardTimestamp() < lastCompletedSnapshotStartTime
-                || topic.getLastMaxReadPositionMovedForwardTimestamp() == 0) {
+        if (topic.getLastMaxReadPositionMovedForwardTimestamp() < lastCompletedSnapshotStartTime || topic.getLastMaxReadPositionMovedForwardTimestamp() == 0) {
             // There was no message written since the last snapshot, we can skip creating a new snapshot
             if (log.isDebugEnabled()) {
-                log.debug("[{}][{}] There is no new data in topic. Skipping snapshot creation.",
-                        topic.getBrokerService().pulsar().getBrokerId(), topic.getName());
+                log.debug("[{}][{}] There is no new data in topic. Skipping snapshot creation.", topic.getBrokerService().pulsar().getBrokerId(), topic.getName());
             }
             return;
         }
-
         MutableBoolean anyReplicatorDisconnected = new MutableBoolean();
         topic.getReplicators().forEach((cluster, replicator) -> {
             if (!replicator.isConnected()) {
                 anyReplicatorDisconnected.setTrue();
             }
         });
-
         if (anyReplicatorDisconnected.isTrue()) {
             // Do not attempt to create snapshot when some of the clusters are not reachable
             if (log.isDebugEnabled()) {
-                log.debug("[{}] Do not attempt to create snapshot when some of the clusters are not reachable.",
-                        topic.getName());
+                log.debug("[{}] Do not attempt to create snapshot when some of the clusters are not reachable.", topic.getName());
             }
             return;
         }
-
         if (log.isDebugEnabled()) {
-            log.debug("[{}][{}] Starting snapshot creation.", topic.getBrokerService().pulsar().getBrokerId(),
-                    topic.getName());
+            log.debug("[{}][{}] Starting snapshot creation.", topic.getBrokerService().pulsar().getBrokerId(), topic.getName());
         }
-
         pendingSnapshotsMetric.inc();
         stats.recordSnapshotStarted();
-        ReplicatedSubscriptionsSnapshotBuilder builder = new ReplicatedSubscriptionsSnapshotBuilder(this,
-                topic.getReplicators().keySet(), topic.getBrokerService().pulsar().getConfiguration(),
-                Clock.systemUTC());
+        ReplicatedSubscriptionsSnapshotBuilder builder = new ReplicatedSubscriptionsSnapshotBuilder(this, topic.getReplicators().keySet(), topic.getBrokerService().pulsar().getConfiguration(), Clock.systemUTC());
         pendingSnapshots.put(builder.getSnapshotId(), builder);
         builder.start();
     }
 
     public Optional<String> getLastCompletedSnapshotId() {
-        return Optional.ofNullable(lastCompletedSnapshotId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void cleanupTimedOutSnapshots() {
@@ -292,7 +218,6 @@ public class ReplicatedSubscriptionsController implements AutoCloseable, Topic.P
                 if (log.isDebugEnabled()) {
                     log.debug("[{}] Snapshot creation timed out for {}", topic.getName(), entry.getKey());
                 }
-
                 pendingSnapshotsMetric.dec();
                 timedoutSnapshotsMetric.inc();
                 var latencyMillis = entry.getValue().getDurationMillis();
@@ -303,63 +228,38 @@ public class ReplicatedSubscriptionsController implements AutoCloseable, Topic.P
     }
 
     void snapshotCompleted(String snapshotId) {
-        ReplicatedSubscriptionsSnapshotBuilder snapshot = pendingSnapshots.remove(snapshotId);
-        lastCompletedSnapshotId = snapshotId;
-
-        if (snapshot != null) {
-            lastCompletedSnapshotStartTime = snapshot.getStartTimeMillis();
-
-            pendingSnapshotsMetric.dec();
-            var latencyMillis = snapshot.getDurationMillis();
-            ReplicatedSubscriptionsSnapshotBuilder.SNAPSHOT_METRIC.observe(latencyMillis);
-            stats.recordSnapshotCompleted(latencyMillis);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void writeMarker(ByteBuf marker) {
-        try {
-            topic.publishMessage(marker, this);
-        } finally {
-            marker.release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * From Topic.PublishContext.
-     */
     @Override
     public void completed(Exception e, long ledgerId, long entryId) {
-        // Nothing to do in case of publish errors since the retry logic is applied upstream after a snapshot is not
-        // closed
-        if (log.isDebugEnabled()) {
-            log.debug("[{}][{}] Published marker at {}:{}. Exception: {}",
-                    topic.getBrokerService().pulsar().getBrokerId(), topic.getName(), ledgerId, entryId, e);
-        }
-
-        this.positionOfLastLocalMarker = PositionFactory.create(ledgerId, entryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     PersistentTopic topic() {
-        return topic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String localCluster() {
-        return localCluster;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public ConcurrentMap<String, ReplicatedSubscriptionsSnapshotBuilder> pendingSnapshots() {
-        return pendingSnapshots;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isMarkerMessage() {
-        // Everything published by this controller will be a marker a message
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        timer.cancel(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

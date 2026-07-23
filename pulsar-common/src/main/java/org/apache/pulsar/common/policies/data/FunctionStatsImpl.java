@@ -32,111 +32,54 @@ import org.apache.pulsar.common.util.ObjectMapperFactory;
  */
 @Data
 @JsonInclude(JsonInclude.Include.ALWAYS)
-@JsonPropertyOrder({"receivedTotal", "processedSuccessfullyTotal", "systemExceptionsTotal", "userExceptionsTotal",
-        "avgProcessLatency", "1min", "lastInvocation", "instances"})
+@JsonPropertyOrder({ "receivedTotal", "processedSuccessfullyTotal", "systemExceptionsTotal", "userExceptionsTotal", "avgProcessLatency", "1min", "lastInvocation", "instances" })
 public class FunctionStatsImpl implements FunctionStats {
 
     /**
      * Overall total number of records function received from source.
-     **/
+     */
     public long receivedTotal;
 
     /**
      * Overall total number of records successfully processed by user function.
-     **/
+     */
     public long processedSuccessfullyTotal;
 
     /**
      * Overall total number of system exceptions thrown.
-     **/
+     */
     public long systemExceptionsTotal;
 
     /**
      * Overall total number of user exceptions thrown.
-     **/
+     */
     public long userExceptionsTotal;
 
     /**
      * Average process latency for function.
-     **/
+     */
     public Double avgProcessLatency;
 
     @JsonProperty("1min")
-    public FunctionInstanceStatsDataBaseImpl oneMin =
-            new FunctionInstanceStatsDataBaseImpl();
+    public FunctionInstanceStatsDataBaseImpl oneMin = new FunctionInstanceStatsDataBaseImpl();
 
     /**
      * Timestamp of when the function was last invoked by any instance.
-     **/
+     */
     public Long lastInvocation;
 
     public List<FunctionInstanceStatsImpl> instances = new LinkedList<>();
 
     public void addInstance(FunctionInstanceStatsImpl functionInstanceStats) {
-        instances.add(functionInstanceStats);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FunctionStatsImpl calculateOverall() {
-
-        int nonNullInstances = 0;
-        int nonNullInstancesOneMin = 0;
-        for (FunctionInstanceStats functionInstanceStats : instances) {
-            FunctionInstanceStatsDataImpl functionInstanceStatsData =
-                    (FunctionInstanceStatsDataImpl) functionInstanceStats.getMetrics();
-            receivedTotal += functionInstanceStatsData.receivedTotal;
-            processedSuccessfullyTotal += functionInstanceStatsData.processedSuccessfullyTotal;
-            systemExceptionsTotal += functionInstanceStatsData.systemExceptionsTotal;
-            userExceptionsTotal += functionInstanceStatsData.userExceptionsTotal;
-            if (functionInstanceStatsData.avgProcessLatency != null) {
-                if (avgProcessLatency == null) {
-                    avgProcessLatency = 0.0;
-                }
-                avgProcessLatency += functionInstanceStatsData.avgProcessLatency;
-                nonNullInstances++;
-            }
-
-            oneMin.setReceivedTotal(oneMin.getReceivedTotal() + functionInstanceStatsData.oneMin.getReceivedTotal());
-            oneMin.setProcessedSuccessfullyTotal(oneMin.getProcessedSuccessfullyTotal()
-                    + functionInstanceStatsData.oneMin.getProcessedSuccessfullyTotal());
-            oneMin.setSystemExceptionsTotal(oneMin.getSystemExceptionsTotal()
-                    + functionInstanceStatsData.oneMin.getSystemExceptionsTotal());
-            oneMin.setUserExceptionsTotal(oneMin.getUserExceptionsTotal()
-                    + functionInstanceStatsData.oneMin.getUserExceptionsTotal());
-            if (functionInstanceStatsData.oneMin.getAvgProcessLatency() != null) {
-                if (oneMin.getAvgProcessLatency() == null) {
-                    oneMin.setAvgProcessLatency(0.0);
-                }
-                oneMin.setAvgProcessLatency(oneMin.getAvgProcessLatency()
-                        + functionInstanceStatsData.oneMin.getAvgProcessLatency());
-                nonNullInstancesOneMin++;
-            }
-
-            if (functionInstanceStatsData.lastInvocation != null) {
-                if (lastInvocation == null || functionInstanceStatsData.lastInvocation > lastInvocation) {
-                    lastInvocation = functionInstanceStatsData.lastInvocation;
-                }
-            }
-        }
-
-        // calculate average from sum
-        if (nonNullInstances > 0) {
-            avgProcessLatency = avgProcessLatency / nonNullInstances;
-        } else {
-            avgProcessLatency = null;
-        }
-
-        // calculate 1min average from sum
-        if (nonNullInstancesOneMin > 0) {
-            oneMin.setAvgProcessLatency(oneMin.getAvgProcessLatency() / nonNullInstancesOneMin);
-        } else {
-            oneMin.setAvgProcessLatency(null);
-        }
-
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static FunctionStatsImpl decode (String json) throws IOException {
-        return ObjectMapperFactory.getMapper().reader().readValue(json, FunctionStatsImpl.class);
+    public static FunctionStatsImpl decode(String json) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

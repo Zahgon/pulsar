@@ -21,7 +21,9 @@ package org.apache.bookkeeper.mledger.impl;
 import org.apache.bookkeeper.mledger.Position;
 
 public final class ImmutablePositionImpl implements Position {
+
     private final long ledgerId;
+
     private final long entryId;
 
     public ImmutablePositionImpl(long ledgerId, long entryId) {
@@ -35,28 +37,25 @@ public final class ImmutablePositionImpl implements Position {
     }
 
     public long getLedgerId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getEntryId() {
-        return entryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * String representation of virtual cursor - LedgerId:EntryId.
-     */
     @Override
     public String toString() {
-        return ledgerId + ":" + entryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return hashCodeForPosition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof Position && compareTo((Position) obj) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

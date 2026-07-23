@@ -58,52 +58,48 @@ public class ConfigShell implements ShellCommandsProvider {
     private static final String LOCAL_FILES_BASE_DIR = System.getProperty("pulsar.shell.working.dir");
 
     static File resolveLocalFile(String input) {
-        return resolveLocalFile(input, LOCAL_FILES_BASE_DIR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static File resolveLocalFile(String input, String baseDir) {
-        final File file = new File(input);
-        if (!file.isAbsolute() && baseDir != null) {
-            return new File(baseDir, input);
-        }
-        return file;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private interface RunnableWithResult extends Callable<Integer> {
+
         boolean run() throws Exception;
 
         // Picocli entrypoint.
         @Override
         default Integer call() throws Exception {
-            if (run()) {
-                return 0;
-            }
-            return 1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     // Must be a public modifier.
     public class ConfigNameCompletionCandidates implements Iterable<String> {
+
         @SneakyThrows
         @Override
         public Iterator<String> iterator() {
-            return pulsarShell.getConfigStore().listConfigs().stream().map(ConfigEntry::getName).iterator();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class ConfigFileCompletionCandidates implements Iterable<String> {
+
         @Override
         public Iterator<String> iterator() {
-            String path = ConfigShell.resolveLocalFile(".").toPath().toString();
-            ArrayList<String> strings = new ArrayList<>();
-            strings.add(path);
-            return strings.iterator();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private final PulsarShell pulsarShell;
+
     private final ConfigStore configStore;
+
     private final ObjectMapper writer = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+
     private final CommandLine commander = new CommandLine(this, new InnerClassFactory(this));
 
     @Getter
@@ -126,22 +122,22 @@ public class ConfigShell implements ShellCommandsProvider {
 
     @Override
     public String getName() {
-        return "config";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getServiceUrl() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAdminUrl() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CommandLine getCommander() {
-        return commander;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Command(description = "List configurations")
@@ -150,13 +146,7 @@ public class ConfigShell implements ShellCommandsProvider {
         @Override
         @SneakyThrows
         public boolean run() {
-            print(configStore
-                    .listConfigs()
-                    .stream()
-                    .map(e -> formatEntry(e))
-                    .collect(Collectors.toList())
-            );
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private String formatEntry(ConfigStore.ConfigEntry entry) {
@@ -170,66 +160,40 @@ public class ConfigShell implements ShellCommandsProvider {
 
     @Command(description = "Use the configuration for next commands")
     private class CmdConfigUse implements RunnableWithResult {
-        @Parameters(description = "Name of the config", arity = "1",
-                completionCandidates = ConfigNameCompletionCandidates.class)
+
+        @Parameters(description = "Name of the config", arity = "1", completionCandidates = ConfigNameCompletionCandidates.class)
         private String name;
 
         @Override
         @SneakyThrows
         public boolean run() {
-            final ConfigStore.ConfigEntry config = configStore.getConfig(name);
-            if (config == null) {
-                print("Config " + name + " not found");
-                return false;
-            }
-            final String value = config.getValue();
-            currentConfig = name;
-            final Properties properties = new Properties();
-            properties.load(new StringReader(value));
-            pulsarShell.reload(properties);
-            configStore.setLastUsed(name);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "View configuration")
     private class CmdConfigView implements RunnableWithResult {
-        @Parameters(description = "Name of the config", arity = "1",
-                completionCandidates = ConfigNameCompletionCandidates.class)
+
+        @Parameters(description = "Name of the config", arity = "1", completionCandidates = ConfigNameCompletionCandidates.class)
         private String name;
 
         @Override
         @SneakyThrows
         public boolean run() {
-            final ConfigStore.ConfigEntry config = configStore.getConfig(this.name);
-            if (config == null) {
-                print("Config " + name + " not found");
-                return false;
-            }
-            print(config.getValue());
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Delete a configuration")
     private class CmdConfigDelete implements RunnableWithResult {
-        @Parameters(description = "Name of the config", arity = "1",
-                completionCandidates = ConfigNameCompletionCandidates.class)
+
+        @Parameters(description = "Name of the config", arity = "1", completionCandidates = ConfigNameCompletionCandidates.class)
         private String name;
 
         @Override
         @SneakyThrows
         public boolean run() {
-            if (DEFAULT_CONFIG.equals(name)) {
-                print("'" + name + "' can't be deleted.");
-                return false;
-            }
-            if (currentConfig != null && currentConfig.equals(name)) {
-                print("'" + name + "' is currently used and it can't be deleted.");
-                return false;
-            }
-            configStore.deleteConfig(name);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -242,102 +206,48 @@ public class ConfigShell implements ShellCommandsProvider {
         @Override
         @SneakyThrows
         boolean verifyCondition() {
-            final boolean exists = configStore.getConfig(name) != null;
-            if (exists) {
-                print("Config '" + name + "' already exists.");
-                return false;
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         String name() {
-            return name;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Update an existing configuration.")
     private class CmdConfigUpdate extends CmdConfigPut {
 
-        @Parameters(description = "Name of the config", arity = "1",
-                completionCandidates = ConfigNameCompletionCandidates.class)
+        @Parameters(description = "Name of the config", arity = "1", completionCandidates = ConfigNameCompletionCandidates.class)
         protected String name;
 
         @Override
         @SneakyThrows
         boolean verifyCondition() {
-            if (DEFAULT_CONFIG.equals(name)) {
-                print("'" + name + "' can't be updated.");
-                return false;
-            }
-            final boolean exists = configStore.getConfig(name) != null;
-            if (!exists) {
-                print("Config '" + name + "' does not exist.");
-                return false;
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         String name() {
-            return name;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private abstract class CmdConfigPut implements RunnableWithResult {
 
-        @Option(names = {"--url"}, description = "URL of the config")
+        @Option(names = { "--url" }, description = "URL of the config")
         protected String url;
 
-        @Option(names = {"--file"}, description = "File path of the config",
-                completionCandidates = ConfigFileCompletionCandidates.class)
+        @Option(names = { "--file" }, description = "File path of the config", completionCandidates = ConfigFileCompletionCandidates.class)
         protected String file;
 
-        @Option(names = {"--value"}, description = "Inline value of the config")
+        @Option(names = { "--value" }, description = "Inline value of the config")
         protected String inlineValue;
 
         @Override
         @SneakyThrows
         public boolean run() {
-            if (!verifyCondition()) {
-                return false;
-            }
-            final String name = name();
-            final String value;
-            if (inlineValue != null) {
-                if (inlineValue.startsWith("base64:")) {
-                    final byte[] bytes = Base64.getDecoder().decode(inlineValue.substring("base64:".length()));
-                    value = new String(bytes, StandardCharsets.UTF_8);
-                } else {
-                    value = inlineValue;
-                }
-            } else if (file != null) {
-                final File f = resolveLocalFile(file);
-                if (!f.exists()) {
-                    print("File " + f.getAbsolutePath() + " not found.");
-                    return false;
-                }
-                value = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-            } else if (url != null) {
-                final ByteArrayOutputStream bout = new ByteArrayOutputStream();
-                try {
-                    try (InputStream in = URI.create(url).toURL().openStream()) {
-                        IOUtils.copy(in, bout);
-                    }
-                } catch (IOException | IllegalArgumentException e) {
-                    print("Failed to download configuration: " + e.getMessage());
-                    return false;
-                }
-                value = new String(bout.toByteArray(), StandardCharsets.UTF_8);
-            } else {
-                print("At least one between --file, --url or --value is required.");
-                return false;
-            }
-
-            final ConfigStore.ConfigEntry entry = new ConfigStore.ConfigEntry(name, value);
-            configStore.putConfig(entry);
-            reloadIfCurrent(entry);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract String name();
@@ -345,34 +255,19 @@ public class ConfigShell implements ShellCommandsProvider {
         abstract boolean verifyCondition();
     }
 
-
     @Command
     private class CmdConfigClone implements RunnableWithResult {
 
-        @Parameters(description = "Configuration to clone", arity = "1",
-                completionCandidates = ConfigNameCompletionCandidates.class)
+        @Parameters(description = "Configuration to clone", arity = "1", completionCandidates = ConfigNameCompletionCandidates.class)
         protected String cloneFrom;
 
-        @Option(names = {"--name"}, description = "Name of the new config", required = true)
+        @Option(names = { "--name" }, description = "Name of the new config", required = true)
         protected String newName;
 
         @Override
         @SneakyThrows
         public boolean run() {
-            if (DEFAULT_CONFIG.equals(newName) || configStore.getConfig(newName) != null) {
-                print("'" + newName + "' already exists.");
-                return false;
-            }
-            final ConfigStore.ConfigEntry config = configStore.getConfig(cloneFrom);
-            if (config == null) {
-                print("Config '" + config + "' does not exist.");
-                return false;
-            }
-
-            final ConfigStore.ConfigEntry entry = new ConfigStore.ConfigEntry(newName, config.getValue());
-            configStore.putConfig(entry);
-            reloadIfCurrent(entry);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -384,95 +279,46 @@ public class ConfigShell implements ShellCommandsProvider {
         }
     }
 
-
     @Command(description = "Set a configuration property by name")
     private class CmdConfigSetProperty implements RunnableWithResult {
 
-        @Parameters(description = "Name of the config", arity = "1",
-                completionCandidates = ConfigNameCompletionCandidates.class)
+        @Parameters(description = "Name of the config", arity = "1", completionCandidates = ConfigNameCompletionCandidates.class)
         private String name;
 
-        @Option(names = {"-p", "--property"}, required = true, description = "Name of the property to update")
+        @Option(names = { "-p", "--property" }, required = true, description = "Name of the property to update")
         protected String propertyName;
 
-        @Option(names = {"-v", "--value"}, description = "New value for the property")
+        @Option(names = { "-v", "--value" }, description = "New value for the property")
         protected String propertyValue;
 
         @Override
         @SneakyThrows
         public boolean run() {
-            if (StringUtils.isBlank(propertyName)) {
-                print("-p parameter is required");
-                return false;
-            }
-
-            if (propertyValue == null) {
-                print("-v parameter is required. You can pass an empty value to empty the property. (-v= )");
-                return false;
-            }
-
-
-            final ConfigStore.ConfigEntry config = configStore.getConfig(this.name);
-            if (config == null) {
-                print("Config " + name + " not found");
-                return false;
-            }
-            ConfigStore.setProperty(config, propertyName, propertyValue);
-            print("Property " + propertyName + " set for config " + name);
-            configStore.putConfig(config);
-            reloadIfCurrent(config);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get a configuration property by name")
     private class CmdConfigGetProperty implements RunnableWithResult {
 
-        @Parameters(description = "Name of the config", arity = "1",
-                completionCandidates = ConfigNameCompletionCandidates.class)
+        @Parameters(description = "Name of the config", arity = "1", completionCandidates = ConfigNameCompletionCandidates.class)
         private String name;
 
-        @Option(names = {"-p", "--property"}, required = true, description = "Name of the property")
+        @Option(names = { "-p", "--property" }, required = true, description = "Name of the property")
         protected String propertyName;
 
         @Override
         @SneakyThrows
         public boolean run() {
-            if (StringUtils.isBlank(propertyName)) {
-                print("-p parameter is required");
-                return false;
-            }
-
-            final ConfigStore.ConfigEntry config = configStore.getConfig(this.name);
-            if (config == null) {
-                print("Config " + name + " not found");
-                return false;
-            }
-            final String value = ConfigStore.getProperty(config, propertyName);
-            if (!StringUtils.isBlank(value)) {
-                print(value);
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-
     <T> void print(List<T> items) {
-        for (T item : items) {
-            print(item);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     <T> void print(T item) {
-        try {
-            if (item instanceof String) {
-                commander.getOut().println((String) item);
-            } else {
-                commander.getOut().println(writer.writeValueAsString(item));
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

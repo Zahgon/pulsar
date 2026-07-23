@@ -32,82 +32,46 @@ public class PulsarTestListener implements ITestListener, IExecutionListener, IS
 
     @Override
     public void onTestStart(ITestResult result) {
-        ExtendedNettyLeakDetector.setInitialHint(String.format("Test: %s.%s", result.getTestClass().getName(),
-                result.getMethod().getMethodName()));
-        System.out.format("------- Starting test %s.%s(%s)-------\n", result.getTestClass(),
-                result.getMethod().getMethodName(), Arrays.toString(result.getParameters()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
-        System.out.format("------- SUCCESS -- %s.%s(%s)-------\n", result.getTestClass(),
-                result.getMethod().getMethodName(), Arrays.toString(result.getParameters()));
-        ExtendedNettyLeakDetector.triggerLeakDetection();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
-        if (!(result.getThrowable() instanceof SkipException)) {
-            System.out.format("!!!!!!!!! FAILURE-- %s.%s(%s)-------\n", result.getTestClass(),
-                    result.getMethod().getMethodName(), Arrays.toString(result.getParameters()));
-            if (result.getThrowable() != null) {
-                result.getThrowable().printStackTrace();
-                if (result.getThrowable() instanceof ThreadTimeoutException) {
-                    System.out.println("====== THREAD DUMPS ======");
-                    System.out.println(ThreadDumpUtil.buildThreadDiagnosticString());
-                }
-            }
-        }
-        ExtendedNettyLeakDetector.triggerLeakDetection();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        if (!(result.getThrowable() instanceof SkipException)) {
-            System.out.format("~~~~~~~~~ SKIPPED -- %s.%s(%s)-------\n", result.getTestClass(),
-                    result.getMethod().getMethodName(), Arrays.toString(result.getParameters()));
-            if (result.getThrowable() != null) {
-                result.getThrowable().printStackTrace();
-                if (result.getThrowable() instanceof ThreadTimeoutException) {
-                    System.out.println("====== THREAD DUMPS ======");
-                    System.out.println(ThreadDumpUtil.buildThreadDiagnosticString());
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onTestFailedButWithinSuccessPercentage(ITestResult result) {
-        ExtendedNettyLeakDetector.triggerLeakDetection();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onStart(ITestContext context) {
-        ExtendedNettyLeakDetector.setInitialHint("Starting test: " + context.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onFinish(ITestContext context) {
-        ExtendedNettyLeakDetector.triggerLeakDetection();
-        ExtendedNettyLeakDetector.setInitialHint("Finished test: " + context.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onFinish(ISuite suite) {
-        ExtendedNettyLeakDetector.setInitialHint("Finished suite: " + suite.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onExecutionFinish() {
-        if (!ExtendedNettyLeakDetector.isEnabled()) {
-            return;
-        }
-        ExtendedNettyLeakDetector.triggerLeakDetection();
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        ExtendedNettyLeakDetector.triggerLeakDetection();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

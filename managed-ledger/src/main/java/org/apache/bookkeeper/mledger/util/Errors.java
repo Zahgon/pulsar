@@ -26,15 +26,9 @@ import org.apache.bookkeeper.client.api.BKException.Code;
 public final class Errors {
 
     public static boolean isNoSuchLedgerExistsException(int rc) {
-        switch (rc) {
-            case Code.NoSuchLedgerExistsOnMetadataServerException:
-            case Code.NoSuchLedgerExistsException:
-                return true;
-            default:
-                return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private Errors() {}
-
+    private Errors() {
+    }
 }

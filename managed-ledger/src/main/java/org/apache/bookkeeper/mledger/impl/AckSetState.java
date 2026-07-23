@@ -26,11 +26,13 @@ import org.jspecify.annotations.Nullable;
  * ackSet state and to extract the state.
  */
 public interface AckSetState {
+
     /**
      * Get the ackSet bitset information encoded as a long array.
      * @return the ackSet
      */
-    @Nullable long[] getAckSet();
+    @Nullable
+    long[] getAckSet();
 
     /**
      * Set the ackSet bitset information as a long array.
@@ -38,11 +40,7 @@ public interface AckSetState {
      */
     void setAckSet(long[] ackSet);
 
-    /**
-     * Check if the ackSet is set.
-     * @return true if the ackSet is set, false otherwise
-     */
     default boolean hasAckSet() {
-        return getAckSet() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

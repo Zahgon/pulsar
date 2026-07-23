@@ -25,8 +25,11 @@ import java.util.Set;
 public abstract class CommandBase implements Command {
 
     private final String primaryName;
+
     private final Set<String> names;
+
     private final boolean serverRequired;
+
     private final AuthRequest authRequest;
 
     /**
@@ -52,32 +55,25 @@ public abstract class CommandBase implements Command {
 
     @Override
     public String getPrimaryName() {
-        return primaryName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<String> getNames() {
-        return names;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public boolean isServerRequired() {
-        return serverRequired;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthRequest getAuthRequest() {
-        return authRequest;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return A response with the command set to the primary name and the
-     * error set to null (these are the two entries that all command
-     * responses are required to include).
-     */
     protected CommandResponse initializeResponse() {
-        return new CommandResponse(primaryName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

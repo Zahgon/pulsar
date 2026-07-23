@@ -41,10 +41,12 @@ import java.util.function.Supplier;
  * running.
  */
 public class PendingAcksMap {
+
     /**
      * Callback interface for handling the addition of pending acknowledgments.
      */
     public interface PendingAcksAddHandler {
+
         /**
          * Handle the addition of a pending acknowledgment.
          *
@@ -61,6 +63,7 @@ public class PendingAcksMap {
      * Callback interface for handling the removal of pending acknowledgments.
      */
     public interface PendingAcksRemoveHandler {
+
         /**
          * Handle the removal of a pending acknowledgment.
          *
@@ -72,10 +75,12 @@ public class PendingAcksMap {
          *                      otherwise
          */
         void handleRemoving(Consumer consumer, long ledgerId, long entryId, int stickyKeyHash, boolean closing);
+
         /**
          * Start a batch of pending acknowledgment removals.
          */
         void startBatch();
+
         /**
          * End a batch of pending acknowledgment removals.
          */
@@ -86,6 +91,7 @@ public class PendingAcksMap {
      * Callback interface for processing pending acknowledgments.
      */
     public interface PendingAcksConsumer {
+
         /**
          * Accept a pending acknowledgment.
          *
@@ -98,15 +104,20 @@ public class PendingAcksMap {
     }
 
     private final Consumer consumer;
+
     private final Long2ObjectSortedMap<Long2ObjectSortedMap<IntIntPair>> pendingAcks;
+
     private final Supplier<PendingAcksAddHandler> pendingAcksAddHandlerSupplier;
+
     private final Supplier<PendingAcksRemoveHandler> pendingAcksRemoveHandlerSupplier;
+
     private final Lock readLock;
+
     private final Lock writeLock;
+
     private boolean closed = false;
 
-    PendingAcksMap(Consumer consumer, Supplier<PendingAcksAddHandler> pendingAcksAddHandlerSupplier,
-                   Supplier<PendingAcksRemoveHandler> pendingAcksRemoveHandlerSupplier) {
+    PendingAcksMap(Consumer consumer, Supplier<PendingAcksAddHandler> pendingAcksAddHandlerSupplier, Supplier<PendingAcksRemoveHandler> pendingAcksRemoveHandlerSupplier) {
         this.consumer = consumer;
         this.pendingAcks = new Long2ObjectRBTreeMap<>();
         this.pendingAcksAddHandlerSupplier = pendingAcksAddHandlerSupplier;
@@ -116,69 +127,16 @@ public class PendingAcksMap {
         this.readLock = readWriteLock.readLock();
     }
 
-    /**
-     * Add a pending ack to the map if it's allowed to send a message with the given sticky key hash.
-     * If this method returns false, it means that the pending ack was not added, and it's not allowed to send a
-     * message. In that case, the caller should not send a message and skip the entry.
-     * The sending could be disallowed if the sticky key hash is blocked in the Key_Shared subscription.
-     *
-     * @param ledgerId the ledger ID
-     * @param entryId the entry ID
-     * @param remainingUnacked the number of remaining unacked messages in this entry
-     *   (for batch entries with some indexes already acked, this may be less than batchSize)
-     * @param stickyKeyHash the sticky key hash
-     * @return true if the pending ack was added, and it's allowed to send a message, false otherwise
-     */
     public boolean addPendingAckIfAllowed(long ledgerId, long entryId, int remainingUnacked, int stickyKeyHash) {
-        try {
-            writeLock.lock();
-            // prevent adding sticky hash to pending acks if the PendingAcksMap has already been closed
-            // and there's a race condition between closing the consumer and sending new messages
-            if (closed) {
-                return false;
-            }
-            // prevent adding sticky hash to pending acks if it's already in draining hashes
-            // to avoid any race conditions that would break consistency
-            PendingAcksAddHandler pendingAcksAddHandler = pendingAcksAddHandlerSupplier.get();
-            if (pendingAcksAddHandler != null
-                    && !pendingAcksAddHandler.handleAdding(consumer, ledgerId, entryId, stickyKeyHash)) {
-                return false;
-            }
-            Long2ObjectSortedMap<IntIntPair> ledgerPendingAcks =
-                    pendingAcks.computeIfAbsent(ledgerId, k -> new Long2ObjectRBTreeMap<>());
-            ledgerPendingAcks.put(entryId, IntIntPair.of(remainingUnacked, stickyKeyHash));
-            return true;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the size of the pending acks map.
-     *
-     * @return the size of the pending acks map
-     */
     public long size() {
-        try {
-            readLock.lock();
-            return pendingAcks.values().stream().mapToInt(Long2ObjectSortedMap::size).sum();
-        } finally {
-            readLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Iterate over all the pending acks and process them using the given processor.
-     *
-     * @param processor the processor to handle each pending ack
-     */
     public void forEach(PendingAcksConsumer processor) {
-        try {
-            readLock.lock();
-            processPendingAcks(processor);
-        } finally {
-            readLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // iterate all pending acks and process them
@@ -192,31 +150,17 @@ public class PendingAcksMap {
             for (Map.Entry<Long, IntIntPair> e : ledgerPendingAcks.entrySet()) {
                 Long entryId = e.getKey();
                 IntIntPair batchSizeAndStickyKeyHash = e.getValue();
-                processor.accept(ledgerId, entryId, batchSizeAndStickyKeyHash.leftInt(),
-                        batchSizeAndStickyKeyHash.rightInt());
+                processor.accept(ledgerId, entryId, batchSizeAndStickyKeyHash.leftInt(), batchSizeAndStickyKeyHash.rightInt());
             }
         }
     }
 
-    /**
-     * Iterate over all the pending acks and close the map so that no more entries can be added.
-     * All entries are removed.
-     *
-     * @param processor the processor to handle each pending ack
-     */
     public void forEachAndClose(PendingAcksConsumer processor) {
-        internalForEachAndClear(processor, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Iterate over all the pending acks and clear the map.
-     * Unlike {@link #forEachAndClose(PendingAcksConsumer)}, this method does not close the map,
-     * so new entries can still be added after this method returns.
-     *
-     * @param processor the processor to handle each pending ack
-     */
     public void forEachAndClear(PendingAcksConsumer processor) {
-        internalForEachAndClear(processor, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void internalForEachAndClear(PendingAcksConsumer processor, boolean close) {
@@ -244,172 +188,33 @@ public class PendingAcksMap {
             writeLock.unlock();
         }
     }
-    /**
-     * Check if the map contains a pending ack for the given ledger ID and entry ID.
-     *
-     * @param ledgerId the ledger ID
-     * @param entryId the entry ID
-     * @return true if the map contains the pending ack, false otherwise
-     */
+
     public boolean contains(long ledgerId, long entryId) {
-        try {
-            readLock.lock();
-            Long2ObjectSortedMap<IntIntPair> ledgerMap = pendingAcks.get(ledgerId);
-            if (ledgerMap == null) {
-                return false;
-            }
-            return ledgerMap.containsKey(entryId);
-        } finally {
-            readLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the pending ack for the given ledger ID and entry ID.
-     *
-     * @param ledgerId the ledger ID
-     * @param entryId the entry ID
-     * @return the pending ack, or null if not found
-     */
     public IntIntPair get(long ledgerId, long entryId) {
-        try {
-            readLock.lock();
-            Long2ObjectSortedMap<IntIntPair> ledgerMap = pendingAcks.get(ledgerId);
-            if (ledgerMap == null) {
-                return null;
-            }
-            return ledgerMap.get(entryId);
-        } finally {
-            readLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove the pending ack for the given ledger ID, entry ID, batch size, and sticky key hash.
-     *
-     * @param ledgerId the ledger ID
-     * @param entryId the entry ID
-     * @param batchSize the batch size
-     * @param stickyKeyHash the sticky key hash
-     * @return true if the pending ack was removed, false otherwise
-     */
     public boolean remove(long ledgerId, long entryId, int batchSize, int stickyKeyHash) {
-        try {
-            writeLock.lock();
-            Long2ObjectSortedMap<IntIntPair> ledgerMap = pendingAcks.get(ledgerId);
-            if (ledgerMap == null) {
-                return false;
-            }
-            boolean removed = ledgerMap.remove(entryId, IntIntPair.of(batchSize, stickyKeyHash));
-            if (removed) {
-                handleRemovePendingAck(ledgerId, entryId, stickyKeyHash);
-            }
-            if (removed && ledgerMap.isEmpty()) {
-                pendingAcks.remove(ledgerId);
-            }
-            return removed;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically update the remaining unacked count for a pending ack entry by subtracting the given delta.
-     * Called from the ack handler after computing the number of batch indexes acknowledged in a partial ack.
-     *
-     * @param ledgerId the ledger ID
-     * @param entryId the entry ID
-     * @param ackedDelta the number of batch indexes that were just acknowledged
-     * @return true if the entry was found and updated, false otherwise
-     */
     public boolean updateRemainingUnacked(long ledgerId, long entryId, int ackedDelta) {
-        try {
-            writeLock.lock();
-            Long2ObjectSortedMap<IntIntPair> ledgerMap = pendingAcks.get(ledgerId);
-            if (ledgerMap == null) {
-                return false;
-            }
-            IntIntPair current = ledgerMap.get(entryId);
-            if (current == null) {
-                return false;
-            }
-            int newRemaining = current.leftInt() - ackedDelta;
-            ledgerMap.put(entryId, IntIntPair.of(newRemaining, current.rightInt()));
-            return true;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove the pending ack for the given ledger ID and entry ID.
-     *
-     * @param ledgerId the ledger ID
-     * @param entryId the entry ID
-     * @return true if the pending ack was removed, false otherwise
-     */
     public boolean remove(long ledgerId, long entryId) {
-        try {
-            writeLock.lock();
-            Long2ObjectSortedMap<IntIntPair> ledgerMap = pendingAcks.get(ledgerId);
-            if (ledgerMap == null) {
-                return false;
-            }
-            IntIntPair removedEntry = ledgerMap.remove(entryId);
-            boolean removed = removedEntry != null;
-            if (removed) {
-                int stickyKeyHash = removedEntry.rightInt();
-                handleRemovePendingAck(ledgerId, entryId, stickyKeyHash);
-            }
-            if (removed && ledgerMap.isEmpty()) {
-                pendingAcks.remove(ledgerId);
-            }
-            return removed;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically remove and return the pending ack for the given ledger ID and entry ID.
-     * Unlike {@link #remove(long, long)}, this method returns the removed entry so the caller
-     * can access the batch size and sticky key hash without a separate get operation.
-     *
-     * @param ledgerId the ledger ID
-     * @param entryId the entry ID
-     * @return the removed entry as an IntIntPair (batchSize, stickyKeyHash), or null if not found
-     */
     public IntIntPair removeAndGet(long ledgerId, long entryId) {
-        try {
-            writeLock.lock();
-            Long2ObjectSortedMap<IntIntPair> ledgerMap = pendingAcks.get(ledgerId);
-            if (ledgerMap == null) {
-                return null;
-            }
-            IntIntPair removedEntry = ledgerMap.remove(entryId);
-            if (removedEntry != null) {
-                handleRemovePendingAck(ledgerId, entryId, removedEntry.rightInt());
-            }
-            if (removedEntry != null && ledgerMap.isEmpty()) {
-                pendingAcks.remove(ledgerId);
-            }
-            return removedEntry;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove all pending acks up to the given ledger ID and entry ID, invoking a callback for each removed entry.
-     *
-     * @param markDeleteLedgerId the ledger ID up to which to remove pending acks
-     * @param markDeleteEntryId the entry ID up to which to remove pending acks
-     * @param removedEntryCallback optional callback invoked for each removed entry (within the write lock),
-     *                             receiving ledgerId, entryId, batchSize, and stickyKeyHash
-     */
-    public void removeAllUpTo(long markDeleteLedgerId, long markDeleteEntryId,
-                             PendingAcksConsumer removedEntryCallback) {
-        internalRemoveAllUpTo(markDeleteLedgerId, markDeleteEntryId, false, removedEntryCallback);
+    public void removeAllUpTo(long markDeleteLedgerId, long markDeleteEntryId, PendingAcksConsumer removedEntryCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -424,8 +229,7 @@ public class PendingAcksMap {
      * @param useWriteLock true if the method should use a write lock, false otherwise
      * @param removedEntryCallback optional callback invoked for each removed entry (within the write lock)
      */
-    private void internalRemoveAllUpTo(long markDeleteLedgerId, long markDeleteEntryId, boolean useWriteLock,
-                                      PendingAcksConsumer removedEntryCallback) {
+    private void internalRemoveAllUpTo(long markDeleteLedgerId, long markDeleteEntryId, boolean useWriteLock, PendingAcksConsumer removedEntryCallback) {
         PendingAcksRemoveHandler pendingAcksRemoveHandler = pendingAcksRemoveHandlerSupplier.get();
         // track if the write lock was acquired
         boolean acquiredWriteLock = false;
@@ -440,8 +244,7 @@ public class PendingAcksMap {
             } else {
                 readLock.lock();
             }
-            ObjectBidirectionalIterator<Long2ObjectMap.Entry<Long2ObjectSortedMap<IntIntPair>>> ledgerMapIterator =
-                    pendingAcks.headMap(markDeleteLedgerId + 1).long2ObjectEntrySet().iterator();
+            ObjectBidirectionalIterator<Long2ObjectMap.Entry<Long2ObjectSortedMap<IntIntPair>>> ledgerMapIterator = pendingAcks.headMap(markDeleteLedgerId + 1).long2ObjectEntrySet().iterator();
             while (ledgerMapIterator.hasNext()) {
                 Long2ObjectMap.Entry<Long2ObjectSortedMap<IntIntPair>> entry = ledgerMapIterator.next();
                 long ledgerId = entry.getLongKey();
@@ -452,8 +255,7 @@ public class PendingAcksMap {
                 } else {
                     ledgerMapHead = ledgerMap;
                 }
-                ObjectBidirectionalIterator<Long2ObjectMap.Entry<IntIntPair>> entryMapIterator =
-                        ledgerMapHead.long2ObjectEntrySet().iterator();
+                ObjectBidirectionalIterator<Long2ObjectMap.Entry<IntIntPair>> entryMapIterator = ledgerMapHead.long2ObjectEntrySet().iterator();
                 while (entryMapIterator.hasNext()) {
                     Long2ObjectMap.Entry<IntIntPair> intIntPairEntry = entryMapIterator.next();
                     long entryId = intIntPairEntry.getLongKey();

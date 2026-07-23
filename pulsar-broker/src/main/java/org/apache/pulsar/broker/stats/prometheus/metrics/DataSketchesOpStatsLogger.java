@@ -35,18 +35,22 @@ public class DataSketchesOpStatsLogger implements OpStatsLogger {
      * Use 2 rotating thread local accessor so that we can safely swap them.
      */
     private volatile ThreadLocalAccessor current;
+
     private volatile ThreadLocalAccessor replacement;
 
     /**
      * These are the sketches where all the aggregated results are published.
      */
     private volatile DoublesSketch successResult;
+
     private volatile DoublesSketch failResult;
 
     private final LongAdder successCountAdder = new LongAdder();
+
     private final LongAdder failCountAdder = new LongAdder();
 
     private final LongAdder successSumAdder = new LongAdder();
+
     private final LongAdder failSumAdder = new LongAdder();
 
     public DataSketchesOpStatsLogger() {
@@ -56,72 +60,47 @@ public class DataSketchesOpStatsLogger implements OpStatsLogger {
 
     @Override
     public void registerFailedEvent(long eventLatency, TimeUnit unit) {
-        double valueMillis = unit.toMicros(eventLatency) / 1000.0;
-
-        failCountAdder.increment();
-        failSumAdder.add((long) valueMillis);
-        current.getLocalData().updateFail(valueMillis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSuccessfulEvent(long eventLatency, TimeUnit unit) {
-        double valueMillis = unit.toMicros(eventLatency) / 1000.0;
-
-        successCountAdder.increment();
-        successSumAdder.add((long) valueMillis);
-        current.getLocalData().updateSuccess(valueMillis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSuccessfulValue(long value) {
-        successCountAdder.increment();
-        successSumAdder.add(value);
-        current.getLocalData().updateSuccess(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerFailedValue(long value) {
-        failCountAdder.increment();
-        failSumAdder.add(value);
-        current.getLocalData().updateFail(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OpStatsData toOpStatsData() {
-        // Not relevant as we don't use JMX here
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        // Not relevant as we don't use JMX here
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void rotateLatencyCollection() {
-        // Swap current with replacement
-        ThreadLocalAccessor local = current;
-        current = replacement;
-        replacement = local;
-
-        final DoublesUnion aggregateSuccess = new DoublesUnionBuilder().build();
-        final DoublesUnion aggregateFail = new DoublesUnionBuilder().build();
-        local.record(aggregateSuccess, aggregateFail);
-
-        successResult = aggregateSuccess.getResultAndReset();
-        failResult = aggregateFail.getResultAndReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCount(boolean success) {
-        return success ? successCountAdder.sum() : failCountAdder.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getSum(boolean success) {
-        return success ? successSumAdder.sum() : failSumAdder.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getQuantileValue(boolean success, double quantile) {
-        DoublesSketch s = success ? successResult : failResult;
-        return s != null ? s.getQuantile(quantile) : Double.NaN;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

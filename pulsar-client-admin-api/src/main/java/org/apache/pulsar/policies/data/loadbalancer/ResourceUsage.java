@@ -27,7 +27,9 @@ import lombok.ToString;
 @EqualsAndHashCode
 @ToString
 public class ResourceUsage {
+
     public final double usage;
+
     public final double limit;
 
     public ResourceUsage(double usage, double limit) {
@@ -39,23 +41,11 @@ public class ResourceUsage {
         this(0, 0);
     }
 
-    /**
-     * this may be wrong since we are comparing available and not the usage.
-     *
-     * @param o
-     * @return
-     */
     public int compareTo(ResourceUsage o) {
-        double required = o.limit - o.usage;
-        double available = limit - usage;
-        return Double.compare(available, required);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public float percentUsage() {
-        float proportion = 0;
-        if (limit > 0) {
-            proportion = ((float) usage) / ((float) limit);
-        }
-        return proportion * 100;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -47,88 +47,24 @@ import org.apache.pulsar.metadata.api.MetadataStoreException;
 
 @Slf4j
 public class BacklogQuotaManager {
+
     @Getter
     private final BacklogQuotaImpl defaultQuota;
+
     private final NamespaceResources namespaceResources;
 
     public BacklogQuotaManager(PulsarService pulsar) {
         double backlogQuotaGB = pulsar.getConfiguration().getBacklogQuotaDefaultLimitGB();
-        this.defaultQuota = BacklogQuotaImpl.builder()
-                .limitSize(backlogQuotaGB > 0 ? (long) (backlogQuotaGB * BacklogQuotaImpl.BYTES_IN_GIGABYTE)
-                        : pulsar.getConfiguration().getBacklogQuotaDefaultLimitBytes())
-                .limitTime(pulsar.getConfiguration().getBacklogQuotaDefaultLimitSecond())
-                .retentionPolicy(pulsar.getConfiguration().getBacklogQuotaDefaultRetentionPolicy())
-                .build();
+        this.defaultQuota = BacklogQuotaImpl.builder().limitSize(backlogQuotaGB > 0 ? (long) (backlogQuotaGB * BacklogQuotaImpl.BYTES_IN_GIGABYTE) : pulsar.getConfiguration().getBacklogQuotaDefaultLimitBytes()).limitTime(pulsar.getConfiguration().getBacklogQuotaDefaultLimitSecond()).retentionPolicy(pulsar.getConfiguration().getBacklogQuotaDefaultRetentionPolicy()).build();
         this.namespaceResources = pulsar.getPulsarResources().getNamespaceResources();
     }
 
     public BacklogQuotaImpl getBacklogQuota(NamespaceName namespace, BacklogQuotaType backlogQuotaType) {
-        try {
-            if (namespaceResources == null) {
-                log.warn("Failed to read policies data from metadata store because namespaceResources is null."
-                        + "default backlog quota will be applied: namespace={}", namespace);
-                return this.defaultQuota;
-            } else {
-                return namespaceResources.getPolicies(namespace)
-                        .map(p -> (BacklogQuotaImpl) p.backlog_quota_map
-                                .getOrDefault(backlogQuotaType, defaultQuota))
-                        .orElse(defaultQuota);
-            }
-        } catch (MetadataStoreException e) {
-            log.warn("Failed to read policies data from metadata store,"
-                    + " will apply the default backlog quota: namespace={}", namespace, e);
-            return this.defaultQuota;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Handle exceeded size backlog by using policies set in the zookeeper for given topic.
-     *
-     * @param persistentTopic Topic on which backlog has been exceeded
-     */
-    public void handleExceededBacklogQuota(PersistentTopic persistentTopic, BacklogQuotaType backlogQuotaType,
-                                           boolean preciseTimeBasedBacklogQuotaCheck) {
-        if (persistentTopic.isFenced() || persistentTopic.isClosingOrDeleting()) {
-            // Skip eviction work on a topic that is being torn down or transiently fenced.
-            // Mutating cursors here (skipEntries / markDeletePosition) contends with the
-            // delete path and can keep namespace force-delete from completing in time;
-            // the entries are about to be discarded anyway.
-            if (log.isDebugEnabled()) {
-                log.debug("Skipping backlog-quota eviction on fenced/closing topic {}, backlog quota type {}",
-                        persistentTopic.getName(), backlogQuotaType);
-            }
-            return;
-        }
-        BacklogQuota quota = persistentTopic.getBacklogQuota(backlogQuotaType);
-        BacklogQuotaMetrics topicBacklogQuotaMetrics =
-                persistentTopic.getPersistentTopicMetrics().getBacklogQuotaMetrics();
-        log.info("Backlog quota type {} exceeded for topic [{}]. Applying [{}] policy", backlogQuotaType,
-                persistentTopic.getName(), quota.getPolicy());
-        switch (quota.getPolicy()) {
-            case consumer_backlog_eviction:
-                switch (backlogQuotaType) {
-                    case destination_storage:
-                        dropBacklogForSizeLimit(persistentTopic, quota);
-                        topicBacklogQuotaMetrics.recordSizeBasedBacklogEviction();
-                        break;
-                    case message_age:
-                        dropBacklogForTimeLimit(persistentTopic, quota, preciseTimeBasedBacklogQuotaCheck);
-                        topicBacklogQuotaMetrics.recordTimeBasedBacklogEviction();
-                        break;
-                    default:
-                        break;
-                }
-                break;
-            case producer_exception:
-            case producer_request_hold:
-                if (!advanceSlowestSystemCursor(persistentTopic)) {
-                    // The slowest is not a system cursor. Disconnecting producers to put backpressure.
-                    disconnectProducers(persistentTopic);
-                }
-                break;
-            default:
-                break;
-        }
+    public void handleExceededBacklogQuota(PersistentTopic persistentTopic, BacklogQuotaType backlogQuotaType, boolean preciseTimeBasedBacklogQuotaCheck) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -141,15 +77,12 @@ public class BacklogQuotaManager {
      */
     private void dropBacklogForSizeLimit(PersistentTopic persistentTopic, BacklogQuota quota) {
         long targetSize = computeEvictionTarget(quota.getLimitSize());
-
         // Get estimated unconsumed size for the managed ledger associated with this topic. Estimated size is more
         // useful than the actual storage size. Actual storage size gets updated only when managed ledger is trimmed.
         ManagedLedger mLedger = persistentTopic.getManagedLedger();
         long backlogSize = mLedger.getEstimatedBacklogSize();
-
         if (log.isDebugEnabled()) {
-            log.debug("[{}] target size is [{}] for quota limit [{}], backlog size is [{}]", persistentTopic.getName(),
-                    targetSize, quota.getLimitSize(), backlogSize);
+            log.debug("[{}] target size is [{}] for quota limit [{}], backlog size is [{}]", persistentTopic.getName(), targetSize, quota.getLimitSize(), backlogSize);
         }
         ManagedCursor previousSlowestConsumer = null;
         while (backlogSize > targetSize) {
@@ -163,20 +96,13 @@ public class BacklogQuotaManager {
                 break;
             }
             double messageSkipFactor = ((backlogSize - targetSize) / backlogSize);
-
             if (slowestConsumer == previousSlowestConsumer) {
-                log.info("[{}] Cursors not progressing, target size is [{}] for quota limit [{}], backlog size is [{}]",
-                        persistentTopic.getName(), targetSize, quota.getLimitSize(), backlogSize);
+                log.info("[{}] Cursors not progressing, target size is [{}] for quota limit [{}], backlog size is [{}]", persistentTopic.getName(), targetSize, quota.getLimitSize(), backlogSize);
                 break;
             }
-
             // Calculate number of messages to be skipped using the current backlog and the skip factor.
             long entriesInBacklog = slowestConsumer.getNumberOfEntriesInBacklog(false);
-
-            int messagesToSkip = computeEntriesToEvict(
-                    backlogSize,
-                    quota.getLimitSize(),
-                    entriesInBacklog);
+            int messagesToSkip = computeEntriesToEvict(backlogSize, quota.getLimitSize(), entriesInBacklog);
             try {
                 // If there are no messages to skip, break out of the loop
                 if (messagesToSkip == 0) {
@@ -187,22 +113,18 @@ public class BacklogQuotaManager {
                 }
                 // Skip messages on the slowest consumer
                 if (log.isDebugEnabled()) {
-                    log.debug("[{}] Skipping [{}] messages on slowest consumer [{}] having backlog entries : [{}]",
-                            persistentTopic.getName(), messagesToSkip, slowestConsumer.getName(), entriesInBacklog);
+                    log.debug("[{}] Skipping [{}] messages on slowest consumer [{}] having backlog entries : [{}]", persistentTopic.getName(), messagesToSkip, slowestConsumer.getName(), entriesInBacklog);
                 }
                 slowestConsumer.skipEntries(messagesToSkip, IndividualDeletedEntries.Include);
                 markDeletePositionMoveForward(persistentTopic, slowestConsumer);
             } catch (Exception e) {
-                log.error("[{}] Error skipping [{}] messages from slowest consumer [{}]", persistentTopic.getName(),
-                        messagesToSkip, slowestConsumer.getName(), e);
+                log.error("[{}] Error skipping [{}] messages from slowest consumer [{}]", persistentTopic.getName(), messagesToSkip, slowestConsumer.getName(), e);
             }
-
             // Make sure that unconsumed size is updated every time when we skip the messages.
             backlogSize = mLedger.getEstimatedBacklogSize();
             previousSlowestConsumer = slowestConsumer;
             if (log.isDebugEnabled()) {
-                log.debug("[{}] Updated unconsumed size = [{}]. skipFactor: [{}]", persistentTopic.getName(),
-                        backlogSize, messageSkipFactor);
+                log.debug("[{}] Updated unconsumed size = [{}]. skipFactor: [{}]", persistentTopic.getName(), backlogSize, messageSkipFactor);
             }
         }
     }
@@ -215,18 +137,14 @@ public class BacklogQuotaManager {
      * @param quota
      *            Backlog quota set for the topic
      */
-    private void dropBacklogForTimeLimit(PersistentTopic persistentTopic, BacklogQuota quota,
-                                         boolean preciseTimeBasedBacklogQuotaCheck) {
+    private void dropBacklogForTimeLimit(PersistentTopic persistentTopic, BacklogQuota quota, boolean preciseTimeBasedBacklogQuotaCheck) {
         // If enabled precise time based backlog quota check, will expire message based on the timeBaseQuota
         if (preciseTimeBasedBacklogQuotaCheck) {
             int target = (int) computeEvictionTarget(quota.getLimitTime());
             if (log.isDebugEnabled()) {
                 log.debug("[{}] target backlog expire time is [{}]", persistentTopic.getName(), target);
             }
-
-            persistentTopic.getSubscriptions().forEach((__, subscription) ->
-                    subscription.getExpiryMonitor().expireMessages(target)
-            );
+            persistentTopic.getSubscriptions().forEach((__, subscription) -> subscription.getExpiryMonitor().expireMessages(target));
         } else {
             // If disabled precise time based backlog quota check, will try to remove whole ledger from cursor's backlog
             long currentMillis = persistentTopic.getManagedLedger().getConfig().getClock().millis();
@@ -239,11 +157,9 @@ public class BacklogQuotaManager {
                     }
                     Position oldestPosition = slowestConsumer.getMarkDeletedPosition();
                     if (log.isDebugEnabled()) {
-                        log.debug("[{}] slowest consumer mark delete position is [{}], read position is [{}]",
-                            slowestConsumer.getName(), oldestPosition, slowestConsumer.getReadPosition());
+                        log.debug("[{}] slowest consumer mark delete position is [{}], read position is [{}]", slowestConsumer.getName(), oldestPosition, slowestConsumer.getReadPosition());
                     }
-                    ManagedLedgerInfo.LedgerInfo ledgerInfo =
-                        mLedger.getLedgerInfo(oldestPosition.getLedgerId()).get();
+                    ManagedLedgerInfo.LedgerInfo ledgerInfo = mLedger.getLedgerInfo(oldestPosition.getLedgerId()).get();
                     if (ledgerInfo == null) {
                         long ledgerId = mLedger.getLedgersInfo().ceilingKey(oldestPosition.getLedgerId() + 1);
                         Position nextPosition = PositionFactory.create(ledgerId, -1);
@@ -252,8 +168,7 @@ public class BacklogQuotaManager {
                         continue;
                     }
                     // Timestamp only > 0 if ledger has been closed
-                    if (ledgerInfo.getTimestamp() > 0
-                        && currentMillis - ledgerInfo.getTimestamp() > SECONDS.toMillis(quota.getLimitTime())) {
+                    if (ledgerInfo.getTimestamp() > 0 && currentMillis - ledgerInfo.getTimestamp() > SECONDS.toMillis(quota.getLimitTime())) {
                         // skip whole ledger for the slowest cursor
                         long ledgerId = mLedger.getLedgersInfo().ceilingKey(oldestPosition.getLedgerId() + 1);
                         Position nextPosition = PositionFactory.create(ledgerId, -1);
@@ -266,8 +181,7 @@ public class BacklogQuotaManager {
                     break;
                 }
             } catch (Exception e) {
-                log.error("[{}] Error resetting cursor for slowest consumer [{}]", persistentTopic.getName(),
-                    mLedger.getSlowestConsumer().getName(), e);
+                log.error("[{}] Error resetting cursor for slowest consumer [{}]", persistentTopic.getName(), mLedger.getSlowestConsumer().getName(), e);
             }
         }
     }
@@ -281,20 +195,13 @@ public class BacklogQuotaManager {
     private void disconnectProducers(PersistentTopic persistentTopic) {
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         Map<String, Producer> producers = persistentTopic.getProducers();
-
         producers.values().forEach(producer -> {
-            log.info("Producer [{}] has exceeded backlog quota on topic [{}]. Disconnecting producer",
-                    producer.getProducerName(), persistentTopic.getName());
+            log.info("Producer [{}] has exceeded backlog quota on topic [{}]. Disconnecting producer", producer.getProducerName(), persistentTopic.getName());
             futures.add(producer.disconnect());
         });
-
-        FutureUtil.waitForAll(futures)
-                .thenRun(() ->
-                        log.info("All producers on topic [{}] are disconnected", persistentTopic.getName()))
-                .exceptionally(exception -> {
-                    log.error("Error in disconnecting producers on topic [{}] [{}]", persistentTopic.getName(),
-                            exception);
-                    return null;
+        FutureUtil.waitForAll(futures).thenRun(() -> log.info("All producers on topic [{}] are disconnected", persistentTopic.getName())).exceptionally(exception -> {
+            log.error("Error in disconnecting producers on topic [{}] [{}]", persistentTopic.getName(), exception);
+            return null;
         });
     }
 
@@ -305,18 +212,15 @@ public class BacklogQuotaManager {
      * @return true if the slowest cursor is a system cursor
      */
     private boolean advanceSlowestSystemCursor(PersistentTopic persistentTopic) {
-
         ManagedLedger mLedger = persistentTopic.getManagedLedger();
         ManagedCursor slowestConsumer = mLedger.getSlowestConsumer();
         if (slowestConsumer == null) {
             return false;
         }
-
         if (PersistentTopic.isDedupCursorName(slowestConsumer.getName())) {
             persistentTopic.getMessageDeduplication().takeSnapshot();
             return true;
         }
-
         // We may need to check other system cursors here : replicator, compaction
         return false;
     }
@@ -330,13 +234,11 @@ public class BacklogQuotaManager {
      * @param cursor the cursor that was advanced
      */
     private void markDeletePositionMoveForward(PersistentTopic persistentTopic, ManagedCursor cursor) {
-        PersistentSubscription subscription =
-                persistentTopic.getSubscriptions().get(Codec.decode(cursor.getName()));
+        PersistentSubscription subscription = persistentTopic.getSubscriptions().get(Codec.decode(cursor.getName()));
         if (subscription != null && subscription.getDispatcher() != null) {
             subscription.getDispatcher().markDeletePositionMoveForward();
         }
     }
-
 
     /**
      * Compute the target value after backlog eviction.
@@ -349,19 +251,8 @@ public class BacklogQuotaManager {
         return (long) (factor * quotaLimit);
     }
 
-    /**
-     * Compute the number of entries to evict in a single eviction iteration.
-     *
-     * @param currentValue current backlog value
-     * @param quotaLimit configured quota limit
-     * @param totalEntries total entries in backlog
-     * @return entries to evict
-     */
     @VisibleForTesting
-    static int computeEntriesToEvict(
-            long currentValue, long quotaLimit, long totalEntries) {
-        long evictionTarget = computeEvictionTarget(quotaLimit);
-        return (int) ((currentValue - evictionTarget)
-                * (double) totalEntries / currentValue);
+    static int computeEntriesToEvict(long currentValue, long quotaLimit, long totalEntries) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

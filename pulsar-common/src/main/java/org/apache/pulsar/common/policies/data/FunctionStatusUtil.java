@@ -22,7 +22,8 @@ import java.io.IOException;
 import org.apache.pulsar.common.util.ObjectMapperFactory;
 
 public class FunctionStatusUtil {
+
     public static FunctionStatus decode(String json) throws IOException {
-        return ObjectMapperFactory.getMapper().reader().readValue(json, FunctionStatus.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

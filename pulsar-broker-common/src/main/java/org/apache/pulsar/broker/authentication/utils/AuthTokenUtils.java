@@ -47,32 +47,19 @@ import org.apache.pulsar.client.api.url.URL;
 public class AuthTokenUtils {
 
     public static SecretKey createSecretKey(SignatureAlgorithm signatureAlgorithm) {
-        return Keys.secretKeyFor(signatureAlgorithm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SecretKey decodeSecretKey(byte[] secretKey) {
-        return Keys.hmacShaKeyFor(secretKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PrivateKey decodePrivateKey(byte[] key, SignatureAlgorithm algType) throws IOException {
-        try {
-            PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(key);
-            KeyFactory kf = KeyFactory.getInstance(keyTypeForSignatureAlgorithm(algType));
-            return kf.generatePrivate(spec);
-        } catch (Exception e) {
-            throw new IOException("Failed to decode private key", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public static PublicKey decodePublicKey(byte[] key, SignatureAlgorithm algType) throws IOException {
-        try {
-            X509EncodedKeySpec spec = new X509EncodedKeySpec(key);
-            KeyFactory kf = KeyFactory.getInstance(keyTypeForSignatureAlgorithm(algType));
-            return kf.generatePublic(spec);
-        } catch (Exception e) {
-            throw new IOException("Failed to decode public key", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String keyTypeForSignatureAlgorithm(SignatureAlgorithm alg) {
@@ -87,51 +74,18 @@ public class AuthTokenUtils {
     }
 
     public static String encodeKeyBase64(Key key) {
-        return Encoders.BASE64.encode(key.getEncoded());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String createToken(Key signingKey, String subject, Optional<Date> expiryTime,
-                                     Optional<Map<String, Object>> headers) {
-        JwtBuilder builder = Jwts.builder()
-                .setSubject(subject)
-                .signWith(signingKey);
-
-        expiryTime.ifPresent(builder::setExpiration);
-        headers.ifPresent(builder::setHeaderParams);
-
-        return builder.compact();
+    public static String createToken(Key signingKey, String subject, Optional<Date> expiryTime, Optional<Map<String, Object>> headers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String createToken(Key signingKey, String subject, Optional<Date> expiryTime) {
-        return createToken(signingKey, subject, expiryTime, Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static byte[] readKeyFromUrl(String keyConfUrl) throws IOException {
-        if (keyConfUrl.startsWith("data:") || keyConfUrl.startsWith("file:")) {
-            try {
-                if (keyConfUrl.startsWith("file:")) {
-                    keyConfUrl = keyConfUrl.trim();
-                }
-                return IOUtils.toByteArray(URL.createURL(keyConfUrl));
-            } catch (IOException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new IOException(e);
-            }
-        } else if (Files.exists(Paths.get(keyConfUrl))) {
-            // Assume the key content was passed in a valid file path
-            return Files.readAllBytes(Paths.get(keyConfUrl));
-        } else if (Base64.isBase64(keyConfUrl.getBytes())) {
-            // Assume the key content was passed in base64
-            try {
-                return Decoders.BASE64.decode(keyConfUrl);
-            } catch (DecodingException e) {
-                String msg = "Illegal base64 character or Key file " + keyConfUrl + " doesn't exist";
-                throw new IOException(msg, e);
-            }
-        } else {
-            String msg = "Secret/Public Key file " + keyConfUrl + " doesn't exist";
-            throw new IllegalArgumentException(msg);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

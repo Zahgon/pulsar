@@ -37,77 +37,43 @@ public class RedisAbstractConfig implements Serializable {
 
     private static final long serialVersionUID = -7860917032537872317L;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "A comma separated list of Redis hosts to connect to")
+    @FieldDoc(required = true, defaultValue = "", help = "A comma separated list of Redis hosts to connect to")
     private String redisHosts;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "",
-        sensitive = true,
-        help = "The password used to connect to Redis")
+    @FieldDoc(required = false, defaultValue = "", sensitive = true, help = "The password used to connect to Redis")
     private String redisPassword;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "0",
-        help = "The Redis database to connect to")
+    @FieldDoc(required = true, defaultValue = "0", help = "The Redis database to connect to")
     private int redisDatabase = 0;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "Standalone",
-        help = "The client mode to use when interacting with the Redis cluster. Possible values [Standalone, Cluster]")
+    @FieldDoc(required = false, defaultValue = "Standalone", help = "The client mode to use when interacting with the Redis cluster. Possible values [Standalone, Cluster]")
     private String clientMode = "Standalone";
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "true",
-        help = "Flag to determine if the Redis client should automatically reconnect")
+    @FieldDoc(required = false, defaultValue = "true", help = "Flag to determine if the Redis client should automatically reconnect")
     private boolean autoReconnect = true;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "2147483647",
-        help = "The maximum number of queued requests to Redis")
+    @FieldDoc(required = false, defaultValue = "2147483647", help = "The maximum number of queued requests to Redis")
     private int requestQueue = 2147483647;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "false",
-        help = "Flag to enable TCP no delay should be used")
+    @FieldDoc(required = false, defaultValue = "false", help = "Flag to enable TCP no delay should be used")
     private boolean tcpNoDelay = false;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "false",
-        help = "Flag to enable a keepalive to Redis")
+    @FieldDoc(required = false, defaultValue = "false", help = "Flag to enable a keepalive to Redis")
     private boolean keepAlive = false;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "10000",
-        help = "The amount of time in milliseconds to wait before timing out when connecting")
+    @FieldDoc(required = false, defaultValue = "10000", help = "The amount of time in milliseconds to wait before timing out when connecting")
     private long connectTimeout = 10000L;
 
     public void validate() {
-        Preconditions.checkNotNull(clientMode, "clientMode property not set.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public enum ClientMode {
-        STANDALONE,
-        CLUSTER
+
+        STANDALONE, CLUSTER
     }
 
     public List<HostAndPort> getHostAndPorts() {
-        List<HostAndPort> hostAndPorts = Lists.newArrayList();
-        String[] hosts = StringUtils.split(redisHosts, ",");
-        for (String host : hosts) {
-            HostAndPort hostAndPort = HostAndPort.fromString(host);
-            hostAndPorts.add(hostAndPort);
-        }
-        return hostAndPorts;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

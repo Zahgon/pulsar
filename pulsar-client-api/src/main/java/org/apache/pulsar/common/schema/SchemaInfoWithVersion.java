@@ -44,7 +44,7 @@ public class SchemaInfoWithVersion {
     private SchemaInfo schemaInfo;
 
     @Override
-    public String toString(){
-        return DefaultImplementation.getDefaultImplementation().jsonifySchemaInfoWithVersion(this);
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

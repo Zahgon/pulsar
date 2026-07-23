@@ -26,6 +26,7 @@ import java.util.List;
  * @param <T> The type of Event in the window (e.g. Tuple).
  */
 public interface WindowLifecycleListener<T> {
+
     /**
      * Called on expiry of events from the window due to {@link EvictionPolicy}.
      *
@@ -33,16 +34,7 @@ public interface WindowLifecycleListener<T> {
      */
     void onExpiry(List<T> events);
 
-    /**
-     * Called on activation of the window due to the {@link TriggerPolicy}.
-     *
-     * @param events the list of current events in the window.
-     * @param newEvents the newly added events since last activation.
-     * @param expired the expired events since last activation.
-     * @param referenceTime the reference (event or processing) time that resulted in activation
-     */
-    default void onActivation(List<T> events, List<T> newEvents, List<T> expired, Long
-            referenceTime) {
-        throw new UnsupportedOperationException("Not implemented");
+    default void onActivation(List<T> events, List<T> newEvents, List<T> expired, Long referenceTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -26,29 +26,24 @@ import org.apache.pulsar.client.impl.schema.AbstractStructSchema;
 import org.apache.pulsar.common.schema.SchemaInfo;
 
 /**
- *
  * A minimal abstract generic schema representation for support Un-AvroBasedGenericSchema.
- *
  */
-abstract class AbstractGenericSchema extends AbstractStructSchema<GenericRecord>
-        implements GenericSchema<GenericRecord> {
+abstract class AbstractGenericSchema extends AbstractStructSchema<GenericRecord> implements GenericSchema<GenericRecord> {
 
     protected List<Field> fields;
+
     // the flag controls whether to use the provided schema as reader schema
     // to decode the messages. In `AUTO_CONSUME` mode, setting this flag to `false`
     // allows decoding the messages using the schema associated with the messages.
     protected final boolean useProvidedSchemaAsReaderSchema;
 
-    protected AbstractGenericSchema(SchemaInfo schemaInfo,
-                                    boolean useProvidedSchemaAsReaderSchema) {
+    protected AbstractGenericSchema(SchemaInfo schemaInfo, boolean useProvidedSchemaAsReaderSchema) {
         super(schemaInfo);
         this.useProvidedSchemaAsReaderSchema = useProvidedSchemaAsReaderSchema;
     }
 
     @Override
     public List<Field> getFields() {
-        return fields;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-
 }

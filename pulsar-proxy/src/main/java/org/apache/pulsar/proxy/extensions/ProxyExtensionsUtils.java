@@ -41,114 +41,24 @@ class ProxyExtensionsUtils {
 
     static final String PROXY_EXTENSION_DEFINITION_FILE = "pulsar-proxy-extension.yml";
 
-    /**
-     * Retrieve the extension definition from the provided handler nar package.
-     *
-     * @param narPath the path to the extension NAR package
-     * @return the extension definition
-     * @throws IOException when fail to load the extension or get the definition
-     */
-    public static ProxyExtensionDefinition getProxyExtensionDefinition(String narPath, String narExtractionDirectory)
-            throws IOException {
-        try (NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(new File(narPath))
-                .extractionDirectory(narExtractionDirectory)
-                .build();) {
-            return getProxyExtensionDefinition(ncl);
-        }
+    public static ProxyExtensionDefinition getProxyExtensionDefinition(String narPath, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static ProxyExtensionDefinition getProxyExtensionDefinition(NarClassLoader ncl) throws IOException {
         String configStr = ncl.getServiceDefinition(PROXY_EXTENSION_DEFINITION_FILE);
-
-        return ObjectMapperFactory.getYamlMapper().reader().readValue(
-            configStr, ProxyExtensionDefinition.class
-        );
+        return ObjectMapperFactory.getYamlMapper().reader().readValue(configStr, ProxyExtensionDefinition.class);
     }
 
-    /**
-     * Search and load the available extensions.
-     *
-     * @param extensionsDirectory the directory where all the extensions are stored
-     * @return a collection of extensions
-     * @throws IOException when fail to load the available extensions from the provided directory.
-     */
-    public static ExtensionsDefinitions searchForExtensions(String extensionsDirectory,
-                                                            String narExtractionDirectory) throws IOException {
-        Path path = Paths.get(extensionsDirectory).toAbsolutePath().normalize();
-        log.info("Searching for extensions in {}", path);
-
-        ExtensionsDefinitions extensions = new ExtensionsDefinitions();
-        if (!path.toFile().exists()) {
-            log.warn("extension directory not found");
-            return extensions;
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
-            for (Path archive : stream) {
-                try {
-                    ProxyExtensionDefinition phDef =
-                        ProxyExtensionsUtils.getProxyExtensionDefinition(archive.toString(), narExtractionDirectory);
-                    log.info("Found extension from {} : {}", archive, phDef);
-
-                    checkArgument(StringUtils.isNotBlank(phDef.getName()));
-                    checkArgument(StringUtils.isNotBlank(phDef.getExtensionClass()));
-
-                    ProxyExtensionMetadata metadata = new ProxyExtensionMetadata();
-                    metadata.setDefinition(phDef);
-                    metadata.setArchivePath(archive);
-
-                    extensions.extensions().put(phDef.getName(), metadata);
-                } catch (Throwable t) {
-                    log.warn("Failed to load connector from {}."
-                        + " It is OK however if you want to use this extension,"
-                        + " please make sure you put the correct extension NAR"
-                        + " package in the extensions directory.", archive, t);
-                }
-            }
-        }
-
-        return extensions;
+    public static ExtensionsDefinitions searchForExtensions(String extensionsDirectory, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Load the extension according to the handler definition.
-     *
-     * @param metadata the extension definition.
-     * @return
-     */
-    static ProxyExtensionWithClassLoader load(ProxyExtensionMetadata metadata,
-                                              String narExtractionDirectory) throws IOException {
-        final File narFile = metadata.getArchivePath().toAbsolutePath().normalize().toFile();
-        NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(narFile)
-                .parentClassLoader(ProxyExtension.class.getClassLoader())
-                .extractionDirectory(narExtractionDirectory)
-                .build();
-
-        ProxyExtensionDefinition phDef = getProxyExtensionDefinition(ncl);
-        if (StringUtils.isBlank(phDef.getExtensionClass())) {
-            throw new IOException("extension `" + phDef.getName() + "` does NOT provide a protocol"
-                + " handler implementation");
-        }
-
-        try {
-            Class extensionClass = ncl.loadClass(phDef.getExtensionClass());
-            Object extension = extensionClass.newInstance();
-            if (!(extension instanceof ProxyExtension)) {
-                throw new IOException("Class " + phDef.getExtensionClass()
-                    + " does not implement extension interface");
-            }
-            ProxyExtension ph = (ProxyExtension) extension;
-            return new ProxyExtensionWithClassLoader(ph, ncl);
-        } catch (Throwable t) {
-            rethrowIOException(t);
-            return null;
-        }
+    static ProxyExtensionWithClassLoader load(ProxyExtensionMetadata metadata, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void rethrowIOException(Throwable cause)
-            throws IOException {
+    private static void rethrowIOException(Throwable cause) throws IOException {
         if (cause instanceof IOException) {
             throw (IOException) cause;
         } else if (cause instanceof RuntimeException) {
@@ -159,5 +69,4 @@ class ProxyExtensionsUtils {
             throw new IOException(cause.getMessage(), cause);
         }
     }
-
 }

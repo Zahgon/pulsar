@@ -44,131 +44,100 @@ public class CmdClusters extends CmdBase {
 
     @Command(description = "List the existing clusters")
     private class List extends CliCommand {
-        @Option(names = {"-c", "--current"},
-                description = "Print the current cluster with (*)", required = false, defaultValue = "false")
+
+        @Option(names = { "-c", "--current" }, description = "Print the current cluster with (*)", required = false, defaultValue = "false")
         private boolean current;
 
         void run() throws Exception {
-            java.util.List<String> clusters = getAdmin().clusters().getClusters();
-            String clusterName = getAdmin().brokers().getRuntimeConfigurations().get("clusterName");
-            final java.util.List<String> result = clusters.stream().map(c ->
-                    c.equals(clusterName) ? (current ? c + "(*)" : c) : c
-            ).collect(Collectors.toList());
-            print(result);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the configuration data for the specified cluster")
     private class Get extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
         @Override
         void run() throws Exception {
-            print(getAdmin().clusters().getCluster(cluster));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Provisions a new cluster. This operation requires Pulsar super-user privileges")
     private class Create extends CliCommand {
+
         @ArgGroup(exclusive = false)
         ClusterDetails clusterDetails = new ClusterDetails();
 
         @Override
         void run() throws PulsarAdminException, IOException {
-            getAdmin().clusters().createCluster(clusterDetails.clusterName, clusterDetails.getClusterData());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     protected static void validateClusterData(ClusterData clusterData) {
-        if (clusterData.isBrokerClientTlsEnabled()) {
-            if (clusterData.isBrokerClientTlsEnabledWithKeyStore()) {
-                if (StringUtils.isAnyBlank(clusterData.getBrokerClientTlsTrustStoreType(),
-                        clusterData.getBrokerClientTlsTrustStore(),
-                        clusterData.getBrokerClientTlsTrustStorePassword())) {
-                    throw new RuntimeException(
-                            "You must specify tls-trust-store-type, tls-trust-store and tls-trust-store-pwd"
-                                    + " when enable tls-enable-keystore");
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Command(description = "Update the configuration for a cluster")
     private class Update extends CliCommand {
+
         @ArgGroup(exclusive = false)
         ClusterDetails clusterDetails = new ClusterDetails();
 
         @Override
         void run() throws PulsarAdminException, IOException {
-            getAdmin().clusters().updateCluster(clusterDetails.clusterName, clusterDetails.getClusterData());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     @Command(description = "Deletes an existing cluster")
     private class Delete extends CliCommand {
+
         @Parameters(description = "cluster-name", index = "0", arity = "1")
         private String cluster;
 
-        @Option(names = {"-a", "--all"},
-                description = "Delete all data (tenants) of the cluster", required = false, defaultValue = "false")
+        @Option(names = { "-a", "--all" }, description = "Delete all data (tenants) of the cluster", required = false, defaultValue = "false")
         private boolean deleteAll;
 
         @Override
         void run() throws PulsarAdminException {
-            if (deleteAll) {
-                for (String tenant : getAdmin().tenants().getTenants()) {
-                    for (String namespace : getAdmin().namespaces().getNamespaces(tenant)) {
-                        // Partitioned topic's schema must be deleted by deletePartitionedTopic()
-                        // but not delete() for each partition
-                        for (String topic : getAdmin().topics().getPartitionedTopicList(namespace)) {
-                            getAdmin().topics().deletePartitionedTopic(topic, true, true);
-                        }
-                        for (String topic : getAdmin().topics().getList(namespace)) {
-                            getAdmin().topics().delete(topic, true, true);
-                        }
-                        getAdmin().namespaces().deleteNamespace(namespace, true);
-                    }
-                    getAdmin().tenants().deleteTenant(tenant);
-                }
-            }
-
-            getAdmin().clusters().deleteCluster(cluster);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Update peer cluster names")
     private class UpdatePeerClusters extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
-        @Option(names = "--peer-clusters", description = "Comma separated peer-cluster names "
-                + "[Pass empty string \"\" to delete list]", required = true)
+        @Option(names = "--peer-clusters", description = "Comma separated peer-cluster names " + "[Pass empty string \"\" to delete list]", required = true)
         private String peerClusterNames;
 
         @Override
         void run() throws PulsarAdminException {
-            java.util.LinkedHashSet<String> clusters = StringUtils.isBlank(peerClusterNames) ? null
-                    : Sets.newLinkedHashSet(Arrays.asList(peerClusterNames.split(",")));
-            getAdmin().clusters().updatePeerClusterNames(cluster, clusters);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the cluster migration configuration data for the specified cluster")
     private class GetClusterMigration extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
         @Override
         void run() throws PulsarAdminException {
-            print(getAdmin().clusters().getClusterMigration(cluster));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Update cluster migration")
     private class UpdateClusterMigration extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
@@ -178,8 +147,7 @@ public class CmdClusters extends CmdBase {
         @Option(names = "--service-url", description = "New migrated cluster service url")
         private String serviceUrl;
 
-        @Option(names = "--service-url-secure",
-                description = "New migrated cluster service url secure")
+        @Option(names = "--service-url-secure", description = "New migrated cluster service url secure")
         private String serviceUrlTls;
 
         @Option(names = "--broker-url", description = "New migrated cluster broker service url")
@@ -190,8 +158,7 @@ public class CmdClusters extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            ClusterUrl clusterUrl = new ClusterUrl(serviceUrl, serviceUrlTls, brokerServiceUrl, brokerServiceUrlTls);
-            getAdmin().clusters().updateClusterMigration(cluster, migrated, clusterUrl);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -203,13 +170,13 @@ public class CmdClusters extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            print(getAdmin().clusters().getPeerClusterNames(cluster));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-
     @Command(description = "Create a new failure-domain for a cluster. updates it if already created.")
     private class CreateFailureDomain extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
@@ -221,15 +188,13 @@ public class CmdClusters extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            FailureDomain domain = FailureDomainImpl.builder()
-                    .brokers((isNotBlank(brokerList) ? Sets.newHashSet(brokerList.split(",")) : null))
-                    .build();
-            getAdmin().clusters().createFailureDomain(cluster, domainName, domain);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Update failure-domain for a cluster. Creates a new one if not exist.")
     private class UpdateFailureDomain extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
@@ -241,15 +206,13 @@ public class CmdClusters extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            FailureDomain domain = FailureDomainImpl.builder()
-                    .brokers((isNotBlank(brokerList) ? Sets.newHashSet(brokerList.split(",")) : null))
-                    .build();
-            getAdmin().clusters().updateFailureDomain(cluster, domainName, domain);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Deletes an existing failure-domain")
     private class DeleteFailureDomain extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
@@ -258,23 +221,25 @@ public class CmdClusters extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            getAdmin().clusters().deleteFailureDomain(cluster, domainName);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "List the existing failure-domains for a cluster")
     private class ListFailureDomains extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
         @Override
         void run() throws PulsarAdminException {
-            print(getAdmin().clusters().getFailureDomains(cluster));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the configuration brokers of a failure-domain")
     private class GetFailureDomain extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
@@ -283,11 +248,12 @@ public class CmdClusters extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            print(getAdmin().clusters().getFailureDomain(cluster, domainName));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static class ClusterDetails {
+
         @Parameters(description = "cluster-name", arity = "1")
         protected String clusterName;
 
@@ -300,12 +266,10 @@ public class CmdClusters extends CmdBase {
         @Option(names = "--broker-url", description = "broker-service-url", required = false)
         protected String brokerServiceUrl;
 
-        @Option(names = "--broker-url-secure",
-                description = "broker-service-url for secure connection", required = false)
+        @Option(names = "--broker-url-secure", description = "broker-service-url for secure connection", required = false)
         protected String brokerServiceUrlTls;
 
-        @Option(names = "--proxy-url",
-                description = "Proxy-service url when client would like to connect to broker via proxy.")
+        @Option(names = "--proxy-url", description = "Proxy-service url when client would like to connect to broker via proxy.")
         protected String proxyServiceUrl;
 
         @Option(names = "--auth-plugin", description = "authentication plugin", required = false)
@@ -314,8 +278,7 @@ public class CmdClusters extends CmdBase {
         @Option(names = "--auth-parameters", description = "authentication parameters", required = false)
         protected String authenticationParameters;
 
-        @Option(names = "--proxy-protocol",
-                description = "protocol to decide type of proxy routing eg: SNI", required = false)
+        @Option(names = "--proxy-protocol", description = "protocol to decide type of proxy routing eg: SNI", required = false)
         protected ProxyProtocol proxyProtocol;
 
         @Option(names = "--tls-enable", description = "Enable tls connection", required = false)
@@ -324,145 +287,50 @@ public class CmdClusters extends CmdBase {
         @Option(names = "--tls-allow-insecure", description = "Allow insecure tls connection", required = false)
         protected Boolean tlsAllowInsecureConnection;
 
-        @Option(names = "--tls-enable-keystore",
-                description = "Whether use KeyStore type to authenticate", required = false)
+        @Option(names = "--tls-enable-keystore", description = "Whether use KeyStore type to authenticate", required = false)
         protected Boolean brokerClientTlsEnabledWithKeyStore;
 
-        @Option(names = "--tls-trust-store-type",
-                description = "TLS TrustStore type configuration for internal client eg: JKS", required = false)
+        @Option(names = "--tls-trust-store-type", description = "TLS TrustStore type configuration for internal client eg: JKS", required = false)
         protected String brokerClientTlsTrustStoreType;
 
-        @Option(names = "--tls-trust-store",
-                description = "TLS TrustStore path for internal client", required = false)
+        @Option(names = "--tls-trust-store", description = "TLS TrustStore path for internal client", required = false)
         protected String brokerClientTlsTrustStore;
 
-        @Option(names = "--tls-trust-store-pwd",
-                description = "TLS TrustStore password for internal client", required = false)
+        @Option(names = "--tls-trust-store-pwd", description = "TLS TrustStore password for internal client", required = false)
         protected String brokerClientTlsTrustStorePassword;
 
-        @Option(names = "--tls-key-store-type",
-                description = "TLS TrustStore type configuration for internal client eg: JKS", required = false)
+        @Option(names = "--tls-key-store-type", description = "TLS TrustStore type configuration for internal client eg: JKS", required = false)
         protected String brokerClientTlsKeyStoreType;
 
-        @Option(names = "--tls-key-store",
-                description = "TLS KeyStore path for internal client", required = false)
+        @Option(names = "--tls-key-store", description = "TLS KeyStore path for internal client", required = false)
         protected String brokerClientTlsKeyStore;
 
-        @Option(names = "--tls-key-store-pwd",
-                description = "TLS KeyStore password for internal client", required = false)
+        @Option(names = "--tls-key-store-pwd", description = "TLS KeyStore password for internal client", required = false)
         protected String brokerClientTlsKeyStorePassword;
 
-        @Option(names = "--tls-trust-certs-filepath",
-                description = "path for the trusted TLS certificate file", required = false)
+        @Option(names = "--tls-trust-certs-filepath", description = "path for the trusted TLS certificate file", required = false)
         protected String brokerClientTrustCertsFilePath;
 
-        @Option(names = "--tls-key-filepath",
-                description = "path for the TLS private key file", required = false)
+        @Option(names = "--tls-key-filepath", description = "path for the TLS private key file", required = false)
         protected String brokerClientKeyFilePath;
 
-        @Option(names = "--tls-certs-filepath",
-                description = "path for the TLS certificate file", required = false)
+        @Option(names = "--tls-certs-filepath", description = "path for the TLS certificate file", required = false)
         protected String brokerClientCertificateFilePath;
 
-        @Option(names = "--tls-factory-plugin",
-                description = "TLS Factory Plugin to be used to generate SSL Context and SSL Engine")
+        @Option(names = "--tls-factory-plugin", description = "TLS Factory Plugin to be used to generate SSL Context and SSL Engine")
         protected String brokerClientSslFactoryPlugin;
 
-        @Option(names = "--tls-factory-plugin-params",
-                description = "Parameters used by the TLS Factory Plugin")
+        @Option(names = "--tls-factory-plugin-params", description = "Parameters used by the TLS Factory Plugin")
         protected String brokerClientSslFactoryPluginParams;
 
-        @Option(names = "--listener-name",
-                description = "listenerName when client would like to connect to cluster", required = false)
+        @Option(names = "--listener-name", description = "listenerName when client would like to connect to cluster", required = false)
         protected String listenerName;
 
-        @Option(names = "--cluster-config-file", description = "The path to a YAML config file specifying the "
-                + "cluster's configuration")
+        @Option(names = "--cluster-config-file", description = "The path to a YAML config file specifying the " + "cluster's configuration")
         protected String clusterConfigFile;
 
         protected ClusterData getClusterData() throws IOException {
-            ClusterData.Builder builder;
-            if (null != clusterConfigFile) {
-                builder = CmdUtils.loadConfig(clusterConfigFile, ClusterDataImpl.ClusterDataImplBuilder.class);
-            } else {
-                builder = ClusterData.builder();
-            }
-
-            if (serviceUrl != null) {
-                builder.serviceUrl(serviceUrl);
-            }
-            if (serviceUrlTls != null) {
-                builder.serviceUrlTls(serviceUrlTls);
-            }
-            if (brokerServiceUrl != null) {
-                builder.brokerServiceUrl(brokerServiceUrl);
-            }
-            if (brokerServiceUrlTls != null) {
-                builder.brokerServiceUrlTls(brokerServiceUrlTls);
-            }
-            if (proxyServiceUrl != null) {
-                builder.proxyServiceUrl(proxyServiceUrl);
-            }
-            if (authenticationPlugin != null) {
-                builder.authenticationPlugin(authenticationPlugin);
-            }
-            if (authenticationParameters != null) {
-                builder.authenticationParameters(authenticationParameters);
-            }
-            if (proxyProtocol != null) {
-                builder.proxyProtocol(proxyProtocol);
-            }
-            if (brokerClientTlsEnabled != null) {
-                builder.brokerClientTlsEnabled(brokerClientTlsEnabled);
-            }
-            if (tlsAllowInsecureConnection != null) {
-                builder.tlsAllowInsecureConnection(tlsAllowInsecureConnection);
-            }
-            if (brokerClientTlsEnabledWithKeyStore != null) {
-                builder.brokerClientTlsEnabledWithKeyStore(brokerClientTlsEnabledWithKeyStore);
-            }
-            if (brokerClientTlsTrustStoreType != null) {
-                builder.brokerClientTlsTrustStoreType(brokerClientTlsTrustStoreType);
-            }
-            if (brokerClientTlsTrustStore != null) {
-                builder.brokerClientTlsTrustStore(brokerClientTlsTrustStore);
-            }
-            if (brokerClientTlsTrustStorePassword != null) {
-                builder.brokerClientTlsTrustStorePassword(brokerClientTlsTrustStorePassword);
-            }
-            if (brokerClientTlsKeyStoreType != null) {
-                builder.brokerClientTlsKeyStoreType(brokerClientTlsKeyStoreType);
-            }
-            if (brokerClientTlsKeyStore != null) {
-                builder.brokerClientTlsKeyStore(brokerClientTlsKeyStore);
-            }
-            if (brokerClientTlsKeyStorePassword != null) {
-                builder.brokerClientTlsKeyStorePassword(brokerClientTlsKeyStorePassword);
-            }
-            if (brokerClientTrustCertsFilePath != null) {
-                builder.brokerClientTrustCertsFilePath(brokerClientTrustCertsFilePath);
-            }
-            if (brokerClientKeyFilePath != null) {
-                builder.brokerClientKeyFilePath(brokerClientKeyFilePath);
-            }
-            if (brokerClientCertificateFilePath != null) {
-                builder.brokerClientCertificateFilePath(brokerClientCertificateFilePath);
-            }
-            if (StringUtils.isNotBlank(brokerClientSslFactoryPlugin)) {
-                builder.brokerClientSslFactoryPlugin(brokerClientSslFactoryPlugin);
-            }
-            if (StringUtils.isNotBlank(brokerClientSslFactoryPluginParams)) {
-                builder.brokerClientSslFactoryPluginParams(brokerClientSslFactoryPluginParams);
-            }
-
-            if (listenerName != null) {
-                builder.listenerName(listenerName);
-            }
-
-            ClusterData clusterData = builder.build();
-            validateClusterData(clusterData);
-
-            return clusterData;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -483,5 +351,4 @@ public class CmdClusters extends CmdBase {
         addCommand("delete-failure-domain", new DeleteFailureDomain());
         addCommand("list-failure-domains", new ListFailureDomains());
     }
-
 }

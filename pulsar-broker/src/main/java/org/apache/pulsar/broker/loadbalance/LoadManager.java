@@ -48,6 +48,7 @@ import org.slf4j.LoggerFactory;
  * Concrete Load Manager is also return the least loaded broker that should own the new namespace.
  */
 public interface LoadManager {
+
     Logger LOG = LoggerFactory.getLogger(LoadManager.class);
 
     String LOADBALANCE_BROKERS_ROOT = "/loadbalance/brokers";
@@ -55,7 +56,7 @@ public interface LoadManager {
     void start() throws PulsarServerException;
 
     default boolean started() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -68,13 +69,12 @@ public interface LoadManager {
      */
     Optional<ResourceUnit> getLeastLoaded(ServiceUnitId su) throws Exception;
 
-    default CompletableFuture<Optional<LookupResult>> findBrokerServiceUrl(
-            Optional<ServiceUnitId> topic, ServiceUnitId bundle, LookupOptions options) {
-        throw new UnsupportedOperationException();
+    default CompletableFuture<Optional<LookupResult>> findBrokerServiceUrl(Optional<ServiceUnitId> topic, ServiceUnitId bundle, LookupOptions options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default CompletableFuture<Boolean> checkOwnershipAsync(Optional<ServiceUnitId> topic, ServiceUnitId bundle) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -92,12 +92,8 @@ public interface LoadManager {
      */
     void writeLoadReportOnZookeeper() throws Exception;
 
-    /**
-     * Publish the current load report on ZK, forced or not.
-     * By default, rely on method writeLoadReportOnZookeeper().
-     */
     default void writeLoadReportOnZookeeper(boolean force) throws Exception {
-        writeLoadReportOnZookeeper();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -151,31 +147,6 @@ public interface LoadManager {
     void initialize(PulsarService pulsar);
 
     static LoadManager create(final PulsarService pulsar) {
-        final ServiceConfiguration conf = pulsar.getConfiguration();
-
-        String loadManagerClassName = conf.getLoadManagerClassName();
-        if (StringUtils.isBlank(loadManagerClassName)) {
-            loadManagerClassName = SimpleLoadManagerImpl.class.getName();
-        }
-
-        // Assume there is a constructor with one argument of PulsarService.
-        final Object loadManagerInstance = Reflections.createInstance(loadManagerClassName,
-                Thread.currentThread().getContextClassLoader());
-        if (loadManagerInstance instanceof LoadManager casted) {
-            casted.initialize(pulsar);
-            return casted;
-        } else if (loadManagerInstance instanceof ModularLoadManager modularLoadManager) {
-            final LoadManager casted = new ModularLoadManagerWrapper(modularLoadManager);
-            casted.initialize(pulsar);
-            return casted;
-        } else if (loadManagerInstance instanceof ExtensibleLoadManager) {
-            final LoadManager casted =
-                    new ExtensibleLoadManagerWrapper((ExtensibleLoadManagerImpl) loadManagerInstance);
-            casted.initialize(pulsar);
-            return casted;
-        } else {
-            throw new IllegalArgumentException(loadManagerClassName + " is not a supported LoadManager");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

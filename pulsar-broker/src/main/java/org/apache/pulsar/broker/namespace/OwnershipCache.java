@@ -94,18 +94,7 @@ public class OwnershipCache {
 
         @Override
         public CompletableFuture<OwnedBundle> asyncLoad(NamespaceBundle namespaceBundle, Executor executor) {
-            return lockManager.acquireLock(ServiceUnitUtils.path(namespaceBundle), selfOwnerInfo)
-                    .thenApply(rl -> {
-                        locallyAcquiredLocks.put(namespaceBundle, rl);
-                        rl.getLockExpiredFuture()
-                                .thenRun(() -> {
-                                    log.info("Resource lock for {} has expired", rl.getPath());
-                                    namespaceService.unloadNamespaceBundle(namespaceBundle);
-                                    invalidateLocalOwnerCache(namespaceBundle);
-                                    namespaceService.onNamespaceBundleUnload(namespaceBundle);
-                                });
-                        return new OwnedBundle(namespaceBundle);
-                    });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -122,184 +111,53 @@ public class OwnershipCache {
         // At this moment, the variables "webServiceAddress" and "webServiceAddressTls" and so on have not been
         // initialized, so we will get an empty "selfOwnerInfo" and an empty "selfOwnerInfoDisabled" here.
         // But do not worry, these two fields will be set by the method "refreshSelfOwnerInfo" soon.
-        this.selfOwnerInfo = new NamespaceEphemeralData(ownerBrokerUrl, ownerBrokerUrlTls,
-                pulsar.getWebServiceAddress(), pulsar.getWebServiceAddressTls(),
-                false, pulsar.getAdvertisedListeners());
-        this.selfOwnerInfoDisabled = new NamespaceEphemeralData(ownerBrokerUrl, ownerBrokerUrlTls,
-                pulsar.getWebServiceAddress(), pulsar.getWebServiceAddressTls(),
-                true, pulsar.getAdvertisedListeners());
+        this.selfOwnerInfo = new NamespaceEphemeralData(ownerBrokerUrl, ownerBrokerUrlTls, pulsar.getWebServiceAddress(), pulsar.getWebServiceAddressTls(), false, pulsar.getAdvertisedListeners());
+        this.selfOwnerInfoDisabled = new NamespaceEphemeralData(ownerBrokerUrl, ownerBrokerUrlTls, pulsar.getWebServiceAddress(), pulsar.getWebServiceAddressTls(), true, pulsar.getAdvertisedListeners());
         this.lockManager = pulsar.getCoordinationService().getLockManager(NamespaceEphemeralData.class);
         this.locallyAcquiredLocks = new ConcurrentHashMap<>();
         // ownedBundlesCache contains all namespaces that are owned by the local broker
-        this.ownedBundlesCache = Caffeine.newBuilder()
-                .executor(MoreExecutors.directExecutor())
-                .recordStats()
-                .buildAsync(new OwnedServiceUnitCacheLoader());
+        this.ownedBundlesCache = Caffeine.newBuilder().executor(MoreExecutors.directExecutor()).recordStats().buildAsync(new OwnedServiceUnitCacheLoader());
         CacheMetricsCollector.CAFFEINE.addCache("owned-bundles", this.ownedBundlesCache);
     }
 
-    /**
-     * Check whether this broker owns given namespace bundle.
-     *
-     * @param bundle namespace bundle
-     * @return future that will complete with check result
-     */
     public CompletableFuture<Boolean> checkOwnershipAsync(NamespaceBundle bundle) {
-        Optional<CompletableFuture<OwnedBundle>> ownedBundleFuture = getOwnedBundleAsync(bundle);
-        if (!ownedBundleFuture.isPresent()) {
-            return CompletableFuture.completedFuture(false);
-        }
-        return ownedBundleFuture.get()
-                .thenApply(bd -> bd != null && bd.isActive());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Method to get the current owner of the <code>ServiceUnit</code>.
-     *
-     * @param suName
-     *            name of the <code>ServiceUnit</code>
-     * @return The ephemeral node data showing the current ownership info in <code>ZooKeeper</code>
-     * or empty if no ownership info is found
-     */
     public CompletableFuture<Optional<NamespaceEphemeralData>> getOwnerAsync(NamespaceBundle suName) {
-        CompletableFuture<OwnedBundle> ownedBundleFuture = ownedBundlesCache.getIfPresent(suName);
-        if (ownedBundleFuture != null) {
-            // Either we're the owners or we're trying to become the owner.
-            return ownedBundleFuture.thenApply(serviceUnit -> {
-                // We are the owner of the service unit
-                return Optional.of(serviceUnit.isActive() ? selfOwnerInfo : selfOwnerInfoDisabled);
-            });
-        }
-
-        // If we're not the owner, we need to check if anybody else is
-        String path = ServiceUnitUtils.path(suName);
-        return lockManager.readLock(path).thenCompose(owner -> {
-            // If the current broker is the owner, attempt to reacquire ownership to avoid cache loss.
-            if (owner.isPresent() && owner.get().equals(selfOwnerInfo)) {
-                log.warn("Detected ownership loss for broker [{}] on namespace bundle [{}]. "
-                                + "Attempting to reacquire ownership to maintain cache consistency.",
-                        selfOwnerInfo, suName);
-                try {
-                    return tryAcquiringOwnership(suName).thenApply(Optional::ofNullable);
-                } catch (Exception e) {
-                    log.error("Failed to reacquire ownership for namespace bundle [{}] on broker [{}]: {}",
-                            suName, selfOwnerInfo, e.getMessage(), e);
-                    return CompletableFuture.failedFuture(e);
-                }
-            }
-            return CompletableFuture.completedFuture(owner);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Method to get the current owner of the <code>NamespaceBundle</code>
-     * or set the local broker as the owner if absent.
-     *
-     * @param bundle
-     *            the <code>NamespaceBundle</code>
-     * @return The ephemeral node data showing the current ownership info in <code>ZooKeeper</code>
-     * @throws Exception
-     */
     public CompletableFuture<NamespaceEphemeralData> tryAcquiringOwnership(NamespaceBundle bundle) throws Exception {
-        if (!refreshSelfOwnerInfo()) {
-            return FutureUtil.failedFuture(
-                    new RuntimeException("Namespace service is not ready for acquiring ownership"));
-        }
-
-        LOG.info("Trying to acquire ownership of {}", bundle);
-
-        // Doing a get() on the ownedBundlesCache will trigger an async metadata write to acquire the lock over the
-        // service unit
-        return ownedBundlesCache.get(bundle)
-                .thenApply(namespaceBundle -> {
-            LOG.info("Successfully acquired ownership of {}", namespaceBundle);
-            namespaceService.onNamespaceBundleOwned(bundle);
-            return selfOwnerInfo;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Method to remove the ownership of local broker on the <code>NamespaceBundle</code>, if owned.
-     *
-     */
     public CompletableFuture<Void> removeOwnership(NamespaceBundle bundle) {
-        ResourceLock<NamespaceEphemeralData> lock = locallyAcquiredLocks.remove(bundle);
-        if (lock == null) {
-            // We don't own the specified bundle anymore
-            return CompletableFuture.completedFuture(null);
-        }
-
-        return lock.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Method to remove ownership of all owned bundles.
-     *
-     * @param bundles
-     *            <code>NamespaceBundles</code> to remove from ownership cache
-     */
     public CompletableFuture<Void> removeOwnership(NamespaceBundles bundles) {
-        List<CompletableFuture<Void>> allFutures = new ArrayList<>();
-        for (NamespaceBundle bundle : bundles.getBundles()) {
-            if (getOwnedBundle(bundle) == null) {
-                // continue
-                continue;
-            }
-            allFutures.add(this.removeOwnership(bundle));
-        }
-        return FutureUtil.waitForAll(allFutures);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    /**
-     * Method to access the map of all <code>ServiceUnit</code> objects owned by the local broker.
-     *
-     * @return a map of owned <code>ServiceUnit</code> objects
-     */
     public Map<NamespaceBundle, OwnedBundle> getOwnedBundles() {
-        return this.ownedBundlesCache.synchronous().asMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<NamespaceBundle, CompletableFuture<OwnedBundle>> getOwnedBundlesAsync() {
-        return ownedBundlesCache.asMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checked whether a particular bundle is currently owned by this broker.
-     *
-     * @param bundle
-     * @return
-     */
     public boolean isNamespaceBundleOwned(NamespaceBundle bundle) {
-        OwnedBundle ownedBundle = getOwnedBundle(bundle);
-        return ownedBundle != null && ownedBundle.isActive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the {@link OwnedBundle} instance from the local cache. Does not block.
-     *
-     * @param bundle
-     * @return
-     */
     public OwnedBundle getOwnedBundle(NamespaceBundle bundle) {
-        CompletableFuture<OwnedBundle> future = ownedBundlesCache.getIfPresent(bundle);
-
-        if (future != null && future.isDone() && !future.isCompletedExceptionally()) {
-            try {
-                return future.get(pulsar.getConfiguration().getMetadataStoreOperationTimeoutSeconds(),
-                        TimeUnit.SECONDS);
-            } catch (InterruptedException | TimeoutException e) {
-                throw new RuntimeException(e);
-            } catch (ExecutionException e) {
-                throw new RuntimeException(e.getCause());
-            }
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<CompletableFuture<OwnedBundle>> getOwnedBundleAsync(NamespaceBundle bundle) {
-        return Optional.ofNullable(ownedBundlesCache.getIfPresent(bundle));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -309,54 +167,34 @@ public class OwnershipCache {
      */
     @Deprecated
     public CompletableFuture<Void> disableOwnership(NamespaceBundle bundle) {
-        return updateBundleState(bundle, false)
-                .thenCompose(__ -> {
-                    ResourceLock<NamespaceEphemeralData> lock = locallyAcquiredLocks.get(bundle);
-                    if (lock == null) {
-                        return CompletableFuture.completedFuture(null);
-                    } else {
-                        return lock.updateValue(selfOwnerInfoDisabled);
-                    }
-                });
+        return updateBundleState(bundle, false).thenCompose(__ -> {
+            ResourceLock<NamespaceEphemeralData> lock = locallyAcquiredLocks.get(bundle);
+            if (lock == null) {
+                return CompletableFuture.completedFuture(null);
+            } else {
+                return lock.updateValue(selfOwnerInfoDisabled);
+            }
+        });
     }
 
-    /**
-     * Update bundle state in a local cache.
-     *
-     * @param bundle
-     * @throws Exception
-     */
     public CompletableFuture<Void> updateBundleState(NamespaceBundle bundle, boolean isActive) {
-        // Disable owned instance in local cache
-        CompletableFuture<OwnedBundle> f = ownedBundlesCache.getIfPresent(bundle);
-        if (f != null && f.isDone() && !f.isCompletedExceptionally()) {
-            return f.thenAccept(ob -> ob.setActive(isActive));
-        } else {
-            return CompletableFuture.completedFuture(null);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void invalidateLocalOwnerCache() {
-        this.ownedBundlesCache.synchronous().invalidateAll();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void invalidateLocalOwnerCache(NamespaceBundle namespaceBundle) {
-        this.ownedBundlesCache.synchronous().invalidate(namespaceBundle);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public Map<NamespaceBundle, ResourceLock<NamespaceEphemeralData>> getLocallyAcquiredLocks() {
-        return locallyAcquiredLocks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public synchronized boolean refreshSelfOwnerInfo() {
-        this.selfOwnerInfo = new NamespaceEphemeralData(pulsar.getBrokerServiceUrl(),
-                pulsar.getBrokerServiceUrlTls(), pulsar.getWebServiceAddress(),
-                pulsar.getWebServiceAddressTls(), false, pulsar.getAdvertisedListeners());
-        this.selfOwnerInfoDisabled = new NamespaceEphemeralData(pulsar.getBrokerServiceUrl(),
-                pulsar.getBrokerServiceUrlTls(), pulsar.getWebServiceAddress(),
-                pulsar.getWebServiceAddressTls(), true, pulsar.getAdvertisedListeners());
-        return selfOwnerInfo.getNativeUrl() != null || selfOwnerInfo.getNativeUrlTls() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

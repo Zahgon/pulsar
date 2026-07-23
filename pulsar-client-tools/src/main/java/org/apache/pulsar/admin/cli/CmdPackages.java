@@ -38,8 +38,6 @@ class CmdPackages extends CmdBase {
 
     public CmdPackages(Supplier<PulsarAdmin> admin) {
         super("packages", admin);
-
-
         addCommand("get-metadata", new GetMetadataCmd());
         addCommand("update-metadata", new UpdateMetadataCmd());
         addCommand("upload", new UploadCmd());
@@ -58,39 +56,40 @@ class CmdPackages extends CmdBase {
 
     @Command(description = "Get a package metadata information.")
     private class GetMetadataCmd extends CliCommand {
+
         @Parameters(description = "type://tenant/namespace/packageName@version", arity = "1")
         private String packageName;
 
         @Override
         void run() throws Exception {
-            print(getPackages().getMetadata(packageName));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Update a package metadata information.")
     private class UpdateMetadataCmd extends CliCommand {
+
         @Parameters(description = "type://tenant/namespace/packageName@version", arity = "1")
         private String packageName;
 
-        @Option(names = {"-d", "--description"}, description = "descriptions of a package", required = true)
+        @Option(names = { "-d", "--description" }, description = "descriptions of a package", required = true)
         private String description;
 
-        @Option(names = {"-c", "--contact"}, description = "contact info of a package")
+        @Option(names = { "-c", "--contact" }, description = "contact info of a package")
         private String contact;
 
-        @Option(names = {"--properties", "-P"}, description = "external information of a package")
+        @Option(names = { "--properties", "-P" }, description = "external information of a package")
         private Map<String, String> properties = new HashMap<>();
 
         @Override
         void run() throws Exception {
-            getPackages().updateMetadata(packageName, PackageMetadata.builder()
-                .description(description).contact(contact).properties(properties).build());
-            print(String.format("The metadata of the package '%s' updated successfully", packageName));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Upload a package")
     private class UploadCmd extends CliCommand {
+
         @Parameters(description = "type://tenant/namespace/packageName@version", arity = "1")
         private String packageName;
 
@@ -100,7 +99,7 @@ class CmdPackages extends CmdBase {
         @Option(names = "--contact", description = "contact information of a package")
         private String contact;
 
-        @Option(names = {"--properties", "-P"}, description = "external information of a package")
+        @Option(names = { "--properties", "-P" }, description = "external information of a package")
         private Map<String, String> properties = new HashMap<>();
 
         @Option(names = "--path", description = "file path of the package", required = true)
@@ -108,17 +107,13 @@ class CmdPackages extends CmdBase {
 
         @Override
         void run() throws Exception {
-            PackageMetadata metadata = PackageMetadata.builder()
-                .description(description)
-                .contact(contact)
-                .properties(properties).build();
-            getPackages().upload(metadata, packageName, path);
-            print(String.format("The package '%s' uploaded from path '%s' successfully", packageName, path));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Download a package")
     private class DownloadCmd extends CliCommand {
+
         @Parameters(description = "type://tenant/namespace/packageName@version", arity = "1")
         private String packageName;
 
@@ -127,25 +122,25 @@ class CmdPackages extends CmdBase {
 
         @Override
         void run() throws Exception {
-            getPackages().download(packageName, path);
-            print(String.format("The package '%s' downloaded to path '%s' successfully", packageName, path));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "List all versions of the given package")
     private class ListPackageVersionsCmd extends CliCommand {
-        @Parameters(description = "the package name you want to query, don't need to specify the package version. "
-                + "type://tenant/namespace/packageName", arity = "1")
+
+        @Parameters(description = "the package name you want to query, don't need to specify the package version. " + "type://tenant/namespace/packageName", arity = "1")
         private String packageName;
 
         @Override
         void run() throws Exception {
-            print(getPackages().listPackageVersions(packageName));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "List all packages with given type in the specified namespace")
     private class ListPackagesCmd extends CliCommand {
+
         @Option(names = "--type", description = "type of the package", required = true)
         private String type;
 
@@ -154,19 +149,19 @@ class CmdPackages extends CmdBase {
 
         @Override
         void run() throws Exception {
-            print(getPackages().listPackages(type, namespace));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Delete a package")
     private class DeletePackageCmd extends CliCommand {
+
         @Parameters(description = "type://tenant/namespace/packageName@version", arity = "1")
         private String packageName;
 
         @Override
         void run() throws Exception {
-            getPackages().delete(packageName);
-            print(String.format("The package '%s' deleted successfully", packageName));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

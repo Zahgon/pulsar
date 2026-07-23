@@ -34,119 +34,73 @@ public class OpenTelemetryManagedLedgerCacheStats implements AutoCloseable {
 
     // Replaces pulsar_ml_count
     public static final String MANAGED_LEDGER_COUNTER = "pulsar.broker.managed_ledger.count";
+
     private final ObservableLongMeasurement managedLedgerCounter;
 
     // Replaces pulsar_ml_cache_evictions
     public static final String CACHE_EVICTION_OPERATION_COUNTER = "pulsar.broker.managed_ledger.cache.eviction.count";
+
     private final ObservableLongMeasurement cacheEvictionOperationCounter;
 
     // Replaces 'pulsar_ml_cache_entries',
     //          'pulsar_ml_cache_inserted_entries_total',
     //          'pulsar_ml_cache_evicted_entries_total'
     public static final String CACHE_ENTRY_COUNTER = "pulsar.broker.managed_ledger.cache.entry.count";
+
     private final ObservableLongMeasurement cacheEntryCounter;
 
     // Replaces pulsar_ml_cache_used_size
     public static final String CACHE_SIZE_COUNTER = "pulsar.broker.managed_ledger.cache.entry.size";
+
     private final ObservableLongMeasurement cacheSizeCounter;
 
     // Replaces pulsar_ml_cache_hits_rate, pulsar_ml_cache_misses_rate
     public static final String CACHE_OPERATION_COUNTER = "pulsar.broker.managed_ledger.cache.operation.count";
+
     private final ObservableLongMeasurement cacheOperationCounter;
 
     // Replaces pulsar_ml_cache_hits_throughput, pulsar_ml_cache_misses_throughput
     public static final String CACHE_OPERATION_BYTES_COUNTER = "pulsar.broker.managed_ledger.cache.operation.size";
+
     private final ObservableLongMeasurement cacheOperationBytesCounter;
 
     // Replaces 'pulsar_ml_cache_pool_active_allocations',
     //          'pulsar_ml_cache_pool_active_allocations_huge',
     //          'pulsar_ml_cache_pool_active_allocations_normal',
     //          'pulsar_ml_cache_pool_active_allocations_small'
-    public static final String CACHE_POOL_ACTIVE_ALLOCATION_COUNTER =
-            "pulsar.broker.managed_ledger.cache.pool.allocation.active.count";
+    public static final String CACHE_POOL_ACTIVE_ALLOCATION_COUNTER = "pulsar.broker.managed_ledger.cache.pool.allocation.active.count";
+
     private final ObservableLongMeasurement cachePoolActiveAllocationCounter;
 
     // Replaces ['pulsar_ml_cache_pool_allocated', 'pulsar_ml_cache_pool_used']
-    public static final String CACHE_POOL_ACTIVE_ALLOCATION_SIZE_COUNTER =
-            "pulsar.broker.managed_ledger.cache.pool.allocation.size";
+    public static final String CACHE_POOL_ACTIVE_ALLOCATION_SIZE_COUNTER = "pulsar.broker.managed_ledger.cache.pool.allocation.size";
+
     private final ObservableLongMeasurement cachePoolActiveAllocationSizeCounter;
 
     private final BatchCallback batchCallback;
 
     public OpenTelemetryManagedLedgerCacheStats(OpenTelemetry openTelemetry, ManagedLedgerFactoryImpl factory) {
         var meter = openTelemetry.getMeter(Constants.BROKER_INSTRUMENTATION_SCOPE_NAME);
-
-        managedLedgerCounter = meter
-                .upDownCounterBuilder(MANAGED_LEDGER_COUNTER)
-                .setUnit("{managed_ledger}")
-                .setDescription("The total number of managed ledgers.")
-                .buildObserver();
-
-        cacheEvictionOperationCounter = meter
-                .counterBuilder(CACHE_EVICTION_OPERATION_COUNTER)
-                .setUnit("{eviction}")
-                .setDescription("The total number of cache eviction operations.")
-                .buildObserver();
-
-        cacheEntryCounter = meter
-                .upDownCounterBuilder(CACHE_ENTRY_COUNTER)
-                .setUnit("{entry}")
-                .setDescription("The number of entries in the entry cache.")
-                .buildObserver();
-
-        cacheSizeCounter = meter
-                .upDownCounterBuilder(CACHE_SIZE_COUNTER)
-                .setUnit("{By}")
-                .setDescription("The byte amount of entries stored in the entry cache.")
-                .buildObserver();
-
-        cacheOperationCounter = meter
-                .counterBuilder(CACHE_OPERATION_COUNTER)
-                .setUnit("{entry}")
-                .setDescription("The number of cache operations.")
-                .buildObserver();
-
-        cacheOperationBytesCounter = meter
-                .counterBuilder(CACHE_OPERATION_BYTES_COUNTER)
-                .setUnit("{By}")
-                .setDescription("The byte amount of data retrieved from cache operations.")
-                .buildObserver();
-
-        cachePoolActiveAllocationCounter = meter
-                .upDownCounterBuilder(CACHE_POOL_ACTIVE_ALLOCATION_COUNTER)
-                .setUnit("{allocation}")
-                .setDescription("The number of currently active allocations in the direct arena.")
-                .buildObserver();
-
-        cachePoolActiveAllocationSizeCounter = meter
-                .upDownCounterBuilder(CACHE_POOL_ACTIVE_ALLOCATION_SIZE_COUNTER)
-                .setUnit("{By}")
-                .setDescription("The memory allocated in the direct arena.")
-                .buildObserver();
-
-
-        batchCallback = meter.batchCallback(() -> recordMetrics(factory),
-                managedLedgerCounter,
-                cacheEvictionOperationCounter,
-                cacheEntryCounter,
-                cacheSizeCounter,
-                cacheOperationCounter,
-                cacheOperationBytesCounter,
-                cachePoolActiveAllocationCounter,
-                cachePoolActiveAllocationSizeCounter);
+        managedLedgerCounter = meter.upDownCounterBuilder(MANAGED_LEDGER_COUNTER).setUnit("{managed_ledger}").setDescription("The total number of managed ledgers.").buildObserver();
+        cacheEvictionOperationCounter = meter.counterBuilder(CACHE_EVICTION_OPERATION_COUNTER).setUnit("{eviction}").setDescription("The total number of cache eviction operations.").buildObserver();
+        cacheEntryCounter = meter.upDownCounterBuilder(CACHE_ENTRY_COUNTER).setUnit("{entry}").setDescription("The number of entries in the entry cache.").buildObserver();
+        cacheSizeCounter = meter.upDownCounterBuilder(CACHE_SIZE_COUNTER).setUnit("{By}").setDescription("The byte amount of entries stored in the entry cache.").buildObserver();
+        cacheOperationCounter = meter.counterBuilder(CACHE_OPERATION_COUNTER).setUnit("{entry}").setDescription("The number of cache operations.").buildObserver();
+        cacheOperationBytesCounter = meter.counterBuilder(CACHE_OPERATION_BYTES_COUNTER).setUnit("{By}").setDescription("The byte amount of data retrieved from cache operations.").buildObserver();
+        cachePoolActiveAllocationCounter = meter.upDownCounterBuilder(CACHE_POOL_ACTIVE_ALLOCATION_COUNTER).setUnit("{allocation}").setDescription("The number of currently active allocations in the direct arena.").buildObserver();
+        cachePoolActiveAllocationSizeCounter = meter.upDownCounterBuilder(CACHE_POOL_ACTIVE_ALLOCATION_SIZE_COUNTER).setUnit("{By}").setDescription("The memory allocated in the direct arena.").buildObserver();
+        batchCallback = meter.batchCallback(() -> recordMetrics(factory), managedLedgerCounter, cacheEvictionOperationCounter, cacheEntryCounter, cacheSizeCounter, cacheOperationCounter, cacheOperationBytesCounter, cachePoolActiveAllocationCounter, cachePoolActiveAllocationSizeCounter);
     }
 
     @Override
     public void close() {
-        batchCallback.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void recordMetrics(ManagedLedgerFactoryImpl factory) {
         var stats = factory.getCacheStats();
-
         managedLedgerCounter.record(stats.getNumberOfManagedLedgers());
         cacheEvictionOperationCounter.record(stats.getNumberOfCacheEvictionsTotal());
-
         var entriesOut = stats.getCacheEvictedEntriesCount();
         var entriesIn = stats.getCacheInsertedEntriesCount();
         var entriesActive = entriesIn - entriesOut;
@@ -154,19 +108,15 @@ public class OpenTelemetryManagedLedgerCacheStats implements AutoCloseable {
         cacheEntryCounter.record(entriesIn, CacheEntryStatus.INSERTED.attributes);
         cacheEntryCounter.record(entriesOut, CacheEntryStatus.EVICTED.attributes);
         cacheSizeCounter.record(stats.getCacheUsedSize());
-
         cacheOperationCounter.record(stats.getCacheHitsTotal(), CacheOperationStatus.HIT.attributes);
         cacheOperationBytesCounter.record(stats.getCacheHitsBytesTotal(), CacheOperationStatus.HIT.attributes);
         cacheOperationCounter.record(stats.getCacheMissesTotal(), CacheOperationStatus.MISS.attributes);
         cacheOperationBytesCounter.record(stats.getCacheMissesBytesTotal(), CacheOperationStatus.MISS.attributes);
-
         var allocatorStats = new PooledByteBufAllocatorStats(RangeEntryCacheImpl.ALLOCATOR);
         cachePoolActiveAllocationCounter.record(allocatorStats.activeAllocationsSmall, PoolArenaType.SMALL.attributes);
-        cachePoolActiveAllocationCounter.record(allocatorStats.activeAllocationsNormal,
-                PoolArenaType.NORMAL.attributes);
+        cachePoolActiveAllocationCounter.record(allocatorStats.activeAllocationsNormal, PoolArenaType.NORMAL.attributes);
         cachePoolActiveAllocationCounter.record(allocatorStats.activeAllocationsHuge, PoolArenaType.HUGE.attributes);
-        cachePoolActiveAllocationSizeCounter.record(allocatorStats.totalAllocated,
-                PoolChunkAllocationType.ALLOCATED.attributes);
+        cachePoolActiveAllocationSizeCounter.record(allocatorStats.totalAllocated, PoolChunkAllocationType.ALLOCATED.attributes);
         cachePoolActiveAllocationSizeCounter.record(allocatorStats.totalUsed, PoolChunkAllocationType.USED.attributes);
     }
 }

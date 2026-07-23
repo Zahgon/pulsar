@@ -36,73 +36,26 @@ public class SchemaUtil {
     private static Boolean globalJsr310ConversionEnabled = null;
 
     public static void setGlobalJsr310ConversionEnabled(Boolean globalJsr310ConversionEnabled) {
-        SchemaUtil.globalJsr310ConversionEnabled = globalJsr310ConversionEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean getJsr310ConversionEnabled(SchemaInfo schemaInfo) {
-        if (globalJsr310ConversionEnabled != null) {
-            return globalJsr310ConversionEnabled;
-        }
-        if (schemaInfo != null) {
-            return Boolean.parseBoolean(schemaInfo.getProperties()
-                    .getOrDefault(SchemaDefinitionBuilderImpl.JSR310_CONVERSION_ENABLED, "false"));
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Schema parseAvroSchema(String schemaJson) {
-        final Schema.Parser parser = new Schema.Parser(NameValidator.NO_VALIDATION);
-        parser.setValidateDefaults(false);
-        return parser.parse(schemaJson);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> SchemaInfo parseSchemaInfo(SchemaDefinition<T> schemaDefinition, SchemaType schemaType) {
-        return SchemaInfoImpl.builder()
-                .schema(createAvroSchema(schemaDefinition).toString().getBytes(UTF_8))
-                .properties(schemaDefinition.getProperties())
-                .name("")
-                .type(schemaType).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Schema createAvroSchema(SchemaDefinition schemaDefinition) {
-        Class pojo = schemaDefinition.getPojo();
-
-        if (StringUtils.isNotBlank(schemaDefinition.getJsonDef())) {
-            return parseAvroSchema(schemaDefinition.getJsonDef());
-        } else if (pojo != null) {
-            ThreadLocal<Boolean> validateDefaults = null;
-
-            try {
-                Field validateDefaultsField = Schema.class.getDeclaredField("VALIDATE_DEFAULTS");
-                validateDefaultsField.setAccessible(true);
-                validateDefaults = (ThreadLocal<Boolean>) validateDefaultsField.get(null);
-            } catch (NoSuchFieldException | IllegalAccessException e) {
-                throw new RuntimeException("Cannot disable validation of default values", e);
-            }
-
-            final boolean savedValidateDefaults = validateDefaults.get();
-
-            try {
-                // Disable validation of default values for compatibility
-                validateDefaults.set(false);
-                return extractAvroSchema(schemaDefinition, pojo);
-            } finally {
-                validateDefaults.set(savedValidateDefaults);
-            }
-        } else {
-            throw new RuntimeException("Schema definition must specify pojo class or schema json definition");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Schema extractAvroSchema(SchemaDefinition schemaDefinition, Class pojo) {
-        try {
-            return parseAvroSchema(pojo.getDeclaredField("SCHEMA$").get(null).toString());
-        } catch (NoSuchFieldException | IllegalAccessException | IllegalArgumentException ignored) {
-            ReflectData reflectData = schemaDefinition.getAlwaysAllowNull()
-                     ? new ReflectData.AllowNull()
-                     : new ReflectData();
-            AvroSchema.addLogicalTypeConversions(reflectData, schemaDefinition.isJsr310ConversionEnabled(), false);
-            return reflectData.getSchema(pojo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

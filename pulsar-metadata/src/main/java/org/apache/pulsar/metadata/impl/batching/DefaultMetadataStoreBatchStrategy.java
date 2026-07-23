@@ -22,13 +22,14 @@ import java.util.ArrayList;
 import java.util.List;
 import org.jctools.queues.MessagePassingQueue;
 
-/***
+/**
  * The default batching strategy, which only consider how the max operations and max size work for the request packet.
  * And do not care about the response packet.
  */
 public class DefaultMetadataStoreBatchStrategy implements MetadataStoreBatchStrategy {
 
     private final int maxOperations;
+
     private final int maxPutSize;
 
     public DefaultMetadataStoreBatchStrategy(int maxOperations, int maxPutSize) {
@@ -38,31 +39,6 @@ public class DefaultMetadataStoreBatchStrategy implements MetadataStoreBatchStra
 
     @Override
     public List<MetadataOp> nextBatch(MessagePassingQueue<MetadataOp> opsSrc) {
-        int requestSize = 0;
-        List<MetadataOp> ops = new ArrayList<>();
-        while (!opsSrc.isEmpty()) {
-            MetadataOp op = opsSrc.peek();
-            if (op == null) {
-                break;
-            }
-            MetadataOp.Type type = op.getType();
-            switch (type) {
-                case PUT:
-                case DELETE: {
-                    requestSize += op.size();
-                    break;
-                }
-                default: {}
-            }
-            if (!ops.isEmpty() && requestSize > maxPutSize) {
-                // We have already reached the max size, so flush the current batch.
-                break;
-            }
-            ops.add(opsSrc.poll());
-            if (ops.size() == maxOperations) {
-                break;
-            }
-        }
-        return ops;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

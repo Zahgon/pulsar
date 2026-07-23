@@ -32,7 +32,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class SimpleResourceAllocationPolicies {
+
     private static final Logger LOG = LoggerFactory.getLogger(SimpleResourceAllocationPolicies.class);
+
     private final PulsarService pulsar;
 
     public SimpleResourceAllocationPolicies(PulsarService pulsar) {
@@ -40,14 +42,12 @@ public class SimpleResourceAllocationPolicies {
     }
 
     public boolean canAssign(ServiceUnit srvUnit, ResourceUnit rescrUnit, Map<ResourceUnit, LoadReport> loadReports) {
-        // TODO: need to apply the policies to the assignment and decide whether it can be assigned or not
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Optional<NamespaceIsolationPolicies> getIsolationPolicies(String clusterName) {
         try {
-            return pulsar.getPulsarResources().getNamespaceResources().getIsolationPolicies()
-                    .getIsolationDataPolicies(clusterName);
+            return pulsar.getPulsarResources().getNamespaceResources().getIsolationPolicies().getIsolationDataPolicies(clusterName);
         } catch (Exception e) {
             LOG.warn("GetIsolationPolicies: Unable to get the namespaceIsolationPolicies", e);
             return Optional.empty();
@@ -55,37 +55,21 @@ public class SimpleResourceAllocationPolicies {
     }
 
     private CompletableFuture<Optional<NamespaceIsolationPolicies>> getIsolationPoliciesAsync(String clusterName) {
-        return this.pulsar.getPulsarResources().getNamespaceResources()
-                .getIsolationPolicies().getIsolationDataPoliciesAsync(clusterName);
+        return this.pulsar.getPulsarResources().getNamespaceResources().getIsolationPolicies().getIsolationDataPoliciesAsync(clusterName);
     }
 
     public CompletableFuture<Boolean> areIsolationPoliciesPresentAsync(NamespaceName namespace) {
-        return getIsolationPoliciesAsync(pulsar.getConfiguration().getClusterName())
-                .thenApply(policies -> {
-                    return policies.filter(isolationPolicies ->
-                                    isolationPolicies.getPolicyByNamespace(namespace) != null)
-                            .isPresent();
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean areIsolationPoliciesPresent(NamespaceName namespace) {
-        try {
-            Optional<NamespaceIsolationPolicies> policies =
-                    getIsolationPolicies(pulsar.getConfiguration().getClusterName());
-            return policies.filter(isolationPolicies -> isolationPolicies.getPolicyByNamespace(namespace) != null)
-                    .isPresent();
-        } catch (Exception e) {
-            LOG.warn("IsIsolationPoliciesPresent: Unable to get the namespaceIsolationPolicies", e);
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Optional<NamespaceIsolationPolicy> getNamespaceIsolationPolicy(NamespaceName namespace) {
         try {
-            Optional<NamespaceIsolationPolicies> policies =
-                    getIsolationPolicies(pulsar.getConfiguration().getClusterName());
+            Optional<NamespaceIsolationPolicies> policies = getIsolationPolicies(pulsar.getConfiguration().getClusterName());
             return policies.map(isolationPolicies -> isolationPolicies.getPolicyByNamespace(namespace));
-
         } catch (Exception e) {
             LOG.warn("Unable to get the namespaceIsolationPolicies", e);
             return Optional.empty();
@@ -93,29 +77,18 @@ public class SimpleResourceAllocationPolicies {
     }
 
     public boolean isPrimaryBroker(NamespaceName namespace, String broker) {
-        Optional<NamespaceIsolationPolicy> nsPolicy = getNamespaceIsolationPolicy(namespace);
-        return nsPolicy.isPresent() && nsPolicy.get().isPrimaryBroker(broker);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isSecondaryBroker(NamespaceName namespace, String broker) {
-        Optional<NamespaceIsolationPolicy> nsPolicy = getNamespaceIsolationPolicy(namespace);
-        return nsPolicy.isPresent() && nsPolicy.get().isSecondaryBroker(broker);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isSharedBroker(String broker) {
-        try {
-            Optional<NamespaceIsolationPolicies> policies =
-                    getIsolationPolicies(pulsar.getConfiguration().getClusterName());
-            return policies.map(isolationPolicies -> isolationPolicies.isSharedBroker(broker)).orElse(true);
-
-        } catch (Exception e) {
-            LOG.warn("isPrimaryForAnyNamespace", e);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean shouldFailoverToSecondaries(NamespaceName namespace, int totalPrimaryCandidates) {
-        Optional<NamespaceIsolationPolicy> nsPolicy = getNamespaceIsolationPolicy(namespace);
-        return nsPolicy.isPresent() && nsPolicy.get().shouldFailover(totalPrimaryCandidates);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

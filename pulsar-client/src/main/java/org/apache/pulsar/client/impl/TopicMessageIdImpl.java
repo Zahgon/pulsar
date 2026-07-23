@@ -28,8 +28,11 @@ import org.apache.pulsar.common.naming.TopicName;
 public class TopicMessageIdImpl implements MessageIdAdv, TopicMessageId, TraceableMessageId {
 
     private final String ownerTopic;
+
     private final MessageIdAdv msgId;
-    private final String topicName; // it's never used
+
+    // it's never used
+    private final String topicName;
 
     public TopicMessageIdImpl(String topic, MessageIdAdv msgId) {
         this.ownerTopic = topic;
@@ -69,90 +72,83 @@ public class TopicMessageIdImpl implements MessageIdAdv, TopicMessageId, Traceab
 
     @Override
     public boolean equals(Object obj) {
-        return msgId.equals(obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return msgId.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(MessageId o) {
-        return msgId.compareTo(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] toByteArray() {
-        return msgId.toByteArray();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getOwnerTopic() {
-        return ownerTopic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasSameBasePartitionedTopic(String topicName) {
-        return TopicName.get(getOwnerTopic()).getPartitionedTopicName()
-                .equals(TopicName.get(topicName).getPartitionedTopicName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLedgerId() {
-        return msgId.getLedgerId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEntryId() {
-        return msgId.getEntryId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPartitionIndex() {
-        return msgId.getPartitionIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getBatchIndex() {
-        return msgId.getBatchIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getBatchSize() {
-        return msgId.getBatchSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BitSet getAckSet() {
-        return msgId.getAckSet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public MessageIdAdv getFirstChunkMessageId() {
-        return msgId.getFirstChunkMessageId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return msgId.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // TraceableMessageId implementation for OpenTelemetry support
     // Delegates to the wrapped MessageIdAdv if it implements TraceableMessageId
-
     @Override
     public void setTracingSpan(io.opentelemetry.api.trace.Span span) {
-        if (msgId instanceof TraceableMessageId) {
-            ((TraceableMessageId) msgId).setTracingSpan(span);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public io.opentelemetry.api.trace.Span getTracingSpan() {
-        if (msgId instanceof TraceableMessageId) {
-            return ((TraceableMessageId) msgId).getTracingSpan();
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

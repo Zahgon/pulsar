@@ -47,76 +47,66 @@ import org.apache.pulsar.functions.worker.service.api.Workers;
 public class WorkerServiceWithClassLoader implements WorkerService {
 
     private final WorkerService service;
+
     private final NarClassLoader classLoader;
 
     @Override
     public WorkerConfig getWorkerConfig() {
-        return service.getWorkerConfig();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initAsStandalone(WorkerConfig workerConfig) throws Exception {
-        service.initAsStandalone(workerConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void initInBroker(ServiceConfiguration brokerConfig,
-                             WorkerConfig workerConfig,
-                             PulsarResources pulsarResources,
-                             InternalConfigurationData internalConf) throws Exception {
-        service.initInBroker(brokerConfig, workerConfig, pulsarResources, internalConf);
+    public void initInBroker(ServiceConfiguration brokerConfig, WorkerConfig workerConfig, PulsarResources pulsarResources, InternalConfigurationData internalConf) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void start(AuthenticationService authenticationService,
-                      AuthorizationService authorizationService,
-                      ErrorNotifier errorNotifier) throws Exception {
-        service.start(authenticationService, authorizationService, errorNotifier);
+    public void start(AuthenticationService authenticationService, AuthorizationService authorizationService, ErrorNotifier errorNotifier) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        service.stop();
-        try {
-            classLoader.close();
-        } catch (IOException e) {
-            log.warn("Failed to close the worker service class loader", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isInitialized() {
-        return service.isInitialized();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Functions<? extends WorkerService> getFunctions() {
-        return service.getFunctions();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FunctionsV2<? extends WorkerService> getFunctionsV2() {
-        return service.getFunctionsV2();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Sinks<? extends WorkerService> getSinks() {
-        return service.getSinks();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Sources<? extends WorkerService> getSources() {
-        return service.getSources();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Workers<? extends WorkerService> getWorkers() {
-        return service.getWorkers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void generateFunctionsStats(SimpleTextOutputStream out) {
-        service.generateFunctionsStats(out);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

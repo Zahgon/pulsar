@@ -52,9 +52,8 @@ public interface TopicPoliciesService extends AutoCloseable {
      */
     CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName);
 
-    default CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName,
-                                                             boolean keepGlobalPoliciesAfterDeleting) {
-        return deleteTopicPoliciesAsync(topicName);
+    default CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName, boolean keepGlobalPoliciesAfterDeleting) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -70,17 +69,17 @@ public interface TopicPoliciesService extends AutoCloseable {
      * @param policyUpdater   a function that modifies the TopicPolicies
      * @return a CompletableFuture that completes when the update has been completed with read-your-writes consistency.
      */
-    CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName,
-                                                     boolean isGlobalPolicy,
-                                                     boolean skipUpdateWhenTopicPolicyDoesntExist,
-                                                     Consumer<TopicPolicies> policyUpdater);
+    CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, boolean isGlobalPolicy, boolean skipUpdateWhenTopicPolicyDoesntExist, Consumer<TopicPolicies> policyUpdater);
 
     /**
      * It controls the behavior of {@link TopicPoliciesService#getTopicPoliciesAsync}.
      */
     enum GetType {
-        GLOBAL_ONLY, // only get the global policies
-        LOCAL_ONLY,  // only get the local policies
+
+        // only get the global policies
+        GLOBAL_ONLY,
+        // only get the local policies
+        LOCAL_ONLY
     }
 
     /**
@@ -88,18 +87,13 @@ public interface TopicPoliciesService extends AutoCloseable {
      */
     CompletableFuture<Optional<TopicPolicies>> getTopicPoliciesAsync(TopicName topicName, GetType type);
 
-    /**
-     * Start the topic policy service.
-     */
     default void start(PulsarService pulsar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Close the resources if necessary.
-     */
     default void close() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * @implNote This method is never called unless by the default implementation of
@@ -109,19 +103,8 @@ public interface TopicPoliciesService extends AutoCloseable {
     @Deprecated
     boolean registerListener(TopicName topicName, TopicPolicyListener listener);
 
-    /**
-     * Registers a listener for topic policies updates.
-     *
-     * <p>
-     * The listener will receive the latest topic policies when they are updated. If the policies are removed, the
-     * listener will receive a null value. Note that not every update is guaranteed to trigger the listener. For
-     * instance, if the policies change from A -> B -> null -> C in quick succession, only the final state (C) is
-     * guaranteed to be received by the listener.
-     * In summary, the listener is guaranteed to receive only the latest value.
-     * </p>
-     */
     default CompletableFuture<Boolean> registerListenerAsync(TopicName topicName, TopicPolicyListener listener) {
-        return CompletableFuture.completedFuture(registerListener(topicName, listener));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -133,55 +116,43 @@ public interface TopicPoliciesService extends AutoCloseable {
 
         @Override
         public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName) {
-            return CompletableFuture.completedFuture(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, boolean isGlobalPolicy,
-                                                                boolean skipUpdateWhenTopicPolicyDoesntExist,
-                                                                Consumer<TopicPolicies> policyUpdater) {
-            return FutureUtil.failedFuture(new UnsupportedOperationException("Topic policies service is disabled."));
+        public CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, boolean isGlobalPolicy, boolean skipUpdateWhenTopicPolicyDoesntExist, Consumer<TopicPolicies> policyUpdater) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Optional<TopicPolicies>> getTopicPoliciesAsync(TopicName topicName, GetType type) {
-            return CompletableFuture.completedFuture(Optional.empty());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean registerListener(TopicName topicName, TopicPolicyListener listener) {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void unregisterListener(TopicName topicName, TopicPolicyListener listener) {
-            //No-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static String getEventKey(PulsarEvent event, boolean isGlobal) {
-        return wrapEventKey(TopicName.get(event.getTopicPoliciesEvent().getDomain(),
-            event.getTopicPoliciesEvent().getTenant(),
-            event.getTopicPoliciesEvent().getNamespace(),
-            event.getTopicPoliciesEvent().getTopic()).toString(), isGlobal);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String wrapEventKey(String originalKey, boolean isGlobalPolicies) {
-        if (!isGlobalPolicies) {
-            return originalKey;
-        }
-        return GLOBAL_POLICIES_MSG_KEY_PREFIX + originalKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static boolean isGlobalPolicy(Message<PulsarEvent> msg) {
-        return msg.getKey().startsWith(GLOBAL_POLICIES_MSG_KEY_PREFIX);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static TopicName unwrapEventKey(String originalKey) {
-        String tpName = originalKey;
-        if (originalKey.startsWith(GLOBAL_POLICIES_MSG_KEY_PREFIX)) {
-            tpName = originalKey.substring(GLOBAL_POLICIES_MSG_KEY_PREFIX.length());
-        }
-        return TopicName.get(tpName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

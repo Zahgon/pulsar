@@ -40,23 +40,17 @@ public class PulsarBrokerOpenTelemetry implements Closeable {
     @Getter
     private final Meter meter;
 
-    public PulsarBrokerOpenTelemetry(ServiceConfiguration config,
-                                 @VisibleForTesting Consumer<AutoConfiguredOpenTelemetrySdkBuilder> builderCustomizer) {
-        openTelemetryService = OpenTelemetryService.builder()
-                .clusterName(config.getClusterName())
-                .serviceName(SERVICE_NAME)
-                .serviceVersion(PulsarVersion.getVersion())
-                .builderCustomizer(builderCustomizer)
-                .build();
+    public PulsarBrokerOpenTelemetry(ServiceConfiguration config, @VisibleForTesting Consumer<AutoConfiguredOpenTelemetrySdkBuilder> builderCustomizer) {
+        openTelemetryService = OpenTelemetryService.builder().clusterName(config.getClusterName()).serviceName(SERVICE_NAME).serviceVersion(PulsarVersion.getVersion()).builderCustomizer(builderCustomizer).build();
         meter = openTelemetryService.getOpenTelemetry().getMeter(Constants.BROKER_INSTRUMENTATION_SCOPE_NAME);
     }
 
     public OpenTelemetry getOpenTelemetry() {
-        return openTelemetryService.getOpenTelemetry();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        openTelemetryService.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -31,7 +31,9 @@ import org.apache.pulsar.functions.api.Record;
 public class OutputRecordSinkRecord<T> extends AbstractSinkRecord<T> {
 
     private final Record<T> sinkRecord;
+
     private final T value;
+
     private final Schema<T> schema;
 
     OutputRecordSinkRecord(Record<T> sourceRecord, Record<T> sinkRecord) {
@@ -47,61 +49,61 @@ public class OutputRecordSinkRecord<T> extends AbstractSinkRecord<T> {
 
     @Override
     public Optional<String> getKey() {
-        return sinkRecord.getKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T getValue() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getPartitionId() {
-        return sinkRecord.getPartitionId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Integer> getPartitionIndex() {
-        return sinkRecord.getPartitionIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Long> getRecordSequence() {
-        return sinkRecord.getRecordSequence();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-     @Override
+    @Override
     public Map<String, String> getProperties() {
-        return sinkRecord.getProperties();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getDestinationTopic() {
-        return sinkRecord.getDestinationTopic();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<T> getSchema() {
-        return schema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Long> getEventTime() {
-        return sinkRecord.getEventTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Message<T>> getMessage() {
-        return sinkRecord.getMessage();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldAlwaysSetMessageProperties() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldSetSchema() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

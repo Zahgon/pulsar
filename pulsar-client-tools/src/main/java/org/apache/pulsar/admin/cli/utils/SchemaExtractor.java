@@ -25,15 +25,10 @@ import org.apache.pulsar.client.api.schema.SchemaDefinition;
 public class SchemaExtractor {
 
     public static String getJsonSchemaInfo(SchemaDefinition schemaDefinition) {
-
-        return new String(Schema.JSON(schemaDefinition).getSchemaInfo().getSchema(),
-                          StandardCharsets.UTF_8);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getAvroSchemaInfo(SchemaDefinition schemaDefinition) {
-
-        return new String(Schema.AVRO(schemaDefinition).getSchemaInfo().getSchema(),
-                          StandardCharsets.UTF_8);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

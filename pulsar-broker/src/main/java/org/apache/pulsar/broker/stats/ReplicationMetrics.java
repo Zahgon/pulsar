@@ -27,24 +27,23 @@ import org.apache.pulsar.common.stats.Metrics;
 /**
  */
 public class ReplicationMetrics {
+
     public double msgRateOut;
+
     public double msgThroughputOut;
+
     public double msgReplBacklog;
+
     public double maxMsgReplDelayInSeconds;
+
     public int connected;
 
     public void reset() {
-        msgRateOut = 0;
-        msgThroughputOut = 0;
-        msgReplBacklog = 0;
-        connected = 0;
-        maxMsgReplDelayInSeconds = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ReplicationMetrics get() {
-        ReplicationMetrics replicationMetrics = RECYCLER.get();
-        replicationMetrics.reset();
-        return replicationMetrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final Handle<ReplicationMetrics> recyclerHandle;
@@ -54,35 +53,18 @@ public class ReplicationMetrics {
     }
 
     private static final Recycler<ReplicationMetrics> RECYCLER = new Recycler<ReplicationMetrics>() {
+
         @Override
         protected ReplicationMetrics newObject(Recycler.Handle<ReplicationMetrics> handle) {
-            return new ReplicationMetrics(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     public void recycle() {
-        msgRateOut = -1;
-        msgThroughputOut = -1;
-        msgReplBacklog = -1;
-        connected = -1;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Metrics add(String namespace, String local, String remote) {
-
-        Map<String, String> dimensionMap = new HashMap<>();
-        dimensionMap.put("namespace", namespace);
-        dimensionMap.put("from_cluster", local);
-        dimensionMap.put("to_cluster", remote);
-        Metrics dMetrics = Metrics.create(dimensionMap);
-
-        dMetrics.put("brk_repl_out_rate", msgRateOut);
-        dMetrics.put("brk_repl_out_tp_rate", msgThroughputOut);
-        dMetrics.put("brk_replication_backlog", msgReplBacklog);
-        dMetrics.put("brk_repl_is_connected", connected);
-        dMetrics.put("brk_max_replication_delay_second", maxMsgReplDelayInSeconds);
-
-        return dMetrics;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

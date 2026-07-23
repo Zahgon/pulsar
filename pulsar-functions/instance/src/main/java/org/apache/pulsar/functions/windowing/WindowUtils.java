@@ -19,7 +19,8 @@
 package org.apache.pulsar.functions.windowing;
 
 public class WindowUtils {
+
     public static String getFullyQualifiedName(String tenant, String namespace, String name) {
-        return String.format("%s/%s/%s", tenant, namespace, name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

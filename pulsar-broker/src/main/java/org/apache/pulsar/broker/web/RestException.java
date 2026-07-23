@@ -31,16 +31,11 @@ import org.apache.pulsar.common.policies.data.ErrorData;
  * Exception used to provide better error messages to clients of the REST API.
  */
 public class RestException extends WebApplicationException {
+
     private Throwable cause = null;
+
     static String getExceptionData(Throwable t) {
-        StringWriter writer = new StringWriter();
-        writer.append("\n --- An unexpected error occurred in the server ---\n\n");
-        if (t != null) {
-            writer.append("Message: ").append(t.getMessage()).append("\n\n");
-            writer.append("Stacktrace:\n\n");
-            t.printStackTrace(new PrintWriter(writer));
-        }
-        return writer.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RestException(Response.Status status, String message) {
@@ -48,11 +43,7 @@ public class RestException extends WebApplicationException {
     }
 
     public RestException(int code, String message) {
-        super(message, Response
-                .status(code, message)
-                .entity(new ErrorData(message))
-                .type(MediaType.APPLICATION_JSON)
-                .build());
+        super(message, Response.status(code, message).entity(new ErrorData(message)).type(MediaType.APPLICATION_JSON).build());
     }
 
     public RestException(Throwable t) {
@@ -66,7 +57,7 @@ public class RestException extends WebApplicationException {
 
     @Override
     public Throwable getCause() {
-        return cause;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RestException(PulsarAdminException cae) {
@@ -77,11 +68,7 @@ public class RestException extends WebApplicationException {
         if (t instanceof WebApplicationException e) {
             return e.getResponse();
         } else {
-            return Response
-                .status(Status.INTERNAL_SERVER_ERROR.getStatusCode(), t.getMessage())
-                .entity(new ErrorData(getExceptionData(t)))
-                .type(MediaType.APPLICATION_JSON)
-                .build();
+            return Response.status(Status.INTERNAL_SERVER_ERROR.getStatusCode(), t.getMessage()).entity(new ErrorData(getExceptionData(t))).type(MediaType.APPLICATION_JSON).build();
         }
     }
 }

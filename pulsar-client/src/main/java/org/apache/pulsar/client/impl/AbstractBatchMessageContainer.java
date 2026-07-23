@@ -34,118 +34,106 @@ import org.apache.pulsar.common.protocol.Commands;
 public abstract class AbstractBatchMessageContainer implements BatchMessageContainerBase {
 
     protected CompressionType compressionType;
+
     protected CompressionCodec compressor;
+
     protected String topicName;
+
     protected ProducerImpl producer;
 
     protected int maxNumMessagesInBatch;
+
     protected int maxBytesInBatch;
+
     protected int numMessagesInBatch = 0;
+
     protected long currentBatchSizeBytes = 0;
+
     protected int batchAllocatedSizeBytes = 0;
 
     protected long currentTxnidMostBits = -1L;
+
     protected long currentTxnidLeastBits = -1L;
 
     protected static final int INITIAL_BATCH_BUFFER_SIZE = 1024;
+
     protected static final int INITIAL_MESSAGES_NUM = 32;
 
     // This will be the largest size for a batch sent from this particular producer. This is used as a baseline to
     // allocate a new buffer that can hold the entire batch without needing costly reallocations
     protected int maxBatchSize = INITIAL_BATCH_BUFFER_SIZE;
+
     protected int maxMessagesNum = INITIAL_MESSAGES_NUM;
+
     private volatile long firstAddedTimestamp = 0L;
 
     @Override
     public boolean haveEnoughSpace(MessageImpl<?> msg) {
-        int messageSize = msg.getDataBuffer().readableBytes();
-        return (
-            (maxBytesInBatch <= 0 && (messageSize + currentBatchSizeBytes) <= getMaxMessageSize())
-            || (maxBytesInBatch > 0 && (messageSize + currentBatchSizeBytes) <= maxBytesInBatch)
-        ) && (maxNumMessagesInBatch <= 0 || numMessagesInBatch < maxNumMessagesInBatch);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     protected int getMaxMessageSize() {
-        return producer != null && producer.getConnectionHandler() != null
-                ? producer.getConnectionHandler().getMaxMessageSize() : Commands.DEFAULT_MAX_MESSAGE_SIZE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean isBatchFull() {
-        return (maxBytesInBatch > 0 && currentBatchSizeBytes >= maxBytesInBatch)
-            || (maxBytesInBatch <= 0 && currentBatchSizeBytes >= getMaxMessageSize())
-            || (maxNumMessagesInBatch > 0 && numMessagesInBatch >= maxNumMessagesInBatch);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumMessagesInBatch() {
-        return numMessagesInBatch;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public int getMaxMessagesNum() {
-        return maxMessagesNum;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCurrentBatchSize() {
-        return currentBatchSizeBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getBatchAllocatedSizeBytes() {
-        return batchAllocatedSizeBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     int getMaxBatchSize() {
-        return maxBatchSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<ProducerImpl.OpSendMsg> createOpSendMsgs() throws IOException {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerImpl.OpSendMsg createOpSendMsg() throws IOException {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setProducer(ProducerImpl<?> producer) {
-        this.producer = producer;
-        this.topicName = producer.getTopic();
-        this.compressionType = CompressionCodecProvider
-                .convertToWireProtocol(producer.getConfiguration().getCompressionType());
-        this.compressor = CompressionCodecProvider.getCompressionCodec(compressionType);
-        this.maxNumMessagesInBatch = producer.getConfiguration().getBatchingMaxMessages();
-        this.maxBytesInBatch = producer.getConfiguration().getBatchingMaxBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasSameTxn(MessageImpl<?> msg) {
-        if (!msg.getMessageBuilder().hasTxnidMostBits() || !msg.getMessageBuilder().hasTxnidLeastBits()) {
-            return true;
-        }
-        if (currentTxnidMostBits == -1 || currentTxnidLeastBits == -1) {
-            currentTxnidMostBits = msg.getMessageBuilder().getTxnidMostBits();
-            currentTxnidLeastBits = msg.getMessageBuilder().getTxnidLeastBits();
-            return true;
-        }
-        return currentTxnidMostBits == msg.getMessageBuilder().getTxnidMostBits()
-                && currentTxnidLeastBits == msg.getMessageBuilder().getTxnidLeastBits();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getFirstAddedTimestamp() {
-        return firstAddedTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void tryUpdateTimestamp() {
-        if (numMessagesInBatch == 1) {
-            firstAddedTimestamp = System.nanoTime();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void clearTimestamp() {
-        firstAddedTimestamp = 0L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

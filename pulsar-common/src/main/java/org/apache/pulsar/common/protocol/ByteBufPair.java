@@ -37,13 +37,16 @@ import io.netty.util.ReferenceCounted;
 public final class ByteBufPair extends AbstractReferenceCounted {
 
     private ByteBuf b1;
+
     private ByteBuf b2;
+
     private final Handle<ByteBufPair> recyclerHandle;
 
     private static final Recycler<ByteBufPair> RECYCLER = new Recycler<ByteBufPair>() {
+
         @Override
         protected ByteBufPair newObject(Recycler.Handle<ByteBufPair> handle) {
-            return new ByteBufPair(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -51,68 +54,35 @@ public final class ByteBufPair extends AbstractReferenceCounted {
         this.recyclerHandle = recyclerHandle;
     }
 
-    /**
-     * Get a new {@link ByteBufPair} from the pool and assign 2 buffers to it.
-     *
-     * <p>The buffers b1 and b2 lifecycles are now managed by the ByteBufPair:
-     * when the {@link ByteBufPair} is deallocated, b1 and b2 will be released as well.
-     *
-     * @param b1
-     * @param b2
-     * @return
-     */
     public static ByteBufPair get(ByteBuf b1, ByteBuf b2) {
-        ByteBufPair buf = RECYCLER.get();
-        buf.setRefCnt(1);
-        buf.b1 = b1;
-        buf.b2 = b2;
-        return buf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ByteBuf getFirst() {
-        return b1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ByteBuf getSecond() {
-        return b2;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int readableBytes() {
-        return b1.readableBytes() + b2.readableBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Combines the content of both buffers into a single {@link ByteBuf}.
-     *
-     * <p>This method creates a new {@link ByteBuf} with the combined readable content
-     * of the two buffers in the given {@link ByteBufPair}. The original buffer is
-     * released after the data is written into the new buffer.
-     *
-     * @param pair the {@link ByteBufPair} containing the two buffers to be coalesced
-     * @return a new {@link ByteBuf} containing the combined content of both buffers
-     */
     @VisibleForTesting
     public static ByteBuf coalesce(ByteBufPair pair) {
-        ByteBuf b = Unpooled.buffer(pair.readableBytes());
-        b.writeBytes(pair.b1, pair.b1.readerIndex(), pair.b1.readableBytes());
-        b.writeBytes(pair.b2, pair.b2.readerIndex(), pair.b2.readableBytes());
-        pair.release();
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void deallocate() {
-        b1.release();
-        b2.release();
-        b1 = b2 = null;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ReferenceCounted touch(Object hint) {
-        b1.touch(hint);
-        b2.touch(hint);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -123,6 +93,7 @@ public final class ByteBufPair extends AbstractReferenceCounted {
     public static final Encoder ENCODER = new Encoder();
 
     private static final boolean COPY_ENCODER_REQUIRED_FOR_TLS;
+
     static {
         boolean copyEncoderRequiredForTls = false;
         try {
@@ -145,53 +116,26 @@ public final class ByteBufPair extends AbstractReferenceCounted {
     public static final CopyingEncoder COPYING_ENCODER = new CopyingEncoder();
 
     public static ChannelOutboundHandlerAdapter getEncoder(boolean tlsEnabled) {
-        return tlsEnabled && COPY_ENCODER_REQUIRED_FOR_TLS ? COPYING_ENCODER : ENCODER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Sharable
     @SuppressWarnings("checkstyle:JavadocType")
     public static class Encoder extends ChannelOutboundHandlerAdapter {
+
         @Override
         public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
-            if (msg instanceof ByteBufPair) {
-                ByteBufPair b = (ByteBufPair) msg;
-
-                // Write each buffer individually on the socket. The retain() here is needed to preserve the fact that
-                // ByteBuf are automatically released after a write. If the ByteBufPair ref count is increased and it
-                // gets written multiple times, the individual buffers refcount should be reflected as well.
-                try {
-                    ctx.write(b.getFirst().retainedDuplicate(), ctx.voidPromise());
-                    ctx.write(b.getSecond().retainedDuplicate(), promise);
-                } finally {
-                    ReferenceCountUtil.safeRelease(b);
-                }
-            } else {
-                ctx.write(msg, promise);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Sharable
     @SuppressWarnings("checkstyle:JavadocType")
     public static class CopyingEncoder extends ChannelOutboundHandlerAdapter {
+
         @Override
         public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
-            if (msg instanceof ByteBufPair) {
-                ByteBufPair b = (ByteBufPair) msg;
-
-                // Some handlers in the pipeline will modify the bytebufs passed in to them (i.e. SslHandler).
-                // For these handlers, we need to pass a copy of the buffers as the source buffers may be cached
-                // for multiple requests.
-                try {
-                    ctx.write(b.getFirst().copy(), ctx.voidPromise());
-                    ctx.write(b.getSecond().copy(), promise);
-                } finally {
-                    ReferenceCountUtil.safeRelease(b);
-                }
-            } else {
-                ctx.write(msg, promise);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

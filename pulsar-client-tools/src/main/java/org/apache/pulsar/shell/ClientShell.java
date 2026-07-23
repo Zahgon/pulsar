@@ -37,21 +37,21 @@ public class ClientShell extends PulsarClientTool implements ShellCommandsProvid
 
     @Override
     public String getName() {
-        return "client";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getServiceUrl() {
-        return super.getServiceUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAdminUrl() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CommandLine getCommander() {
-        return commander;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

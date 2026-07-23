@@ -25,25 +25,20 @@ package org.apache.pulsar.client.internal;
  * it is not meant to be used by client applications.</b>
  */
 public class DefaultImplementation {
+
     private static final PulsarClientImplementationBinding IMPLEMENTATION;
+
     static {
         PulsarClientImplementationBinding impl;
         try {
-            impl = (PulsarClientImplementationBinding) ReflectionUtils
-                    .newClassInstance("org.apache.pulsar.client.impl.PulsarClientImplementationBindingImpl")
-                    .getConstructor().newInstance();
+            impl = (PulsarClientImplementationBinding) ReflectionUtils.newClassInstance("org.apache.pulsar.client.impl.PulsarClientImplementationBindingImpl").getConstructor().newInstance();
         } catch (Throwable error) {
             throw new RuntimeException("Cannot load Pulsar Client Implementation: " + error, error);
         }
         IMPLEMENTATION = impl;
     }
 
-    /**
-     * Access the actual implementation of the Pulsar Client API.
-     * @return the loaded implementation.
-     */
     public static PulsarClientImplementationBinding getDefaultImplementation() {
-        return IMPLEMENTATION;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

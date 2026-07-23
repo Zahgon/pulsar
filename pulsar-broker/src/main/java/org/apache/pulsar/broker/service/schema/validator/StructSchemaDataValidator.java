@@ -35,17 +35,19 @@ import org.apache.pulsar.common.util.ObjectMapperFactory;
 public class StructSchemaDataValidator implements SchemaDataValidator {
 
     public static StructSchemaDataValidator of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static StructSchemaDataValidator of(boolean allowLegacyJacksonFormat) {
-        return allowLegacyJacksonFormat ? LEGACY_INSTANCE : INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Default instance: strict Avro-only validation for SchemaType.JSON (PIP-464)
     private static final StructSchemaDataValidator INSTANCE = new StructSchemaDataValidator(false);
+
     // Legacy instance: allows Jackson JsonSchema fallback for backward compatibility
     private static final StructSchemaDataValidator LEGACY_INSTANCE = new StructSchemaDataValidator(true);
+
     public static final NameValidator COMPATIBLE_NAME_VALIDATOR = new CompatibleNameValidator();
 
     private final boolean allowLegacyJacksonFormat;
@@ -54,84 +56,26 @@ public class StructSchemaDataValidator implements SchemaDataValidator {
         this.allowLegacyJacksonFormat = allowLegacyJacksonFormat;
     }
 
-    private static final ObjectReader JSON_SCHEMA_READER =
-            ObjectMapperFactory.getMapper().reader().forType(JsonSchema.class);
+    private static final ObjectReader JSON_SCHEMA_READER = ObjectMapperFactory.getMapper().reader().forType(JsonSchema.class);
+
     @Override
     public void validate(SchemaData schemaData) throws InvalidSchemaDataException {
-        byte[] data = schemaData.getData();
-
-        try {
-            Schema.Parser avroSchemaParser = new Schema.Parser(COMPATIBLE_NAME_VALIDATOR);
-            avroSchemaParser.setValidateDefaults(false);
-            Schema schema = avroSchemaParser.parse(new String(data, UTF_8));
-            if (SchemaType.AVRO.equals(schemaData.getType())) {
-                checkAvroSchemaTypeSupported(schema);
-            }
-        } catch (InvalidSchemaDataException invalidSchemaDataException) {
-            throw invalidSchemaDataException;
-        } catch (Exception e) {
-            // Avro 1.12.0 may throw NullPointerException (not SchemaParseException) for
-            // non-Avro schemas, so the legacy fallback must be in the general catch block.
-            if (schemaData.getType() == SchemaType.JSON && allowLegacyJacksonFormat) {
-                // For backward compatibility with pre-2.1 schemas: try Jackson JsonSchema parsing.
-                // This fallback is only enabled when schemaJsonAllowLegacyJacksonFormat=true (PIP-464).
-                try {
-                    JSON_SCHEMA_READER.readValue(data);
-                } catch (IOException ioe) {
-                    throwInvalidSchemaDataException(schemaData, ioe);
-                }
-            } else {
-                throwInvalidSchemaDataException(schemaData, e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void checkAvroSchemaTypeSupported(Schema schema) throws InvalidSchemaDataException {
-            switch (schema.getType()) {
-                case RECORD: {
-                    break;
-                }
-                case UNION: {
-                    throw new InvalidSchemaDataException(
-                            "Avro schema typed [UNION] is not supported");
-                }
-                default: {
-                    // INT, LONG, FLOAT, DOUBLE, BOOLEAN, STRING, BYTES.
-                    // ARRAY, MAP, FIXED, NULL.
-                    LOGGER.info("Registering a special avro schema typed [{}]", schema.getType());
-                }
-            }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void throwInvalidSchemaDataException(SchemaData schemaData,
-                                                        Throwable cause) throws InvalidSchemaDataException {
-        throw new InvalidSchemaDataException("Invalid schema definition data for "
-            + schemaData.getType() + " schema", cause);
+    private static void throwInvalidSchemaDataException(SchemaData schemaData, Throwable cause) throws InvalidSchemaDataException {
+        throw new InvalidSchemaDataException("Invalid schema definition data for " + schemaData.getType() + " schema", cause);
     }
 
     static class CompatibleNameValidator implements NameValidator {
 
         @Override
         public Result validate(String name) {
-            if (name == null) {
-                return new Result("Null name");
-            }
-            final int length = name.length();
-            if (length == 0) {
-                return new Result("Empty name");
-            }
-            final char first = name.charAt(0);
-            if (!(Character.isLetter(first) || first == '_' || first == '$')) {
-                return new Result("Illegal initial character: " + name);
-            }
-            for (int i = 1; i < length; i++) {
-                final char c = name.charAt(i);
-                // we need to allow $ for the special case
-                if (!(Character.isLetterOrDigit(c) || c == '_' || c == '$')) {
-                    return new Result("Illegal character in: " + name);
-                }
-            }
-            return OK;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

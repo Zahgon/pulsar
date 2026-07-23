@@ -25,32 +25,22 @@ import org.apache.commons.lang3.StringUtils;
 public class ValueValidationUtil {
 
     public static void maxValueCheck(String paramName, long value, long maxValue) {
-        if (value > maxValue) {
-            throw new IllegalArgumentException(paramName + " cannot be bigger than <" + maxValue + ">!");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void positiveCheck(String paramName, long value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(paramName + " cannot be less than or equal to <0>!");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void positiveCheck(String paramName, int value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(paramName + " cannot be less than or equal to <0>!");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void emptyCheck(String paramName, String value) {
-        if (StringUtils.isEmpty(value)) {
-            throw new IllegalArgumentException("The value of " + paramName + " can't be empty");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void minValueCheck(String name, Long value, long min) {
-        if (value < min) {
-            throw new IllegalArgumentException(name + " cannot be less than <" + min + ">!");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

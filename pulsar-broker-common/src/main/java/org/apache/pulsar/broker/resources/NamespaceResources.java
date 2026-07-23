@@ -46,13 +46,17 @@ import org.slf4j.LoggerFactory;
 
 @Getter
 public class NamespaceResources extends BaseResources<Policies> {
+
     private static final Logger log = LoggerFactory.getLogger(NamespaceResources.class);
 
     private final IsolationPolicyResources isolationPolicies;
+
     private final PartitionedTopicResources partitionedTopicResources;
+
     private final MetadataStore configurationStore;
 
     public static final String POLICIES_READONLY_FLAG_PATH = "/admin/flags/policies-readonly";
+
     private static final String NAMESPACE_BASE_PATH = "/namespace";
 
     public NamespaceResources(MetadataStore configurationStore, int operationTimeoutSec) {
@@ -67,59 +71,43 @@ public class NamespaceResources extends BaseResources<Policies> {
     }
 
     public CompletableFuture<List<String>> listNamespacesAsync(String tenant) {
-        return getChildrenRecursiveAsync(joinPath(BASE_POLICIES_PATH, tenant));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Boolean> getPoliciesReadOnlyAsync() {
-        return super.existsAsync(POLICIES_READONLY_FLAG_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean getPoliciesReadOnly() throws MetadataStoreException {
-        try {
-            return getPoliciesReadOnlyAsync().get(getOperationTimeoutSec(), TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            throw (e.getCause() instanceof MetadataStoreException) ? (MetadataStoreException) e.getCause()
-                    : new MetadataStoreException(e.getCause());
-        } catch (Exception e) {
-            throw new MetadataStoreException("Failed to check exist " + POLICIES_READONLY_FLAG_PATH, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void createPolicies(NamespaceName ns, Policies policies) throws MetadataStoreException{
-        create(joinPath(BASE_POLICIES_PATH, ns.toString()), policies);
+    public void createPolicies(NamespaceName ns, Policies policies) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> createPoliciesAsync(NamespaceName ns, Policies policies) {
-        return createAsync(joinPath(BASE_POLICIES_PATH, ns.toString()), policies);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean namespaceExists(NamespaceName ns) throws MetadataStoreException {
-        String path = joinPath(BASE_POLICIES_PATH, ns.toString());
-        return super.exists(path) && super.getChildren(path).isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Boolean> namespaceExistsAsync(NamespaceName ns) {
-        String path = joinPath(BASE_POLICIES_PATH, ns.toString());
-        return getCache().exists(path)
-                .thenCompose(exists -> {
-                    if (!exists) {
-                        return CompletableFuture.completedFuture(false);
-                    } else {
-                        return getChildrenAsync(path).thenApply(children -> children.isEmpty());
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void deletePolicies(NamespaceName ns) throws MetadataStoreException{
-        delete(joinPath(BASE_POLICIES_PATH, ns.toString()));
+    public void deletePolicies(NamespaceName ns) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> deletePoliciesAsync(NamespaceName ns){
-        return deleteIfExistsAsync(joinPath(BASE_POLICIES_PATH, ns.toString()));
+    public CompletableFuture<Void> deletePoliciesAsync(NamespaceName ns) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Optional<Policies> getPolicies(NamespaceName ns) throws MetadataStoreException{
-        return get(joinPath(BASE_POLICIES_PATH, ns.toString()));
+    public Optional<Policies> getPolicies(NamespaceName ns) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -134,64 +122,54 @@ public class NamespaceResources extends BaseResources<Policies> {
     }
 
     public Optional<Policies> getPoliciesIfCachedAndAsyncLoad(NamespaceName ns) {
-        Optional<Policies> policiesOptional = getCache().getIfCached(joinPath(BASE_POLICIES_PATH, ns.toString()));
-
-        // trigger async load if cache miss
-        getPoliciesAsync(ns);
-        return policiesOptional;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<Policies>> getPoliciesAsync(NamespaceName ns) {
-        return getCache().get(joinPath(BASE_POLICIES_PATH, ns.toString()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPolicies(NamespaceName ns, Function<Policies, Policies> function) throws MetadataStoreException {
-        set(joinPath(BASE_POLICIES_PATH, ns.toString()), function);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> setPoliciesAsync(NamespaceName ns, Function<Policies, Policies> function) {
-        return setAsync(joinPath(BASE_POLICIES_PATH, ns.toString()), function);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean pathIsFromNamespace(String path) {
-        return path.startsWith(BASE_POLICIES_PATH + "/")
-                && path.substring(BASE_POLICIES_PATH.length() + 1).contains("/");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean pathIsNamespaceLocalPolicies(String path) {
-        return path.startsWith(LOCAL_POLICIES_ROOT + "/")
-                && path.substring(LOCAL_POLICIES_ROOT.length() + 1).contains("/");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Clear resource of `/namespace/{namespaceName}` for zk-node.
      * @param ns the namespace name
      * @return a handle to the results of the operation
-     * */
+     */
     //
     public CompletableFuture<Void> deleteNamespaceAsync(NamespaceName ns) {
-        final String namespacePath = joinPath(NAMESPACE_BASE_PATH, ns.toString());
-        // please beware that this will delete all the children of the namespace
-        // including the ownership nodes (ephemeral nodes)
-        // see ServiceUnitUtils.path(ns) for the ownership node path
-        return getStore().deleteRecursive(namespacePath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // clear resource of `/namespace/{tenant}` for zk-node
     public CompletableFuture<Void> deleteTenantAsync(String tenant) {
-        final String tenantPath = joinPath(NAMESPACE_BASE_PATH, tenant);
-        return deleteIfExistsAsync(tenantPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static NamespaceName namespaceFromPath(String path) {
-        return NamespaceName.get(path.substring(BASE_POLICIES_PATH.length() + 1));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static NamespaceName namespaceFromLocalPoliciesPath(String path) {
-        return NamespaceName.get(path.substring(LOCAL_POLICIES_ROOT.length() + 1));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class IsolationPolicyResources extends BaseResources<Map<String, NamespaceIsolationDataImpl>> {
+
         private static final String NAMESPACE_ISOLATION_POLICIES = "namespaceIsolationPolicies";
 
         public IsolationPolicyResources(MetadataStore store, int operationTimeoutSec) {
@@ -199,63 +177,47 @@ public class NamespaceResources extends BaseResources<Policies> {
             }, operationTimeoutSec);
         }
 
-        public Optional<NamespaceIsolationPolicies> getIsolationDataPolicies(String cluster)
-                throws MetadataStoreException {
-            Optional<Map<String, NamespaceIsolationDataImpl>> data =
-                    super.get(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES));
-            return data.isPresent() ? Optional.of(new NamespaceIsolationPolicies(data.get())) : Optional.empty();
+        public Optional<NamespaceIsolationPolicies> getIsolationDataPolicies(String cluster) throws MetadataStoreException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Optional<NamespaceIsolationPolicies>> getIsolationDataPoliciesAsync(String cluster) {
-            return getAsync(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES))
-                    .thenApply(data -> data.map(NamespaceIsolationPolicies::new));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void deleteIsolationData(String cluster) throws MetadataStoreException {
-            delete(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> deleteIsolationDataAsync(String cluster) {
-            return deleteAsync(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public void createIsolationData(String cluster, Map<String, NamespaceIsolationDataImpl> id)
-                throws MetadataStoreException {
-            create(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES), id);
+        public void createIsolationData(String cluster, Map<String, NamespaceIsolationDataImpl> id) throws MetadataStoreException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public void setIsolationData(String cluster,
-                                     Function<Map<String, NamespaceIsolationDataImpl>, Map<String,
-                                             NamespaceIsolationDataImpl>> modifyFunction)
-                throws MetadataStoreException {
-            set(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES), modifyFunction);
+        public void setIsolationData(String cluster, Function<Map<String, NamespaceIsolationDataImpl>, Map<String, NamespaceIsolationDataImpl>> modifyFunction) throws MetadataStoreException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public CompletableFuture<Void> setIsolationDataAsync(String cluster,
-                                                             Function<Map<String, NamespaceIsolationDataImpl>,
-                                                             Map<String, NamespaceIsolationDataImpl>> modifyFunction) {
-            return setAsync(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES), modifyFunction);
+        public CompletableFuture<Void> setIsolationDataAsync(String cluster, Function<Map<String, NamespaceIsolationDataImpl>, Map<String, NamespaceIsolationDataImpl>> modifyFunction) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public CompletableFuture<Void> setIsolationDataWithCreateAsync(String cluster,
-                                                                       Function<Optional<Map<String,
-                                                                       NamespaceIsolationDataImpl>>,
-                                                                       Map<String, NamespaceIsolationDataImpl>>
-                                                                               createFunction) {
-            return setWithCreateAsync(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES),
-                    createFunction);
+        public CompletableFuture<Void> setIsolationDataWithCreateAsync(String cluster, Function<Optional<Map<String, NamespaceIsolationDataImpl>>, Map<String, NamespaceIsolationDataImpl>> createFunction) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public void setIsolationDataWithCreate(String cluster,
-                                     Function<Optional<Map<String, NamespaceIsolationDataImpl>>, Map<String,
-                                             NamespaceIsolationDataImpl>> createFunction)
-                throws MetadataStoreException {
-            setWithCreate(joinPath(BASE_CLUSTERS_PATH, cluster, NAMESPACE_ISOLATION_POLICIES), createFunction);
+        public void setIsolationDataWithCreate(String cluster, Function<Optional<Map<String, NamespaceIsolationDataImpl>>, Map<String, NamespaceIsolationDataImpl>> createFunction) throws MetadataStoreException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static class PartitionedTopicResources extends BaseResources<PartitionedTopicMetadata> {
+
         private static final String PARTITIONED_TOPIC_PATH = "/admin/partitioned-topics";
+
         private final Executor executor;
 
         public PartitionedTopicResources(MetadataStore configurationStore, int operationTimeoutSec, Executor executor) {
@@ -263,153 +225,68 @@ public class NamespaceResources extends BaseResources<Policies> {
             this.executor = executor;
         }
 
-        public CompletableFuture<Void> updatePartitionedTopicAsync(TopicName tn, Function<PartitionedTopicMetadata,
-                PartitionedTopicMetadata> f) {
-            return setAsync(joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                    tn.getEncodedLocalName()), f);
+        public CompletableFuture<Void> updatePartitionedTopicAsync(TopicName tn, Function<PartitionedTopicMetadata, PartitionedTopicMetadata> f) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void createPartitionedTopic(TopicName tn, PartitionedTopicMetadata tm) throws MetadataStoreException {
-            create(joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                    tn.getEncodedLocalName()), tm);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> createPartitionedTopicAsync(TopicName tn, PartitionedTopicMetadata tm) {
-            return createAsync(joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                    tn.getEncodedLocalName()), tm);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<List<String>> listPartitionedTopicsAsync(NamespaceName ns, TopicDomain domain) {
-            return getChildrenAsync(joinPath(PARTITIONED_TOPIC_PATH, ns.toString(), domain.value()))
-                    .thenApply(list ->
-                            list.stream().map(x -> TopicName.get(domain.value(), ns, Codec.decode(x)).toString())
-                                    .collect(Collectors.toList())
-                    );
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Optional<PartitionedTopicMetadata> getPartitionedTopicMetadataIfCacheAndAsyncLoad(TopicName tn) {
-            String path = joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                tn.getEncodedLocalName());
-            Optional<PartitionedTopicMetadata> result = getCache().getIfCached(path);
-            // trigger async load if cache miss
-            getAsync(path);
-            return result;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Optional<PartitionedTopicMetadata>> getPartitionedTopicMetadataAsync(TopicName tn) {
-            return getPartitionedTopicMetadataAsync(tn, false);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public CompletableFuture<Optional<PartitionedTopicMetadata>> getPartitionedTopicMetadataAsync(TopicName tn,
-                                                                                                      boolean refresh) {
-            if (refresh) {
-                return refreshAndGetAsync(joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                        tn.getEncodedLocalName()));
-            } else {
-                return getAsync(joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                        tn.getEncodedLocalName()));
-            }
+        public CompletableFuture<Optional<PartitionedTopicMetadata>> getPartitionedTopicMetadataAsync(TopicName tn, boolean refresh) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean partitionedTopicExists(TopicName tn) throws MetadataStoreException {
-            return exists(joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                    tn.getEncodedLocalName()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Boolean> partitionedTopicExistsAsync(TopicName tn) {
-            return existsAsync(joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                    tn.getEncodedLocalName()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> deletePartitionedTopicAsync(TopicName tn) {
-            return deleteAsync(joinPath(PARTITIONED_TOPIC_PATH, tn.getNamespace(), tn.getDomain().value(),
-                    tn.getEncodedLocalName()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> clearPartitionedTopicMetadataAsync(NamespaceName namespaceName) {
-            final String globalPartitionedPath = joinPath(PARTITIONED_TOPIC_PATH, namespaceName.toString());
-            log.info("Clearing partitioned topic metadata for namespace {}, path is {}",
-                    namespaceName, globalPartitionedPath);
-            return getStore().deleteRecursive(globalPartitionedPath);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> clearPartitionedTopicTenantAsync(String tenant) {
-            final String partitionedTopicPath = joinPath(PARTITIONED_TOPIC_PATH, tenant);
-            log.info("Clearing partitioned topic metadata for tenant {}, path is {}", tenant, partitionedTopicPath);
-            return deleteIfExistsAsync(partitionedTopicPath);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> markPartitionedTopicDeletedAsync(TopicName tn) {
-            if (tn.isPartitioned()) {
-                return CompletableFuture.completedFuture(null);
-            }
-            if (log.isDebugEnabled()) {
-                log.debug("markPartitionedTopicDeletedAsync {}", tn);
-            }
-            return updatePartitionedTopicAsync(tn, md -> {
-                md.deleted = true;
-                return md;
-            });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> unmarkPartitionedTopicDeletedAsync(TopicName tn) {
-            if (tn.isPartitioned()) {
-                return CompletableFuture.completedFuture(null);
-            }
-            if (log.isDebugEnabled()) {
-                log.debug("unmarkPartitionedTopicDeletedAsync {}", tn);
-            }
-            return updatePartitionedTopicAsync(tn, md -> {
-                md.deleted = false;
-                return md;
-            });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Boolean> isPartitionedTopicBeingDeletedAsync(TopicName tn) {
-            if (tn.isPartitioned()) {
-                tn = TopicName.get(tn.getPartitionedTopicName());
-            }
-            return getPartitionedTopicMetadataAsync(tn, true)
-                    .thenApply(mdOpt -> mdOpt.map(partitionedTopicMetadata -> partitionedTopicMetadata.deleted)
-                            .orElse(false));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public CompletableFuture<Void> runWithMarkDeleteAsync(TopicName topic,
-                                                              Supplier<CompletableFuture<Void>> supplier) {
-            CompletableFuture<Void> future = new CompletableFuture<>();
-
-            markPartitionedTopicDeletedAsync(topic).whenCompleteAsync((markResult, markExc) -> {
-                final boolean mdFound;
-                if (markExc != null) {
-                    if (markExc.getCause() instanceof MetadataStoreException.NotFoundException) {
-                        mdFound = false;
-                    } else {
-                        log.error("Failed to mark the topic {} as deleted", topic, markExc);
-                        future.completeExceptionally(markExc);
-                        return;
-                    }
-                } else {
-                    mdFound = true;
-                }
-
-                supplier.get().whenComplete((deleteResult, deleteExc) -> {
-                    if (deleteExc != null && mdFound) {
-                        unmarkPartitionedTopicDeletedAsync(topic)
-                                .thenRun(() -> future.completeExceptionally(deleteExc))
-                                .exceptionally(ex -> {
-                                    log.warn("Failed to unmark the topic {} as deleted", topic, ex);
-                                    future.completeExceptionally(deleteExc);
-                                    return null;
-                                });
-                    } else if (deleteExc != null) {
-                        future.completeExceptionally(deleteExc);
-                    } else {
-                        future.complete(deleteResult);
-                    }
-                });
-            }, executor);
-
-            return future;
+        public CompletableFuture<Void> runWithMarkDeleteAsync(TopicName topic, Supplier<CompletableFuture<Void>> supplier) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

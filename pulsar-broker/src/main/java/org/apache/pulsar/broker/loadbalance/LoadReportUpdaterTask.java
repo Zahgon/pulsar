@@ -26,7 +26,9 @@ import org.slf4j.LoggerFactory;
  * Represents a task which reads load report from zookeeper for all the brokers and updates the ranking.
  */
 public class LoadReportUpdaterTask implements Runnable {
+
     private static final Logger LOG = LoggerFactory.getLogger(LoadReportUpdaterTask.class);
+
     private final AtomicReference<LoadManager> loadManager;
 
     public LoadReportUpdaterTask(AtomicReference<LoadManager> manager) {
@@ -35,10 +37,6 @@ public class LoadReportUpdaterTask implements Runnable {
 
     @Override
     public void run() {
-        try {
-            loadManager.get().writeLoadReportOnZookeeper();
-        } catch (Exception e) {
-            LOG.warn("Unable to write load report on Zookeeper", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

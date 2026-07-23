@@ -27,59 +27,47 @@ import lombok.NoArgsConstructor;
 /**
  * The configuration data for a cluster.
  */
-@ApiModel(
-        value = "ClusterPolicies",
-        description = "The local cluster policies for a cluster"
-)
+@ApiModel(value = "ClusterPolicies", description = "The local cluster policies for a cluster")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public final class ClusterPoliciesImpl implements  ClusterPolicies, Cloneable {
-    @ApiModelProperty(
-            name = "migrated",
-            value = "flag to check if cluster is migrated to different cluster",
-            example = "true/false"
-    )
+public final class ClusterPoliciesImpl implements ClusterPolicies, Cloneable {
+
+    @ApiModelProperty(name = "migrated", value = "flag to check if cluster is migrated to different cluster", example = "true/false")
     private boolean migrated;
-    @ApiModelProperty(
-            name = "migratedClusterUrl",
-            value = "url of cluster where current cluster is migrated"
-    )
+
+    @ApiModelProperty(name = "migratedClusterUrl", value = "url of cluster where current cluster is migrated")
     private ClusterUrl migratedClusterUrl;
 
     public static ClusterPoliciesImplBuilder builder() {
-        return new ClusterPoliciesImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ClusterPoliciesImplBuilder clone() {
-        return builder()
-                .migrated(migrated)
-                .migratedClusterUrl(migratedClusterUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     public static class ClusterPoliciesImplBuilder implements ClusterPolicies.Builder {
+
         private boolean migrated;
+
         private ClusterUrl migratedClusterUrl;
 
         ClusterPoliciesImplBuilder() {
         }
 
         public ClusterPoliciesImplBuilder migrated(boolean migrated) {
-            this.migrated = migrated;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ClusterPoliciesImplBuilder migratedClusterUrl(ClusterUrl migratedClusterUrl) {
-            this.migratedClusterUrl = migratedClusterUrl;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ClusterPoliciesImpl build() {
-            return new ClusterPoliciesImpl(
-                    migrated,
-                    migratedClusterUrl);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -25,6 +25,7 @@ import org.apache.bookkeeper.common.annotation.InterfaceStability;
 @InterfaceStability.Stable
 @SuppressWarnings({ "serial", "checkstyle:javadoctype" })
 public class ManagedLedgerException extends Exception {
+
     public ManagedLedgerException(String msg) {
         super(msg);
     }
@@ -38,13 +39,11 @@ public class ManagedLedgerException extends Exception {
     }
 
     public static ManagedLedgerException getManagedLedgerException(Throwable e) {
-        if (e instanceof ManagedLedgerException) {
-            return (ManagedLedgerException) e;
-        }
-        return new ManagedLedgerException(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class MetaStoreException extends ManagedLedgerException {
+
         public MetaStoreException(Throwable t) {
             super(t);
         }
@@ -55,6 +54,7 @@ public class ManagedLedgerException extends Exception {
     }
 
     public static class BadVersionException extends MetaStoreException {
+
         public BadVersionException(Exception e) {
             super(e);
         }
@@ -65,6 +65,7 @@ public class ManagedLedgerException extends Exception {
     }
 
     public static class MetadataNotFoundException extends MetaStoreException {
+
         public MetadataNotFoundException(Exception e) {
             super(e);
         }
@@ -74,8 +75,8 @@ public class ManagedLedgerException extends Exception {
         }
     }
 
-
     public static class ManagedLedgerFencedException extends ManagedLedgerException {
+
         public ManagedLedgerFencedException() {
             super(new Exception("Attempted to use a fenced managed ledger"));
         }
@@ -90,6 +91,7 @@ public class ManagedLedgerException extends Exception {
     }
 
     public static class ManagedLedgerNotFoundException extends ManagedLedgerException {
+
         public ManagedLedgerNotFoundException(Exception e) {
             super(e);
         }
@@ -100,78 +102,91 @@ public class ManagedLedgerException extends Exception {
     }
 
     public static class ManagedLedgerTerminatedException extends ManagedLedgerException {
+
         public ManagedLedgerTerminatedException(String msg) {
             super(msg);
         }
     }
 
     public static class NoMoreEntriesToReadException extends ManagedLedgerException {
+
         public NoMoreEntriesToReadException(String msg) {
             super(msg);
         }
     }
 
     public static class InvalidCursorPositionException extends ManagedLedgerException {
+
         public InvalidCursorPositionException(String msg) {
             super(msg);
         }
     }
 
     public static class ConcurrentFindCursorPositionException extends ManagedLedgerException {
+
         public ConcurrentFindCursorPositionException(String msg) {
             super(msg);
         }
     }
 
     public static class ManagedLedgerAlreadyClosedException extends ManagedLedgerException {
+
         public ManagedLedgerAlreadyClosedException(String msg) {
             super(msg);
         }
     }
 
     public static class CursorAlreadyClosedException extends ManagedLedgerException {
+
         public CursorAlreadyClosedException(String msg) {
             super(msg);
         }
     }
 
     public static class TooManyRequestsException extends ManagedLedgerException {
+
         public TooManyRequestsException(String msg) {
             super(msg);
         }
     }
 
     public static class NonRecoverableLedgerException extends ManagedLedgerException {
+
         public NonRecoverableLedgerException(String msg) {
             super(msg);
         }
     }
 
     public static class LedgerNotExistException extends NonRecoverableLedgerException {
+
         public LedgerNotExistException(String msg) {
             super(msg);
         }
     }
 
     public static class InvalidReplayPositionException extends ManagedLedgerException {
+
         public InvalidReplayPositionException(String msg) {
             super(msg);
         }
     }
 
     public static class OffloadInProgressException extends ManagedLedgerException {
+
         public OffloadInProgressException(String msg) {
             super(msg);
         }
     }
 
     public static class CursorNotFoundException extends ManagedLedgerException {
+
         public CursorNotFoundException(String msg) {
             super(msg);
         }
     }
 
     public static class ManagedLedgerInterceptException extends ManagedLedgerException {
+
         public ManagedLedgerInterceptException(String msg) {
             super(msg);
         }
@@ -208,7 +223,6 @@ public class ManagedLedgerException extends Exception {
 
     @Override
     public synchronized Throwable fillInStackTrace() {
-        // Disable stack traces to be filled in
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

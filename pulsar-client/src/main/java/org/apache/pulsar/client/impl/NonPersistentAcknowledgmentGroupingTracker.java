@@ -30,45 +30,40 @@ import org.apache.pulsar.common.api.proto.CommandAck.AckType;
 public class NonPersistentAcknowledgmentGroupingTracker implements AcknowledgmentsGroupingTracker {
 
     public static NonPersistentAcknowledgmentGroupingTracker of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static final NonPersistentAcknowledgmentGroupingTracker INSTANCE =
-            new NonPersistentAcknowledgmentGroupingTracker();
+    private static final NonPersistentAcknowledgmentGroupingTracker INSTANCE = new NonPersistentAcknowledgmentGroupingTracker();
 
-    private NonPersistentAcknowledgmentGroupingTracker() {}
+    private NonPersistentAcknowledgmentGroupingTracker() {
+    }
 
     @Override
     public boolean isDuplicate(MessageId messageId) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> addAcknowledgment(MessageId msgId, AckType ackType, Map<String,
-            Long> properties) {
-        // no-op
-        return CompletableFuture.completedFuture(null);
+    public CompletableFuture<Void> addAcknowledgment(MessageId msgId, AckType ackType, Map<String, Long> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> addListAcknowledgment(List<MessageId> messageIds,
-                                                         AckType ackType,
-                                                         Map<String, Long> properties) {
-        // no-op
-        return CompletableFuture.completedFuture(null);
+    public CompletableFuture<Void> addListAcknowledgment(List<MessageId> messageIds, AckType ackType, Map<String, Long> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flush() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flushAndClean() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

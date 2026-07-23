@@ -34,22 +34,30 @@ import org.apache.bookkeeper.mledger.ScanOutcome;
 
 @Slf4j
 class OpScan implements ReadEntriesCallback {
+
     private final ManagedCursorImpl cursor;
+
     private final ManagedLedgerImpl ledger;
+
     private final ScanCallback callback;
+
     private final Predicate<Entry> condition;
+
     private final Object ctx;
+
     private final AtomicLong remainingEntries = new AtomicLong();
+
     private final long timeOutMs;
+
     private final long startTime = System.currentTimeMillis();
+
     private final int batchSize;
 
     Position searchPosition;
+
     Position lastSeenPosition = null;
 
-    public OpScan(ManagedCursorImpl cursor, int batchSize,
-                  Position startPosition, Predicate<Entry> condition,
-                  ScanCallback callback, Object ctx, long maxEntries, long timeOutMs) {
+    public OpScan(ManagedCursorImpl cursor, int batchSize, Position startPosition, Predicate<Entry> condition, ScanCallback callback, Object ctx, long maxEntries, long timeOutMs) {
         this.batchSize = batchSize;
         if (batchSize <= 0) {
             throw new IllegalArgumentException("batchSize " + batchSize);
@@ -66,66 +74,15 @@ class OpScan implements ReadEntriesCallback {
 
     @Override
     public void readEntriesComplete(List<Entry> entries, Object ctx) {
-        try {
-            Position lastPositionForBatch = entries.get(entries.size() - 1).getPosition();
-            lastSeenPosition = lastPositionForBatch;
-            for (Entry entry : entries) {
-                if (remainingEntries.getAndDecrement() <= 0) {
-                    log.info("[{}] Scan abort after reading too many entries", OpScan.this.cursor);
-                    callback.scanComplete(lastSeenPosition, ScanOutcome.ABORTED, OpScan.this.ctx);
-                    return;
-                }
-                if (!condition.test(entry)) {
-                    log.info("[{}] Scan abort due to user code", OpScan.this.cursor);
-                    callback.scanComplete(lastSeenPosition, ScanOutcome.USER_INTERRUPTED, OpScan.this.ctx);
-                    return;
-                }
-            }
-            searchPosition = ledger.getPositionAfterN(lastPositionForBatch, 1,
-                    PositionBound.startExcluded);
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] readEntryComplete at {} next is {}", OpScan.this.cursor, lastPositionForBatch,
-                        searchPosition);
-            }
-
-            if (searchPosition.compareTo(lastPositionForBatch) == 0) {
-                // we have reached the end of the ledger, as we are not doing progress
-                callback.scanComplete(lastSeenPosition, ScanOutcome.COMPLETED, OpScan.this.ctx);
-                return;
-            }
-        } catch (Throwable t) {
-            log.error("Unhandled error", t);
-            callback.scanFailed(ManagedLedgerException.getManagedLedgerException(t),
-                    Optional.ofNullable(lastSeenPosition), OpScan.this.ctx);
-            return;
-        } finally {
-            entries.forEach(Entry::release);
-        }
-        find();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void readEntriesFailed(ManagedLedgerException exception, Object ctx) {
-        callback.scanFailed(exception, Optional.ofNullable(searchPosition), OpScan.this.ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void find() {
-        if (remainingEntries.get() <= 0) {
-            log.info("[{}] Scan abort after reading too many entries", OpScan.this.cursor);
-            callback.scanComplete(lastSeenPosition, ScanOutcome.ABORTED, OpScan.this.ctx);
-            return;
-        }
-        if (System.currentTimeMillis() - startTime > timeOutMs) {
-            log.info("[{}] Scan abort after hitting the deadline", OpScan.this.cursor);
-            callback.scanComplete(lastSeenPosition, ScanOutcome.ABORTED, OpScan.this.ctx);
-            return;
-        }
-        if (cursor.hasMoreEntries(searchPosition)) {
-            OpReadEntry opReadEntry = OpReadEntry.create(cursor, searchPosition, batchSize,
-            this, OpScan.this.ctx, null, null, false);
-            ledger.asyncReadEntries(opReadEntry);
-        } else {
-            callback.scanComplete(lastSeenPosition, ScanOutcome.COMPLETED, OpScan.this.ctx);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

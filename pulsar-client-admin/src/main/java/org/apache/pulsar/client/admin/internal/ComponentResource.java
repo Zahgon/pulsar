@@ -42,18 +42,7 @@ public class ComponentResource extends BaseResource {
     }
 
     public RequestBuilder addAuthHeaders(WebTarget target, RequestBuilder requestBuilder) throws PulsarAdminException {
-
-        try {
-            if (auth != null) {
-                Set<Entry<String, String>> headers = getAuthHeaders(target);
-                if (headers != null && !headers.isEmpty()) {
-                    headers.forEach(header -> requestBuilder.addHeader(header.getKey(), header.getValue()));
-                }
-            }
-            return requestBuilder;
-        } catch (Throwable t) {
-            throw new PulsarAdminException.GettingAuthenticationDataException(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Set<Entry<String, String>> getAuthHeaders(WebTarget target) throws Exception {
@@ -71,10 +60,10 @@ public class ComponentResource extends BaseResource {
     }
 
     protected ObjectWriter objectWriter() {
-        return ObjectMapperFactory.getMapper().writer();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ObjectReader objectReader() {
-        return ObjectMapperFactory.getMapper().reader();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -27,16 +27,18 @@ import org.apache.pulsar.io.debezium.DebeziumSource;
  * A pulsar source that runs debezium mysql source.
  */
 public class DebeziumMysqlSource extends DebeziumSource {
+
     private static final String DEFAULT_CONNECTOR = "io.debezium.connector.mysql.MySqlConnector";
+
     private static final String DEFAULT_TASK = "io.debezium.connector.mysql.MySqlConnectorTask";
 
     @Override
     public void setDbConnectorClass(Map<String, Object> config) throws Exception {
-        throwExceptionIfConfigNotMatch(config, ConnectorConfig.CONNECTOR_CLASS_CONFIG, DEFAULT_CONNECTOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setDbConnectorTask(Map<String, Object> config) throws Exception {
-        throwExceptionIfConfigNotMatch(config, TaskConfig.TASK_CLASS_CONFIG, DEFAULT_TASK);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

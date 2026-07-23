@@ -25,33 +25,37 @@ import org.apache.bookkeeper.mledger.offload.jcloud.OffloadIndexEntry;
  * The Index Entry in OffloadIndexBlock.
  */
 public class OffloadIndexEntryImpl implements OffloadIndexEntry {
+
     public static OffloadIndexEntryImpl of(long entryId, int partId, long offset, long blockHeaderSize) {
-        return new OffloadIndexEntryImpl(entryId, partId, offset, blockHeaderSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final long entryId;
+
     private final int partId;
+
     private final long offset;
+
     private final long blockHeaderSize;
 
     @Override
     public long getEntryId() {
-        return entryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPartId() {
-        return partId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getOffset() {
-        return offset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getDataOffset() {
-        return offset + blockHeaderSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private OffloadIndexEntryImpl(long entryId, int partId, long offset, long blockHeaderSize) {
@@ -63,22 +67,16 @@ public class OffloadIndexEntryImpl implements OffloadIndexEntry {
 
     @Override
     public String toString() {
-        return String.format("[eid:%d, part:%d, offset:%d, doffset:%d]",
-                entryId, partId, offset, getDataOffset());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof OffloadIndexEntryImpl that)) {
-            return false;
-        }
-        return entryId == that.entryId && partId == that.partId && offset == that.offset
-                && blockHeaderSize == that.blockHeaderSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(entryId, partId, offset, blockHeaderSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

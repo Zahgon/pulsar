@@ -26,10 +26,6 @@ public class ProxyProtocolConverter implements ITypeConverter<ProxyProtocol> {
 
     @Override
     public ProxyProtocol convert(String value) throws Exception {
-        String proxyProtocolString = StringUtils.trimToNull(value);
-        if (proxyProtocolString != null) {
-            return ProxyProtocol.valueOf(proxyProtocolString.toUpperCase());
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

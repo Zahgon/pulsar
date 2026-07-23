@@ -50,11 +50,13 @@ public interface ManagedCursor {
 
     @SuppressWarnings("checkstyle:javadoctype")
     enum FindPositionConstraint {
+
         SearchActiveEntries, SearchAllAvailableEntries
     }
 
     @SuppressWarnings("checkstyle:javadoctype")
     enum IndividualDeletedEntries {
+
         Include, Exclude
     }
 
@@ -74,7 +76,6 @@ public interface ManagedCursor {
 
     /**
      * Update the last active time of the cursor.
-     *
      */
     void updateLastActive();
 
@@ -153,9 +154,7 @@ public interface ManagedCursor {
      * @param maxPosition
      *            max position can read
      */
-    void asyncReadEntries(int numberOfEntriesToRead, ReadEntriesCallback callback, Object ctx,
-                          Position maxPosition);
-
+    void asyncReadEntries(int numberOfEntriesToRead, ReadEntriesCallback callback, Object ctx, Position maxPosition);
 
     /**
      * Asynchronously read entries from the ManagedLedger.
@@ -166,22 +165,10 @@ public interface ManagedCursor {
      * @param ctx                   opaque context
      * @param maxPosition           max position can read
      */
-    void asyncReadEntries(int numberOfEntriesToRead, long maxSizeBytes, ReadEntriesCallback callback,
-                          Object ctx, Position maxPosition);
+    void asyncReadEntries(int numberOfEntriesToRead, long maxSizeBytes, ReadEntriesCallback callback, Object ctx, Position maxPosition);
 
-    /**
-     * Asynchronously read entries from the ManagedLedger.
-     *
-     * @param numberOfEntriesToRead maximum number of entries to return
-     * @param maxSizeBytes          max size in bytes of the entries to return
-     * @param callback              callback object
-     * @param ctx                   opaque context
-     * @param maxPosition           max position can read
-     * @param skipCondition         predicate of read filter out
-     */
-    default void asyncReadEntriesWithSkip(int numberOfEntriesToRead, long maxSizeBytes, ReadEntriesCallback callback,
-                                          Object ctx, Position maxPosition, Predicate<Position> skipCondition) {
-        asyncReadEntries(numberOfEntriesToRead, maxSizeBytes, callback, ctx, maxPosition);
+    default void asyncReadEntriesWithSkip(int numberOfEntriesToRead, long maxSizeBytes, ReadEntriesCallback callback, Object ctx, Position maxPosition, Predicate<Position> skipCondition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -197,8 +184,7 @@ public interface ManagedCursor {
      * @throws InterruptedException
      * @throws ManagedLedgerException
      */
-    Entry getNthEntry(int n, IndividualDeletedEntries deletedEntries)
-            throws InterruptedException, ManagedLedgerException;
+    Entry getNthEntry(int n, IndividualDeletedEntries deletedEntries) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Asynchronously get 'N'th entry from the mark delete position in the cursor without updating any cursor positions.
@@ -210,8 +196,7 @@ public interface ManagedCursor {
      * @param callback
      * @param ctx
      */
-    void asyncGetNthEntry(int n, IndividualDeletedEntries deletedEntries, ReadEntryCallback callback,
-            Object ctx);
+    void asyncGetNthEntry(int n, IndividualDeletedEntries deletedEntries, ReadEntryCallback callback, Object ctx);
 
     /**
      * Read entries from the ManagedLedger, up to the specified number. The returned list can be smaller.
@@ -238,8 +223,7 @@ public interface ManagedCursor {
      * @return the list of entries
      * @throws ManagedLedgerException
      */
-    List<Entry> readEntriesOrWait(int maxEntries, long maxSizeBytes)
-            throws InterruptedException, ManagedLedgerException;
+    List<Entry> readEntriesOrWait(int maxEntries, long maxSizeBytes) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Asynchronously read entries from the ManagedLedger.
@@ -257,8 +241,7 @@ public interface ManagedCursor {
      * @param maxPosition
      *            max position can read
      */
-    void asyncReadEntriesOrWait(int numberOfEntriesToRead, ReadEntriesCallback callback, Object ctx,
-                                Position maxPosition);
+    void asyncReadEntriesOrWait(int numberOfEntriesToRead, ReadEntriesCallback callback, Object ctx, Position maxPosition);
 
     /**
      * Asynchronously read entries from the ManagedLedger, up to the specified number and size.
@@ -278,56 +261,14 @@ public interface ManagedCursor {
      * @param maxPosition
      *            max position can read
      */
-    void asyncReadEntriesOrWait(int maxEntries, long maxSizeBytes, ReadEntriesCallback callback, Object ctx,
-                                Position maxPosition);
+    void asyncReadEntriesOrWait(int maxEntries, long maxSizeBytes, ReadEntriesCallback callback, Object ctx, Position maxPosition);
 
-    /**
-     * Asynchronously read entries from the ManagedLedger, up to the specified number and size.
-     *
-     * <p/>If no entries are available, the callback will not be triggered. Instead it will be registered to wait until
-     * a new message will be persisted into the managed ledger
-     *
-     * @see #readEntriesOrWait(int, long)
-     * @param maxEntries
-     *            maximum number of entries to return
-     * @param callback
-     *            callback object
-     * @param ctx
-     *            opaque context
-     * @param maxPosition
-     *            max position can read
-     * @param skipCondition
-     *            predicate of read filter out
-     */
-    default void asyncReadEntriesWithSkipOrWait(int maxEntries, ReadEntriesCallback callback, Object ctx,
-                                                Position maxPosition, Predicate<Position> skipCondition) {
-        asyncReadEntriesOrWait(maxEntries, callback, ctx, maxPosition);
+    default void asyncReadEntriesWithSkipOrWait(int maxEntries, ReadEntriesCallback callback, Object ctx, Position maxPosition, Predicate<Position> skipCondition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Asynchronously read entries from the ManagedLedger, up to the specified number and size.
-     *
-     * <p/>If no entries are available, the callback will not be triggered. Instead it will be registered to wait until
-     * a new message will be persisted into the managed ledger
-     *
-     * @see #readEntriesOrWait(int, long)
-     * @param maxEntries
-     *            maximum number of entries to return
-     * @param maxSizeBytes
-     *            max size in bytes of the entries to return
-     * @param callback
-     *            callback object
-     * @param ctx
-     *            opaque context
-     * @param maxPosition
-     *            max position can read
-     * @param skipCondition
-     *            predicate of read filter out
-     */
-    default void asyncReadEntriesWithSkipOrWait(int maxEntries, long maxSizeBytes, ReadEntriesCallback callback,
-                                                Object ctx, Position maxPosition,
-                                                Predicate<Position> skipCondition) {
-        asyncReadEntriesOrWait(maxEntries, maxSizeBytes, callback, ctx, maxPosition);
+    default void asyncReadEntriesWithSkipOrWait(int maxEntries, long maxSizeBytes, ReadEntriesCallback callback, Object ctx, Position maxPosition, Predicate<Position> skipCondition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -391,8 +332,7 @@ public interface ManagedCursor {
      *
      * @throws ManagedLedgerException
      */
-    void markDelete(Position position, Map<String, Long> properties)
-            throws InterruptedException, ManagedLedgerException;
+    void markDelete(Position position, Map<String, Long> properties) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Asynchronous mark delete.
@@ -453,7 +393,6 @@ public interface ManagedCursor {
      *            opaque context
      */
     void asyncDelete(Position position, DeleteCallback callback, Object ctx);
-
 
     /**
      * Delete a group of entries.
@@ -520,20 +459,11 @@ public interface ManagedCursor {
     void rewind();
 
     default void rewind(boolean readCompacted) {
-        rewind();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Move the cursor to a different read position.
-     *
-     * <p/>If the new position happens to be before the already mark deleted position, it will be set to the mark
-     * deleted position instead.
-     *
-     * @param newReadPosition
-     *            the position where to move the cursor
-     */
     default void seek(Position newReadPosition) {
-        seek(newReadPosition, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void seek(Position newReadPosition, boolean force);
@@ -567,8 +497,7 @@ public interface ManagedCursor {
      * @throws InterruptedException
      * @throws ManagedLedgerException
      */
-    void skipEntries(int numEntriesToSkip, IndividualDeletedEntries deletedEntries)
-            throws InterruptedException, ManagedLedgerException;
+    void skipEntries(int numEntriesToSkip, IndividualDeletedEntries deletedEntries) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Skip n entries from the read position of this cursor.
@@ -582,8 +511,7 @@ public interface ManagedCursor {
      * @param ctx
      *            opaque context
      */
-    void asyncSkipEntries(int numEntriesToSkip, IndividualDeletedEntries deletedEntries,
-             SkipEntriesCallback callback, Object ctx);
+    void asyncSkipEntries(int numEntriesToSkip, IndividualDeletedEntries deletedEntries, SkipEntriesCallback callback, Object ctx);
 
     /**
      * Find the newest entry that matches the given predicate.  Will only search among active entries
@@ -596,22 +524,8 @@ public interface ManagedCursor {
      */
     Position findNewestMatching(Predicate<Entry> condition) throws InterruptedException, ManagedLedgerException;
 
-    /**
-     * Scan the cursor from the current position up to the end.
-     * Please note that this is an expensive operation
-     * @param startingPosition the position to start from, if not provided the scan will start from
-     *                         the lastDeleteMarkPosition
-     * @param condition a condition to continue the scan, the condition can access the entry
-     * @param batchSize number of entries to process at each read
-     * @param maxEntries maximum number of entries to scan
-     * @param timeOutMs maximum time to spend on this operation
-     * @throws InterruptedException
-     * @throws ManagedLedgerException
-     */
-    default CompletableFuture<ScanOutcome> scan(Optional<Position> startingPosition,
-                                                Predicate<Entry> condition,
-                                                int batchSize, long maxEntries, long timeOutMs) {
-        return CompletableFuture.failedFuture(new UnsupportedOperationException());
+    default CompletableFuture<ScanOutcome> scan(Optional<Position> startingPosition, Predicate<Entry> condition, int batchSize, long maxEntries, long timeOutMs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -625,8 +539,7 @@ public interface ManagedCursor {
      * @throws InterruptedException
      * @throws ManagedLedgerException
      */
-    Position findNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition)
-            throws InterruptedException, ManagedLedgerException;
+    Position findNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Find the newest entry that matches the given predicate.
@@ -640,8 +553,7 @@ public interface ManagedCursor {
      * @param ctx
      *            opaque context
      */
-    void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition,
-            FindEntryCallback callback, Object ctx);
+    void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition, FindEntryCallback callback, Object ctx);
 
     /**
      * Find the newest entry that matches the given predicate.
@@ -657,32 +569,10 @@ public interface ManagedCursor {
      * @param isFindFromLedger
      *            find the newest entry from ledger
      */
-    void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition,
-            FindEntryCallback callback, Object ctx, boolean isFindFromLedger);
+    void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition, FindEntryCallback callback, Object ctx, boolean isFindFromLedger);
 
-
-    /**
-     * Find the newest entry that matches the given predicate.
-     *
-     * @param constraint
-     *            search only active entries or all entries
-     * @param condition
-     *            predicate that reads an entry an applies a condition
-     * @param callback
-     *            callback object returning the resultant position
-     * @param startPosition
-     *           start position to search from.
-     * @param endPosition
-     *          end position to search to.
-     * @param ctx
-     *            opaque context
-     * @param isFindFromLedger
-     *            find the newest entry from ledger
-     */
-    default void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition,
-                                 Position startPosition, Position endPosition, FindEntryCallback callback,
-                                 Object ctx, boolean isFindFromLedger) {
-        asyncFindNewestMatching(constraint, condition, callback, ctx, isFindFromLedger);
+    default void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition, Position startPosition, Position endPosition, FindEntryCallback callback, Object ctx, boolean isFindFromLedger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -718,8 +608,7 @@ public interface ManagedCursor {
      * @throws InterruptedException
      * @throws ManagedLedgerException
      */
-    List<Entry> replayEntries(Set<? extends Position> positions)
-            throws InterruptedException, ManagedLedgerException;
+    List<Entry> replayEntries(Set<? extends Position> positions) throws InterruptedException, ManagedLedgerException;
 
     /**
      * Read the specified set of positions from ManagedLedger without ordering.
@@ -733,8 +622,7 @@ public interface ManagedCursor {
      * @return skipped positions
      *              set of positions which are already deleted/acknowledged and skipped while replaying them
      */
-    Set<? extends Position> asyncReplayEntries(
-        Set<? extends Position> positions, ReadEntriesCallback callback, Object ctx);
+    Set<? extends Position> asyncReplayEntries(Set<? extends Position> positions, ReadEntriesCallback callback, Object ctx);
 
     /**
      * Read the specified set of positions from ManagedLedger.
@@ -750,8 +638,7 @@ public interface ManagedCursor {
      * @return skipped positions
      *              set of positions which are already deleted/acknowledged and skipped while replaying them
      */
-    Set<? extends Position> asyncReplayEntries(
-            Set<? extends Position> positions, ReadEntriesCallback callback, Object ctx, boolean sortEntries);
+    Set<? extends Position> asyncReplayEntries(Set<? extends Position> positions, ReadEntriesCallback callback, Object ctx, boolean sortEntries);
 
     /**
      * Close the cursor and releases the associated resources.
@@ -780,13 +667,11 @@ public interface ManagedCursor {
 
     /**
      * Activate cursor: EntryCacheManager caches entries only for activated-cursors.
-     *
      */
     void setActive();
 
     /**
      * Deactivate cursor.
-     *
      */
     void setInactive();
 
@@ -834,11 +719,9 @@ public interface ManagedCursor {
      */
     long getEstimatedSizeSinceMarkDeletePosition();
 
-    /**
-     * If a ledger is lost, this ledger will be skipped after enabled "autoSkipNonRecoverableData", and the method is
-     * used to delete information about this ledger in the ManagedCursor.
-     */
-    default void skipNonRecoverableLedger(long ledgerId){}
+    default void skipNonRecoverableLedger(long ledgerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Returns cursor throttle mark-delete rate.
@@ -849,7 +732,6 @@ public interface ManagedCursor {
 
     /**
      * Update throttle mark delete rate.
-     *
      */
     void setThrottleMarkDelete(double throttleMarkDelete);
 
@@ -895,23 +777,15 @@ public interface ManagedCursor {
     boolean isClosed();
 
     default boolean isCursorDataFullyPersistable() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called by the system to trigger periodic rollover in absence of activity.
-     */
     default boolean periodicRollover() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the attributes associated with the cursor.
-     *
-     * @return the attributes associated with the cursor
-     */
     default ManagedCursorAttributes getManagedCursorAttributes() {
-        return new ManagedCursorAttributes(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     ManagedLedgerInternalStats.CursorStats getCursorStats();

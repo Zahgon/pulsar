@@ -25,8 +25,10 @@ public class LogIndexLagBackoff {
 
     @Getter
     private final long minLag;
+
     @Getter
     private final long maxLag;
+
     @Getter
     private final double exponent;
 
@@ -39,11 +41,7 @@ public class LogIndexLagBackoff {
         this.exponent = exponent;
     }
 
-
     public long next(int indexCount) {
-        if (indexCount <= 0) {
-            return minLag;
-        }
-        return (long) Math.min(this.maxLag, minLag * Math.pow(indexCount, exponent));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

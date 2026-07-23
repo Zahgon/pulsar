@@ -33,16 +33,22 @@ public class CommandResponse {
      * The key in the map returned by {@link #toMap()} for the command name.
      */
     public static final String KEY_COMMAND = "command";
+
     /**
      * The key in the map returned by {@link #toMap()} for the error string.
      */
     public static final String KEY_ERROR = "error";
 
     private final String command;
+
     private final String error;
+
     private final Map<String, Object> data;
+
     private final Map<String, String> headers;
+
     private int statusCode;
+
     private InputStream inputStream;
 
     /**
@@ -65,7 +71,6 @@ public class CommandResponse {
         this(command, error, statusCode, null);
     }
 
-
     /**
      * Creates a new response.
      *
@@ -74,8 +79,7 @@ public class CommandResponse {
      * @param statusCode  http status code
      * @param inputStream inputStream to send out data (may be null)
      */
-    public CommandResponse(final String command, final String error, final int statusCode,
-                           final InputStream inputStream) {
+    public CommandResponse(final String command, final String error, final int statusCode, final InputStream inputStream) {
         this.command = command;
         this.error = error;
         data = new LinkedHashMap<>();
@@ -84,107 +88,47 @@ public class CommandResponse {
         this.inputStream = inputStream;
     }
 
-    /**
-     * Gets the command name.
-     *
-     * @return command name
-     */
     public String getCommand() {
-        return command;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the error string (may be null).
-     *
-     * @return error string
-     */
     public String getError() {
-        return error;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the http status code.
-     *
-     * @return http status code
-     */
     public int getStatusCode() {
-        return statusCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the http status code.
-     */
     public void setStatusCode(int statusCode) {
-        this.statusCode = statusCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the InputStream (may be null).
-     *
-     * @return InputStream
-     */
     public InputStream getInputStream() {
-        return inputStream;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the InputStream.
-     */
     public void setInputStream(final InputStream inputStream) {
-        this.inputStream = inputStream;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a key/value pair to this response.
-     *
-     * @param key   key
-     * @param value value
-     * @return prior value for key, or null if none
-     */
     public Object put(String key, Object value) {
-        return data.put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds all key/value pairs in the given map to this response.
-     *
-     * @param m map of key/value pairs
-     */
     public void putAll(Map<? extends String, ?> m) {
-        data.putAll(m);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a header to this response.
-     *
-     * @param name  name of the header
-     * @param value value of the header
-     */
     public void addHeader(final String name, final String value) {
-        headers.put(name, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns all headers.
-     *
-     * @return map representation of all headers
-     */
     public Map<String, String> getHeaders() {
-        return headers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts this response to a map. The returned map is mutable, and
-     * changes to it do not reflect back into this response.
-     *
-     * @return map representation of response
-     */
     public Map<String, Object> toMap() {
-        Map<String, Object> m = new LinkedHashMap<>(data);
-        m.put(KEY_COMMAND, command);
-        m.put(KEY_ERROR, error);
-        m.putAll(data);
-        return m;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

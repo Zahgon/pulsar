@@ -73,41 +73,43 @@ import org.elasticsearch.client.RestClientBuilder;
 public abstract class RestClient implements Closeable {
 
     protected final ElasticSearchConfig config;
+
     protected final ConfigCallback configCallback;
+
     private final ScheduledExecutorService executorService;
 
     public RestClient(ElasticSearchConfig elasticSearchConfig, BulkProcessor.Listener bulkProcessorListener) {
         this.config = elasticSearchConfig;
         this.configCallback = new ConfigCallback();
-
         // idle+expired connection evictor thread
         this.executorService = Executors.newSingleThreadScheduledExecutor();
         this.executorService.scheduleAtFixedRate(() -> {
-                    configCallback.connectionManager.closeIdleConnections(
-                            config.getConnectionIdleTimeoutInMs(), TimeUnit.MILLISECONDS);
-                },
-                config.getConnectionIdleTimeoutInMs(),
-                config.getConnectionIdleTimeoutInMs(),
-                TimeUnit.MILLISECONDS
-        );
+            configCallback.connectionManager.closeIdleConnections(config.getConnectionIdleTimeoutInMs(), TimeUnit.MILLISECONDS);
+        }, config.getConnectionIdleTimeoutInMs(), config.getConnectionIdleTimeoutInMs(), TimeUnit.MILLISECONDS);
     }
 
     public abstract boolean indexExists(String index) throws IOException;
+
     public abstract boolean createIndex(String index) throws IOException;
+
     public abstract boolean deleteIndex(String index) throws IOException;
 
     public abstract boolean indexDocument(String index, String documentId, String documentSource) throws IOException;
+
     public abstract boolean deleteDocument(String index, String documentId) throws IOException;
 
     public abstract long totalHits(String index) throws IOException;
+
     public abstract long totalHits(String index, String query) throws IOException;
 
     public abstract BulkProcessor getBulkProcessor();
 
-    public class ConfigCallback implements RestClientBuilder.HttpClientConfigCallback,
-            org.opensearch.client.RestClientBuilder.HttpClientConfigCallback {
+    public class ConfigCallback implements RestClientBuilder.HttpClientConfigCallback, org.opensearch.client.RestClientBuilder.HttpClientConfigCallback {
+
         final NHttpClientConnectionManager connectionManager;
+
         final CredentialsProvider credentialsProvider;
+
         final List<Header> defaultHeaders;
 
         public ConfigCallback() {
@@ -118,66 +120,14 @@ public abstract class RestClient implements Closeable {
 
         @Override
         public HttpAsyncClientBuilder customizeHttpClient(HttpAsyncClientBuilder builder) {
-            builder.setMaxConnPerRoute(config.getBulkConcurrentRequests());
-            builder.setMaxConnTotal(config.getBulkConcurrentRequests());
-            builder.setConnectionManager(connectionManager);
-
-            if (this.credentialsProvider != null) {
-                builder.setDefaultCredentialsProvider(credentialsProvider);
-            }
-            if (defaultHeaders != null) {
-                builder.setDefaultHeaders(defaultHeaders);
-            }
-            return builder;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public NHttpClientConnectionManager buildConnectionManager(ElasticSearchConfig config) {
-            try {
-                IOReactorConfig ioReactorConfig = IOReactorConfig.custom()
-                        .setConnectTimeout(config.getConnectTimeoutInMs())
-                        .setSoTimeout(config.getSocketTimeoutInMs())
-                        .build();
-                ConnectingIOReactor ioReactor = new DefaultConnectingIOReactor(ioReactorConfig);
-                PoolingNHttpClientConnectionManager connManager;
-                if (config.getSsl().isEnabled()) {
-                    ElasticSearchSslConfig sslConfig = config.getSsl();
-                    final boolean hostnameVerification = config.getSsl().isHostnameVerification();
-                    HostnameVerifier hostnameVerifier;
-                    if (hostnameVerification) {
-                        hostnameVerifier = SSLConnectionSocketFactory.getDefaultHostnameVerifier();
-                    } else {
-                        hostnameVerifier = NoopHostnameVerifier.INSTANCE;
-                        log.warn("Hostname verification is disabled.");
-                    }
-                    String[] cipherSuites = null;
-                    if (!Strings.isNullOrEmpty(sslConfig.getCipherSuites())) {
-                        cipherSuites = sslConfig.getCipherSuites().split(",");
-                    }
-                    String[] protocols = null;
-                    if (!Strings.isNullOrEmpty(sslConfig.getProtocols())) {
-                        protocols = sslConfig.getProtocols().split(",");
-                    }
-                    Registry<SchemeIOSessionStrategy> registry = RegistryBuilder.<SchemeIOSessionStrategy>create()
-                            .register("http", NoopIOSessionStrategy.INSTANCE)
-                            .register("https", new SSLIOSessionStrategy(
-                                    buildSslContext(config),
-                                    protocols,
-                                    cipherSuites,
-                                    hostnameVerifier))
-                            .build();
-                    connManager = new PoolingNHttpClientConnectionManager(ioReactor, registry);
-                } else {
-                    connManager = new PoolingNHttpClientConnectionManager(ioReactor);
-                }
-                return connManager;
-            } catch (Exception e) {
-                throw new ElasticSearchConnectionException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        private SSLContext buildSslContext(ElasticSearchConfig config) throws NoSuchAlgorithmException,
-                KeyManagementException, CertificateException, KeyStoreException,
-                IOException, UnrecoverableKeyException {
+        private SSLContext buildSslContext(ElasticSearchConfig config) throws NoSuchAlgorithmException, KeyManagementException, CertificateException, KeyStoreException, IOException, UnrecoverableKeyException {
             ElasticSearchSslConfig sslConfig = config.getSsl();
             SSLContextBuilder sslContextBuilder = SSLContexts.custom();
             if (!Strings.isNullOrEmpty(sslConfig.getProvider())) {
@@ -186,20 +136,15 @@ public abstract class RestClient implements Closeable {
             if (!Strings.isNullOrEmpty(sslConfig.getProtocols())) {
                 sslContextBuilder.setProtocol(sslConfig.getProtocols());
             }
-            if (!Strings.isNullOrEmpty(sslConfig.getTruststorePath())
-                    && !Strings.isNullOrEmpty(sslConfig.getTruststorePassword())) {
-                sslContextBuilder.loadTrustMaterial(new File(sslConfig.getTruststorePath()),
-                        sslConfig.getTruststorePassword().toCharArray());
+            if (!Strings.isNullOrEmpty(sslConfig.getTruststorePath()) && !Strings.isNullOrEmpty(sslConfig.getTruststorePassword())) {
+                sslContextBuilder.loadTrustMaterial(new File(sslConfig.getTruststorePath()), sslConfig.getTruststorePassword().toCharArray());
             }
             if (sslConfig.isDisableCertificateValidation()) {
                 sslContextBuilder.loadTrustMaterial(null, TrustAllStrategy.INSTANCE);
                 log.warn("Certificate validation is disabled, the identity of the target server will not be verified.");
             }
-            if (!Strings.isNullOrEmpty(sslConfig.getKeystorePath())
-                    && !Strings.isNullOrEmpty(sslConfig.getKeystorePassword())) {
-                sslContextBuilder.loadKeyMaterial(new File(sslConfig.getKeystorePath()),
-                        sslConfig.getKeystorePassword().toCharArray(),
-                        sslConfig.getKeystorePassword().toCharArray());
+            if (!Strings.isNullOrEmpty(sslConfig.getKeystorePath()) && !Strings.isNullOrEmpty(sslConfig.getKeystorePassword())) {
+                sslContextBuilder.loadKeyMaterial(new File(sslConfig.getKeystorePath()), sslConfig.getKeystorePassword().toCharArray(), sslConfig.getKeystorePassword().toCharArray());
             }
             return sslContextBuilder.build();
         }
@@ -209,8 +154,7 @@ public abstract class RestClient implements Closeable {
                 return null;
             }
             CredentialsProvider credentialsProvider = new BasicCredentialsProvider();
-            credentialsProvider.setCredentials(AuthScope.ANY,
-                    new UsernamePasswordCredentials(config.getUsername(), config.getPassword()));
+            credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(config.getUsername(), config.getPassword()));
             return credentialsProvider;
         }
 
@@ -231,23 +175,13 @@ public abstract class RestClient implements Closeable {
     }
 
     protected HttpHost[] getHttpHosts() {
-        final String url = config.getElasticSearchUrl();
-        return Arrays.stream(url.split(",")).map(host -> {
-            try {
-                URL hostUrl = new URL(host);
-                return new HttpHost(hostUrl.getHost(), hostUrl.getPort(),
-                        hostUrl.getProtocol());
-            } catch (MalformedURLException e) {
-                throw new RuntimeException("Invalid elasticSearch url :" + host);
-            }
-        }).toArray(HttpHost[]::new);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract void closeClient();
 
     @Override
     public void close() {
-        executorService.shutdown();
-        closeClient();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

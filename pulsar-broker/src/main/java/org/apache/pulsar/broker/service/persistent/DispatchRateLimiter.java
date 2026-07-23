@@ -30,16 +30,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public abstract class DispatchRateLimiter {
+
     public enum Type {
-        TOPIC,
-        SUBSCRIPTION,
-        REPLICATOR,
-        BROKER
+
+        TOPIC, SUBSCRIPTION, REPLICATOR, BROKER
     }
 
     protected final PersistentTopic topic;
+
     protected final String topicName;
+
     protected final String subscriptionName;
+
     protected final Type type;
 
     protected final BrokerService brokerService;
@@ -100,8 +102,7 @@ public abstract class DispatchRateLimiter {
         int dispatchThrottlingRateInMsg;
         long dispatchThrottlingRateInByte;
         ServiceConfiguration config = brokerService.pulsar().getConfiguration();
-
-        switch (type) {
+        switch(type) {
             case TOPIC:
                 dispatchThrottlingRateInMsg = config.getDispatchThrottlingRatePerTopicInMsg();
                 dispatchThrottlingRateInByte = config.getDispatchThrottlingRatePerTopicInByte();
@@ -122,53 +123,15 @@ public abstract class DispatchRateLimiter {
                 dispatchThrottlingRateInMsg = -1;
                 dispatchThrottlingRateInByte = -1;
         }
-
-
-        return DispatchRate.builder()
-                .dispatchThrottlingRateInMsg(dispatchThrottlingRateInMsg)
-                .dispatchThrottlingRateInByte(dispatchThrottlingRateInByte)
-                .ratePeriodInSecond(1)
-                .relativeToPublishRate(type != Type.BROKER && config.isDispatchThrottlingRateRelativeToPublishRate())
-                .build();
+        return DispatchRate.builder().dispatchThrottlingRateInMsg(dispatchThrottlingRateInMsg).dispatchThrottlingRateInByte(dispatchThrottlingRateInByte).ratePeriodInSecond(1).relativeToPublishRate(type != Type.BROKER && config.isDispatchThrottlingRateRelativeToPublishRate()).build();
     }
 
-    /**
-     * Update dispatch-throttling-rate.
-     * Topic-level has the highest priority, then namespace-level, and finally use dispatch-throttling-rate in
-     * broker-level
-     */
     public final void updateDispatchRate() {
-        DispatchRate dispatchRate;
-        switch (type) {
-            case TOPIC:
-                dispatchRate = topic.getDispatchRate();
-                break;
-            case SUBSCRIPTION:
-                dispatchRate = topic.getSubscriptionDispatchRate(subscriptionName);
-                break;
-            case REPLICATOR:
-                dispatchRate = topic.getReplicatorDispatchRate();
-                break;
-            case BROKER:
-                dispatchRate = createDispatchRate();
-                break;
-            default:
-                log.warn("ignore configured dispatch rate for type {}", type);
-                return;
-        }
-        if (type == Type.BROKER) {
-            log.info("configured broker message-dispatch rate {}", dispatchRate);
-        } else {
-            log.info("[{}] configured {} message-dispatch rate at broker {} subscriptionName [{}]",
-                    this.topicName, type, subscriptionName == null ? "null" : subscriptionName, dispatchRate);
-        }
-        updateDispatchRate(dispatchRate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<Optional<Policies>> getPoliciesAsync(BrokerService brokerService,
-         String topicName) {
-        final NamespaceName namespace = TopicName.get(topicName).getNamespaceObject();
-        return brokerService.pulsar().getPulsarResources().getNamespaceResources().getPoliciesAsync(namespace);
+    public static CompletableFuture<Optional<Policies>> getPoliciesAsync(BrokerService brokerService, String topicName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -207,8 +170,7 @@ public abstract class DispatchRateLimiter {
     public abstract void close();
 
     public static boolean isDispatchRateEnabled(DispatchRate dispatchRate) {
-        return dispatchRate != null && (dispatchRate.getDispatchThrottlingRateInMsg() > 0
-                || dispatchRate.getDispatchThrottlingRateInByte() > 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(DispatchRateLimiter.class);

@@ -20,28 +20,34 @@ package org.apache.pulsar.common.policies.data.stats;
 
 import lombok.Data;
 import org.apache.pulsar.common.policies.data.CompactionStats;
+
 /**
  * Statistics about compaction.
  */
 @Data
 public class CompactionStatsImpl implements CompactionStats {
 
-    /** The removed event count of last compaction. */
+    /**
+     * The removed event count of last compaction.
+     */
     public long lastCompactionRemovedEventCount;
 
-    /** The timestamp of last succeed compaction. */
+    /**
+     * The timestamp of last succeed compaction.
+     */
     public long lastCompactionSucceedTimestamp;
 
-    /** The timestamp of last failed compaction. */
+    /**
+     * The timestamp of last failed compaction.
+     */
     public long lastCompactionFailedTimestamp;
 
-    /** The duration time of last compaction. */
+    /**
+     * The duration time of last compaction.
+     */
     public long lastCompactionDurationTimeInMills;
 
     public void reset() {
-        this.lastCompactionRemovedEventCount = 0;
-        this.lastCompactionSucceedTimestamp = 0;
-        this.lastCompactionFailedTimestamp = 0;
-        this.lastCompactionDurationTimeInMills = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

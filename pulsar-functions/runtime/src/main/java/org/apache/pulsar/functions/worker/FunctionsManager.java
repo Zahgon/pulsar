@@ -35,6 +35,7 @@ import org.apache.pulsar.functions.utils.functions.ReloadFunctionsResult;
 
 @Slf4j
 public class FunctionsManager implements AutoCloseable {
+
     private volatile Map<String, FunctionArchive> functions;
 
     @VisibleForTesting
@@ -47,47 +48,37 @@ public class FunctionsManager implements AutoCloseable {
     }
 
     public void addFunction(String functionType, FunctionArchive functionArchive) {
-        functions.put(functionType, functionArchive);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FunctionArchive getFunction(String functionType) {
-        return functions.get(functionType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Path getFunctionArchive(String functionType) {
-        return functions.get(functionType).getArchivePath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<FunctionDefinition> getFunctionDefinitions() {
-        return functions.values().stream().map(FunctionArchive::getFunctionDefinition)
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reloadFunctions(WorkerConfig workerConfig) throws IOException {
-        ReloadFunctionsResult reload = FunctionUtils.reloadFunctions(
-                this.functions,
-                workerConfig.getFunctionsDirectory(),
-                workerConfig.getNarExtractionDirectory(),
-                isEnableClassloading(workerConfig));
-        this.functions = reload.functions();
-        closeFunctions(reload.functionsToClose());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Map<String, FunctionArchive> createFunctions(WorkerConfig workerConfig) throws IOException {
         boolean enableClassloading = isEnableClassloading(workerConfig);
-        return FunctionUtils.searchForFunctions(workerConfig.getFunctionsDirectory(),
-                workerConfig.getNarExtractionDirectory(),
-                enableClassloading);
+        return FunctionUtils.searchForFunctions(workerConfig.getFunctionsDirectory(), workerConfig.getNarExtractionDirectory(), enableClassloading);
     }
 
     private static boolean isEnableClassloading(WorkerConfig workerConfig) {
-        return workerConfig.getEnableClassloadingOfBuiltinFiles()
-                || ThreadRuntimeFactory.class.getName().equals(workerConfig.getFunctionRuntimeFactoryClassName());
+        return workerConfig.getEnableClassloadingOfBuiltinFiles() || ThreadRuntimeFactory.class.getName().equals(workerConfig.getFunctionRuntimeFactoryClassName());
     }
 
     @Override
     public void close() {
-        closeFunctions(functions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void closeFunctions(Collection<FunctionArchive> functions) {

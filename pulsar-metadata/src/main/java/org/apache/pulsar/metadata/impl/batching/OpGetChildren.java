@@ -28,21 +28,23 @@ import lombok.Data;
 public class OpGetChildren implements MetadataOp {
 
     private final String path;
+
     public final long created = System.currentTimeMillis();
+
     private final CompletableFuture<List<String>> future = new CompletableFuture<>();
 
     @Override
     public Type getType() {
-        return Type.GET_CHILDREN;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return path.length();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long created() {
-        return this.created;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

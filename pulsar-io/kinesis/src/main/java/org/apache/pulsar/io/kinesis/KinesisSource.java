@@ -40,98 +40,40 @@ import software.amazon.kinesis.retrieval.polling.PollingConfig;
 /**
  * @see ConfigsBuilder
  */
-@Connector(
-        name = "kinesis",
-        type = IOType.SOURCE,
-        help = "A source connector that copies messages from Kinesis to Pulsar",
-        configClass = KinesisSourceConfig.class
-    )
+@Connector(name = "kinesis", type = IOType.SOURCE, help = "A source connector that copies messages from Kinesis to Pulsar", configClass = KinesisSourceConfig.class)
 @Slf4j
 public class KinesisSource extends AbstractAwsConnector implements Source<byte[]> {
+
     private LinkedBlockingQueue<KinesisRecord> queue;
+
     private KinesisSourceConfig kinesisSourceConfig;
+
     private ConfigsBuilder configsBuilder;
+
     private ShardRecordProcessorFactory recordProcessorFactory;
+
     private String workerId;
+
     private Scheduler scheduler;
+
     private Thread schedulerThread;
+
     private Throwable threadEx;
+
     private ScheduledExecutorService checkpointExecutor;
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        this.kinesisSourceConfig = KinesisSourceConfig.load(config, sourceContext);
-        queue = new LinkedBlockingQueue<>(kinesisSourceConfig.getReceiveQueueSize());
-        workerId = String.valueOf(sourceContext.getInstanceId());
-
-        this.checkpointExecutor = Executors.newSingleThreadScheduledExecutor();
-
-        AwsCredentialProviderPlugin credentialsProvider = createCredentialProvider(
-                kinesisSourceConfig.getAwsCredentialPluginName(),
-                kinesisSourceConfig.getAwsCredentialPluginParam());
-
-        KinesisAsyncClient kClient = kinesisSourceConfig.buildKinesisAsyncClient(credentialsProvider);
-        recordProcessorFactory = new KinesisRecordProcessorFactory(queue, kinesisSourceConfig,
-                sourceContext, checkpointExecutor);
-        configsBuilder = new ConfigsBuilder(kinesisSourceConfig.getAwsKinesisStreamName(),
-                                            kinesisSourceConfig.getApplicationName(),
-                                            kClient,
-                                            kinesisSourceConfig.buildDynamoAsyncClient(credentialsProvider),
-                                            kinesisSourceConfig.buildCloudwatchAsyncClient(credentialsProvider),
-                                            workerId,
-                                            recordProcessorFactory);
-
-        RetrievalConfig retrievalConfig = configsBuilder.retrievalConfig();
-        if (!kinesisSourceConfig.isUseEnhancedFanOut()) {
-            retrievalConfig.retrievalSpecificConfig(
-                    new PollingConfig(kinesisSourceConfig.getAwsKinesisStreamName(),
-                                      kClient));
-        }
-
-        retrievalConfig.initialPositionInStreamExtended(kinesisSourceConfig.getStreamStartPosition());
-
-        scheduler = new Scheduler(
-                configsBuilder.checkpointConfig(),
-                configsBuilder.coordinatorConfig(),
-                configsBuilder.leaseManagementConfig(),
-                configsBuilder.lifecycleConfig(),
-                configsBuilder.metricsConfig(),
-                configsBuilder.processorConfig(),
-                retrievalConfig
-        );
-        schedulerThread = new Thread(scheduler);
-        schedulerThread.setDaemon(true);
-        threadEx = null;
-        schedulerThread.setUncaughtExceptionHandler((t, ex) -> {
-            threadEx = ex;
-        });
-        schedulerThread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public KinesisRecord read() throws Exception {
-        try {
-            return queue.take();
-        } catch (InterruptedException ex) {
-            log.warn("Got interrupted when trying to fetch out of the queue");
-            if (threadEx != null) {
-                log.error("error from scheduler", threadEx);
-            }
-            throw ex;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (scheduler != null) {
-            scheduler.shutdown();
-        }
-        if (schedulerThread != null) {
-            schedulerThread.join(30000L);
-        }
-        if (checkpointExecutor != null) {
-            checkpointExecutor.shutdownNow();
-            checkpointExecutor.awaitTermination(10, TimeUnit.SECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

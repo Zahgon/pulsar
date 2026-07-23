@@ -63,10 +63,12 @@ import org.opensearch.search.builder.SearchSourceBuilder;
 public class OpenSearchHighLevelRestClient extends RestClient implements BulkProcessor {
 
     private interface DocWriteRequestWithPulsarRecord {
+
         Record getPulsarRecord();
     }
 
     private static class IndexRequestWithPulsarRecord extends IndexRequest implements DocWriteRequestWithPulsarRecord {
+
         private Record pulsarRecord;
 
         public IndexRequestWithPulsarRecord(String index, Record pulsarRecord) {
@@ -76,14 +78,12 @@ public class OpenSearchHighLevelRestClient extends RestClient implements BulkPro
 
         @Override
         public Record getPulsarRecord() {
-            return pulsarRecord;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
+    private static class DeleteRequestWithPulsarRecord extends DeleteRequest implements DocWriteRequestWithPulsarRecord {
 
-    private static class DeleteRequestWithPulsarRecord
-            extends DeleteRequest
-            implements DocWriteRequestWithPulsarRecord {
         private Record pulsarRecord;
 
         public DeleteRequestWithPulsarRecord(String index, Record pulsarRecord) {
@@ -93,101 +93,61 @@ public class OpenSearchHighLevelRestClient extends RestClient implements BulkPro
 
         @Override
         public Record getPulsarRecord() {
-            return pulsarRecord;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private RestHighLevelClient client;
+
     private org.opensearch.action.bulk.BulkProcessor internalBulkProcessor;
 
-    public OpenSearchHighLevelRestClient(ElasticSearchConfig elasticSearchConfig,
-                                         BulkProcessor.Listener bulkProcessorListener) {
+    public OpenSearchHighLevelRestClient(ElasticSearchConfig elasticSearchConfig, BulkProcessor.Listener bulkProcessorListener) {
         super(elasticSearchConfig, bulkProcessorListener);
         log.info("ElasticSearch URL {}", config.getElasticSearchUrl());
         final HttpHost[] httpHosts = getHttpHosts();
+        RestClientBuilder builder = org.opensearch.client.RestClient.builder(httpHosts).setRequestConfigCallback(builder1 -> builder1.setContentCompressionEnabled(config.isCompressionEnabled()).setConnectionRequestTimeout(config.getConnectionRequestTimeoutInMs()).setConnectTimeout(config.getConnectTimeoutInMs()).setSocketTimeout(config.getSocketTimeoutInMs())).setCompressionEnabled(config.isCompressionEnabled()).setHttpClientConfigCallback(this.configCallback).setFailureListener(new org.opensearch.client.RestClient.FailureListener() {
 
-        RestClientBuilder builder = org.opensearch.client.RestClient.builder(httpHosts)
-                .setRequestConfigCallback(builder1 -> builder1
-                        .setContentCompressionEnabled(config.isCompressionEnabled())
-                        .setConnectionRequestTimeout(config.getConnectionRequestTimeoutInMs())
-                        .setConnectTimeout(config.getConnectTimeoutInMs())
-                        .setSocketTimeout(config.getSocketTimeoutInMs()))
-                .setCompressionEnabled(config.isCompressionEnabled())
-                .setHttpClientConfigCallback(this.configCallback)
-                .setFailureListener(new org.opensearch.client.RestClient.FailureListener() {
-                    @Override
-                    public void onFailure(org.opensearch.client.Node node) {
-                        log.warn("Node host={} failed", node.getHost());
-                    }
-                });
+            @Override
+            public void onFailure(org.opensearch.client.Node node) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
         client = new RestHighLevelClient(builder);
-
         if (config.isBulkEnabled()) {
-            org.opensearch.action.bulk.BulkProcessor.Builder bulkBuilder = org.opensearch.action.bulk.BulkProcessor
-                    .builder(
-                            (bulkRequest, bulkResponseActionListener)
-                                    -> client.bulkAsync(bulkRequest,
-                                    RequestOptions.DEFAULT,
-                                    bulkResponseActionListener),
-                            new org.opensearch.action.bulk.BulkProcessor.Listener() {
+            org.opensearch.action.bulk.BulkProcessor.Builder bulkBuilder = org.opensearch.action.bulk.BulkProcessor.builder((bulkRequest, bulkResponseActionListener) -> client.bulkAsync(bulkRequest, RequestOptions.DEFAULT, bulkResponseActionListener), new org.opensearch.action.bulk.BulkProcessor.Listener() {
 
-                                private List<BulkProcessor.BulkOperationRequest>
-                                        convertBulkRequest(BulkRequest bulkRequest) {
-                                    return bulkRequest.requests().stream().map(docWriteRequest -> {
-                                        final Record pulsarRecord;
-                                        if (docWriteRequest instanceof DocWriteRequestWithPulsarRecord) {
-                                            DocWriteRequestWithPulsarRecord requestWithId =
-                                                    (DocWriteRequestWithPulsarRecord) docWriteRequest;
-                                            pulsarRecord = requestWithId.getPulsarRecord();
-                                        } else {
-                                            throw new UnsupportedOperationException("Unexpected bulk request of type: "
-                                                    + docWriteRequest.getClass());
-                                        }
-                                        return BulkProcessor.BulkOperationRequest.builder()
-                                                .pulsarRecord(pulsarRecord)
-                                                .build();
-                                    }).collect(Collectors.toList());
-                                }
+                private List<BulkProcessor.BulkOperationRequest> convertBulkRequest(BulkRequest bulkRequest) {
+                    return bulkRequest.requests().stream().map(docWriteRequest -> {
+                        final Record pulsarRecord;
+                        if (docWriteRequest instanceof DocWriteRequestWithPulsarRecord) {
+                            DocWriteRequestWithPulsarRecord requestWithId = (DocWriteRequestWithPulsarRecord) docWriteRequest;
+                            pulsarRecord = requestWithId.getPulsarRecord();
+                        } else {
+                            throw new UnsupportedOperationException("Unexpected bulk request of type: " + docWriteRequest.getClass());
+                        }
+                        return BulkProcessor.BulkOperationRequest.builder().pulsarRecord(pulsarRecord).build();
+                    }).collect(Collectors.toList());
+                }
 
+                private List<BulkProcessor.BulkOperationResult> convertBulkResponse(BulkResponse bulkRequest) {
+                    return Arrays.asList(bulkRequest.getItems()).stream().map(itemResponse -> BulkProcessor.BulkOperationResult.builder().error(itemResponse.getFailureMessage()).index(itemResponse.getIndex()).documentId(itemResponse.getId()).build()).collect(Collectors.toList());
+                }
 
-                                private List<BulkProcessor.BulkOperationResult>
-                                convertBulkResponse(BulkResponse bulkRequest) {
-                                    return Arrays.asList(bulkRequest.getItems())
-                                            .stream()
-                                            .map(itemResponse ->
-                                                    BulkProcessor.BulkOperationResult.builder()
-                                                        .error(itemResponse.getFailureMessage())
-                                                        .index(itemResponse.getIndex())
-                                                        .documentId(itemResponse.getId())
-                                                        .build())
-                                            .collect(Collectors.toList());
-                                }
-                                @Override
-                                public void beforeBulk(long l, BulkRequest bulkRequest) {
-                                }
+                @Override
+                public void beforeBulk(long l, BulkRequest bulkRequest) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
 
-                                @Override
-                                public void afterBulk(long l, BulkRequest bulkRequest,
-                                                      BulkResponse bulkResponse) {
-                                    bulkProcessorListener.afterBulk(l, convertBulkRequest(bulkRequest),
-                                            convertBulkResponse(bulkResponse));
-                                }
+                @Override
+                public void afterBulk(long l, BulkRequest bulkRequest, BulkResponse bulkResponse) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
 
-                                @Override
-                                public void afterBulk(long l, BulkRequest bulkRequest, Throwable throwable) {
-                                    bulkProcessorListener.afterBulk(l, convertBulkRequest(bulkRequest),
-                                            throwable);
-                                }
-                            }
-                    )
-                    .setBulkActions(config.getBulkActions())
-                    .setBulkSize(new ByteSizeValue(config.getBulkSizeInMb(), ByteSizeUnit.MB))
-                    .setConcurrentRequests(config.getBulkConcurrentRequests())
-                    .setBackoffPolicy(new RandomExponentialBackoffPolicy(
-                            new RandomExponentialRetry(elasticSearchConfig.getMaxRetryTimeInSec()),
-                            config.getRetryBackoffInMs(),
-                            config.getMaxRetries()
-                    ));
+                @Override
+                public void afterBulk(long l, BulkRequest bulkRequest, Throwable throwable) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+            }).setBulkActions(config.getBulkActions()).setBulkSize(new ByteSizeValue(config.getBulkSizeInMb(), ByteSizeUnit.MB)).setConcurrentRequests(config.getBulkConcurrentRequests()).setBackoffPolicy(new RandomExponentialBackoffPolicy(new RandomExponentialRetry(elasticSearchConfig.getMaxRetryTimeInSec()), config.getRetryBackoffInMs(), config.getMaxRetries()));
             if (config.getBulkFlushIntervalInMs() > 0) {
                 bulkBuilder.setFlushInterval(new TimeValue(config.getBulkFlushIntervalInMs(), TimeUnit.MILLISECONDS));
             }
@@ -195,163 +155,95 @@ public class OpenSearchHighLevelRestClient extends RestClient implements BulkPro
         } else {
             this.internalBulkProcessor = null;
         }
-
-
     }
 
     @Override
     public boolean indexExists(String index) throws IOException {
-        final GetIndexRequest request = new GetIndexRequest(index);
-        return client.indices().exists(request, RequestOptions.DEFAULT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean createIndex(String index) throws IOException {
-        final CreateIndexRequest cireq = new CreateIndexRequest(index);
-        cireq.settings(Settings.builder()
-                .put("index.number_of_shards", config.getIndexNumberOfShards())
-                .put("index.number_of_replicas", config.getIndexNumberOfReplicas()));
-        CreateIndexResponse resp = client.indices().create(cireq, RequestOptions.DEFAULT);
-        if (!resp.isAcknowledged() || !resp.isShardsAcknowledged()) {
-            throw new IOException("Unable to create index.");
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean deleteIndex(String index) throws IOException {
-        return client.indices().delete(new DeleteIndexRequest(index), RequestOptions.DEFAULT).isAcknowledged();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean indexDocument(String index, String documentId, String documentSource) throws IOException {
-        IndexRequest indexRequest = Requests.indexRequest(index);
-        if (!Strings.isNullOrEmpty(documentId)) {
-            indexRequest.id(documentId);
-        }
-        indexRequest.source(documentSource, XContentType.JSON);
-
-        IndexResponse indexResponse = client.index(indexRequest, RequestOptions.DEFAULT);
-        if (indexResponse.getResult().equals(DocWriteResponse.Result.CREATED)
-                || indexResponse.getResult().equals(DocWriteResponse.Result.UPDATED)) {
-            return true;
-        } else {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean deleteDocument(String index, String documentId) throws IOException {
-        DeleteRequest deleteRequest = Requests.deleteRequest(index);
-        deleteRequest.id(documentId);
-        DeleteResponse deleteResponse = client.delete(deleteRequest, RequestOptions.DEFAULT);
-        if (log.isDebugEnabled()) {
-            log.debug("delete result {}", deleteResponse.getResult());
-        }
-        if (deleteResponse.getResult().equals(DocWriteResponse.Result.DELETED)
-                || deleteResponse.getResult().equals(DocWriteResponse.Result.NOT_FOUND)) {
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long totalHits(String indexName) throws IOException {
-        return search(indexName).getHits().getTotalHits().value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long totalHits(String indexName, String query) throws IOException {
-        return search(indexName, query).getHits().getTotalHits().value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public SearchResponse search(String indexName) throws IOException {
-        return search(indexName, "*:*");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public SearchResponse search(String indexName, String query) throws IOException {
-        client.indices().refresh(new RefreshRequest(indexName), RequestOptions.DEFAULT);
-        QueryBuilder queryBuilder;
-        if ("*:*".equals(query)) {
-            queryBuilder = QueryBuilders.matchAllQuery();
-        } else {
-            final String[] split = query.split(":");
-            final String name = split[0];
-            final String text = split[1];
-            queryBuilder = QueryBuilders.matchQuery(name, text);
-        }
-        return client.search(
-                new SearchRequest()
-                        .indices(indexName)
-                        .source(new SearchSourceBuilder().query(queryBuilder))  ,
-                RequestOptions.DEFAULT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     @Override
     public BulkProcessor getBulkProcessor() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void appendIndexRequest(BulkProcessor.BulkIndexRequest request) throws IOException {
-        IndexRequest indexRequest = new IndexRequestWithPulsarRecord(request.getIndex(), request.getRecord());
-        if (!Strings.isNullOrEmpty(request.getDocumentId())) {
-            indexRequest.id(request.getDocumentId());
-        }
-        indexRequest.source(request.getDocumentSource(), XContentType.JSON);
-        internalBulkProcessor.add(indexRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void appendDeleteRequest(BulkProcessor.BulkDeleteRequest request) throws IOException {
-        DeleteRequest deleteRequest = new DeleteRequestWithPulsarRecord(request.getIndex(), request.getRecord());
-        deleteRequest.id(request.getDocumentId());
-        internalBulkProcessor.add(deleteRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flush() {
-        internalBulkProcessor.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void closeClient() {
-        try {
-            if (internalBulkProcessor != null) {
-                internalBulkProcessor.awaitClose(5000, TimeUnit.MILLISECONDS);
-                internalBulkProcessor = null;
-            }
-        } catch (InterruptedException e) {
-            log.warn("Elasticsearch bulk processor close error:", e);
-        }
-        try {
-            if (this.client != null) {
-                this.client.close();
-                this.client = null;
-            }
-        } catch (IOException e) {
-            log.warn("Elasticsearch client close error:", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public void setClient(RestHighLevelClient client) {
-        this.client = client;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public void setInternalBulkProcessor(org.opensearch.action.bulk.BulkProcessor internalBulkProcessor) {
-        this.internalBulkProcessor = internalBulkProcessor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public RestHighLevelClient getClient() {
-        return client;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public org.opensearch.action.bulk.BulkProcessor getInternalBulkProcessor() {
-        return internalBulkProcessor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

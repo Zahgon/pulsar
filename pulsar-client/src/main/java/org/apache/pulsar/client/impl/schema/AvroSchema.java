@@ -46,16 +46,18 @@ import org.slf4j.LoggerFactory;
  */
 @Slf4j
 public class AvroSchema<T> extends AvroBaseStructSchema<T> {
+
     private static final Logger LOG = LoggerFactory.getLogger(AvroSchema.class);
+
     private boolean isCustomReaderAndWriter;
+
     private ClassLoader pojoClassLoader;
 
     private AvroSchema(SchemaInfo schemaInfo, ClassLoader pojoClassLoader) {
         super(schemaInfo);
         this.pojoClassLoader = pojoClassLoader;
         boolean jsr310ConversionEnabled = getJsr310ConversionEnabled(schemaInfo);
-        setReader(new MultiVersionAvroReader<>(schema, pojoClassLoader,
-                getJsr310ConversionEnabled(schemaInfo)));
+        setReader(new MultiVersionAvroReader<>(schema, pojoClassLoader, getJsr310ConversionEnabled(schemaInfo)));
         setWriter(new AvroWriter<>(schema, jsr310ConversionEnabled));
     }
 
@@ -68,99 +70,59 @@ public class AvroSchema<T> extends AvroBaseStructSchema<T> {
 
     @Override
     public boolean supportSchemaVersioning() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<T> clone() {
-        if (isCustomReaderAndWriter) {
-            return new AvroSchema<>(reader, writer, schemaInfo);
-        }
-        Schema<T> schema = new AvroSchema<>(schemaInfo, pojoClassLoader);
-        if (schemaInfoProvider != null) {
-            schema.setSchemaInfoProvider(schemaInfoProvider);
-        }
-        return schema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> AvroSchema<T> of(SchemaDefinition<T> schemaDefinition) {
-        if (schemaDefinition.getSchemaReaderOpt().isPresent() && schemaDefinition.getSchemaWriterOpt().isPresent()) {
-            return new AvroSchema<>(schemaDefinition.getSchemaReaderOpt().get(),
-                    schemaDefinition.getSchemaWriterOpt().get(), parseSchemaInfo(schemaDefinition, SchemaType.AVRO));
-        }
-        ClassLoader pojoClassLoader = null;
-        if (schemaDefinition.getClassLoader() != null) {
-            pojoClassLoader = schemaDefinition.getClassLoader();
-        } else if (schemaDefinition.getPojo() != null) {
-            pojoClassLoader = schemaDefinition.getPojo().getClassLoader();
-        }
-
-        return new AvroSchema<>(parseSchemaInfo(schemaDefinition, SchemaType.AVRO), pojoClassLoader);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> AvroSchema<T> of(Class<T> pojo) {
-        return AvroSchema.of(SchemaDefinition.<T>builder().withPojo(pojo).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> AvroSchema<T> of(Class<T> pojo, Map<String, String> properties) {
-        return AvroSchema.of(SchemaDefinition.<T>builder().withPojo(pojo).withProperties(properties).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void addLogicalTypeConversions(ReflectData reflectData, boolean jsr310ConversionEnabled) {
-        addLogicalTypeConversions(reflectData, jsr310ConversionEnabled, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static void addLogicalTypeConversions(ReflectData reflectData, boolean jsr310ConversionEnabled,
-                                                 boolean decimalConversionEnabled) {
-        if (decimalConversionEnabled) {
-            reflectData.addLogicalTypeConversion(new Conversions.DecimalConversion());
-        }
-        reflectData.addLogicalTypeConversion(new TimeConversions.DateConversion());
-        reflectData.addLogicalTypeConversion(new TimeConversions.TimeMillisConversion());
-        reflectData.addLogicalTypeConversion(new TimeConversions.TimeMicrosConversion());
-        reflectData.addLogicalTypeConversion(new TimeConversions.LocalTimestampMillisConversion());
-        reflectData.addLogicalTypeConversion(new TimeConversions.LocalTimestampMicrosConversion());
-        if (jsr310ConversionEnabled) {
-            // The conversion that is registered first is higher priority than the registered later.
-            reflectData.addLogicalTypeConversion(new TimeConversions.TimestampMillisConversion());
-        } else {
-            try {
-                Class.forName("org.joda.time.DateTime");
-                reflectData.addLogicalTypeConversion(new TimestampConversion());
-            } catch (ClassNotFoundException e) {
-                // Skip if have not provide joda-time dependency.
-            }
-        }
-        reflectData.addLogicalTypeConversion(new TimeConversions.TimestampMicrosConversion());
-        reflectData.addLogicalTypeConversion(new Conversions.UUIDConversion());
+    public static void addLogicalTypeConversions(ReflectData reflectData, boolean jsr310ConversionEnabled, boolean decimalConversionEnabled) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class TimestampConversion extends Conversion<DateTime> {
+
         @Override
         public Class<DateTime> getConvertedType() {
-            return DateTime.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String getLogicalTypeName() {
-            return "timestamp-millis";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DateTime fromLong(Long millisFromEpoch, org.apache.avro.Schema schema, LogicalType type) {
-            return new DateTime(millisFromEpoch, DateTimeZone.UTC);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Long toLong(DateTime timestamp, org.apache.avro.Schema schema, LogicalType type) {
-            return timestamp.getMillis();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public org.apache.avro.Schema getRecommendedSchema() {
-            return LogicalTypes.timestampMillis().addToSchema(
-                    org.apache.avro.Schema.create(org.apache.avro.Schema.Type.LONG));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

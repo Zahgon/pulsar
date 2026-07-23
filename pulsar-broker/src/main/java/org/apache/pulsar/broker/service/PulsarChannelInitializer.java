@@ -43,9 +43,13 @@ public class PulsarChannelInitializer extends ChannelInitializer<SocketChannel> 
     public static final String TLS_HANDLER = "tls";
 
     private final PulsarService pulsar;
+
     private final String listenerName;
+
     private final boolean enableTls;
+
     private final ServiceConfiguration brokerConf;
+
     private PulsarSslFactory sslFactory;
 
     /**
@@ -62,15 +66,11 @@ public class PulsarChannelInitializer extends ChannelInitializer<SocketChannel> 
         ServiceConfiguration serviceConfig = pulsar.getConfiguration();
         if (this.enableTls) {
             PulsarSslConfiguration pulsarSslConfig = buildSslConfiguration(serviceConfig);
-            this.sslFactory = (PulsarSslFactory) Class.forName(serviceConfig.getSslFactoryPlugin())
-                    .getConstructor().newInstance();
+            this.sslFactory = (PulsarSslFactory) Class.forName(serviceConfig.getSslFactoryPlugin()).getConstructor().newInstance();
             this.sslFactory.initialize(pulsarSslConfig);
             this.sslFactory.createInternalSslContext();
             if (serviceConfig.getTlsCertRefreshCheckDurationSec() > 0) {
-                this.pulsar.getExecutor().scheduleWithFixedDelay(this::refreshSslContext,
-                        serviceConfig.getTlsCertRefreshCheckDurationSec(),
-                        serviceConfig.getTlsCertRefreshCheckDurationSec(),
-                        TimeUnit.SECONDS);
+                this.pulsar.getExecutor().scheduleWithFixedDelay(this::refreshSslContext, serviceConfig.getTlsCertRefreshCheckDurationSec(), serviceConfig.getTlsCertRefreshCheckDurationSec(), TimeUnit.SECONDS);
             }
         }
         this.brokerConf = pulsar.getConfiguration();
@@ -78,40 +78,17 @@ public class PulsarChannelInitializer extends ChannelInitializer<SocketChannel> 
 
     @Override
     protected void initChannel(SocketChannel ch) throws Exception {
-        // disable auto read explicitly so that requests aren't served until auto read is enabled
-        // ServerCnx must enable auto read in channelActive after PulsarService is ready to accept incoming requests
-        ch.config().setAutoRead(false);
-        ch.config().setWriteBufferHighWaterMark(pulsar.getConfig().getPulsarChannelWriteBufferHighWaterMark());
-        ch.config().setWriteBufferLowWaterMark(pulsar.getConfig().getPulsarChannelWriteBufferLowWaterMark());
-        ch.pipeline().addLast("consolidation", new FlushConsolidationHandler(1024, true));
-        if (this.enableTls) {
-            ch.pipeline().addLast(TLS_HANDLER, new SslHandler(this.sslFactory.createServerSslEngine(ch.alloc())));
-        }
-        ch.pipeline().addLast("ByteBufPairEncoder", ByteBufPair.getEncoder(this.enableTls));
-
-        if (pulsar.getConfiguration().isHaProxyProtocolEnabled()) {
-            ch.pipeline().addLast(OptionalProxyProtocolDecoder.NAME, new OptionalProxyProtocolDecoder());
-        }
-        FrameDecoderUtil.addFrameDecoder(ch.pipeline(), brokerConf.getMaxMessageSize());
-        // https://stackoverflow.com/questions/37535482/netty-disabling-auto-read-doesnt-work-for-bytetomessagedecoder
-        // Classes such as {@link ByteToMessageDecoder} or {@link MessageToByteEncoder} are free to emit as many events
-        // as they like for any given input. so, disabling auto-read on `ByteToMessageDecoder` doesn't work properly and
-        // ServerCnx ends up reading higher number of messages and broker can not throttle the messages by disabling
-        // auto-read.
-        ch.pipeline().addLast("flowController", new FlowControlHandler());
-        // using "ChannelHandler" type to workaround an IntelliJ bug that shows a false positive error
-        ChannelHandler cnx = newServerCnx(pulsar, listenerName);
-        ch.pipeline().addLast("handler", cnx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected ServerCnx newServerCnx(PulsarService pulsar, String listenerName) throws Exception {
-        return new ServerCnx(pulsar, listenerName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public interface Factory {
-        PulsarChannelInitializer newPulsarChannelInitializer(
-                PulsarService pulsar, PulsarChannelOptions opts) throws Exception;
+
+        PulsarChannelInitializer newPulsarChannelInitializer(PulsarService pulsar, PulsarChannelOptions opts) throws Exception;
     }
 
     public static final Factory DEFAULT_FACTORY = PulsarChannelInitializer::new;
@@ -132,31 +109,10 @@ public class PulsarChannelInitializer extends ChannelInitializer<SocketChannel> 
     }
 
     protected PulsarSslConfiguration buildSslConfiguration(ServiceConfiguration serviceConfig) {
-        return PulsarSslConfiguration.builder()
-                .tlsKeyStoreType(serviceConfig.getTlsKeyStoreType())
-                .tlsKeyStorePath(serviceConfig.getTlsKeyStore())
-                .tlsKeyStorePassword(serviceConfig.getTlsKeyStorePassword())
-                .tlsTrustStoreType(serviceConfig.getTlsTrustStoreType())
-                .tlsTrustStorePath(serviceConfig.getTlsTrustStore())
-                .tlsTrustStorePassword(serviceConfig.getTlsTrustStorePassword())
-                .tlsCiphers(serviceConfig.getTlsCiphers())
-                .tlsProtocols(serviceConfig.getTlsProtocols())
-                .tlsTrustCertsFilePath(serviceConfig.getTlsTrustCertsFilePath())
-                .tlsCertificateFilePath(serviceConfig.getTlsCertificateFilePath())
-                .tlsKeyFilePath(serviceConfig.getTlsKeyFilePath())
-                .allowInsecureConnection(serviceConfig.isTlsAllowInsecureConnection())
-                .requireTrustedClientCertOnConnect(serviceConfig.isTlsRequireTrustedClientCertOnConnect())
-                .tlsEnabledWithKeystore(serviceConfig.isTlsEnabledWithKeyStore())
-                .tlsCustomParams(serviceConfig.getSslFactoryPluginParams())
-                .serverMode(true)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void refreshSslContext() {
-        try {
-            this.sslFactory.update();
-        } catch (Exception e) {
-            log.error("Failed to refresh SSL context", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

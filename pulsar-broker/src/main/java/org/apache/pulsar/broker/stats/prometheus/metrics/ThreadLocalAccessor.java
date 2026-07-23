@@ -32,44 +32,41 @@ import org.jspecify.annotations.Nullable;
 class ThreadLocalAccessor {
 
     private final ConcurrentHashMap<LocalData, Boolean> map = new ConcurrentHashMap<>();
+
     private final FastThreadLocal<LocalData> localData = new FastThreadLocal<>() {
 
         @Override
         protected LocalData initialValue() {
-            LocalData localData = new LocalData(Thread.currentThread());
-            map.put(localData, Boolean.TRUE);
-            return localData;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected void onRemoval(LocalData value) {
-            map.remove(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     void record(DoublesUnion aggregateSuccess, @Nullable DoublesUnion aggregateFail) {
-        map.keySet().forEach(key -> {
-            key.record(aggregateSuccess, aggregateFail);
-            if (key.shouldRemove()) {
-                map.remove(key);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     LocalData getLocalData() {
-        return localData.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     int getLocalDataCount() {
-        return map.keySet().size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static class LocalData {
 
         private final DoublesSketch successSketch = new DoublesSketchBuilder().build();
+
         private final DoublesSketch failSketch = new DoublesSketchBuilder().build();
+
         private final StampedLock lock = new StampedLock();
+
         // Keep a weak reference to the owner thread so that we can remove the LocalData when the thread
         // is not alive anymore or has been garbage collected.
         // This reference isn't needed when the owner thread is a FastThreadLocalThread and will be null in that case.
@@ -101,35 +98,15 @@ class ThreadLocalAccessor {
         }
 
         void record(DoublesUnion aggregateSuccess, @Nullable DoublesUnion aggregateFail) {
-            long stamp = lock.writeLock();
-            try {
-                aggregateSuccess.update(successSketch);
-                successSketch.reset();
-                if (aggregateFail != null) {
-                    aggregateFail.update(failSketch);
-                    failSketch.reset();
-                }
-            } finally {
-                lock.unlockWrite(stamp);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void updateSuccess(double value) {
-            long stamp = lock.readLock();
-            try {
-                successSketch.update(value);
-            } finally {
-                lock.unlockRead(stamp);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void updateFail(double value) {
-            long stamp = lock.readLock();
-            try {
-                failSketch.update(value);
-            } finally {
-                lock.unlockRead(stamp);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

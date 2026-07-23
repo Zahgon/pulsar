@@ -33,11 +33,6 @@ public class MetricsGenerator {
     }
 
     public List<Metrics> generate() {
-        List<Metrics> metricsCollection = new ArrayList<Metrics>();
-        metricsCollection.addAll(jvmMetrics.generate());
-        // add more metrics here..
-
-        return metricsCollection;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

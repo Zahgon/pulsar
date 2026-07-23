@@ -39,6 +39,7 @@ import org.apache.pulsar.common.util.FutureUtil;
  * 5. Call {@link #refreshAuthentication()} and GoTo step 2 when client responds.
  */
 public interface AuthenticationState {
+
     /**
      * After the authentication between client and broker completed,
      * get authentication role represent for the client.
@@ -53,30 +54,8 @@ public interface AuthenticationState {
     @Deprecated
     AuthData authenticate(AuthData authData) throws AuthenticationException;
 
-    /**
-     * Challenge passed in auth data. If authentication is complete after the execution of this method, return null.
-     * Otherwise, return response data to be sent to the client.
-     *
-     * <p>Note: the implementation of {@link AuthenticationState#authenticate(AuthData)} converted a null result into a
-     * zero length byte array when {@link AuthenticationState#isComplete()} returned false after authentication. In
-     * order to simplify this interface, the determination of whether to send a challenge back to the client is only
-     * based on the result of this method. In order to maintain backwards compatibility, the default implementation of
-     * this method calls {@link AuthenticationState#isComplete()} and returns a result compliant with the new
-     * paradigm.</p>
-     */
     default CompletableFuture<AuthData> authenticateAsync(AuthData authData) {
-        try {
-            AuthData result = this.authenticate(authData);
-            if (isComplete()) {
-                return CompletableFuture.completedFuture(null);
-            } else {
-                return result != null
-                        ? CompletableFuture.completedFuture(result)
-                        : CompletableFuture.completedFuture(AuthData.of(new byte[0]));
-            }
-        } catch (Exception e) {
-            return FutureUtil.failedFuture(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -94,31 +73,15 @@ public interface AuthenticationState {
     @Deprecated
     boolean isComplete();
 
-    /**
-     * Get AuthenticationState ID.
-     */
     default long getStateId() {
-        return -1L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If the authentication state is expired, it will force the connection to be re-authenticated.
-     */
     default boolean isExpired() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If the authentication state supports refreshing and the credentials are expired,
-     * the auth provider will call this method to initiate the refresh process.
-     * <p>
-     * The auth state here will return the broker side data that will be used to send
-     * a challenge to the client.
-     *
-     * @return the {@link AuthData} for the broker challenge to client
-     * @throws AuthenticationException
-     */
     default AuthData refreshAuthentication() throws AuthenticationException {
-        return AuthData.REFRESH_AUTH_DATA;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

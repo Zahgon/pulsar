@@ -38,47 +38,21 @@ import java.util.zip.ZipInputStream;
  */
 public class ZipFiles {
 
-    /**
-     * Returns true if the given file is a gzip file.
-     */
     public static boolean isZip(File f) {
-        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(f)))){
-            int test = in.readInt();
-            return test == 0x504b0304;
-        } catch (final Exception e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a lazily loaded stream of lines from a gzipped file, similar to
-     * {@link Files#lines(java.nio.file.Path)}.
-     *
-     * @param path
-     *          The path to the zipped file.
-     * @return stream with lines.
-     */
     public static Stream<String> lines(Path path) {
-        ZipInputStream zipStream = null;
-
-        try {
-          zipStream = new ZipInputStream(Files.newInputStream(path));
-        } catch (IOException e) {
-          closeSafely(zipStream);
-          throw new UncheckedIOException(e);
-        }
-        // Reader decoder = new InputStreamReader(gzipStream, Charset.defaultCharset());
-        BufferedReader reader = new BufferedReader(new InputStreamReader(zipStream));
-        return reader.lines().onClose(() -> closeSafely(reader));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void closeSafely(Closeable closeable) {
         if (closeable != null) {
-          try {
-            closeable.close();
-          } catch (IOException e) {
-            // Ignore
-          }
+            try {
+                closeable.close();
+            } catch (IOException e) {
+                // Ignore
+            }
         }
     }
 }

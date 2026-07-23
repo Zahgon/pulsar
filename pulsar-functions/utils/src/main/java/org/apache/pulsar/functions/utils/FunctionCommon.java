@@ -68,59 +68,27 @@ import org.apache.pulsar.io.core.Source;
 public class FunctionCommon {
 
     public static String printJson(MessageOrBuilder msg) throws IOException {
-        return JsonFormat.printer().print(msg);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void mergeJson(String json, Builder builder) throws IOException {
-        JsonFormat.parser().merge(json, builder);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static int findAvailablePort() {
-        // The logic here is a little flaky. There is no guarantee that this
-        // port returned will be available later on when the instance starts
-        // TODO:- Fix this.
-        try {
-            ServerSocket socket = new ServerSocket(0);
-            int port = socket.getLocalPort();
-            socket.close();
-            return port;
-        } catch (IOException ex) {
-            throw new RuntimeException("No free port found", ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static TypeDefinition[] getFunctionTypes(FunctionConfig functionConfig, TypePool typePool)
-            throws ClassNotFoundException {
-        return getFunctionTypes(functionConfig, typePool.describe(functionConfig.getClassName()).resolve());
+    public static TypeDefinition[] getFunctionTypes(FunctionConfig functionConfig, TypePool typePool) throws ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TypeDefinition[] getFunctionTypes(FunctionConfig functionConfig, TypeDefinition functionClass) {
-        boolean isWindowConfigPresent = functionConfig.getWindowConfig() != null;
-        return getFunctionTypes(functionClass, isWindowConfigPresent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TypeDefinition[] getFunctionTypes(TypeDefinition userClass, boolean isWindowConfigPresent) {
-        Class<?> classParent = getFunctionClassParent(userClass, isWindowConfigPresent);
-        TypeList.Generic typeArgsList = resolveInterfaceTypeArguments(userClass, classParent);
-        TypeDescription.Generic[] typeArgs = new TypeDescription.Generic[2];
-        typeArgs[0] = typeArgsList.get(0);
-        typeArgs[1] = typeArgsList.get(1);
-        // if window function
-        if (isWindowConfigPresent) {
-            if (classParent.equals(java.util.function.Function.class)) {
-                if (!typeArgs[0].asErasure().isAssignableTo(Collection.class)) {
-                    throw new IllegalArgumentException("Window function must take a collection as input");
-                }
-                typeArgs[0] = typeArgs[0].getTypeArguments().get(0);
-            }
-        }
-        if (typeArgs[1].asErasure().isAssignableTo(Record.class)) {
-            typeArgs[1] = typeArgs[1].getTypeArguments().get(0);
-        }
-        if (typeArgs[1].asErasure().isAssignableTo(CompletableFuture.class)) {
-            typeArgs[1] = typeArgs[1].getTypeArguments().get(0);
-        }
-        return typeArgs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static TypeList.Generic resolveInterfaceTypeArguments(TypeDefinition userClass, Class<?> interfaceClass) {
@@ -138,211 +106,100 @@ public class FunctionCommon {
         return null;
     }
 
-    public static TypeDescription.Generic[] getRawFunctionTypes(TypeDefinition userClass,
-                                                                boolean isWindowConfigPresent) {
-        Class<?> classParent = getFunctionClassParent(userClass, isWindowConfigPresent);
-        TypeList.Generic typeArgsList = resolveInterfaceTypeArguments(userClass, classParent);
-        TypeDescription.Generic[] typeArgs = new TypeDescription.Generic[2];
-        typeArgs[0] = typeArgsList.get(0);
-        typeArgs[1] = typeArgsList.get(1);
-        return typeArgs;
+    public static TypeDescription.Generic[] getRawFunctionTypes(TypeDefinition userClass, boolean isWindowConfigPresent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Class<?> getFunctionClassParent(TypeDefinition userClass, boolean isWindowConfigPresent) {
-        if (isWindowConfigPresent) {
-            if (userClass.asErasure().isAssignableTo(WindowFunction.class)) {
-                return WindowFunction.class;
-            } else {
-                return java.util.function.Function.class;
-            }
-        } else {
-            if (userClass.asErasure().isAssignableTo(Function.class)) {
-                return Function.class;
-            } else {
-                return java.util.function.Function.class;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Runtime convertRuntime(FunctionConfig.Runtime runtime) {
-        for (Runtime type : Runtime.values()) {
-            if (type.name().equals(runtime.name())) {
-                return type;
-            }
-        }
-        throw new RuntimeException("Unrecognized runtime: " + runtime.name());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static FunctionConfig.Runtime convertRuntime(Runtime runtime) {
-        for (FunctionConfig.Runtime type : FunctionConfig.Runtime.values()) {
-            if (type.name().equals(runtime.name())) {
-                return type;
-            }
-        }
-        throw new RuntimeException("Unrecognized runtime: " + runtime.name());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static org.apache.pulsar.functions.proto.Function.ProcessingGuarantees convertProcessingGuarantee(
-            FunctionConfig.ProcessingGuarantees processingGuarantees) {
-        for (org.apache.pulsar.functions.proto.Function.ProcessingGuarantees type :
-                org.apache.pulsar.functions.proto.Function.ProcessingGuarantees
-                .values()) {
-            if (type.name().equals(processingGuarantees.name())) {
-                return type;
-            }
-        }
-        throw new RuntimeException("Unrecognized processing guarantee: " + processingGuarantees.name());
+    public static org.apache.pulsar.functions.proto.Function.ProcessingGuarantees convertProcessingGuarantee(FunctionConfig.ProcessingGuarantees processingGuarantees) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static FunctionConfig.ProcessingGuarantees convertProcessingGuarantee(
-            org.apache.pulsar.functions.proto.Function.ProcessingGuarantees processingGuarantees) {
-        for (FunctionConfig.ProcessingGuarantees type : FunctionConfig.ProcessingGuarantees.values()) {
-            if (type.name().equals(processingGuarantees.name())) {
-                return type;
-            }
-        }
-        throw new RuntimeException("Unrecognized processing guarantee: " + processingGuarantees.name());
+    public static FunctionConfig.ProcessingGuarantees convertProcessingGuarantee(org.apache.pulsar.functions.proto.Function.ProcessingGuarantees processingGuarantees) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TypeDefinition getSourceType(String className, TypePool typePool) {
-        return getSourceType(typePool.describe(className).resolve());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TypeDefinition getSourceType(TypeDefinition sourceClass) {
-        if (sourceClass.asErasure().isAssignableTo(Source.class)) {
-            return resolveInterfaceTypeArguments(sourceClass, Source.class).get(0);
-        } else if (sourceClass.asErasure().isAssignableTo(BatchSource.class)) {
-            return resolveInterfaceTypeArguments(sourceClass, BatchSource.class).get(0);
-        } else {
-            throw new IllegalArgumentException(
-              String.format("Source class %s does not implement the correct interface",
-                sourceClass.getActualName()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TypeDefinition getSinkType(String className, TypePool typePool) {
-        return getSinkType(typePool.describe(className).resolve());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TypeDefinition getSinkType(TypeDefinition sinkClass) {
-        if (sinkClass.asErasure().isAssignableTo(Sink.class)) {
-            return resolveInterfaceTypeArguments(sinkClass, Sink.class).get(0);
-        } else {
-            throw new IllegalArgumentException(
-                    String.format("Sink class %s does not implement the correct interface",
-                            sinkClass.getActualName()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void downloadFromHttpUrl(String destPkgUrl, File targetFile) throws IOException {
-        final URL url = new URL(destPkgUrl);
-        final URLConnection connection = url.openConnection();
-        if (StringUtils.isNotEmpty(url.getUserInfo())) {
-            final AuthenticationDataBasic authBasic = new AuthenticationDataBasic(url.getUserInfo());
-            for (Map.Entry<String, String> header : authBasic.getHttpHeaders()) {
-                connection.setRequestProperty(header.getKey(), header.getValue());
-            }
-        }
-        try (InputStream in = connection.getInputStream()) {
-            log.info("Downloading function package from {} to {} ...", destPkgUrl, targetFile.getAbsoluteFile());
-            Files.copy(in, targetFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-        }
-        log.info("Downloading function package from {} to {} completed!", destPkgUrl, targetFile.getAbsoluteFile());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static File createPkgTempFile() throws IOException {
-        return File.createTempFile("functions", ".tmp");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static File extractFileFromPkgURL(String destPkgUrl) throws IOException, URISyntaxException {
-        if (destPkgUrl.startsWith(Utils.FILE)) {
-            URL url = new URL(destPkgUrl);
-            File file = new File(url.toURI());
-            if (!file.exists()) {
-                throw new IOException(destPkgUrl + " does not exists locally");
-            }
-            return file;
-        } else if (destPkgUrl.startsWith("http")) {
-            File tempFile = createPkgTempFile();
-            tempFile.deleteOnExit();
-            downloadFromHttpUrl(destPkgUrl, tempFile);
-            return tempFile;
-        } else {
-            throw new IllegalArgumentException("Unsupported url protocol "
-                    + destPkgUrl + ", supported url protocols: [file/http/https]");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getFullyQualifiedInstanceId(org.apache.pulsar.functions.proto.Function.Instance instance) {
-        return getFullyQualifiedInstanceId(
-                instance.getFunctionMetaData().getFunctionDetails().getTenant(),
-                instance.getFunctionMetaData().getFunctionDetails().getNamespace(),
-                instance.getFunctionMetaData().getFunctionDetails().getName(),
-                instance.getInstanceId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String getFullyQualifiedInstanceId(String tenant, String namespace,
-                                                     String functionName, int instanceId) {
-        return String.format("%s/%s/%s:%d", tenant, namespace, functionName, instanceId);
+    public static String getFullyQualifiedInstanceId(String tenant, String namespace, String functionName, int instanceId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final long getSequenceId(MessageId messageId) {
-        MessageIdAdv msgId = (MessageIdAdv) messageId;
-        long ledgerId = msgId.getLedgerId();
-        long entryId = msgId.getEntryId();
-
-        // Combine ledger id and entry id to form offset
-        // Use less than 32 bits to represent entry id since it will get
-        // rolled over way before overflowing the max int range
-        long offset = (ledgerId << 28) | entryId;
-        return offset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final MessageId getMessageId(long sequenceId) {
-        // Demultiplex ledgerId and entryId from offset
-        long ledgerId = sequenceId >>> 28;
-        long entryId = sequenceId & 0x0F_FF_FF_FFL;
-
-        return new MessageIdImpl(ledgerId, entryId, -1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getUniquePackageName(String packageName) {
-        return String.format("%s-%s", UUID.randomUUID().toString(), packageName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert pulsar tenant and namespace to state storage namespace.
-     *
-     * @param tenant pulsar tenant
-     * @param namespace pulsar namespace
-     * @return state storage namespace
-     */
     public static String getStateNamespace(String tenant, String namespace) {
-        return String.format("%s_%s", tenant, namespace)
-                .replace("-", "_");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String getFullyQualifiedName(
-            org.apache.pulsar.functions.proto.Function.FunctionDetails functionDetails) {
-        return getFullyQualifiedName(functionDetails.getTenant(), functionDetails.getNamespace(),
-                functionDetails.getName());
-
+    public static String getFullyQualifiedName(org.apache.pulsar.functions.proto.Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getFullyQualifiedName(String tenant, String namespace, String functionName) {
-        return String.format("%s/%s/%s", tenant, namespace, functionName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String extractTenantFromFullyQualifiedName(String fqfn) {
-        return extractFromFullyQualifiedName(fqfn, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String extractNamespaceFromFullyQualifiedName(String fqfn) {
-        return extractFromFullyQualifiedName(fqfn, 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String extractNameFromFullyQualifiedName(String fqfn) {
-        return extractFromFullyQualifiedName(fqfn, 2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String extractFromFullyQualifiedName(String fqfn, int index) {
@@ -354,83 +211,30 @@ public class FunctionCommon {
     }
 
     public static double roundDecimal(double value, int places) {
-        double scale = Math.pow(10, places);
-        return Math.round(value * scale) / scale;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String capFirstLetter(Enum en) {
-        return StringUtils.capitalize(en.toString().toLowerCase());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static boolean isFunctionCodeBuiltin(
-            org.apache.pulsar.functions.proto.Function.FunctionDetailsOrBuilder functionDetail) {
-        return isFunctionCodeBuiltin(functionDetail, functionDetail.getComponentType());
+    public static boolean isFunctionCodeBuiltin(org.apache.pulsar.functions.proto.Function.FunctionDetailsOrBuilder functionDetail) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static boolean isFunctionCodeBuiltin(
-            org.apache.pulsar.functions.proto.Function.FunctionDetailsOrBuilder functionDetails,
-            ComponentType componentType) {
-        if (componentType == ComponentType.SOURCE && functionDetails.hasSource()) {
-            org.apache.pulsar.functions.proto.Function.SourceSpec sourceSpec = functionDetails.getSource();
-            if (!isEmpty(sourceSpec.getBuiltin())) {
-                return true;
-            }
-        }
-
-        if (componentType == ComponentType.SINK && functionDetails.hasSink()) {
-            org.apache.pulsar.functions.proto.Function.SinkSpec sinkSpec = functionDetails.getSink();
-            if (!isEmpty(sinkSpec.getBuiltin())) {
-                return true;
-            }
-        }
-
-        return componentType == ComponentType.FUNCTION && !isEmpty(functionDetails.getBuiltin());
+    public static boolean isFunctionCodeBuiltin(org.apache.pulsar.functions.proto.Function.FunctionDetailsOrBuilder functionDetails, ComponentType componentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SubscriptionInitialPosition convertFromFunctionDetailsSubscriptionPosition(
-            org.apache.pulsar.functions.proto.Function.SubscriptionPosition subscriptionPosition) {
-        if (org.apache.pulsar.functions.proto.Function.SubscriptionPosition.EARLIEST.equals(subscriptionPosition)) {
-            return SubscriptionInitialPosition.Earliest;
-        } else {
-            return SubscriptionInitialPosition.Latest;
-        }
+    public static SubscriptionInitialPosition convertFromFunctionDetailsSubscriptionPosition(org.apache.pulsar.functions.proto.Function.SubscriptionPosition subscriptionPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompressionType convertFromFunctionDetailsCompressionType(
-            org.apache.pulsar.functions.proto.Function.CompressionType compressionType) {
-        if (compressionType == null) {
-            return CompressionType.LZ4;
-        }
-        switch (compressionType) {
-            case NONE:
-                return CompressionType.NONE;
-            case ZLIB:
-                return CompressionType.ZLIB;
-            case ZSTD:
-                return CompressionType.ZSTD;
-            case SNAPPY:
-                return CompressionType.SNAPPY;
-            default:
-                return CompressionType.LZ4;
-        }
+    public static CompressionType convertFromFunctionDetailsCompressionType(org.apache.pulsar.functions.proto.Function.CompressionType compressionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static org.apache.pulsar.functions.proto.Function.CompressionType convertFromCompressionType(
-       CompressionType compressionType) {
-        if (compressionType == null) {
-            return org.apache.pulsar.functions.proto.Function.CompressionType.LZ4;
-        }
-        switch (compressionType) {
-            case NONE:
-                return org.apache.pulsar.functions.proto.Function.CompressionType.NONE;
-            case ZLIB:
-                return org.apache.pulsar.functions.proto.Function.CompressionType.ZLIB;
-            case ZSTD:
-                return org.apache.pulsar.functions.proto.Function.CompressionType.ZSTD;
-            case SNAPPY:
-                return org.apache.pulsar.functions.proto.Function.CompressionType.SNAPPY;
-            default:
-                return org.apache.pulsar.functions.proto.Function.CompressionType.LZ4;
-        }
+    public static org.apache.pulsar.functions.proto.Function.CompressionType convertFromCompressionType(CompressionType compressionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -92,31 +92,30 @@ import org.apache.pulsar.metadata.impl.batching.OpPut;
 public class EtcdMetadataStore extends AbstractBatchedMetadataStore {
 
     static final String ETCD_SCHEME = "etcd";
+
     static final String ETCD_SCHEME_IDENTIFIER = "etcd:";
 
     private final int leaseTTLSeconds;
+
     private final Client client;
+
     private final KV kv;
+
     private volatile long leaseId;
+
     private volatile CloseableClient leaseClient;
+
     private final EtcdSessionWatcher sessionWatcher;
 
-    public EtcdMetadataStore(String metadataURL, MetadataStoreConfig conf, boolean enableSessionWatcher)
-            throws MetadataStoreException {
+    public EtcdMetadataStore(String metadataURL, MetadataStoreConfig conf, boolean enableSessionWatcher) throws MetadataStoreException {
         super(conf);
-
         this.leaseTTLSeconds = conf.getSessionTimeoutMillis() / 1000;
         try {
             this.client = newEtcdClient(metadataURL, conf);
             this.kv = client.getKVClient();
-            this.client.getWatchClient().watch(ByteSequence.from("/", StandardCharsets.UTF_8),
-                    WatchOption.newBuilder()
-                            .isPrefix(true)
-                            .build(), this::handleWatchResponse);
+            this.client.getWatchClient().watch(ByteSequence.from("/", StandardCharsets.UTF_8), WatchOption.newBuilder().isPrefix(true).build(), this::handleWatchResponse);
             if (enableSessionWatcher) {
-                this.sessionWatcher =
-                        new EtcdSessionWatcher(client, conf.getSessionTimeoutMillis(), this::receivedSessionEvent);
-
+                this.sessionWatcher = new EtcdSessionWatcher(client, conf.getSessionTimeoutMillis(), this::receivedSessionEvent);
                 // Ensure the lease is created when we start
                 this.createLease(false).join();
             } else {
@@ -129,9 +128,7 @@ public class EtcdMetadataStore extends AbstractBatchedMetadataStore {
 
     private Client newEtcdClient(String metadataURL, MetadataStoreConfig conf) throws IOException {
         String etcdUrl = metadataURL.replaceFirst(ETCD_SCHEME_IDENTIFIER, "");
-        ClientBuilder clientBuilder = Client.builder()
-                .endpoints(etcdUrl.split(","));
-
+        ClientBuilder clientBuilder = Client.builder().endpoints(etcdUrl.split(","));
         if (StringUtils.isNotEmpty(conf.getConfigFilePath())) {
             try (InputStream inputStream = Files.newInputStream(Paths.get(conf.getConfigFilePath()))) {
                 EtcdConfig etcdConfig = new ObjectMapper(new YAMLFactory()).readValue(inputStream, EtcdConfig.class);
@@ -139,20 +136,14 @@ public class EtcdMetadataStore extends AbstractBatchedMetadataStore {
                     File trustCertsFile = readFile(etcdConfig.getTlsTrustCertsFilePath());
                     File keyFile = readFile(etcdConfig.getTlsKeyFilePath());
                     File certFile = readFile(etcdConfig.getTlsCertificateFilePath());
-                    SslContext context = GrpcSslContexts.forClient()
-                            .trustManager(trustCertsFile)
-                            .sslProvider(etcdConfig.getTlsProvider())
-                            .keyManager(certFile, keyFile)
-                            .build();
+                    SslContext context = GrpcSslContexts.forClient().trustManager(trustCertsFile).sslProvider(etcdConfig.getTlsProvider()).keyManager(certFile, keyFile).build();
                     clientBuilder.sslContext(context);
                 }
-
                 if (StringUtils.isNotEmpty(etcdConfig.getAuthority())) {
                     clientBuilder.authority(etcdConfig.getAuthority());
                 }
             }
         }
-
         return clientBuilder.build();
     }
 
@@ -162,282 +153,121 @@ public class EtcdMetadataStore extends AbstractBatchedMetadataStore {
 
     @Override
     public void close() throws Exception {
-        if (isClosed.compareAndSet(false, true)) {
-            super.close();
-
-            if (sessionWatcher != null) {
-                sessionWatcher.close();
-            }
-
-            if (leaseClient != null) {
-                leaseClient.close();
-            }
-
-            if (leaseId != 0) {
-                client.getLeaseClient().revoke(leaseId);
-            }
-
-            kv.close();
-            client.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final GetOption EXISTS_GET_OPTION = GetOption.newBuilder().withCountOnly(true).build();
+
     private static final GetOption SINGLE_GET_OPTION = GetOption.newBuilder().withLimit(1).build();
 
     @Override
     protected CompletableFuture<Boolean> existsFromStore(String path) {
-        return kv.get(ByteSequence.from(path, StandardCharsets.UTF_8), EXISTS_GET_OPTION)
-                .thenApply(gr -> gr.getCount() == 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected CompletableFuture<Stat> storePut(String path, byte[] data, Optional<Long> optExpectedVersion,
-                                               EnumSet<CreateOption> options) {
-        if (!options.contains(CreateOption.Sequential)) {
-            return super.storePut(path, data, optExpectedVersion, options);
-        } else {
-            // First get the version from parent
-            String parent = parent(path);
-            if (parent == null) {
-                parent = "/";
-            }
-            return super.storePut(parent, new byte[0], Optional.empty(), EnumSet.noneOf(CreateOption.class))
-                    // Then create the unique key with the version added in the path
-                    .thenCompose(
-                            stat -> super.storePut(path + stat.getVersion(), data, optExpectedVersion, options));
-        }
+    protected CompletableFuture<Stat> storePut(String path, byte[] data, Optional<Long> optExpectedVersion, EnumSet<CreateOption> options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void batchOperation(List<MetadataOp> ops) {
-        try {
-            Txn txn = kv.txn();
-
-            // First, set all the conditions
-            ops.forEach(op -> {
-                switch (op.getType()) {
-                    case PUT: {
-                        OpPut put = op.asPut();
-                        ByteSequence key = ByteSequence.from(put.getPath(), StandardCharsets.UTF_8);
-                        if (put.getOptExpectedVersion().isPresent()) {
-                            long expectedVersion = put.getOptExpectedVersion().get();
-                            if (expectedVersion == -1L) {
-                                // Check that key does not exist
-                                txn.If(new Cmp(key, Cmp.Op.EQUAL, CmpTarget.createRevision(0)));
-                            } else {
-                                txn.If(new Cmp(key, Cmp.Op.EQUAL, CmpTarget.version(expectedVersion + 1)));
-                            }
-                        }
-                        break;
-                    }
-                    case DELETE: {
-                        OpDelete del = op.asDelete();
-                        ByteSequence key = ByteSequence.from(del.getPath(), StandardCharsets.UTF_8);
-                        if (del.getOptExpectedVersion().isPresent()) {
-                            txn.If(new Cmp(key, Cmp.Op.EQUAL,
-                                    CmpTarget.version(del.getOptExpectedVersion().get() + 1)));
-                        }
-                        break;
-                    }
-                }
-            });
-
-            // Then the requests
-            ops.forEach(op -> {
-                switch (op.getType()) {
-                    case GET: {
-                        txn.Then(
-                                Op.get(ByteSequence.from(op.asGet().getPath(), StandardCharsets.UTF_8),
-                                        SINGLE_GET_OPTION));
-                        break;
-                    }
-                    case PUT: {
-                        OpPut put = op.asPut();
-                        ByteSequence key = ByteSequence.from(put.getPath(), StandardCharsets.UTF_8);
-                        if (!put.getFuture().isDone()) {
-                            PutOption.Builder b = PutOption.newBuilder()
-                                    .withPrevKV();
-
-                            if (put.isEphemeral()) {
-                                b.withLeaseId(leaseId);
-                            }
-
-                            txn.Then(Op.put(key, ByteSequence.from(put.getData()), b.build()));
-                        }
-                        break;
-                    }
-                    case DELETE: {
-                        OpDelete del = op.asDelete();
-                        ByteSequence key = ByteSequence.from(del.getPath(), StandardCharsets.UTF_8);
-                        txn.Then(Op.delete(key, DeleteOption.DEFAULT));
-                        break;
-                    }
-                    case GET_CHILDREN: {
-                        OpGetChildren opGetChildren = op.asGetChildren();
-                        String path = opGetChildren.getPath();
-
-                        ByteSequence prefix =
-                                ByteSequence.from(path.equals("/") ? path : path + "/", StandardCharsets.UTF_8);
-
-                        txn.Then(Op.get(prefix, GetOption.newBuilder()
-                                .withKeysOnly(true)
-                                .withSortField(GetOption.SortTarget.KEY)
-                                .withSortOrder(GetOption.SortOrder.ASCEND)
-                                .isPrefix(true)
-                                .build()));
-                        break;
-                    }
-                }
-            });
-
-            txn.commit().thenAccept(txnResponse -> {
-                handleBatchOperationResult(txnResponse, ops);
-            }).exceptionally(ex -> {
-                Throwable cause = ex.getCause();
-                if (cause instanceof ExecutionException || cause instanceof CompletionException) {
-                    cause = cause.getCause();
-                }
-                if (ops.size() > 1 && cause instanceof StatusRuntimeException) {
-                    Status.Code code = ((StatusRuntimeException) cause).getStatus().getCode();
-                    if (
-                            code == Status.Code.INVALID_ARGUMENT /* This could be caused by having repeated keys
-                                    in the batch, retry individually */
-                                    ||
-                                    code
-                                            == Status.Code.RESOURCE_EXHAUSTED /* We might have exceeded the max-frame
-                                             size for the response */
-                    ) {
-                        ops.forEach(o -> batchOperation(Collections.singletonList(o)));
-                    }
-                } else {
-                    log.warn("Failed to commit: {}", cause.getMessage());
-                    ops.forEach(o -> o.getFuture().completeExceptionally(ex));
-                }
-                return null;
-            });
-        } catch (Throwable t) {
-            log.warn("Error in committing batch: {}", t.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void handleBatchOperationResult(TxnResponse txnResponse,
-                                            List<MetadataOp> ops) {
+    private void handleBatchOperationResult(TxnResponse txnResponse, List<MetadataOp> ops) {
         safeExecuteCallbacks(() -> {
             if (!txnResponse.isSucceeded()) {
                 if (ops.size() > 1) {
                     // Retry individually
                     ops.forEach(o -> batchOperation(Collections.singletonList(o)));
                 } else {
-                    ops.get(0).getFuture()
-                            .completeExceptionally(new MetadataStoreException.BadVersionException("Bad version"));
+                    ops.get(0).getFuture().completeExceptionally(new MetadataStoreException.BadVersionException("Bad version"));
                 }
                 return;
             }
-
             int getIdx = 0;
             int deletedIdx = 0;
             int putIdx = 0;
             for (MetadataOp op : ops) {
-                switch (op.getType()) {
-                    case GET: {
-                        OpGet get = op.asGet();
-                        GetResponse gr = txnResponse.getGetResponses().get(getIdx++);
-                        if (gr.getCount() == 0) {
-                            get.getFuture().complete(Optional.empty());
-                        } else {
-                            KeyValue kv = gr.getKvs().get(0);
-                            boolean isEphemeral = kv.getLease() != 0;
-                            boolean createdBySelf = kv.getLease() == leaseId;
-                            get.getFuture().complete(Optional.of(
-                                            new GetResult(
-                                                    kv.getValue().getBytes(),
-                                                    new Stat(get.getPath(), kv.getVersion() - 1, 0, 0, isEphemeral,
-                                                            createdBySelf)
-                                            )
-                                    )
-                            );
+                switch(op.getType()) {
+                    case GET:
+                        {
+                            OpGet get = op.asGet();
+                            GetResponse gr = txnResponse.getGetResponses().get(getIdx++);
+                            if (gr.getCount() == 0) {
+                                get.getFuture().complete(Optional.empty());
+                            } else {
+                                KeyValue kv = gr.getKvs().get(0);
+                                boolean isEphemeral = kv.getLease() != 0;
+                                boolean createdBySelf = kv.getLease() == leaseId;
+                                get.getFuture().complete(Optional.of(new GetResult(kv.getValue().getBytes(), new Stat(get.getPath(), kv.getVersion() - 1, 0, 0, isEphemeral, createdBySelf))));
+                            }
+                            break;
                         }
-                        break;
-                    }
-                    case PUT: {
-                        OpPut put = op.asPut();
-                        PutResponse pr = txnResponse.getPutResponses().get(putIdx++);
-                        KeyValue prevKv = pr.getPrevKv();
-                        if (prevKv == null) {
-                            put.getFuture().complete(new Stat(put.getPath(),
-                                    0, 0, 0, put.isEphemeral(), true));
-                        } else {
-                            put.getFuture().complete(new Stat(put.getPath(),
-                                    prevKv.getVersion(), 0, 0, put.isEphemeral(), true));
+                    case PUT:
+                        {
+                            OpPut put = op.asPut();
+                            PutResponse pr = txnResponse.getPutResponses().get(putIdx++);
+                            KeyValue prevKv = pr.getPrevKv();
+                            if (prevKv == null) {
+                                put.getFuture().complete(new Stat(put.getPath(), 0, 0, 0, put.isEphemeral(), true));
+                            } else {
+                                put.getFuture().complete(new Stat(put.getPath(), prevKv.getVersion(), 0, 0, put.isEphemeral(), true));
+                            }
+                            break;
                         }
-
-                        break;
-                    }
-                    case DELETE: {
-                        OpDelete del = op.asDelete();
-                        DeleteResponse dr = txnResponse.getDeleteResponses().get(deletedIdx++);
-                        if (dr.getDeleted() == 0) {
-                            del.getFuture().completeExceptionally(new MetadataStoreException.NotFoundException());
-                        } else {
-                            del.getFuture().complete(null);
+                    case DELETE:
+                        {
+                            OpDelete del = op.asDelete();
+                            DeleteResponse dr = txnResponse.getDeleteResponses().get(deletedIdx++);
+                            if (dr.getDeleted() == 0) {
+                                del.getFuture().completeExceptionally(new MetadataStoreException.NotFoundException());
+                            } else {
+                                del.getFuture().complete(null);
+                            }
+                            break;
                         }
-                        break;
-                    }
-                    case GET_CHILDREN: {
-                        OpGetChildren getChildren = op.asGetChildren();
-                        GetResponse gr = txnResponse.getGetResponses().get(getIdx++);
-                        String basePath =
-                                getChildren.getPath().equals("/") ? "/" : getChildren.getPath() + "/";
-
-                        Set<String> children = gr.getKvs().stream()
-                                .map(kv -> kv.getKey().toString(StandardCharsets.UTF_8))
-                                .map(p -> p.replaceFirst(basePath, ""))
-                                // Only return first-level children
-                                .map(k -> k.split("/", 2)[0])
-                                .collect(Collectors.toCollection(TreeSet::new));
-
-                        getChildren.getFuture().complete(new ArrayList<>(children));
-                    }
+                    case GET_CHILDREN:
+                        {
+                            OpGetChildren getChildren = op.asGetChildren();
+                            GetResponse gr = txnResponse.getGetResponses().get(getIdx++);
+                            String basePath = getChildren.getPath().equals("/") ? "/" : getChildren.getPath() + "/";
+                            Set<String> children = gr.getKvs().stream().map(kv -> kv.getKey().toString(StandardCharsets.UTF_8)).map(p -> p.replaceFirst(basePath, "")).// Only return first-level children
+                            map(k -> k.split("/", 2)[0]).collect(Collectors.toCollection(TreeSet::new));
+                            getChildren.getFuture().complete(new ArrayList<>(children));
+                        }
                 }
             }
         }, ops);
     }
 
     private synchronized CompletableFuture<Void> createLease(boolean retryOnFailure) {
-        CompletableFuture<Void> future = client.getLeaseClient().grant(leaseTTLSeconds)
-                .thenAccept(lease -> {
-                    synchronized (this) {
-                        this.leaseId = lease.getID();
+        CompletableFuture<Void> future = client.getLeaseClient().grant(leaseTTLSeconds).thenAccept(lease -> {
+            synchronized (this) {
+                this.leaseId = lease.getID();
+                if (leaseClient != null) {
+                    leaseClient.close();
+                }
+                this.leaseClient = this.client.getLeaseClient().keepAlive(leaseId, new StreamObserver<LeaseKeepAliveResponse>() {
 
-                        if (leaseClient != null) {
-                            leaseClient.close();
-                        }
-                        this.leaseClient =
-                                this.client.getLeaseClient()
-                                        .keepAlive(leaseId, new StreamObserver<LeaseKeepAliveResponse>() {
-                                            @Override
-                                            public void onNext(LeaseKeepAliveResponse leaseKeepAliveResponse) {
-                                                if (log.isDebugEnabled()) {
-                                                    log.debug("On next: {}", leaseKeepAliveResponse);
-                                                }
-                                            }
+                    @Override
+                    public void onNext(LeaseKeepAliveResponse leaseKeepAliveResponse) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
 
-                                            @Override
-                                            public void onError(Throwable throwable) {
-                                                log.warn("Lease client error :", throwable);
-                                                receivedSessionEvent(SessionEvent.SessionLost);
-                                            }
+                    @Override
+                    public void onError(Throwable throwable) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
 
-                                            @Override
-                                            public void onCompleted() {
-                                                log.info("Etcd lease has expired");
-                                                receivedSessionEvent(SessionEvent.SessionLost);
-                                            }
-                                        });
+                    @Override
+                    public void onCompleted() {
+                        throw new UnsupportedOperationException("STUB: not implemented");
                     }
                 });
-
+            }
+        });
         if (retryOnFailure) {
             future.exceptionally(ex -> {
                 log.warn("Failed to create Etcd lease. Retrying later", ex);
@@ -445,7 +275,6 @@ public class EtcdMetadataStore extends AbstractBatchedMetadataStore {
                 return null;
             });
         }
-
         return future;
     }
 
@@ -455,7 +284,6 @@ public class EtcdMetadataStore extends AbstractBatchedMetadataStore {
             if (we.getEventType() == WatchEvent.EventType.PUT) {
                 if (we.getKeyValue().getVersion() == 1) {
                     receivedNotification(new Notification(NotificationType.Created, path));
-
                     notifyParentChildrenChanged(path);
                 } else {
                     receivedNotification(new Notification(NotificationType.Modified, path));
@@ -469,16 +297,7 @@ public class EtcdMetadataStore extends AbstractBatchedMetadataStore {
 
     @Override
     protected void receivedSessionEvent(SessionEvent event) {
-        if (event == SessionEvent.SessionReestablished) {
-            // Re-create the lease before notifying that we are reconnected
-            createLease(true)
-                    .thenRun(() -> {
-                        super.receivedSessionEvent(event);
-                    });
-
-        } else {
-            super.receivedSessionEvent(event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
 
@@ -487,11 +306,15 @@ public class EtcdMetadataStore extends AbstractBatchedMetadataStore {
 @Data
 @Builder
 class EtcdConfig {
+
     private boolean useTls;
 
     private SslProvider tlsProvider;
+
     private String tlsTrustCertsFilePath;
+
     private String tlsKeyFilePath;
+
     private String tlsCertificateFilePath;
 
     private String authority;
@@ -501,12 +324,11 @@ class EtcdMetadataStoreProvider implements MetadataStoreProvider {
 
     @Override
     public String urlScheme() {
-        return EtcdMetadataStore.ETCD_SCHEME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public MetadataStore create(String metadataURL, MetadataStoreConfig metadataStoreConfig,
-                                boolean enableSessionWatcher) throws MetadataStoreException {
-        return new EtcdMetadataStore(metadataURL, metadataStoreConfig, enableSessionWatcher);
+    public MetadataStore create(String metadataURL, MetadataStoreConfig metadataStoreConfig, boolean enableSessionWatcher) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

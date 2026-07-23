@@ -34,34 +34,30 @@ public class CmdProxyStats extends CmdBase {
 
     @Command(description = "dump connections metrics for Monitoring")
     private class CmdConnectionMetrics extends CliCommand {
-        @Option(names = {"-i", "--indent"}, description = "Indent JSON output", required = false)
+
+        @Option(names = { "-i", "--indent" }, description = "Indent JSON output", required = false)
         private boolean indent = false;
 
         @Override
         void run() throws Exception {
-            String json = getAdmin().proxyStats().getConnections();
-            JsonArray stats = new Gson().fromJson(json, JsonArray.class);
-            printStats(stats, indent);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "dump topics metrics for Monitoring")
     private class CmdTopicsMetrics extends CliCommand {
-        @Option(names = {"-i", "--indent"}, description = "Indent JSON output", required = false)
+
+        @Option(names = { "-i", "--indent" }, description = "Indent JSON output", required = false)
         private boolean indent = false;
 
         @Override
         void run() throws Exception {
-            String json = getAdmin().proxyStats().getTopics();
-            JsonObject stats = new Gson().fromJson(json, JsonObject.class);
-            printStats(stats, indent);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public void printStats(JsonElement json, boolean indent) throws IOException {
-        GsonBuilder builder = new GsonBuilder();
-        Gson gson = indent ? builder.setPrettyPrinting().create() : builder.create();
-        System.out.println(gson.toJson(json));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CmdProxyStats(Supplier<PulsarAdmin> admin) {

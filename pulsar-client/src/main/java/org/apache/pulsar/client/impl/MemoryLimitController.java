@@ -28,11 +28,17 @@ import lombok.extern.slf4j.Slf4j;
 public class MemoryLimitController {
 
     private final long memoryLimit;
+
     private final long triggerThreshold;
+
     private final Runnable trigger;
+
     private final AtomicLong currentUsage = new AtomicLong();
+
     private final ReentrantLock mutex = new ReentrantLock(false);
+
     private final Condition condition = mutex.newCondition();
+
     private final AtomicBoolean triggerRunning = new AtomicBoolean(false);
 
     public MemoryLimitController(long memoryLimitBytes) {
@@ -48,40 +54,16 @@ public class MemoryLimitController {
     }
 
     public void forceReserveMemory(long size) {
-        checkPositive(size);
-        if (size == 0) {
-            return;
-        }
-        long newUsage = currentUsage.addAndGet(size);
-        checkTrigger(newUsage - size, newUsage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean tryReserveMemory(long size) {
-        checkPositive(size);
-        if (size == 0) {
-            return true;
-        }
-        while (true) {
-            long current = currentUsage.get();
-            long newUsage = current + size;
-
-            // We allow one request to go over the limit, to make the notification
-            // path simpler and more efficient
-            if (current > memoryLimit && memoryLimit > 0) {
-                return false;
-            }
-
-            if (currentUsage.compareAndSet(current, newUsage)) {
-                checkTrigger(current, newUsage);
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void checkPositive(long memorySize) {
         if (memorySize < 0) {
-            String errorMsg = String.format("Try to reserve/release memory failed, the param memorySize"
-                    + " is a negative value: %s", memorySize);
+            String errorMsg = String.format("Try to reserve/release memory failed, the param memorySize" + " is a negative value: %s", memorySize);
             log.error(errorMsg);
             throw new IllegalArgumentException(errorMsg);
         }
@@ -100,56 +82,26 @@ public class MemoryLimitController {
     }
 
     public void reserveMemory(long size) throws InterruptedException {
-        checkPositive(size);
-        if (size == 0) {
-            return;
-        }
-        if (!tryReserveMemory(size)) {
-            mutex.lock();
-            try {
-                while (!tryReserveMemory(size)) {
-                    condition.await();
-                }
-            } finally {
-                mutex.unlock();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void releaseMemory(long size) {
-        checkPositive(size);
-        if (size == 0) {
-            return;
-        }
-        long newUsage = currentUsage.addAndGet(-size);
-        if (newUsage + size > memoryLimit
-                && newUsage <= memoryLimit) {
-            // We just crossed the limit. Now we have more space
-            mutex.lock();
-            try {
-                condition.signalAll();
-            } finally {
-                mutex.unlock();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long currentUsage() {
-        return currentUsage.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double currentUsagePercent() {
-        if (!isMemoryLimited()) {
-            return 0.0;
-        }
-        return 1.0 * currentUsage.get() / memoryLimit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMemoryLimited() {
-        return memoryLimit > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long memoryLimit() {
-        return memoryLimit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

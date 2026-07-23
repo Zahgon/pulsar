@@ -100,63 +100,63 @@ import org.glassfish.jersey.client.spi.Connector;
  */
 @Slf4j
 public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
-    private static final TimeoutException REQUEST_TIMEOUT_EXCEPTION =
-            FutureUtil.createTimeoutException("Request timeout", AsyncHttpConnector.class, "retryOrTimeout(...)");
+
+    private static final TimeoutException REQUEST_TIMEOUT_EXCEPTION = FutureUtil.createTimeoutException("Request timeout", AsyncHttpConnector.class, "retryOrTimeout(...)");
+
     private static final int DEFAULT_MAX_QUEUE_SIZE_PER_HOST = 10000;
+
     @Getter
     private final AsyncHttpClient httpClient;
+
     private final Duration requestTimeout;
+
     private final int maxRetries;
+
     private final ServiceNameResolver serviceNameResolver;
-    private final ScheduledExecutorService delayer = Executors.newScheduledThreadPool(1,
-            new DefaultThreadFactory("delayer"));
+
+    private final ScheduledExecutorService delayer = Executors.newScheduledThreadPool(1, new DefaultThreadFactory("delayer"));
+
     private ScheduledExecutorService sslRefresher;
+
     private final boolean acceptGzipCompression;
+
     @Getter
     private final NameResolver<InetAddress> nameResolver;
+
     private final EventLoopGroup eventLoopGroup;
+
     private final boolean createdEventLoopGroup;
+
     private final Map<String, ConcurrencyReducer<Response>> concurrencyReducers = new ConcurrentHashMap<>();
+
     private PulsarSslFactory sslFactory;
+
     @Getter
     @Setter
     private boolean followRedirects = true;
 
-    public AsyncHttpConnector(Client client, ClientConfigurationData conf, int autoCertRefreshTimeSeconds,
-                              boolean acceptGzipCompression) {
-        this((int) client.getConfiguration().getProperty(ClientProperties.CONNECT_TIMEOUT),
-                (int) client.getConfiguration().getProperty(ClientProperties.READ_TIMEOUT),
-                PulsarAdminImpl.DEFAULT_REQUEST_TIMEOUT_SECONDS * 1000,
-                autoCertRefreshTimeSeconds,
-                conf, acceptGzipCompression, null);
+    public AsyncHttpConnector(Client client, ClientConfigurationData conf, int autoCertRefreshTimeSeconds, boolean acceptGzipCompression) {
+        this((int) client.getConfiguration().getProperty(ClientProperties.CONNECT_TIMEOUT), (int) client.getConfiguration().getProperty(ClientProperties.READ_TIMEOUT), PulsarAdminImpl.DEFAULT_REQUEST_TIMEOUT_SECONDS * 1000, autoCertRefreshTimeSeconds, conf, acceptGzipCompression, null);
     }
 
     @SneakyThrows
-    public AsyncHttpConnector(int connectTimeoutMs, int readTimeoutMs,
-                              int requestTimeoutMs,
-                              int autoCertRefreshTimeSeconds, ClientConfigurationData conf,
-                              boolean acceptGzipCompression,
-                              PulsarClientSharedResourcesImpl sharedResources) {
+    public AsyncHttpConnector(int connectTimeoutMs, int readTimeoutMs, int requestTimeoutMs, int autoCertRefreshTimeSeconds, ClientConfigurationData conf, boolean acceptGzipCompression, PulsarClientSharedResourcesImpl sharedResources) {
         Validate.notEmpty(conf.getServiceUrl(), "Service URL is not provided");
         serviceNameResolver = new PulsarServiceNameResolver();
         String serviceUrl = conf.getServiceUrl();
         serviceNameResolver.updateServiceUrl(serviceUrl);
         this.acceptGzipCompression = acceptGzipCompression;
-        SharedResourceHolder sharedResourceHolder =
-                buildResourcesIfConfigured(sharedResources);
+        SharedResourceHolder sharedResourceHolder = buildResourcesIfConfigured(sharedResources);
         this.nameResolver = sharedResourceHolder.getNameResolver();
         this.eventLoopGroup = sharedResourceHolder.getEventLoopGroup();
         this.createdEventLoopGroup = sharedResourceHolder.isCreateEventLoop();
-        AsyncHttpClientConfig asyncHttpClientConfig =
-                createAsyncHttpClientConfig(conf, connectTimeoutMs, readTimeoutMs, requestTimeoutMs,
-                        autoCertRefreshTimeSeconds, sharedResources);
+        AsyncHttpClientConfig asyncHttpClientConfig = createAsyncHttpClientConfig(conf, connectTimeoutMs, readTimeoutMs, requestTimeoutMs, autoCertRefreshTimeSeconds, sharedResources);
         httpClient = createAsyncHttpClient(asyncHttpClientConfig);
         this.requestTimeout = requestTimeoutMs > 0 ? Duration.ofMillis(requestTimeoutMs) : null;
         this.maxRetries = httpClient.getConfig().getMaxRequestRetry();
     }
 
-    private SharedResourceHolder buildResourcesIfConfigured(
-            PulsarClientSharedResourcesImpl sharedResources) {
+    private SharedResourceHolder buildResourcesIfConfigured(PulsarClientSharedResourcesImpl sharedResources) {
         EventLoopGroup eventLoopGroup = null;
         NameResolver<InetAddress> nameResolver = null;
         boolean createdEventLoopGroup = false;
@@ -165,29 +165,19 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
                 eventLoopGroup = sharedResources.getIoEventLoopGroup();
             } else {
                 // build an EventLoopGroup with default value
-                eventLoopGroup = EventLoopUtil.newEventLoopGroup(
-                        Runtime.getRuntime().availableProcessors(), false,
-                        new ExecutorProvider.ExtendedThreadFactory("pulsar-admin-client-io",
-                                Thread.currentThread().isDaemon()));
+                eventLoopGroup = EventLoopUtil.newEventLoopGroup(Runtime.getRuntime().availableProcessors(), false, new ExecutorProvider.ExtendedThreadFactory("pulsar-admin-client-io", Thread.currentThread().isDaemon()));
                 createdEventLoopGroup = true;
             }
-            nameResolver = DnsResolverUtil.adaptToNameResolver(
-                    sharedResources.getDnsResolverGroup().createAddressResolver(eventLoopGroup));
+            nameResolver = DnsResolverUtil.adaptToNameResolver(sharedResources.getDnsResolverGroup().createAddressResolver(eventLoopGroup));
         } else {
             return SharedResourceHolder.EMPTY;
         }
         return new SharedResourceHolder(nameResolver, eventLoopGroup, createdEventLoopGroup);
     }
 
-    private AsyncHttpClientConfig createAsyncHttpClientConfig(ClientConfigurationData conf, int connectTimeoutMs,
-                                                              int readTimeoutMs,
-                                                              int requestTimeoutMs,
-                                                              int autoCertRefreshTimeSeconds,
-                                                              PulsarClientSharedResourcesImpl sharedResources)
-            throws GeneralSecurityException, IOException {
+    private AsyncHttpClientConfig createAsyncHttpClientConfig(ClientConfigurationData conf, int connectTimeoutMs, int readTimeoutMs, int requestTimeoutMs, int autoCertRefreshTimeSeconds, PulsarClientSharedResourcesImpl sharedResources) throws GeneralSecurityException, IOException {
         DefaultAsyncHttpClientConfig.Builder confBuilder = new DefaultAsyncHttpClientConfig.Builder();
-        configureAsyncHttpClientConfig(conf, connectTimeoutMs,
-                readTimeoutMs, requestTimeoutMs, confBuilder, sharedResources);
+        configureAsyncHttpClientConfig(conf, connectTimeoutMs, readTimeoutMs, requestTimeoutMs, confBuilder, sharedResources);
         if (conf.getServiceUrl().startsWith("https://")) {
             configureAsyncHttpClientSslEngineFactory(conf, autoCertRefreshTimeSeconds, confBuilder);
         }
@@ -195,10 +185,7 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
         return asyncHttpClientConfig;
     }
 
-    private void configureAsyncHttpClientConfig(ClientConfigurationData conf, int connectTimeoutMs, int readTimeoutMs,
-                                                int requestTimeoutMs,
-                                                DefaultAsyncHttpClientConfig.Builder confBuilder,
-                                                PulsarClientSharedResourcesImpl sharedResources) {
+    private void configureAsyncHttpClientConfig(ClientConfigurationData conf, int connectTimeoutMs, int readTimeoutMs, int requestTimeoutMs, DefaultAsyncHttpClientConfig.Builder confBuilder, PulsarClientSharedResourcesImpl sharedResources) {
         if (conf.getConnectionsPerBroker() > 0) {
             confBuilder.setMaxConnectionsPerHost(conf.getConnectionsPerBroker());
             // Use the request timeout value for acquireFreeChannelTimeout so that we don't need to add
@@ -223,47 +210,35 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
         confBuilder.setRequestTimeout(conf.getRequestTimeoutMs());
         confBuilder.setConnectTimeout(connectTimeoutMs);
         confBuilder.setReadTimeout(readTimeoutMs);
-        confBuilder.setUserAgent(String.format("Pulsar-Java-v%s%s",
-                PulsarVersion.getVersion(),
-                (conf.getDescription() == null ? "" : ("-" + conf.getDescription()))
-        ));
+        confBuilder.setUserAgent(String.format("Pulsar-Java-v%s%s", PulsarVersion.getVersion(), (conf.getDescription() == null ? "" : ("-" + conf.getDescription()))));
         confBuilder.setRequestTimeout(requestTimeoutMs);
         confBuilder.setIoThreadsCount(conf.getNumIoThreads());
         confBuilder.setKeepAliveStrategy(new DefaultKeepAliveStrategy() {
+
             @Override
-            public boolean keepAlive(InetSocketAddress remoteAddress, Request ahcRequest,
-                                     HttpRequest request, HttpResponse response) {
-                // Close connection upon a server error or per HTTP spec
-                return (response.status().code() / 100 != 5)
-                        && super.keepAlive(remoteAddress, ahcRequest, request, response);
+            public boolean keepAlive(InetSocketAddress remoteAddress, Request ahcRequest, HttpRequest request, HttpResponse response) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
         confBuilder.setDisableHttpsEndpointIdentificationAlgorithm(!conf.isTlsHostnameVerificationEnable());
     }
 
     protected AsyncHttpClient createAsyncHttpClient(AsyncHttpClientConfig asyncHttpClientConfig) {
-        return new DefaultAsyncHttpClient(asyncHttpClientConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
-    private void configureAsyncHttpClientSslEngineFactory(ClientConfigurationData conf, int autoCertRefreshTimeSeconds,
-                                                          DefaultAsyncHttpClientConfig.Builder confBuilder)
-            throws GeneralSecurityException, IOException {
+    private void configureAsyncHttpClientSslEngineFactory(ClientConfigurationData conf, int autoCertRefreshTimeSeconds, DefaultAsyncHttpClientConfig.Builder confBuilder) throws GeneralSecurityException, IOException {
         // Set client key and certificate if available
-        sslRefresher = Executors.newScheduledThreadPool(1,
-                new DefaultThreadFactory("pulsar-admin-ssl-refresher"));
-        PulsarSslConfiguration sslConfiguration = buildSslConfiguration(conf, serviceNameResolver
-                .resolveHostUri().getHost());
-        this.sslFactory = (PulsarSslFactory) Class.forName(conf.getSslFactoryPlugin())
-                .getConstructor().newInstance();
+        sslRefresher = Executors.newScheduledThreadPool(1, new DefaultThreadFactory("pulsar-admin-ssl-refresher"));
+        PulsarSslConfiguration sslConfiguration = buildSslConfiguration(conf, serviceNameResolver.resolveHostUri().getHost());
+        this.sslFactory = (PulsarSslFactory) Class.forName(conf.getSslFactoryPlugin()).getConstructor().newInstance();
         this.sslFactory.initialize(sslConfiguration);
         this.sslFactory.createInternalSslContext();
         if (conf.getAutoCertRefreshSeconds() > 0) {
-            this.sslRefresher.scheduleWithFixedDelay(this::refreshSslContext, conf.getAutoCertRefreshSeconds(),
-                    conf.getAutoCertRefreshSeconds(), TimeUnit.SECONDS);
+            this.sslRefresher.scheduleWithFixedDelay(this::refreshSslContext, conf.getAutoCertRefreshSeconds(), conf.getAutoCertRefreshSeconds(), TimeUnit.SECONDS);
         }
-        String hostname = conf.isTlsHostnameVerificationEnable() ? null : serviceNameResolver
-                .resolveHostUri().getHost();
+        String hostname = conf.isTlsHostnameVerificationEnable() ? null : serviceNameResolver.resolveHostUri().getHost();
         SslEngineFactory sslEngineFactory = new PulsarHttpAsyncSslEngineFactory(sslFactory, hostname);
         confBuilder.setSslEngineFactory(sslEngineFactory);
         confBuilder.setUseInsecureTrustManager(conf.isTlsAllowInsecureConnection());
@@ -272,31 +247,12 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
 
     @Override
     public ClientResponse apply(ClientRequest jerseyRequest) {
-        CompletableFuture<ClientResponse> future = new CompletableFuture<>();
-        apply(jerseyRequest, new AsyncConnectorCallback() {
-            @Override
-            public void response(ClientResponse response) {
-                future.complete(response);
-            }
-
-            @Override
-            public void failure(Throwable failure) {
-                future.completeExceptionally(failure);
-            }
-        });
-        try {
-            return future.get();
-        } catch (InterruptedException | ExecutionException e) {
-            throw new ProcessingException(e.getCause());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private URI replaceWithNew(InetSocketAddress address, URI uri) {
         String originalUri = uri.toString();
-        String newUri = (originalUri.split(":")[0] + "://")
-                + address.getHostString() + ":"
-                + address.getPort()
-                + uri.getRawPath();
+        String newUri = (originalUri.split(":")[0] + "://") + address.getHostString() + ":" + address.getPort() + uri.getRawPath();
         if (uri.getRawQuery() != null) {
             newUri += "?" + uri.getRawQuery();
         }
@@ -305,44 +261,7 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
 
     @Override
     public Future<?> apply(ClientRequest jerseyRequest, AsyncConnectorCallback callback) {
-        CompletableFuture<Response> responseFuture = retryOrTimeOut(jerseyRequest);
-        responseFuture.whenComplete(((response, throwable) -> {
-            if (throwable != null) {
-                callback.failure(throwable);
-            } else {
-                ClientResponse jerseyResponse =
-                        new ClientResponse(Status.fromStatusCode(response.getStatusCode()), jerseyRequest);
-                jerseyResponse.setStatusInfo(new javax.ws.rs.core.Response.StatusType() {
-                    @Override
-                    public int getStatusCode() {
-                        return response.getStatusCode();
-                    }
-
-                    @Override
-                    public Status.Family getFamily() {
-                        return Status.Family.familyOf(response.getStatusCode());
-                    }
-
-                    @Override
-                    public String getReasonPhrase() {
-                        if (response.hasResponseBody()) {
-                            return response.getResponseBody();
-                        }
-                        return response.getStatusText();
-                    }
-                });
-                response.getHeaders().forEach(e -> jerseyResponse.header(e.getKey(), e.getValue()));
-                if (response.hasResponseBody()) {
-                    jerseyResponse.setEntityStream(response.getResponseBodyAsStream());
-                }
-                try {
-                    callback.response(jerseyResponse);
-                } catch (Exception ex) {
-                    log.error("failed to handle the http response {}", jerseyResponse, ex);
-                }
-            }
-        }));
-        return responseFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Response> retryOrTimeOut(ClientRequest request) {
@@ -356,51 +275,35 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
 
     // TODO: There are problems with this solution since AsyncHttpClient already contains logic to retry requests.
     // This solution doesn't contain backoff handling.
-    private <T> void retryOperation(
-            final CompletableFuture<T> resultFuture,
-            final Supplier<CompletableFuture<T>> operation,
-            final int retries) {
-
+    private <T> void retryOperation(final CompletableFuture<T> resultFuture, final Supplier<CompletableFuture<T>> operation, final int retries) {
         if (!resultFuture.isDone()) {
             final CompletableFuture<T> operationFuture = operation.get();
-
-            operationFuture.whenComplete(
-                    (t, throwable) -> {
-                        if (throwable != null) {
-                            throwable = FutureUtil.unwrapCompletionException(throwable);
-                            if (throwable instanceof CancellationException) {
-                                resultFuture.completeExceptionally(
-                                        new RetryException("Operation future was cancelled.", throwable));
-                            } else if (throwable instanceof MaxRedirectException) {
-                                // don't retry on max redirect
-                                resultFuture.completeExceptionally(throwable);
-                            } else {
-                                if (retries > 0) {
-                                    if (log.isDebugEnabled()) {
-                                        log.debug("Retrying operation. Remaining retries: {}", retries);
-                                    }
-                                    retryOperation(
-                                            resultFuture,
-                                            operation,
-                                            retries - 1);
-                                } else {
-                                    if (log.isDebugEnabled()) {
-                                        log.debug("Number of retries has been exhausted. Failing the operation.",
-                                                throwable);
-                                    }
-                                    resultFuture.completeExceptionally(
-                                            new RetryException("Could not complete the operation. Number of retries "
-                                                    + "has been exhausted. Failed reason: " + throwable.getMessage(),
-                                                    throwable));
-                                }
+            operationFuture.whenComplete((t, throwable) -> {
+                if (throwable != null) {
+                    throwable = FutureUtil.unwrapCompletionException(throwable);
+                    if (throwable instanceof CancellationException) {
+                        resultFuture.completeExceptionally(new RetryException("Operation future was cancelled.", throwable));
+                    } else if (throwable instanceof MaxRedirectException) {
+                        // don't retry on max redirect
+                        resultFuture.completeExceptionally(throwable);
+                    } else {
+                        if (retries > 0) {
+                            if (log.isDebugEnabled()) {
+                                log.debug("Retrying operation. Remaining retries: {}", retries);
                             }
+                            retryOperation(resultFuture, operation, retries - 1);
                         } else {
-                            resultFuture.complete(t);
+                            if (log.isDebugEnabled()) {
+                                log.debug("Number of retries has been exhausted. Failing the operation.", throwable);
+                            }
+                            resultFuture.completeExceptionally(new RetryException("Could not complete the operation. Number of retries " + "has been exhausted. Failed reason: " + throwable.getMessage(), throwable));
                         }
-                    });
-
-            resultFuture.whenComplete(
-                    (t, throwable) -> operationFuture.cancel(false));
+                    }
+                } else {
+                    resultFuture.complete(t);
+                }
+            });
+            resultFuture.whenComplete((t, throwable) -> operationFuture.cancel(false));
         }
     }
 
@@ -408,50 +311,40 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
      * Retry Exception.
      */
     public static class RetryException extends Exception {
+
         public RetryException(String message, Throwable cause) {
             super(message, cause);
         }
     }
 
     public static class MaxRedirectException extends Exception {
+
         public MaxRedirectException(String msg) {
             super(msg, null, true, false);
         }
     }
 
     protected CompletableFuture<Response> oneShot(InetSocketAddress host, ClientRequest request) {
-        Request preparedRequest;
-        try {
-            preparedRequest = prepareRequest(host, request);
-        } catch (IOException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        return executeRequest(preparedRequest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Response> executeRequest(Request request) {
-        return executeRequest(request, () -> new AsyncCompletionHandlerBase());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Response> executeRequest(Request request,
-                                                      Supplier<AsyncHandler<Response>> handlerSupplier) {
-        return executeRequest(request, handlerSupplier, 0);
+    public CompletableFuture<Response> executeRequest(Request request, Supplier<AsyncHandler<Response>> handlerSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<Response> executeRequest(Request request,
-                                                       Supplier<AsyncHandler<Response>> handlerSupplier,
-                                                       int redirectCount) {
+    private CompletableFuture<Response> executeRequest(Request request, Supplier<AsyncHandler<Response>> handlerSupplier, int redirectCount) {
         int maxRedirects = httpClient.getConfig().getMaxRedirects();
         if (redirectCount > maxRedirects) {
-            return FutureUtil.failedFuture(
-                    new MaxRedirectException("Maximum redirect reached: " + maxRedirects + " uri:" + request.getUri()));
+            return FutureUtil.failedFuture(new MaxRedirectException("Maximum redirect reached: " + maxRedirects + " uri:" + request.getUri()));
         }
         CompletableFuture<Response> responseFuture;
         if (httpClient.getConfig().getMaxConnectionsPerHost() > 0) {
             String hostAndPort = request.getUri().getHost() + ":" + request.getUri().getPort();
-            ConcurrencyReducer<Response> responseConcurrencyReducer = concurrencyReducers.computeIfAbsent(hostAndPort,
-                    h -> ConcurrencyReducer.create(httpClient.getConfig().getMaxConnectionsPerHost(),
-                            DEFAULT_MAX_QUEUE_SIZE_PER_HOST));
+            ConcurrencyReducer<Response> responseConcurrencyReducer = concurrencyReducers.computeIfAbsent(hostAndPort, h -> ConcurrencyReducer.create(httpClient.getConfig().getMaxConnectionsPerHost(), DEFAULT_MAX_QUEUE_SIZE_PER_HOST));
             responseFuture = responseConcurrencyReducer.add(() -> doExecuteRequest(request, handlerSupplier));
         } else {
             responseFuture = doExecuteRequest(request, handlerSupplier);
@@ -469,14 +362,10 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
         return futureWithRedirect;
     }
 
-    private CompletableFuture<Response> executeRedirect(Request request, Response response,
-                                                        Supplier<AsyncHandler<Response>> handlerSupplier,
-                                                        int redirectCount) {
+    private CompletableFuture<Response> executeRedirect(Request request, Response response, Supplier<AsyncHandler<Response>> handlerSupplier, int redirectCount) {
         String originalMethod = request.getMethod();
         int statusCode = response.getStatusCode();
-        boolean switchToGet = !originalMethod.equals(GET)
-                && !originalMethod.equals(OPTIONS) && !originalMethod.equals(HEAD) && (
-                statusCode == MOVED_PERMANENTLY_301 || statusCode == SEE_OTHER_303 || statusCode == FOUND_302);
+        boolean switchToGet = !originalMethod.equals(GET) && !originalMethod.equals(OPTIONS) && !originalMethod.equals(HEAD) && (statusCode == MOVED_PERMANENTLY_301 || statusCode == SEE_OTHER_303 || statusCode == FOUND_302);
         boolean keepBody = statusCode == TEMPORARY_REDIRECT_307 || statusCode == PERMANENT_REDIRECT_308;
         String location = response.getHeader(HttpHeaders.LOCATION);
         Uri newUri = Uri.create(request.getUri(), location);
@@ -518,19 +407,15 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
     }
 
     private static boolean isRedirectStatusCode(int statusCode) {
-        return statusCode == MOVED_PERMANENTLY_301 || statusCode == FOUND_302 || statusCode == SEE_OTHER_303
-                || statusCode == TEMPORARY_REDIRECT_307 || statusCode == PERMANENT_REDIRECT_308;
+        return statusCode == MOVED_PERMANENTLY_301 || statusCode == FOUND_302 || statusCode == SEE_OTHER_303 || statusCode == TEMPORARY_REDIRECT_307 || statusCode == PERMANENT_REDIRECT_308;
     }
 
-    private CompletableFuture<Response> doExecuteRequest(Request request,
-                                                         Supplier<AsyncHandler<Response>> handlerSupplier) {
-        ListenableFuture<Response> responseFuture =
-                httpClient.executeRequest(request, handlerSupplier.get());
+    private CompletableFuture<Response> doExecuteRequest(Request request, Supplier<AsyncHandler<Response>> handlerSupplier) {
+        ListenableFuture<Response> responseFuture = httpClient.executeRequest(request, handlerSupplier.get());
         CompletableFuture<Response> completableFuture = responseFuture.toCompletableFuture();
         completableFuture.whenComplete((response, throwable) -> {
             throwable = FutureUtil.unwrapCompletionException(throwable);
-            if (throwable != null && (throwable instanceof CancellationException
-                    || throwable instanceof TimeoutException)) {
+            if (throwable != null && (throwable instanceof CancellationException || throwable instanceof TimeoutException)) {
                 // abort the request if the future is cancelled or timed out
                 responseFuture.abort(throwable);
             }
@@ -542,10 +427,7 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
         ClientRequest currentRequest = new ClientRequest(request);
         URI newUri = replaceWithNew(host, currentRequest.getUri());
         currentRequest.setUri(newUri);
-
-        BoundRequestBuilder builder =
-                httpClient.prepare(currentRequest.getMethod(), currentRequest.getUri().toString());
-
+        BoundRequestBuilder builder = httpClient.prepare(currentRequest.getMethod(), currentRequest.getUri().toString());
         if (this.nameResolver != null) {
             builder.setNameResolver(this.nameResolver);
         }
@@ -555,89 +437,50 @@ public class AsyncHttpConnector implements Connector, AsyncHttpRequestExecutor {
             currentRequest.writeEntity();
             builder.setBody(outStream.toByteArray());
         }
-
         currentRequest.getHeaders().forEach((key, headers) -> {
             if (!HttpHeaders.USER_AGENT.equals(key)) {
                 builder.addHeader(key, headers);
             }
         });
-
         if (acceptGzipCompression) {
             builder.setHeader(HttpHeaders.ACCEPT_ENCODING, "gzip");
         }
-
         return builder.build();
     }
 
     @Override
     public String getName() {
-        return "Pulsar-Admin";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        try {
-            httpClient.close();
-            delayer.shutdownNow();
-            if (sslRefresher != null) {
-                sslRefresher.shutdownNow();
-            }
-            if (createdEventLoopGroup && eventLoopGroup != null && !eventLoopGroup.isShutdown()) {
-                eventLoopGroup.shutdownGracefully();
-            }
-        } catch (IOException e) {
-            log.warn("Failed to close http client", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected PulsarSslConfiguration buildSslConfiguration(ClientConfigurationData conf, String host)
-            throws PulsarClientException {
-        return PulsarSslConfiguration.builder()
-                .tlsProvider(conf.getSslProvider())
-                .tlsKeyStoreType(conf.getTlsKeyStoreType())
-                .tlsKeyStorePath(conf.getTlsKeyStorePath())
-                .tlsKeyStorePassword(conf.getTlsKeyStorePassword())
-                .tlsTrustStoreType(conf.getTlsTrustStoreType())
-                .tlsTrustStorePath(conf.getTlsTrustStorePath())
-                .tlsTrustStorePassword(conf.getTlsTrustStorePassword())
-                .tlsCiphers(conf.getTlsCiphers())
-                .tlsProtocols(conf.getTlsProtocols())
-                .tlsTrustCertsFilePath(conf.getTlsTrustCertsFilePath())
-                .tlsCertificateFilePath(conf.getTlsCertificateFilePath())
-                .tlsKeyFilePath(conf.getTlsKeyFilePath())
-                .allowInsecureConnection(conf.isTlsAllowInsecureConnection())
-                .requireTrustedClientCertOnConnect(false)
-                .tlsEnabledWithKeystore(conf.isUseKeyStoreTls())
-                .authData(conf.getAuthentication().getAuthData(host))
-                .tlsCustomParams(conf.getSslFactoryPluginParams())
-                .serverMode(false)
-                .isHttps(true)
-                .build();
+    protected PulsarSslConfiguration buildSslConfiguration(ClientConfigurationData conf, String host) throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void refreshSslContext() {
-        try {
-            this.sslFactory.update();
-        } catch (Exception e) {
-            log.error("Failed to refresh SSL context", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     private static class SharedResourceHolder {
+
         static final SharedResourceHolder EMPTY = new SharedResourceHolder(null, null, false);
 
         final NameResolver<InetAddress> nameResolver;
+
         final EventLoopGroup eventLoopGroup;
+
         final boolean createEventLoop;
 
-        SharedResourceHolder(NameResolver<InetAddress> nameResolver,
-                             EventLoopGroup eventLoopGroup,
-                             boolean createEventLoop) {
+        SharedResourceHolder(NameResolver<InetAddress> nameResolver, EventLoopGroup eventLoopGroup, boolean createEventLoop) {
             this.nameResolver = nameResolver;
             this.eventLoopGroup = eventLoopGroup;
             this.createEventLoop = createEventLoop;
         }
     }
-
 }

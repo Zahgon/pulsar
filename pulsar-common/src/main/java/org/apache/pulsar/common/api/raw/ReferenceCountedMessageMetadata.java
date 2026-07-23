@@ -29,16 +29,20 @@ import org.apache.pulsar.common.api.proto.MessageMetadata;
  */
 public class ReferenceCountedMessageMetadata extends AbstractReferenceCounted {
 
-    private static final Recycler<ReferenceCountedMessageMetadata> RECYCLER = //
-            new Recycler<ReferenceCountedMessageMetadata>() {
-                @Override
-                protected ReferenceCountedMessageMetadata newObject(Handle<ReferenceCountedMessageMetadata> handle) {
-                    return new ReferenceCountedMessageMetadata(handle);
-                }
-            };
+    private static final //
+    Recycler<ReferenceCountedMessageMetadata> //
+    RECYCLER = new Recycler<ReferenceCountedMessageMetadata>() {
+
+        @Override
+        protected ReferenceCountedMessageMetadata newObject(Handle<ReferenceCountedMessageMetadata> handle) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 
     private final MessageMetadata metadata = new MessageMetadata();
+
     private ByteBuf parsedBuf;
+
     private final Recycler.Handle<ReferenceCountedMessageMetadata> handle;
 
     private ReferenceCountedMessageMetadata(Recycler.Handle<ReferenceCountedMessageMetadata> handle) {
@@ -46,28 +50,20 @@ public class ReferenceCountedMessageMetadata extends AbstractReferenceCounted {
     }
 
     public static ReferenceCountedMessageMetadata get(ByteBuf parsedBuf) {
-        ReferenceCountedMessageMetadata ref = RECYCLER.get();
-        ref.parsedBuf = parsedBuf;
-        ref.parsedBuf.retain();
-        ref.setRefCnt(1);
-        return ref;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessageMetadata getMetadata() {
-        return metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ReferenceCounted touch(Object hint) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void deallocate() {
-        if (parsedBuf != null) {
-            parsedBuf.release();
-        }
-        metadata.clear();
-        handle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

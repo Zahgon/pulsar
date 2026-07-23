@@ -29,9 +29,9 @@ import org.apache.pulsar.functions.api.Function;
  * persistent and consistent manner.
  */
 public class WordCountFunction implements Function<String, Void> {
+
     @Override
     public Void process(String input, Context context) {
-        Arrays.asList(input.split("\\s+")).forEach(word -> context.incrCounter(word, 1));
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -27,6 +27,7 @@ import org.apache.pulsar.common.naming.TopicName;
  * There's also an option to use RE2J with JDK fallback.
  */
 public interface TopicsPattern {
+
     /**
      * The regex implementation type used by the TopicsPattern.
      * RE2J is a fast regex engine that is suitable for high-performance applications.
@@ -34,9 +35,8 @@ public interface TopicsPattern {
      * RE2J_WITH_JDK_FALLBACK uses RE2J but falls back to JDK if RE2J fails to compile the pattern.
      */
     enum RegexImplementation {
-        RE2J,
-        JDK,
-        RE2J_WITH_JDK_FALLBACK
+
+        RE2J, JDK, RE2J_WITH_JDK_FALLBACK
     }
 
     /**
@@ -57,28 +57,11 @@ public interface TopicsPattern {
      */
     String inputPattern();
 
-    /**
-     * Returns the namespace associated with this TopicsPattern.
-     * This is typically used to determine the namespace context for the pattern.
-     *
-     * @return the NamespaceName associated with this TopicsPattern
-     */
     default NamespaceName namespace() {
-        return TopicName.get(inputPattern()).getNamespaceObject();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The Topic watcher instance will be created on the broker based on a lookup for the topic name
-     * returned by this method. The placement reuses topic lookup so that the Pulsar load balancer can
-     * place the topic watcher on different brokers based on load without having to implement another load balancing
-     * solution for topic watchers.
-     *
-     * @return the topic lookup name for topic watcher placement
-     */
     default String topicLookupNameForTopicListWatcherPlacement() {
-        // By default, return the pattern itself since it is sufficient for a topic lookup.
-        // Currently Pulsar doesn't limit the characters used in the topic name part of the pattern, but this would
-        // be a good place to apply any sanitization if needed in the future.
-        return inputPattern();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

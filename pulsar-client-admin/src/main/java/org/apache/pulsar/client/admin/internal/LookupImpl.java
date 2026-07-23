@@ -36,7 +36,9 @@ import org.apache.pulsar.common.util.FutureUtil;
 public class LookupImpl extends BaseResource implements Lookup {
 
     private final WebTarget v2lookup;
+
     private final boolean useTls;
+
     private final Topics topics;
 
     public LookupImpl(WebTarget web, Authentication auth, boolean useTls, long readTimeoutMs, Topics topics) {
@@ -48,76 +50,31 @@ public class LookupImpl extends BaseResource implements Lookup {
 
     @Override
     public String lookupTopic(String topic) throws PulsarAdminException {
-        return sync(() -> lookupTopicAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> lookupTopicAsync(String topic) {
-        TopicName topicName = TopicName.get(topic);
-        WebTarget path = v2lookup.path("/topic").path(topicName.getLookupName());
-
-        return asyncGetRequest(path, new FutureCallback<LookupData>() {})
-                .thenApply(lookupData -> useTls && StringUtils.isNotBlank(lookupData.getBrokerUrlTls())
-                        ? lookupData.getBrokerUrlTls() : lookupData.getBrokerUrl());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> lookupPartitionedTopic(String topic) throws PulsarAdminException {
-        return sync(() -> lookupPartitionedTopicAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, String>> lookupPartitionedTopicAsync(String topic) {
-        CompletableFuture<Map<String, String>> future = new CompletableFuture<>();
-        topics.getPartitionedTopicMetadataAsync(topic).thenAccept(partitionedTopicMetadata -> {
-            int partitions = partitionedTopicMetadata.partitions;
-            if (partitions <= 0) {
-               future.completeExceptionally(
-                        new PulsarAdminException("Topic " + topic + " is not a partitioned topic"));
-               return;
-            }
-
-            Map<String, CompletableFuture<String>> lookupResult = new LinkedHashMap<>(partitions);
-            for (int i = 0; i < partitions; i++) {
-                String partitionTopicName = topic + "-partition-" + i;
-                lookupResult.put(partitionTopicName, lookupTopicAsync(partitionTopicName));
-            }
-
-            FutureUtil.waitForAll(new ArrayList<>(lookupResult.values())).whenComplete((url, throwable) ->{
-               if (throwable != null) {
-                   future.completeExceptionally(getApiException(throwable.getCause()));
-                   return;
-               }
-               Map<String, String> result = new LinkedHashMap<>();
-               for (Map.Entry<String, CompletableFuture<String>> entry : lookupResult.entrySet()) {
-                   try {
-                       result.put(entry.getKey(), entry.getValue().get());
-                   } catch (InterruptedException | ExecutionException e) {
-                       future.completeExceptionally(e);
-                       return;
-                   }
-               }
-               future.complete(result);
-            });
-
-        }).exceptionally(throwable -> {
-            future.completeExceptionally(getApiException(throwable.getCause()));
-            return null;
-        });
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getBundleRange(String topic) throws PulsarAdminException {
-        return sync(() -> getBundleRangeAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> getBundleRangeAsync(String topic) {
-        TopicName topicName = TopicName.get(topic);
-        WebTarget path = v2lookup.path("/topic").path(topicName.getLookupName()).path("bundle");
-        return asyncGetRequest(path, new FutureCallback<String>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

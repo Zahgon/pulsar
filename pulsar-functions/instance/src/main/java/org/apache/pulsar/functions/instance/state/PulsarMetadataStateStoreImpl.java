@@ -29,12 +29,17 @@ import org.apache.pulsar.metadata.api.MetadataStore;
 public class PulsarMetadataStateStoreImpl implements DefaultStateStore {
 
     private final MetadataStore store;
+
     private final String prefixPath;
+
     private final MetadataCache<Long> countersCache;
 
     private final String namespace;
+
     private final String tenant;
+
     private final String name;
+
     private final String fqsn;
 
     PulsarMetadataStateStoreImpl(MetadataStore store, String prefix, String tenant, String namespace, String name) {
@@ -43,110 +48,98 @@ public class PulsarMetadataStateStoreImpl implements DefaultStateStore {
         this.namespace = namespace;
         this.name = name;
         this.fqsn = tenant + '/' + namespace + '/' + name;
-
         this.prefixPath = prefix + '/' + fqsn + '/';
         this.countersCache = store.getMetadataCache(Long.class);
     }
 
     @Override
     public String tenant() {
-        return tenant;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String namespace() {
-        return namespace;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String name() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String fqsn() {
-        return fqsn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init(StateStoreContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void put(String key, ByteBuffer value) {
-        putAsync(key, value).join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> putAsync(String key, ByteBuffer value) {
-        byte[] bytes = new byte[value.remaining()];
-        value.get(bytes);
-        return store.put(getPath(key), bytes, Optional.empty())
-                .thenApply(__ -> null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void delete(String key) {
-        deleteAsync(key).join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteAsync(String key) {
-        return store.delete(getPath(key), Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuffer get(String key) {
-        return getAsync(key).join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ByteBuffer> getAsync(String key) {
-        return store.get(getPath(key))
-                .thenApply(optRes ->
-                        optRes.map(x -> ByteBuffer.wrap(x.getValue()))
-                                .orElse(null));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StateValue getStateValue(String key) {
-        return getStateValueAsync(key).join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<StateValue> getStateValueAsync(String key) {
-        return store.get(getPath(key))
-                .thenApply(optRes ->
-                        optRes.map(x ->
-                            new StateValue(x.getValue(), x.getStat().getVersion(), null))
-                                .orElse(null));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrCounter(String key, long amount) {
-        incrCounterAsync(key, amount).join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> incrCounterAsync(String key, long amount) {
-        return countersCache.readModifyUpdateOrCreate(getPath(key), optValue ->
-           optValue.orElse(0L) + amount
-        ).thenApply(__ -> null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCounter(String key) {
-        return getCounterAsync(key).join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getCounterAsync(String key) {
-        return countersCache.get(getPath(key))
-                .thenApply(optValue -> optValue.orElse(0L));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String getPath(String key) {

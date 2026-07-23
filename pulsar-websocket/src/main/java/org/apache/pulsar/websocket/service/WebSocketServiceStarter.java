@@ -40,74 +40,34 @@ import picocli.CommandLine.Parameters;
 import picocli.CommandLine.ScopeType;
 
 public class WebSocketServiceStarter {
+
     @Command(name = "websocket", showDefaultValues = true, scope = ScopeType.INHERIT)
     private static class Arguments {
+
         @Parameters(description = "config file", arity = "0..1")
         private String configFile = "";
 
-        @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message")
+        @Option(names = { "-h", "--help" }, usageHelp = true, description = "Show this help message")
         private boolean help = false;
 
-        @Option(names = {"-g", "--generate-docs"}, description = "Generate docs")
+        @Option(names = { "-g", "--generate-docs" }, description = "Generate docs")
         private boolean generateDocs = false;
     }
 
     public static void main(String[] args) throws Exception {
-        Arguments arguments = new Arguments();
-        CommandLine commander = new CommandLine(arguments);
-        try {
-            commander.parseArgs(args);
-            if (arguments.help) {
-                commander.usage(commander.getOut());
-                return;
-            }
-            if (arguments.generateDocs && arguments.configFile != null) {
-                CmdGenerateDocs cmd = new CmdGenerateDocs("pulsar");
-                cmd.addCommand("websocket", commander);
-                cmd.run(null);
-                return;
-            }
-        } catch (Exception e) {
-            commander.getErr().println(e);
-            return;
-        }
-
-        checkArgument(args.length == 1, "Need to specify a configuration file");
-        try {
-            // load config file and start proxy service
-            String configFile = args[0];
-            WebSocketProxyConfiguration config = loadConfig(configFile);
-            ProxyServer proxyServer = new ProxyServer(config);
-            WebSocketService service = new WebSocketService(config);
-            start(proxyServer, service);
-        } catch (Exception e) {
-            log.error("Failed to start WebSocket service", e);
-            ShutdownUtil.triggerImmediateForcefulShutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void start(ProxyServer proxyServer, WebSocketService service) throws Exception {
-        proxyServer.addWebSocketServlet(WebSocketProducerServlet.SERVLET_PATH, new WebSocketProducerServlet(service));
-        proxyServer.addWebSocketServlet(WebSocketConsumerServlet.SERVLET_PATH, new WebSocketConsumerServlet(service));
-        proxyServer.addWebSocketServlet(WebSocketReaderServlet.SERVLET_PATH, new WebSocketReaderServlet(service));
-        proxyServer.addWebSocketServlet(WebSocketMultiTopicConsumerServlet.SERVLET_PATH,
-                new WebSocketMultiTopicConsumerServlet(service));
-
-        proxyServer.addRestResource(ADMIN_PATH_V2, ATTRIBUTE_PROXY_SERVICE_NAME, service, WebSocketProxyStatsV2.class);
-        proxyServer.addRestResource("/", VipStatus.ATTRIBUTE_STATUS_FILE_PATH, service.getConfig().getStatusFilePath(),
-                VipStatus.class);
-        proxyServer.start();
-        service.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static WebSocketProxyConfiguration loadConfig(String configFile) throws Exception {
         log.info("Loading configuration from {}", configFile);
-        WebSocketProxyConfiguration config = PulsarConfigurationLoader.create(configFile,
-                WebSocketProxyConfiguration.class);
+        WebSocketProxyConfiguration config = PulsarConfigurationLoader.create(configFile, WebSocketProxyConfiguration.class);
         PulsarConfigurationLoader.isComplete(config);
         return config;
     }
 
     private static final Logger log = LoggerFactory.getLogger(WebSocketServiceStarter.class);
-
 }

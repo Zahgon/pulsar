@@ -75,12 +75,10 @@ public interface LoadDataStore<T> extends Closeable {
      */
     int size();
 
-
     /**
      * Closes the table view.
      */
     void closeTableView() throws IOException;
-
 
     /**
      * Starts the data store (both producer and table view).
@@ -97,16 +95,12 @@ public interface LoadDataStore<T> extends Closeable {
      */
     void startTableView() throws LoadDataStoreException;
 
-
     /**
      * Starts the producer.
      */
     void startProducer() throws LoadDataStoreException;
 
-    /**
-     * Shutdowns the data store.
-     */
     default void shutdown() throws IOException {
-        close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

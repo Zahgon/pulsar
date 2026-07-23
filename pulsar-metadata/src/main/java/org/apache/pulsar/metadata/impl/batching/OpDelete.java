@@ -26,24 +26,27 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class OpDelete implements MetadataOp {
+
     private final String path;
+
     private final Optional<Long> optExpectedVersion;
+
     public final long created = System.currentTimeMillis();
 
     private final CompletableFuture<Void> future = new CompletableFuture<>();
 
     @Override
     public Type getType() {
-        return Type.DELETE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return path.length();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long created() {
-        return this.created;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

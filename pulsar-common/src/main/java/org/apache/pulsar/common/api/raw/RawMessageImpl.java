@@ -36,14 +36,18 @@ public class RawMessageImpl implements RawMessage {
     private final RawMessageIdImpl messageId = new RawMessageIdImpl();
 
     private ReferenceCountedMessageMetadata msgMetadata;
+
     private final SingleMessageMetadata singleMessageMetadata = new SingleMessageMetadata();
+
     private volatile boolean setSingleMessageMetadata;
+
     private ByteBuf payload;
 
     private static final Recycler<RawMessageImpl> RECYCLER = new Recycler<RawMessageImpl>() {
+
         @Override
         protected RawMessageImpl newObject(Handle<RawMessageImpl> handle) {
-            return new RawMessageImpl(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -55,169 +59,92 @@ public class RawMessageImpl implements RawMessage {
 
     @Override
     public void release() {
-        msgMetadata.release();
-        msgMetadata = null;
-        singleMessageMetadata.clear();
-        setSingleMessageMetadata = false;
-
-        payload.release();
-        handle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static RawMessage get(ReferenceCountedMessageMetadata msgMetadata,
-            SingleMessageMetadata singleMessageMetadata,
-            ByteBuf payload,
-            long ledgerId, long entryId, long batchIndex) {
-        RawMessageImpl msg = RECYCLER.get();
-        msg.msgMetadata = msgMetadata;
-        msg.msgMetadata.retain();
-
-        if (singleMessageMetadata != null) {
-            msg.singleMessageMetadata.copyFrom(singleMessageMetadata);
-            msg.setSingleMessageMetadata = true;
-        }
-        msg.messageId.ledgerId = ledgerId;
-        msg.messageId.entryId = entryId;
-        msg.messageId.batchIndex = batchIndex;
-        msg.payload = payload;
-        return msg;
+    public static RawMessage get(ReferenceCountedMessageMetadata msgMetadata, SingleMessageMetadata singleMessageMetadata, ByteBuf payload, long ledgerId, long entryId, long batchIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RawMessage updatePayloadForChunkedMessage(ByteBuf chunkedTotalPayload) {
-        if (!msgMetadata.getMetadata().hasNumChunksFromMsg() || msgMetadata.getMetadata().getNumChunksFromMsg() <= 1) {
-            throw new RuntimeException("The update payload operation only support multi chunked messages.");
-        }
-        payload = chunkedTotalPayload;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getProperties() {
-        if (setSingleMessageMetadata && singleMessageMetadata.getPropertiesCount() > 0) {
-            return singleMessageMetadata.getPropertiesList().stream()
-                      .collect(Collectors.toMap(KeyValue::getKey, KeyValue::getValue,
-                              (oldValue, newValue) -> newValue));
-        } else if (msgMetadata.getMetadata().getPropertiesCount() > 0) {
-            return msgMetadata.getMetadata().getPropertiesList().stream()
-                    .collect(Collectors.toMap(KeyValue::getKey, KeyValue::getValue,
-                            (oldValue, newValue) -> newValue));
-        } else {
-            return Collections.emptyMap();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf getData() {
-        return payload;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RawMessageId getMessageId() {
-        return messageId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getPublishTime() {
-        return msgMetadata.getMetadata().getPublishTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEventTime() {
-        if (setSingleMessageMetadata && singleMessageMetadata.hasEventTime()) {
-            return singleMessageMetadata.getEventTime();
-        } else if (msgMetadata.getMetadata().hasEventTime()) {
-            return msgMetadata.getMetadata().getEventTime();
-        } else {
-            return 0;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getSequenceId() {
-        return msgMetadata.getMetadata().getSequenceId() + messageId.batchIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getProducerName() {
-        return msgMetadata.getMetadata().getProducerName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getKey() {
-        if (setSingleMessageMetadata && singleMessageMetadata.hasPartitionKey()) {
-            return Optional.of(singleMessageMetadata.getPartitionKey());
-        } else if (msgMetadata.getMetadata().hasPartitionKey()){
-            return Optional.of(msgMetadata.getMetadata().getPartitionKey());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getSchemaVersion() {
-        if (msgMetadata != null && msgMetadata.getMetadata().hasSchemaVersion()) {
-            return msgMetadata.getMetadata().getSchemaVersion();
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<ByteBuf> getKeyBytes() {
-        if (getKey().isPresent()) {
-            if (hasBase64EncodedKey()) {
-                return Optional.of(Unpooled.wrappedBuffer(Base64.getDecoder().decode(getKey().get())));
-            } else {
-                return Optional.of(Unpooled.wrappedBuffer(getKey().get().getBytes(StandardCharsets.UTF_8)));
-            }
-        }
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasBase64EncodedKey() {
-        if (setSingleMessageMetadata) {
-            return singleMessageMetadata.isPartitionKeyB64Encoded();
-        }
-        return msgMetadata.getMetadata().isPartitionKeyB64Encoded();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getUUID() {
-        if (msgMetadata.getMetadata().hasUuid()) {
-            return msgMetadata.getMetadata().getUuid();
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getChunkId() {
-        if (msgMetadata.getMetadata().hasChunkId()) {
-            return msgMetadata.getMetadata().getChunkId();
-        } else {
-            return -1;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumChunksFromMsg() {
-        if (msgMetadata.getMetadata().hasNumChunksFromMsg()) {
-            return msgMetadata.getMetadata().getNumChunksFromMsg();
-        } else {
-            return -1;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getTotalChunkMsgSize() {
-        if (msgMetadata.getMetadata().hasTotalChunkMsgSize()) {
-            return msgMetadata.getMetadata().getTotalChunkMsgSize();
-        } else {
-            return -1;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getBatchSize() {
-        return msgMetadata.getMetadata().getNumMessagesInBatch();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

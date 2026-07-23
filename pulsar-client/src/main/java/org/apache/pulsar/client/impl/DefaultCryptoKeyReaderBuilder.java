@@ -34,42 +34,35 @@ public class DefaultCryptoKeyReaderBuilder implements Cloneable {
     }
 
     public DefaultCryptoKeyReaderBuilder defaultPublicKey(String defaultPublicKey) {
-        conf.setDefaultPublicKey(defaultPublicKey);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DefaultCryptoKeyReaderBuilder defaultPrivateKey(String defaultPrivateKey) {
-        conf.setDefaultPrivateKey(defaultPrivateKey);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DefaultCryptoKeyReaderBuilder publicKey(String keyName, String publicKey) {
-        conf.setPublicKey(keyName, publicKey);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DefaultCryptoKeyReaderBuilder privateKey(String keyName, String privateKey) {
-        conf.setPrivateKey(keyName, privateKey);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DefaultCryptoKeyReaderBuilder publicKeys(Map<String, String> publicKeys) {
-        conf.getPublicKeys().putAll(publicKeys);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DefaultCryptoKeyReaderBuilder privateKeys(Map<String, String> privateKeys) {
-        conf.getPrivateKeys().putAll(privateKeys);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DefaultCryptoKeyReader build() {
-        return new DefaultCryptoKeyReader(conf);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DefaultCryptoKeyReaderBuilder clone() {
-        return new DefaultCryptoKeyReaderBuilder(conf.clone());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

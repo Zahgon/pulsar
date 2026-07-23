@@ -35,6 +35,7 @@ public class JsonOutputter implements CommandOutputter {
     public static final String ERROR_RESPONSE = "{\"error\": \"Exception writing command response to JSON\"}";
 
     private ObjectMapper mapper;
+
     private final String clientIP;
 
     public JsonOutputter(final String clientIP) {
@@ -47,23 +48,11 @@ public class JsonOutputter implements CommandOutputter {
 
     @Override
     public String getContentType() {
-        return "application/json";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void output(CommandResponse response, PrintWriter pw) {
-        try {
-            mapper.writeValue(pw, response.toMap());
-        } catch (JsonGenerationException e) {
-            LOG.warn("Exception writing command response to JSON:", e);
-            pw.write(ERROR_RESPONSE);
-        } catch (JsonMappingException e) {
-            LOG.warn("Exception writing command response to JSON:", e);
-            pw.write(ERROR_RESPONSE);
-        } catch (IOException e) {
-            LOG.warn("Exception writing command response as JSON to {}", clientIP, e);
-            pw.write(ERROR_RESPONSE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

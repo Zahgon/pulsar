@@ -18,40 +18,30 @@
  */
 package org.apache.pulsar.broker.service;
 
-
 import io.netty.util.Recycler;
 import java.util.BitSet;
 import org.apache.commons.lang3.tuple.Pair;
 
 public class EntryBatchIndexesAcks {
+
     private int size = 100;
+
     private Pair<Integer, long[]>[] indexesAcks = new Pair[size];
 
     public void setIndexesAcks(int entryIdx, Pair<Integer, long[]> indexesAcks) {
-        this.indexesAcks[entryIdx] = indexesAcks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long[] getAckSet(int entryIdx) {
-        Pair<Integer, long[]> pair = indexesAcks[entryIdx];
-        return pair == null ? null : pair.getRight();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getTotalAckedIndexCount() {
-        int count = 0;
-        for (int i = 0; i < size; i++) {
-            Pair<Integer, long[]> pair = indexesAcks[i];
-            if (pair != null) {
-                count += pair.getLeft() - BitSet.valueOf(pair.getRight()).cardinality();
-            }
-        }
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recycle() {
-        for (int i = 0; i < size; i++) {
-            indexesAcks[i] = null;
-        }
-        handle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void ensureCapacityAndSetSize(int entriesListSize) {
@@ -62,9 +52,7 @@ public class EntryBatchIndexesAcks {
     }
 
     public static EntryBatchIndexesAcks get(int entriesListSize) {
-        EntryBatchIndexesAcks ebi = RECYCLER.get();
-        ebi.ensureCapacityAndSetSize(entriesListSize);
-        return ebi;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private EntryBatchIndexesAcks(Recycler.Handle<EntryBatchIndexesAcks> handle) {
@@ -72,10 +60,12 @@ public class EntryBatchIndexesAcks {
     }
 
     private final Recycler.Handle<EntryBatchIndexesAcks> handle;
+
     private static final Recycler<EntryBatchIndexesAcks> RECYCLER = new Recycler<EntryBatchIndexesAcks>() {
+
         @Override
         protected EntryBatchIndexesAcks newObject(Handle<EntryBatchIndexesAcks> handle) {
-            return new EntryBatchIndexesAcks(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 }

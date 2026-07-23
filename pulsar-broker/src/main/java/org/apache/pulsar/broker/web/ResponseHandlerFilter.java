@@ -42,10 +42,13 @@ import org.slf4j.LoggerFactory;
  * Servlet filter that hooks up to handle outgoing response.
  */
 public class ResponseHandlerFilter implements Filter {
+
     private static final Logger LOG = LoggerFactory.getLogger(ResponseHandlerFilter.class);
+
     private static final String BROKER_ADDRESS_HEADER_NAME = "broker-address";
 
     private final String brokerAddress;
+
     private final BrokerInterceptor interceptor;
 
     public ResponseHandlerFilter(PulsarService pulsar) {
@@ -54,57 +57,12 @@ public class ResponseHandlerFilter implements Filter {
     }
 
     @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
-
-        if (!response.isCommitted()) {
-            ((HttpServletResponse) response).addHeader(BROKER_ADDRESS_HEADER_NAME, brokerAddress);
-        } else {
-            LOG.warn("Cannot add header {} to request {} since it's already committed.", BROKER_ADDRESS_HEADER_NAME,
-                    request);
-        }
-        chain.doFilter(request, response);
-        if (((HttpServletResponse) response).getStatus() == Status.INTERNAL_SERVER_ERROR.getStatusCode()) {
-            // invalidate current session from servlet-container if it received internal-server-error
-            try {
-                ((HttpServletRequest) request).getSession(false).invalidate();
-            } catch (Exception ignoreException) {
-                /* connection is already invalidated */
-            }
-        }
-
-        if (request.isAsyncSupported() && request.isAsyncStarted()) {
-            request.getAsyncContext().addListener(new AsyncListener() {
-                @Override
-                public void onComplete(AsyncEvent asyncEvent) {
-                    handleInterceptor(request, response);
-                }
-
-                @Override
-                public void onTimeout(AsyncEvent asyncEvent) {
-                    LOG.warn("Http request {} async context timeout.", request);
-                    handleInterceptor(request, response);
-                }
-
-                @Override
-                public void onError(AsyncEvent asyncEvent) {
-                    LOG.warn("Http request {} async context error.", request, asyncEvent.getThrowable());
-                    handleInterceptor(request, response);
-                }
-
-                @Override
-                public void onStartAsync(AsyncEvent asyncEvent) {
-                    // nothing to do
-                }
-            });
-        } else {
-            handleInterceptor(request, response);
-        }
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleInterceptor(ServletRequest request, ServletResponse response) {
-        if (!StringUtils.containsIgnoreCase(request.getContentType(), MediaType.MULTIPART_FORM_DATA)
-                && !StringUtils.containsIgnoreCase(request.getContentType(), MediaType.APPLICATION_OCTET_STREAM)) {
+        if (!StringUtils.containsIgnoreCase(request.getContentType(), MediaType.MULTIPART_FORM_DATA) && !StringUtils.containsIgnoreCase(request.getContentType(), MediaType.APPLICATION_OCTET_STREAM)) {
             try {
                 interceptor.onWebserviceResponse(request, response);
             } catch (Exception e) {
@@ -115,12 +73,11 @@ public class ResponseHandlerFilter implements Filter {
 
     @Override
     public void init(FilterConfig arg) throws ServletException {
-        // No init necessary.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void destroy() {
-        // No state to clean up.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

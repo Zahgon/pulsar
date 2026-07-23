@@ -106,7 +106,6 @@ import lombok.extern.slf4j.Slf4j;
  * </pre>
  * </p>
  *
- *
  * <p>
  * Then the MANIFEST.MF file that is created for NAR A will have the following properties set:
  * <ul>
@@ -136,29 +135,19 @@ public class NarClassLoader extends URLClassLoader {
      * The NAR for which this <tt>ClassLoader</tt> is responsible.
      */
     private final File narWorkingDirectory;
+
     private final AtomicBoolean closed = new AtomicBoolean();
 
     private static final String TMP_DIR_PREFIX = "pulsar-nar";
 
-    public static final String DEFAULT_NAR_EXTRACTION_DIR = System.getProperty("nar.extraction.tmpdir") != null
-            ? System.getProperty("nar.extraction.tmpdir") : System.getProperty("java.io.tmpdir");
+    public static final String DEFAULT_NAR_EXTRACTION_DIR = System.getProperty("nar.extraction.tmpdir") != null ? System.getProperty("nar.extraction.tmpdir") : System.getProperty("java.io.tmpdir");
 
-    static NarClassLoader getFromArchive(File narPath, Set<String> additionalJars, ClassLoader parent,
-                                                String narExtractionDirectory)
-        throws IOException {
-        File unpacked = NarUnpacker.unpackNar(narPath, getNarExtractionDirectory(narExtractionDirectory));
-        return AccessController.doPrivileged(new PrivilegedAction<NarClassLoader>() {
-            @SneakyThrows
-            @Override
-            public NarClassLoader run() {
-                return new NarClassLoader(unpacked, additionalJars, parent);
-            }
-        });
+    static NarClassLoader getFromArchive(File narPath, Set<String> additionalJars, ClassLoader parent, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static List<File> getClasspathFromArchive(File narPath, String narExtractionDirectory) throws IOException {
-        File unpacked = NarUnpacker.unpackNar(narPath, getNarExtractionDirectory(narExtractionDirectory));
-        return getClassPathEntries(unpacked);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static File getNarExtractionDirectory(String configuredDirectory) {
@@ -174,56 +163,31 @@ public class NarClassLoader extends URLClassLoader {
      * @throws IOException
      *             if an error occurs while loading the NAR.
      */
-    private NarClassLoader(final File narWorkingDirectory, Set<String> additionalJars, ClassLoader parent)
-            throws IOException {
+    private NarClassLoader(final File narWorkingDirectory, Set<String> additionalJars, ClassLoader parent) throws IOException {
         super(new URL[0], parent);
         this.narWorkingDirectory = narWorkingDirectory;
-
         // process the classpath
         updateClasspath(narWorkingDirectory);
-
         if (additionalJars != null) {
             for (String jar : additionalJars) {
                 addURL(Paths.get(jar).toUri().toURL());
             }
         }
-
         if (log.isDebugEnabled()) {
             log.debug("Created class loader with paths: {}", Arrays.toString(getURLs()));
         }
     }
 
     public File getWorkingDirectory() {
-        return narWorkingDirectory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read a service definition as a String.
-     */
     public String getServiceDefinition(String serviceName) throws IOException {
-        String serviceDefPath = narWorkingDirectory + "/META-INF/services/" + serviceName;
-        return new String(Files.readAllBytes(Paths.get(serviceDefPath)), StandardCharsets.UTF_8);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<String> getServiceImplementation(String serviceName) throws IOException {
-        List<String> impls = new ArrayList<>();
-
-        String serviceDefPath = narWorkingDirectory + "/META-INF/services/" + serviceName;
-
-        try (BufferedReader reader = new BufferedReader(
-            new InputStreamReader(new FileInputStream(serviceDefPath), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                line = line.trim();
-                if (!line.isEmpty() && !line.startsWith("#")) {
-                    final int indexOfPound = line.indexOf("#");
-                    final String effectiveLine = (indexOfPound > 0) ? line.substring(0, indexOfPound) : line;
-                    impls.add(effectiveLine);
-                }
-            }
-        }
-
-        return impls;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -250,62 +214,26 @@ public class NarClassLoader extends URLClassLoader {
     }
 
     static List<File> getClassPathEntries(File root) {
-        List<File> classPathEntries = new ArrayList<>();
-        classPathEntries.add(root);
-        File dependencies = new File(root, "META-INF/bundled-dependencies");
-        if (!dependencies.isDirectory()) {
-            log.warn("{} does not contain META-INF/bundled-dependencies!", root);
-        }
-        classPathEntries.add(dependencies);
-        if (dependencies.isDirectory()) {
-            final File[] jarFiles = dependencies.listFiles(JAR_FILTER);
-            if (jarFiles != null) {
-                Arrays.sort(jarFiles, Comparator.comparing(File::getName));
-                classPathEntries.addAll(Arrays.asList(jarFiles));
-            }
-        }
-        return classPathEntries;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected String findLibrary(final String libname) {
-        File dependencies = new File(narWorkingDirectory, "META-INF/bundled-dependencies");
-        if (!dependencies.isDirectory()) {
-            log.warn("{} does not contain META-INF/bundled-dependencies!", narWorkingDirectory);
-        }
-
-        final File nativeDir = new File(dependencies, "native");
-        final File libsoFile = new File(nativeDir, "lib" + libname + ".so");
-        final File dllFile = new File(nativeDir, libname + ".dll");
-        final File soFile = new File(nativeDir, libname + ".so");
-        if (libsoFile.exists()) {
-            return libsoFile.getAbsolutePath();
-        } else if (dllFile.exists()) {
-            return dllFile.getAbsolutePath();
-        } else if (soFile.exists()) {
-            return soFile.getAbsolutePath();
-        }
-
-        // not found in the nar. try system native dir
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return NarClassLoader.class.getName() + "[" + narWorkingDirectory.getPath() + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-        if (closed.get()) {
-            log.warn("Loading class {} from a closed classloader ({})", name, this);
-        }
-        return super.loadClass(name, resolve);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        closed.set(true);
-        super.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

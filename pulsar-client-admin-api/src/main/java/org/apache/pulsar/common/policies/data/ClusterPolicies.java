@@ -25,11 +25,13 @@ import lombok.NoArgsConstructor;
 import org.apache.pulsar.client.admin.utils.ReflectionUtils;
 
 public interface ClusterPolicies {
+
     boolean isMigrated();
 
     ClusterUrl getMigratedClusterUrl();
 
     interface Builder {
+
         Builder migrated(boolean migrated);
 
         Builder migratedClusterUrl(ClusterUrl migratedClusterUrl);
@@ -40,7 +42,7 @@ public interface ClusterPolicies {
     Builder clone();
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder("org.apache.pulsar.common.policies.data.ClusterPoliciesImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
@@ -48,14 +50,17 @@ public interface ClusterPolicies {
     @AllArgsConstructor
     @EqualsAndHashCode
     class ClusterUrl {
+
         String serviceUrl;
+
         String serviceUrlTls;
+
         String brokerServiceUrl;
+
         String brokerServiceUrlTls;
 
         public boolean isEmpty() {
-            return serviceUrl != null && serviceUrlTls != null && brokerServiceUrl == null
-                    && brokerServiceUrlTls == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

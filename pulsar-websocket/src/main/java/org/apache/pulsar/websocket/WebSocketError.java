@@ -26,20 +26,29 @@ package org.apache.pulsar.websocket;
  */
 public enum WebSocketError {
 
-    FailedToCreateProducer(1, "Failed to create producer"), //
-    FailedToSubscribe(2, "Failed to subscribe"), //
-    FailedToDeserializeFromJSON(3, "Failed to de-serialize from JSON"), //
-    FailedToSerializeToJSON(4, "Failed to serialize to JSON"), //
-    AuthenticationError(5, "Failed to authenticate client"), //
-    NotAuthorizedError(6, "Client is not authorized"), //
-    PayloadEncodingError(7, "Invalid payload encoding"), //
-    UnknownError(8, "Unknown error"); //
+    //
+    FailedToCreateProducer(1, "Failed to create producer"),
+    //
+    FailedToSubscribe(2, "Failed to subscribe"),
+    //
+    FailedToDeserializeFromJSON(3, "Failed to de-serialize from JSON"),
+    //
+    FailedToSerializeToJSON(4, "Failed to serialize to JSON"),
+    //
+    AuthenticationError(5, "Failed to authenticate client"),
+    //
+    NotAuthorizedError(6, "Client is not authorized"),
+    //
+    PayloadEncodingError(7, "Invalid payload encoding"),
+    //
+    UnknownError(8, "Unknown error");
 
     private final int code;
+
     private final String description;
 
     public String getDescription() {
-        return description;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private WebSocketError(int code, String description) {
@@ -48,11 +57,11 @@ public enum WebSocketError {
     }
 
     public int getCode() {
-        return code;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return description;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

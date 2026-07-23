@@ -49,40 +49,26 @@ public class RandomExponentialRetry {
     }
 
     public long waitInMs(int attempt, long backoffInMs) {
-        assert attempt >= 0;
-        assert backoffInMs >= 0;
-        return Math.min(maxRetryTimeInSec * 1000, backoffInMs << attempt);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long randomWaitInMs(int attempt, long backoffInMs) {
-        return ThreadLocalRandom.current().nextLong(0, waitInMs(attempt, backoffInMs));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public <T> T retry(Callable<T> function, int maxAttempts, long initialBackoff, String source) throws Exception {
-        return retry(function, maxAttempts, initialBackoff, source, new Time());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected <T> T retry(Callable<T> function, int maxAttempts, long initialBackoff, String source, Time clock)
-            throws Exception {
-        Exception lastException = null;
-        for (int i = 0; i < maxAttempts || maxAttempts == -1; i++) {
-            try {
-                return function.call();
-            } catch (Exception e) {
-                lastException = e;
-                long backoff = randomWaitInMs(i, initialBackoff);
-                log.info("Executing '{}', attempt {}/{}, next retry in {} ms, caused by: {}", source, i,
-                        maxAttempts, backoff, e.getMessage());
-                clock.sleep(backoff);
-            }
-        }
-        throw lastException;
+    protected <T> T retry(Callable<T> function, int maxAttempts, long initialBackoff, String source, Time clock) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // mockable sleep
     public static class Time {
+
         void sleep(long millis) throws InterruptedException {
-            Thread.sleep(millis);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

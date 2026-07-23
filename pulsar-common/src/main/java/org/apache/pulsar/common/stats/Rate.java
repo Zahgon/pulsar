@@ -24,75 +24,68 @@ import java.util.concurrent.atomic.LongAdder;
 /**
  */
 public class Rate {
+
     // Counters
     private final LongAdder valueAdder = new LongAdder();
+
     private final LongAdder countAdder = new LongAdder();
+
     private final LongAdder totalCountAdder = new LongAdder();
+
     private final LongAdder totalValueAdder = new LongAdder();
 
     // Computed stats
     private long count = 0L;
+
     private double rate = 0.0d;
+
     private double valueRate = 0.0d;
+
     private double averageValue = 0.0d;
+
     private long lastCalculatedTime = System.nanoTime();
 
     public void recordEvent() {
-        countAdder.increment();
-        totalCountAdder.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordEvent(long value) {
-        valueAdder.add(value);
-        totalValueAdder.add(value);
-        countAdder.increment();
-        totalCountAdder.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordMultipleEvents(long events, long totalValue) {
-        valueAdder.add(totalValue);
-        totalValueAdder.add(totalValue);
-        countAdder.add(events);
-        totalCountAdder.add(events);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void calculateRate() {
-        double period = (System.nanoTime() - lastCalculatedTime) / 1e9;
-        calculateRate(period);
-        lastCalculatedTime = System.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void calculateRate(double period) {
-        checkArgument(period > 0, "Invalid period %s to calculate rate", period);
-
-        count = countAdder.sumThenReset();
-        long sum = valueAdder.sumThenReset();
-        averageValue = count != 0 ? Long.valueOf(sum).doubleValue() / Long.valueOf(count).doubleValue() : 0.0d;
-        rate = count / period;
-        valueRate = sum / period;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCount() {
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getAverageValue() {
-        return averageValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getRate() {
-        return rate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getValueRate() {
-        return valueRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalCount() {
-        return this.totalCountAdder.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalValue() {
-        return this.totalValueAdder.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

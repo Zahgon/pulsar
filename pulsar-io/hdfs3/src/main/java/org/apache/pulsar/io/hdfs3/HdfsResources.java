@@ -28,7 +28,9 @@ import org.apache.hadoop.security.UserGroupInformation;
 public class HdfsResources {
 
     private final Configuration configuration;
+
     private final FileSystem fileSystem;
+
     private final UserGroupInformation userGroupInformation;
 
     public HdfsResources(Configuration config, FileSystem fs, UserGroupInformation ugi) {
@@ -38,14 +40,14 @@ public class HdfsResources {
     }
 
     public Configuration getConfiguration() {
-        return configuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FileSystem getFileSystem() {
-        return fileSystem;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public UserGroupInformation getUserGroupInformation() {
-        return userGroupInformation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -29,85 +29,45 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class DoubleSchema extends AbstractSchema<Double> {
 
     private static final DoubleSchema INSTANCE;
+
     private static final SchemaInfo SCHEMA_INFO;
 
     static {
-        SCHEMA_INFO = SchemaInfoImpl.builder()
-            .name("Double")
-            .type(SchemaType.DOUBLE)
-            .schema(new byte[0]).build();
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("Double").type(SchemaType.DOUBLE).schema(new byte[0]).build();
         INSTANCE = new DoubleSchema();
     }
 
     public static DoubleSchema of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(byte[] message) {
-        if (message.length != 8) {
-            throw new SchemaSerializationException("Size of data received by DoubleSchema is not 8");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(ByteBuf message) {
-        if (message.readableBytes() != 8) {
-            throw new SchemaSerializationException("Size of data received by DoubleSchema is not 8");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public byte[] encode(Double message) {
-        if (null == message) {
-            return null;
-        } else {
-            long bits = Double.doubleToLongBits(message);
-            return new byte[] {
-                (byte) (bits >>> 56),
-                (byte) (bits >>> 48),
-                (byte) (bits >>> 40),
-                (byte) (bits >>> 32),
-                (byte) (bits >>> 24),
-                (byte) (bits >>> 16),
-                (byte) (bits >>> 8),
-                (byte) bits
-            };
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Double decode(byte[] bytes) {
-        if (null == bytes) {
-            return null;
-        }
-        validate(bytes);
-        long value = 0;
-        for (byte b : bytes) {
-            value <<= 8;
-            value |= b & 0xFF;
-        }
-        return Double.longBitsToDouble(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Double decode(ByteBuf byteBuf) {
-        if (null == byteBuf) {
-            return null;
-        }
-        validate(byteBuf);
-        long value = 0;
-
-        for (int i = 0; i < 8; i++) {
-            value <<= 8;
-            value |= byteBuf.getByte(i) & 0xFF;
-        }
-        return Double.longBitsToDouble(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return SCHEMA_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

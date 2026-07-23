@@ -40,6 +40,6 @@ public abstract class PushSource<T> extends AbstractPushSource<T> implements Sou
 
     @Override
     public Record<T> read() throws Exception {
-        return super.readNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

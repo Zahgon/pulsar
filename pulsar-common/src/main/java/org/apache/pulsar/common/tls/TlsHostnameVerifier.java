@@ -19,7 +19,6 @@
 /**
  * From Apache HTTP client
  */
-
 package org.apache.pulsar.common.tls;
 
 import java.net.InetAddress;
@@ -72,118 +71,39 @@ public class TlsHostnameVerifier implements HostnameVerifier {
 
     @Override
     public boolean verify(final String host, final SSLSession session) {
-        try {
-            final Certificate[] certs = session.getPeerCertificates();
-            final X509Certificate x509 = (X509Certificate) certs[0];
-            verify(host, x509);
-            return true;
-        } catch (final SSLException ex) {
-            if (log.isDebugEnabled()) {
-                log.debug(ex.getMessage(), ex);
-            }
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void verify(
-            final String host, final X509Certificate cert) throws SSLException {
-        final HostNameType hostType = determineHostFormat(host);
-        final List<SubjectName> subjectAlts = getSubjectAltNames(cert);
-        if (subjectAlts != null && !subjectAlts.isEmpty()) {
-            switch (hostType) {
-            case IPv4:
-                matchIPAddress(host, subjectAlts);
-                break;
-            case IPv6:
-                matchIPv6Address(host, subjectAlts);
-                break;
-            default:
-                matchDNSName(host, subjectAlts, this.publicSuffixMatcher);
-            }
-        } else {
-            // CN matching has been deprecated by rfc2818 and can be used
-            // as fallback only when no subjectAlts are available
-            final X500Principal subjectPrincipal = cert.getSubjectX500Principal();
-            final String cn = extractCN(subjectPrincipal.getName(X500Principal.RFC2253));
-            if (cn == null) {
-                throw new SSLException("Certificate subject for <" + host + "> doesn't contain "
-                        + "a common name and does not have alternative names");
-            }
-            matchCN(host, cn, this.publicSuffixMatcher);
-        }
+    public void verify(final String host, final X509Certificate cert) throws SSLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void matchIPAddress(final String host, final List<SubjectName> subjectAlts) throws SSLException {
-        for (int i = 0; i < subjectAlts.size(); i++) {
-            final SubjectName subjectAlt = subjectAlts.get(i);
-            if (subjectAlt.getType() == SubjectName.IP) {
-                if (host.equals(subjectAlt.getValue())) {
-                    return;
-                }
-            }
-        }
-        throw new SSLPeerUnverifiedException("Certificate for <" + host + "> doesn't match any "
-                + "of the subject alternative names: " + subjectAlts);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void matchIPv6Address(final String host, final List<SubjectName> subjectAlts) throws SSLException {
-        final String normalisedHost = normaliseAddress(host);
-        for (int i = 0; i < subjectAlts.size(); i++) {
-            final SubjectName subjectAlt = subjectAlts.get(i);
-            if (subjectAlt.getType() == SubjectName.IP) {
-                final String normalizedSubjectAlt = normaliseAddress(subjectAlt.getValue());
-                if (normalisedHost.equals(normalizedSubjectAlt)) {
-                    return;
-                }
-            }
-        }
-        throw new SSLPeerUnverifiedException("Certificate for <" + host + "> doesn't match any "
-                + "of the subject alternative names: " + subjectAlts);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static void matchDNSName(final String host, final List<SubjectName> subjectAlts,
-            final PublicSuffixMatcher publicSuffixMatcher) throws SSLException {
-        final String normalizedHost = host.toLowerCase(Locale.ROOT);
-        for (int i = 0; i < subjectAlts.size(); i++) {
-            final SubjectName subjectAlt = subjectAlts.get(i);
-            if (subjectAlt.getType() == SubjectName.DNS) {
-                final String normalizedSubjectAlt = subjectAlt.getValue().toLowerCase(Locale.ROOT);
-                if (matchIdentityStrict(normalizedHost, normalizedSubjectAlt, publicSuffixMatcher)) {
-                    return;
-                }
-            }
-        }
-        throw new SSLPeerUnverifiedException("Certificate for <" + host + "> doesn't match any "
-                + "of the subject alternative names: " + subjectAlts);
+    static void matchDNSName(final String host, final List<SubjectName> subjectAlts, final PublicSuffixMatcher publicSuffixMatcher) throws SSLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static void matchCN(final String host, final String cn,
-            final PublicSuffixMatcher publicSuffixMatcher) throws SSLException {
-        final String normalizedHost = host.toLowerCase(Locale.ROOT);
-        final String normalizedCn = cn.toLowerCase(Locale.ROOT);
-        if (!matchIdentityStrict(normalizedHost, normalizedCn, publicSuffixMatcher)) {
-            throw new SSLPeerUnverifiedException("Certificate for <" + host + "> doesn't match "
-                    + "common name of the certificate subject: " + cn);
-        }
+    static void matchCN(final String host, final String cn, final PublicSuffixMatcher publicSuffixMatcher) throws SSLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static boolean matchDomainRoot(final String host, final String domainRoot) {
-        if (domainRoot == null) {
-            return false;
-        }
-        return host.endsWith(domainRoot) && (host.length() == domainRoot.length()
-                || host.charAt(host.length() - domainRoot.length() - 1) == '.');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static boolean matchIdentity(final String host, final String identity,
-            final PublicSuffixMatcher publicSuffixMatcher,
-            final boolean strict) {
+    private static boolean matchIdentity(final String host, final String identity, final PublicSuffixMatcher publicSuffixMatcher, final boolean strict) {
         if (publicSuffixMatcher != null && host.contains(".")) {
             if (!matchDomainRoot(host, publicSuffixMatcher.getDomainRoot(identity, DomainType.ICANN))) {
                 return false;
             }
         }
-
         // RFC 2818, 3.1. Server Identity
         // "...Names may contain the wildcard
         // character * which is considered to match any single domain name
@@ -201,8 +121,7 @@ public class TlsHostnameVerifier implements HostnameVerifier {
             }
             // Additional sanity checks on content selected by wildcard can be done here
             if (strict) {
-                final String remainder = host.substring(
-                        prefix.length(), host.length() - suffix.length());
+                final String remainder = host.substring(prefix.length(), host.length() - suffix.length());
                 return !remainder.contains(".");
             }
             return true;
@@ -210,105 +129,38 @@ public class TlsHostnameVerifier implements HostnameVerifier {
         return host.equalsIgnoreCase(identity);
     }
 
-    static boolean matchIdentity(final String host, final String identity,
-            final PublicSuffixMatcher publicSuffixMatcher) {
-        return matchIdentity(host, identity, publicSuffixMatcher, false);
+    static boolean matchIdentity(final String host, final String identity, final PublicSuffixMatcher publicSuffixMatcher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static boolean matchIdentity(final String host, final String identity) {
-        return matchIdentity(host, identity, null, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static boolean matchIdentityStrict(final String host, final String identity,
-            final PublicSuffixMatcher publicSuffixMatcher) {
-        return matchIdentity(host, identity, publicSuffixMatcher, true);
+    static boolean matchIdentityStrict(final String host, final String identity, final PublicSuffixMatcher publicSuffixMatcher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static boolean matchIdentityStrict(final String host, final String identity) {
-        return matchIdentity(host, identity, null, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String extractCN(final String subjectPrincipal) throws SSLException {
-        if (subjectPrincipal == null) {
-            return null;
-        }
-        try {
-            final LdapName subjectDN = new LdapName(subjectPrincipal);
-            final List<Rdn> rdns = subjectDN.getRdns();
-            for (int i = rdns.size() - 1; i >= 0; i--) {
-                final Rdn rds = rdns.get(i);
-                final Attributes attributes = rds.toAttributes();
-                final Attribute cn = attributes.get("cn");
-                if (cn != null) {
-                    try {
-                        final Object value = cn.get();
-                        if (value != null) {
-                            return value.toString();
-                        }
-                    } catch (final NoSuchElementException ignore) {
-                        // ignore exception
-                    } catch (final NamingException ignore) {
-                        // ignore exception
-                    }
-                }
-            }
-            return null;
-        } catch (final InvalidNameException e) {
-            throw new SSLException(subjectPrincipal + " is not a valid X500 distinguished name");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static HostNameType determineHostFormat(final String host) {
-        if (InetAddressUtils.isIPv4Address(host)) {
-            return HostNameType.IPv4;
-        }
-        String s = host;
-        if (s.startsWith("[") && s.endsWith("]")) {
-            s = host.substring(1, host.length() - 1);
-        }
-        if (InetAddressUtils.isIPv6Address(s)) {
-            return HostNameType.IPv6;
-        }
-        return HostNameType.DNS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static List<SubjectName> getSubjectAltNames(final X509Certificate cert) {
-        try {
-            final Collection<List<?>> entries = cert.getSubjectAlternativeNames();
-            if (entries == null) {
-                return Collections.emptyList();
-            }
-            final List<SubjectName> result = new ArrayList<SubjectName>();
-            for (final List<?> entry : entries) {
-                final Integer type = entry.size() >= 2 ? (Integer) entry.get(0) : null;
-                if (type != null) {
-                    final Object o = entry.get(1);
-                    if (o instanceof String) {
-                        result.add(new SubjectName((String) o, type));
-                    } else if (o instanceof byte[]) {
-                        // TODO ASN.1 DER encoded form
-                    }
-                }
-            }
-            return result;
-        } catch (final CertificateParsingException ignore) {
-            return Collections.emptyList();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * Normalize IPv6 or DNS name.
      */
     static String normaliseAddress(final String hostname) {
-        if (hostname == null) {
-            return hostname;
-        }
-        try {
-            final InetAddress inetAddress = InetAddress.getByName(hostname);
-            return inetAddress.getHostAddress();
-        } catch (final UnknownHostException unexpected) { // Should not happen, because we check for IPv6 address above
-            return hostname;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

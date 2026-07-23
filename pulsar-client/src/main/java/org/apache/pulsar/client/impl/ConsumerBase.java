@@ -75,52 +75,72 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T> {
+
     protected static final int INITIAL_RECEIVER_QUEUE_SIZE = 1;
+
     protected static final double MEMORY_THRESHOLD_FOR_RECEIVER_QUEUE_SIZE_EXPANSION = 0.75;
 
     protected final String subscription;
+
     @Getter
     protected final ConsumerConfigurationData<T> conf;
+
     protected final String consumerName;
+
     protected final CompletableFuture<Consumer<T>> subscribeFuture;
+
     protected final MessageListener<T> listener;
+
     protected final DecryptFailListener<T> decryptFailListener;
+
     protected final ConsumerEventListener consumerEventListener;
+
     protected final ExecutorProvider executorProvider;
+
     protected final MessageListenerExecutor messageListenerExecutor;
+
     protected final ExecutorService externalPinnedExecutor;
+
     protected final ExecutorService internalPinnedExecutor;
+
     protected final UnAckedMessageTracker unAckedMessageTracker;
+
     final GrowableArrayBlockingQueue<Message<T>> incomingMessages;
+
     protected Map<MessageIdAdv, MessageIdImpl[]> unAckedChunkedMessageIdSequenceMap = new ConcurrentHashMap<>();
+
     protected final ConcurrentLinkedQueue<CompletableFuture<Message<T>>> pendingReceives;
+
     protected final int maxReceiverQueueSize;
+
     private volatile int currentReceiverQueueSize;
 
-    protected static final AtomicIntegerFieldUpdater<ConsumerBase> MESSAGE_LISTENER_QUEUE_SIZE_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(ConsumerBase.class, "messageListenerQueueSize");
+    protected static final AtomicIntegerFieldUpdater<ConsumerBase> MESSAGE_LISTENER_QUEUE_SIZE_UPDATER = AtomicIntegerFieldUpdater.newUpdater(ConsumerBase.class, "messageListenerQueueSize");
+
     protected volatile int messageListenerQueueSize = 0;
 
-    protected static final AtomicIntegerFieldUpdater<ConsumerBase> CURRENT_RECEIVER_QUEUE_SIZE_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(ConsumerBase.class, "currentReceiverQueueSize");
+    protected static final AtomicIntegerFieldUpdater<ConsumerBase> CURRENT_RECEIVER_QUEUE_SIZE_UPDATER = AtomicIntegerFieldUpdater.newUpdater(ConsumerBase.class, "currentReceiverQueueSize");
+
     protected final Schema<T> schema;
+
     protected final ConsumerInterceptors<T> interceptors;
+
     protected final BatchReceivePolicy batchReceivePolicy;
+
     protected final ConcurrentLinkedQueue<OpBatchReceive<T>> pendingBatchReceives;
-    private static final AtomicLongFieldUpdater<ConsumerBase> INCOMING_MESSAGES_SIZE_UPDATER = AtomicLongFieldUpdater
-            .newUpdater(ConsumerBase.class, "incomingMessagesSize");
+
+    private static final AtomicLongFieldUpdater<ConsumerBase> INCOMING_MESSAGES_SIZE_UPDATER = AtomicLongFieldUpdater.newUpdater(ConsumerBase.class, "incomingMessagesSize");
+
     protected volatile long incomingMessagesSize = 0;
+
     protected volatile Timeout batchReceiveTimeout = null;
 
     // Only work when subscription type is Failover or Exclusive
     protected final Lock incomingQueueLock;
 
-    protected static final AtomicLongFieldUpdater<ConsumerBase> CONSUMER_EPOCH =
-            AtomicLongFieldUpdater.newUpdater(ConsumerBase.class, "consumerEpoch");
+    protected static final AtomicLongFieldUpdater<ConsumerBase> CONSUMER_EPOCH = AtomicLongFieldUpdater.newUpdater(ConsumerBase.class, "consumerEpoch");
 
-    private static final String RECONSUME_LATER_ERROR_MSG =
-            "reconsumeLater method not supported because retryEnabled is set to false. "
-          + "You can enable it via ConsumerBuilder.";
+    private static final String RECONSUME_LATER_ERROR_MSG = "reconsumeLater method not supported because retryEnabled is set to false. " + "You can enable it via ConsumerBuilder.";
 
     @Setter
     @Getter
@@ -128,16 +148,12 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
 
     protected final AtomicBoolean scaleReceiverQueueHint = new AtomicBoolean(false);
 
-    protected ConsumerBase(PulsarClientImpl client, String topic, ConsumerConfigurationData<T> conf,
-                           int receiverQueueSize, ExecutorProvider executorProvider,
-                           CompletableFuture<Consumer<T>> subscribeFuture, Schema<T> schema,
-                           ConsumerInterceptors interceptors) {
+    protected ConsumerBase(PulsarClientImpl client, String topic, ConsumerConfigurationData<T> conf, int receiverQueueSize, ExecutorProvider executorProvider, CompletableFuture<Consumer<T>> subscribeFuture, Schema<T> schema, ConsumerInterceptors interceptors) {
         super(client, topic);
         this.maxReceiverQueueSize = receiverQueueSize;
         this.subscription = conf.getSubscriptionName();
         this.conf = conf;
-        this.consumerName =
-                conf.getConsumerName() == null ? RandomStringUtils.randomAlphanumeric(5) : conf.getConsumerName();
+        this.consumerName = conf.getConsumerName() == null ? RandomStringUtils.randomAlphanumeric(5) : conf.getConsumerName();
         this.subscribeFuture = subscribeFuture;
         this.listener = conf.getMessageListener();
         this.decryptFailListener = conf.getDecryptFailListener();
@@ -145,11 +161,7 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
         // Always use growable queue since items can exceed the advertised size
         this.incomingMessages = new GrowableArrayBlockingQueue<>();
         this.executorProvider = executorProvider;
-        this.messageListenerExecutor = conf.getMessageListenerExecutor() == null
-                ? (conf.getSubscriptionType() == SubscriptionType.Key_Shared
-                   ? this::executeKeySharedMessageListener
-                   : this::executeMessageListener)
-                : conf.getMessageListenerExecutor();
+        this.messageListenerExecutor = conf.getMessageListenerExecutor() == null ? (conf.getSubscriptionType() == SubscriptionType.Key_Shared ? this::executeKeySharedMessageListener : this::executeMessageListener) : conf.getMessageListenerExecutor();
         this.externalPinnedExecutor = executorProvider.getExecutor();
         this.internalPinnedExecutor = client.getInternalExecutorService();
         this.pendingReceives = Queues.newConcurrentLinkedQueue();
@@ -159,28 +171,11 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
         if (conf.getBatchReceivePolicy() != null) {
             BatchReceivePolicy userBatchReceivePolicy = conf.getBatchReceivePolicy();
             if (userBatchReceivePolicy.getMaxNumMessages() > this.maxReceiverQueueSize) {
-                this.batchReceivePolicy = BatchReceivePolicy.builder()
-                        .maxNumMessages(this.maxReceiverQueueSize)
-                        .maxNumBytes(userBatchReceivePolicy.getMaxNumBytes())
-                        .messagesFromMultiTopicsEnabled(userBatchReceivePolicy.isMessagesFromMultiTopicsEnabled())
-                        .timeout((int) userBatchReceivePolicy.getTimeoutMs(), TimeUnit.MILLISECONDS)
-                        .build();
-                log.warn("BatchReceivePolicy maxNumMessages: {} is greater than maxReceiverQueueSize: {}, "
-                                + "reset to maxReceiverQueueSize. batchReceivePolicy: {}",
-                        userBatchReceivePolicy.getMaxNumMessages(), this.maxReceiverQueueSize,
-                        this.batchReceivePolicy.toString());
-            } else if (userBatchReceivePolicy.getMaxNumMessages() <= 0
-                    && userBatchReceivePolicy.getMaxNumBytes() <= 0) {
-                this.batchReceivePolicy = BatchReceivePolicy.builder()
-                        .maxNumMessages(BatchReceivePolicy.DEFAULT_POLICY.getMaxNumMessages())
-                        .maxNumBytes(BatchReceivePolicy.DEFAULT_POLICY.getMaxNumBytes())
-                        .messagesFromMultiTopicsEnabled(userBatchReceivePolicy.isMessagesFromMultiTopicsEnabled())
-                        .timeout((int) userBatchReceivePolicy.getTimeoutMs(), TimeUnit.MILLISECONDS)
-                        .build();
-                log.warn("BatchReceivePolicy maxNumMessages: {} or maxNumBytes: {} is less than 0. "
-                                + "Reset to DEFAULT_POLICY. batchReceivePolicy: {}",
-                        userBatchReceivePolicy.getMaxNumMessages(), userBatchReceivePolicy.getMaxNumBytes(),
-                        this.batchReceivePolicy.toString());
+                this.batchReceivePolicy = BatchReceivePolicy.builder().maxNumMessages(this.maxReceiverQueueSize).maxNumBytes(userBatchReceivePolicy.getMaxNumBytes()).messagesFromMultiTopicsEnabled(userBatchReceivePolicy.isMessagesFromMultiTopicsEnabled()).timeout((int) userBatchReceivePolicy.getTimeoutMs(), TimeUnit.MILLISECONDS).build();
+                log.warn("BatchReceivePolicy maxNumMessages: {} is greater than maxReceiverQueueSize: {}, " + "reset to maxReceiverQueueSize. batchReceivePolicy: {}", userBatchReceivePolicy.getMaxNumMessages(), this.maxReceiverQueueSize, this.batchReceivePolicy.toString());
+            } else if (userBatchReceivePolicy.getMaxNumMessages() <= 0 && userBatchReceivePolicy.getMaxNumBytes() <= 0) {
+                this.batchReceivePolicy = BatchReceivePolicy.builder().maxNumMessages(BatchReceivePolicy.DEFAULT_POLICY.getMaxNumMessages()).maxNumBytes(BatchReceivePolicy.DEFAULT_POLICY.getMaxNumBytes()).messagesFromMultiTopicsEnabled(userBatchReceivePolicy.isMessagesFromMultiTopicsEnabled()).timeout((int) userBatchReceivePolicy.getTimeoutMs(), TimeUnit.MILLISECONDS).build();
+                log.warn("BatchReceivePolicy maxNumMessages: {} or maxNumBytes: {} is less than 0. " + "Reset to DEFAULT_POLICY. batchReceivePolicy: {}", userBatchReceivePolicy.getMaxNumMessages(), userBatchReceivePolicy.getMaxNumBytes(), this.batchReceivePolicy.toString());
             } else {
                 this.batchReceivePolicy = conf.getBatchReceivePolicy();
             }
@@ -192,7 +187,6 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
         } else {
             incomingQueueLock = new NoOpLock();
         }
-
         if (conf.getAckTimeoutMillis() != 0) {
             if (conf.getAckTimeoutRedeliveryBackoff() != null) {
                 this.unAckedMessageTracker = new UnAckedTopicMessageRedeliveryTracker(client, this, conf);
@@ -202,84 +196,44 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
         } else {
             this.unAckedMessageTracker = UnAckedMessageTracker.UNACKED_MESSAGE_TRACKER_DISABLED;
         }
-
         initReceiverQueueSize();
     }
 
     protected UnAckedMessageTracker getUnAckedMessageTracker() {
-        return unAckedMessageTracker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void triggerBatchReceiveTimeoutTask() {
-        if (!hasBatchReceiveTimeout() && batchReceivePolicy.getTimeoutMs() > 0) {
-            batchReceiveTimeout = client.timer().newTimeout(this::pendingBatchReceiveTask,
-                    batchReceivePolicy.getTimeoutMs(), TimeUnit.MILLISECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void initReceiverQueueSize() {
-        if (conf.isAutoScaledReceiverQueueSizeEnabled()) {
-            CURRENT_RECEIVER_QUEUE_SIZE_UPDATER.set(this, minReceiverQueueSize());
-        } else {
-            CURRENT_RECEIVER_QUEUE_SIZE_UPDATER.set(this, maxReceiverQueueSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public abstract int minReceiverQueueSize();
 
     protected void expectMoreIncomingMessages() {
-        if (!conf.isAutoScaledReceiverQueueSizeEnabled()) {
-            return;
-        }
-        double usage = getMemoryLimitController().map(MemoryLimitController::currentUsagePercent).orElse(0d);
-        if (usage < MEMORY_THRESHOLD_FOR_RECEIVER_QUEUE_SIZE_EXPANSION
-                 && scaleReceiverQueueHint.compareAndSet(true, false)) {
-            int oldSize = getCurrentReceiverQueueSize();
-            int newSize = Math.min(maxReceiverQueueSize, oldSize * 2);
-            setCurrentReceiverQueueSize(newSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // if listener is not null, we will track unAcked msg in callMessageListener
     protected void trackUnAckedMsgIfNoListener(MessageId messageId, int redeliveryCount) {
-        if (listener == null) {
-            unAckedMessageTracker.add(messageId, redeliveryCount);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void reduceCurrentReceiverQueueSize() {
-        if (!conf.isAutoScaledReceiverQueueSizeEnabled()) {
-            return;
-        }
-        int oldSize = getCurrentReceiverQueueSize();
-        int newSize = Math.max(minReceiverQueueSize(), oldSize / 2);
-        if (oldSize > newSize) {
-            setCurrentReceiverQueueSize(newSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Message<T> receive() throws PulsarClientException {
-        if (listener != null) {
-            throw new PulsarClientException.InvalidConfigurationException(
-                    "Cannot use receive() when a listener has been set");
-        }
-        verifyConsumerState();
-        return internalReceive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Message<T>> receiveAsync() {
-        if (listener != null) {
-            return FutureUtil.failedFuture(new PulsarClientException.InvalidConfigurationException(
-                    "Cannot use receive() when a listener has been set"));
-        }
-        try {
-            verifyConsumerState();
-        } catch (PulsarClientException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        return internalReceiveAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract Message<T> internalReceive() throws PulsarClientException;
@@ -288,85 +242,35 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
 
     @Override
     public Message<T> receive(int timeout, TimeUnit unit) throws PulsarClientException {
-        if (getCurrentReceiverQueueSize() == 0) {
-            throw new PulsarClientException.InvalidConfigurationException(
-                    "Can't use receive with timeout, if the queue size is 0");
-        }
-        if (listener != null) {
-            throw new PulsarClientException.InvalidConfigurationException(
-                    "Cannot use receive() when a listener has been set");
-        }
-
-        verifyConsumerState();
-        return internalReceive(timeout, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract Message<T> internalReceive(long timeout, TimeUnit unit) throws PulsarClientException;
 
     @Override
     public Messages<T> batchReceive() throws PulsarClientException {
-        verifyBatchReceive();
-        verifyConsumerState();
-        return internalBatchReceive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Messages<T>> batchReceiveAsync() {
-        try {
-            verifyBatchReceive();
-            verifyConsumerState();
-            return internalBatchReceiveAsync();
-        } catch (PulsarClientException e) {
-            return FutureUtil.failedFuture(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean hasNextPendingReceive() {
-        return !pendingReceives.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Message<T>> nextPendingReceive() {
-        CompletableFuture<Message<T>> receivedFuture;
-        do {
-            receivedFuture = pendingReceives.poll();
-            // skip done futures (cancelling a future could mark it done)
-        } while (receivedFuture != null && receivedFuture.isDone());
-        return receivedFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void completePendingReceive(CompletableFuture<Message<T>> receivedFuture, Message<T> message) {
-        getInternalExecutor(message).execute(() -> {
-            if (!receivedFuture.complete(message) && getState() != State.Closing && getState() != State.Closed) {
-                log.error("Race condition detected, receive future was already completed and message was dropped."
-                        + " In other words, the message was dropped internally, the client-side will encounter a"
-                        + " crucial issue: this message will never be consumed until the consumer is restarted or"
-                        + " the topic is unloaded. Under normal circumstances, this won't happen. It only occurs when"
-                        + " user itself has completed the completable future object returned by"
-                        + " \"consumer.receiveAsync()\". message={}, cancelled={}", message,
-                        receivedFuture.isCancelled());
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> failPendingReceive() {
-        if (internalPinnedExecutor.isShutdown()) {
-            // we need to fail any pending receives no matter what,
-            // to avoid blocking user code
-            failPendingReceives();
-            failPendingBatchReceives();
-            return CompletableFuture.completedFuture(null);
-        } else {
-            CompletableFuture<Void> future = new CompletableFuture<>();
-            internalPinnedExecutor.execute(() -> {
-                try {
-                    failPendingReceives();
-                    failPendingBatchReceives();
-                } finally {
-                    future.complete(null);
-                }
-            });
-            return future;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void failPendingReceives() {
@@ -376,11 +280,7 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
                 break;
             }
             if (!receiveFuture.isDone()) {
-                receiveFuture.completeExceptionally(
-                        new PulsarClientException.AlreadyClosedException(
-                                String.format("The consumer which subscribes the topic %s with subscription name %s "
-                                        + "was already closed when cleaning and closing the consumers",
-                                        topic, subscription)));
+                receiveFuture.completeExceptionally(new PulsarClientException.AlreadyClosedException(String.format("The consumer which subscribes the topic %s with subscription name %s " + "was already closed when cleaning and closing the consumers", topic, subscription)));
             }
         }
     }
@@ -392,11 +292,7 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
                 break;
             }
             if (!opBatchReceive.future.isDone()) {
-                opBatchReceive.future.completeExceptionally(
-                        new PulsarClientException.AlreadyClosedException(
-                                String.format("The consumer which subscribes the topic %s with subscription name %s was"
-                                                + " already closed when cleaning and closing the consumers",
-                                        topic, subscription)));
+                opBatchReceive.future.completeExceptionally(new PulsarClientException.AlreadyClosedException(String.format("The consumer which subscribes the topic %s with subscription name %s was" + " already closed when cleaning and closing the consumers", topic, subscription)));
             }
         }
     }
@@ -437,355 +333,169 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
             validateMessageId(message);
         }
     }
+
     @Override
     public void acknowledge(Message<?> message) throws PulsarClientException {
-        validateMessageId(message);
-        acknowledge(message.getMessageId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void acknowledge(MessageId messageId) throws PulsarClientException {
-        validateMessageId(messageId);
-        try {
-            acknowledgeAsync(messageId).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void acknowledge(List<MessageId> messageIdList) throws PulsarClientException {
-        try {
-            validateMessageIds(messageIdList);
-            acknowledgeAsync(messageIdList).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void acknowledge(Messages<?> messages) throws PulsarClientException {
-        try {
-            validateMessages(messages);
-            acknowledgeAsync(messages).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reconsumeLater(Message<?> message, long delayTime, TimeUnit unit) throws PulsarClientException {
-        reconsumeLater(message, null, delayTime, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void reconsumeLater(Message<?> message, Map<String, String> customProperties, long delayTime, TimeUnit unit)
-            throws PulsarClientException {
-        if (!conf.isRetryEnable()) {
-            throw new PulsarClientException(RECONSUME_LATER_ERROR_MSG);
-        }
-        try {
-            reconsumeLaterAsync(message, customProperties, delayTime, unit).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+    public void reconsumeLater(Message<?> message, Map<String, String> customProperties, long delayTime, TimeUnit unit) throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reconsumeLater(Messages<?> messages, long delayTime, TimeUnit unit) throws PulsarClientException {
-        try {
-            reconsumeLaterAsync(messages, delayTime, unit).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void acknowledgeCumulative(Message<?> message) throws PulsarClientException {
-        validateMessageId(message);
-        acknowledgeCumulative(message.getMessageId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void acknowledgeCumulative(MessageId messageId) throws PulsarClientException {
-        validateMessageId(messageId);
-        try {
-            acknowledgeCumulativeAsync(messageId).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void reconsumeLaterCumulative(Message<?> message, long delayTime, TimeUnit unit)
-            throws PulsarClientException {
-        try {
-            reconsumeLaterCumulativeAsync(message, delayTime, unit).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+    public void reconsumeLaterCumulative(Message<?> message, long delayTime, TimeUnit unit) throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeAsync(Message<?> message) {
-        try {
-            validateMessageId(message);
-        } catch (PulsarClientException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        return acknowledgeAsync(message.getMessageId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeAsync(Messages<?> messages) {
-        return acknowledgeAsync(messages, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeAsync(Messages<?> messages, Transaction txn) {
-        List<MessageId> messageIds = new ArrayList<>(messages.size());
-        for (Message<?> message: messages) {
-            try {
-                validateMessageId(message);
-            } catch (PulsarClientException e) {
-                return FutureUtil.failedFuture(e);
-            }
-            messageIds.add(message.getMessageId());
-        }
-        if (txn != null) {
-            return acknowledgeAsync(messageIds, txn);
-        } else {
-            return acknowledgeAsync(messageIds);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeAsync(List<MessageId> messageIdList) {
-        return doAcknowledgeWithTxn(messageIdList, AckType.Individual, Collections.emptyMap(), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeAsync(List<MessageId> messageIdList, Transaction txn) {
-        return doAcknowledgeWithTxn(messageIdList, AckType.Individual, Collections.emptyMap(), (TransactionImpl) txn);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> reconsumeLaterAsync(Message<?> message, long delayTime, TimeUnit unit) {
-        return reconsumeLaterAsync(message, null, delayTime, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> reconsumeLaterAsync(
-            Message<?> message, Map<String, String> customProperties, long delayTime, TimeUnit unit) {
-        if (!conf.isRetryEnable()) {
-            return FutureUtil.failedFuture(new PulsarClientException(RECONSUME_LATER_ERROR_MSG));
-        }
-        try {
-            validateMessageId(message);
-        } catch (PulsarClientException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        return doReconsumeLater(message, AckType.Individual, customProperties, delayTime, unit);
+    public CompletableFuture<Void> reconsumeLaterAsync(Message<?> message, Map<String, String> customProperties, long delayTime, TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> reconsumeLaterAsync(Messages<?> messages, long delayTime, TimeUnit unit) {
-        for (Message<?> message: messages) {
-            try {
-                validateMessageId(message);
-            } catch (PulsarClientException e) {
-                return FutureUtil.failedFuture(e);
-            }
-        }
-        messages.forEach(message -> reconsumeLaterAsync(message, delayTime, unit));
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeCumulativeAsync(Message<?> message) {
-        try {
-            validateMessageId(message);
-        } catch (PulsarClientException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        return acknowledgeCumulativeAsync(message.getMessageId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> reconsumeLaterCumulativeAsync(Message<?> message, long delayTime, TimeUnit unit) {
-        return reconsumeLaterCumulativeAsync(message, null, delayTime, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> reconsumeLaterCumulativeAsync(
-            Message<?> message, Map<String, String> customProperties, long delayTime, TimeUnit unit) {
-        if (!conf.isRetryEnable()) {
-            return FutureUtil.failedFuture(new PulsarClientException(RECONSUME_LATER_ERROR_MSG));
-        }
-        if (!isCumulativeAcknowledgementAllowed(conf.getSubscriptionType())) {
-            return FutureUtil.failedFuture(new PulsarClientException.InvalidConfigurationException(
-                    "Cannot use cumulative acks on a non-exclusive subscription"));
-        }
-        return doReconsumeLater(message, AckType.Cumulative, customProperties, delayTime, unit);
+    public CompletableFuture<Void> reconsumeLaterCumulativeAsync(Message<?> message, Map<String, String> customProperties, long delayTime, TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeAsync(MessageId messageId) {
-        return acknowledgeAsync(messageId, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> acknowledgeAsync(MessageId messageId,
-                                                    Transaction txn) {
-        try {
-            validateMessageId(messageId);
-        } catch (PulsarClientException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        TransactionImpl txnImpl = null;
-        if (null != txn) {
-            if (!(txn instanceof TransactionImpl)) {
-                return FutureUtil.failedFuture(new IllegalArgumentException(
-                        "Expected txn to be an instance of TransactionImpl, but got " + txn.getClass().getName()));
-            }
-            txnImpl = (TransactionImpl) txn;
-            CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-           if (!txnImpl.checkIfOpen(completableFuture)) {
-               return completableFuture;
-           }
-        }
-        return doAcknowledgeWithTxn(messageId, AckType.Individual, Collections.emptyMap(), txnImpl);
+    public CompletableFuture<Void> acknowledgeAsync(MessageId messageId, Transaction txn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeCumulativeAsync(MessageId messageId) {
-        return acknowledgeCumulativeAsync(messageId, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> acknowledgeCumulativeAsync(MessageId messageId, Transaction txn) {
-        try {
-            validateMessageId(messageId);
-        } catch (PulsarClientException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        if (!isCumulativeAcknowledgementAllowed(conf.getSubscriptionType())) {
-            return FutureUtil.failedFuture(new PulsarClientException.InvalidConfigurationException(
-                    "Cannot use cumulative acks on a non-exclusive/non-failover subscription"));
-        }
-
-        TransactionImpl txnImpl = null;
-        if (null != txn) {
-            if (!(txn instanceof TransactionImpl)) {
-                return FutureUtil.failedFuture(new IllegalArgumentException(
-                        "Expected txn to be an instance of TransactionImpl, but got " + txn.getClass().getName()));
-            }
-            txnImpl = (TransactionImpl) txn;
-        }
-        return doAcknowledgeWithTxn(messageId, AckType.Cumulative, Collections.emptyMap(), txnImpl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void negativeAcknowledge(Message<?> message) {
-        negativeAcknowledge(message.getMessageId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected CompletableFuture<Void> doAcknowledgeWithTxn(List<MessageId> messageIdList, AckType ackType,
-                                                           Map<String, Long> properties,
-                                                           TransactionImpl txn) {
-        try {
-            validateMessageIds(messageIdList);
-        } catch (PulsarClientException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        CompletableFuture<Void> ackFuture;
-        if (txn != null && this instanceof ConsumerImpl) {
-            ackFuture = txn.registerAckedTopic(getTopic(), subscription)
-                    .thenCompose(ignored -> doAcknowledge(messageIdList, ackType, properties, txn));
-            // register the ackFuture as part of the transaction
-            txn.registerAckOp(ackFuture);
-        } else {
-            ackFuture = doAcknowledge(messageIdList, ackType, properties, txn);
-        }
-        return ackFuture;
+    protected CompletableFuture<Void> doAcknowledgeWithTxn(List<MessageId> messageIdList, AckType ackType, Map<String, Long> properties, TransactionImpl txn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected CompletableFuture<Void> doAcknowledgeWithTxn(MessageId messageId, AckType ackType,
-                                                           Map<String, Long> properties,
-                                                           TransactionImpl txn) {
-        CompletableFuture<Void> ackFuture;
-        if (txn != null && (this instanceof ConsumerImpl)) {
-            ackFuture = txn.registerAckedTopic(getTopic(), subscription)
-                    .thenCompose(ignored -> doAcknowledge(messageId, ackType, properties, txn));
-            // register the ackFuture as part of the transaction
-            txn.registerAckOp(ackFuture);
-            return ackFuture;
-        } else {
-            ackFuture = doAcknowledge(messageId, ackType, properties, txn);
-        }
-        return ackFuture;
+    protected CompletableFuture<Void> doAcknowledgeWithTxn(MessageId messageId, AckType ackType, Map<String, Long> properties, TransactionImpl txn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected abstract CompletableFuture<Void> doAcknowledge(MessageId messageId, AckType ackType,
-                                                             Map<String, Long> properties,
-                                                             TransactionImpl txn);
+    protected abstract CompletableFuture<Void> doAcknowledge(MessageId messageId, AckType ackType, Map<String, Long> properties, TransactionImpl txn);
 
-    protected abstract CompletableFuture<Void> doAcknowledge(List<MessageId> messageIdList, AckType ackType,
-                                                    Map<String, Long> properties,
-                                                    TransactionImpl txn);
+    protected abstract CompletableFuture<Void> doAcknowledge(List<MessageId> messageIdList, AckType ackType, Map<String, Long> properties, TransactionImpl txn);
 
-    protected abstract CompletableFuture<Void> doReconsumeLater(Message<?> message, AckType ackType,
-                                                                Map<String, String> customProperties,
-                                                                long delayTime,
-                                                                TimeUnit unit);
+    protected abstract CompletableFuture<Void> doReconsumeLater(Message<?> message, AckType ackType, Map<String, String> customProperties, long delayTime, TimeUnit unit);
 
     @Override
     public void negativeAcknowledge(Messages<?> messages) {
-        messages.forEach(this::negativeAcknowledge);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public void unsubscribe() throws PulsarClientException {
-        unsubscribe(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void unsubscribe(boolean force) throws PulsarClientException {
-        try {
-            unsubscribeAsync(force).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> unsubscribeAsync() {
-        return unsubscribeAsync(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -793,19 +503,11 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
 
     @Override
     public void close() throws PulsarClientException {
-        try {
-            closeAsync().get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public abstract CompletableFuture<Void> closeAsync();
-
 
     @Deprecated
     @Override
@@ -826,14 +528,7 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
 
     @Override
     public List<TopicMessageId> getLastMessageIds() throws PulsarClientException {
-        try {
-            return getLastMessageIdsAsync().get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw PulsarClientException.unwrap(e);
-        } catch (ExecutionException e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isCumulativeAcknowledgementAllowed(SubscriptionType type) {
@@ -841,30 +536,7 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
     }
 
     protected SubType getSubType() {
-        // For retry topic, we always use Shared subscription
-        // Because we will produce delayed messages to retry topic.
-        DeadLetterPolicy deadLetterPolicy = conf.getDeadLetterPolicy();
-        if (deadLetterPolicy != null && topic.equals(deadLetterPolicy.getRetryLetterTopic())) {
-            return SubType.Shared;
-        }
-
-        SubscriptionType type = conf.getSubscriptionType();
-        switch (type) {
-        case Exclusive:
-            return SubType.Exclusive;
-
-        case Shared:
-            return SubType.Shared;
-
-        case Failover:
-            return SubType.Failover;
-
-        case Key_Shared:
-            return SubType.Key_Shared;
-        }
-
-        // Should not happen since we cover all cases above
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public abstract int getAvailablePermits();
@@ -872,22 +544,22 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
     public abstract int numMessagesInQueue();
 
     public CompletableFuture<Consumer<T>> subscribeFuture() {
-        return subscribeFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getTopic() {
-        return topic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSubscription() {
-        return subscription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getConsumerName() {
-        return this.consumerName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -900,120 +572,68 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
 
     @Override
     public String toString() {
-        return "ConsumerBase{"
-                + "subscription='" + subscription + '\''
-                + ", consumerName='" + consumerName + '\''
-                + ", topic='" + topic + '\''
-                + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Message<T> onArrival(Message<T> message) {
-        if (interceptors != null) {
-            return interceptors.onArrival(this, message);
-        } else {
-            return message;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Message<T> beforeConsume(Message<T> message) {
-        if (interceptors != null) {
-            return interceptors.beforeConsume(this, message);
-        } else {
-            return message;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void onAcknowledge(MessageId messageId, Throwable exception) {
-        if (interceptors != null) {
-            interceptors.onAcknowledge(this, messageId, exception);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void onAcknowledge(List<MessageId> messageIds, Throwable exception) {
-        if (interceptors != null) {
-            messageIds.forEach(messageId -> interceptors.onAcknowledge(this, messageId, exception));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void onAcknowledgeCumulative(MessageId messageId, Throwable exception) {
-        if (interceptors != null) {
-            interceptors.onAcknowledgeCumulative(this, messageId, exception);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void onAcknowledgeCumulative(List<MessageId> messageIds, Throwable exception) {
-        if (interceptors != null) {
-            messageIds.forEach(messageId -> interceptors.onAcknowledgeCumulative(this, messageId, exception));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     protected void onNegativeAcksSend(Set<MessageId> messageIds) {
-        if (interceptors != null) {
-            interceptors.onNegativeAcksSend(this, messageIds);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void onAckTimeoutSend(Set<MessageId> messageIds) {
-        if (interceptors != null) {
-            interceptors.onAckTimeoutSend(this, messageIds);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void onPartitionsChange(String topicName, int partitions) {
-        if (interceptors != null) {
-            interceptors.onPartitionsChange(topicName, partitions);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean canEnqueueMessage(Message<T> message) {
-        // Default behavior, can be overridden in subclasses
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean enqueueMessageAndCheckBatchReceive(Message<T> message) {
-        int messageSize = message.size();
-        // synchronize redeliverUnacknowledgedMessages().
-        incomingQueueLock.lock();
-        try {
-            if (canEnqueueMessage(message)) {
-                INCOMING_MESSAGES_SIZE_UPDATER.addAndGet(this, messageSize);
-                if (incomingMessages.offer(message)) {
-                    // After we have enqueued the messages on `incomingMessages` queue, we cannot touch the message
-                    // instance anymore, since for pooled messages, this instance was possibly already been released
-                    // and recycled.
-                    getMemoryLimitController().ifPresent(limiter -> limiter.forceReserveMemory(messageSize));
-                    updateAutoScaleReceiverQueueHint();
-                } else {
-                    INCOMING_MESSAGES_SIZE_UPDATER.addAndGet(this, -messageSize);
-                }
-            }
-        } finally {
-            incomingQueueLock.unlock();
-        }
-        return hasEnoughMessagesForBatchReceive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract void updateAutoScaleReceiverQueueHint();
 
     protected boolean hasEnoughMessagesForBatchReceive() {
-        if (batchReceivePolicy.getMaxNumMessages() <= 0 && batchReceivePolicy.getMaxNumBytes() <= 0) {
-            return false;
-        }
-        return (batchReceivePolicy.getMaxNumMessages() > 0
-                && incomingMessages.size() >= batchReceivePolicy.getMaxNumMessages())
-                || (batchReceivePolicy.getMaxNumBytes() > 0
-                && getIncomingMessageSize() >= batchReceivePolicy.getMaxNumBytes());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void verifyConsumerState() throws PulsarClientException {
-        switch (getState()) {
+        switch(getState()) {
             case Ready:
             case Connecting:
-                break; // Ok
+                // Ok
+                break;
             case Closing:
             case Closed:
-                throw  new PulsarClientException.AlreadyClosedException("Consumer already closed");
+                throw new PulsarClientException.AlreadyClosedException("Consumer already closed");
             case Terminated:
                 throw new PulsarClientException.AlreadyClosedException("Topic was terminated");
             case Failed:
@@ -1026,18 +646,17 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
 
     private void verifyBatchReceive() throws PulsarClientException {
         if (listener != null) {
-            throw new PulsarClientException.InvalidConfigurationException(
-                "Cannot use receive() when a listener has been set");
+            throw new PulsarClientException.InvalidConfigurationException("Cannot use receive() when a listener has been set");
         }
         if (getCurrentReceiverQueueSize() == 0) {
-            throw new PulsarClientException.InvalidConfigurationException(
-                "Can't use batch receive, if the queue size is 0");
+            throw new PulsarClientException.InvalidConfigurationException("Can't use batch receive, if the queue size is 0");
         }
     }
 
     protected static final class OpBatchReceive<T> {
 
         final CompletableFuture<Messages<T>> future;
+
         final long createdAt;
 
         private OpBatchReceive(CompletableFuture<Messages<T>> future) {
@@ -1046,28 +665,22 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
         }
 
         static <T> OpBatchReceive<T> of(CompletableFuture<Messages<T>> future) {
-            return new OpBatchReceive<>(future);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     protected void notifyPendingBatchReceivedCallBack() {
-        OpBatchReceive<T> opBatchReceive = nextBatchReceive();
-        if (opBatchReceive == null) {
-            return;
-        }
-        notifyPendingBatchReceivedCallBack(opBatchReceive.future);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean hasNextBatchReceive() {
         return !pendingBatchReceives.isEmpty();
     }
 
-
     private OpBatchReceive<T> nextBatchReceive() {
         OpBatchReceive<T> opBatchReceive = null;
         while (opBatchReceive == null) {
             opBatchReceive = pendingBatchReceives.poll();
-
             // no entry available
             if (opBatchReceive == null) {
                 return null;
@@ -1081,43 +694,11 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
     }
 
     protected final void notifyPendingBatchReceivedCallBack(CompletableFuture<Messages<T>> batchReceiveFuture) {
-        MessagesImpl<T> messages = getNewMessagesImpl();
-        Message<T> msgPeeked = incomingMessages.peek();
-        String topicName = null;
-        while (msgPeeked != null && messages.canAdd(msgPeeked)) {
-            // one batch receive request only can receive the same topic partition
-            // messages to ensure cumulative ack is not lost.
-            if (!this.batchReceivePolicy.isMessagesFromMultiTopicsEnabled()) {
-                // get the first message's `topicName` to check if
-                // the following message peeked is the same topic message.
-                if (messages.size() == 1) {
-                    topicName = messages.getMessageList().get(0).getTopicName();
-                }
-                // if the peeked message is not the same topic as the first message, return the batch receive result
-                if (topicName != null && !topicName.equals(msgPeeked.getTopicName())) {
-                    break;
-                }
-            }
-            Message<T> msg = incomingMessages.poll();
-            if (msg != null) {
-                messageProcessed(msg);
-                Message<T> interceptMsg = beforeConsume(msg);
-                messages.add(interceptMsg);
-            }
-            msgPeeked = incomingMessages.peek();
-        }
-        completePendingBatchReceive(batchReceiveFuture, messages);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void completePendingBatchReceive(CompletableFuture<Messages<T>> future, Messages<T> messages) {
-        if (!future.complete(messages)) {
-            log.warn("Race condition detected, receive future was already completed and message was dropped."
-                    + " In other words, the message was dropped internally, the client-side will encounter a"
-                    + " crucial issue: these message will never be consumed until the consumer is restarted or"
-                    + " the topic is unloaded. Under normal circumstances, this won't happen. It only occurs when"
-                    + " user itself has completed the completable future object returned by"
-                    + " \"consumer.batchReceiveAsync()\". messages={}, cancelled={}", messages, future.isCancelled());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract void messageProcessed(Message<?> msg);
@@ -1130,7 +711,6 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
         if (timeout.isCancelled()) {
             return;
         }
-
         long timeToWaitMs;
         boolean hasPendingReceives = false;
         synchronized (this) {
@@ -1138,46 +718,35 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
             if (getState() == State.Closing || getState() == State.Closed) {
                 return;
             }
-
             timeToWaitMs = batchReceivePolicy.getTimeoutMs();
             OpBatchReceive<T> opBatchReceive = pendingBatchReceives.peek();
-
             while (opBatchReceive != null) {
                 // If there is at least one batch receive, calculate the diff between the batch receive timeout
                 // and the elapsed time since the operation was created.
-                long diff = batchReceivePolicy.getTimeoutMs()
-                        - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - opBatchReceive.createdAt);
-
+                long diff = batchReceivePolicy.getTimeoutMs() - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - opBatchReceive.createdAt);
                 if (diff <= 0) {
                     completeOpBatchReceive(opBatchReceive);
-
                     // remove the peeked item from the queue
                     OpBatchReceive<T> removed = pendingBatchReceives.poll();
-
                     if (removed != opBatchReceive) {
                         // regression check, if this were to happen due to incorrect code changes in the future,
                         // (allowing multi-threaded calls to poll()), then ensure that the polled item is completed
                         // to avoid blocking user code
-
-                        log.error("Race condition in consumer {} (should not cause data loss). "
-                                + " Concurrent operations on pendingBatchReceives is not safe", this.consumerName);
+                        log.error("Race condition in consumer {} (should not cause data loss). " + " Concurrent operations on pendingBatchReceives is not safe", this.consumerName);
                         if (removed != null && !removed.future.isDone()) {
                             completeOpBatchReceive(removed);
                         }
                     }
-
                 } else {
                     // The diff is greater than zero, set the timeout to the diff value
                     timeToWaitMs = diff;
                     hasPendingReceives = true;
                     break;
                 }
-
                 opBatchReceive = pendingBatchReceives.peek();
             }
             if (hasPendingReceives) {
-                batchReceiveTimeout = client.timer().newTimeout(this::pendingBatchReceiveTask,
-                        timeToWaitMs, TimeUnit.MILLISECONDS);
+                batchReceiveTimeout = client.timer().newTimeout(this::pendingBatchReceiveTask, timeToWaitMs, TimeUnit.MILLISECONDS);
             } else {
                 batchReceiveTimeout = null;
             }
@@ -1185,9 +754,7 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
     }
 
     protected void tryTriggerListener() {
-        if (listener != null) {
-            triggerListener();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void triggerListener() {
@@ -1226,134 +793,49 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
     }
 
     protected void callMessageListener(Message<T> msg) {
-        try {
-            State state = getState();
-            if (state == State.Closing || state == State.Closed) {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}][{}] Consumer has been closed. Skipping message {}.", topic, subscription,
-                            msg.getMessageId());
-                }
-                msg.release();
-                return;
-            }
-
-            if (log.isDebugEnabled()) {
-                log.debug("[{}][{}] Calling message listener for message {}", topic, subscription,
-                        msg.getMessageId());
-            }
-            ConsumerImpl receivedConsumer = (msg instanceof TopicMessageImpl)
-                    ? ((TopicMessageImpl<T>) msg).receivedByconsumer : (ConsumerImpl) this;
-
-            // check the internal consumer state
-            if (receivedConsumer != this) {
-                State receivedByConsumerState = receivedConsumer.getState();
-                if (receivedByConsumerState == State.Closing || receivedByConsumerState == State.Closed) {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}][{}] Consumer that received the message has been closed. Skipping message {}.",
-                                topic, subscription, msg.getMessageId());
-                    }
-                    msg.release();
-                    return;
-                }
-            }
-
-            // Increase the permits here since we will not increase permits while receive messages from consumer
-            // after enabled message listener.
-            receivedConsumer.increaseAvailablePermits((MessageImpl<?>) (msg instanceof TopicMessageImpl
-                                ? ((TopicMessageImpl<T>) msg).getMessage() : msg));
-
-            MessageImpl<T> innerMessage = (MessageImpl<T>) (msg instanceof TopicMessageImpl
-                    ? ((TopicMessageImpl<T>) msg).getMessage() : msg);
-            if (!receivedConsumer.isValidConsumerEpoch(innerMessage)) {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}][{}] Skipping processing message since the consumer epoch is not valid. {}", topic,
-                            subscription, msg.getMessageId());
-                }
-                return;
-            }
-
-            MessageId id;
-            if (this instanceof ConsumerImpl) {
-                id = MessageIdAdvUtils.discardBatch(msg.getMessageId());
-            } else {
-                id = msg.getMessageId();
-            }
-            unAckedMessageTracker.add(id, msg.getRedeliveryCount());
-            beforeConsume(msg);
-            Optional<EncryptionContext> encryptionCtx = msg.getEncryptionCtx();
-            if (decryptFailListener != null && encryptionCtx.isPresent() && encryptionCtx.get().isEncrypted()) {
-                decryptFailListener.received(ConsumerBase.this, msg);
-            } else {
-                listener.received(ConsumerBase.this, msg);
-            }
-        } catch (Throwable t) {
-            log.error("[{}][{}] Message listener error in processing message: {}", topic, subscription,
-                    msg.getMessageId(), t);
-        } finally {
-            MESSAGE_LISTENER_QUEUE_SIZE_UPDATER.decrementAndGet(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final byte[] NONE_KEY = "NONE_KEY".getBytes(StandardCharsets.UTF_8);
+
     protected byte[] peekMessageKey(Message<?> msg) {
-        byte[] key = NONE_KEY;
-        if (msg.hasOrderingKey()) {
-            key = msg.getOrderingKey();
-        } else if (msg.hasKey()) {
-            key = msg.getKeyBytes();
-        } else if (msg.getProducerName() != null) {
-            String fallbackKey = msg.getProducerName() + "-" + msg.getSequenceId();
-            key = fallbackKey.getBytes(StandardCharsets.UTF_8);
-        }
-        return key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected MessagesImpl<T> getNewMessagesImpl() {
-        return new MessagesImpl<>(batchReceivePolicy.getMaxNumMessages(),
-                batchReceivePolicy.getMaxNumBytes());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean hasPendingBatchReceive() {
-        return pendingBatchReceives != null && hasNextBatchReceive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Optional<MemoryLimitController> getMemoryLimitController() {
-        if (!conf.isAutoScaledReceiverQueueSizeEnabled()) {
-            //disable memory limit.
-            return Optional.empty();
-        } else {
-            return Optional.of(client.getMemoryLimitController());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void resetIncomingMessageSize() {
-        long oldSize = INCOMING_MESSAGES_SIZE_UPDATER.getAndSet(this, 0);
-        getMemoryLimitController().ifPresent(limiter -> limiter.releaseMemory(oldSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void decreaseIncomingMessageSize(final Message<?> message) {
-        INCOMING_MESSAGES_SIZE_UPDATER.addAndGet(this, -message.size());
-        getMemoryLimitController().ifPresent(limiter -> limiter.releaseMemory(message.size()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void increaseIncomingMessageSize(final Message<?> message) {
-        INCOMING_MESSAGES_SIZE_UPDATER.addAndGet(this, message.size());
-        getMemoryLimitController().ifPresent(limiter -> limiter.forceReserveMemory(message.size()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getIncomingMessageSize() {
-        return INCOMING_MESSAGES_SIZE_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getTotalIncomingMessages() {
-        return incomingMessages.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void clearIncomingMessages() {
-        // release messages if they are pooled messages
-        incomingMessages.forEach(Message::release);
-        incomingMessages.clear();
-        resetIncomingMessageSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1364,26 +846,20 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
     protected abstract void setCurrentReceiverQueueSize(int newSize);
 
     public int getCurrentReceiverQueueSize() {
-        return CURRENT_RECEIVER_QUEUE_SIZE_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract void completeOpBatchReceive(OpBatchReceive<T> op);
 
     private ExecutorService getExternalExecutor(Message<?> msg) {
-        ConsumerImpl receivedConsumer = (msg instanceof TopicMessageImpl) ? ((TopicMessageImpl) msg).receivedByconsumer
-                : null;
-        ExecutorService executor = receivedConsumer != null && receivedConsumer.externalPinnedExecutor != null
-                ? receivedConsumer.externalPinnedExecutor
-                : externalPinnedExecutor;
+        ConsumerImpl receivedConsumer = (msg instanceof TopicMessageImpl) ? ((TopicMessageImpl) msg).receivedByconsumer : null;
+        ExecutorService executor = receivedConsumer != null && receivedConsumer.externalPinnedExecutor != null ? receivedConsumer.externalPinnedExecutor : externalPinnedExecutor;
         return executor;
     }
 
     private ExecutorService getInternalExecutor(Message<T> msg) {
-        ConsumerImpl receivedConsumer = (msg instanceof TopicMessageImpl) ? ((TopicMessageImpl) msg).receivedByconsumer
-                : null;
-        ExecutorService executor = receivedConsumer != null && receivedConsumer.internalPinnedExecutor != null
-                ? receivedConsumer.internalPinnedExecutor
-                : internalPinnedExecutor;
+        ConsumerImpl receivedConsumer = (msg instanceof TopicMessageImpl) ? ((TopicMessageImpl) msg).receivedByconsumer : null;
+        ExecutorService executor = receivedConsumer != null && receivedConsumer.internalPinnedExecutor != null ? receivedConsumer.internalPinnedExecutor : internalPinnedExecutor;
         return executor;
     }
 
@@ -1391,29 +867,20 @@ public abstract class ConsumerBase<T> extends HandlerState implements Consumer<T
     // it has been sent to the client before the user calls redeliverUnacknowledgedMessages, this message is invalid.
     // so we should release this message and receive again
     protected boolean isValidConsumerEpoch(MessageImpl<T> message) {
-        if ((getSubType() == CommandSubscribe.SubType.Failover
-                || getSubType() == CommandSubscribe.SubType.Exclusive)
-                && message.getConsumerEpoch() != DEFAULT_CONSUMER_EPOCH
-                && message.getConsumerEpoch() < CONSUMER_EPOCH.get(this)) {
-            log.info("Consumer filter old epoch message, topic : [{}], messageId : [{}], messageConsumerEpoch : [{}], "
-                    + "consumerEpoch : [{}]", topic, message.getMessageId(), message.getConsumerEpoch(), consumerEpoch);
-            message.release();
-            return false;
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean isSingleMessageAcked(BitSetRecyclable ackBitSet, int batchIndex) {
-        return ackBitSet != null && !ackBitSet.get(batchIndex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasBatchReceiveTimeout() {
-        return batchReceiveTimeout != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     CompletableFuture<Consumer<T>> getSubscribeFuture() {
-        return subscribeFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(ConsumerBase.class);

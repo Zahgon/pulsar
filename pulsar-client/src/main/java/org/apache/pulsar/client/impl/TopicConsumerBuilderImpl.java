@@ -26,18 +26,18 @@ import org.apache.pulsar.client.impl.conf.TopicConsumerConfigurationData;
 
 @RequiredArgsConstructor
 class TopicConsumerBuilderImpl<T> implements TopicConsumerBuilder<T> {
+
     private final ConsumerBuilder<T> consumerBuilder;
+
     private final TopicConsumerConfigurationData topicConf;
 
     @Override
     public TopicConsumerBuilder<T> priorityLevel(int priorityLevel) {
-        checkArgument(priorityLevel >= 0, "priorityLevel needs to be >= 0");
-        topicConf.setPriorityLevel(priorityLevel);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ConsumerBuilder<T> build() {
-        return consumerBuilder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

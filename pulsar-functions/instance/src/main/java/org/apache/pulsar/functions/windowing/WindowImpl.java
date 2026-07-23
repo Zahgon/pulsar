@@ -24,14 +24,18 @@ import java.util.List;
  * Holds the expired, new and current events in a window.
  */
 public class WindowImpl<T> implements Window<T> {
+
     private final List<T> tuples;
+
     private final List<T> newTuples;
+
     private final List<T> expiredTuples;
+
     private final Long startTimestamp;
+
     private final Long endTimestamp;
 
-    public WindowImpl(List<T> tuples, List<T> newTuples, List<T> expiredTuples,
-                      Long startTimestamp, Long endTimestamp) {
+    public WindowImpl(List<T> tuples, List<T> newTuples, List<T> expiredTuples, Long startTimestamp, Long endTimestamp) {
         this.tuples = tuples;
         this.newTuples = newTuples;
         this.expiredTuples = expiredTuples;
@@ -41,62 +45,41 @@ public class WindowImpl<T> implements Window<T> {
 
     @Override
     public List<T> get() {
-        return tuples;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<T> getNew() {
-        return newTuples;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<T> getExpired() {
-        return expiredTuples;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getStartTimestamp() {
-        return startTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getEndTimestamp() {
-        return endTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "TupleWindowImpl{" + "tuples=" + tuples + ", newTuples=" + newTuples + ", expiredTuples="
-                + expiredTuples + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
-        WindowImpl that = (WindowImpl) o;
-
-        if (tuples != null ? !tuples.equals(that.tuples) : that.tuples != null) {
-            return false;
-        }
-        if (newTuples != null ? !newTuples.equals(that.newTuples) : that.newTuples != null) {
-            return false;
-        }
-        return expiredTuples != null ? expiredTuples.equals(that.expiredTuples)
-                : that.expiredTuples == null;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        int result = tuples != null ? tuples.hashCode() : 0;
-        result = 31 * result + (newTuples != null ? newTuples.hashCode() : 0);
-        result = 31 * result + (expiredTuples != null ? expiredTuples.hashCode() : 0);
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

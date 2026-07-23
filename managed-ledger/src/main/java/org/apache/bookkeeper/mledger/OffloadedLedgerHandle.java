@@ -24,10 +24,10 @@ package org.apache.bookkeeper.mledger;
 public interface OffloadedLedgerHandle {
 
     default long lastAccessTimestamp() {
-        return -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default int getPendingRead() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

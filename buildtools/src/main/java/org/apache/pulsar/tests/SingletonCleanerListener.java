@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.tests;
 
 import java.lang.reflect.InvocationTargetException;
@@ -31,45 +30,39 @@ import org.testng.ITestClass;
  * This TestNG listener contains cleanup for some singletons or caches.
  */
 public class SingletonCleanerListener extends BetweenTestClassesListenerAdapter {
+
     private static final Logger LOG = LoggerFactory.getLogger(SingletonCleanerListener.class);
+
     private static final Method OBJECTMAPPERFACTORY_CLEARCACHES_METHOD;
+
     private static final Method JSONSCHEMA_CLEARCACHES_METHOD;
 
     static {
-        Class<?> objectMapperFactoryClazz =
-                null;
+        Class<?> objectMapperFactoryClazz = null;
         try {
             objectMapperFactoryClazz = ClassUtils.getClass("org.apache.pulsar.common.util.ObjectMapperFactory");
         } catch (ClassNotFoundException e) {
             LOG.warn("Cannot find ObjectMapperFactory class", e);
         }
-
         Method clearCachesMethod = null;
         try {
             if (objectMapperFactoryClazz != null) {
-                clearCachesMethod =
-                        objectMapperFactoryClazz
-                                .getMethod("clearCaches");
+                clearCachesMethod = objectMapperFactoryClazz.getMethod("clearCaches");
             }
         } catch (NoSuchMethodException e) {
             LOG.warn("Cannot find method for clearing singleton ObjectMapper caches", e);
         }
         OBJECTMAPPERFACTORY_CLEARCACHES_METHOD = clearCachesMethod;
-
-
         Class<?> jsonSchemaClazz = null;
         try {
             jsonSchemaClazz = ClassUtils.getClass("org.apache.pulsar.client.impl.schema.JSONSchema");
         } catch (ClassNotFoundException e) {
             LOG.warn("Cannot find JSONSchema class", e);
         }
-
         Method jsonSchemaCleanCachesMethod = null;
         try {
             if (jsonSchemaClazz != null) {
-                jsonSchemaCleanCachesMethod =
-                        jsonSchemaClazz
-                                .getMethod("clearCaches");
+                jsonSchemaCleanCachesMethod = jsonSchemaClazz.getMethod("clearCaches");
             }
         } catch (NoSuchMethodException e) {
             LOG.warn("Cannot find method for clearing singleton JSONSchema caches", e);
@@ -79,8 +72,7 @@ public class SingletonCleanerListener extends BetweenTestClassesListenerAdapter 
 
     @Override
     protected void onBetweenTestClasses(List<ITestClass> testClasses) {
-        objectMapperFactoryClearCaches();
-        jsonSchemaClearCaches();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Call ObjectMapperFactory.clearCaches() using reflection to clear up classes held in

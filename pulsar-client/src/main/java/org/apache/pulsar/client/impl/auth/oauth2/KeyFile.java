@@ -26,7 +26,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.pulsar.common.util.ObjectMapperFactory;
 
-
 /**
  * A JSON object representing a credentials file.
  */
@@ -51,14 +50,14 @@ public class KeyFile {
     private String issuerUrl;
 
     public String toJson() throws IOException {
-        return ObjectMapperFactory.getMapperWithIncludeAlways().writer().writeValueAsString(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static KeyFile fromJson(String value) throws IOException {
-        return ObjectMapperFactory.getMapper().reader().readValue(value, KeyFile.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static KeyFile fromJson(Reader value) throws IOException {
-        return ObjectMapperFactory.getMapper().reader().readValue(value, KeyFile.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

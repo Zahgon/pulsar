@@ -60,45 +60,37 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class LookupProxyHandler {
+
     private final String throttlingErrorMessage = "Too many concurrent lookup and partitionsMetadata requests";
+
     private final ProxyConnection proxyConnection;
+
     private final BrokerDiscoveryProvider discoveryProvider;
+
     private final boolean connectWithTLS;
 
     private final SocketAddress clientAddress;
+
     private final String brokerServiceURL;
 
-    private static final Counter LOOKUP_REQUESTS = Counter
-            .build("pulsar_proxy_lookup_requests", "Counter of topic lookup requests").create().register();
+    private static final Counter LOOKUP_REQUESTS = Counter.build("pulsar_proxy_lookup_requests", "Counter of topic lookup requests").create().register();
 
-    private static final Counter PARTITIONS_METADATA_REQUESTS = Counter
-            .build("pulsar_proxy_partitions_metadata_requests", "Counter of partitions metadata requests").create()
-            .register();
+    private static final Counter PARTITIONS_METADATA_REQUESTS = Counter.build("pulsar_proxy_partitions_metadata_requests", "Counter of partitions metadata requests").create().register();
 
-    private static final Counter GET_TOPICS_OF_NAMESPACE_REQUESTS = Counter
-            .build("pulsar_proxy_get_topics_of_namespace_requests", "Counter of getTopicsOfNamespace requests")
-            .create()
-            .register();
+    private static final Counter GET_TOPICS_OF_NAMESPACE_REQUESTS = Counter.build("pulsar_proxy_get_topics_of_namespace_requests", "Counter of getTopicsOfNamespace requests").create().register();
 
-    private static final Counter GET_SCHEMA_REQUESTS = Counter
-            .build("pulsar_proxy_get_schema_requests", "Counter of schema requests")
-            .create()
-            .register();
+    private static final Counter GET_SCHEMA_REQUESTS = Counter.build("pulsar_proxy_get_schema_requests", "Counter of schema requests").create().register();
 
-    static final Counter REJECTED_LOOKUP_REQUESTS = Counter.build("pulsar_proxy_rejected_lookup_requests",
-            "Counter of topic lookup requests rejected due to throttling").create().register();
+    static final Counter REJECTED_LOOKUP_REQUESTS = Counter.build("pulsar_proxy_rejected_lookup_requests", "Counter of topic lookup requests rejected due to throttling").create().register();
 
-    static final Counter REJECTED_PARTITIONS_METADATA_REQUESTS = Counter
-            .build("pulsar_proxy_rejected_partitions_metadata_requests",
-                    "Counter of partitions metadata requests rejected due to throttling")
-            .create().register();
+    static final Counter REJECTED_PARTITIONS_METADATA_REQUESTS = Counter.build("pulsar_proxy_rejected_partitions_metadata_requests", "Counter of partitions metadata requests rejected due to throttling").create().register();
 
-    static final Counter REJECTED_GET_TOPICS_OF_NAMESPACE_REQUESTS = Counter
-            .build("pulsar_proxy_rejected_get_topics_of_namespace_requests",
-                    "Counter of getTopicsOfNamespace requests rejected due to throttling")
-            .create().register();
+    static final Counter REJECTED_GET_TOPICS_OF_NAMESPACE_REQUESTS = Counter.build("pulsar_proxy_rejected_get_topics_of_namespace_requests", "Counter of getTopicsOfNamespace requests rejected due to throttling").create().register();
+
     private final Semaphore lookupRequestSemaphore;
+
     private final AsyncDualMemoryLimiterImpl maxTopicListInFlightLimiter;
+
     private final TopicListSizeResultCache topicListSizeResultCache;
 
     public LookupProxyHandler(ProxyService proxy, ProxyConnection proxyConnection) {
@@ -107,72 +99,40 @@ public class LookupProxyHandler {
         this.proxyConnection = proxyConnection;
         this.clientAddress = proxyConnection.clientAddress();
         this.connectWithTLS = proxy.getConfiguration().isTlsEnabledWithBroker();
-        this.brokerServiceURL = this.connectWithTLS ? proxy.getConfiguration().getBrokerServiceURLTLS()
-                : proxy.getConfiguration().getBrokerServiceURL();
+        this.brokerServiceURL = this.connectWithTLS ? proxy.getConfiguration().getBrokerServiceURLTLS() : proxy.getConfiguration().getBrokerServiceURL();
         this.maxTopicListInFlightLimiter = proxy.getMaxTopicListInFlightLimiter();
         this.topicListSizeResultCache = proxy.getTopicListSizeResultCache();
     }
 
     public void handleLookup(CommandLookupTopic lookup) {
-        if (log.isDebugEnabled()) {
-            log.debug("Received Lookup from {}", clientAddress);
-        }
-        long clientRequestId = lookup.getRequestId();
-        if (lookupRequestSemaphore.tryAcquire()) {
-            try {
-                LOOKUP_REQUESTS.inc();
-                String serviceUrl = getBrokerServiceUrl(clientRequestId);
-                if (serviceUrl != null) {
-                    performLookup(clientRequestId, lookup.getTopic(), serviceUrl, false, 10);
-                }
-            } finally {
-                lookupRequestSemaphore.release();
-            }
-        } else {
-            REJECTED_LOOKUP_REQUESTS.inc();
-            if (log.isDebugEnabled()) {
-                log.debug("Lookup Request ID {} from {} rejected - {}.", clientRequestId, clientAddress,
-                        throttlingErrorMessage);
-            }
-            writeAndFlush(Commands.newLookupErrorResponse(ServerError.TooManyRequests,
-                    throttlingErrorMessage, clientRequestId));
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void performLookup(long clientRequestId, String topic, String brokerServiceUrl, boolean authoritative,
-            int numberOfRetries) {
+    private void performLookup(long clientRequestId, String topic, String brokerServiceUrl, boolean authoritative, int numberOfRetries) {
         if (numberOfRetries == 0) {
-            writeAndFlush(Commands.newLookupErrorResponse(ServerError.ServiceNotReady,
-                    "Reached max number of redirections", clientRequestId));
+            writeAndFlush(Commands.newLookupErrorResponse(ServerError.ServiceNotReady, "Reached max number of redirections", clientRequestId));
             return;
         }
-
         URI brokerURI;
         try {
             brokerURI = new URI(brokerServiceUrl);
         } catch (URISyntaxException e) {
-            writeAndFlush(
-                    Commands.newLookupErrorResponse(ServerError.MetadataError, e.getMessage(), clientRequestId));
+            writeAndFlush(Commands.newLookupErrorResponse(ServerError.MetadataError, e.getMessage(), clientRequestId));
             return;
         }
-
         InetSocketAddress addr = InetSocketAddress.createUnresolved(brokerURI.getHost(), brokerURI.getPort());
         if (log.isDebugEnabled()) {
-            log.debug("Getting connections to '{}' for Looking up topic '{}' with clientReq Id '{}'", addr, topic,
-                    clientRequestId);
+            log.debug("Getting connections to '{}' for Looking up topic '{}' with clientReq Id '{}'", addr, topic, clientRequestId);
         }
         proxyConnection.getConnectionPool().getConnection(addr).thenAccept(clientCnx -> {
             // Connected to backend broker
             long requestId = proxyConnection.newRequestId();
             ByteBuf command;
             command = Commands.newLookup(topic, authoritative, requestId);
-
             clientCnx.newLookup(command, requestId).whenComplete((r, t) -> {
                 if (t != null) {
                     log.warn("[{}] Failed to lookup topic {}: {}", clientAddress, topic, t.getMessage());
-                    writeAndFlush(
-                        Commands.newLookupErrorResponse(getServerError(t), t.getMessage(), clientRequestId));
+                    writeAndFlush(Commands.newLookupErrorResponse(getServerError(t), t.getMessage(), clientRequestId));
                 } else {
                     String brokerUrl = resolveBrokerUrlFromLookupDataResult(r);
                     if (r.redirect) {
@@ -187,60 +147,33 @@ public class LookupProxyHandler {
                         // to use the appropriate target broker (and port) when it
                         // will connect back.
                         if (log.isDebugEnabled()) {
-                            log.debug("Successfully perform lookup '{}' for topic '{}'"
-                                            + " with clientReq Id '{}' and lookup-broker {}",
-                                    addr, topic, clientRequestId, brokerUrl);
+                            log.debug("Successfully perform lookup '{}' for topic '{}'" + " with clientReq Id '{}' and lookup-broker {}", addr, topic, clientRequestId, brokerUrl);
                         }
-                        writeAndFlush(Commands.newLookupResponse(brokerUrl, brokerUrl, true,
-                            LookupType.Connect, clientRequestId, true /* this is coming from proxy */));
+                        writeAndFlush(Commands.newLookupResponse(brokerUrl, brokerUrl, true, LookupType.Connect, clientRequestId, true));
                     }
                 }
                 proxyConnection.getConnectionPool().releaseConnection(clientCnx);
             });
         }).exceptionally(ex -> {
             // Failed to connect to backend broker
-            writeAndFlush(
-                    Commands.newLookupErrorResponse(getServerError(ex), ex.getMessage(), clientRequestId));
+            writeAndFlush(Commands.newLookupErrorResponse(getServerError(ex), ex.getMessage(), clientRequestId));
             return null;
         });
     }
 
     protected String resolveBrokerUrlFromLookupDataResult(BinaryProtoLookupService.LookupDataResult r) {
-        return connectWithTLS ? r.brokerUrlTls : r.brokerUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void handlePartitionMetadataResponse(CommandPartitionedTopicMetadata partitionMetadata) {
-        PARTITIONS_METADATA_REQUESTS.inc();
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Received PartitionMetadataLookup", clientAddress);
-        }
-        final long clientRequestId = partitionMetadata.getRequestId();
-        if (lookupRequestSemaphore.tryAcquire()) {
-            try {
-                handlePartitionMetadataResponse(partitionMetadata, clientRequestId);
-            } finally {
-                lookupRequestSemaphore.release();
-            }
-        } else {
-            REJECTED_PARTITIONS_METADATA_REQUESTS.inc();
-            if (log.isDebugEnabled()) {
-                log.debug("PartitionMetaData Request ID {} from {} rejected - {}.", clientRequestId, clientAddress,
-                        throttlingErrorMessage);
-            }
-            writeAndFlush(Commands.newPartitionMetadataResponse(ServerError.ServiceNotReady,
-                    throttlingErrorMessage, clientRequestId));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      *   Always get partition metadata from broker service.
-     *
-     *
-     **/
-    private void handlePartitionMetadataResponse(CommandPartitionedTopicMetadata partitionMetadata,
-            long clientRequestId) {
+     */
+    private void handlePartitionMetadataResponse(CommandPartitionedTopicMetadata partitionMetadata, long clientRequestId) {
         String topicName = TopicName.toFullTopicName(partitionMetadata.getTopic());
-
         String serviceUrl = getBrokerServiceUrl(clientRequestId);
         if (serviceUrl == null) {
             log.warn("No available broker for {} to lookup partition metadata", topicName);
@@ -250,103 +183,56 @@ public class LookupProxyHandler {
         if (addr == null) {
             return;
         }
-
         if (log.isDebugEnabled()) {
-            log.debug("Getting connections to '{}' for Looking up topic '{}' with clientReq Id '{}'", addr,
-                    topicName, clientRequestId);
+            log.debug("Getting connections to '{}' for Looking up topic '{}' with clientReq Id '{}'", addr, topicName, clientRequestId);
         }
         proxyConnection.getConnectionPool().getConnection(addr).thenAccept(clientCnx -> {
             // Connected to backend broker
             long requestId = proxyConnection.newRequestId();
             ByteBuf command;
-            command = Commands.newPartitionMetadataRequest(topicName.toString(), requestId,
-                    partitionMetadata.isMetadataAutoCreationEnabled());
+            command = Commands.newPartitionMetadataRequest(topicName.toString(), requestId, partitionMetadata.isMetadataAutoCreationEnabled());
             clientCnx.newLookup(command, requestId).whenComplete((r, t) -> {
                 if (t != null) {
-                    log.warn("[{}] failed to get Partitioned metadata : {}", topicName,
-                        t.getMessage(), t);
+                    log.warn("[{}] failed to get Partitioned metadata : {}", topicName, t.getMessage(), t);
                     PulsarClientException pce = PulsarClientException.unwrap(t);
-                    writeAndFlush(Commands.newLookupErrorResponse(clientCnx.revertClientExToErrorCode(pce),
-                            t.getMessage(), clientRequestId));
+                    writeAndFlush(Commands.newLookupErrorResponse(clientCnx.revertClientExToErrorCode(pce), t.getMessage(), clientRequestId));
                 } else {
-                    writeAndFlush(
-                        Commands.newPartitionMetadataResponse(r.partitions, clientRequestId));
+                    writeAndFlush(Commands.newPartitionMetadataResponse(r.partitions, clientRequestId));
                 }
                 proxyConnection.getConnectionPool().releaseConnection(clientCnx);
             });
         }).exceptionally(ex -> {
             // Failed to connect to backend broker
-            writeAndFlush(Commands.newPartitionMetadataResponse(getServerError(ex),
-                    ex.getMessage(), clientRequestId));
+            writeAndFlush(Commands.newPartitionMetadataResponse(getServerError(ex), ex.getMessage(), clientRequestId));
             return null;
         });
     }
 
     public void handleGetTopicsOfNamespace(CommandGetTopicsOfNamespace commandGetTopicsOfNamespace) {
-        GET_TOPICS_OF_NAMESPACE_REQUESTS.inc();
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Received GetTopicsOfNamespace", clientAddress);
-        }
-
-        final long requestId = commandGetTopicsOfNamespace.getRequestId();
-
-        if (lookupRequestSemaphore.tryAcquire()) {
-            try {
-                handleGetTopicsOfNamespace(commandGetTopicsOfNamespace, requestId);
-            } finally {
-                lookupRequestSemaphore.release();
-            }
-        } else {
-            REJECTED_GET_TOPICS_OF_NAMESPACE_REQUESTS.inc();
-            if (log.isDebugEnabled()) {
-                log.debug("GetTopicsOfNamespace Request ID {} from {} rejected - {}.", requestId, clientAddress,
-                    throttlingErrorMessage);
-            }
-            writeAndFlush(Commands.newError(
-                requestId, ServerError.ServiceNotReady, throttlingErrorMessage
-            ));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void handleGetTopicsOfNamespace(CommandGetTopicsOfNamespace commandGetTopicsOfNamespace,
-                                            long clientRequestId) {
+    private void handleGetTopicsOfNamespace(CommandGetTopicsOfNamespace commandGetTopicsOfNamespace, long clientRequestId) {
         String serviceUrl = getBrokerServiceUrl(clientRequestId);
-
         if (!StringUtils.isNotBlank(serviceUrl)) {
             return;
         }
-        String topicsPattern = commandGetTopicsOfNamespace.hasTopicsPattern()
-                ? commandGetTopicsOfNamespace.getTopicsPattern() : null;
-        String topicsHash = commandGetTopicsOfNamespace.hasTopicsHash()
-                ? commandGetTopicsOfNamespace.getTopicsHash() : null;
-        performGetTopicsOfNamespace(clientRequestId, commandGetTopicsOfNamespace.getNamespace(), serviceUrl,
-                10, topicsPattern, topicsHash, commandGetTopicsOfNamespace.getMode(),
-            commandGetTopicsOfNamespace.getPropertiesList());
+        String topicsPattern = commandGetTopicsOfNamespace.hasTopicsPattern() ? commandGetTopicsOfNamespace.getTopicsPattern() : null;
+        String topicsHash = commandGetTopicsOfNamespace.hasTopicsHash() ? commandGetTopicsOfNamespace.getTopicsHash() : null;
+        performGetTopicsOfNamespace(clientRequestId, commandGetTopicsOfNamespace.getNamespace(), serviceUrl, 10, topicsPattern, topicsHash, commandGetTopicsOfNamespace.getMode(), commandGetTopicsOfNamespace.getPropertiesList());
     }
 
-    private void performGetTopicsOfNamespace(long clientRequestId,
-                                             String namespaceName,
-                                             String brokerServiceUrl,
-                                             int numberOfRetries,
-                                             String topicsPattern,
-                                             String topicsHash,
-                                             CommandGetTopicsOfNamespace.Mode mode,
-                                             List<KeyValue> properties) {
+    private void performGetTopicsOfNamespace(long clientRequestId, String namespaceName, String brokerServiceUrl, int numberOfRetries, String topicsPattern, String topicsHash, CommandGetTopicsOfNamespace.Mode mode, List<KeyValue> properties) {
         if (numberOfRetries == 0) {
-            writeAndFlush(Commands.newError(clientRequestId, ServerError.ServiceNotReady,
-                    "Reached max number of redirections"));
+            writeAndFlush(Commands.newError(clientRequestId, ServerError.ServiceNotReady, "Reached max number of redirections"));
             return;
         }
-
         InetSocketAddress addr = getAddr(brokerServiceUrl, clientRequestId);
-
         if (addr == null) {
             return;
         }
-
         if (log.isDebugEnabled()) {
-            log.debug("Getting connections to '{}' for getting TopicsOfNamespace '{}' with clientReq Id '{}'",
-                    addr, namespaceName, clientRequestId);
+            log.debug("Getting connections to '{}' for getting TopicsOfNamespace '{}' with clientReq Id '{}'", addr, namespaceName, clientRequestId);
         }
         proxyConnection.getConnectionPool().getConnection(addr).thenAccept(clientCnx -> {
             // Connected to backend broker
@@ -356,63 +242,45 @@ public class LookupProxyHandler {
             for (KeyValue kv : properties) {
                 propertiesMap.put(kv.getKey(), kv.getValue());
             }
-            command = Commands.newGetTopicsOfNamespaceRequest(namespaceName, requestId, mode,
-                    topicsPattern, topicsHash, propertiesMap);
-
+            command = Commands.newGetTopicsOfNamespaceRequest(namespaceName, requestId, mode, topicsPattern, topicsHash, propertiesMap);
             internalPerformGetTopicsOfNamespace(clientRequestId, namespaceName, mode, clientCnx, command, requestId);
             proxyConnection.getConnectionPool().releaseConnection(clientCnx);
         }).exceptionally(ex -> {
             // Failed to connect to backend broker
-            writeAndFlush(
-                    Commands.newError(clientRequestId, getServerError(ex), ex.getMessage()));
+            writeAndFlush(Commands.newError(clientRequestId, getServerError(ex), ex.getMessage()));
             return null;
         });
     }
 
-    private void internalPerformGetTopicsOfNamespace(long clientRequestId, String namespaceName,
-                                                     CommandGetTopicsOfNamespace.Mode mode, ClientCnx clientCnx,
-                                                     ByteBuf command, long requestId) {
+    private void internalPerformGetTopicsOfNamespace(long clientRequestId, String namespaceName, CommandGetTopicsOfNamespace.Mode mode, ClientCnx clientCnx, ByteBuf command, long requestId) {
         BooleanSupplier isPermitRequestCancelled = () -> !proxyConnection.ctx().channel().isActive();
-        TopicListSizeResultCache.ResultHolder
-                listSizeHolder = topicListSizeResultCache.getTopicListSize(namespaceName, mode);
+        TopicListSizeResultCache.ResultHolder listSizeHolder = topicListSizeResultCache.getTopicListSize(namespaceName, mode);
         listSizeHolder.getSizeAsync().thenAccept(initialSize -> {
-            maxTopicListInFlightLimiter.withAcquiredPermits(initialSize,
-                    AsyncDualMemoryLimiter.LimitType.HEAP_MEMORY, isPermitRequestCancelled, initialPermits -> {
-                        return clientCnx.newGetTopicsOfNamespace(command, requestId).handle((r, t) -> {
-                            if (t != null) {
-                                log.warn("[{}] Failed to get TopicsOfNamespace {}: {}", clientAddress, namespaceName,
-                                        t.getMessage());
-                                listSizeHolder.resetIfInitializing();
-                                writeAndFlush(Commands.newError(clientRequestId, getServerError(t), t.getMessage()));
-                                return CompletableFuture.completedFuture(null);
-                            } else {
-                                long actualSize = TopicListMemoryLimiter.estimateTopicListSize(
-                                        r.getNonPartitionedOrPartitionTopics());
-                                listSizeHolder.updateSize(actualSize);
-                                return maxTopicListInFlightLimiter.withUpdatedPermits(initialPermits, actualSize,
-                                        isPermitRequestCancelled, permits -> {
-                                            return handleWritingGetTopicsResponse(clientRequestId, r,
-                                                    isPermitRequestCancelled);
-                                        }, t2 -> {
-                                            log.warn("[{}] Failed to acquire actual heap memory permits for "
-                                                    + "GetTopicsOfNamespace: {}", clientAddress, t2.getMessage());
-                                            writeAndFlush(
-                                                    Commands.newError(clientRequestId, ServerError.TooManyRequests,
-                                                            "Failed due to heap memory limit exceeded"));
-
-                                            return CompletableFuture.completedFuture(null);
-                                        });
-                            }
-                        });
-                    }, t -> {
-                        log.warn("[{}] Failed to acquire initial heap memory permits for GetTopicsOfNamespace: {}",
-                                clientAddress, t.getMessage());
+            maxTopicListInFlightLimiter.withAcquiredPermits(initialSize, AsyncDualMemoryLimiter.LimitType.HEAP_MEMORY, isPermitRequestCancelled, initialPermits -> {
+                return clientCnx.newGetTopicsOfNamespace(command, requestId).handle((r, t) -> {
+                    if (t != null) {
+                        log.warn("[{}] Failed to get TopicsOfNamespace {}: {}", clientAddress, namespaceName, t.getMessage());
                         listSizeHolder.resetIfInitializing();
-                        writeAndFlush(Commands.newError(clientRequestId, ServerError.TooManyRequests,
-                                "Failed due to heap memory limit exceeded"));
-
+                        writeAndFlush(Commands.newError(clientRequestId, getServerError(t), t.getMessage()));
                         return CompletableFuture.completedFuture(null);
-                    }).exceptionally(ex -> {
+                    } else {
+                        long actualSize = TopicListMemoryLimiter.estimateTopicListSize(r.getNonPartitionedOrPartitionTopics());
+                        listSizeHolder.updateSize(actualSize);
+                        return maxTopicListInFlightLimiter.withUpdatedPermits(initialPermits, actualSize, isPermitRequestCancelled, permits -> {
+                            return handleWritingGetTopicsResponse(clientRequestId, r, isPermitRequestCancelled);
+                        }, t2 -> {
+                            log.warn("[{}] Failed to acquire actual heap memory permits for " + "GetTopicsOfNamespace: {}", clientAddress, t2.getMessage());
+                            writeAndFlush(Commands.newError(clientRequestId, ServerError.TooManyRequests, "Failed due to heap memory limit exceeded"));
+                            return CompletableFuture.completedFuture(null);
+                        });
+                    }
+                });
+            }, t -> {
+                log.warn("[{}] Failed to acquire initial heap memory permits for GetTopicsOfNamespace: {}", clientAddress, t.getMessage());
+                listSizeHolder.resetIfInitializing();
+                writeAndFlush(Commands.newError(clientRequestId, ServerError.TooManyRequests, "Failed due to heap memory limit exceeded"));
+                return CompletableFuture.completedFuture(null);
+            }).exceptionally(ex -> {
                 listSizeHolder.resetIfInitializing();
                 writeAndFlush(Commands.newError(clientRequestId, getServerError(ex), ex.getMessage()));
                 return null;
@@ -420,79 +288,22 @@ public class LookupProxyHandler {
         });
     }
 
-    private CompletableFuture<Void> handleWritingGetTopicsResponse(long clientRequestId, GetTopicsResult r,
-                                                                   BooleanSupplier isCancelled) {
-        BaseCommand responseCommand = Commands.newGetTopicsOfNamespaceResponseCommand(
-                r.getNonPartitionedOrPartitionTopics(), r.getTopicsHash(), r.isFiltered(),
-                r.isChanged(), clientRequestId);
-        return acquireDirectMemoryPermitsAndWriteAndFlush(proxyConnection.ctx(), maxTopicListInFlightLimiter,
-                isCancelled, responseCommand, t -> {
-                    log.warn("[{}] Failed to acquire actual direct memory permits for GetTopicsOfNamespace: {}",
-                            clientAddress, t.getMessage());
-                    writeAndFlush(Commands.newError(clientRequestId, ServerError.TooManyRequests,
-                            "Failed due to direct memory limit exceeded"));
-                    return CompletableFuture.completedFuture(null);
-                });
+    private CompletableFuture<Void> handleWritingGetTopicsResponse(long clientRequestId, GetTopicsResult r, BooleanSupplier isCancelled) {
+        BaseCommand responseCommand = Commands.newGetTopicsOfNamespaceResponseCommand(r.getNonPartitionedOrPartitionTopics(), r.getTopicsHash(), r.isFiltered(), r.isChanged(), clientRequestId);
+        return acquireDirectMemoryPermitsAndWriteAndFlush(proxyConnection.ctx(), maxTopicListInFlightLimiter, isCancelled, responseCommand, t -> {
+            log.warn("[{}] Failed to acquire actual direct memory permits for GetTopicsOfNamespace: {}", clientAddress, t.getMessage());
+            writeAndFlush(Commands.newError(clientRequestId, ServerError.TooManyRequests, "Failed due to direct memory limit exceeded"));
+            return CompletableFuture.completedFuture(null);
+        });
     }
 
     public void handleGetSchema(CommandGetSchema commandGetSchema) {
-        GET_SCHEMA_REQUESTS.inc();
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Received GetSchema {}", clientAddress, commandGetSchema);
-        }
-
-        final long clientRequestId = commandGetSchema.getRequestId();
-        String serviceUrl = getBrokerServiceUrl(clientRequestId);
-        String topic = commandGetSchema.getTopic();
-        Optional<SchemaVersion> schemaVersion;
-        if (commandGetSchema.hasSchemaVersion()) {
-            schemaVersion = Optional.of(commandGetSchema.getSchemaVersion()).map(BytesSchemaVersion::of);
-        } else {
-            schemaVersion = Optional.empty();
-        }
-
-        if (!StringUtils.isNotBlank(serviceUrl)) {
-            return;
-        }
-        InetSocketAddress addr = getAddr(serviceUrl, clientRequestId);
-
-        if (addr == null) {
-            return;
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("Getting connections to '{}' for getting schema of topic '{}' with clientReq Id '{}'",
-                    addr, topic, clientRequestId);
-        }
-
-        proxyConnection.getConnectionPool().getConnection(addr).thenAccept(clientCnx -> {
-            // Connected to backend broker
-            long requestId = proxyConnection.newRequestId();
-            ByteBuf command;
-            command = Commands.newGetSchema(requestId, topic, schemaVersion);
-            clientCnx.sendGetRawSchema(command, requestId).whenComplete((r, t) -> {
-                if (t != null) {
-                    log.warn("[{}] Failed to get schema {}: {}", clientAddress, topic, t);
-                    writeAndFlush(
-                        Commands.newError(clientRequestId, getServerError(t), t.getMessage()));
-                } else {
-                    writeAndFlush(
-                        Commands.newGetSchemaResponse(clientRequestId, r));
-                }
-
-                proxyConnection.getConnectionPool().releaseConnection(clientCnx);
-            });
-        }).exceptionally(ex -> {
-            // Failed to connect to backend broker
-            writeAndFlush(
-                    Commands.newError(clientRequestId, getServerError(ex), ex.getMessage()));
-            return null;
-        });
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      *  Get default broker service url or discovery an available broker.
-     **/
+     */
     private String getBrokerServiceUrl(long clientRequestId) {
         if (StringUtils.isNotBlank(brokerServiceURL)) {
             return brokerServiceURL;
@@ -502,9 +313,7 @@ public class LookupProxyHandler {
             availableBroker = discoveryProvider.nextBroker();
         } catch (Exception e) {
             log.warn("[{}] Failed to get next active broker {}", clientAddress, e.getMessage(), e);
-            writeAndFlush(Commands.newError(
-                    clientRequestId, ServerError.ServiceNotReady, e.getMessage()
-            ));
+            writeAndFlush(Commands.newError(clientRequestId, ServerError.ServiceNotReady, e.getMessage()));
             return null;
         }
         return this.connectWithTLS ? availableBroker.getPulsarServiceUrlTls() : availableBroker.getPulsarServiceUrl();
@@ -515,8 +324,7 @@ public class LookupProxyHandler {
         try {
             brokerURI = new URI(brokerServiceUrl);
         } catch (URISyntaxException e) {
-            writeAndFlush(
-                    Commands.newError(clientRequestId, ServerError.MetadataError, e.getMessage()));
+            writeAndFlush(Commands.newError(clientRequestId, ServerError.MetadataError, e.getMessage()));
             return null;
         }
         return InetSocketAddress.createUnresolved(brokerURI.getHost(), brokerURI.getPort());

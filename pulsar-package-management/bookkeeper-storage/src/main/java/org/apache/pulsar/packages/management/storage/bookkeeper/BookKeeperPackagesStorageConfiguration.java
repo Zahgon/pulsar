@@ -35,50 +35,50 @@ public class BookKeeperPackagesStorageConfiguration implements PackagesStorageCo
     }
 
     int getPackagesReplicas() {
-        return Integer.parseInt(getProperty("packagesReplicas"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getZookeeperServers() {
-        return getProperty("zookeeperServers");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getMetadataStoreUrl() {
-        return getProperty("metadataStoreUrl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getPackagesManagementLedgerRootPath() {
-        return getProperty("packagesManagementLedgerRootPath");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getBookkeeperClientAuthenticationPlugin() {
-        return getProperty("bookkeeperClientAuthenticationPlugin");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getBookkeeperClientAuthenticationParametersName() {
-        return getProperty("bookkeeperClientAuthenticationParametersName");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getBookkeeperClientAuthenticationParameters() {
-        return getProperty("bookkeeperClientAuthenticationParameters");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Properties getProperties() {
-        return configuration.getProperties();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getProperty(String key) {
-        return configuration.getProperty(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setProperty(String key, String value) {
-        configuration.setProperty(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setProperty(Properties properties) {
-        this.configuration.setProperty(properties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

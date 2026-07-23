@@ -36,65 +36,63 @@ import org.apache.pulsar.opentelemetry.OpenTelemetryAttributes;
 import org.apache.pulsar.opentelemetry.annotations.PulsarDeprecatedMetric;
 
 class SchemaRegistryStats implements AutoCloseable, Runnable {
-    private static final String NAMESPACE = "namespace";
-    private static final double[] QUANTILES = {0.50, 0.75, 0.95, 0.99, 0.999, 0.9999, 1};
 
-    public static final AttributeKey<String> REQUEST_TYPE_KEY =
-            AttributeKey.stringKey("pulsar.schema_registry.request");
+    private static final String NAMESPACE = "namespace";
+
+    private static final double[] QUANTILES = { 0.50, 0.75, 0.95, 0.99, 0.999, 0.9999, 1 };
+
+    public static final AttributeKey<String> REQUEST_TYPE_KEY = AttributeKey.stringKey("pulsar.schema_registry.request");
+
     @VisibleForTesting
     enum RequestType {
-        GET,
-        LIST,
-        PUT,
-        DELETE;
+
+        GET, LIST, PUT, DELETE;
 
         public final Attributes attributes = Attributes.of(REQUEST_TYPE_KEY, name().toLowerCase());
     }
 
-    public static final AttributeKey<String> RESPONSE_TYPE_KEY =
-            AttributeKey.stringKey("pulsar.schema_registry.response");
+    public static final AttributeKey<String> RESPONSE_TYPE_KEY = AttributeKey.stringKey("pulsar.schema_registry.response");
+
     @VisibleForTesting
     enum ResponseType {
-        SUCCESS,
-        FAILURE;
+
+        SUCCESS, FAILURE;
 
         public final Attributes attributes = Attributes.of(RESPONSE_TYPE_KEY, name().toLowerCase());
     }
 
-    public static final AttributeKey<String> COMPATIBILITY_CHECK_RESPONSE_KEY =
-            AttributeKey.stringKey("pulsar.schema_registry.compatibility_check.response");
+    public static final AttributeKey<String> COMPATIBILITY_CHECK_RESPONSE_KEY = AttributeKey.stringKey("pulsar.schema_registry.compatibility_check.response");
+
     @VisibleForTesting
     enum CompatibilityCheckResponse {
-        COMPATIBLE,
-        INCOMPATIBLE;
+
+        COMPATIBLE, INCOMPATIBLE;
 
         public final Attributes attributes = Attributes.of(COMPATIBILITY_CHECK_RESPONSE_KEY, name().toLowerCase());
     }
 
-    public static final String SCHEMA_REGISTRY_REQUEST_DURATION_METRIC_NAME =
-            "pulsar.broker.request.schema_registry.duration";
+    public static final String SCHEMA_REGISTRY_REQUEST_DURATION_METRIC_NAME = "pulsar.broker.request.schema_registry.duration";
+
     private final DoubleHistogram latencyHistogram;
 
-    public static final String COMPATIBLE_COUNTER_METRIC_NAME =
-            "pulsar.broker.operation.schema_registry.compatibility_check.count";
+    public static final String COMPATIBLE_COUNTER_METRIC_NAME = "pulsar.broker.operation.schema_registry.compatibility_check.count";
+
     private final LongCounter schemaCompatibilityCounter;
 
     @PulsarDeprecatedMetric(newMetricName = SCHEMA_REGISTRY_REQUEST_DURATION_METRIC_NAME)
-    private static final Counter getOpsFailedCounter =
-            Counter.build("pulsar_schema_get_ops_failed_total", "-").labelNames(NAMESPACE).create().register();
+    private static final Counter getOpsFailedCounter = Counter.build("pulsar_schema_get_ops_failed_total", "-").labelNames(NAMESPACE).create().register();
+
     @PulsarDeprecatedMetric(newMetricName = SCHEMA_REGISTRY_REQUEST_DURATION_METRIC_NAME)
-    private static final Counter putOpsFailedCounter =
-            Counter.build("pulsar_schema_put_ops_failed_total", "-").labelNames(NAMESPACE).create().register();
+    private static final Counter putOpsFailedCounter = Counter.build("pulsar_schema_put_ops_failed_total", "-").labelNames(NAMESPACE).create().register();
+
     @PulsarDeprecatedMetric(newMetricName = SCHEMA_REGISTRY_REQUEST_DURATION_METRIC_NAME)
-    private static final Counter deleteOpsFailedCounter =
-            Counter.build("pulsar_schema_del_ops_failed_total", "-").labelNames(NAMESPACE).create().register();
+    private static final Counter deleteOpsFailedCounter = Counter.build("pulsar_schema_del_ops_failed_total", "-").labelNames(NAMESPACE).create().register();
 
     @PulsarDeprecatedMetric(newMetricName = COMPATIBLE_COUNTER_METRIC_NAME)
-    private static  final Counter compatibleCounter =
-            Counter.build("pulsar_schema_compatible_total", "-").labelNames(NAMESPACE).create().register();
+    private static final Counter compatibleCounter = Counter.build("pulsar_schema_compatible_total", "-").labelNames(NAMESPACE).create().register();
+
     @PulsarDeprecatedMetric(newMetricName = COMPATIBLE_COUNTER_METRIC_NAME)
-    private static final Counter incompatibleCounter =
-            Counter.build("pulsar_schema_incompatible_total", "-").labelNames(NAMESPACE).create().register();
+    private static final Counter incompatibleCounter = Counter.build("pulsar_schema_incompatible_total", "-").labelNames(NAMESPACE).create().register();
 
     @PulsarDeprecatedMetric(newMetricName = SCHEMA_REGISTRY_REQUEST_DURATION_METRIC_NAME)
     private static final Summary deleteOpsLatency = buildSummary("pulsar_schema_del_ops_latency", "-");
@@ -106,101 +104,73 @@ class SchemaRegistryStats implements AutoCloseable, Runnable {
     private static final Summary putOpsLatency = buildSummary("pulsar_schema_put_ops_latency", "-");
 
     private final Map<String, Long> namespaceAccess = new ConcurrentHashMap<>();
+
     private final ScheduledFuture<?> future;
 
     public SchemaRegistryStats(PulsarService pulsarService) {
         this.future = pulsarService.getExecutor().scheduleAtFixedRate(this, 1, 1, TimeUnit.MINUTES);
-
         var meter = pulsarService.getOpenTelemetry().getMeter();
-        latencyHistogram = meter.histogramBuilder(SCHEMA_REGISTRY_REQUEST_DURATION_METRIC_NAME)
-                .setDescription("The duration of Schema Registry requests.")
-                .setUnit("s")
-                .build();
-        schemaCompatibilityCounter = meter.counterBuilder(COMPATIBLE_COUNTER_METRIC_NAME)
-                .setDescription("The number of Schema Registry compatibility check operations performed by the broker.")
-                .setUnit("{operation}")
-                .build();
+        latencyHistogram = meter.histogramBuilder(SCHEMA_REGISTRY_REQUEST_DURATION_METRIC_NAME).setDescription("The duration of Schema Registry requests.").setUnit("s").build();
+        schemaCompatibilityCounter = meter.counterBuilder(COMPATIBLE_COUNTER_METRIC_NAME).setDescription("The number of Schema Registry compatibility check operations performed by the broker.").setUnit("{operation}").build();
     }
 
     private static Summary buildSummary(String name, String help) {
         Summary.Builder builder = Summary.build(name, help).labelNames(NAMESPACE);
-
         for (double quantile : QUANTILES) {
             builder.quantile(quantile, 0.01D);
         }
-
         return builder.create().register();
     }
 
     void recordDelFailed(String schemaId, long millis) {
-        deleteOpsFailedCounter.labels(getNamespace(schemaId)).inc();
-        recordOperationLatency(schemaId, millis, RequestType.DELETE, ResponseType.FAILURE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recordGetFailed(String schemaId, long millis) {
-        getOpsFailedCounter.labels(getNamespace(schemaId)).inc();
-        recordOperationLatency(schemaId, millis, RequestType.GET, ResponseType.FAILURE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recordListFailed(String schemaId, long millis) {
-        getOpsFailedCounter.labels(getNamespace(schemaId)).inc();
-        recordOperationLatency(schemaId, millis, RequestType.LIST, ResponseType.FAILURE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recordPutFailed(String schemaId, long millis) {
-        putOpsFailedCounter.labels(getNamespace(schemaId)).inc();
-        recordOperationLatency(schemaId, millis, RequestType.PUT, ResponseType.FAILURE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recordDelLatency(String schemaId, long millis) {
-        deleteOpsLatency.labels(getNamespace(schemaId)).observe(millis);
-        recordOperationLatency(schemaId, millis, RequestType.DELETE, ResponseType.SUCCESS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recordGetLatency(String schemaId, long millis) {
-        getOpsLatency.labels(getNamespace(schemaId)).observe(millis);
-        recordOperationLatency(schemaId, millis, RequestType.GET, ResponseType.SUCCESS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recordListLatency(String schemaId, long millis) {
-        getOpsLatency.labels(getNamespace(schemaId)).observe(millis);
-        recordOperationLatency(schemaId, millis, RequestType.LIST, ResponseType.SUCCESS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recordPutLatency(String schemaId, long millis) {
-        putOpsLatency.labels(getNamespace(schemaId)).observe(millis);
-        recordOperationLatency(schemaId, millis, RequestType.PUT, ResponseType.SUCCESS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void recordOperationLatency(String schemaId, long millis,
-                                        RequestType requestType, ResponseType responseType) {
+    private void recordOperationLatency(String schemaId, long millis, RequestType requestType, ResponseType responseType) {
         var duration = MetricsUtil.convertToSeconds(millis, TimeUnit.MILLISECONDS);
         var namespace = getNamespace(schemaId);
-        var attributes = Attributes.builder()
-                .put(OpenTelemetryAttributes.PULSAR_NAMESPACE, namespace)
-                .putAll(requestType.attributes)
-                .putAll(responseType.attributes)
-                .build();
+        var attributes = Attributes.builder().put(OpenTelemetryAttributes.PULSAR_NAMESPACE, namespace).putAll(requestType.attributes).putAll(responseType.attributes).build();
         latencyHistogram.record(duration, attributes);
     }
 
     void recordSchemaIncompatible(String schemaId) {
-        var namespace = getNamespace(schemaId);
-        incompatibleCounter.labels(namespace).inc();
-        recordSchemaCompabilityResult(namespace, CompatibilityCheckResponse.INCOMPATIBLE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recordSchemaCompatible(String schemaId) {
-        var namespace = getNamespace(schemaId);
-        compatibleCounter.labels(namespace).inc();
-        recordSchemaCompabilityResult(namespace, CompatibilityCheckResponse.COMPATIBLE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void recordSchemaCompabilityResult(String namespace, CompatibilityCheckResponse result) {
-        var attributes = Attributes.builder()
-                .put(OpenTelemetryAttributes.PULSAR_NAMESPACE, namespace)
-                .putAll(result.attributes)
-                .build();
+        var attributes = Attributes.builder().put(OpenTelemetryAttributes.PULSAR_NAMESPACE, namespace).putAll(result.attributes).build();
         schemaCompatibilityCounter.add(1, attributes);
     }
 
@@ -211,11 +181,9 @@ class SchemaRegistryStats implements AutoCloseable, Runnable {
         } catch (IllegalArgumentException t) {
             namespace = "unknown";
         }
-
         this.namespaceAccess.put(namespace, System.currentTimeMillis());
         return namespace;
     }
-
 
     private void removeChild(String namespace) {
         getOpsFailedCounter.remove(namespace);
@@ -230,23 +198,11 @@ class SchemaRegistryStats implements AutoCloseable, Runnable {
 
     @Override
     public synchronized void close() throws Exception {
-        namespaceAccess.keySet().forEach(this::removeChild);
-        future.cancel(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void run() {
-        long now = System.currentTimeMillis();
-        long interval = TimeUnit.MINUTES.toMillis(5);
-
-        this.namespaceAccess.entrySet().removeIf(entry -> {
-            String namespace = entry.getKey();
-            long accessTime = entry.getValue();
-            if (now - accessTime > interval) {
-                this.removeChild(namespace);
-                return true;
-            }
-            return false;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

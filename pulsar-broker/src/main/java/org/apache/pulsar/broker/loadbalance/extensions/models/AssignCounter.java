@@ -34,50 +34,29 @@ import org.apache.pulsar.common.stats.Metrics;
 public class AssignCounter {
 
     enum Label {
-        Success,
-        Failure,
-        Skip,
+
+        Success, Failure, Skip
     }
 
     final Map<Label, AtomicLong> breakdownCounters;
 
     public AssignCounter() {
-        breakdownCounters = Map.of(
-                Success, new AtomicLong(),
-                Failure, new AtomicLong(),
-                Skip, new AtomicLong()
-        );
+        breakdownCounters = Map.of(Success, new AtomicLong(), Failure, new AtomicLong(), Skip, new AtomicLong());
     }
 
-
     public void incrementSuccess() {
-        breakdownCounters.get(Success).incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void incrementFailure() {
-        breakdownCounters.get(Failure).incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void incrementSkip() {
-        breakdownCounters.get(Skip).incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Metrics> toMetrics(String advertisedBrokerAddress) {
-        var metrics = new ArrayList<Metrics>();
-        var dimensions = new HashMap<String, String>();
-        dimensions.put("metric", "assign");
-        dimensions.put("broker", advertisedBrokerAddress);
-
-        for (var etr : breakdownCounters.entrySet()) {
-            var label = etr.getKey();
-            var count = etr.getValue().get();
-            var breakdownDims = new HashMap<>(dimensions);
-            breakdownDims.put("result", label.toString());
-            var breakdownMetric = Metrics.create(breakdownDims);
-            breakdownMetric.put("brk_lb_assign_broker_breakdown_total", count);
-            metrics.add(breakdownMetric);
-        }
-
-        return metrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -42,7 +42,7 @@ import picocli.CommandLine.Spec;
 @Command(name = "load-report", description = "Collect the load report of a specific broker")
 public class LoadReportCommand implements Callable<Integer> {
 
-    @Option(names = {"-i", "--interval-ms"}, description = "Interval to collect load report, in milliseconds")
+    @Option(names = { "-i", "--interval-ms" }, description = "Interval to collect load report, in milliseconds")
     public int intervalMilliseconds = 100;
 
     @Spec
@@ -50,50 +50,7 @@ public class LoadReportCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        boolean isLinux = SystemUtils.IS_OS_LINUX;
-        spec.commandLine().getOut().println("OS ARCH: " + SystemUtils.OS_ARCH);
-        spec.commandLine().getOut().println("OS NAME: " + SystemUtils.OS_NAME);
-        spec.commandLine().getOut().println("OS VERSION: " + SystemUtils.OS_VERSION);
-        spec.commandLine().getOut().println("Linux: " + isLinux);
-        spec.commandLine().getOut().println("--------------------------------------");
-        spec.commandLine().getOut().println();
-        spec.commandLine().getOut().println("Load Report Interval : " + intervalMilliseconds + " ms");
-        spec.commandLine().getOut().println();
-        spec.commandLine().getOut().println("--------------------------------------");
-        spec.commandLine().getOut().println();
-
-        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(
-                new ExecutorProvider.ExtendedThreadFactory("load-report"));
-        BrokerHostUsage hostUsage;
-        try {
-            if (isLinux) {
-                hostUsage = new LinuxBrokerHostUsageImpl(
-                    Integer.MAX_VALUE, Optional.empty(), new ArrayList<>(), scheduler
-                );
-            } else {
-                hostUsage = new GenericBrokerHostUsageImpl(
-                    Integer.MAX_VALUE, scheduler
-                );
-            }
-
-            hostUsage.calculateBrokerHostUsage();
-            try {
-                TimeUnit.MILLISECONDS.sleep(intervalMilliseconds);
-            } catch (InterruptedException e) {
-            }
-            hostUsage.calculateBrokerHostUsage();
-            SystemResourceUsage usage = hostUsage.getBrokerHostUsage();
-
-            printResourceUsage("CPU", usage.cpu);
-            printResourceUsage("Memory", usage.memory);
-            printResourceUsage("Direct Memory", usage.directMemory);
-            printResourceUsage("Bandwidth In", usage.bandwidthIn);
-            printResourceUsage("Bandwidth Out", usage.bandwidthOut);
-
-            return 0;
-        } finally {
-            scheduler.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void printResourceUsage(String name, ResourceUsage usage) {

@@ -38,104 +38,93 @@ import org.apache.pulsar.functions.utils.FunctionCommon;
 public class PulsarRecord<T> implements RecordWithEncryptionContext<T> {
 
     private final String topicName;
+
     private final int partition;
 
     private final Message<T> message;
+
     private final Schema<T> schema;
 
     private final Runnable failFunction;
+
     private final Runnable ackFunction;
+
     private final Consumer<Boolean> customAckFunction;
 
     @Override
     public Optional<String> getKey() {
-        if (message.hasKey()) {
-            return Optional.of(message.getKey());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getTopicName() {
-        return Optional.of(topicName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Integer> getPartitionIndex() {
-        return Optional.of(partition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getPartitionId() {
-        return Optional.of(String.format("%s-%s", topicName, partition));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Long> getRecordSequence() {
-        return Optional.of(FunctionCommon.getSequenceId(message.getMessageId()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T getValue() {
-        return message.getValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<T> getSchema() {
-        return schema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Long> getEventTime() {
-        if (message.getEventTime() != 0) {
-            return Optional.of(message.getEventTime());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Some sink sometimes wants to control the ack type.
-     */
     public void cumulativeAck() {
-        this.customAckFunction.accept(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Some sink sometimes wants to control the ack type.
-     */
     public void individualAck() {
-        this.customAckFunction.accept(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<EncryptionContext> getEncryptionCtx() {
-        return message.getEncryptionCtx();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getProperties() {
-        return message.getProperties();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessageId getMessageId() {
-        return message.getMessageId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void ack() {
-        this.ackFunction.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void fail() {
-        this.failFunction.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Message<T>> getMessage() {
-        return Optional.of(message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

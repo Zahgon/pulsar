@@ -27,6 +27,7 @@ import org.apache.pulsar.client.impl.MessageIdImpl;
  * Status of offload process.
  */
 public class OffloadProcessStatusImpl extends LongRunningProcessStatus implements OffloadProcessStatus {
+
     public MessageIdImpl firstUnoffloadedMessage;
 
     public OffloadProcessStatusImpl() {
@@ -35,8 +36,7 @@ public class OffloadProcessStatusImpl extends LongRunningProcessStatus implement
         firstUnoffloadedMessage = (MessageIdImpl) MessageId.earliest;
     }
 
-    public OffloadProcessStatusImpl(Status status, String lastError,
-                                 MessageId firstUnoffloadedMessage) {
+    public OffloadProcessStatusImpl(Status status, String lastError, MessageId firstUnoffloadedMessage) {
         this.status = status;
         this.lastError = lastError;
         this.firstUnoffloadedMessage = (MessageIdImpl) firstUnoffloadedMessage;
@@ -44,16 +44,16 @@ public class OffloadProcessStatusImpl extends LongRunningProcessStatus implement
 
     @Override
     public MessageId getFirstUnoffloadedMessage() {
-        return firstUnoffloadedMessage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getLastError() {
-        return lastError;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Status getStatus() {
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

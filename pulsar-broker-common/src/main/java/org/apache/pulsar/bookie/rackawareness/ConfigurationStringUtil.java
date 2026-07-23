@@ -23,25 +23,7 @@ import java.util.List;
 
 public class ConfigurationStringUtil {
 
-    /**
-     * The Bookkeeper configuration class converts comma delimited strings to ArrayLists, by default. Use
-     * this method to ensure a configuration value is a {@link String}.
-     * @param obj - object to convert to a string
-     * @return The object's conversion to a string where Lists map to a comma delimited list.
-     */
     static String castToString(Object obj) {
-        if (null == obj) {
-            return "";
-        }
-        if (obj instanceof List<?>) {
-            List<String> result = new ArrayList<>();
-            for (Object o : (List<?>) obj) {
-                result.add((String) o);
-            }
-            return String.join(",", result);
-        } else {
-            return obj.toString();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

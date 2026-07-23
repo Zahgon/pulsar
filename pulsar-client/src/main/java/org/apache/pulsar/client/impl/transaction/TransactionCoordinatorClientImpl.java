@@ -51,16 +51,15 @@ public class TransactionCoordinatorClientImpl implements TransactionCoordinatorC
     private static final Logger LOG = LoggerFactory.getLogger(TransactionCoordinatorClientImpl.class);
 
     private final PulsarClientImpl pulsarClient;
+
     private TransactionMetaStoreHandler[] handlers;
-    private ConcurrentLongHashMap<TransactionMetaStoreHandler> handlerMap =
-            ConcurrentLongHashMap.<TransactionMetaStoreHandler>newBuilder()
-                    .expectedItems(16)
-                    .concurrencyLevel(1)
-                    .build();
+
+    private ConcurrentLongHashMap<TransactionMetaStoreHandler> handlerMap = ConcurrentLongHashMap.<TransactionMetaStoreHandler>newBuilder().expectedItems(16).concurrencyLevel(1).build();
+
     private final AtomicLong epoch = new AtomicLong(0);
 
-    private static final AtomicReferenceFieldUpdater<TransactionCoordinatorClientImpl, State> STATE_UPDATER =
-            AtomicReferenceFieldUpdater.newUpdater(TransactionCoordinatorClientImpl.class, State.class, "state");
+    private static final AtomicReferenceFieldUpdater<TransactionCoordinatorClientImpl, State> STATE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(TransactionCoordinatorClientImpl.class, State.class, "state");
+
     private volatile State state = State.NONE;
 
     public TransactionCoordinatorClientImpl(PulsarClient pulsarClient) {
@@ -69,202 +68,91 @@ public class TransactionCoordinatorClientImpl implements TransactionCoordinatorC
 
     @Override
     public void start() throws TransactionCoordinatorClientException {
-        try {
-            startAsync().get();
-        } catch (Exception e) {
-            throw TransactionCoordinatorClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> startAsync() {
-        if (STATE_UPDATER.compareAndSet(this, State.NONE, State.STARTING)) {
-            return pulsarClient.getPartitionedTopicMetadata(
-                            SystemTopicNames.TRANSACTION_COORDINATOR_ASSIGN.getPartitionedTopicName(), true, false)
-                .thenCompose(partitionMeta -> {
-                    List<CompletableFuture<Void>> connectFutureList = new ArrayList<>();
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("Transaction meta store assign partition is {}.", partitionMeta.partitions);
-                    }
-                    if (partitionMeta.partitions > 0) {
-                        handlers = new TransactionMetaStoreHandler[partitionMeta.partitions];
-                        for (int i = 0; i < partitionMeta.partitions; i++) {
-                            CompletableFuture<Void> connectFuture = new CompletableFuture<>();
-                            connectFutureList.add(connectFuture);
-                            TransactionMetaStoreHandler handler = new TransactionMetaStoreHandler(
-                                    i, pulsarClient, getTCAssignTopicName(i), connectFuture);
-                            handlers[i] = handler;
-                            handlerMap.put(i, handler);
-                            handler.start();
-                        }
-                    } else {
-                        return FutureUtil.failedFuture(new TransactionCoordinatorClientException(
-                                "The broker doesn't enable the transaction coordinator, "
-                                        + "or the transaction coordinator has not initialized"));
-                    }
-
-                    STATE_UPDATER.set(TransactionCoordinatorClientImpl.this, State.READY);
-
-                    return FutureUtil.waitForAll(connectFutureList);
-                });
-        } else {
-            return FutureUtil.failedFuture(
-                    new CoordinatorClientStateException("Can not start while current state is " + state));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String getTCAssignTopicName(int partition) {
-        return SystemTopicNames.TRANSACTION_COORDINATOR_ASSIGN
-                + TopicName.PARTITIONED_TOPIC_SUFFIX + partition;
+        return SystemTopicNames.TRANSACTION_COORDINATOR_ASSIGN + TopicName.PARTITIONED_TOPIC_SUFFIX + partition;
     }
 
     @Override
     public void close() throws TransactionCoordinatorClientException {
-        try {
-            closeAsync().get();
-        } catch (Exception e) {
-            throw TransactionCoordinatorClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        CompletableFuture<Void> result = new CompletableFuture<>();
-        if (getState() == State.CLOSING || getState() == State.CLOSED) {
-            LOG.warn("The transaction meta store is closing or closed, doing nothing.");
-            result.complete(null);
-        } else {
-            if (handlers != null) {
-                for (TransactionMetaStoreHandler handler : handlers) {
-                    try {
-                        handler.close();
-                    } catch (IOException e) {
-                        LOG.warn("Close transaction meta store handler error", e);
-                    }
-                }
-            }
-            this.handlers = null;
-            result.complete(null);
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TxnID newTransaction() throws TransactionCoordinatorClientException {
-        try {
-            return newTransactionAsync().get();
-        } catch (Exception e) {
-            throw TransactionCoordinatorClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TxnID> newTransactionAsync() {
-        return newTransactionAsync(DEFAULT_TXN_TTL_MS, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TxnID newTransaction(long timeout, TimeUnit unit) throws TransactionCoordinatorClientException {
-        try {
-            return newTransactionAsync(timeout, unit).get();
-        } catch (Exception e) {
-            throw TransactionCoordinatorClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TxnID> newTransactionAsync(long timeout, TimeUnit unit) {
-        return nextHandler().newTransactionAsync(timeout, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void addPublishPartitionToTxn(TxnID txnID, List<String> partitions)
-            throws TransactionCoordinatorClientException {
-        try {
-            addPublishPartitionToTxnAsync(txnID, partitions).get();
-        } catch (Exception e) {
-            throw TransactionCoordinatorClientException.unwrap(e);
-        }
+    public void addPublishPartitionToTxn(TxnID txnID, List<String> partitions) throws TransactionCoordinatorClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> addPublishPartitionToTxnAsync(TxnID txnID, List<String> partitions) {
-        TransactionMetaStoreHandler handler = handlerMap.get(txnID.getMostSigBits());
-        if (handler == null) {
-            return FutureUtil.failedFuture(
-                    new TransactionCoordinatorClientException.MetaStoreHandlerNotExistsException(
-                            txnID.getMostSigBits()));
-        }
-        return handler.addPublishPartitionToTxnAsync(txnID, partitions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void addSubscriptionToTxn(TxnID txnID, String topic, String subscription)
-            throws TransactionCoordinatorClientException {
-        try {
-            addSubscriptionToTxnAsync(txnID, topic, subscription).get();
-        } catch (Exception e) {
-            throw TransactionCoordinatorClientException.unwrap(e);
-        }
+    public void addSubscriptionToTxn(TxnID txnID, String topic, String subscription) throws TransactionCoordinatorClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> addSubscriptionToTxnAsync(TxnID txnID, String topic, String subscription) {
-        TransactionMetaStoreHandler handler = handlerMap.get(txnID.getMostSigBits());
-        if (handler == null) {
-            return FutureUtil.failedFuture(
-                    new TransactionCoordinatorClientException.MetaStoreHandlerNotExistsException(
-                            txnID.getMostSigBits()));
-        }
-        Subscription sub = new Subscription()
-                .setTopic(topic)
-                .setSubscription(subscription);
-        return handler.addSubscriptionToTxn(txnID, Collections.singletonList(sub));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void commit(TxnID txnID) throws TransactionCoordinatorClientException {
-        try {
-            commitAsync(txnID).get();
-        } catch (Exception e) {
-            throw TransactionCoordinatorClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> commitAsync(TxnID txnID) {
-        TransactionMetaStoreHandler handler = handlerMap.get(txnID.getMostSigBits());
-        if (handler == null) {
-            return FutureUtil.failedFuture(
-                    new TransactionCoordinatorClientException.MetaStoreHandlerNotExistsException(
-                            txnID.getMostSigBits()));
-        }
-        return handler.endTxnAsync(txnID, TxnAction.COMMIT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void abort(TxnID txnID) throws TransactionCoordinatorClientException {
-        try {
-            abortAsync(txnID).get();
-        } catch (Exception e) {
-            throw TransactionCoordinatorClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> abortAsync(TxnID txnID) {
-        TransactionMetaStoreHandler handler = handlerMap.get(txnID.getMostSigBits());
-        if (handler == null) {
-            return FutureUtil.failedFuture(
-                    new TransactionCoordinatorClientException.MetaStoreHandlerNotExistsException(
-                            txnID.getMostSigBits()));
-        }
-        return handler.endTxnAsync(txnID, TxnAction.ABORT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public State getState() {
-        return state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionMetaStoreHandler nextHandler() {

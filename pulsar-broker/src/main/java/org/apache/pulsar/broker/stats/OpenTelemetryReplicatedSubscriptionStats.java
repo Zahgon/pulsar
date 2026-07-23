@@ -28,45 +28,38 @@ import org.apache.pulsar.common.stats.MetricsUtil;
 
 public class OpenTelemetryReplicatedSubscriptionStats {
 
-    public static final AttributeKey<String> SNAPSHOT_OPERATION_RESULT =
-            AttributeKey.stringKey("pulsar.replication.subscription.snapshot.operation.result");
+    public static final AttributeKey<String> SNAPSHOT_OPERATION_RESULT = AttributeKey.stringKey("pulsar.replication.subscription.snapshot.operation.result");
+
     public enum SnapshotOperationResult {
-        SUCCESS,
-        TIMEOUT;
+
+        SUCCESS, TIMEOUT;
+
         private final Attributes attributes = Attributes.of(SNAPSHOT_OPERATION_RESULT, name().toLowerCase());
     }
 
-    public static final String SNAPSHOT_OPERATION_COUNT_METRIC_NAME =
-            "pulsar.broker.replication.subscription.snapshot.operation.count";
+    public static final String SNAPSHOT_OPERATION_COUNT_METRIC_NAME = "pulsar.broker.replication.subscription.snapshot.operation.count";
+
     private final LongCounter snapshotOperationCounter;
 
-    public static final String SNAPSHOT_DURATION_METRIC_NAME =
-            "pulsar.broker.replication.subscription.snapshot.operation.duration";
+    public static final String SNAPSHOT_DURATION_METRIC_NAME = "pulsar.broker.replication.subscription.snapshot.operation.duration";
+
     private final DoubleHistogram snapshotDuration;
 
     public OpenTelemetryReplicatedSubscriptionStats(PulsarService pulsar) {
         var meter = pulsar.getOpenTelemetry().getMeter();
-        snapshotOperationCounter = meter.counterBuilder(SNAPSHOT_OPERATION_COUNT_METRIC_NAME)
-                .setDescription("The number of snapshot operations attempted")
-                .setUnit("{operation}")
-                .build();
-        snapshotDuration = meter.histogramBuilder(SNAPSHOT_DURATION_METRIC_NAME)
-                .setDescription("Time taken to complete a consistent snapshot operation across clusters")
-                .setUnit("s")
-                .build();
+        snapshotOperationCounter = meter.counterBuilder(SNAPSHOT_OPERATION_COUNT_METRIC_NAME).setDescription("The number of snapshot operations attempted").setUnit("{operation}").build();
+        snapshotDuration = meter.histogramBuilder(SNAPSHOT_DURATION_METRIC_NAME).setDescription("Time taken to complete a consistent snapshot operation across clusters").setUnit("s").build();
     }
 
     public void recordSnapshotStarted() {
-        snapshotOperationCounter.add(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordSnapshotTimedOut(long durationMs) {
-        snapshotDuration.record(MetricsUtil.convertToSeconds(durationMs, TimeUnit.MILLISECONDS),
-                SnapshotOperationResult.TIMEOUT.attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordSnapshotCompleted(long durationMs) {
-        snapshotDuration.record(MetricsUtil.convertToSeconds(durationMs, TimeUnit.MILLISECONDS),
-                SnapshotOperationResult.SUCCESS.attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -31,35 +31,22 @@ public class OpenTelemetryTransactionPendingAckStoreStats implements AutoCloseab
 
     // Replaces ['pulsar_txn_tp_committed_count_total', 'pulsar_txn_tp_aborted_count_total']
     public static final String ACK_COUNTER = "pulsar.broker.transaction.pending.ack.store.transaction.count";
+
     private final ObservableLongCounter ackCounter;
 
     public OpenTelemetryTransactionPendingAckStoreStats(PulsarService pulsar) {
         var meter = pulsar.getOpenTelemetry().getMeter();
-
-        ackCounter = meter
-                .counterBuilder(ACK_COUNTER)
-                .setUnit("{transaction}")
-                .setDescription("The number of transactions handled by the persistent ack store.")
-                .buildWithCallback(measurement -> pulsar.getBrokerService()
-                        .getTopics()
-                        .values()
-                        .stream()
-                        .filter(topicFuture -> topicFuture.isDone() && !topicFuture.isCompletedExceptionally())
-                        .map(CompletableFuture::join)
-                        .filter(Optional::isPresent)
-                        .map(Optional::get)
-                        .filter(Topic::isPersistent)
-                        .map(Topic::getSubscriptions)
-                        .forEach(subs -> subs.forEach((__, sub) -> recordMetricsForSubscription(measurement, sub))));
+        ackCounter = meter.counterBuilder(ACK_COUNTER).setUnit("{transaction}").setDescription("The number of transactions handled by the persistent ack store.").buildWithCallback(measurement -> pulsar.getBrokerService().getTopics().values().stream().filter(topicFuture -> topicFuture.isDone() && !topicFuture.isCompletedExceptionally()).map(CompletableFuture::join).filter(Optional::isPresent).map(Optional::get).filter(Topic::isPersistent).map(Topic::getSubscriptions).forEach(subs -> subs.forEach((__, sub) -> recordMetricsForSubscription(measurement, sub))));
     }
 
     @Override
     public void close() {
-        ackCounter.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void recordMetricsForSubscription(ObservableLongMeasurement measurement, Subscription subscription) {
-        assert subscription instanceof PersistentSubscription; // The topics have already been filtered for persistence.
+        // The topics have already been filtered for persistence.
+        assert subscription instanceof PersistentSubscription;
         var stats = ((PersistentSubscription) subscription).getPendingAckHandle().getPendingAckHandleStats();
         if (stats != null) {
             var attributes = stats.getAttributes();

@@ -26,43 +26,17 @@ import org.apache.pulsar.PulsarVersion;
 import org.apache.pulsar.common.util.DirectMemoryUtils;
 
 public class MetricsExports {
+
     private static boolean initialized = false;
 
     private MetricsExports() {
     }
 
     public static synchronized void initialize() {
-        if (!initialized) {
-            DefaultExports.initialize();
-            register(CollectorRegistry.defaultRegistry);
-            initialized = true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void register(CollectorRegistry registry) {
-        Gauge.build("jvm_memory_direct_bytes_used", "-").create().setChild(new Gauge.Child() {
-            @Override
-            public double get() {
-                return getJvmDirectMemoryUsed();
-            }
-        }).register(registry);
-
-        Gauge.build("jvm_memory_direct_bytes_max", "-").create().setChild(new Gauge.Child() {
-            @Override
-            public double get() {
-                return DirectMemoryUtils.jvmMaxDirectMemory();
-            }
-        }).register(registry);
-
-        // metric to export pulsar version info
-        Gauge.build("pulsar_version_info", "-")
-                .labelNames("version", "commit").create()
-                .setChild(new Gauge.Child() {
-                    @Override
-                    public double get() {
-                        return 1.0;
-                    }
-                }, PulsarVersion.getVersion(), PulsarVersion.getGitSha())
-                .register(registry);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

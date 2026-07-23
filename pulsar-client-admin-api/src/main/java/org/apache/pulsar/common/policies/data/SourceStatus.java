@@ -27,10 +27,13 @@ import lombok.Data;
  */
 @Data
 public class SourceStatus {
+
     // The total number of source instances that ought to be running
     public int numInstances;
+
     // The number of source instances that are actually running
     public int numRunning;
+
     public List<SourceInstanceStatus> instances = new LinkedList<>();
 
     /**
@@ -38,7 +41,9 @@ public class SourceStatus {
      */
     @Data
     public static class SourceInstanceStatus {
+
         public int instanceId;
+
         public SourceInstanceStatusData status;
 
         /**
@@ -46,6 +51,7 @@ public class SourceStatus {
          */
         @Data
         public static class SourceInstanceStatusData {
+
             // Is this instance running?
             public boolean running;
 
@@ -82,7 +88,6 @@ public class SourceStatus {
     }
 
     public void addInstance(SourceInstanceStatus sourceInstanceStatus) {
-        instances.add(sourceInstanceStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

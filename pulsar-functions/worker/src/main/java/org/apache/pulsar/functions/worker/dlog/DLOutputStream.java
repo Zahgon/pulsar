@@ -28,45 +28,37 @@ import org.apache.distributedlog.api.DistributedLogManager;
  */
 public class DLOutputStream extends OutputStream {
 
-  private final DistributedLogManager dlm;
-  private final AppendOnlyStreamWriter writer;
+    private final DistributedLogManager dlm;
 
-  public DLOutputStream(DistributedLogManager dlm,
-                        AppendOnlyStreamWriter writer) {
-    this.dlm = dlm;
-    this.writer = writer;
-  }
+    private final AppendOnlyStreamWriter writer;
 
-  @Override
-  public void write(int b) throws IOException {
-    byte[] data = new byte[] {
-        (byte) b
-    };
-    write(data);
-  }
+    public DLOutputStream(DistributedLogManager dlm, AppendOnlyStreamWriter writer) {
+        this.dlm = dlm;
+        this.writer = writer;
+    }
 
-  @Override
-  public void write(byte[] b, int off, int len) throws IOException {
-    // TODO: avoid array copy by using the new bytebuf api
-    byte[] newData = new byte[len];
-    System.arraycopy(b, off, newData, 0, len);
-    write(newData);
-  }
+    @Override
+    public void write(int b) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void write(byte[] b) throws IOException {
-    writer.write(b);
-  }
+    @Override
+    public void write(byte[] b, int off, int len) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void flush() throws IOException {
-    writer.force(false);
-  }
+    @Override
+    public void write(byte[] b) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close() throws IOException {
-    writer.markEndOfStream();
-    writer.close();
-    dlm.close();
-  }
+    @Override
+    public void flush() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

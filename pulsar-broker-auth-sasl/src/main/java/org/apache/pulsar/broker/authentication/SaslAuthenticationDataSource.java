@@ -22,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class SaslAuthenticationDataSource implements AuthenticationDataSource {
+
     private static final long serialVersionUID = 1L;
 
     private PulsarSaslServer pulsarSaslServer;
@@ -32,10 +33,10 @@ public class SaslAuthenticationDataSource implements AuthenticationDataSource {
 
     @Override
     public boolean hasDataFromCommand() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getAuthorizationID() {
-        return pulsarSaslServer.getAuthorizationID();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

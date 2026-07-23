@@ -26,12 +26,10 @@ import java.util.Map;
  * decided by the SecretsProviderConfigurator.
  */
 public interface SecretsProvider {
-    /**
-     * Initialize the SecretsProvider.
-     *
-     * @return
-     */
-    default void init(Map<String, String> config) {}
+
+    default void init(Map<String, String> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Fetches a secret.
@@ -40,15 +38,7 @@ public interface SecretsProvider {
      */
     String provideSecret(String secretName, Object pathToSecret);
 
-    /**
-     * If the passed value is formatted as a reference to a secret, as defined by the implementation, return the
-     * referenced secret. If the value is not formatted as a secret reference or the referenced secret does not exist,
-     * return null.
-     *
-     * @param value a config value that may be formatted as a reference to a secret
-     * @return the materialized secret. Otherwise, null.
-     */
     default String interpolateSecretForValue(String value) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

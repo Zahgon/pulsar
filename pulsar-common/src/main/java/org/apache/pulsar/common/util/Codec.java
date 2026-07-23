@@ -27,10 +27,10 @@ import java.nio.charset.StandardCharsets;
 public class Codec {
 
     public static String encode(String s) {
-        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String decode(String s) {
-        return URLDecoder.decode(s, StandardCharsets.UTF_8);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

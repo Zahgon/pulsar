@@ -28,14 +28,19 @@ public class ResourceQuota {
 
     // messages published per second
     private double msgRateIn;
+
     // messages consumed per second
     private double msgRateOut;
+
     // incoming bytes per second
     private double bandwidthIn;
+
     // outgoing bytes per second
     private double bandwidthOut;
+
     // used memory in Mbytes
     private double memory;
+
     // allow the quota be dynamically re-calculated according to real traffic
     private boolean dynamic;
 
@@ -49,35 +54,14 @@ public class ResourceQuota {
     }
 
     public boolean getDynamic() {
-        return dynamic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add quota.
-     *
-     * @param quota
-     *            <code>ResourceQuota</code> to add
-     */
     public void add(ResourceQuota quota) {
-        this.msgRateIn += quota.msgRateIn;
-        this.msgRateOut += quota.msgRateOut;
-        this.bandwidthIn += quota.bandwidthIn;
-        this.bandwidthOut += quota.bandwidthOut;
-        this.memory += quota.memory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Substract quota.
-     *
-     * @param quota
-     *            <code>ResourceQuota</code> to substract
-     */
     public void substract(ResourceQuota quota) {
-        this.msgRateIn -= quota.msgRateIn;
-        this.msgRateOut -= quota.msgRateOut;
-        this.bandwidthIn -= quota.bandwidthIn;
-        this.bandwidthOut -= quota.bandwidthOut;
-        this.memory -= quota.memory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

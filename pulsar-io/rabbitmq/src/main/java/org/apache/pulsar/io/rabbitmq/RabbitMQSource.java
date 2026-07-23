@@ -39,53 +39,29 @@ import org.slf4j.LoggerFactory;
 /**
  * A simple connector to consume messages from a RabbitMQ queue.
  */
-@Connector(
-    name = "rabbitmq",
-    type = IOType.SOURCE,
-    help = "A simple connector to move messages from a RabbitMQ queue to a Pulsar topic",
-    configClass = RabbitMQSourceConfig.class)
+@Connector(name = "rabbitmq", type = IOType.SOURCE, help = "A simple connector to move messages from a RabbitMQ queue to a Pulsar topic", configClass = RabbitMQSourceConfig.class)
 public class RabbitMQSource extends PushSource<byte[]> {
 
     private static Logger logger = LoggerFactory.getLogger(RabbitMQSource.class);
 
     private Connection rabbitMQConnection;
+
     private Channel rabbitMQChannel;
+
     private RabbitMQSourceConfig rabbitMQSourceConfig;
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        rabbitMQSourceConfig = RabbitMQSourceConfig.load(config, sourceContext);
-        rabbitMQSourceConfig.validate();
-
-        ConnectionFactory connectionFactory = rabbitMQSourceConfig.createConnectionFactory();
-        rabbitMQConnection = connectionFactory.newConnection(rabbitMQSourceConfig.getConnectionName());
-        logger.info("A new connection to {}:{} has been opened successfully.",
-                rabbitMQConnection.getAddress().getCanonicalHostName(),
-                rabbitMQConnection.getPort()
-        );
-        rabbitMQChannel = rabbitMQConnection.createChannel();
-        if (rabbitMQSourceConfig.isPassive()) {
-            rabbitMQChannel.queueDeclarePassive(rabbitMQSourceConfig.getQueueName());
-        } else {
-            rabbitMQChannel.queueDeclare(rabbitMQSourceConfig.getQueueName(), false, false, false, null);
-        }
-        logger.info("Setting channel.basicQos({}, {}).",
-                rabbitMQSourceConfig.getPrefetchCount(),
-                rabbitMQSourceConfig.isPrefetchGlobal()
-        );
-        rabbitMQChannel.basicQos(rabbitMQSourceConfig.getPrefetchCount(), rabbitMQSourceConfig.isPrefetchGlobal());
-        com.rabbitmq.client.Consumer consumer = new RabbitMQConsumer(this, rabbitMQChannel);
-        rabbitMQChannel.basicConsume(rabbitMQSourceConfig.getQueueName(), consumer);
-        logger.info("A consumer for queue {} has been successfully started.", rabbitMQSourceConfig.getQueueName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        rabbitMQChannel.close();
-        rabbitMQConnection.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class RabbitMQConsumer extends DefaultConsumer {
+
         private RabbitMQSource source;
 
         public RabbitMQConsumer(RabbitMQSource source, Channel channel) {
@@ -94,42 +70,30 @@ public class RabbitMQSource extends PushSource<byte[]> {
         }
 
         @Override
-        public void handleDelivery(String consumerTag, Envelope envelope, AMQP.BasicProperties properties, byte[] body)
-                throws IOException {
-            long deliveryTag = envelope.getDeliveryTag();
-            source.consume(new RabbitMQRecord(Optional.ofNullable(envelope.getRoutingKey()), body, () -> {
-                // acknowledge this delivery tag to RabbitMQ
-                try {
-                    this.getChannel().basicAck(deliveryTag, false);
-                } catch (IOException e) {
-                    logger.error("Error while acknowledging envelope {}.", envelope, e);
-                }
-            }, () -> {
-                // negatively acknowledge this delivery tag to RabbitMQ
-                try {
-                    this.getChannel().basicNack(deliveryTag, false, true);
-                } catch (IOException e) {
-                    logger.error("Error while negatively acknowledging envelope {}.", envelope, e);
-                }
-            }));
+        public void handleDelivery(String consumerTag, Envelope envelope, AMQP.BasicProperties properties, byte[] body) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Data
     private static class RabbitMQRecord implements Record<byte[]> {
+
         private final Optional<String> key;
+
         private final byte[] value;
+
         private final Runnable ackFunction;
+
         private final Runnable nackFunction;
 
         @Override
         public void ack() {
-            ackFunction.run();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void fail() {
-            nackFunction.run();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

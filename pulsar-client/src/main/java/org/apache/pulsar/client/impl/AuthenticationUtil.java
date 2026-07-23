@@ -31,91 +31,25 @@ import org.apache.pulsar.client.impl.auth.AuthenticationDisabled;
 import org.apache.pulsar.common.util.ObjectMapperFactory;
 
 public class AuthenticationUtil {
-    private static final ObjectReader HASHMAP_READER =
-            ObjectMapperFactory.getMapper().reader().forType(new TypeReference<HashMap<String, String>>() {
-            });
+
+    private static final ObjectReader HASHMAP_READER = ObjectMapperFactory.getMapper().reader().forType(new TypeReference<HashMap<String, String>>() {
+    });
 
     public static Map<String, String> configureFromJsonString(String authParamsString) throws IOException {
-        return HASHMAP_READER.readValue(authParamsString);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Map<String, String> configureFromPulsar1AuthParamString(String authParamsString) {
-        Map<String, String> authParams = new HashMap<>();
-
-        if (isNotBlank(authParamsString)) {
-            String[] params = authParamsString.split(",");
-            for (String p : params) {
-                // The value could be a file path, which could contain a colon like "C:\\path\\to\\file" on Windows.
-                int index = p.indexOf(':');
-                if (index < 0) {
-                    continue;
-                }
-                String key = p.substring(0, index);
-                if (!key.isEmpty()) {
-                    authParams.put(key, p.substring(index + 1));
-                }
-            }
-        }
-        return authParams;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create an instance of the Authentication-Plugin.
-     *
-     * @param authPluginClassName
-     *            name of the Authentication-Plugin you want to use
-     * @param authParamsString
-     *            string which represents parameters for the Authentication-Plugin, e.g., "key1:val1,key2:val2"
-     * @return instance of the Authentication-Plugin
-     * @throws UnsupportedAuthenticationException
-     */
     @SuppressWarnings("deprecation")
-    public static final Authentication create(String authPluginClassName, String authParamsString)
-            throws UnsupportedAuthenticationException {
-        try {
-            if (isNotBlank(authPluginClassName)) {
-                Class<?> authClass = Class.forName(authPluginClassName);
-                Authentication auth = (Authentication) authClass.getDeclaredConstructor().newInstance();
-                if (auth instanceof EncodedAuthenticationParameterSupport) {
-                    // Parse parameters on plugin side.
-                    ((EncodedAuthenticationParameterSupport) auth).configure(authParamsString);
-                } else {
-                    // Parse parameters by default parse logic.
-                    auth.configure(configureFromPulsar1AuthParamString(authParamsString));
-                }
-                return auth;
-            } else {
-                return new AuthenticationDisabled();
-            }
-        } catch (Throwable t) {
-            throw new UnsupportedAuthenticationException(t);
-        }
+    public static final Authentication create(String authPluginClassName, String authParamsString) throws UnsupportedAuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create an instance of the Authentication-Plugin.
-     *
-     * @param authPluginClassName
-     *            name of the Authentication-Plugin you want to use
-     * @param authParams
-     *            map which represents parameters for the Authentication-Plugin
-     * @return instance of the Authentication-Plugin
-     * @throws UnsupportedAuthenticationException
-     */
     @SuppressWarnings("deprecation")
-    public static final Authentication create(String authPluginClassName, Map<String, String> authParams)
-            throws UnsupportedAuthenticationException {
-        try {
-            if (isNotBlank(authPluginClassName)) {
-                Class<?> authClass = Class.forName(authPluginClassName);
-                Authentication auth = (Authentication) authClass.getDeclaredConstructor().newInstance();
-                auth.configure(authParams);
-                return auth;
-            } else {
-                return new AuthenticationDisabled();
-            }
-        } catch (Throwable t) {
-            throw new UnsupportedAuthenticationException(t);
-        }
+    public static final Authentication create(String authPluginClassName, Map<String, String> authParams) throws UnsupportedAuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

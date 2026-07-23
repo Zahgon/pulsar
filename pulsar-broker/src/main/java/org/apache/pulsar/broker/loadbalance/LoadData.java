@@ -30,6 +30,7 @@ import org.apache.pulsar.policies.data.loadbalancer.BundleData;
  * This class represents all data that could be relevant when making a load management decision.
  */
 public class LoadData {
+
     /**
      * Map from broker names to their available data.
      */
@@ -55,21 +56,18 @@ public class LoadData {
     }
 
     public Map<String, BrokerData> getBrokerData() {
-        return brokerData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, BundleData> getBundleData() {
-        return bundleData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, BundleData> getBundleDataForLoadShedding() {
-        return bundleData.entrySet().stream()
-                .filter(e -> !NamespaceService.isSLAOrHeartbeatNamespace(
-                        NamespaceBundle.getBundleNamespace(e.getKey())))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Long> getRecentlyUnloadedBundles() {
-        return recentlyUnloadedBundles;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -35,12 +35,11 @@ public class AuthenticationDataHttps extends AuthenticationDataHttp {
      */
     @Override
     public boolean hasDataFromTls() {
-        return (certificates != null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public X509Certificate[] getTlsCertificates() {
-        return certificates;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

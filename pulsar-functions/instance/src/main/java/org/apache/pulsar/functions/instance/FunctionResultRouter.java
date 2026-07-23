@@ -39,31 +39,15 @@ public class FunctionResultRouter extends RoundRobinPartitionMessageRouterImpl {
 
     @VisibleForTesting
     public FunctionResultRouter(int startPtnIdx, Clock clock) {
-        super(
-            HashingScheme.Murmur3_32Hash,
-            startPtnIdx,
-            true,
-            1,
-            clock);
+        super(HashingScheme.Murmur3_32Hash, startPtnIdx, true, 1, clock);
     }
 
     public static FunctionResultRouter of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int choosePartition(Message msg, TopicMetadata metadata) {
-        // if key is specified, we should use key as routing;
-        // if key is not specified and no sequence id is provided, not an effectively-once publish, use the default
-        // round-robin routing.
-        if (msg.hasKey() || msg.getSequenceId() < 0) {
-            // TODO: the message key routing is problematic at this moment.
-            //       https://github.com/apache/pulsar/pull/1029 is fixing that.
-            return super.choosePartition(msg, metadata);
-        }
-        // if there is no key and sequence id is provided, it is an effectively-once publish, we need to ensure
-        // for a given message it always go to one partition, so we use sequence id to do a deterministic routing.
-        return (int) (msg.getSequenceId() % metadata.numPartitions());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -33,12 +33,7 @@ import org.apache.pulsar.io.core.annotations.IOType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@Connector(
-    name = "nsq",
-    type = IOType.SOURCE,
-    help = "A Simple connector moving messages from an NSQ topic to a Pulsar Topic",
-    configClass = NSQSourceConfig.class
-)
+@Connector(name = "nsq", type = IOType.SOURCE, help = "A Simple connector moving messages from an NSQ topic to a Pulsar Topic", configClass = NSQSourceConfig.class)
 @Slf4j
 public class NSQSource extends PushSource<byte[]> {
 
@@ -50,25 +45,20 @@ public class NSQSource extends PushSource<byte[]> {
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws IOException {
-        NSQSourceConfig nsqSourceConfig = IOConfigUtils.loadWithSecrets(config, NSQSourceConfig.class, sourceContext);
-        nsqSourceConfig.validate();
-
-        waitObject = new Object();
-        startThread(nsqSourceConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void close() throws Exception{
-        stopThread();
+    public void close() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void startThread(NSQSourceConfig config) {
         String[] lookupds = new String[config.getLookupds().size()];
         config.getLookupds().toArray(lookupds);
         subscriber = new Subscriber(lookupds);
-
         Thread runnerThread = new Thread(() -> {
-            subscriber.subscribe(config.getTopic(), config.getChannel(), (byte[]data) ->{
+            subscriber.subscribe(config.getTopic(), config.getChannel(), (byte[] data) -> {
                 consume(new NSQRecord(data));
             });
             LOG.info("NSQ Consumer started for topic {} with channel {}", config.getTopic(), config.getChannel());
@@ -99,7 +89,7 @@ public class NSQSource extends PushSource<byte[]> {
 
     @Data
     private static class NSQRecord implements Record<byte[]> {
+
         private final byte[] value;
     }
 }
-

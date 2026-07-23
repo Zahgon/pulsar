@@ -20,7 +20,7 @@ package org.apache.pulsar.common.util;
 
 import java.util.function.Supplier;
 
-/***
+/**
  * Used to lazy load a value, only calculate it when used. Not thread-safety.
  */
 public class LazyLoadableValue<T> {
@@ -34,9 +34,6 @@ public class LazyLoadableValue<T> {
     }
 
     public T getValue() {
-        if (value == null) {
-            value = loader.get();
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

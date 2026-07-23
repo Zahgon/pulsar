@@ -32,17 +32,6 @@ public class CursorManagementFunction implements Function<String, String> {
 
     @Override
     public String process(String input, Context context) throws Exception {
-        PulsarAdmin adminClient = context.getPulsarAdmin();
-        if (adminClient != null) {
-            String topic = context.getCurrentRecord().getTopicName().isPresent()
-                    ? context.getCurrentRecord().getTopicName().get() : null;
-            String subName = context.getTenant() + "/" + context.getNamespace() + "/" + context.getFunctionName();
-            if (topic != null) {
-                // 1578188166 below is a random-pick timestamp
-                adminClient.topics().resetCursor(topic, subName, 1578188166);
-                return "reset cursor successfully";
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -28,15 +28,13 @@ import org.slf4j.LoggerFactory;
  * An avro schema validator that always reports as incompatible, if there is an existing schema.
  */
 class NeverSchemaValidator implements SchemaValidator {
+
     private static final Logger log = LoggerFactory.getLogger(NeverSchemaValidator.class);
+
     static final NeverSchemaValidator INSTANCE = new NeverSchemaValidator();
 
     @Override
-    public void validate(Schema toValidate, Iterable<Schema> existing)
-            throws SchemaValidationException {
-        for (Schema s : existing) {
-            // only throw exception if there are existing schemas
-            throw new SchemaValidationException(toValidate, toValidate);
-        }
+    public void validate(Schema toValidate, Iterable<Schema> existing) throws SchemaValidationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

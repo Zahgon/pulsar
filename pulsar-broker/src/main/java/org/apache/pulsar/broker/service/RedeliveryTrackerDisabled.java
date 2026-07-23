@@ -25,30 +25,31 @@ public class RedeliveryTrackerDisabled implements RedeliveryTracker {
 
     public static final RedeliveryTrackerDisabled REDELIVERY_TRACKER_DISABLED = new RedeliveryTrackerDisabled();
 
-    private RedeliveryTrackerDisabled() {}
+    private RedeliveryTrackerDisabled() {
+    }
 
     @Override
     public int incrementAndGetRedeliveryCount(Position position) {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getRedeliveryCount(long ledgerId, long entryId) {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void remove(Position position) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeBatch(List<Position> positions) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

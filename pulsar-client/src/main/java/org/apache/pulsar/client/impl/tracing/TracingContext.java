@@ -39,15 +39,16 @@ import org.jspecify.annotations.Nullable;
 public class TracingContext {
 
     private static final TextMapGetter<Map<String, String>> GETTER = new TextMapGetter<Map<String, String>>() {
+
         @Override
         public Iterable<String> keys(Map<String, String> carrier) {
-            return carrier.keySet();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public String get(@Nullable Map<String, String> carrier, String key) {
-            return carrier != null ? carrier.get(key) : null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -57,138 +58,35 @@ public class TracingContext {
         }
     };
 
-    /**
-     * Extract trace context from message properties.
-     *
-     * @param message the message to extract context from
-     * @param propagator the text map propagator to use
-     * @return the extracted context
-     */
     public static Context extractContext(Message<?> message, TextMapPropagator propagator) {
-        if (message == null || propagator == null) {
-            return Context.current();
-        }
-        return propagator.extract(Context.current(), message.getProperties(), GETTER);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Inject trace context into message properties.
-     *
-     * @param messageBuilder the message builder to inject context into
-     * @param context the context to inject
-     * @param propagator the text map propagator to use
-     */
-    public static <T> void injectContext(TypedMessageBuilder<T> messageBuilder, Context context,
-                                          TextMapPropagator propagator) {
-        if (messageBuilder == null || context == null || propagator == null) {
-            return;
-        }
-
-        Map<String, String> carrier = new HashMap<>();
-        propagator.inject(context, carrier, SETTER);
-
-        for (Map.Entry<String, String> entry : carrier.entrySet()) {
-            messageBuilder.property(entry.getKey(), entry.getValue());
-        }
+    public static <T> void injectContext(TypedMessageBuilder<T> messageBuilder, Context context, TextMapPropagator propagator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a producer span for message publishing.
-     *
-     * @param tracer the tracer to use
-     * @param topic the topic name
-     * @param parentContext the parent context (may be null)
-     * @return the created span
-     */
     public static Span createProducerSpan(Tracer tracer, String topic, @Nullable Context parentContext) {
-        if (tracer == null) {
-            return Span.getInvalid();
-        }
-
-        Context context = parentContext != null ? parentContext : Context.current();
-        return tracer.spanBuilder("send " + topic)
-                .setParent(context)
-                .setSpanKind(SpanKind.PRODUCER)
-                .setAttribute("messaging.system", "pulsar")
-                .setAttribute("messaging.destination.name", topic)
-                .setAttribute("messaging.operation.name", "send")
-                .startSpan();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a consumer span for message consumption.
-     *
-     * @param tracer the tracer to use
-     * @param topic the topic name
-     * @param subscription the subscription name
-     * @param message the message being consumed
-     * @param propagator the text map propagator to use for context extraction
-     * @return the created span
-     */
-    public static Span createConsumerSpan(Tracer tracer, String topic, String subscription, Message<?> message,
-                                           TextMapPropagator propagator) {
-        if (tracer == null) {
-            return Span.getInvalid();
-        }
-
-        Context parentContext = extractContext(message, propagator);
-
-        return tracer.spanBuilder("process " + topic)
-                .setParent(parentContext)
-                .setSpanKind(SpanKind.CONSUMER)
-                .setAttribute("messaging.system", "pulsar")
-                .setAttribute("messaging.destination.name", topic)
-                .setAttribute("messaging.destination.subscription.name", subscription)
-                .setAttribute("messaging.operation.name", "process")
-                .setAttribute("messaging.message.id", message.getMessageId().toString())
-                .startSpan();
+    public static Span createConsumerSpan(Tracer tracer, String topic, String subscription, Message<?> message, TextMapPropagator propagator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Mark a span as successful and end it.
-     *
-     * @param span the span to end
-     */
     public static void endSpan(Span span) {
-        if (span != null) {
-            span.setStatus(StatusCode.OK);
-            span.end();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Mark a span as failed with an exception and end it.
-     *
-     * @param span the span to end
-     * @param throwable the exception that caused the failure
-     */
     public static void endSpan(Span span, Throwable throwable) {
-        if (span != null) {
-            span.setStatus(StatusCode.ERROR, throwable.getMessage());
-            if (span.isRecording()) {
-                span.recordException(throwable);
-            }
-            span.end();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if a span has a valid context.
-     *
-     * @param span the span to check
-     * @return true if the span has a valid context
-     */
     public static boolean isValid(Span span) {
-        return span != null && span.getSpanContext() != null && span.getSpanContext().isValid();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the span context from a span.
-     *
-     * @param span the span
-     * @return the span context
-     */
     public static SpanContext getSpanContext(Span span) {
-        return span != null ? span.getSpanContext() : SpanContext.getInvalid();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

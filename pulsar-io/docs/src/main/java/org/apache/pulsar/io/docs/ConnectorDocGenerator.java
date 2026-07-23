@@ -65,9 +65,7 @@ public class ConnectorDocGenerator implements Callable<Integer> {
 
     private void generateConnectorYamlFile(Class<?> configClass, PrintWriter writer) {
         log.info("Processing connector config class : {}", configClass);
-
         writer.println("configs:");
-
         Field[] fields = configClass.getDeclaredFields();
         for (Field field : fields) {
             if (Modifier.isStatic(field.getModifiers())) {
@@ -75,8 +73,7 @@ public class ConnectorDocGenerator implements Callable<Integer> {
             }
             FieldDoc fieldDoc = field.getDeclaredAnnotation(FieldDoc.class);
             if (null == fieldDoc) {
-                final String message = "Missing FieldDoc for field '%s' in class '%s'."
-                        .formatted(field.getName(), configClass.getCanonicalName());
+                final String message = "Missing FieldDoc for field '%s' in class '%s'.".formatted(field.getName(), configClass.getCanonicalName());
                 throw new RuntimeException(message);
             }
             writer.println(INDENT + "# " + fieldDoc.help());
@@ -106,7 +103,6 @@ public class ConnectorDocGenerator implements Callable<Integer> {
     private void generatorConnectorYamlFiles(String outputDir) throws IOException {
         Set<Class<?>> connectorClasses = reflections.getTypesAnnotatedWith(Connector.class);
         log.info("Retrieve all `Connector` annotated classes : {}", connectorClasses);
-
         for (Class<?> connectorClass : connectorClasses) {
             final Connector connectorDef = connectorClass.getDeclaredAnnotation(Connector.class);
             final String name = connectorDef.name().toLowerCase();
@@ -121,25 +117,18 @@ public class ConnectorDocGenerator implements Callable<Integer> {
         }
     }
 
-    @Option(
-            names = {"-o", "--output-dir"},
-            description = "The output dir to dump connector docs",
-            required = true)
+    @Option(names = { "-o", "--output-dir" }, description = "The output dir to dump connector docs", required = true)
     String outputDir = null;
 
-    @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message")
+    @Option(names = { "-h", "--help" }, usageHelp = true, description = "Show this help message")
     boolean help = false;
 
     @Override
     public Integer call() throws Exception {
-        ConnectorDocGenerator docGen = new ConnectorDocGenerator();
-        docGen.generatorConnectorYamlFiles(outputDir);
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) throws Exception {
-        CommandLine commander = new CommandLine(new ConnectorDocGenerator());
-        Runtime.getRuntime().exit(commander.execute(args));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

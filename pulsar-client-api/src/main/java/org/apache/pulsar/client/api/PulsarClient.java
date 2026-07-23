@@ -44,15 +44,8 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceStability.Stable
 public interface PulsarClient extends Closeable {
 
-    /**
-     * Get a new builder instance that can used to configure and build a {@link PulsarClient} instance.
-     *
-     * @return the {@link ClientBuilder}
-     *
-     * @since 2.0.0
-     */
     static ClientBuilder builder() {
-        return DefaultImplementation.getDefaultImplementation().newClientBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

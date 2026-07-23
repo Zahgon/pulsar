@@ -61,7 +61,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- *
  * WebSocket end-point url handler to handle incoming receive and acknowledge requests.
  * <p>
  * <b>receive:</b> socket-proxy keeps pushing messages to client by writing into session. However, it dispatches N
@@ -69,100 +68,89 @@ import org.slf4j.LoggerFactory;
  * <b>acknowledge:</b> it accepts acknowledgement for a given message from client and send it to broker. and for next
  * action it notifies receive to dispatch further messages to client.
  * </P>
- *
  */
 public class ConsumerHandler extends AbstractWebSocketHandler {
 
     protected String subscription = null;
+
     private SubscriptionType subscriptionType;
+
     private SubscriptionMode subscriptionMode;
+
     private Consumer<byte[]> consumer;
 
     private int maxPendingMessages = 0;
+
     private final AtomicInteger pendingMessages = new AtomicInteger();
+
     private final boolean pullMode;
 
     private final LongAdder numMsgsDelivered;
+
     private final LongAdder numBytesDelivered;
+
     private final LongAdder numMsgsAcked;
+
     private volatile long msgDeliveredCounter = 0;
 
     protected String topicsPattern;
 
     protected String topics;
-    private static final AtomicLongFieldUpdater<ConsumerHandler> MSG_DELIVERED_COUNTER_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(ConsumerHandler.class, "msgDeliveredCounter");
+
+    private static final AtomicLongFieldUpdater<ConsumerHandler> MSG_DELIVERED_COUNTER_UPDATER = AtomicLongFieldUpdater.newUpdater(ConsumerHandler.class, "msgDeliveredCounter");
 
     // Make sure use the same BatchMessageIdImpl to acknowledge the batch message, otherwise the BatchMessageAcker
     // of the BatchMessageIdImpl will not complete.
-    private Cache<String, MessageId> messageIdCache = CacheBuilder.newBuilder()
-            .expireAfterWrite(1, TimeUnit.HOURS)
-            .build();
+    private Cache<String, MessageId> messageIdCache = CacheBuilder.newBuilder().expireAfterWrite(1, TimeUnit.HOURS).build();
 
     public ConsumerHandler(WebSocketService service, HttpServletRequest request, JettyServerUpgradeResponse response) {
         super(service, request, response);
-
         ConsumerBuilderImpl<byte[]> builder;
-
         this.numMsgsDelivered = new LongAdder();
         this.numBytesDelivered = new LongAdder();
         this.numMsgsAcked = new LongAdder();
         this.pullMode = Boolean.parseBoolean(queryParams.get("pullMode"));
-
         try {
             // checkAuth() and getConsumerConfiguration() should be called after assigning a value to this.subscription
             this.subscription = extractSubscription(request);
             builder = (ConsumerBuilderImpl<byte[]>) getConsumerConfiguration(service.getPulsarClient());
-
             if (!this.pullMode) {
-                this.maxPendingMessages = (builder.getConf().getReceiverQueueSize() == 0) ? 1
-                        : builder.getConf().getReceiverQueueSize();
+                this.maxPendingMessages = (builder.getConf().getReceiverQueueSize() == 0) ? 1 : builder.getConf().getReceiverQueueSize();
             }
             this.subscriptionType = builder.getConf().getSubscriptionType();
             this.subscriptionMode = builder.getConf().getSubscriptionMode();
-
             if (!checkAuth(response)) {
                 return;
             }
-
             if (topicsPattern != null) {
                 this.consumer = builder.topicsPattern(topicsPattern).subscriptionName(subscription).subscribe();
             } else if (topics != null) {
-                this.consumer = builder.topics(Splitter.on(",").splitToList(topics))
-                        .subscriptionName(subscription).subscribe();
+                this.consumer = builder.topics(Splitter.on(",").splitToList(topics)).subscriptionName(subscription).subscribe();
             } else {
                 this.consumer = builder.topic(topic.toString()).subscriptionName(subscription).subscribe();
             }
             if (!this.service.addConsumer(this)) {
-                log.warn("[{}:{}] Failed to add consumer handler for topic {}", request.getRemoteAddr(),
-                        request.getRemotePort(), topic);
+                log.warn("[{}:{}] Failed to add consumer handler for topic {}", request.getRemoteAddr(), request.getRemotePort(), topic);
             }
             allowConnect = true;
         } catch (Exception e) {
-            log.warn("[{}:{}] Failed in creating subscription {} on topic {}", request.getRemoteAddr(),
-                    request.getRemotePort(), subscription, topic, e);
-
+            log.warn("[{}:{}] Failed in creating subscription {} on topic {}", request.getRemoteAddr(), request.getRemotePort(), subscription, topic, e);
             try {
                 response.sendError(getErrorCode(e), getErrorMessage(e));
             } catch (IOException e1) {
-                log.warn("[{}:{}] Failed to send error: {}", request.getRemoteAddr(), request.getRemotePort(),
-                        e1.getMessage(), e1);
+                log.warn("[{}:{}] Failed to send error: {}", request.getRemoteAddr(), request.getRemotePort(), e1.getMessage(), e1);
             }
         }
     }
 
     private void receiveMessage() {
         if (log.isDebugEnabled()) {
-            log.debug("[{}:{}] [{}] [{}] Receive next message",
-                    request.getRemoteAddr(), request.getRemotePort(), topic, subscription);
+            log.debug("[{}:{}] [{}] [{}] Receive next message", request.getRemoteAddr(), request.getRemotePort(), topic, subscription);
         }
-
         consumer.receiveAsync().thenAccept(msg -> {
             if (log.isDebugEnabled()) {
-                log.debug("[{}] [{}] [{}] Got message {}", getSession().getRemoteAddress(), topic, subscription,
-                        msg.getMessageId());
+                log.debug("[{}] [{}] [{}] Got message {}", getSession().getRemoteAddress(), topic, subscription, msg.getMessageId());
             }
-
             ConsumerMessage dm = new ConsumerMessage();
             dm.messageId = Base64.getEncoder().encodeToString(msg.getMessageId().toByteArray());
             dm.payload = Base64.getEncoder().encodeToString(msg.getData());
@@ -177,37 +165,23 @@ public class ConsumerHandler extends AbstractWebSocketHandler {
                 dm.key = msg.getKey();
             }
             final long msgSize = msg.getData().length;
-
             messageIdCache.put(dm.messageId, msg.getMessageId());
-
             try {
-                getSession().getRemote()
-                        .sendString(objectWriter().writeValueAsString(dm),
-                                new WriteCallback() {
-                                    @Override
-                                    public void writeFailed(Throwable th) {
-                                        log.warn("[{}/{}] Failed to deliver msg to {} {}", consumer.getTopic(),
-                                                subscription,
-                                                getRemote().getRemoteAddress().toString(), th.getMessage());
-                                        pendingMessages.decrementAndGet();
-                                        // schedule receive as one of the delivery failed
-                                        service.getExecutor().execute(() -> receiveMessage());
-                                    }
+                getSession().getRemote().sendString(objectWriter().writeValueAsString(dm), new WriteCallback() {
 
-                                    @Override
-                                    public void writeSuccess() {
-                                        if (log.isDebugEnabled()) {
-                                            log.debug("[{}/{}] message is delivered successfully to {} ",
-                                                    consumer.getTopic(),
-                                                    subscription, getRemote().getRemoteAddress().toString());
-                                        }
-                                        updateDeliverMsgStat(msgSize);
-                                    }
-                                });
+                    @Override
+                    public void writeFailed(Throwable th) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
+
+                    @Override
+                    public void writeSuccess() {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
+                });
             } catch (JsonProcessingException e) {
                 close(WebSocketError.FailedToSerializeToJSON);
             }
-
             int pending = pendingMessages.incrementAndGet();
             if (pending < maxPendingMessages) {
                 // Start next read in a separate thread to avoid recursion
@@ -215,12 +189,9 @@ public class ConsumerHandler extends AbstractWebSocketHandler {
             }
         }).exceptionally(exception -> {
             if (exception.getCause() instanceof AlreadyClosedException) {
-                log.info("[{}/{}] Consumer was closed while receiving msg from broker", consumer.getTopic(),
-                        subscription);
+                log.info("[{}/{}] Consumer was closed while receiving msg from broker", consumer.getTopic(), subscription);
             } else {
-                log.warn("[{}/{}] Error occurred while consumer handler was delivering msg to {}: {}",
-                        consumer.getTopic(), subscription, getRemote().getRemoteAddress().toString(),
-                        exception.getMessage());
+                log.warn("[{}/{}] Error occurred while consumer handler was delivering msg to {}: {}", consumer.getTopic(), subscription, getRemote().getRemoteAddress().toString(), exception.getMessage());
             }
             return null;
         });
@@ -228,58 +199,31 @@ public class ConsumerHandler extends AbstractWebSocketHandler {
 
     @Override
     public void onWebSocketConnect(Session session) {
-        super.onWebSocketConnect(session);
-        if (!pullMode) {
-            receiveMessage();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onWebSocketText(String message) {
-        super.onWebSocketText(message);
-
-        try {
-            ConsumerCommand command = consumerCommandReader.readValue(message);
-            if ("permit".equals(command.type)) {
-                handlePermit(command);
-            } else if ("unsubscribe".equals(command.type)) {
-                handleUnsubscribe(command);
-            } else if ("negativeAcknowledge".equals(command.type)) {
-                handleNack(command);
-            } else if ("isEndOfTopic".equals(command.type)) {
-                handleEndOfTopic();
-            } else {
-                handleAck(command);
-            }
-        } catch (IOException e) {
-            log.warn("Failed to deserialize message id: {}", message, e);
-            close(WebSocketError.FailedToDeserializeFromJSON);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Check and notify consumer if reached end of topic.
     private void handleEndOfTopic() {
         if (log.isDebugEnabled()) {
-            log.debug("[{}/{}] Received check reach the end of topic request from {} ", consumer.getTopic(),
-                    subscription, getRemote().getRemoteAddress().toString());
+            log.debug("[{}/{}] Received check reach the end of topic request from {} ", consumer.getTopic(), subscription, getRemote().getRemoteAddress().toString());
         }
         try {
-            String msg = objectWriter().writeValueAsString(
-                    new EndOfTopicResponse(consumer.hasReachedEndOfTopic()));
-            getSession().getRemote()
-            .sendString(msg, new WriteCallback() {
+            String msg = objectWriter().writeValueAsString(new EndOfTopicResponse(consumer.hasReachedEndOfTopic()));
+            getSession().getRemote().sendString(msg, new WriteCallback() {
+
                 @Override
                 public void writeFailed(Throwable th) {
-                    log.warn("[{}/{}] Failed to send end of topic msg to {} due to {}", consumer.getTopic(),
-                            subscription, getRemote().getRemoteAddress().toString(), th.getMessage());
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void writeSuccess() {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}/{}] End of topic message is delivered successfully to {} ",
-                                consumer.getTopic(), subscription, getRemote().getRemoteAddress().toString());
-                    }
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         } catch (JsonProcessingException e) {
@@ -291,8 +235,7 @@ public class ConsumerHandler extends AbstractWebSocketHandler {
 
     private void handleUnsubscribe(ConsumerCommand command) throws PulsarClientException {
         if (log.isDebugEnabled()) {
-            log.debug("[{}/{}] Received unsubscribe request from {} ", consumer.getTopic(),
-                    subscription, getRemote().getRemoteAddress().toString());
+            log.debug("[{}/{}] Received unsubscribe request from {} ", consumer.getTopic(), subscription, getRemote().getRemoteAddress().toString());
         }
         consumer.unsubscribe();
     }
@@ -311,28 +254,22 @@ public class ConsumerHandler extends AbstractWebSocketHandler {
         // We should have received an ack
         MessageId msgId = MessageId.fromByteArray(Base64.getDecoder().decode(command.messageId));
         if (log.isDebugEnabled()) {
-            log.debug("[{}/{}] Received ack request of message {} from {} ", consumer.getTopic(),
-                    subscription, msgId, getRemote().getRemoteAddress().toString());
+            log.debug("[{}/{}] Received ack request of message {} from {} ", consumer.getTopic(), subscription, msgId, getRemote().getRemoteAddress().toString());
         }
-
         MessageId originalMsgId = messageIdCache.asMap().remove(command.messageId);
         if (originalMsgId != null) {
             consumer.acknowledgeAsync(originalMsgId).thenAccept(consumer -> numMsgsAcked.increment());
         } else {
             consumer.acknowledgeAsync(msgId).thenAccept(consumer -> numMsgsAcked.increment());
         }
-
         checkResumeReceive();
     }
 
     private void handleNack(ConsumerCommand command) throws IOException {
-        MessageId msgId = MessageId.fromByteArrayWithTopic(Base64.getDecoder().decode(command.messageId),
-            topic.toString());
+        MessageId msgId = MessageId.fromByteArrayWithTopic(Base64.getDecoder().decode(command.messageId), topic.toString());
         if (log.isDebugEnabled()) {
-            log.debug("[{}/{}] Received negative ack request of message {} from {} ", consumer.getTopic(),
-                    subscription, msgId, getRemote().getRemoteAddress().toString());
+            log.debug("[{}/{}] Received negative ack request of message {} from {} ", consumer.getTopic(), subscription, msgId, getRemote().getRemoteAddress().toString());
         }
-
         MessageId originalMsgId = messageIdCache.asMap().remove(command.messageId);
         if (originalMsgId != null) {
             consumer.negativeAcknowledge(originalMsgId);
@@ -344,8 +281,7 @@ public class ConsumerHandler extends AbstractWebSocketHandler {
 
     private void handlePermit(ConsumerCommand command) throws IOException {
         if (log.isDebugEnabled()) {
-            log.debug("[{}/{}] Received {} permits request from {} ", consumer.getTopic(),
-                    subscription, command.permitMessages, getRemote().getRemoteAddress().toString());
+            log.debug("[{}/{}] Received {} permits request from {} ", consumer.getTopic(), subscription, command.permitMessages, getRemote().getRemoteAddress().toString());
         }
         if (command.permitMessages == null) {
             throw new IOException("Missing required permitMessages field for 'permit' command");
@@ -361,171 +297,56 @@ public class ConsumerHandler extends AbstractWebSocketHandler {
 
     @Override
     public void close() throws IOException {
-        if (consumer != null) {
-            if (!this.service.removeConsumer(this)) {
-                log.warn("[{}] Failed to remove consumer handler", consumer.getTopic());
-            }
-            consumer.closeAsync().thenAccept(x -> {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Closed consumer asynchronously", consumer.getTopic());
-                }
-            }).exceptionally(exception -> {
-                log.warn("[{}] Failed to close consumer", consumer.getTopic(), exception);
-                return null;
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Consumer<byte[]> getConsumer() {
-        return this.consumer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getSubscription() {
-        return subscription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SubscriptionType getSubscriptionType() {
-        return subscriptionType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SubscriptionMode getSubscriptionMode() {
-        return subscriptionMode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndResetNumMsgsDelivered() {
-        return numMsgsDelivered.sumThenReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndResetNumBytesDelivered() {
-        return numBytesDelivered.sumThenReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndResetNumMsgsAcked() {
-        return numMsgsAcked.sumThenReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgDeliveredCounter() {
-        return msgDeliveredCounter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void updateDeliverMsgStat(long msgSize) {
-        numMsgsDelivered.increment();
-        MSG_DELIVERED_COUNTER_UPDATER.incrementAndGet(this);
-        numBytesDelivered.add(msgSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ConsumerBuilder<byte[]> getConsumerConfiguration(PulsarClient client) {
-        ConsumerBuilder<byte[]> builder = client.newConsumer();
-
-        if (queryParams.containsKey("ackTimeoutMillis")) {
-            builder.ackTimeout(Integer.parseInt(queryParams.get("ackTimeoutMillis")), TimeUnit.MILLISECONDS);
-        }
-
-        if (queryParams.containsKey("subscriptionType")) {
-            checkArgument(Enums.getIfPresent(SubscriptionType.class, queryParams.get("subscriptionType")).isPresent(),
-                    "Invalid subscriptionType %s", queryParams.get("subscriptionType"));
-            builder.subscriptionType(SubscriptionType.valueOf(queryParams.get("subscriptionType")));
-        }
-
-        if (queryParams.containsKey("subscriptionMode")) {
-            checkArgument(Enums.getIfPresent(SubscriptionMode.class, queryParams.get("subscriptionMode")).isPresent(),
-                    "Invalid subscriptionMode %s", queryParams.get("subscriptionMode"));
-            builder.subscriptionMode(SubscriptionMode.valueOf(queryParams.get("subscriptionMode")));
-        }
-
-        if (queryParams.containsKey("subscriptionInitialPosition")) {
-            final String subscriptionInitialPosition = queryParams.get("subscriptionInitialPosition");
-            checkArgument(
-                    Enums.getIfPresent(SubscriptionInitialPosition.class, subscriptionInitialPosition).isPresent(),
-                    "Invalid subscriptionInitialPosition %s", subscriptionInitialPosition);
-            builder.subscriptionInitialPosition(SubscriptionInitialPosition.valueOf(subscriptionInitialPosition));
-        }
-
-        if (queryParams.containsKey("receiverQueueSize")) {
-            builder.receiverQueueSize(Math.min(Integer.parseInt(queryParams.get("receiverQueueSize")), 1000));
-        }
-
-        if (queryParams.containsKey("consumerName")) {
-            builder.consumerName(queryParams.get("consumerName"));
-        }
-
-        if (queryParams.containsKey("priorityLevel")) {
-            builder.priorityLevel(Integer.parseInt(queryParams.get("priorityLevel")));
-        }
-
-        if (queryParams.containsKey("negativeAckRedeliveryDelay")) {
-            builder.negativeAckRedeliveryDelay(Integer.parseInt(queryParams.get("negativeAckRedeliveryDelay")),
-                    TimeUnit.MILLISECONDS);
-        }
-
-        if (queryParams.containsKey("maxRedeliverCount") || queryParams.containsKey("deadLetterTopic")) {
-            DeadLetterPolicy.DeadLetterPolicyBuilder dlpBuilder = DeadLetterPolicy.builder();
-            if (queryParams.containsKey("maxRedeliverCount")) {
-                dlpBuilder.maxRedeliverCount(Integer.parseInt(queryParams.get("maxRedeliverCount")))
-                        .deadLetterTopic(String.format("%s-%s-DLQ", topic, subscription));
-            }
-
-            if (queryParams.containsKey("deadLetterTopic")) {
-                dlpBuilder.deadLetterTopic(queryParams.get("deadLetterTopic"));
-            }
-            builder.deadLetterPolicy(dlpBuilder.build());
-        }
-
-        if (queryParams.containsKey("cryptoFailureAction")) {
-            String action = queryParams.get("cryptoFailureAction");
-            try {
-                builder.cryptoFailureAction(ConsumerCryptoFailureAction.valueOf(action));
-            } catch (Exception e) {
-                log.warn("Failed to configure cryptoFailureAction {}, {}", action, e.getMessage());
-            }
-        }
-
-        if (service.getCryptoKeyReader().isPresent()) {
-            builder.cryptoKeyReader(service.getCryptoKeyReader().get());
-        } else {
-            // If users want to decrypt messages themselves, they should set "cryptoFailureAction" to "CONSUME".
-        }
-        return builder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Boolean isAuthorized(String authRole, AuthenticationDataSource authenticationData) throws Exception {
-        try {
-            AuthenticationDataSubscription subscription = new AuthenticationDataSubscription(authenticationData,
-                    this.subscription);
-            return service.getAuthorizationService()
-                    .allowTopicOperationAsync(topic, TopicOperation.CONSUME, authRole, subscription)
-                    .get(service.getConfig().getMetadataStoreOperationTimeoutSeconds(), SECONDS);
-        } catch (TimeoutException e) {
-            log.warn("Time-out {} sec while checking authorization on {} ",
-                    service.getConfig().getMetadataStoreOperationTimeoutSeconds(), topic);
-            throw e;
-        } catch (Exception e) {
-            log.warn("Consumer-client  with Role - {} failed to get permissions for topic - {}. {}", authRole, topic,
-                    e.getMessage());
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String extractSubscription(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        List<String> parts = Splitter.on("/").splitToList(uri);
-
-        // v1 Format must be like :
-        // /ws/consumer/persistent/my-property/my-cluster/my-ns/my-topic/my-subscription
-
-        // v2 Format must be like :
-        // /ws/v2/consumer/persistent/my-property/my-ns/my-topic/my-subscription
-        checkArgument(parts.size() == 9, "Invalid topic name format");
-        checkArgument(parts.get(1).equals("ws"));
-
-        final boolean isV2Format = parts.get(2).equals("v2");
-        final int domainIndex = isV2Format ? 4 : 3;
-        checkArgument(parts.get(domainIndex).equals("persistent")
-                || parts.get(domainIndex).equals("non-persistent"));
-        checkArgument(parts.get(8).length() > 0, "Empty subscription name");
-
-        return Codec.decode(parts.get(8));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(ConsumerHandler.class);

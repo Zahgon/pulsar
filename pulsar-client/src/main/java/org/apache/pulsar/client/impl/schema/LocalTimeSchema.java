@@ -28,53 +28,36 @@ import org.apache.pulsar.common.schema.SchemaType;
  */
 public class LocalTimeSchema extends AbstractSchema<LocalTime> {
 
-   private static final LocalTimeSchema INSTANCE;
-   private static final SchemaInfo SCHEMA_INFO;
+    private static final LocalTimeSchema INSTANCE;
 
-   static {
-       SCHEMA_INFO = SchemaInfoImpl.builder()
-             .name("LocalTime")
-             .type(SchemaType.LOCAL_TIME)
-             .schema(new byte[0]).build();
-       INSTANCE = new LocalTimeSchema();
-   }
+    private static final SchemaInfo SCHEMA_INFO;
 
-   public static LocalTimeSchema of() {
-      return INSTANCE;
-   }
+    static {
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("LocalTime").type(SchemaType.LOCAL_TIME).schema(new byte[0]).build();
+        INSTANCE = new LocalTimeSchema();
+    }
 
-   @Override
-   public byte[] encode(LocalTime message) {
-      if (null == message) {
-         return null;
-      }
+    public static LocalTimeSchema of() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      Long nanoOfDay = message.toNanoOfDay();
-      return LongSchema.of().encode(nanoOfDay);
-   }
+    @Override
+    public byte[] encode(LocalTime message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-   @Override
-   public LocalTime decode(byte[] bytes) {
-      if (null == bytes) {
-         return null;
-      }
+    @Override
+    public LocalTime decode(byte[] bytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      Long decode = LongSchema.of().decode(bytes);
-      return LocalTime.ofNanoOfDay(decode);
-   }
+    @Override
+    public LocalTime decode(ByteBuf byteBuf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-   @Override
-   public LocalTime decode(ByteBuf byteBuf) {
-      if (null == byteBuf) {
-         return null;
-      }
-
-      Long decode = LongSchema.of().decode(byteBuf);
-      return LocalTime.ofNanoOfDay(decode);
-   }
-
-   @Override
-   public SchemaInfo getSchemaInfo() {
-      return SCHEMA_INFO;
-   }
+    @Override
+    public SchemaInfo getSchemaInfo() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

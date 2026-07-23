@@ -41,154 +41,60 @@ import org.apache.pulsar.common.protocol.Commands;
 @Slf4j
 public class MessageParser {
 
-    private static final FastThreadLocal<SingleMessageMetadata> LOCAL_SINGLE_MESSAGE_METADATA = //
-            new FastThreadLocal<SingleMessageMetadata>() {
-                protected SingleMessageMetadata initialValue() throws Exception {
-                    return new SingleMessageMetadata();
-                };
-            };
+    private static final //
+    FastThreadLocal<SingleMessageMetadata> //
+    LOCAL_SINGLE_MESSAGE_METADATA = new FastThreadLocal<SingleMessageMetadata>() {
+
+        protected SingleMessageMetadata initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 
     /**
      * Definition of an interface to process a raw Pulsar entry payload.
      */
     public interface MessageProcessor {
+
         void process(RawMessage message) throws IOException;
     }
 
     @Deprecated
-    public static void parseMessage(TopicName topicName, long ledgerId, long entryId, ByteBuf headersAndPayload,
-                                    MessageProcessor processor, int maxMessageSize) throws IOException {
+    public static void parseMessage(TopicName topicName, long ledgerId, long entryId, ByteBuf headersAndPayload, MessageProcessor processor, int maxMessageSize) throws IOException {
         parseMessage(topicName.toString(), ledgerId, entryId, headersAndPayload, processor, maxMessageSize);
     }
 
-    /**
-     * Parse a raw Pulsar entry payload and extract all the individual message that may be included in the batch. The
-     * provided {@link MessageProcessor} will be invoked for each individual message.
-     */
-    public static void parseMessage(String topicName, long ledgerId, long entryId, ByteBuf headersAndPayload,
-            MessageProcessor processor, int maxMessageSize) throws IOException {
-        ByteBuf payload = headersAndPayload;
-        ByteBuf uncompressedPayload = null;
-        ReferenceCountedMessageMetadata refCntMsgMetadata = null;
-
-        try {
-            if (!verifyChecksum(topicName, headersAndPayload, ledgerId, entryId)) {
-                // discard message with checksum error
-                return;
-            }
-
-            refCntMsgMetadata = ReferenceCountedMessageMetadata.get(headersAndPayload);
-            MessageMetadata msgMetadata = refCntMsgMetadata.getMetadata();
-
-            try {
-                Commands.parseMessageMetadata(payload, msgMetadata);
-            } catch (Throwable t) {
-                log.warn("[{}] Failed to deserialize metadata for message {}:{} - Ignoring",
-                    topicName, ledgerId, entryId);
-                return;
-            }
-
-            if (msgMetadata.hasMarkerType()) {
-                // Ignore marker messages as they don't contain user data
-                return;
-            }
-
-            if (msgMetadata.getEncryptionKeysCount() > 0) {
-                throw new IOException("Cannot parse encrypted message " + msgMetadata + " on topic " + topicName);
-            }
-
-            uncompressedPayload = uncompressPayloadIfNeeded(topicName, msgMetadata, headersAndPayload, ledgerId,
-                    entryId, maxMessageSize);
-
-            if (uncompressedPayload == null) {
-                // Message was discarded on decompression error
-                return;
-            }
-
-            final int numMessages = msgMetadata.getNumMessagesInBatch();
-
-            if (numMessages == 1 && !msgMetadata.hasNumMessagesInBatch()) {
-                processor.process(
-                    RawMessageImpl.get(refCntMsgMetadata, null, uncompressedPayload.retain(), ledgerId, entryId, 0));
-            } else {
-                // handle batch message enqueuing; uncompressed payload has all messages in batch
-                receiveIndividualMessagesFromBatch(
-                    refCntMsgMetadata, uncompressedPayload, ledgerId, entryId, processor);
-            }
-
-
-        } finally {
-            ReferenceCountUtil.safeRelease(uncompressedPayload);
-            ReferenceCountUtil.safeRelease(refCntMsgMetadata);
-        }
+    public static void parseMessage(String topicName, long ledgerId, long entryId, ByteBuf headersAndPayload, MessageProcessor processor, int maxMessageSize) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean verifyChecksum(String topic, ByteBuf headersAndPayload, long ledgerId, long entryId) {
-        if (hasChecksum(headersAndPayload)) {
-            int checksum = readChecksum(headersAndPayload);
-            int computedChecksum = computeChecksum(headersAndPayload);
-            if (checksum != computedChecksum) {
-                log.error(
-                        "[{}] Checksum mismatch for message at {}:{}. Received checksum: 0x{}, Computed checksum: 0x{}",
-                        topic, ledgerId, entryId, Long.toHexString(checksum), Integer.toHexString(computedChecksum));
-                return false;
-            }
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
-    public static ByteBuf uncompressPayloadIfNeeded(TopicName topicName, MessageMetadata msgMetadata,
-                                                    ByteBuf payload, long ledgerId, long entryId, int maxMessageSize) {
-        return uncompressPayloadIfNeeded(topicName.toString(), msgMetadata, payload, ledgerId, entryId,
-                maxMessageSize);
+    public static ByteBuf uncompressPayloadIfNeeded(TopicName topicName, MessageMetadata msgMetadata, ByteBuf payload, long ledgerId, long entryId, int maxMessageSize) {
+        return uncompressPayloadIfNeeded(topicName.toString(), msgMetadata, payload, ledgerId, entryId, maxMessageSize);
     }
 
-    public static ByteBuf uncompressPayloadIfNeeded(String topic, MessageMetadata msgMetadata,
-            ByteBuf payload, long ledgerId, long entryId, int maxMessageSize) {
-        CompressionCodec codec = CompressionCodecProvider.getCompressionCodec(msgMetadata.getCompression());
-        int uncompressedSize = msgMetadata.getUncompressedSize();
-        int payloadSize = payload.readableBytes();
-        if (payloadSize > maxMessageSize) {
-            // payload size is itself corrupted since it cannot be bigger than the MaxMessageSize
-            log.error("[{}] Got corrupted payload message size {} at {}:{}", topic, payloadSize,
-                    ledgerId, entryId);
-            return null;
-        }
-
-        try {
-            ByteBuf uncompressedPayload = codec.decode(payload, uncompressedSize);
-            return uncompressedPayload;
-        } catch (IOException e) {
-            log.error("[{}] Failed to decompress message with {} at {}:{} : {}", topic,
-                    msgMetadata.getCompression(), ledgerId, entryId, e.getMessage(), e);
-            return null;
-        }
+    public static ByteBuf uncompressPayloadIfNeeded(String topic, MessageMetadata msgMetadata, ByteBuf payload, long ledgerId, long entryId, int maxMessageSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void receiveIndividualMessagesFromBatch(ReferenceCountedMessageMetadata msgMetadata,
-            ByteBuf uncompressedPayload, long ledgerId, long entryId, MessageProcessor processor) {
+    private static void receiveIndividualMessagesFromBatch(ReferenceCountedMessageMetadata msgMetadata, ByteBuf uncompressedPayload, long ledgerId, long entryId, MessageProcessor processor) {
         int batchSize = msgMetadata.getMetadata().getNumMessagesInBatch();
-
         try {
             for (int i = 0; i < batchSize; ++i) {
-               SingleMessageMetadata singleMessageMetadata = LOCAL_SINGLE_MESSAGE_METADATA.get();
-                ByteBuf singleMessagePayload = Commands.deSerializeSingleMessageInBatch(uncompressedPayload,
-                        singleMessageMetadata, i, batchSize);
-
+                SingleMessageMetadata singleMessageMetadata = LOCAL_SINGLE_MESSAGE_METADATA.get();
+                ByteBuf singleMessagePayload = Commands.deSerializeSingleMessageInBatch(uncompressedPayload, singleMessageMetadata, i, batchSize);
                 if (singleMessageMetadata.isCompactedOut()) {
                     // message has been compacted out, so don't send to the user
                     singleMessagePayload.release();
                     continue;
                 }
-
-                processor.process(RawMessageImpl.get(msgMetadata, singleMessageMetadata, singleMessagePayload,
-                        ledgerId, entryId, i));
+                processor.process(RawMessageImpl.get(msgMetadata, singleMessageMetadata, singleMessagePayload, ledgerId, entryId, i));
             }
         } catch (IOException e) {
             log.warn("Unable to obtain messages in batch", e);
         }
     }
-
 }

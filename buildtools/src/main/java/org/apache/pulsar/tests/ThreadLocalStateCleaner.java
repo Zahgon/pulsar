@@ -33,80 +33,52 @@ import org.slf4j.LoggerFactory;
  * Cleans up thread local state for all threads for a given thread local instance.
  */
 public final class ThreadLocalStateCleaner {
+
     private static final Logger LOG = LoggerFactory.getLogger(ThreadLocalStateCleaner.class);
+
     public static final ThreadLocalStateCleaner INSTANCE = new ThreadLocalStateCleaner();
-    private static final Method GET_THREADLOCAL_MAP_METHOD = MethodUtils
-            .getMatchingMethod(ThreadLocal.class, "getMap", Thread.class);
+
+    private static final Method GET_THREADLOCAL_MAP_METHOD = MethodUtils.getMatchingMethod(ThreadLocal.class, "getMap", Thread.class);
 
     static {
         GET_THREADLOCAL_MAP_METHOD.setAccessible(true);
     }
 
     private volatile Method removeThreadlocalMethod;
+
     private volatile Method getThreadlocalEntryMethod;
+
     private volatile Field threadLocalEntryValueField;
 
     // enforce singleton
     private ThreadLocalStateCleaner() {
-
     }
 
     // use reflection to clear the state of the given thread local and thread
-    public <T> void cleanupThreadLocal(ThreadLocal<?> threadLocal, Thread thread,
-                                       BiConsumer<Thread, T> cleanedValueListener) {
-        Objects.nonNull(threadLocal);
-        Objects.nonNull(thread);
-        try {
-            Object threadLocalMap = GET_THREADLOCAL_MAP_METHOD.invoke(threadLocal, thread);
-            if (threadLocalMap != null) {
-                if (cleanedValueListener != null) {
-                    callCleanedValueListener(threadLocal, thread, cleanedValueListener, threadLocalMap);
-                }
-                if (removeThreadlocalMethod == null) {
-                    removeThreadlocalMethod = MethodUtils.getMatchingMethod(
-                            threadLocalMap.getClass(), "remove", ThreadLocal.class);
-                    removeThreadlocalMethod.setAccessible(true);
-                }
-                removeThreadlocalMethod.invoke(threadLocalMap, threadLocal);
-            }
-        } catch (IllegalAccessException | InvocationTargetException e) {
-            LOG.warn("Cannot cleanup thread local", e);
-        }
+    public <T> void cleanupThreadLocal(ThreadLocal<?> threadLocal, Thread thread, BiConsumer<Thread, T> cleanedValueListener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private <T> void callCleanedValueListener(ThreadLocal<?> threadLocal, Thread thread,
-                                              BiConsumer<Thread, T> cleanedValueListener, Object threadLocalMap)
-            throws IllegalAccessException, InvocationTargetException {
+    private <T> void callCleanedValueListener(ThreadLocal<?> threadLocal, Thread thread, BiConsumer<Thread, T> cleanedValueListener, Object threadLocalMap) throws IllegalAccessException, InvocationTargetException {
         T currentValue = getCurrentValue(threadLocal, threadLocalMap);
         if (currentValue != null) {
             cleanedValueListener.accept(thread, currentValue);
         }
     }
 
-    public <T> T getThreadLocalValue(ThreadLocal<?> threadLocal, Thread thread)
-            throws InvocationTargetException, IllegalAccessException {
-        Objects.nonNull(threadLocal);
-        Objects.nonNull(thread);
-        Object threadLocalMap = GET_THREADLOCAL_MAP_METHOD.invoke(threadLocal, thread);
-        if (threadLocalMap != null) {
-            return getCurrentValue(threadLocal, threadLocalMap);
-        } else {
-            return null;
-        }
+    public <T> T getThreadLocalValue(ThreadLocal<?> threadLocal, Thread thread) throws InvocationTargetException, IllegalAccessException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private <T> T getCurrentValue(ThreadLocal<?> threadLocal, Object threadLocalMap) throws IllegalAccessException,
-            InvocationTargetException {
+    private <T> T getCurrentValue(ThreadLocal<?> threadLocal, Object threadLocalMap) throws IllegalAccessException, InvocationTargetException {
         if (getThreadlocalEntryMethod == null) {
-            getThreadlocalEntryMethod = MethodUtils.getMatchingMethod(
-                    threadLocalMap.getClass(), "getEntry", ThreadLocal.class);
+            getThreadlocalEntryMethod = MethodUtils.getMatchingMethod(threadLocalMap.getClass(), "getEntry", ThreadLocal.class);
             getThreadlocalEntryMethod.setAccessible(true);
         }
         Object entry = getThreadlocalEntryMethod.invoke(threadLocalMap, threadLocal);
         if (entry != null) {
             if (threadLocalEntryValueField == null) {
-                threadLocalEntryValueField = FieldUtils.getField(entry.getClass(), "value",
-                        true);
+                threadLocalEntryValueField = FieldUtils.getField(entry.getClass(), "value", true);
             }
             return (T) threadLocalEntryValueField.get(entry);
         }
@@ -115,9 +87,6 @@ public final class ThreadLocalStateCleaner {
 
     // cleanup thread local state on all active threads
     public <T> void cleanupThreadLocal(ThreadLocal<?> threadLocal, BiConsumer<Thread, T> cleanedValueListener) {
-        Objects.nonNull(threadLocal);
-        for (Thread thread : ThreadUtils.getAllThreads()) {
-            cleanupThreadLocal(threadLocal, thread, cleanedValueListener);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -55,17 +55,24 @@ import org.apache.pulsar.io.core.SinkContext;
 public class PulsarSink<T> implements Sink<T> {
 
     private final PulsarClient client;
+
     private final PulsarSinkConfig pulsarSinkConfig;
+
     private final Map<String, String> properties;
+
     private final ClassLoader functionClassLoader;
+
     private ComponentStatsManager stats;
+
     private final ProducerCache producerCache;
 
     @VisibleForTesting
     PulsarSinkProcessor<T> pulsarSinkProcessor;
 
     private final TopicSchema topicSchema;
+
     private Schema<T> schema;
+
     private ProducerBuilderFactory producerBuilderFactory;
 
     private interface PulsarSinkProcessor<T> {
@@ -78,163 +85,83 @@ public class PulsarSink<T> implements Sink<T> {
     }
 
     abstract class PulsarSinkProcessorBase implements PulsarSinkProcessor<T> {
+
         protected Producer<T> getProducer(String destinationTopic, Schema schema) {
-            return getProducer(destinationTopic, schema, null, null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         protected Producer<T> getProducer(String topicName, Schema schema, String producerName, String partitionId) {
-            return producerCache.getOrCreateProducer(ProducerCache.CacheArea.SINK_RECORD_CACHE, topicName, partitionId,
-                    () -> {
-                        Producer<T> producer = createProducer(topicName, schema, producerName);
-                        log.info(
-                                "Initialized producer with name '{}' on topic '{}' with schema {} partitionId {} "
-                                        + "-> {}",
-                                producerName, topicName, schema, partitionId, producer);
-                        return producer;
-                    });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() throws Exception {
-            // no op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Function<Throwable, Void> getPublishErrorHandler(AbstractSinkRecord<T> record, boolean failSource) {
-
-            return throwable -> {
-                Record<?> srcRecord = record.getSourceRecord();
-                if (failSource) {
-                    srcRecord.fail();
-                }
-
-                String topic = record.getDestinationTopic().orElse(pulsarSinkConfig.getTopic());
-
-                String errorMsg;
-                if (srcRecord instanceof PulsarRecord) {
-                    errorMsg = String.format("Failed to publish to topic [%s] with error [%s] with src message id [%s]",
-                            topic, throwable.getMessage(), ((PulsarRecord) srcRecord).getMessageId());
-                } else {
-                    errorMsg = String.format("Failed to publish to topic [%s] with error [%s]", topic,
-                            throwable.getMessage());
-                    if (record.getRecordSequence().isPresent()) {
-                        errorMsg = String.format(errorMsg + " with src sequence id [%s]",
-                                record.getRecordSequence().get());
-                    }
-                }
-                log.error(errorMsg);
-                stats.incrSinkExceptions(new Exception(errorMsg));
-                return null;
-            };
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @VisibleForTesting
     class PulsarSinkAtMostOnceProcessor extends PulsarSinkProcessorBase {
+
         public PulsarSinkAtMostOnceProcessor() {
             if (!(schema instanceof AutoConsumeSchema)) {
                 // initialize default topic
                 getProducer(pulsarSinkConfig.getTopic(), schema);
             } else {
                 if (log.isDebugEnabled()) {
-                    log.debug("The Pulsar producer is not initialized until the first record is"
-                        + " published for `AUTO_CONSUME` schema.");
+                    log.debug("The Pulsar producer is not initialized until the first record is" + " published for `AUTO_CONSUME` schema.");
                 }
             }
         }
 
         @Override
         public TypedMessageBuilder<T> newMessage(AbstractSinkRecord<T> record) {
-            Schema<T> schemaToWrite = record.getSchema();
-            if (!record.shouldSetSchema()) {
-                // we are receiving data directly from another Pulsar topic
-                // and the Function return type is not a Record
-                // we must use the destination topic schema
-                schemaToWrite = schema;
-            }
-
-            if (schemaToWrite != null) {
-                return getProducer(record
-                        .getDestinationTopic()
-                        .orElse(pulsarSinkConfig.getTopic()), schemaToWrite)
-                        .newMessage(schemaToWrite);
-            } else {
-                return getProducer(record
-                        .getDestinationTopic()
-                        .orElse(pulsarSinkConfig.getTopic()), null)
-                        .newMessage();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void sendOutputMessage(TypedMessageBuilder<T> msg, AbstractSinkRecord<T> record) {
-            msg.sendAsync().thenAccept(messageId -> {
-                //no op
-            }).exceptionally(getPublishErrorHandler(record, false));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @VisibleForTesting
     class PulsarSinkAtLeastOnceProcessor extends PulsarSinkAtMostOnceProcessor {
+
         @Override
         public void sendOutputMessage(TypedMessageBuilder<T> msg, AbstractSinkRecord<T> record) {
-            msg.sendAsync()
-                    .thenAccept(messageId -> record.ack())
-                    .exceptionally(getPublishErrorHandler(record, true));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @VisibleForTesting
     class PulsarSinkManualProcessor extends PulsarSinkAtMostOnceProcessor {
+
         @Override
         public void sendOutputMessage(TypedMessageBuilder<T> msg, AbstractSinkRecord<T> record) {
-            super.sendOutputMessage(msg, record);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @VisibleForTesting
     class PulsarSinkEffectivelyOnceProcessor extends PulsarSinkProcessorBase {
+
         @Override
         public TypedMessageBuilder<T> newMessage(AbstractSinkRecord<T> record) {
-            if (!record.getPartitionId().isPresent()) {
-                throw new RuntimeException(
-                        "PartitionId needs to be specified for every record while in Effectively-once mode");
-            }
-            Schema<T> schemaToWrite = record.getSchema();
-            if (!record.shouldSetSchema()) {
-                // we are receiving data directly from another Pulsar topic
-                // and the Function return type is not a Record
-                // we must use the destination topic schema
-                schemaToWrite = schema;
-            }
-            String topicName = record.getDestinationTopic().orElse(pulsarSinkConfig.getTopic());
-            String partitionId = record.getPartitionId().get();
-            String producerName = partitionId;
-            Producer<T> producer = getProducer(topicName, schemaToWrite, producerName, partitionId);
-            if (schemaToWrite != null) {
-                return producer.newMessage(schemaToWrite);
-            } else {
-                return producer.newMessage();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void sendOutputMessage(TypedMessageBuilder<T> msg, AbstractSinkRecord<T> record) {
-
-            if (!record.getRecordSequence().isPresent()) {
-                throw new RuntimeException(
-                        "RecordSequence needs to be specified for every record while in Effectively-once mode");
-            }
-
-            // assign sequence id to output message for idempotent producing
-            msg.sequenceId(record.getRecordSequence().get());
-            CompletableFuture<MessageId> future = msg.sendAsync();
-
-            future.thenAccept(messageId -> record.ack()).exceptionally(getPublishErrorHandler(record, true));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public PulsarSink(PulsarClient client, PulsarSinkConfig pulsarSinkConfig, Map<String, String> properties,
-                      ComponentStatsManager stats, ClassLoader functionClassLoader, ProducerCache producerCache) {
+    public PulsarSink(PulsarClient client, PulsarSinkConfig pulsarSinkConfig, Map<String, String> properties, ComponentStatsManager stats, ClassLoader functionClassLoader, ProducerCache producerCache) {
         this.client = client;
         this.pulsarSinkConfig = pulsarSinkConfig;
         this.topicSchema = new TopicSchema(client, functionClassLoader);
@@ -246,119 +173,26 @@ public class PulsarSink<T> implements Sink<T> {
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        log.info("Opening pulsar sink with config: {}", pulsarSinkConfig);
-
-        schema = initializeSchema();
-        if (schema == null) {
-            log.info("Since output type is null, not creating any real sink");
-            return;
-        }
-        producerBuilderFactory =
-                new ProducerBuilderFactory(client, pulsarSinkConfig.getProducerConfig(), functionClassLoader, null);
-
-        FunctionConfig.ProcessingGuarantees processingGuarantees = this.pulsarSinkConfig.getProcessingGuarantees();
-        switch (processingGuarantees) {
-            case ATMOST_ONCE:
-                this.pulsarSinkProcessor = new PulsarSinkAtMostOnceProcessor();
-                break;
-            case ATLEAST_ONCE:
-                this.pulsarSinkProcessor = new PulsarSinkAtLeastOnceProcessor();
-                break;
-            case EFFECTIVELY_ONCE:
-                this.pulsarSinkProcessor = new PulsarSinkEffectivelyOnceProcessor();
-                break;
-            case MANUAL:
-                this.pulsarSinkProcessor = new PulsarSinkManualProcessor();
-                break;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<T> record) {
-        AbstractSinkRecord<T> sinkRecord = (AbstractSinkRecord<T>) record;
-        TypedMessageBuilder<T> msg = pulsarSinkProcessor.newMessage(sinkRecord);
-
-        if (record.getKey().isPresent() && !(record.getSchema() instanceof KeyValueSchema
-                && ((KeyValueSchema) record.getSchema()).getKeyValueEncodingType() == KeyValueEncodingType.SEPARATED)) {
-            msg.key(record.getKey().get());
-        }
-
-        msg.value(record.getValue());
-
-        if (!record.getProperties().isEmpty()
-            && (sinkRecord.shouldAlwaysSetMessageProperties() || pulsarSinkConfig.isForwardSourceMessageProperty())) {
-            msg.properties(record.getProperties());
-        }
-
-        if (sinkRecord.getSourceRecord() instanceof PulsarRecord) {
-            PulsarRecord<T> pulsarRecord = (PulsarRecord<T>) sinkRecord.getSourceRecord();
-            // forward user properties to sink-topic
-            msg.property("__pfn_input_topic__", pulsarRecord.getTopicName().get())
-                    .property("__pfn_input_msg_id__",
-                            new String(Base64.getEncoder().encode(pulsarRecord.getMessageId().toByteArray()),
-                                    StandardCharsets.UTF_8));
-        } else {
-            // It is coming from some source
-            Optional<Long> eventTime = sinkRecord.getSourceRecord().getEventTime();
-            eventTime.ifPresent(msg::eventTime);
-        }
-
-        pulsarSinkProcessor.sendOutputMessage(msg, sinkRecord);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (this.pulsarSinkProcessor != null) {
-            this.pulsarSinkProcessor.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Producer<T> createProducer(String topicName, Schema<T> schema, String producerName) {
-        Schema<T> schemaToUse = schema != null ? schema : this.schema;
-        try {
-            log.info("Initializing producer {} on topic {} with schema {}", producerName, topicName, schemaToUse);
-            return producerBuilderFactory.createProducerBuilder(topicName, schemaToUse, producerName)
-                    .properties(properties)
-                    .create();
-        } catch (PulsarClientException e) {
-            throw new RuntimeException("Failed to create Producer for topic " + topicName
-                    + " producerName " + producerName + " schema " + schemaToUse, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @VisibleForTesting
     Schema<T> initializeSchema() throws ClassNotFoundException {
-        if (StringUtils.isEmpty(this.pulsarSinkConfig.getTypeClassName())) {
-            return (Schema<T>) Schema.BYTES;
-        }
-
-        Class<?> typeArg = Reflections.loadClass(this.pulsarSinkConfig.getTypeClassName(), functionClassLoader);
-        if (Void.class.equals(typeArg)) {
-            // return type is 'void', so there's no schema to check
-            return null;
-        }
-        ConsumerConfig consumerConfig = new ConsumerConfig();
-        consumerConfig.setSchemaProperties(pulsarSinkConfig.getSchemaProperties());
-        if (!StringUtils.isEmpty(pulsarSinkConfig.getSchemaType())) {
-            if (GenericRecord.class.isAssignableFrom(typeArg)) {
-                consumerConfig.setSchemaType(SchemaType.AUTO_CONSUME.toString());
-                SchemaType configuredSchemaType = SchemaType.valueOf(pulsarSinkConfig.getSchemaType());
-                if (SchemaType.AUTO_CONSUME != configuredSchemaType) {
-                    log.info("The configured schema type {} is not able to write GenericRecords."
-                        + " So overwrite the schema type to be {}", configuredSchemaType, SchemaType.AUTO_CONSUME);
-                }
-            } else {
-                consumerConfig.setSchemaType(pulsarSinkConfig.getSchemaType());
-            }
-            return (Schema<T>) topicSchema.getSchema(pulsarSinkConfig.getTopic(), typeArg,
-                    consumerConfig, false);
-        } else {
-            consumerConfig.setSchemaType(pulsarSinkConfig.getSerdeClassName());
-            return (Schema<T>) topicSchema.getSchema(pulsarSinkConfig.getTopic(), typeArg,
-                    consumerConfig, false, functionClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-
 }

@@ -36,19 +36,19 @@ public final class BookiesClusterInfoImpl implements BookiesClusterInfo {
     private List<RawBookieInfo> bookies;
 
     public static BookiesClusterInfoImplBuilder builder() {
-        return new BookiesClusterInfoImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static class BookiesClusterInfoImplBuilder implements BookiesClusterInfo.Builder{
+    public static class BookiesClusterInfoImplBuilder implements BookiesClusterInfo.Builder {
+
         private List<RawBookieInfo> bookies;
 
         public BookiesClusterInfoImplBuilder bookies(List<RawBookieInfo> bookies) {
-            this.bookies = bookies;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BookiesClusterInfoImpl build() {
-            return new BookiesClusterInfoImpl(bookies);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -37,9 +37,13 @@ import org.apache.pulsar.common.policies.data.NamespaceIsolationPolicyUnloadScop
 public class NamespaceIsolationPolicyImpl implements NamespaceIsolationPolicy {
 
     private List<String> namespaces;
+
     private List<String> primary;
+
     private List<String> secondary;
+
     private AutoFailoverPolicy autoFailoverPolicy;
+
     private NamespaceIsolationPolicyUnloadScope unloadScope;
 
     private boolean matchNamespaces(String fqnn) {
@@ -71,41 +75,32 @@ public class NamespaceIsolationPolicyImpl implements NamespaceIsolationPolicy {
 
     @Override
     public List<String> getPrimaryBrokers() {
-        return this.primary;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getSecondaryBrokers() {
-        return this.secondary;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public NamespaceIsolationPolicyUnloadScope getUnloadScope() {
-        return this.unloadScope;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<URL> findPrimaryBrokers(List<URL> availableBrokers, NamespaceName namespace) {
-        if (!this.matchNamespaces(namespace.toString())) {
-            throw new IllegalArgumentException("Namespace " + namespace.toString() + " does not match policy");
-        }
-        // find the available brokers that matches primary brokers regex list
-        return this.getMatchedBrokers(this.primary, availableBrokers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<URL> findSecondaryBrokers(List<URL> availableBrokers, NamespaceName namespace) {
-        if (!this.matchNamespaces(namespace.toString())) {
-            throw new IllegalArgumentException("Namespace " + namespace.toString() + " does not match policy");
-        }
-        // find the available brokers that matches primary brokers regex list
-        return this.getMatchedBrokers(this.secondary, availableBrokers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldFallback(SortedSet<BrokerStatus> primaryBrokers) {
-        // TODO Auto-generated method stub
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean matchesBrokerRegex(List<String> brkRegexList, String broker) {
@@ -119,61 +114,45 @@ public class NamespaceIsolationPolicyImpl implements NamespaceIsolationPolicy {
 
     @Override
     public boolean isPrimaryBroker(String broker) {
-        return this.matchesBrokerRegex(this.primary, broker);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isSecondaryBroker(String broker) {
-        return this.matchesBrokerRegex(this.secondary, broker);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(namespaces, primary, secondary,
-            autoFailoverPolicy);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof NamespaceIsolationPolicyImpl) {
-            NamespaceIsolationPolicyImpl other = (NamespaceIsolationPolicyImpl) obj;
-            return Objects.equals(this.namespaces, other.namespaces) && Objects.equals(this.primary, other.primary)
-                    && Objects.equals(this.secondary, other.secondary)
-                    && Objects.equals(this.autoFailoverPolicy, other.autoFailoverPolicy);
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SortedSet<BrokerStatus> getAvailablePrimaryBrokers(SortedSet<BrokerStatus> primaryCandidates) {
-        SortedSet<BrokerStatus> availablePrimaries = new TreeSet<BrokerStatus>();
-        for (BrokerStatus status : primaryCandidates) {
-            if (this.autoFailoverPolicy.isBrokerAvailable(status)) {
-                availablePrimaries.add(status);
-            }
-        }
-        return availablePrimaries;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldFailover(SortedSet<BrokerStatus> brokerStatus) {
-        return this.autoFailoverPolicy.shouldFailoverToSecondary(brokerStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean shouldFailover(int totalPrimaryResourceUnits) {
-        return this.autoFailoverPolicy.shouldFailoverToSecondary(totalPrimaryResourceUnits);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isPrimaryBrokerAvailable(BrokerStatus brkStatus) {
-        return this.isPrimaryBroker(brkStatus.getBrokerAddress())
-                && this.autoFailoverPolicy.isBrokerAvailable(brkStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return String.format("namespaces=%s primary=%s secondary=%s auto_failover_policy=%s", namespaces, primary,
-                secondary, autoFailoverPolicy);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,6 +30,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class InMemoryDelayedDeliveryTrackerFactory implements DelayedDeliveryTrackerFactory {
+
     private static final Logger log = LoggerFactory.getLogger(InMemoryDelayedDeliveryTrackerFactory.class);
 
     private Timer timer;
@@ -42,40 +43,21 @@ public class InMemoryDelayedDeliveryTrackerFactory implements DelayedDeliveryTra
 
     @Override
     public void initialize(PulsarService pulsarService) {
-        ServiceConfiguration config = pulsarService.getConfig();
-        this.timer = new HashedWheelTimer(new DefaultThreadFactory("pulsar-delayed-delivery"),
-                config.getDelayedDeliveryTickTimeMillis(), TimeUnit.MILLISECONDS);
-        this.tickTimeMillis = config.getDelayedDeliveryTickTimeMillis();
-        this.isDelayedDeliveryDeliverAtTimeStrict = config.isDelayedDeliveryDeliverAtTimeStrict();
-        this.fixedDelayDetectionLookahead = config.getDelayedDeliveryFixedDelayDetectionLookahead();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DelayedDeliveryTracker newTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher) {
-        String topicName = dispatcher.getTopic().getName();
-        String subscriptionName = dispatcher.getSubscription().getName();
-        DelayedDeliveryTracker tracker =  DelayedDeliveryTracker.DISABLE;
-        try {
-            tracker = newTracker0(dispatcher);
-        } catch (Exception e) {
-            // it should never go here
-            log.warn("Failed to create InMemoryDelayedDeliveryTracker, topic {}, subscription {}",
-                    topicName, subscriptionName, e);
-        }
-        return tracker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     InMemoryDelayedDeliveryTracker newTracker0(AbstractPersistentDispatcherMultipleConsumers dispatcher) {
-        return new InMemoryDelayedDeliveryTracker(dispatcher, timer, tickTimeMillis,
-                isDelayedDeliveryDeliverAtTimeStrict, fixedDelayDetectionLookahead);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (timer != null) {
-            timer.stop();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

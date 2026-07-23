@@ -30,32 +30,41 @@ import org.apache.pulsar.broker.transaction.pendingack.PendingAckHandleStats;
 import org.apache.pulsar.common.naming.TopicName;
 
 public class PendingAckHandleStatsImpl implements PendingAckHandleStats {
+
     private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
+
     private static Counter commitTxnCounter;
+
     private static Counter abortTxnCounter;
+
     private static Summary commitTxnLatency;
+
     private static boolean exposeTopicLevelMetrics0;
 
     private final String[] labelSucceed;
+
     private final String[] labelFailed;
+
     private final String[] commitLatencyLabel;
 
     private final String topic;
+
     private final String subscription;
 
     private final LongAdder commitTxnSucceedCounter = new LongAdder();
+
     private final LongAdder commitTxnFailedCounter = new LongAdder();
+
     private final LongAdder abortTxnSucceedCounter = new LongAdder();
+
     private final LongAdder abortTxnFailedCounter = new LongAdder();
 
     private volatile PendingAckHandleAttributes attributes = null;
-    private static final AtomicReferenceFieldUpdater<PendingAckHandleStatsImpl, PendingAckHandleAttributes>
-            ATTRIBUTES_UPDATER = AtomicReferenceFieldUpdater.newUpdater(
-                    PendingAckHandleStatsImpl.class, PendingAckHandleAttributes.class, "attributes");
+
+    private static final AtomicReferenceFieldUpdater<PendingAckHandleStatsImpl, PendingAckHandleAttributes> ATTRIBUTES_UPDATER = AtomicReferenceFieldUpdater.newUpdater(PendingAckHandleStatsImpl.class, PendingAckHandleAttributes.class, "attributes");
 
     public PendingAckHandleStatsImpl(String topic, String subscription, boolean exposeTopicLevelMetrics) {
         initialize(exposeTopicLevelMetrics);
-
         String namespace;
         if (StringUtils.isBlank(topic)) {
             namespace = topic = "unknown";
@@ -66,106 +75,54 @@ public class PendingAckHandleStatsImpl implements PendingAckHandleStats {
                 namespace = "unknown";
             }
         }
-
         this.topic = topic;
         this.subscription = subscription;
-
-        labelSucceed = exposeTopicLevelMetrics0
-                ? new String[]{namespace, topic, subscription, "succeed"} : new String[]{namespace, "succeed"};
-        labelFailed = exposeTopicLevelMetrics0
-                ? new String[]{namespace, topic, subscription, "failed"} : new String[]{namespace, "failed"};
-        commitLatencyLabel = exposeTopicLevelMetrics0
-                ? new String[]{namespace, topic, subscription} : new String[]{namespace};
+        labelSucceed = exposeTopicLevelMetrics0 ? new String[] { namespace, topic, subscription, "succeed" } : new String[] { namespace, "succeed" };
+        labelFailed = exposeTopicLevelMetrics0 ? new String[] { namespace, topic, subscription, "failed" } : new String[] { namespace, "failed" };
+        commitLatencyLabel = exposeTopicLevelMetrics0 ? new String[] { namespace, topic, subscription } : new String[] { namespace };
     }
 
     @Override
     public void recordCommitTxn(boolean success, long nanos) {
-        String[] labels;
-        LongAdder counter;
-        if (success) {
-            labels = labelSucceed;
-            counter = commitTxnSucceedCounter;
-            commitTxnLatency.labels(commitLatencyLabel).observe(TimeUnit.NANOSECONDS.toMicros(nanos));
-        } else {
-            labels = labelFailed;
-            counter = commitTxnFailedCounter;
-        }
-        commitTxnCounter.labels(labels).inc();
-        counter.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordAbortTxn(boolean success) {
-        abortTxnCounter.labels(success ? labelSucceed : labelFailed).inc();
-        var counter = success ? abortTxnSucceedCounter : abortTxnFailedCounter;
-        counter.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (exposeTopicLevelMetrics0) {
-            commitTxnCounter.remove(this.labelSucceed);
-            commitTxnCounter.remove(this.labelFailed);
-            abortTxnCounter.remove(this.labelSucceed);
-            abortTxnCounter.remove(this.labelFailed);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCommitSuccessCount() {
-        return commitTxnSucceedCounter.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCommitFailedCount() {
-        return commitTxnFailedCounter.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAbortSuccessCount() {
-        return abortTxnSucceedCounter.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAbortFailedCount() {
-        return abortTxnFailedCounter.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PendingAckHandleAttributes getAttributes() {
-        if (attributes != null) {
-            return attributes;
-        }
-        return ATTRIBUTES_UPDATER.updateAndGet(PendingAckHandleStatsImpl.this,
-                old -> old != null ? old : new PendingAckHandleAttributes(topic, subscription));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void initialize(boolean exposeTopicLevelMetrics) {
-        if (INITIALIZED.compareAndSet(false, true)) {
-            exposeTopicLevelMetrics0 = exposeTopicLevelMetrics;
-
-            String[] labelNames = exposeTopicLevelMetrics
-                    ? new String[]{"namespace", "topic", "subscription", "status"}
-                    : new String[]{"namespace", "status"};
-
-            commitTxnCounter = Counter
-                    .build("pulsar_txn_tp_committed_count", "-")
-                    .labelNames(labelNames)
-                    .register();
-
-            abortTxnCounter = Counter
-                    .build("pulsar_txn_tp_aborted_count", "-")
-                    .labelNames(labelNames)
-                    .register();
-
-            commitTxnLatency = Summary.build("pulsar_txn_tp_commit_latency", "-")
-                    .quantile(0.5, 0.01)
-                    .quantile(0.9, 0.01)
-                    .quantile(0.99, 0.01)
-                    .quantile(0.999, 0.01)
-                    .labelNames(exposeTopicLevelMetrics
-                            ? new String[]{"namespace", "topic", "subscription"} : new String[]{"namespace"})
-                    .register();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

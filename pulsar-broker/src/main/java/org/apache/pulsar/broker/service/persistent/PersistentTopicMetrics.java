@@ -29,32 +29,37 @@ public class PersistentTopicMetrics {
     private final TransactionBufferClientMetrics transactionBufferClientMetrics = new TransactionBufferClientMetrics();
 
     public static class BacklogQuotaMetrics {
+
         private final LongAdder timeBasedBacklogQuotaExceededEvictionCount = new LongAdder();
+
         private final LongAdder sizeBasedBacklogQuotaExceededEvictionCount = new LongAdder();
 
         public void recordTimeBasedBacklogEviction() {
-            timeBasedBacklogQuotaExceededEvictionCount.increment();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void recordSizeBasedBacklogEviction() {
-            sizeBasedBacklogQuotaExceededEvictionCount.increment();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getSizeBasedBacklogQuotaExceededEvictionCount() {
-            return sizeBasedBacklogQuotaExceededEvictionCount.longValue();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getTimeBasedBacklogQuotaExceededEvictionCount() {
-            return timeBasedBacklogQuotaExceededEvictionCount.longValue();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Getter
     public static class TransactionBufferClientMetrics {
+
         private final LongAdder commitSucceededCount = new LongAdder();
+
         private final LongAdder commitFailedCount = new LongAdder();
 
         private final LongAdder abortSucceededCount = new LongAdder();
+
         private final LongAdder abortFailedCount = new LongAdder();
     }
 }

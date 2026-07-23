@@ -34,8 +34,7 @@ public interface SchemaRegistry extends AutoCloseable {
 
     CompletableFuture<List<CompletableFuture<SchemaAndMetadata>>> getAllSchemas(String schemaId);
 
-    CompletableFuture<SchemaVersion> putSchemaIfAbsent(String schemaId, SchemaData schema,
-                                                       SchemaCompatibilityStrategy strategy);
+    CompletableFuture<SchemaVersion> putSchemaIfAbsent(String schemaId, SchemaData schema, SchemaCompatibilityStrategy strategy);
 
     CompletableFuture<SchemaVersion> deleteSchema(String schemaId, String user, boolean force);
 
@@ -43,27 +42,26 @@ public interface SchemaRegistry extends AutoCloseable {
 
     CompletableFuture<SchemaVersion> deleteSchemaStorage(String schemaId, boolean forcefully);
 
-    CompletableFuture<Boolean> isCompatible(String schemaId, SchemaData schema,
-                                            SchemaCompatibilityStrategy strategy);
+    CompletableFuture<Boolean> isCompatible(String schemaId, SchemaData schema, SchemaCompatibilityStrategy strategy);
 
-    CompletableFuture<Void> checkCompatible(String schemaId, SchemaData schema,
-                                                             SchemaCompatibilityStrategy strategy);
+    CompletableFuture<Void> checkCompatible(String schemaId, SchemaData schema, SchemaCompatibilityStrategy strategy);
 
     CompletableFuture<List<SchemaAndMetadata>> trimDeletedSchemaAndGetList(String schemaId);
 
     CompletableFuture<Long> findSchemaVersion(String schemaId, SchemaData schemaData);
 
-    CompletableFuture<Void> checkConsumerCompatibility(String schemaId, SchemaData schemaData,
-                                                       SchemaCompatibilityStrategy strategy);
+    CompletableFuture<Void> checkConsumerCompatibility(String schemaId, SchemaData schemaData, SchemaCompatibilityStrategy strategy);
 
-    CompletableFuture<SchemaVersion> getSchemaVersionBySchemaData(List<SchemaAndMetadata> schemaAndMetadataList,
-                                                                  SchemaData schemaData);
+    CompletableFuture<SchemaVersion> getSchemaVersionBySchemaData(List<SchemaAndMetadata> schemaAndMetadataList, SchemaData schemaData);
 
     SchemaVersion versionFromBytes(byte[] version);
 
     class SchemaAndMetadata {
+
         public final String id;
+
         public final SchemaData schema;
+
         public final SchemaVersion version;
 
         SchemaAndMetadata(String id, SchemaData schema, SchemaVersion version) {
@@ -74,31 +72,17 @@ public interface SchemaRegistry extends AutoCloseable {
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (o == null || getClass() != o.getClass()) {
-                return false;
-            }
-            SchemaAndMetadata that = (SchemaAndMetadata) o;
-            return version == that.version
-                    && Objects.equals(id, that.id)
-                    && Objects.equals(schema, that.schema);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(id, schema, version);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return MoreObjects.toStringHelper(this)
-                .add("id", id)
-                .add("schema", schema)
-                .add("version", version)
-                .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

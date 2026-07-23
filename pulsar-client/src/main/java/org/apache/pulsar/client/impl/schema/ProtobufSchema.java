@@ -48,10 +48,15 @@ public class ProtobufSchema<T extends Message> extends AvroBaseStructSchema<T> {
     @Getter
     @AllArgsConstructor
     public static class ProtoBufParsingInfo {
+
         private final int number;
+
         private final String name;
+
         private final String type;
+
         private final String label;
+
         // For future nested fields
         private final Map<String, Object> definition;
     }
@@ -74,14 +79,12 @@ public class ProtobufSchema<T extends Message> extends AvroBaseStructSchema<T> {
     private String getParsingInfo(T protoMessageInstance) {
         List<ProtoBufParsingInfo> protoBufParsingInfos = new LinkedList<>();
         protoMessageInstance.getDescriptorForType().getFields().forEach(new Consumer<Descriptors.FieldDescriptor>() {
+
             @Override
             public void accept(Descriptors.FieldDescriptor fieldDescriptor) {
-                protoBufParsingInfos.add(new ProtoBufParsingInfo(fieldDescriptor.getNumber(),
-                        fieldDescriptor.getName(), fieldDescriptor.getType().name(),
-                        fieldDescriptor.toProto().getLabel().name(), null));
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
-
         try {
             return ObjectMapperFactory.getMapperWithIncludeAlways().writer().writeValueAsString(protoBufParsingInfos);
         } catch (JsonProcessingException e) {
@@ -90,39 +93,18 @@ public class ProtobufSchema<T extends Message> extends AvroBaseStructSchema<T> {
     }
 
     public static <T extends Message> ProtobufSchema<T> of(Class<T> pojo) {
-        return of(pojo, new HashMap<>());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ProtobufSchema ofGenericClass(Class<T> pojo, Map<String, String> properties) {
-        SchemaDefinition<T> schemaDefinition = SchemaDefinition.<T>builder().withPojo(pojo)
-                .withProperties(properties).build();
-        return ProtobufSchema.of(schemaDefinition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ProtobufSchema of(SchemaDefinition<T> schemaDefinition) {
-        Class<T> pojo = schemaDefinition.getPojo();
-
-        if (!Message.class.isAssignableFrom(pojo)) {
-            throw new IllegalArgumentException(Message.class.getName()
-                    + " is not assignable from " + pojo.getName());
-        }
-
-            SchemaInfo schemaInfo = SchemaInfoImpl.builder()
-                    .schema(createProtobufAvroSchema(schemaDefinition.getPojo()).toString().getBytes(UTF_8))
-                    .type(SchemaType.PROTOBUF)
-                    .name("")
-                    .properties(schemaDefinition.getProperties())
-                    .build();
-
-        try {
-            return new ProtobufSchema(schemaInfo,
-                (Message) pojo.getMethod("getDefaultInstance").invoke(null));
-        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
-            throw new IllegalArgumentException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T extends Message> ProtobufSchema<T> of(Class<T> pojo, Map<String, String> properties) {
-        return ofGenericClass(pojo, properties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -26,7 +26,9 @@ import static com.google.common.base.Preconditions.checkArgument;
  * <p>This class is not thread safe and the items are stored in direct memory.
  */
 public class TripleLongPriorityQueue implements AutoCloseable {
+
     private static final int DEFAULT_INITIAL_CAPACITY = 16;
+
     private static final float DEFAULT_SHRINK_FACTOR = 0.5f;
 
     // Each item is composed of 3 longs
@@ -73,100 +75,45 @@ public class TripleLongPriorityQueue implements AutoCloseable {
         this(initialCapacity, DEFAULT_SHRINK_FACTOR);
     }
 
-    /**
-     * Close the priority queue and free the memory associated.
-     */
     @Override
     public void close() {
-        array.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a tuple of 3 long items to the priority queue.
-     *
-     * @param n1
-     * @param n2
-     * @param n3
-     */
     public void add(long n1, long n2, long n3) {
-        long arrayIdx = tuplesCount * ITEMS_COUNT;
-        if ((arrayIdx + 2) >= array.getCapacity()) {
-            array.increaseCapacity();
-        }
-
-        put(tuplesCount, n1, n2, n3);
-        siftUp(tuplesCount);
-        ++tuplesCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read the 1st long item in the top tuple in the priority queue.
-     *
-     * <p>The tuple will not be extracted
-     */
     public long peekN1() {
-        checkArgument(tuplesCount != 0);
-        return array.readLong(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read the 2nd long item in the top tuple in the priority queue.
-     *
-     * <p>The tuple will not be extracted
-     */
     public long peekN2() {
-        checkArgument(tuplesCount != 0);
-        return array.readLong(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read the 3rd long item in the top tuple in the priority queue.
-     *
-     * <p>The tuple will not be extracted
-     */
     public long peekN3() {
-        checkArgument(tuplesCount != 0);
-        return array.readLong(2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes the first item from the queue.
-     */
     public void pop() {
-        checkArgument(tuplesCount != 0);
-        swap(0, tuplesCount - 1);
-        tuplesCount--;
-        siftDown(0);
-        shrinkCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether the priority queue is empty.
-     */
     public boolean isEmpty() {
-        return tuplesCount == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of tuples in the priority queue.
-     */
     public long size() {
-        return tuplesCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The amount of memory used to back the priority queue.
-     */
     public long bytesCapacity() {
-        return array.bytesCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clear all items.
-     */
     public void clear() {
-        this.tuplesCount = 0;
-        shrinkCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void shrinkCapacity() {
@@ -175,14 +122,12 @@ public class TripleLongPriorityQueue implements AutoCloseable {
             if (sizeToShrink == 0) {
                 return;
             }
-
             long newCapacity;
             if (array.getCapacity() - sizeToShrink <= array.getInitialCapacity()) {
                 newCapacity = array.getInitialCapacity();
             } else {
                 newCapacity = array.getCapacity() - sizeToShrink;
             }
-
             array.shrink(newCapacity);
             this.shrinkThreshold = (long) (array.getCapacity() / (double) ITEMS_COUNT * shrinkFactor);
         }
@@ -194,7 +139,6 @@ public class TripleLongPriorityQueue implements AutoCloseable {
             if (compare(tupleIdx, parentIdx) >= 0) {
                 break;
             }
-
             swap(tupleIdx, parentIdx);
             tupleIdx = parentIdx;
         }
@@ -205,21 +149,16 @@ public class TripleLongPriorityQueue implements AutoCloseable {
         while (tupleIdx < half) {
             long left = 2 * tupleIdx + 1;
             long right = 2 * tupleIdx + 2;
-
             long swapIdx = tupleIdx;
-
             if (compare(tupleIdx, left) > 0) {
                 swapIdx = left;
             }
-
             if (right < tuplesCount && compare(swapIdx, right) > 0) {
                 swapIdx = right;
             }
-
             if (swapIdx == tupleIdx) {
                 return;
             }
-
             swap(tupleIdx, swapIdx);
             tupleIdx = swapIdx;
         }
@@ -235,32 +174,26 @@ public class TripleLongPriorityQueue implements AutoCloseable {
     private int compare(long tupleIdx1, long tupleIdx2) {
         long idx1 = tupleIdx1 * ITEMS_COUNT;
         long idx2 = tupleIdx2 * ITEMS_COUNT;
-
         int c1 = Long.compare(array.readLong(idx1), array.readLong(idx2));
         if (c1 != 0) {
             return c1;
         }
-
         int c2 = Long.compare(array.readLong(idx1 + 1), array.readLong(idx2 + 1));
         if (c2 != 0) {
             return c2;
         }
-
         return Long.compare(array.readLong(idx1 + 2), array.readLong(idx2 + 2));
     }
 
     private void swap(long tupleIdx1, long tupleIdx2) {
         long idx1 = tupleIdx1 * ITEMS_COUNT;
         long idx2 = tupleIdx2 * ITEMS_COUNT;
-
         long tmp1 = array.readLong(idx1);
         long tmp2 = array.readLong(idx1 + 1);
         long tmp3 = array.readLong(idx1 + 2);
-
         array.writeLong(idx1, array.readLong(idx2));
         array.writeLong(idx1 + 1, array.readLong(idx2 + 1));
         array.writeLong(idx1 + 2, array.readLong(idx2 + 2));
-
         array.writeLong(idx2, tmp1);
         array.writeLong(idx2 + 1, tmp2);
         array.writeLong(idx2 + 2, tmp3);

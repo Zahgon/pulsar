@@ -18,7 +18,6 @@
  */
 package org.apache.bookkeeper.mledger.impl;
 
-
 import java.util.Map;
 import java.util.UUID;
 import lombok.ToString;
@@ -26,8 +25,8 @@ import org.apache.bookkeeper.mledger.LedgerOffloader;
 
 @ToString
 public class OffloadSegmentInfoImpl {
-    public OffloadSegmentInfoImpl(UUID uuid, long beginLedgerId, long beginEntryId, String driverName,
-                                  Map<String, String> driverMetadata) {
+
+    public OffloadSegmentInfoImpl(UUID uuid, long beginLedgerId, long beginEntryId, String driverName, Map<String, String> driverMetadata) {
         this.uuid = uuid;
         this.beginLedgerId = beginLedgerId;
         this.beginEntryId = beginEntryId;
@@ -35,27 +34,31 @@ public class OffloadSegmentInfoImpl {
         this.driverMetadata = driverMetadata;
     }
 
-
     public final UUID uuid;
+
     public final long beginLedgerId;
+
     public final long beginEntryId;
+
     public final String driverName;
+
     private volatile long endLedgerId;
+
     private volatile long endEntryId;
+
     volatile boolean closed = false;
+
     public final Map<String, String> driverMetadata;
 
     public boolean isClosed() {
-        return closed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void closeSegment(long endLedger, long endEntry) {
-        this.endLedgerId = endLedger;
-        this.endEntryId = endEntry;
-        this.closed = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public LedgerOffloader.OffloadResult result() {
-        return new LedgerOffloader.OffloadResult(beginLedgerId, beginEntryId, endLedgerId, endEntryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

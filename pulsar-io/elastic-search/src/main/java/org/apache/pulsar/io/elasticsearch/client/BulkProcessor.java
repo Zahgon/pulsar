@@ -33,24 +33,28 @@ public interface BulkProcessor extends Closeable {
     @Builder
     @Getter
     class BulkOperationRequest {
+
         private Record pulsarRecord;
     }
 
     @Builder
     @Getter
     class BulkOperationResult {
+
         private String error;
+
         private String index;
+
         private String documentId;
+
         public boolean isError() {
-            return error != null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     interface Listener {
 
-        void afterBulk(long executionId, List<BulkOperationRequest> bulkOperationList,
-                       List<BulkOperationResult> results);
+        void afterBulk(long executionId, List<BulkOperationRequest> bulkOperationList, List<BulkOperationResult> results);
 
         void afterBulk(long executionId, List<BulkOperationRequest> bulkOperationList, Throwable throwable);
     }
@@ -58,22 +62,30 @@ public interface BulkProcessor extends Closeable {
     @Builder
     @Getter
     class BulkIndexRequest {
+
         private Record record;
+
         private long requestId;
+
         private String index;
+
         private String documentId;
+
         private String documentSource;
     }
 
     @Builder
     @Getter
     class BulkDeleteRequest {
+
         private Record record;
+
         private long requestId;
+
         private String index;
+
         private String documentId;
     }
-
 
     void appendIndexRequest(BulkIndexRequest request) throws IOException;
 

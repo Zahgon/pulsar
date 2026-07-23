@@ -83,12 +83,15 @@ import org.slf4j.LoggerFactory;
 public class Commands {
 
     static final Logger LOG = LoggerFactory.getLogger(Commands.class);
+
     // VisibleForTesting
     static final String ADMIN_RATE_LIMITER_INTERVAL = "zookeeper.admin.rateLimiterIntervalInMS";
-    private static final long rateLimiterInterval =
-            Integer.parseInt(System.getProperty(ADMIN_RATE_LIMITER_INTERVAL, "300000"));
+
+    private static final long rateLimiterInterval = Integer.parseInt(System.getProperty(ADMIN_RATE_LIMITER_INTERVAL, "300000"));
+
     // VisibleForTesting
     static final String AUTH_INFO_SEPARATOR = " ";
+
     // VisibleForTesting
     static final String ROOT_PATH = "/";
 
@@ -96,78 +99,22 @@ public class Commands {
      * Maps command names to Command instances.
      */
     private static Map<String, Command> commands = new HashMap<>();
+
     private static Set<String> primaryNames = new HashSet<>();
 
-    /**
-     * Registers the given command. Registered commands can be run by passing
-     * any of their names to runCommand.
-     */
     public static void registerCommand(Command command) {
-        for (String name : command.getNames()) {
-            Command prev = commands.put(name, command);
-            if (prev != null) {
-                LOG.warn("Re-registering command {} (primary name = {})", name, command.getPrimaryName());
-            }
-        }
-        primaryNames.add(command.getPrimaryName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Run the registered command with name cmdName. Commands should not produce
-     * any exceptions; any (anticipated) errors should be reported in the
-     * "error" entry of the returned map. Likewise, if no command with the given
-     * name is registered, this will be noted in the "error" entry.
-     *
-     * @param cmdName
-     * @param zkServer
-     * @param kwargs   String-valued keyword arguments to the command from HTTP GET request
-     *                 (may be null if command requires no additional arguments)
-     * @param authInfo auth info for auth check
-     *                 (null if command requires no auth check)
-     * @param request  HTTP request
-     * @return Map representing response to command containing at minimum:
-     * - "command" key containing the command's primary name
-     * - "error" key containing a String error message or null if no error
-     */
-    public static CommandResponse runGetCommand(
-            String cmdName,
-            ZooKeeperServer zkServer,
-            Map<String, String> kwargs,
-            String authInfo,
-            HttpServletRequest request) {
-        return runCommand(cmdName, zkServer, kwargs, null, authInfo, request, true);
+    public static CommandResponse runGetCommand(String cmdName, ZooKeeperServer zkServer, Map<String, String> kwargs, String authInfo, HttpServletRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Run the registered command with name cmdName. Commands should not produce
-     * any exceptions; any (anticipated) errors should be reported in the
-     * "error" entry of the returned map. Likewise, if no command with the given
-     * name is registered, this will be noted in the "error" entry.
-     *
-     * @param cmdName
-     * @param zkServer
-     * @param inputStream InputStream from HTTP POST request
-     * @return Map representing response to command containing at minimum:
-     * - "command" key containing the command's primary name
-     * - "error" key containing a String error message or null if no error
-     */
-    public static CommandResponse runPostCommand(
-            String cmdName,
-            ZooKeeperServer zkServer,
-            InputStream inputStream,
-            String authInfo,
-            HttpServletRequest request) {
-        return runCommand(cmdName, zkServer, null, inputStream, authInfo, request, false);
+    public static CommandResponse runPostCommand(String cmdName, ZooKeeperServer zkServer, InputStream inputStream, String authInfo, HttpServletRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static CommandResponse runCommand(
-            String cmdName,
-            ZooKeeperServer zkServer,
-            Map<String, String> kwargs,
-            InputStream inputStream,
-            String authInfo,
-            HttpServletRequest request,
-            boolean isGet) {
+    private static CommandResponse runCommand(String cmdName, ZooKeeperServer zkServer, Map<String, String> kwargs, InputStream inputStream, String authInfo, HttpServletRequest request, boolean isGet) {
         Command command = getCommand(cmdName);
         if (command == null) {
             // set the status code to 200 to keep the current behavior of existing commands
@@ -177,16 +124,13 @@ public class Commands {
         if (command.isServerRequired() && (zkServer == null || !zkServer.isRunning())) {
             // set the status code to 200 to keep the current behavior of existing commands
             LOG.warn("This ZooKeeper instance is not currently serving requests for command");
-            return new CommandResponse(cmdName, "This ZooKeeper instance is not currently serving requests",
-                    HttpServletResponse.SC_OK);
+            return new CommandResponse(cmdName, "This ZooKeeper instance is not currently serving requests", HttpServletResponse.SC_OK);
         }
-
         final AuthRequest authRequest = command.getAuthRequest();
         if (authRequest != null) {
             if (authInfo == null) {
                 LOG.warn("Auth info is missing for command");
-                return new CommandResponse(cmdName, "Auth info is missing for the command",
-                        HttpServletResponse.SC_UNAUTHORIZED);
+                return new CommandResponse(cmdName, "Auth info is missing for the command", HttpServletResponse.SC_UNAUTHORIZED);
             }
             try {
                 final List<Id> ids = handleAuthentication(request, authInfo);
@@ -197,22 +141,19 @@ public class Commands {
                 return new CommandResponse(cmdName, "Not authorized", HttpServletResponse.SC_FORBIDDEN);
             } catch (final Exception e) {
                 LOG.warn("Error occurred during auth for command", e);
-                return new CommandResponse(cmdName, "Error occurred during auth",
-                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                return new CommandResponse(cmdName, "Error occurred during auth", HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             }
         }
         return isGet ? command.runGet(zkServer, kwargs) : command.runPost(zkServer, inputStream);
     }
 
-    private static List<Id> handleAuthentication(final HttpServletRequest request, final String authInfo)
-            throws KeeperException.AuthFailedException {
+    private static List<Id> handleAuthentication(final HttpServletRequest request, final String authInfo) throws KeeperException.AuthFailedException {
         final String[] authData = authInfo.split(AUTH_INFO_SEPARATOR);
         // for IP and x509, auth info only contains the schema and Auth Id will be extracted from HTTP request
         if (authData.length != 1 && authData.length != 2) {
             LOG.warn("Invalid auth info length");
             throw new KeeperException.AuthFailedException();
         }
-
         final String schema = authData[0];
         final ServerAuthenticationProvider authProvider = ProviderRegistry.getServerProvider(schema);
         if (authProvider != null) {
@@ -246,11 +187,7 @@ public class Commands {
      * @throws KeeperException.NoAuthException if one or more perm
      *                                         bits could not be satisfied.
      */
-    private static void handleAuthorization(final ZooKeeperServer zkServer,
-                                            final List<Id> ids,
-                                            final int perm,
-                                            final String path)
-            throws KeeperException.NoNodeException, KeeperException.NoAuthException {
+    private static void handleAuthorization(final ZooKeeperServer zkServer, final List<Id> ids, final int perm, final String path) throws KeeperException.NoNodeException, KeeperException.NoAuthException {
         final DataNode dataNode = zkServer.getZKDatabase().getNode(path);
         if (dataNode == null) {
             throw new KeeperException.NoNodeException(path);
@@ -266,19 +203,12 @@ public class Commands {
         }
     }
 
-    /**
-     * Returns the primary names of all registered commands.
-     */
     public static Set<String> getPrimaryNames() {
-        return primaryNames;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the commands registered under cmdName with registerCommand, or
-     * null if no command is registered with that name.
-     */
     public static Command getCommand(String cmdName) {
-        return commands.get(cmdName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static {
@@ -323,12 +253,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            zkServer.getServerCnxnFactory().resetAllConnectionStats();
-            return response;
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -344,11 +270,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            response.putAll(zkServer.getConf().toMap());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -365,22 +288,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            ServerCnxnFactory serverCnxnFactory = zkServer.getServerCnxnFactory();
-            if (serverCnxnFactory != null) {
-                response.put("connections", serverCnxnFactory.getAllConnectionInfo(false));
-            } else {
-                response.put("connections", Collections.emptyList());
-            }
-            ServerCnxnFactory secureServerCnxnFactory = zkServer.getSecureServerCnxnFactory();
-            if (secureServerCnxnFactory != null) {
-                response.put("secure_connections", secureServerCnxnFactory.getAllConnectionInfo(false));
-            } else {
-                response.put("secure_connections", Collections.emptyList());
-            }
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -394,12 +303,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            response.put("datadir_size", zkServer.getDataDirSize());
-            response.put("logdir_size", zkServer.getLogDirSize());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -420,12 +325,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            response.put("expiry_time_to_session_ids", zkServer.getSessionExpiryMap());
-            response.put("session_id_to_ephemeral_paths", zkServer.getEphemerals());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -439,13 +340,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            for (Entry e : Environment.list()) {
-                response.put(e.getKey(), e.getValue());
-            }
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -459,11 +355,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            response.put("digests", zkServer.getZKDatabase().getDataTree().getDigestLog());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -478,11 +371,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            response.put("tracemask", ZooTrace.getTextTraceLevel());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     public static class InitialConfigurationCommand extends GetCommand {
@@ -493,11 +383,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            response.put("initial_configuration", zkServer.getInitialConfig());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -512,11 +399,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            response.put("read_only", zkServer instanceof ReadOnlyZooKeeperServer);
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -536,13 +420,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            SnapshotInfo info = zkServer.getTxnLogFactory().getLastSnapshotInfo();
-            response.put("zxid", Long.toHexString(info == null ? -1L : info.zxid));
-            response.put("timestamp", info == null ? -1L : info.timestamp);
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -556,19 +435,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            if (zkServer instanceof QuorumZooKeeperServer) {
-                response.put("is_leader", zkServer instanceof LeaderZooKeeperServer);
-                QuorumPeer peer = ((QuorumZooKeeperServer) zkServer).self;
-                response.put("leader_id", peer.getLeaderId());
-                String leaderAddress = peer.getLeaderAddress();
-                response.put("leader_ip", leaderAddress != null ? leaderAddress : "");
-            } else {
-                response.put("error", "server is not initialized");
-            }
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -606,13 +474,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            zkServer.dumpMonitorValues(response::put);
-            ServerMetrics.getMetrics().getMetricsProvider().dump(response::put);
-            return response;
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -626,17 +489,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            if (zkServer instanceof LeaderZooKeeperServer) {
-                Leader leader = ((LeaderZooKeeperServer) zkServer).getLeader();
-                leader.resetObserverConnectionStats();
-            } else if (zkServer instanceof FollowerZooKeeperServer) {
-                Follower follower = ((FollowerZooKeeperServer) zkServer).getFollower();
-                follower.resetObserverConnectionStats();
-            }
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -646,7 +500,9 @@ public class Commands {
      * - "last_zxid": String
      */
     public static class RestoreCommand extends PostCommand {
+
         static final String RESPONSE_DATA_LAST_ZXID = "last_zxid";
+
         static final String ADMIN_RESTORE_ENABLED = "zookeeper.admin.restore.enabled";
 
         private RateLimiter rateLimiter;
@@ -658,46 +514,7 @@ public class Commands {
 
         @Override
         public CommandResponse runPost(final ZooKeeperServer zkServer, final InputStream inputStream) {
-            final CommandResponse response = initializeResponse();
-
-            // check feature flag
-            final boolean restoreEnabled = Boolean.parseBoolean(System.getProperty(ADMIN_RESTORE_ENABLED, "true"));
-            if (!restoreEnabled) {
-                response.setStatusCode(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
-                LOG.warn("Restore command is disabled");
-                return response;
-            }
-
-            if (!zkServer.isSerializeLastProcessedZxidEnabled()) {
-                response.setStatusCode(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                LOG.warn("Restore command requires serializeLastProcessedZxidEnable flag is set to true");
-                return response;
-            }
-
-            if (inputStream == null) {
-                response.setStatusCode(HttpServletResponse.SC_BAD_REQUEST);
-                LOG.warn("InputStream from restore request is null");
-                return response;
-            }
-
-            // check rate limiting
-            if (!rateLimiter.allow()) {
-                response.setStatusCode(HttpStatus.TOO_MANY_REQUESTS_429);
-                ServerMetrics.getMetrics().RESTORE_RATE_LIMITED_COUNT.add(1);
-                LOG.warn("Restore request was rate limited");
-                return response;
-            }
-
-            // restore from snapshot InputStream
-            try {
-                final long lastZxid = zkServer.restoreFromSnapshot(inputStream);
-                response.put(RESPONSE_DATA_LAST_ZXID, lastZxid);
-            } catch (final Exception e) {
-                response.setStatusCode(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                ServerMetrics.getMetrics().RESTORE_ERROR_COUNT.add(1);
-                LOG.warn("Exception occurred when restore snapshot via the restore command", e);
-            }
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -712,9 +529,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            return initializeResponse();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -731,24 +547,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            long traceMask;
-            if (!kwargs.containsKey("traceMask")) {
-                response.put("error", "setTraceMask requires long traceMask argument");
-                return response;
-            }
-            try {
-                traceMask = Long.parseLong(kwargs.get("traceMask"));
-            } catch (NumberFormatException e) {
-                response.put("error", "setTraceMask requires long traceMask argument, got " + kwargs.get("traceMask"));
-                return response;
-            }
-
-            ZooTrace.setTextTraceLevel(traceMask);
-            response.put("tracemask", traceMask);
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -762,9 +562,11 @@ public class Commands {
      * - "snapshot_size": String
      */
     public static class SnapshotCommand extends GetCommand {
+
         static final String REQUEST_QUERY_PARAM_STREAMING = "streaming";
 
         static final String RESPONSE_HEADER_LAST_ZXID = "last_zxid";
+
         static final String RESPONSE_HEADER_SNAPSHOT_SIZE = "snapshot_size";
 
         static final String ADMIN_SNAPSHOT_ENABLED = "zookeeper.admin.snapshot.enabled";
@@ -776,62 +578,10 @@ public class Commands {
             rateLimiter = new RateLimiter(1, rateLimiterInterval, TimeUnit.MICROSECONDS);
         }
 
-        @SuppressFBWarnings(value = "OBL_UNSATISFIED_OBLIGATION",
-                justification = "FileInputStream is passed to CommandResponse and closed in StreamOutputter")
+        @SuppressFBWarnings(value = "OBL_UNSATISFIED_OBLIGATION", justification = "FileInputStream is passed to CommandResponse and closed in StreamOutputter")
         @Override
         public CommandResponse runGet(final ZooKeeperServer zkServer, final Map<String, String> kwargs) {
-            final CommandResponse response = initializeResponse();
-
-            // check feature flag
-            final boolean snapshotEnabled = Boolean.parseBoolean(System.getProperty(ADMIN_SNAPSHOT_ENABLED, "true"));
-            if (!snapshotEnabled) {
-                response.setStatusCode(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
-                LOG.warn("Snapshot command is disabled");
-                return response;
-            }
-
-            if (!zkServer.isSerializeLastProcessedZxidEnabled()) {
-                response.setStatusCode(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                LOG.warn("Snapshot command requires serializeLastProcessedZxidEnable flag is set to true");
-                return response;
-            }
-
-            // check rate limiting
-            if (!rateLimiter.allow()) {
-                response.setStatusCode(HttpStatus.TOO_MANY_REQUESTS_429);
-                ServerMetrics.getMetrics().SNAPSHOT_RATE_LIMITED_COUNT.add(1);
-                LOG.warn("Snapshot request was rate limited");
-                return response;
-            }
-
-            // check the streaming query param
-            boolean streaming = true;
-            if (kwargs.containsKey(REQUEST_QUERY_PARAM_STREAMING)) {
-                streaming = Boolean.parseBoolean(kwargs.get(REQUEST_QUERY_PARAM_STREAMING));
-            }
-
-            // take snapshot and stream out data if needed
-            try {
-                final File snapshotFile = zkServer.takeSnapshot(false, false);
-                final long lastZxid = Util.getZxidFromName(snapshotFile.getName(), SNAPSHOT_FILE_PREFIX);
-                response.addHeader(RESPONSE_HEADER_LAST_ZXID, "0x" + ZxidUtils.zxidToString(lastZxid));
-
-                final long size = snapshotFile.length();
-                response.addHeader(RESPONSE_HEADER_SNAPSHOT_SIZE, String.valueOf(size));
-
-                if (size == 0) {
-                    response.setStatusCode(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                    ServerMetrics.getMetrics().SNAPSHOT_ERROR_COUNT.add(1);
-                    LOG.warn("Snapshot file {} is empty", snapshotFile);
-                } else if (streaming) {
-                    response.setInputStream(new FileInputStream(snapshotFile));
-                }
-            } catch (final Exception e) {
-                response.setStatusCode(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                ServerMetrics.getMetrics().SNAPSHOT_ERROR_COUNT.add(1);
-                LOG.warn("Exception occurred when taking the snapshot via the snapshot admin command", e);
-            }
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -857,20 +607,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            LOG.info("running stat");
-            response.put("version", Version.getFullVersion());
-            response.put("read_only", zkServer instanceof ReadOnlyZooKeeperServer);
-            response.put("server_stats", zkServer.serverStats());
-            response.put("client_response", zkServer.serverStats().getClientResponseStats());
-            if (zkServer instanceof LeaderZooKeeperServer) {
-                Leader leader = ((LeaderZooKeeperServer) zkServer).getLeader();
-                response.put("proposal_stats", leader.getProposalStats());
-            }
-            response.put("node_count", zkServer.getZKDatabase().getNodeCount());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -884,26 +622,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = super.runGet(zkServer, kwargs);
-
-            final Iterable<Map<String, Object>> connections;
-            if (zkServer.getServerCnxnFactory() != null) {
-                connections = zkServer.getServerCnxnFactory().getAllConnectionInfo(true);
-            } else {
-                connections = Collections.emptyList();
-            }
-            response.put("connections", connections);
-
-            final Iterable<Map<String, Object>> secureConnections;
-            if (zkServer.getSecureServerCnxnFactory() != null) {
-                secureConnections = zkServer.getSecureServerCnxnFactory().getAllConnectionInfo(true);
-            } else {
-                secureConnections = Collections.emptyList();
-            }
-            response.put("secure_connections", secureConnections);
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -917,11 +637,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            zkServer.serverStats().reset();
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -939,30 +656,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-
-            CommandResponse response = initializeResponse();
-
-            if (zkServer instanceof LeaderZooKeeperServer) {
-                Leader leader = ((LeaderZooKeeperServer) zkServer).getLeader();
-
-                response.put("synced_observers", leader.getObservingLearners().size());
-                response.put("observers", leader.getObservingLearnersInfo());
-                return response;
-            } else if (zkServer instanceof FollowerZooKeeperServer) {
-                Follower follower = ((FollowerZooKeeperServer) zkServer).getFollower();
-                Integer syncedObservers = follower.getSyncedObserverSize();
-                if (syncedObservers != null) {
-                    response.put("synced_observers", syncedObservers);
-                    response.put("observers", follower.getSyncedObserversInfo());
-                    return response;
-                }
-            }
-
-            response.put("synced_observers", 0);
-            response.put("observers", Collections.emptySet());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -976,14 +671,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            Properties systemProperties = System.getProperties();
-            SortedMap<String, String> sortedSystemProperties = new TreeMap<>();
-            systemProperties.forEach((k, v) -> sortedSystemProperties.put(k.toString(), v.toString()));
-            response.putAll(sortedSystemProperties);
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -998,16 +687,7 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            if (zkServer instanceof QuorumZooKeeperServer) {
-                QuorumPeer peer = ((QuorumZooKeeperServer) zkServer).self;
-                Map<Long, QuorumServerView> votingView = peer.getVotingView().entrySet().stream()
-                        .collect(Collectors.toMap(Map.Entry::getKey, e -> new QuorumServerView(e.getValue())));
-                response.put("current_config", votingView);
-            } else {
-                response.put("current_config", Collections.emptyMap());
-            }
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressFBWarnings(value = "URF_UNREAD_FIELD", justification = "class is used only for JSON serialization")
@@ -1036,10 +716,7 @@ public class Commands {
                 if (multipleAddresses == null) {
                     return Collections.emptyList();
                 }
-
-                return multipleAddresses.getAllAddresses().stream()
-                        .map(QuorumServerView::getAddressString)
-                        .collect(Collectors.toList());
+                return multipleAddresses.getAllAddresses().stream().map(QuorumServerView::getAddressString).collect(Collectors.toList());
             }
 
             private static String getAddressString(InetSocketAddress address) {
@@ -1049,7 +726,6 @@ public class Commands {
                 return String.format("%s:%d", QuorumPeer.QuorumServer.delimitedHostString(address), address.getPort());
             }
         }
-
     }
 
     /**
@@ -1067,12 +743,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            DataTree dt = zkServer.getZKDatabase().getDataTree();
-            CommandResponse response = initializeResponse();
-            response.put("session_id_to_watched_paths", dt.getWatches().toMap());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -1089,12 +761,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            DataTree dt = zkServer.getZKDatabase().getDataTree();
-            CommandResponse response = initializeResponse();
-            response.put("path_to_session_ids", dt.getWatchesByPath().toMap());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -1110,12 +778,8 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            DataTree dt = zkServer.getZKDatabase().getDataTree();
-            CommandResponse response = initializeResponse();
-            response.putAll(dt.getWatchesSummary().toMap());
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     /**
@@ -1130,39 +794,10 @@ public class Commands {
 
         @Override
         public CommandResponse runGet(ZooKeeperServer zkServer, Map<String, String> kwargs) {
-            CommandResponse response = initializeResponse();
-            if (zkServer instanceof QuorumZooKeeperServer) {
-                QuorumPeer peer = ((QuorumZooKeeperServer) zkServer).self;
-                QuorumPeer.ZabState zabState = peer.getZabState();
-                QuorumVerifier qv = peer.getQuorumVerifier();
-
-                QuorumPeer.QuorumServer voter = qv.getVotingMembers().get(peer.getMyId());
-                boolean voting = (
-                        voter != null
-                                && voter.addr.equals(peer.getQuorumAddress())
-                                && voter.electionAddr.equals(peer.getElectionAddress())
-                );
-                response.put("myid", zkServer.getConf().getServerId());
-                response.put("is_leader", zkServer instanceof LeaderZooKeeperServer);
-                response.put("quorum_address", peer.getQuorumAddress());
-                response.put("election_address", peer.getElectionAddress());
-                response.put("client_address", peer.getClientAddress());
-                response.put("voting", voting);
-                long lastProcessedZxid = zkServer.getZKDatabase().getDataTreeLastProcessedZxid();
-                response.put("last_zxid", "0x" + ZxidUtils.zxidToString(lastProcessedZxid));
-                response.put("zab_epoch", ZxidUtils.getEpochFromZxid(lastProcessedZxid));
-                response.put("zab_counter", ZxidUtils.getCounterFromZxid(lastProcessedZxid));
-                response.put("zabstate", zabState.name().toLowerCase());
-            } else {
-                response.put("voting", false);
-                response.put("zabstate", "");
-            }
-            return response;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     private Commands() {
     }
-
 }

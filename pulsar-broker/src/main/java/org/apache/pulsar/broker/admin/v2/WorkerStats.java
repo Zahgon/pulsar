@@ -40,38 +40,24 @@ import org.apache.pulsar.functions.worker.service.api.Workers;
 public class WorkerStats extends AdminResource {
 
     public Workers<? extends WorkerService> workers() {
-        return validateAndGetWorkerService().getWorkers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/metrics")
-    @ApiOperation(
-            value = "Gets the metrics for Monitoring",
-            notes = "Request should be executed by Monitoring agent on each worker to fetch the worker-metrics",
-            response = org.apache.pulsar.common.stats.Metrics.class,
-            responseContainer = "List")
-    @ApiResponses(value = {
-            @ApiResponse(code = 401, message = "Don't have admin permission"),
-            @ApiResponse(code = 503, message = "Worker service is not running")
-    })
+    @ApiOperation(value = "Gets the metrics for Monitoring", notes = "Request should be executed by Monitoring agent on each worker to fetch the worker-metrics", response = org.apache.pulsar.common.stats.Metrics.class, responseContainer = "List")
+    @ApiResponses(value = { @ApiResponse(code = 401, message = "Don't have admin permission"), @ApiResponse(code = 503, message = "Worker service is not running") })
     @Produces(MediaType.APPLICATION_JSON)
     public Collection<Metrics> getMetrics() throws Exception {
-        return workers().getWorkerMetrics(authParams());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/functionsmetrics")
-    @ApiOperation(
-            value = "Get metrics for all functions owned by worker",
-            notes = "Requested should be executed by Monitoring agent on each worker to fetch the metrics",
-            response = WorkerFunctionInstanceStats.class,
-            responseContainer = "List")
-    @ApiResponses(value = {
-            @ApiResponse(code = 401, message = "Don't have admin permission"),
-            @ApiResponse(code = 503, message = "Worker service is not running")
-    })
+    @ApiOperation(value = "Get metrics for all functions owned by worker", notes = "Requested should be executed by Monitoring agent on each worker to fetch the metrics", response = WorkerFunctionInstanceStats.class, responseContainer = "List")
+    @ApiResponses(value = { @ApiResponse(code = 401, message = "Don't have admin permission"), @ApiResponse(code = 503, message = "Worker service is not running") })
     @Produces(MediaType.APPLICATION_JSON)
     public List<WorkerFunctionInstanceStats> getStats() throws IOException {
-        return workers().getFunctionsMetrics(authParams());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

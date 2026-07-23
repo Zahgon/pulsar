@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.client.impl.metrics;
 
 import static org.apache.pulsar.client.impl.metrics.MetricsUtil.getDefaultAggregationLabels;
@@ -34,21 +33,24 @@ public class LatencyHistogram {
 
     // Used for tests
     public static final LatencyHistogram NOOP = new LatencyHistogram() {
+
         public void recordSuccess(long latencyNanos) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void recordFailure(long latencyNanos) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
-    private static final List<Double> latencyHistogramBuckets =
-            Lists.newArrayList(.0005, .001, .0025, .005, .01, .025, .05, .1, .25, .5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0);
+    private static final List<Double> latencyHistogramBuckets = Lists.newArrayList(.0005, .001, .0025, .005, .01, .025, .05, .1, .25, .5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0);
 
     private static final double NANOS = TimeUnit.SECONDS.toNanos(1);
 
     private final Attributes successAttributes;
 
     private final Attributes failedAttributes;
+
     private final DoubleHistogram histogram;
 
     private LatencyHistogram() {
@@ -58,27 +60,16 @@ public class LatencyHistogram {
     }
 
     LatencyHistogram(Meter meter, String name, String description, String topic, Attributes attributes) {
-        DoubleHistogramBuilder builder = meter.histogramBuilder(name)
-                .setDescription(description)
-                .setUnit(Unit.Seconds.toString())
-                .setExplicitBucketBoundariesAdvice(latencyHistogramBuckets);
-
+        DoubleHistogramBuilder builder = meter.histogramBuilder(name).setDescription(description).setUnit(Unit.Seconds.toString()).setExplicitBucketBoundariesAdvice(latencyHistogramBuckets);
         if (topic != null) {
             if (builder instanceof ExtendedDoubleHistogramBuilder) {
                 ExtendedDoubleHistogramBuilder eb = (ExtendedDoubleHistogramBuilder) builder;
-                eb.setAttributesAdvice(
-                        getDefaultAggregationLabels(
-                                attributes.toBuilder().put("pulsar.response.status", "success").build()));
+                eb.setAttributesAdvice(getDefaultAggregationLabels(attributes.toBuilder().put("pulsar.response.status", "success").build()));
             }
             attributes = getTopicAttributes(topic, attributes);
         }
-
-        successAttributes = attributes.toBuilder()
-                .put("pulsar.response.status", "success")
-                .build();
-        failedAttributes = attributes.toBuilder()
-                .put("pulsar.response.status", "failed")
-                .build();
+        successAttributes = attributes.toBuilder().put("pulsar.response.status", "success").build();
+        failedAttributes = attributes.toBuilder().put("pulsar.response.status", "failed").build();
         this.histogram = builder.build();
     }
 
@@ -88,23 +79,15 @@ public class LatencyHistogram {
         this.failedAttributes = failedAttributes;
     }
 
-    /**
-     * Create a new histograms that inherits the old histograms attributes and adds new ones.
-     */
     public LatencyHistogram withAttributes(Attributes attributes) {
-        return new LatencyHistogram(
-                histogram,
-                successAttributes.toBuilder().putAll(attributes).build(),
-                failedAttributes.toBuilder().putAll(attributes).build()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public void recordSuccess(long latencyNanos) {
-        histogram.record(latencyNanos / NANOS, successAttributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordFailure(long latencyNanos) {
-        histogram.record(latencyNanos / NANOS, failedAttributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

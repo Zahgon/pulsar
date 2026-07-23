@@ -28,6 +28,7 @@ import org.apache.pulsar.common.policies.data.BacklogQuota;
 @EqualsAndHashCode
 @NoArgsConstructor
 public class BacklogQuotaImpl implements BacklogQuota, Cloneable {
+
     public static final long BYTES_IN_GIGABYTE = 1024 * 1024 * 1024;
 
     /**
@@ -47,6 +48,7 @@ public class BacklogQuotaImpl implements BacklogQuota, Cloneable {
      * backlog quota by time in second.
      */
     private int limitTime;
+
     private RetentionPolicy policy;
 
     public BacklogQuotaImpl(long limitSize, int limitTime, RetentionPolicy policy) {
@@ -58,7 +60,7 @@ public class BacklogQuotaImpl implements BacklogQuota, Cloneable {
     @SneakyThrows
     @Override
     public BacklogQuotaImpl clone() {
-        return BacklogQuotaImpl.class.cast(super.clone());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -76,59 +78,55 @@ public class BacklogQuotaImpl implements BacklogQuota, Cloneable {
     }
 
     public long getLimitSize() {
-        if (limitSize == null) {
-            return limit;
-        }
-        return limitSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setLimitSize(long limitSize) {
-        this.limitSize = limitSize;
-        this.limit = limitSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getLimitTime() {
-        return limitTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setLimitTime(int limitTime) {
-        this.limitTime = limitTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RetentionPolicy getPolicy() {
-        return policy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPolicy(RetentionPolicy policy) {
-        this.policy = policy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static BacklogQuotaImplBuilder builder() {
-        return new BacklogQuotaImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class BacklogQuotaImplBuilder implements BacklogQuota.Builder {
+
         private long limitSize = -1;
+
         private int limitTime = -1;
+
         private RetentionPolicy retentionPolicy;
 
         public BacklogQuotaImplBuilder limitSize(long limitSize) {
-            this.limitSize = limitSize;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BacklogQuotaImplBuilder limitTime(int limitTime) {
-            this.limitTime = limitTime;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BacklogQuotaImplBuilder retentionPolicy(RetentionPolicy retentionPolicy) {
-            this.retentionPolicy = retentionPolicy;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BacklogQuotaImpl build() {
-            return new BacklogQuotaImpl(limitSize, limitTime, retentionPolicy);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

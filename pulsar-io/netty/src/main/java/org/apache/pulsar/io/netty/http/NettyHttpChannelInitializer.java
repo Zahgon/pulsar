@@ -30,6 +30,7 @@ import io.netty.handler.ssl.SslContext;
 public class NettyHttpChannelInitializer extends ChannelInitializer<SocketChannel> {
 
     private final SslContext sslCtx;
+
     private ChannelInboundHandlerAdapter handler;
 
     public NettyHttpChannelInitializer(ChannelInboundHandlerAdapter handler, SslContext sslCtx) {
@@ -39,10 +40,6 @@ public class NettyHttpChannelInitializer extends ChannelInitializer<SocketChanne
 
     @Override
     protected void initChannel(SocketChannel socketChannel) throws Exception {
-        if (sslCtx != null) {
-            socketChannel.pipeline().addLast(sslCtx.newHandler(socketChannel.alloc()));
-        }
-        socketChannel.pipeline().addLast(new HttpServerCodec());
-        socketChannel.pipeline().addLast(this.handler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

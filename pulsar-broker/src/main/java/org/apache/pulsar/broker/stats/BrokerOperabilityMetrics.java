@@ -38,38 +38,44 @@ import org.apache.pulsar.opentelemetry.annotations.PulsarDeprecatedMetric;
 /**
  */
 public class BrokerOperabilityMetrics implements AutoCloseable {
+
     private static final Counter TOPIC_LOAD_FAILED = Counter.build("topic_load_failed", "-").register();
+
     private final List<Metrics> metricsList;
+
     private final String localCluster;
+
     private final DimensionStats topicLoadStats;
+
     private final String brokerName;
+
     private final LongAdder connectionTotalCreatedCount;
+
     private final LongAdder connectionTotalClosedCount;
+
     private final LongAdder connectionActive;
-    private volatile int healthCheckStatus; // 1=success, 0=failure, -1=unknown
+
+    // 1=success, 0=failure, -1=unknown
+    private volatile int healthCheckStatus;
 
     private final LongAdder connectionCreateSuccessCount;
+
     private final LongAdder connectionCreateFailCount;
 
     public static final String CONNECTION_COUNTER_METRIC_NAME = "pulsar.broker.connection.count";
+
     private final ObservableLongCounter connectionCounter;
 
-    public static final String CONNECTION_CREATE_COUNTER_METRIC_NAME =
-            "pulsar.broker.connection.create.operation.count";
+    public static final String CONNECTION_CREATE_COUNTER_METRIC_NAME = "pulsar.broker.connection.create.operation.count";
+
     private final ObservableLongCounter connectionCreateCounter;
 
     public static final String TOPIC_PUBLISH_LATENCY_METRIC_NAME = "pulsar.broker.topic.publish.latency";
+
     private final DoubleHistogram topicPublishLatencyHistogram;
+
     @PulsarDeprecatedMetric(newMetricName = TOPIC_PUBLISH_LATENCY_METRIC_NAME)
-    private static final Summary PUBLISH_LATENCY = Summary.build("pulsar_broker_publish_latency", "-")
-            .quantile(0.0)
-            .quantile(0.50)
-            .quantile(0.95)
-            .quantile(0.99)
-            .quantile(0.999)
-            .quantile(0.9999)
-            .quantile(1.0)
-            .register();
+    private static final Summary PUBLISH_LATENCY = Summary.build("pulsar_broker_publish_latency", "-").quantile(0.0).quantile(0.50).quantile(0.95).quantile(0.99).quantile(0.999).quantile(0.9999).quantile(1.0).register();
 
     public BrokerOperabilityMetrics(PulsarService pulsar) {
         this.metricsList = new ArrayList<>();
@@ -82,47 +88,28 @@ public class BrokerOperabilityMetrics implements AutoCloseable {
         this.healthCheckStatus = -1;
         this.connectionCreateSuccessCount = new LongAdder();
         this.connectionCreateFailCount = new LongAdder();
-
-        connectionCounter = pulsar.getOpenTelemetry().getMeter()
-                .counterBuilder(CONNECTION_COUNTER_METRIC_NAME)
-                .setDescription("The number of connections.")
-                .setUnit("{connection}")
-                .buildWithCallback(measurement -> {
-                    var closedConnections = connectionTotalClosedCount.sum();
-                    var openedConnections = connectionTotalCreatedCount.sum();
-                    var activeConnections = openedConnections - closedConnections;
-                    measurement.record(activeConnections, ConnectionStatus.ACTIVE.attributes);
-                    measurement.record(openedConnections, ConnectionStatus.OPEN.attributes);
-                    measurement.record(closedConnections, ConnectionStatus.CLOSE.attributes);
-                });
-
-        connectionCreateCounter = pulsar.getOpenTelemetry().getMeter()
-                .counterBuilder(CONNECTION_CREATE_COUNTER_METRIC_NAME)
-                .setDescription("The number of connection create operations.")
-                .setUnit("{operation}")
-                .buildWithCallback(measurement -> {
-                    measurement.record(connectionCreateSuccessCount.sum(), ConnectionCreateStatus.SUCCESS.attributes);
-                    measurement.record(connectionCreateFailCount.sum(), ConnectionCreateStatus.FAILURE.attributes);
-                });
-
-        this.topicPublishLatencyHistogram = pulsar.getOpenTelemetry().getMeter()
-                .histogramBuilder(TOPIC_PUBLISH_LATENCY_METRIC_NAME)
-                .setUnit("s")
-                .setDescription("The latency in seconds for publishing messages")
-                .setExplicitBucketBoundariesAdvice(Arrays.asList(0.001, 0.005, 0.01, 0.02, 0.05, 0.1,
-                        0.2, 0.5, 1.0, 5.0, 30.0))
-                .build();
+        connectionCounter = pulsar.getOpenTelemetry().getMeter().counterBuilder(CONNECTION_COUNTER_METRIC_NAME).setDescription("The number of connections.").setUnit("{connection}").buildWithCallback(measurement -> {
+            var closedConnections = connectionTotalClosedCount.sum();
+            var openedConnections = connectionTotalCreatedCount.sum();
+            var activeConnections = openedConnections - closedConnections;
+            measurement.record(activeConnections, ConnectionStatus.ACTIVE.attributes);
+            measurement.record(openedConnections, ConnectionStatus.OPEN.attributes);
+            measurement.record(closedConnections, ConnectionStatus.CLOSE.attributes);
+        });
+        connectionCreateCounter = pulsar.getOpenTelemetry().getMeter().counterBuilder(CONNECTION_CREATE_COUNTER_METRIC_NAME).setDescription("The number of connection create operations.").setUnit("{operation}").buildWithCallback(measurement -> {
+            measurement.record(connectionCreateSuccessCount.sum(), ConnectionCreateStatus.SUCCESS.attributes);
+            measurement.record(connectionCreateFailCount.sum(), ConnectionCreateStatus.FAILURE.attributes);
+        });
+        this.topicPublishLatencyHistogram = pulsar.getOpenTelemetry().getMeter().histogramBuilder(TOPIC_PUBLISH_LATENCY_METRIC_NAME).setUnit("s").setDescription("The latency in seconds for publishing messages").setExplicitBucketBoundariesAdvice(Arrays.asList(0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 5.0, 30.0)).build();
     }
 
     @Override
     public void close() throws Exception {
-        connectionCounter.close();
-        connectionCreateCounter.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Metrics> getMetrics() {
-        generate();
-        return metricsList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void generate() {
@@ -133,96 +120,66 @@ public class BrokerOperabilityMetrics implements AutoCloseable {
     }
 
     public Metrics generateConnectionMetrics() {
-        return getConnectionMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Metrics getConnectionMetrics() {
-        Metrics rMetrics = Metrics.create(getDimensionMap("broker_connection"));
-        rMetrics.put("brk_connection_created_total_count", connectionTotalCreatedCount.longValue());
-        rMetrics.put("brk_connection_create_success_count", connectionCreateSuccessCount.longValue());
-        rMetrics.put("brk_connection_create_fail_count", connectionCreateFailCount.longValue());
-        rMetrics.put("brk_connection_closed_total_count", connectionTotalClosedCount.longValue());
-        rMetrics.put("brk_active_connections", connectionActive.longValue());
-        return rMetrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Metrics getHealthMetrics() {
-        Metrics rMetrics = Metrics.create(getDimensionMap("broker_health"));
-        rMetrics.put("brk_health", healthCheckStatus);
-        return rMetrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Map<String, String> getDimensionMap(String metricsName) {
-        Map<String, String> dimensionMap = new HashMap<>();
-        dimensionMap.put("broker", brokerName);
-        dimensionMap.put("cluster", localCluster);
-        dimensionMap.put("metric", metricsName);
-        return dimensionMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Metrics getTopicLoadMetrics() {
-        Metrics metrics = getDimensionMetrics("pulsar_topic_load_times", "topic_load", topicLoadStats);
-        metrics.put("brk_topic_load_failed_count", TOPIC_LOAD_FAILED.get());
-        return metrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Metrics getDimensionMetrics(String metricsName, String dimensionName, DimensionStats stats) {
-        Metrics dMetrics = Metrics.create(getDimensionMap(metricsName));
-
-        DimensionStats.DimensionStatsSnapshot statsSnapshot = stats.getSnapshot();
-        dMetrics.put("brk_" + dimensionName + "_time_mean_ms", statsSnapshot.getMeanDimension());
-        dMetrics.put("brk_" + dimensionName + "_time_median_ms", statsSnapshot.getMedianDimension());
-        dMetrics.put("brk_" + dimensionName + "_time_75percentile_ms", statsSnapshot.getDimension75());
-        dMetrics.put("brk_" + dimensionName + "_time_95percentile_ms", statsSnapshot.getDimension95());
-        dMetrics.put("brk_" + dimensionName + "_time_99_percentile_ms", statsSnapshot.getDimension99());
-        dMetrics.put("brk_" + dimensionName + "_time_99_9_percentile_ms", statsSnapshot.getDimension999());
-        dMetrics.put("brk_" + dimensionName + "_time_99_99_percentile_ms", statsSnapshot.getDimension9999());
-        dMetrics.put("brk_" + dimensionName + "_rate_s", statsSnapshot.getDimensionCount());
-
-        return dMetrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reset() {
-        metricsList.clear();
-        topicLoadStats.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordTopicLoadTimeValue(long topicLoadLatencyMs) {
-        topicLoadStats.recordDimensionTimeValue(topicLoadLatencyMs, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordTopicLoadFailed() {
-        this.TOPIC_LOAD_FAILED.inc();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordConnectionCreate() {
-        this.connectionTotalCreatedCount.increment();
-        this.connectionActive.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordConnectionClose() {
-        this.connectionTotalClosedCount.increment();
-        this.connectionActive.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordConnectionCreateSuccess() {
-        this.connectionCreateSuccessCount.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordConnectionCreateFail() {
-        this.connectionCreateFailCount.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordHealthCheckStatusSuccess() {
-        this.healthCheckStatus = 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordHealthCheckStatusFail() {
-        this.healthCheckStatus = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordPublishLatency(long latency, TimeUnit unit) {
-        this.topicPublishLatencyHistogram.record(unit.toMillis(latency) / 1000.0);
-        PUBLISH_LATENCY.observe(latency, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

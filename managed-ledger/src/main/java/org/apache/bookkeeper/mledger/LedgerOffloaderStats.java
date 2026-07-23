@@ -24,7 +24,6 @@ import org.apache.bookkeeper.common.annotation.InterfaceAudience;
 import org.apache.bookkeeper.common.annotation.InterfaceStability;
 import org.apache.bookkeeper.mledger.impl.LedgerOffloaderStatsImpl;
 
-
 /**
  * Management Bean for a {@link LedgerOffloader}.
  */
@@ -50,13 +49,7 @@ public interface LedgerOffloaderStats extends AutoCloseable {
 
     void recordDeleteOffloadOps(String topic, boolean succeed);
 
-
-    static LedgerOffloaderStats create(boolean exposeManagedLedgerStats, boolean exposeTopicLevelMetrics,
-                                       ScheduledExecutorService scheduler, int interval) {
-        if (!exposeManagedLedgerStats) {
-            return LedgerOffloaderStatsDisable.INSTANCE;
-        }
-
-        return LedgerOffloaderStatsImpl.getInstance(exposeTopicLevelMetrics, scheduler, interval);
+    static LedgerOffloaderStats create(boolean exposeManagedLedgerStats, boolean exposeTopicLevelMetrics, ScheduledExecutorService scheduler, int interval) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

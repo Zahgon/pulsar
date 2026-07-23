@@ -25,18 +25,12 @@ import io.opentelemetry.api.metrics.LongCounter;
 import io.prometheus.client.Counter;
 
 public class AuthenticationMetrics {
+
     @Deprecated
-    private static final Counter authSuccessMetrics = Counter.build()
-            .name("pulsar_authentication_success_total")
-            .help("Pulsar authentication success")
-            .labelNames("provider_name", "auth_method")
-            .register();
+    private static final Counter authSuccessMetrics = Counter.build().name("pulsar_authentication_success_total").help("Pulsar authentication success").labelNames("provider_name", "auth_method").register();
+
     @Deprecated
-    private static final Counter authFailuresMetrics = Counter.build()
-            .name("pulsar_authentication_failures_total")
-            .help("Pulsar authentication failures")
-            .labelNames("provider_name", "auth_method", "reason")
-            .register();
+    private static final Counter authFailuresMetrics = Counter.build().name("pulsar_authentication_failures_total").help("Pulsar authentication failures").labelNames("provider_name", "auth_method", "reason").register();
 
     public static final String INSTRUMENTATION_SCOPE_NAME = "org.apache.pulsar.authentication";
 
@@ -67,52 +61,46 @@ public class AuthenticationMetrics {
     }
 
     public static final String AUTHENTICATION_COUNTER_METRIC_NAME = "pulsar.authentication.operation.count";
+
     private final LongCounter authenticationCounter;
 
     public static final AttributeKey<String> PROVIDER_KEY = AttributeKey.stringKey("pulsar.authentication.provider");
+
     public static final AttributeKey<String> AUTH_METHOD_KEY = AttributeKey.stringKey("pulsar.authentication.method");
+
     public static final AttributeKey<String> ERROR_CODE_KEY = AttributeKey.stringKey("pulsar.authentication.error");
+
     public static final AttributeKey<String> AUTH_RESULT_KEY = AttributeKey.stringKey("pulsar.authentication.result");
+
     public enum AuthenticationResult {
-        SUCCESS,
-        FAILURE;
+
+        SUCCESS, FAILURE
     }
 
     private final String providerName;
+
     private final String authMethod;
 
     public AuthenticationMetrics(OpenTelemetry openTelemetry, String providerName, String authMethod) {
         this.providerName = providerName;
         this.authMethod = authMethod;
         var meter = openTelemetry.getMeter(INSTRUMENTATION_SCOPE_NAME);
-        authenticationCounter = meter.counterBuilder(AUTHENTICATION_COUNTER_METRIC_NAME)
-                .setDescription("The number of authentication operations")
-                .setUnit("{operation}")
-                .build();
+        authenticationCounter = meter.counterBuilder(AUTHENTICATION_COUNTER_METRIC_NAME).setDescription("The number of authentication operations").setUnit("{operation}").build();
     }
 
     public void recordSuccess() {
-        authSuccessMetrics.labels(providerName, authMethod).inc();
-        var attributes = Attributes.of(PROVIDER_KEY, providerName,
-                AUTH_METHOD_KEY, authMethod,
-                AUTH_RESULT_KEY, AuthenticationResult.SUCCESS.name().toLowerCase());
-        authenticationCounter.add(1, attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordFailure(Enum<?> errorCode) {
-        recordFailure(providerName, authMethod, errorCode.name());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordFailure(String providerName, String authMethod, Enum<?> errorCode) {
-        recordFailure(providerName, authMethod, errorCode.name());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordFailure(String providerName, String authMethod, String errorCode) {
-        authenticateFailure(providerName, authMethod, errorCode);
-        var attributes = Attributes.of(PROVIDER_KEY, providerName,
-                AUTH_METHOD_KEY, authMethod,
-                AUTH_RESULT_KEY, AuthenticationResult.FAILURE.name().toLowerCase(),
-                ERROR_CODE_KEY, errorCode);
-        authenticationCounter.add(1, attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

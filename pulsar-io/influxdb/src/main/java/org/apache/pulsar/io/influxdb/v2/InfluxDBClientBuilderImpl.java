@@ -28,21 +28,6 @@ public class InfluxDBClientBuilderImpl implements InfluxDBClientBuilder {
 
     @Override
     public InfluxDBClient build(InfluxDBSinkConfig influxDBSinkConfig) {
-        val options = InfluxDBClientOptions.builder()
-                .url(influxDBSinkConfig.getInfluxdbUrl())
-                .authenticateToken(influxDBSinkConfig.getToken().toCharArray())
-                .org(influxDBSinkConfig.getOrganization())
-                .bucket(influxDBSinkConfig.getBucket())
-                .logLevel(LogLevel.valueOf(influxDBSinkConfig.getLogLevel().toUpperCase()))
-                .build();
-
-        InfluxDBClient influxDBClient = InfluxDBClientFactory.create(options);
-
-        if (!influxDBSinkConfig.isGzipEnable()) {
-            return influxDBClient;
-        }
-        influxDBClient.enableGzip();
-
-        return influxDBClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

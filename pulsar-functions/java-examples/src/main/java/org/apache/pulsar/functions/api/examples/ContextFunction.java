@@ -24,20 +24,9 @@ import org.apache.pulsar.functions.api.Function;
 import org.slf4j.Logger;
 
 public class ContextFunction implements Function<String, Void> {
+
     @Override
     public Void process(String input, Context context) {
-        Logger log = context.getLogger();
-        String inputTopics = context.getInputTopics().stream().collect(Collectors.joining(", "));
-        String functionName = context.getFunctionName();
-
-        String logMessage = String.format("A message with a value of \"%s\" has arrived on one of "
-                + "the following topics: %s %n", input, inputTopics);
-
-        log.info(logMessage);
-
-        String metricName = String.format("function-%s-messages-received", functionName);
-        context.recordMetric(metricName, 1);
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

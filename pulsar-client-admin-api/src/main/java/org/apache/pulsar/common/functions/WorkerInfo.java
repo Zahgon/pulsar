@@ -34,29 +34,18 @@ import lombok.extern.slf4j.Slf4j;
 @ToString
 @Slf4j
 public class WorkerInfo {
+
     private String workerId;
+
     private String workerHostname;
+
     private int port;
 
     public static WorkerInfo of(String workerId, String workerHostname, int port) {
-        return new WorkerInfo(workerId, workerHostname, port);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static WorkerInfo parseFrom(String str) {
-        String[] tokens = str.split(":");
-        if (tokens.length != 3) {
-            throw new IllegalArgumentException("Invalid string to parse WorkerInfo : " + str);
-        }
-
-        String workerId = tokens[0];
-        String workerHostname = tokens[1];
-        try {
-            int port = Integer.parseInt(tokens[2]);
-
-            return new WorkerInfo(workerId, workerHostname, port);
-        } catch (NumberFormatException nfe) {
-            log.warn("Invalid worker info : {}", str);
-            throw nfe;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

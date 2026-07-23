@@ -36,14 +36,15 @@ public interface Replicator {
     String getRemoteCluster();
 
     default void initializeDispatchRateLimiterIfNeeded() {
-        //No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default void updateRateLimiter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default Optional<DispatchRateLimiter> getRateLimiter() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isConnected();

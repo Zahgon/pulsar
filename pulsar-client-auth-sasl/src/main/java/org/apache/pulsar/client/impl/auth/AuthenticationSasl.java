@@ -72,13 +72,18 @@ import org.apache.pulsar.common.sasl.JAASCredentialsContainer;
  */
 @Slf4j
 public class AuthenticationSasl implements Authentication, EncodedAuthenticationParameterSupport {
+
     private static final long serialVersionUID = 1L;
+
     // this is a static object that shares amongst client.
     private static JAASCredentialsContainer jaasCredentialsContainer;
+
     private static volatile boolean initializedJAAS = false;
 
     private Map<String, String> configuration;
+
     private String loginContextName;
+
     private String serverType = null;
 
     public AuthenticationSasl() {
@@ -86,34 +91,17 @@ public class AuthenticationSasl implements Authentication, EncodedAuthentication
 
     @Override
     public String getAuthMethodName() {
-        return AUTH_METHOD_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataProvider getAuthData(String serverHostname) throws PulsarClientException {
-        // reuse this to return a DataProvider which contains a SASL client
-        try {
-            PulsarSaslClient saslClient = new PulsarSaslClient(serverHostname, serverType,
-                    jaasCredentialsContainer.getSubject());
-            return new SaslAuthenticationDataProvider(saslClient);
-        } catch (Throwable t) {
-            log.error("Failed create sasl client", t);
-            throw new PulsarClientException(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(String encodedAuthParamString) {
-        if (isBlank(encodedAuthParamString)) {
-            log.info("authParams for SASL is be empty, will use default JAAS client section name: {}",
-                JAAS_DEFAULT_CLIENT_SECTION_NAME);
-        }
-
-        try {
-            setAuthParams(AuthenticationUtil.configureFromJsonString(encodedAuthParamString));
-        } catch (IOException e) {
-            throw new IllegalArgumentException("Failed to parse SASL authParams", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -121,7 +109,7 @@ public class AuthenticationSasl implements Authentication, EncodedAuthentication
     public void configure(Map<String, String> authParams) {
         try {
             setAuthParams(authParams);
-        }  catch (IOException e) {
+        } catch (IOException e) {
             throw new IllegalArgumentException("Failed to parse SASL authParams", e);
         }
     }
@@ -129,23 +117,16 @@ public class AuthenticationSasl implements Authentication, EncodedAuthentication
     // use passed in parameter to config ange get jaasCredentialsContainer.
     private void setAuthParams(Map<String, String> authParams) throws PulsarClientException {
         this.configuration = authParams;
-
         // read section from config files of kerberos
-        this.loginContextName = authParams
-            .getOrDefault(JAAS_CLIENT_SECTION_NAME, JAAS_DEFAULT_CLIENT_SECTION_NAME);
-        this.serverType = authParams
-            .getOrDefault(SASL_SERVER_TYPE, SASL_BROKER_PROTOCOL);
-
+        this.loginContextName = authParams.getOrDefault(JAAS_CLIENT_SECTION_NAME, JAAS_DEFAULT_CLIENT_SECTION_NAME);
+        this.serverType = authParams.getOrDefault(SASL_SERVER_TYPE, SASL_BROKER_PROTOCOL);
         // init the static jaasCredentialsContainer that shares amongst client.
         if (!initializedJAAS) {
             synchronized (this) {
                 if (jaasCredentialsContainer == null) {
                     log.info("JAAS loginContext is: {}.", loginContextName);
                     try {
-                        jaasCredentialsContainer = new JAASCredentialsContainer(
-                            loginContextName,
-                            new ClientCallbackHandler(),
-                            configuration);
+                        jaasCredentialsContainer = new JAASCredentialsContainer(loginContextName, new ClientCallbackHandler(), configuration);
                         initializedJAAS = true;
                     } catch (LoginException e) {
                         log.error("JAAS login in client failed", e);
@@ -158,35 +139,23 @@ public class AuthenticationSasl implements Authentication, EncodedAuthentication
 
     @Override
     public void start() throws PulsarClientException {
-        client = ClientBuilder.newClient();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        if (client != null) {
-            client.close();
-            client = null;
-        }
-        if (jaasCredentialsContainer != null) {
-            jaasCredentialsContainer.close();
-            jaasCredentialsContainer = null;
-            initializedJAAS = false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String saslRoleToken = null;
+
     private Client client = null;
 
     // role token exists but expired return true
     private boolean isRoleTokenExpired(Map<String, String> responseHeaders) {
-        if ((saslRoleToken != null)
-            && (responseHeaders != null)
-            // header type match
-            && (responseHeaders.get(SASL_HEADER_TYPE) != null && responseHeaders.get(SASL_HEADER_TYPE)
-                    .equalsIgnoreCase(SASL_TYPE_VALUE))
-            // header state expired
-            && (responseHeaders.get(SASL_HEADER_STATE) != null && responseHeaders.get(SASL_HEADER_STATE)
-                    .equalsIgnoreCase(SASL_AUTH_ROLE_TOKEN_EXPIRED))) {
+        if ((saslRoleToken != null) && (responseHeaders != null) && // header type match
+        (responseHeaders.get(SASL_HEADER_TYPE) != null && responseHeaders.get(SASL_HEADER_TYPE).equalsIgnoreCase(SASL_TYPE_VALUE)) && // header state expired
+        (responseHeaders.get(SASL_HEADER_STATE) != null && responseHeaders.get(SASL_HEADER_STATE).equalsIgnoreCase(SASL_AUTH_ROLE_TOKEN_EXPIRED))) {
             return true;
         } else {
             return false;
@@ -194,15 +163,9 @@ public class AuthenticationSasl implements Authentication, EncodedAuthentication
     }
 
     @SneakyThrows(Exception.class)
-    private Builder newRequestBuilder(WebTarget target,
-                                      AuthenticationDataProvider authData,
-                                      Map<String, String> previousResHeaders) {
+    private Builder newRequestBuilder(WebTarget target, AuthenticationDataProvider authData, Map<String, String> previousResHeaders) {
         Builder builder = target.request(MediaType.APPLICATION_JSON);
-        Set<Entry<String, String>>  headers = newRequestHeader(
-            target.getUri().toString(),
-            authData,
-            previousResHeaders);
-
+        Set<Entry<String, String>> headers = newRequestHeader(target.getUri().toString(), authData, previousResHeaders);
         headers.forEach(entry -> {
             builder.header(entry.getKey(), entry.getValue());
         });
@@ -211,76 +174,8 @@ public class AuthenticationSasl implements Authentication, EncodedAuthentication
 
     // set header according to previous response
     @Override
-    public Set<Entry<String, String>> newRequestHeader(String hostName,
-                                                       AuthenticationDataProvider authData,
-                                                       Map<String, String> previousRespHeaders) throws Exception {
-
-        Map<String, String> headers = new HashMap<>();
-
-        if (authData.hasDataForHttp()) {
-            authData.getHttpHeaders().forEach(header ->
-                headers.put(header.getKey(), header.getValue())
-            );
-        }
-
-        // role token expired in last check. remove role token, new sasl client, restart auth.
-        if (isRoleTokenExpired(previousRespHeaders)) {
-            previousRespHeaders = null;
-            saslRoleToken = null;
-            authData = getAuthData(hostName);
-        }
-
-        // role token is not expired and OK to use.
-        // 1. first time request, send server to check if expired.
-        // 2. server checked, and return SASL_STATE_COMPLETE, ask server to complete auth
-        // 3. server checked, and not return SASL_STATE_COMPLETE
-        if (saslRoleToken != null) {
-            headers.put(SASL_AUTH_ROLE_TOKEN, saslRoleToken);
-            if (previousRespHeaders == null) {
-                // first time auth, ask server to check the role token expired or not.
-                if (log.isDebugEnabled()) {
-                    log.debug("request builder add token: Check token");
-                }
-                headers.put(SASL_HEADER_STATE, SASL_STATE_SERVER_CHECK_TOKEN);
-            } else if (previousRespHeaders.get(SASL_HEADER_STATE).equalsIgnoreCase(SASL_STATE_COMPLETE)) {
-                headers.put(SASL_HEADER_STATE, SASL_STATE_COMPLETE);
-                if (log.isDebugEnabled()) {
-                    log.debug("request builder add token. role verified by server");
-                }
-            } else {
-                if (log.isDebugEnabled()) {
-                    log.debug("request builder add token. NOT complete. state: {}",
-                        previousRespHeaders.get(SASL_HEADER_STATE));
-                }
-                headers.put(SASL_HEADER_STATE, SASL_STATE_NEGOTIATE);
-            }
-            return headers.entrySet();
-        }
-
-        // role token is null, need do auth.
-        if (previousRespHeaders == null) {
-            if (log.isDebugEnabled()) {
-                log.debug("Init authn in client side");
-            }
-            // first time init
-            headers.put(SASL_HEADER_STATE, SASL_STATE_CLIENT_INIT);
-            AuthData initData = authData.authenticate(AuthData.INIT_AUTH_DATA);
-            headers.put(SASL_AUTH_TOKEN,
-                Base64.getEncoder().encodeToString(initData.getBytes()));
-        } else {
-            AuthData brokerData = AuthData.of(
-                Base64.getDecoder().decode(
-                    previousRespHeaders.get(SASL_AUTH_TOKEN)));
-            AuthData clientData = authData.authenticate(brokerData);
-
-            headers.put(SASL_STATE_SERVER, previousRespHeaders.get(SASL_STATE_SERVER));
-            headers.put(SASL_HEADER_TYPE, SASL_TYPE_VALUE);
-            headers.put(SASL_HEADER_STATE, SASL_STATE_NEGOTIATE);
-            headers.put(SASL_AUTH_TOKEN,
-                Base64.getEncoder().encodeToString(clientData.getBytes()));
-        }
-
-        return headers.entrySet();
+    public Set<Entry<String, String>> newRequestHeader(String hostName, AuthenticationDataProvider authData, Map<String, String> previousRespHeaders) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Map<String, String> getHeaders(Response response) {
@@ -289,11 +184,9 @@ public class AuthenticationSasl implements Authentication, EncodedAuthentication
         String headerState = response.getHeaderString(SASL_HEADER_STATE);
         String authToken = response.getHeaderString(SASL_AUTH_TOKEN);
         String serverStateId = response.getHeaderString(SASL_STATE_SERVER);
-
         if (saslRoleToken != null) {
             headers.put(SASL_AUTH_ROLE_TOKEN, saslRoleToken);
         }
-
         headers.put(SASL_HEADER_TYPE, saslHeader);
         headers.put(SASL_HEADER_STATE, headerState);
         headers.put(SASL_AUTH_TOKEN, authToken);
@@ -302,45 +195,7 @@ public class AuthenticationSasl implements Authentication, EncodedAuthentication
     }
 
     @Override
-    public void authenticationStage(String requestUrl,
-                                    AuthenticationDataProvider authData,
-                                    Map<String, String> previousResHeaders,
-                                    CompletableFuture<Map<String, String>> authFuture) {
-        // a new request for sasl auth
-        Builder builder = newRequestBuilder(client.target(requestUrl), authData, previousResHeaders);
-        builder.async().get(new InvocationCallback<Response>() {
-            @Override
-            public void completed(Response response) {
-                if (response.getStatus() == HTTP_UNAUTHORIZED) {
-                    // sasl auth on going
-                    authenticationStage(requestUrl, authData, getHeaders(response), authFuture);
-                    return;
-                }
-
-                if (response.getStatus() != HttpURLConnection.HTTP_OK) {
-                    log.warn("HTTP get request failed: {}", response.getStatusInfo());
-                    authFuture.completeExceptionally(new PulsarClientException("Sasl Auth request failed: "
-                            + response.getStatus()));
-                    return;
-                } else {
-                    if (response.getHeaderString(SASL_AUTH_ROLE_TOKEN) != null) {
-                        saslRoleToken = response.getHeaderString(SASL_AUTH_ROLE_TOKEN);
-                    }
-
-                    if (log.isDebugEnabled()) {
-                        log.debug("Complete auth with saslRoleToken: {}", saslRoleToken);
-                    }
-                    authFuture.complete(getHeaders(response));
-                    return;
-                }
-            }
-
-            @Override
-            public void failed(Throwable throwable) {
-                log.warn("Failed to perform http request", throwable);
-                authFuture.completeExceptionally(new PulsarClientException(throwable));
-                return;
-            }
-        });
+    public void authenticationStage(String requestUrl, AuthenticationDataProvider authData, Map<String, String> previousResHeaders, CompletableFuture<Map<String, String>> authFuture) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

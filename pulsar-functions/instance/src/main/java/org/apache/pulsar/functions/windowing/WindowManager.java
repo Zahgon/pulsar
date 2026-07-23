@@ -51,12 +51,19 @@ public class WindowManager<T> implements TriggerHandler {
     protected static final int EXPIRE_EVENTS_THRESHOLD = 100;
 
     protected final Collection<Event<T>> queue;
+
     protected EvictionPolicy<T, ?> evictionPolicy;
+
     protected TriggerPolicy<T, ?> triggerPolicy;
+
     protected final WindowLifecycleListener<Event<T>> windowLifecycleListener;
+
     private final List<Event<T>> expiredEvents;
+
     private final Set<Event<T>> prevWindowEvents;
+
     private final AtomicInteger eventsSinceLastExpiry;
+
     private final ReentrantLock lock;
 
     /**
@@ -77,101 +84,32 @@ public class WindowManager<T> implements TriggerHandler {
     }
 
     public void setEvictionPolicy(EvictionPolicy<T, ?> evictionPolicy) {
-        this.evictionPolicy = evictionPolicy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTriggerPolicy(TriggerPolicy<T, ?> triggerPolicy) {
-        this.triggerPolicy = triggerPolicy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add an event into the window, with the given ts as the tracking ts.
-     *
-     * @param event the event to track
-     * @param ts the timestamp
-     */
     public void add(T event, long ts, Record<?> record) {
-        add(new EventImpl<>(event, ts, record));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tracks a window event.
-     *
-     * @param windowEvent the window event to track
-     */
     public void add(Event<T> windowEvent) {
-        // watermark events are not added to the queue.
-        if (windowEvent.isWatermark()) {
-            if (log.isDebugEnabled()) {
-                log.debug("Got watermark event with ts {}", windowEvent.getTimestamp());
-            }
-        } else {
-            queue.add(windowEvent);
-        }
-        track(windowEvent);
-        compactWindow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The callback invoked by the trigger policy.
-     */
     @Override
     public boolean onTrigger() {
-        List<Event<T>> windowEvents = null;
-        List<Event<T>> expired = null;
-
-        lock.lock();
-        try {
-           /*
-            * scan the entire window to handle out of order events in
-            * the case of time based windows.
-            */
-            windowEvents = scanEvents(true);
-            expired = new ArrayList<>(expiredEvents);
-            expiredEvents.clear();
-        } finally {
-            lock.unlock();
-        }
-
-        List<Event<T>> events = new ArrayList<>();
-        List<Event<T>> newEvents = new ArrayList<>();
-        for (Event<T> event : windowEvents) {
-            events.add(event);
-            if (!prevWindowEvents.contains(event)) {
-                newEvents.add(event);
-            }
-        }
-        prevWindowEvents.clear();
-        if (!events.isEmpty()) {
-            prevWindowEvents.addAll(windowEvents);
-            if (log.isDebugEnabled()) {
-                log.debug("invoking windowLifecycleListener onActivation, [{}] events in window.", events.size());
-            }
-            windowLifecycleListener.onActivation(events, newEvents, expired,
-                    evictionPolicy.getContext().getReferenceTime());
-        } else {
-            log.debug("No events in the window, skipping onActivation");
-        }
-        triggerPolicy.reset();
-        return !events.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void shutdown() {
-        log.debug("Shutting down WindowManager");
-        if (triggerPolicy != null) {
-            triggerPolicy.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * expires events that fall out of the window every
-     * EXPIRE_EVENTS_THRESHOLD so that the window does not grow
-     * too big.
-     */
     protected void compactWindow() {
-        if (eventsSinceLastExpiry.incrementAndGet() >= EXPIRE_EVENTS_THRESHOLD) {
-            scanEvents(false);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -195,7 +133,6 @@ public class WindowManager<T> implements TriggerHandler {
         log.debug("Scan events, eviction policy {}", evictionPolicy);
         List<Event<T>> eventsToExpire = new ArrayList<>();
         List<Event<T>> eventsToProcess = new ArrayList<>();
-
         lock.lock();
         try {
             Iterator<Event<T>> it = queue.iterator();
@@ -226,71 +163,20 @@ public class WindowManager<T> implements TriggerHandler {
         return eventsToProcess;
     }
 
-    /**
-     * Scans the event queue and returns the next earliest event ts
-     * between the startTs and endTs.
-     *
-     * @param startTs the start ts (exclusive)
-     * @param endTs the end ts (inclusive)
-     * @return the earliest event ts between startTs and endTs
-     */
     public long getEarliestEventTs(long startTs, long endTs) {
-        long minTs = Long.MAX_VALUE;
-        for (Event<T> event : queue) {
-            if (event.getTimestamp() > startTs && event.getTimestamp() <= endTs) {
-                minTs = Math.min(minTs, event.getTimestamp());
-            }
-        }
-        return minTs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Scans the event queue and returns number of events having
-     * timestamp less than or equal to the reference time.
-     *
-     * @param referenceTime the reference timestamp in millis
-     * @return the count of events with timestamp less than or equal to referenceTime
-     */
     public int getEventCount(long referenceTime) {
-        int count = 0;
-        for (Event<T> event : queue) {
-            if (event.getTimestamp() <= referenceTime) {
-                ++count;
-            }
-        }
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Scans the event queue and returns the list of event ts
-     * falling between startTs (exclusive) and endTs (inclusive)
-     * at each sliding interval counts.
-     *
-     * @param startTs the start timestamp (exclusive)
-     * @param endTs the end timestamp (inclusive)
-     * @param slidingCount the sliding interval count
-     * @return the list of event ts
-     */
     public List<Long> getSlidingCountTimestamps(long startTs, long endTs, int slidingCount) {
-        List<Long> timestamps = new ArrayList<>();
-        if (endTs > startTs) {
-            int count = 0;
-            long ts = Long.MIN_VALUE;
-            for (Event<T> event : queue) {
-                if (event.getTimestamp() > startTs && event.getTimestamp() <= endTs) {
-                    ts = Math.max(ts, event.getTimestamp());
-                    if (++count % slidingCount == 0) {
-                        timestamps.add(ts);
-                    }
-                }
-            }
-        }
-        return timestamps;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "WindowManager{" + "evictionPolicy=" + evictionPolicy + ", triggerPolicy="
-                + triggerPolicy + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -40,43 +40,38 @@ public class GenericProtobufNativeSchema extends AbstractGenericSchema {
         this(schemaInfo, true);
     }
 
-    public GenericProtobufNativeSchema(SchemaInfo schemaInfo,
-                                       boolean useProvidedSchemaAsReaderSchema) {
+    public GenericProtobufNativeSchema(SchemaInfo schemaInfo, boolean useProvidedSchemaAsReaderSchema) {
         super(schemaInfo, useProvidedSchemaAsReaderSchema);
         this.descriptor = parseProtobufSchema(schemaInfo);
-        this.fields = descriptor.getFields()
-                .stream()
-                .map(f -> new Field(f.getName(), f.getIndex()))
-                .collect(Collectors.toList());
+        this.fields = descriptor.getFields().stream().map(f -> new Field(f.getName(), f.getIndex())).collect(Collectors.toList());
         setReader(new MultiVersionGenericProtobufNativeReader(useProvidedSchemaAsReaderSchema, schemaInfo));
         setWriter(new GenericProtobufNativeWriter());
     }
 
     @Override
     public GenericRecordBuilder newRecordBuilder() {
-        return new ProtobufNativeRecordBuilderImpl(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static GenericSchema of(SchemaInfo schemaInfo) {
-        return new GenericProtobufNativeSchema(schemaInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static GenericSchema of(SchemaInfo schemaInfo, boolean useProvidedSchemaAsReaderSchema) {
-        return new GenericProtobufNativeSchema(schemaInfo, useProvidedSchemaAsReaderSchema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Descriptors.Descriptor getProtobufNativeSchema() {
-        return descriptor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getNativeSchema() {
-        return Optional.of(descriptor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean supportSchemaVersioning() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

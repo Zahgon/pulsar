@@ -42,6 +42,7 @@ import org.roaringbitmap.RoaringBitmap;
 abstract class Bucket {
 
     static final String DELIMITER = "_";
+
     static final int MaxRetryTimes = 3;
 
     protected final String dispatcherName;
@@ -53,6 +54,7 @@ abstract class Bucket {
     protected final BucketSnapshotStorage bucketSnapshotStorage;
 
     long startLedgerId;
+
     long endLedgerId;
 
     Map<Long, RoaringBitmap> delayedIndexBitMap;
@@ -69,91 +71,40 @@ abstract class Bucket {
 
     private volatile CompletableFuture<Long> snapshotCreateFuture;
 
-
-    Bucket(String dispatcherName, ManagedCursor cursor, FutureUtil.Sequencer<Void> sequencer,
-           BucketSnapshotStorage storage, long startLedgerId, long endLedgerId) {
-        this(dispatcherName, cursor, sequencer, storage, startLedgerId, endLedgerId, new HashMap<>(), -1, -1, 0, 0,
-                null, null);
+    Bucket(String dispatcherName, ManagedCursor cursor, FutureUtil.Sequencer<Void> sequencer, BucketSnapshotStorage storage, long startLedgerId, long endLedgerId) {
+        this(dispatcherName, cursor, sequencer, storage, startLedgerId, endLedgerId, new HashMap<>(), -1, -1, 0, 0, null, null);
     }
 
     boolean containsMessage(long ledgerId, long entryId) {
-        RoaringBitmap bitSet = delayedIndexBitMap.get(ledgerId);
-        if (bitSet == null) {
-            return false;
-        }
-        return bitSet.contains(entryId, entryId + 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void putIndexBit(long ledgerId, long entryId) {
-        delayedIndexBitMap.computeIfAbsent(ledgerId, k -> new RoaringBitmap()).add(entryId, entryId + 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean removeIndexBit(long ledgerId, long entryId) {
-        boolean contained = false;
-        RoaringBitmap bitSet = delayedIndexBitMap.get(ledgerId);
-        if (bitSet != null && bitSet.contains(entryId, entryId + 1)) {
-            contained = true;
-            bitSet.remove(entryId, entryId + 1);
-
-            if (bitSet.isEmpty()) {
-                delayedIndexBitMap.remove(ledgerId);
-            }
-
-            if (numberBucketDelayedMessages > 0) {
-                numberBucketDelayedMessages--;
-            }
-        }
-        return contained;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String bucketKey() {
-        return String.join(DELIMITER, DELAYED_BUCKET_KEY_PREFIX, String.valueOf(startLedgerId),
-                String.valueOf(endLedgerId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Optional<CompletableFuture<Long>> getSnapshotCreateFuture() {
-        return Optional.ofNullable(snapshotCreateFuture);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Optional<Long> getBucketId() {
-        return Optional.ofNullable(bucketId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getAndUpdateBucketId() {
-        Optional<Long> bucketIdOptional = getBucketId();
-        if (bucketIdOptional.isPresent()) {
-            return bucketIdOptional.get();
-        }
-
-        String bucketIdStr = cursor.getCursorProperties().get(bucketKey());
-        long bucketId = Long.parseLong(bucketIdStr);
-        setBucketId(bucketId);
-        return bucketId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    CompletableFuture<Long> asyncSaveBucketSnapshot(
-            ImmutableBucket bucket, SnapshotMetadata snapshotMetadata,
-            List<SnapshotSegment> bucketSnapshotSegments) {
-        final String bucketKey = bucket.bucketKey();
-        final String cursorName = Codec.decode(cursor.getName());
-        final String topicName = dispatcherName.substring(0, dispatcherName.lastIndexOf(" / " + cursorName));
-        return executeWithRetry(
-                () -> bucketSnapshotStorage.createBucketSnapshot(snapshotMetadata, bucketSnapshotSegments, bucketKey,
-                                topicName, cursorName)
-                        .whenComplete((__, ex) -> {
-                            if (ex != null) {
-                                log.warn("[{}] Failed to create bucket snapshot, bucketKey: {}",
-                                        dispatcherName, bucketKey, ex);
-                            }
-                        }), BucketSnapshotPersistenceException.class, MaxRetryTimes).thenCompose(newBucketId -> {
-                    bucket.setBucketId(newBucketId);
-
-                    return putBucketKeyId(bucketKey, newBucketId).exceptionally(ex -> {
-                        log.warn("[{}] Failed to record bucketId to cursor property, bucketKey: {}, bucketId: {}",
-                                dispatcherName, bucketKey, newBucketId, ex);
-                        return null;
-                    }).thenApply(__ -> newBucketId);
-                });
+    CompletableFuture<Long> asyncSaveBucketSnapshot(ImmutableBucket bucket, SnapshotMetadata snapshotMetadata, List<SnapshotSegment> bucketSnapshotSegments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> putBucketKeyId(String bucketKey, Long bucketId) {
@@ -161,15 +112,11 @@ abstract class Bucket {
             return FutureUtil.failedFuture(new NullPointerException("Expected bucketId should not be null"));
         }
         return sequencer.sequential(() -> {
-            return executeWithRetry(() -> cursor.putCursorProperty(bucketKey, String.valueOf(bucketId)),
-                    ManagedLedgerException.BadVersionException.class, MaxRetryTimes);
+            return executeWithRetry(() -> cursor.putCursorProperty(bucketKey, String.valueOf(bucketId)), ManagedLedgerException.BadVersionException.class, MaxRetryTimes);
         });
     }
 
     protected CompletableFuture<Void> removeBucketCursorProperty(String bucketKey) {
-        return sequencer.sequential(() -> {
-            return executeWithRetry(() -> cursor.removeCursorProperty(bucketKey),
-                    ManagedLedgerException.BadVersionException.class, MaxRetryTimes);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

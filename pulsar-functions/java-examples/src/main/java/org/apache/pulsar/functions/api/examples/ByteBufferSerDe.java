@@ -25,14 +25,14 @@ import org.apache.pulsar.functions.api.SerDe;
  * Simple ByteBuffer Serializer and Deserializer.
  */
 public class ByteBufferSerDe implements SerDe<Integer> {
+
     @Override
     public Integer deserialize(byte[] bytes) {
-        return ByteBuffer.wrap(bytes).getInt();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] serialize(Integer integer) {
-        return ByteBuffer.allocate(4).putInt(integer).array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

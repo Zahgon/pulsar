@@ -32,11 +32,15 @@ import java.nio.ByteOrder;
  */
 @SuppressWarnings("checkstyle:TypeName")
 public class Murmur3_32Hash implements Hash {
+
     private static final Murmur3_32Hash instance = new Murmur3_32Hash();
 
     private static final int CHUNK_SIZE = 4;
+
     private static final int C1 = 0xcc9e2d51;
+
     private static final int C2 = 0x1b873593;
+
     private final int seed;
 
     private Murmur3_32Hash() {
@@ -44,38 +48,32 @@ public class Murmur3_32Hash implements Hash {
     }
 
     public static Hash getInstance() {
-        return instance;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int makeHash(byte[] b) {
-        return makeHash0(b) & Integer.MAX_VALUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int makeHash0(byte[] bytes) {
         int len = bytes.length;
         int reminder = len % CHUNK_SIZE;
         int h1 = seed;
-
         ByteBuffer byteBuffer = ByteBuffer.wrap(bytes);
         byteBuffer.order(ByteOrder.LITTLE_ENDIAN);
-
         while (byteBuffer.remaining() >= CHUNK_SIZE) {
             int k1 = byteBuffer.getInt();
-
             k1 = mixK1(k1);
             h1 = mixH1(h1, k1);
         }
-
         int k1 = 0;
         for (int i = 0; i < reminder; i++) {
             k1 ^= UnsignedBytes.toInt(byteBuffer.get()) << (i * 8);
         }
-
         h1 ^= mixK1(k1);
         h1 ^= len;
         h1 = fmix(h1);
-
         return h1;
     }
 
@@ -85,7 +83,6 @@ public class Murmur3_32Hash implements Hash {
         h ^= h >>> 13;
         h *= 0xc2b2ae35;
         h ^= h >>> 16;
-
         return h;
     }
 

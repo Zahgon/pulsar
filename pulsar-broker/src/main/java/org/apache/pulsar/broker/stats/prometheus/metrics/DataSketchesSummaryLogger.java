@@ -31,13 +31,16 @@ public class DataSketchesSummaryLogger {
      * Use 2 rotating thread local accessor so that we can safely swap them.
      */
     private volatile ThreadLocalAccessor current;
+
     private volatile ThreadLocalAccessor replacement;
 
     /*
      * These are the sketches where all the aggregated results are published.
      */
     private volatile DoublesSketch values;
+
     private final LongAdder countAdder = new LongAdder();
+
     private final DoubleAdder sumAdder = new DoubleAdder();
 
     public DataSketchesSummaryLogger() {
@@ -46,36 +49,22 @@ public class DataSketchesSummaryLogger {
     }
 
     public void registerEvent(long eventLatency, TimeUnit unit) {
-        double valueMillis = unit.toMicros(eventLatency) / 1000.0;
-
-        countAdder.increment();
-        sumAdder.add(valueMillis);
-
-        current.getLocalData().updateSuccess(valueMillis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void rotateLatencyCollection() {
-        // Swap current with replacement
-        ThreadLocalAccessor local = current;
-        current = replacement;
-        replacement = local;
-
-        final DoublesUnion aggregateValues = new DoublesUnionBuilder().build();
-        local.record(aggregateValues, null);
-
-        values = aggregateValues.getResultAndReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCount() {
-        return countAdder.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getSum() {
-        return sumAdder.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getQuantileValue(double quantile) {
-        DoublesSketch s = values;
-        return s != null ? s.getQuantile(quantile) : Double.NaN;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,6 +30,7 @@ import org.apache.pulsar.client.api.Range;
 @EqualsAndHashCode
 @ToString
 public class UpdatedHashRanges {
+
     private final Range[] sortedRanges;
 
     private UpdatedHashRanges(List<Range> ranges) {
@@ -42,50 +43,27 @@ public class UpdatedHashRanges {
     private void validateSortedRanges() {
         for (int i = 0; i < sortedRanges.length - 1; i++) {
             if (sortedRanges[i].getStart() >= sortedRanges[i + 1].getStart()) {
-                throw new IllegalArgumentException(
-                        "Ranges must be sorted: " + sortedRanges[i] + " and " + sortedRanges[i + 1]);
+                throw new IllegalArgumentException("Ranges must be sorted: " + sortedRanges[i] + " and " + sortedRanges[i + 1]);
             }
             if (sortedRanges[i].getEnd() >= sortedRanges[i + 1].getStart()) {
-                throw new IllegalArgumentException(
-                        "Ranges must not overlap: " + sortedRanges[i] + " and " + sortedRanges[i + 1]);
+                throw new IllegalArgumentException("Ranges must not overlap: " + sortedRanges[i] + " and " + sortedRanges[i + 1]);
             }
         }
     }
 
     public static UpdatedHashRanges of(List<Range> ranges) {
-        return new UpdatedHashRanges(ranges);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if the sticky key hash is contained in the impacted hash ranges.
-     */
     public boolean containsStickyKey(int stickyKeyHash) {
-        for (Range range : sortedRanges) {
-            if (range.contains(stickyKeyHash)) {
-                return true;
-            }
-            // Since ranges are sorted, stop checking further ranges if the start of the current range is
-            // greater than the stickyKeyHash.
-            if (range.getStart() > stickyKeyHash) {
-                return false;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if all removed ranges are fully contained in the provided list of ranges.
-     */
     public boolean isFullyContainedInRanges(List<Range> otherRanges) {
-        return Arrays.stream(sortedRanges).allMatch(range ->
-                otherRanges.stream().anyMatch(otherRange -> otherRange.contains(range))
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the removed hash ranges as a list of ranges.
-     */
     public List<Range> asRanges() {
-        return Arrays.asList(sortedRanges);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -36,6 +36,7 @@ public interface NamespaceIsolationData {
     void validate();
 
     interface Builder {
+
         Builder namespaces(List<String> namespaces);
 
         Builder primary(List<String> primary);
@@ -50,6 +51,6 @@ public interface NamespaceIsolationData {
     }
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder("org.apache.pulsar.common.policies.data.NamespaceIsolationDataImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

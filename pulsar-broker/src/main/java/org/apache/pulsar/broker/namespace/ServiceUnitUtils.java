@@ -31,25 +31,18 @@ import org.apache.pulsar.common.naming.NamespaceName;
  * <code>ServiceUnit</code> related metadata operations.
  */
 public final class ServiceUnitUtils {
+
     /**
      * <code>ZooKeeper</code> root path for namespace ownership info.
      */
     private static final String OWNER_INFO_ROOT = "/namespace";
 
     public static String path(NamespaceBundle suname) {
-        // The ephemeral node path for new namespaces should always have bundle name appended
-        return OWNER_INFO_ROOT + "/" + suname.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static NamespaceBundle suBundleFromPath(String path, NamespaceBundleFactory factory) {
-        String[] parts = path.split("/");
-        checkArgument(parts.length > 2);
-        checkArgument(parts[1].equals("namespace"));
-        checkArgument(parts.length > 4);
-
-        // Path format: /namespace/tenant/namespace/hash
-        Range<Long> range = getHashRange(parts[4]);
-        return factory.getBundle(NamespaceName.get(parts[2], parts[3]), range);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Range<Long> getHashRange(String rangePathPart) {

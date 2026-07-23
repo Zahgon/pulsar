@@ -30,45 +30,44 @@ import org.apache.pulsar.common.policies.data.BrokerStatus;
 @AllArgsConstructor
 @NoArgsConstructor
 public final class BrokerStatusImpl implements BrokerStatus {
+
     private String brokerAddress;
+
     private boolean active;
+
     private int loadFactor;
 
     public static BrokerStatusImplBuilder builder() {
-        return new BrokerStatusImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(BrokerStatus other) {
-        int result = Integer.compare(this.loadFactor, other.getLoadFactor());
-        if (result == 0) {
-            result = this.brokerAddress.compareTo(other.getBrokerAddress());
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class BrokerStatusImplBuilder implements BrokerStatus.Builder {
+
         private String brokerAddress;
+
         private boolean active;
+
         private int loadFactor;
 
         public BrokerStatusImplBuilder brokerAddress(String brokerAddress) {
-            this.brokerAddress = brokerAddress;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerStatusImplBuilder active(boolean active) {
-            this.active = active;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerStatusImplBuilder loadFactor(int loadFactor) {
-            this.loadFactor = loadFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerStatusImpl build() {
-            return new BrokerStatusImpl(brokerAddress, active, loadFactor);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

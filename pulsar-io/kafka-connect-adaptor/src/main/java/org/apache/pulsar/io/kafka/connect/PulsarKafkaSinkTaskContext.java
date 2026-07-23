@@ -48,46 +48,46 @@ import org.apache.pulsar.io.core.SinkContext;
 public class PulsarKafkaSinkTaskContext implements SinkTaskContext {
 
     private final Map<String, String> config;
+
     private final SinkContext ctx;
 
     private final OffsetBackingStore offsetStore;
+
     private Function<String, String> desanitizeTopicName;
+
     private final String topicNamespace;
+
     private final Consumer<Collection<TopicPartition>> onPartitionChange;
+
     private final AtomicBoolean runRepartition = new AtomicBoolean(false);
 
     private final ConcurrentHashMap<TopicPartition, Long> currentOffsets = new ConcurrentHashMap<>();
 
-    public PulsarKafkaSinkTaskContext(Map<String, String> config,
-                                      SinkContext ctx,
-                                      Consumer<Collection<TopicPartition>> onPartitionChange,
-                                      Function<String, String> desanitizeTopicName) {
+    public PulsarKafkaSinkTaskContext(Map<String, String> config, SinkContext ctx, Consumer<Collection<TopicPartition>> onPartitionChange, Function<String, String> desanitizeTopicName) {
         this.config = config;
         this.ctx = ctx;
-
         offsetStore = new PulsarOffsetBackingStore(ctx.getPulsarClient());
         this.desanitizeTopicName = desanitizeTopicName;
         PulsarKafkaWorkerConfig pulsarKafkaWorkerConfig = new PulsarKafkaWorkerConfig(config);
         offsetStore.configure(pulsarKafkaWorkerConfig);
         offsetStore.start();
-
         this.onPartitionChange = onPartitionChange;
         this.topicNamespace = pulsarKafkaWorkerConfig.getString(PulsarKafkaWorkerConfig.TOPIC_NAMESPACE_CONFIG);
     }
 
     public void close() {
-        offsetStore.stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> configs() {
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // for tests
     @VisibleForTesting
     protected Long currentOffset(String topic, int partition) {
-        return currentOffset(new TopicPartition(topic, partition));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // for tests
@@ -99,9 +99,7 @@ public class PulsarKafkaSinkTaskContext implements SinkTaskContext {
             try {
                 Map<ByteBuffer, ByteBuffer> result = offsetStore.get(req).get();
                 if (result != null && result.size() != 0) {
-                    Optional<ByteBuffer> val = result.entrySet().stream()
-                            .filter(entry -> entry.getKey().equals(key))
-                            .findFirst().map(entry -> entry.getValue());
+                    Optional<ByteBuffer> val = result.entrySet().stream().filter(entry -> entry.getKey().equals(key)).findFirst().map(entry -> entry.getValue());
                     if (val.isPresent()) {
                         long received = val.get().getLong();
                         if (log.isDebugEnabled()) {
@@ -124,19 +122,11 @@ public class PulsarKafkaSinkTaskContext implements SinkTaskContext {
     }
 
     public Map<TopicPartition, OffsetAndMetadata> currentOffsets() {
-        Map<TopicPartition, OffsetAndMetadata> snapshot = Maps.newHashMapWithExpectedSize(currentOffsets.size());
-        currentOffsets.forEach((topicPartition, offset) -> {
-            if (offset > 0) {
-                snapshot.put(topicPartition,
-                        new OffsetAndMetadata(offset, Optional.empty(), null));
-            }
-        });
-        return snapshot;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ByteBuffer topicPartitionAsKey(TopicPartition topicPartition) {
         return ByteBuffer.wrap((topicNamespace + "/" + topicPartition.toString()).getBytes(StandardCharsets.UTF_8));
-
     }
 
     private void fillOffsetMap(Map<ByteBuffer, ByteBuffer> offsetMap, TopicPartition topicPartition, long l) {
@@ -149,14 +139,10 @@ public class PulsarKafkaSinkTaskContext implements SinkTaskContext {
 
     private void seekAndUpdateOffset(TopicPartition topicPartition, long offset) {
         try {
-            ctx.seek(desanitizeTopicName.apply(topicPartition.topic()),
-                    topicPartition.partition(),
-                    FunctionCommon.getMessageId(offset));
+            ctx.seek(desanitizeTopicName.apply(topicPartition.topic()), topicPartition.partition(), FunctionCommon.getMessageId(offset));
         } catch (PulsarClientException e) {
-            log.error("Failed to seek topic {} partition {} offset {}",
-                    topicPartition.topic(), topicPartition.partition(), offset, e);
-            throw new RuntimeException("Failed to seek topic " + topicPartition.topic() + " partition "
-                    + topicPartition.partition() + " offset " + offset, e);
+            log.error("Failed to seek topic {} partition {} offset {}", topicPartition.topic(), topicPartition.partition(), offset, e);
+            throw new RuntimeException("Failed to seek topic " + topicPartition.topic() + " partition " + topicPartition.partition() + " offset " + offset, e);
         }
         if (!currentOffsets.containsKey(topicPartition)) {
             runRepartition.set(true);
@@ -165,93 +151,50 @@ public class PulsarKafkaSinkTaskContext implements SinkTaskContext {
     }
 
     public void updateLastOffset(TopicPartition topicPartition, long offset) {
-        if (!currentOffsets.containsKey(topicPartition)) {
-            runRepartition.set(true);
-        }
-        currentOffsets.put(topicPartition, offset);
-
-        if (runRepartition.compareAndSet(true, false)) {
-            onPartitionChange.accept(currentOffsets.keySet());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void offset(Map<TopicPartition, Long> map) {
-        map.forEach((key, value) -> {
-            seekAndUpdateOffset(key, value);
-        });
-
-        if (runRepartition.compareAndSet(true, false)) {
-            onPartitionChange.accept(currentOffsets.keySet());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void offset(TopicPartition topicPartition, long l) {
-        seekAndUpdateOffset(topicPartition, l);
-
-        if (runRepartition.compareAndSet(true, false)) {
-            onPartitionChange.accept(currentOffsets.keySet());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void timeout(long l) {
-        log.warn("timeout() is called but is not supported currently.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<TopicPartition> assignment() {
-        return currentOffsets.keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void pause(TopicPartition... topicPartitions) {
-        for (TopicPartition tp: topicPartitions) {
-            try {
-                ctx.pause(desanitizeTopicName.apply(tp.topic()), tp.partition());
-            } catch (PulsarClientException e) {
-                log.error("Failed to pause topic {} partition {}", tp.topic(), tp.partition(), e);
-                throw new RuntimeException("Failed to pause topic " + tp.topic() + " partition " + tp.partition(), e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void resume(TopicPartition... topicPartitions) {
-        for (TopicPartition tp: topicPartitions) {
-            try {
-                ctx.resume(desanitizeTopicName.apply(tp.topic()), tp.partition());
-            } catch (PulsarClientException e) {
-                log.error("Failed to resume topic {} partition {}", tp.topic(), tp.partition(), e);
-                throw new RuntimeException("Failed to resume topic " + tp.topic() + " partition " + tp.partition(), e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void requestCommit() {
-        log.warn("requestCommit() is called but is not supported currently.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PluginMetrics pluginMetrics() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void flushOffsets(Map<TopicPartition, OffsetAndMetadata> offsets) throws Exception {
-        Map<ByteBuffer, ByteBuffer> offsetMap = Maps.newHashMapWithExpectedSize(offsets.size());
-
-        offsets.forEach((tp, om) -> fillOffsetMap(offsetMap, tp, om.offset()));
-        CompletableFuture<Void> result = new CompletableFuture<>();
-        offsetStore.set(offsetMap, (ex, ignore) -> {
-            if (ex == null) {
-                result.complete(null);
-            } else {
-                log.error("error flushing offsets for {}", offsets, ex);
-                result.completeExceptionally(ex);
-            }
-        });
-        result.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

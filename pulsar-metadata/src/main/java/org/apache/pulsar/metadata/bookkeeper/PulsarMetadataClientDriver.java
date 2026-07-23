@@ -38,39 +38,31 @@ public class PulsarMetadataClientDriver extends AbstractMetadataDriver implement
     }
 
     public static void init() {
-        // cause <cinit> to be invoked
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public MetadataClientDriver initialize(ClientConfiguration clientConfiguration,
-                                           ScheduledExecutorService scheduledExecutorService,
-                                           StatsLogger statsLogger,
-                                           Optional<Object> optionalCtx) throws MetadataException {
-        super.initialize(clientConfiguration);
-        return this;
+    public MetadataClientDriver initialize(ClientConfiguration clientConfiguration, ScheduledExecutorService scheduledExecutorService, StatsLogger statsLogger, Optional<Object> optionalCtx) throws MetadataException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RegistrationClient getRegistrationClient() {
-        return registrationClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerManagerFactory getLedgerManagerFactory() throws MetadataException {
-        return ledgerManagerFactory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LayoutManager getLayoutManager() {
-        return layoutManager;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setSessionStateListener(SessionStateListener sessionStateListener) {
-        store.registerSessionListener(event -> {
-            if (event == SessionEvent.SessionLost) {
-                sessionStateListener.onSessionExpired();
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

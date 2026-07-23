@@ -46,21 +46,36 @@ public class BrokerLoadData {
 
     // Most recently available system resource usage.
     private ResourceUsage cpu;
+
     private ResourceUsage memory;
+
     private ResourceUsage directMemory;
+
     private ResourceUsage bandwidthIn;
+
     private ResourceUsage bandwidthOut;
 
     // Message data from the most recent namespace bundle stats.
-    private double msgThroughputIn; // bytes/sec
-    private double msgThroughputOut;  // bytes/sec
-    private double msgRateIn; // messages/sec
-    private double msgRateOut; // messages/sec
+    // bytes/sec
+    private double msgThroughputIn;
+
+    // bytes/sec
+    private double msgThroughputOut;
+
+    // messages/sec
+    private double msgRateIn;
+
+    // messages/sec
+    private double msgRateOut;
+
     private long bundleCount;
+
     private long topics;
 
     // Load data features computed from the above resources.
-    private double maxResourceUsage; // max of resource usages
+    // max of resource usages
+    private double maxResourceUsage;
+
     /**
      * Exponential moving average(EMA) of max of weighted resource usages among
      * cpu, memory, directMemory, bandwidthIn and bandwidthOut.
@@ -75,7 +90,9 @@ public class BrokerLoadData {
      * The historical resource percentage is configured by loadBalancerHistoryResourcePercentage.
      */
     private double weightedMaxEMA;
+
     private double msgThroughputEMA;
+
     private long updatedAt;
 
     @Setter
@@ -92,68 +109,16 @@ public class BrokerLoadData {
         msgThroughputEMA = 0;
     }
 
-    /**
-     * Using the system resource usage from the Pulsar client, update this BrokerLoadData.
-     *
-     * @param usage
-     *            System resource usage (cpu, memory, and direct memory).
-     * @param msgThroughputIn
-     *            broker-level message input throughput in bytes/s.
-     * @param msgThroughputOut
-     *            broker-level message output throughput in bytes/s.
-     * @param msgRateIn
-     *            broker-level message input rate in messages/s.
-     * @param msgRateOut
-     *            broker-level message output rate in messages/s.
-     * @param bundleCount
-     *            broker-level bundle counts.
-     * @param conf
-     *            Service configuration to compute load data features.
-     */
-    public void update(final SystemResourceUsage usage,
-                       double msgThroughputIn,
-                       double msgThroughputOut,
-                       double msgRateIn,
-                       double msgRateOut,
-                       long bundleCount,
-                       long topics,
-                       ServiceConfiguration conf) {
-        updateSystemResourceUsage(usage.cpu, usage.memory, usage.directMemory, usage.bandwidthIn, usage.bandwidthOut);
-        this.msgThroughputIn = msgThroughputIn;
-        this.msgThroughputOut = msgThroughputOut;
-        this.msgRateIn = msgRateIn;
-        this.msgRateOut = msgRateOut;
-        this.bundleCount = bundleCount;
-        this.topics = topics;
-        updateFeatures(conf);
-        updatedAt = System.currentTimeMillis();
+    public void update(final SystemResourceUsage usage, double msgThroughputIn, double msgThroughputOut, double msgRateIn, double msgRateOut, long bundleCount, long topics, ServiceConfiguration conf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Using another BrokerLoadData, update this.
-     *
-     * @param other
-     *            BrokerLoadData to update from.
-     */
     public void update(final BrokerLoadData other) {
-        updateSystemResourceUsage(other.cpu, other.memory, other.directMemory, other.bandwidthIn, other.bandwidthOut);
-        msgThroughputIn = other.msgThroughputIn;
-        msgThroughputOut = other.msgThroughputOut;
-        msgRateIn = other.msgRateIn;
-        msgRateOut = other.msgRateOut;
-        bundleCount = other.bundleCount;
-        topics = other.topics;
-        weightedMaxEMA = other.weightedMaxEMA;
-        msgThroughputEMA = other.msgThroughputEMA;
-        maxResourceUsage = other.maxResourceUsage;
-        updatedAt = other.updatedAt;
-        reportedAt = other.reportedAt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Update resource usage given each individual usage.
-    private void updateSystemResourceUsage(final ResourceUsage cpu, final ResourceUsage memory,
-                                           final ResourceUsage directMemory, final ResourceUsage bandwidthIn,
-                                           final ResourceUsage bandwidthOut) {
+    private void updateSystemResourceUsage(final ResourceUsage cpu, final ResourceUsage memory, final ResourceUsage directMemory, final ResourceUsage bandwidthIn, final ResourceUsage bandwidthOut) {
         this.cpu = cpu;
         this.memory = memory;
         this.directMemory = directMemory;
@@ -168,109 +133,34 @@ public class BrokerLoadData {
     }
 
     private void updateMaxResourceUsage() {
-        maxResourceUsage = LocalBrokerData.max(cpu.percentUsage(), directMemory.percentUsage(),
-                bandwidthIn.percentUsage(),
-                bandwidthOut.percentUsage()) / 100;
+        maxResourceUsage = LocalBrokerData.max(cpu.percentUsage(), directMemory.percentUsage(), bandwidthIn.percentUsage(), bandwidthOut.percentUsage()) / 100;
     }
 
-    private double getMaxResourceUsageWithWeight(final double cpuWeight, final double memoryWeight,
-                                                final double directMemoryWeight, final double bandwidthInWeight,
-                                                final double bandwidthOutWeight) {
-        return LocalBrokerData.max(cpu.percentUsage() * cpuWeight, memory.percentUsage() * memoryWeight,
-                directMemory.percentUsage() * directMemoryWeight, bandwidthIn.percentUsage() * bandwidthInWeight,
-                bandwidthOut.percentUsage() * bandwidthOutWeight) / 100;
+    private double getMaxResourceUsageWithWeight(final double cpuWeight, final double memoryWeight, final double directMemoryWeight, final double bandwidthInWeight, final double bandwidthOutWeight) {
+        return LocalBrokerData.max(cpu.percentUsage() * cpuWeight, memory.percentUsage() * memoryWeight, directMemory.percentUsage() * directMemoryWeight, bandwidthIn.percentUsage() * bandwidthInWeight, bandwidthOut.percentUsage() * bandwidthOutWeight) / 100;
     }
 
     private void updateWeightedMaxEMA(ServiceConfiguration conf) {
         var historyPercentage = conf.getLoadBalancerHistoryResourcePercentage();
-        var weightedMax = getMaxResourceUsageWithWeight(
-                conf.getLoadBalancerCPUResourceWeight(),
-                conf.getLoadBalancerMemoryResourceWeight(), conf.getLoadBalancerDirectMemoryResourceWeight(),
-                conf.getLoadBalancerBandwidthInResourceWeight(),
-                conf.getLoadBalancerBandwidthOutResourceWeight());
-        weightedMaxEMA = updatedAt == 0 ? weightedMax :
-                weightedMaxEMA * historyPercentage + (1 - historyPercentage) * weightedMax;
+        var weightedMax = getMaxResourceUsageWithWeight(conf.getLoadBalancerCPUResourceWeight(), conf.getLoadBalancerMemoryResourceWeight(), conf.getLoadBalancerDirectMemoryResourceWeight(), conf.getLoadBalancerBandwidthInResourceWeight(), conf.getLoadBalancerBandwidthOutResourceWeight());
+        weightedMaxEMA = updatedAt == 0 ? weightedMax : weightedMaxEMA * historyPercentage + (1 - historyPercentage) * weightedMax;
     }
 
     private void updateMsgThroughputEMA(ServiceConfiguration conf) {
         var historyPercentage = conf.getLoadBalancerHistoryResourcePercentage();
         double msgThroughput = msgThroughputIn + msgThroughputOut;
-        msgThroughputEMA = updatedAt == 0 ? msgThroughput :
-                msgThroughputEMA * historyPercentage + (1 - historyPercentage) * msgThroughput;
+        msgThroughputEMA = updatedAt == 0 ? msgThroughput : msgThroughputEMA * historyPercentage + (1 - historyPercentage) * msgThroughput;
     }
 
     public void clear() {
-        cpu = new ResourceUsage();
-        memory = new ResourceUsage();
-        directMemory = new ResourceUsage();
-        bandwidthIn = new ResourceUsage();
-        bandwidthOut = new ResourceUsage();
-        maxResourceUsage = DEFAULT_RESOURCE_USAGE;
-        weightedMaxEMA = DEFAULT_RESOURCE_USAGE;
-        msgThroughputEMA = 0;
-        msgThroughputIn = 0;
-        msgThroughputOut = 0;
-        msgRateIn = 0.0;
-        msgRateOut = 0.0;
-        bundleCount = 0;
-        topics = 0;
-        updatedAt = 0;
-        reportedAt = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String toString(ServiceConfiguration conf) {
-        return String.format("cpu= %.2f%%, memory= %.2f%%, directMemory= %.2f%%, "
-                        + "bandwidthIn= %.2f%%, bandwidthOut= %.2f%%, "
-                        + "cpuWeight= %f, memoryWeight= %f, directMemoryWeight= %f, "
-                        + "bandwidthInResourceWeight= %f, bandwidthOutResourceWeight= %f, "
-                        + "msgThroughputIn= %.2f, msgThroughputOut= %.2f, msgRateIn= %.2f, msgRateOut= %.2f, "
-                        + "bundleCount= %d, "
-                        + "maxResourceUsage= %.2f%%, weightedMaxEMA= %.2f%%, msgThroughputEMA= %.2f, "
-                        + "updatedAt= %d, reportedAt= %d",
-
-                cpu.percentUsage(), memory.percentUsage(), directMemory.percentUsage(),
-                bandwidthIn.percentUsage(), bandwidthOut.percentUsage(),
-                conf.getLoadBalancerCPUResourceWeight(),
-                conf.getLoadBalancerMemoryResourceWeight(),
-                conf.getLoadBalancerDirectMemoryResourceWeight(),
-                conf.getLoadBalancerBandwidthInResourceWeight(),
-                conf.getLoadBalancerBandwidthOutResourceWeight(),
-                msgThroughputIn, msgThroughputOut, msgRateIn, msgRateOut,
-                bundleCount,
-                maxResourceUsage * 100, weightedMaxEMA * 100, msgThroughputEMA,
-                updatedAt, reportedAt
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Metrics> toMetrics(String advertisedBrokerAddress) {
-        var metrics = new ArrayList<Metrics>();
-        var dimensions = new HashMap<String, String>();
-        dimensions.put("metric", "loadBalancing");
-        dimensions.put("broker", advertisedBrokerAddress);
-        {
-            var metric = Metrics.create(dimensions);
-            metric.put("brk_lb_cpu_usage", getCpu().percentUsage());
-            metric.put("brk_lb_memory_usage", getMemory().percentUsage());
-            metric.put("brk_lb_directMemory_usage", getDirectMemory().percentUsage());
-            metric.put("brk_lb_bandwidth_in_usage", getBandwidthIn().percentUsage());
-            metric.put("brk_lb_bandwidth_out_usage", getBandwidthOut().percentUsage());
-            metrics.add(metric);
-        }
-        {
-            var dim = new HashMap<>(dimensions);
-            dim.put("feature", "max_ema");
-            var metric = Metrics.create(dim);
-            metric.put("brk_lb_resource_usage", weightedMaxEMA);
-            metrics.add(metric);
-        }
-        {
-            var dim = new HashMap<>(dimensions);
-            dim.put("feature", "max");
-            var metric = Metrics.create(dim);
-            metric.put("brk_lb_resource_usage", maxResourceUsage);
-            metrics.add(metric);
-        }
-        return metrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

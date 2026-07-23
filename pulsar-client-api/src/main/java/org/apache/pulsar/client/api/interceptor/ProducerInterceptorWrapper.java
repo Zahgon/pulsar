@@ -30,36 +30,35 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceAudience.Private
 @InterfaceStability.Stable
 public class ProducerInterceptorWrapper implements ProducerInterceptor {
+
     private final org.apache.pulsar.client.api.ProducerInterceptor<?> innerInterceptor;
 
-    public ProducerInterceptorWrapper(
-            org.apache.pulsar.client.api.ProducerInterceptor<?> innerInterceptor) {
+    public ProducerInterceptorWrapper(org.apache.pulsar.client.api.ProducerInterceptor<?> innerInterceptor) {
         this.innerInterceptor = innerInterceptor;
     }
 
     @Override
     public void close() {
-        innerInterceptor.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean eligible(Message message) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Message beforeSend(Producer producer, Message message) {
-        return innerInterceptor.beforeSend(producer, message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void onSendAcknowledgement(Producer producer, Message message, MessageId msgId,
-                                      Throwable exception) {
-        innerInterceptor.onSendAcknowledgement(producer, message, msgId, exception);
+    public void onSendAcknowledgement(Producer producer, Message message, MessageId msgId, Throwable exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onPartitionsChange(String topicName, int partitions) {
-        innerInterceptor.onPartitionsChange(topicName, partitions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

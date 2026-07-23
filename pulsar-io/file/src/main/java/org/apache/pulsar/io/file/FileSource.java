@@ -36,36 +36,20 @@ import org.apache.pulsar.io.core.SourceContext;
 public class FileSource extends PushSource<byte[]> {
 
     private ExecutorService executor;
+
     private final BlockingQueue<File> workQueue = new LinkedBlockingQueue<>();
+
     private final BlockingQueue<File> inProcess = new LinkedBlockingQueue<>();
+
     private final BlockingQueue<File> recentlyProcessed = new LinkedBlockingQueue<>();
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        FileSourceConfig fileConfig = FileSourceConfig.load(config);
-        fileConfig.validate();
-
-        // One extra for the File listing thread, and another for the cleanup thread
-        executor = Executors.newFixedThreadPool(fileConfig.getNumWorkers() + 2);
-        executor.execute(new FileListingThread(fileConfig, workQueue, inProcess, recentlyProcessed));
-        executor.execute(new ProcessedFileThread(fileConfig, recentlyProcessed));
-
-        for (int idx = 0; idx < fileConfig.getNumWorkers(); idx++) {
-            executor.execute(new FileConsumerThread(this, workQueue, inProcess, recentlyProcessed));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (executor != null) {
-            executor.shutdown();
-            try {
-                if (!executor.awaitTermination(800, TimeUnit.MILLISECONDS)) {
-                    executor.shutdownNow();
-                }
-            } catch (InterruptedException e) {
-                executor.shutdownNow();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

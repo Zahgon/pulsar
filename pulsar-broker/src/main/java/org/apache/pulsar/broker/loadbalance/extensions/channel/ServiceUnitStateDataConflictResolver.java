@@ -33,6 +33,7 @@ import org.apache.pulsar.common.topics.TopicCompactionStrategy;
 public class ServiceUnitStateDataConflictResolver implements TopicCompactionStrategy<ServiceUnitStateData> {
 
     private final Schema<ServiceUnitStateData> schema;
+
     private BiConsumer<String, ServiceUnitStateData> skippedMsgHandler;
 
     private boolean checkBrokers = true;
@@ -45,104 +46,34 @@ public class ServiceUnitStateDataConflictResolver implements TopicCompactionStra
     }
 
     public void setSkippedMsgHandler(BiConsumer<String, ServiceUnitStateData> skippedMsgHandler) {
-        this.skippedMsgHandler = skippedMsgHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handleSkippedMessage(String key, ServiceUnitStateData cur) {
-        if (skippedMsgHandler != null) {
-            skippedMsgHandler.accept(key, cur);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<ServiceUnitStateData> getSchema() {
-        return schema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public void checkBrokers(boolean check) {
-        this.checkBrokers = check;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldKeepLeft(ServiceUnitStateData from, ServiceUnitStateData to) {
-        if (to == null) {
-            return false;
-        }
-
-        if (from != null) {
-            if (from.versionId() == Long.MAX_VALUE && to.versionId() == Long.MIN_VALUE) { // overflow
-            } else if (from.versionId() >= to.versionId()) {
-                return true;
-            } else if (from.versionId() < to.versionId() - 1) { // Compacted
-                // If the system topic is compacted, to.versionId can be bigger than from.versionId by 2 or more.
-                // e.g. (Owned, v1) -> (Owned, v3)
-                return storageType != SystemTopic;
-            } // else from.versionId() == to.versionId() - 1 // continue to check further
-        } else {
-            // If `from` is null, to.versionId should start at 1 over metadata store.
-            // In this case, to.versionId can be bigger than 1 over the system topic, if compacted.
-            if (storageType == MetadataStore) {
-                return to.versionId() != 1;
-            }
-        }
-
-        if (to.force()) {
-            return false;
-        }
-
-        ServiceUnitState prevState = state(from);
-        ServiceUnitState state = state(to);
-        if (!ServiceUnitState.isValidTransition(prevState, state, storageType)) {
-            return true;
-        }
-
-        if (checkBrokers) {
-            switch (prevState) {
-                case Owned:
-                    switch (state) {
-                        case Splitting:
-                            return isNotBlank(to.dstBroker())
-                                    || !from.dstBroker().equals(to.sourceBroker());
-                        case Releasing:
-                            return invalidUnload(from, to);
-                    }
-                case Assigning:
-                    switch (state) {
-                        case Owned:
-                            return notEquals(from, to);
-                    }
-                case Releasing:
-                    switch (state) {
-                        case Assigning:
-                            return isBlank(to.dstBroker()) || notEquals(from, to);
-                        case Free:
-                            return notEquals(from, to);
-                    }
-                case Splitting:
-                    switch (state) {
-                        case Deleted:
-                            return notEquals(from, to);
-                    }
-                case Free:
-                    switch (state) {
-                        case Assigning:
-                            return isNotBlank(to.sourceBroker()) || isBlank(to.dstBroker());
-                    }
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean notEquals(ServiceUnitStateData from, ServiceUnitStateData to) {
-        return !StringUtils.equals(from.dstBroker(), to.dstBroker())
-                || !StringUtils.equals(from.sourceBroker(), to.sourceBroker());
+        return !StringUtils.equals(from.dstBroker(), to.dstBroker()) || !StringUtils.equals(from.sourceBroker(), to.sourceBroker());
     }
 
     private boolean invalidUnload(ServiceUnitStateData from, ServiceUnitStateData to) {
-        return isBlank(to.sourceBroker())
-                || !from.dstBroker().equals(to.sourceBroker())
-                || from.dstBroker().equals(to.dstBroker());
+        return isBlank(to.sourceBroker()) || !from.dstBroker().equals(to.sourceBroker()) || from.dstBroker().equals(to.dstBroker());
     }
 }

@@ -40,7 +40,6 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Partitioned-topic-Metadata-lookup:</b> lookup to find
  * PartitionedMetadata for a given topic</li>
  * </ul>
- *
  */
 public interface LookupService extends AutoCloseable {
 
@@ -49,17 +48,8 @@ public interface LookupService extends AutoCloseable {
      */
     void updateServiceUrl(String serviceUrl) throws PulsarClientException;
 
-    /**
-     * Calls broker lookup-api to get broker {@link InetSocketAddress} which serves namespace bundle that contains given
-     * topic.
-     *
-     * @param topicName
-     *            topic-name
-     * @return a {@link LookupTopicResult} representing the logical and physical address of the broker that serves the
-     *         given topic, as well as proxying information.
-     */
     default CompletableFuture<LookupTopicResult> getBroker(TopicName topicName) {
-        return getBroker(topicName, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -84,12 +74,8 @@ public interface LookupService extends AutoCloseable {
         return getPartitionedTopicMetadata(topicName, true, true);
     }
 
-    /**
-     * See the doc {@link #getPartitionedTopicMetadata(TopicName, boolean, boolean)}.
-     */
-    default CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadata(TopicName topicName,
-                                                                                boolean metadataAutoCreationEnabled) {
-        return getPartitionedTopicMetadata(topicName, metadataAutoCreationEnabled, false);
+    default CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadata(TopicName topicName, boolean metadataAutoCreationEnabled) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -110,18 +96,10 @@ public interface LookupService extends AutoCloseable {
      *   {@param metadataAutoCreationEnabled} is false.</p>
      * @version 3.3.0.
      */
-    CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadata(TopicName topicName,
-                                                                        boolean metadataAutoCreationEnabled,
-                                                                        boolean useFallbackForNonPIP344Brokers);
+    CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadata(TopicName topicName, boolean metadataAutoCreationEnabled, boolean useFallbackForNonPIP344Brokers);
 
-    /**
-     * Returns current SchemaInfo {@link SchemaInfo} for a given topic.
-     *
-     * @param topicName topic-name
-     * @return SchemaInfo
-     */
     default CompletableFuture<Optional<SchemaInfo>> getSchema(TopicName topicName) {
-        return getSchema(topicName, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -147,27 +125,11 @@ public interface LookupService extends AutoCloseable {
      */
     InetSocketAddress resolveHost();
 
-    /**
-     * Returns all the topics that matches {@param topicPattern} for a given namespace.
-     *
-     * Note: {@param topicPattern} it relate to the topic name(without the partition suffix). For example:
-     *  - There is a partitioned topic "tp-a" with two partitions.
-     *    - tp-a-partition-0
-     *    - tp-a-partition-1
-     *  - If {@param topicPattern} is "tp-a", the consumer will subscribe to the two partitions.
-     *  - if {@param topicPattern} is "tp-a-partition-0", the consumer will subscribe nothing.
-     *
-     * @param namespace : namespace-name
-     * @return
-     */
-    default CompletableFuture<GetTopicsResult> getTopicsUnderNamespace(NamespaceName namespace, Mode mode,
-                                                               String topicPattern, String topicsHash) {
-        return getTopicsUnderNamespace(namespace, mode, topicPattern, topicsHash, null);
+    default CompletableFuture<GetTopicsResult> getTopicsUnderNamespace(NamespaceName namespace, Mode mode, String topicPattern, String topicsHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    CompletableFuture<GetTopicsResult> getTopicsUnderNamespace(NamespaceName namespace, Mode mode,
-                                                               String topicPattern, String topicsHash,
-                                                               @Nullable Map<String, String> properties);
+    CompletableFuture<GetTopicsResult> getTopicsUnderNamespace(NamespaceName namespace, Mode mode, String topicPattern, String topicsHash, @Nullable Map<String, String> properties);
 
     /**
      * Returns true if the lookup service is a binary protocol lookup service.

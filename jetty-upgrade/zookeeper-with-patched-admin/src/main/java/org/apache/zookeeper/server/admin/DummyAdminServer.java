@@ -31,14 +31,16 @@ public class DummyAdminServer implements AdminServer {
 
     @Override
     public void start() throws AdminServerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() throws AdminServerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setZooKeeperServer(ZooKeeperServer zkServer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

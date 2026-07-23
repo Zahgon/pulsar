@@ -30,43 +30,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public interface SchemaRegistryService extends SchemaRegistry {
+
     Logger LOG = LoggerFactory.getLogger(SchemaRegistryService.class);
+
     long NO_SCHEMA_VERSION = -1L;
 
     static Map<SchemaType, SchemaCompatibilityCheck> getCheckers(Set<String> checkerClasses) throws Exception {
-        Map<SchemaType, SchemaCompatibilityCheck> checkers = new HashMap<>();
-        for (String className : checkerClasses) {
-            SchemaCompatibilityCheck schemaCompatibilityCheck = Reflections.createInstance(className,
-                    SchemaCompatibilityCheck.class, Thread.currentThread().getContextClassLoader());
-            checkers.put(schemaCompatibilityCheck.getSchemaType(), schemaCompatibilityCheck);
-        }
-        return checkers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static SchemaRegistryService create(SchemaStorage schemaStorage, Set<String> schemaRegistryCompatibilityCheckers,
-                                        PulsarService pulsarService) {
-        if (schemaStorage != null) {
-            try {
-                Map<SchemaType, SchemaCompatibilityCheck> checkers = getCheckers(schemaRegistryCompatibilityCheckers);
-                checkers.put(SchemaType.KEY_VALUE, new KeyValueSchemaCompatibilityCheck(checkers));
-
-                // PIP-464: propagate schemaJsonAllowLegacyJacksonFormat to JsonSchemaCompatibilityCheck
-                boolean allowLegacyJacksonFormat =
-                        pulsarService.getConfiguration().isSchemaJsonAllowLegacyJacksonFormat();
-                SchemaCompatibilityCheck jsonCheck = checkers.get(SchemaType.JSON);
-                if (jsonCheck instanceof JsonSchemaCompatibilityCheck) {
-                    ((JsonSchemaCompatibilityCheck) jsonCheck)
-                            .setAllowLegacyJacksonFormat(allowLegacyJacksonFormat);
-                }
-
-                return SchemaRegistryServiceWithSchemaDataValidator.of(
-                        new SchemaRegistryServiceImpl(schemaStorage, checkers, pulsarService),
-                        allowLegacyJacksonFormat);
-            } catch (Exception e) {
-                LOG.warn("Unable to create schema registry storage, defaulting to empty storage", e);
-            }
-        }
-        return new DefaultSchemaRegistryService();
+    static SchemaRegistryService create(SchemaStorage schemaStorage, Set<String> schemaRegistryCompatibilityCheckers, PulsarService pulsarService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void close() throws Exception;

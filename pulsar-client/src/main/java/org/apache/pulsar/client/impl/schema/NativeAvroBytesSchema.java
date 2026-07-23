@@ -38,7 +38,9 @@ import org.apache.pulsar.common.schema.SchemaType;
  * This class also makes it possible for users to bring in their own Avro serialization method.
  */
 public class NativeAvroBytesSchema<T> implements Schema<byte[]> {
+
     private final org.apache.avro.Schema nativeSchema;
+
     private final SchemaInfo schemaInfo;
 
     public NativeAvroBytesSchema(org.apache.avro.Schema schema) {
@@ -47,19 +49,14 @@ public class NativeAvroBytesSchema<T> implements Schema<byte[]> {
         Map<String, String> properties = new HashMap<>();
         properties.put(ALWAYS_ALLOW_NULL, "true");
         properties.put(JSR310_CONVERSION_ENABLED, "false");
-        this.schemaInfo = SchemaInfo.builder()
-            .name("")
-            .schema(schema.toString().getBytes(StandardCharsets.UTF_8))
-            .properties(properties)
-            .type(SchemaType.AVRO)
-            .build();
+        this.schemaInfo = SchemaInfo.builder().name("").schema(schema.toString().getBytes(StandardCharsets.UTF_8)).properties(properties).type(SchemaType.AVRO).build();
     }
 
     public NativeAvroBytesSchema(Object schema) {
         this(validateSchema(schema));
     }
 
-    private static org.apache.avro.Schema validateSchema (Object schema) {
+    private static org.apache.avro.Schema validateSchema(Object schema) {
         if (!(schema instanceof org.apache.avro.Schema)) {
             throw new IllegalArgumentException("The input schema is not of type 'org.apache.avro.Schema'.");
         }
@@ -68,28 +65,27 @@ public class NativeAvroBytesSchema<T> implements Schema<byte[]> {
 
     @Override
     public byte[] encode(byte[] message) {
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* decode should not be used because this is a Schema to be used on the Producer side */
     @Override
     public byte[] decode(byte[] bytes, byte[] schemaVersion) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return schemaInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getNativeSchema() {
-        return Optional.of(this.nativeSchema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<byte[]> clone() {
-        return new NativeAvroBytesSchema(nativeSchema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

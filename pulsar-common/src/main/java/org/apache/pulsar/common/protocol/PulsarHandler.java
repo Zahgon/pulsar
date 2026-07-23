@@ -40,22 +40,28 @@ import org.slf4j.LoggerFactory;
  * parameter instance lifecycle.
  */
 public abstract class PulsarHandler extends PulsarDecoder {
+
     @VisibleForTesting
     @Setter
     protected ChannelHandlerContext ctx;
+
     protected SocketAddress remoteAddress;
+
     private int remoteEndpointProtocolVersion = ProtocolVersion.v0.getValue();
+
     private final long keepAliveIntervalSeconds;
+
     private boolean waitingForPingResponse = false;
+
     private ScheduledFuture<?> keepAliveTask;
 
     public int getRemoteEndpointProtocolVersion() {
-        return remoteEndpointProtocolVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public void setRemoteEndpointProtocolVersion(int remoteEndpointProtocolVersion) {
-        this.remoteEndpointProtocolVersion = remoteEndpointProtocolVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarHandler(int keepAliveInterval, TimeUnit unit) {
@@ -64,54 +70,33 @@ public abstract class PulsarHandler extends PulsarDecoder {
 
     @Override
     protected void messageReceived(BaseCommand cmd) {
-        waitingForPingResponse = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        this.remoteAddress = ctx.channel().remoteAddress();
-        this.ctx = ctx;
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Scheduling keep-alive task every {} s", this.toString(), keepAliveIntervalSeconds);
-        }
-        if (keepAliveIntervalSeconds > 0) {
-            this.keepAliveTask = ctx.executor()
-                    .scheduleAtFixedRate(catchingAndLoggingThrowables(this::handleKeepAliveTimeout),
-                            keepAliveIntervalSeconds, keepAliveIntervalSeconds, TimeUnit.SECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-        cancelKeepAliveTask();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected final void handlePing(CommandPing ping) {
-        // Immediately reply success to ping requests
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Replying back to ping message", this.toString());
-        }
-        ctx.writeAndFlush(Commands.newPong())
-                .addListener(future -> {
-                    if (!future.isSuccess()) {
-                        log.warn("[{}] Forcing connection to close since cannot send a pong message.",
-                                toString(), future.cause());
-                        ctx.close();
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected final void handlePong(CommandPong pong) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleKeepAliveTimeout() {
         if (!ctx.channel().isOpen()) {
             return;
         }
-
         if (!isHandshakeCompleted()) {
             log.warn("[{}] Pulsar Handshake was not completed within timeout, closing connection", this.toString());
             ctx.close();
@@ -136,21 +121,11 @@ public abstract class PulsarHandler extends PulsarDecoder {
     }
 
     protected ChannelFuture sendPing() {
-        return ctx.writeAndFlush(Commands.newPing())
-                .addListener(future -> {
-                    if (!future.isSuccess()) {
-                        log.warn("[{}] Forcing connection to close since cannot send a ping message.",
-                                this.toString(), future.cause());
-                        ctx.close();
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void cancelKeepAliveTask() {
-        if (keepAliveTask != null) {
-            keepAliveTask.cancel(false);
-            keepAliveTask = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -158,19 +133,9 @@ public abstract class PulsarHandler extends PulsarDecoder {
      */
     protected abstract boolean isHandshakeCompleted();
 
-    /**
-     * Demo: [id: 0x2561bcd1, L:/10.0.136.103:6650 ! R:/240.240.0.5:58038].
-     * L: local Address.
-     * R: remote address.
-     */
     @Override
     public String toString() {
-        ChannelHandlerContext ctx = this.ctx;
-        if (ctx == null) {
-            return "[ctx: null]";
-        } else {
-            return ctx.channel().toString();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(PulsarHandler.class);

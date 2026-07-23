@@ -26,17 +26,8 @@ import org.apache.pulsar.common.util.Reflections;
 
 @UtilityClass
 public class DelayedDeliveryTrackerLoader {
-    public static DelayedDeliveryTrackerFactory loadDelayedDeliveryTrackerFactory(PulsarService pulsarService)
-            throws IOException {
-        try {
-            ServiceConfiguration conf = pulsarService.getConfiguration();
-            DelayedDeliveryTrackerFactory factory =
-                    Reflections.createInstance(conf.getDelayedDeliveryTrackerFactoryClassName(),
-                            DelayedDeliveryTrackerFactory.class, Thread.currentThread().getContextClassLoader());
-            factory.initialize(pulsarService);
-            return factory;
-        } catch (Exception e) {
-            throw new IOException(e);
-        }
+
+    public static DelayedDeliveryTrackerFactory loadDelayedDeliveryTrackerFactory(PulsarService pulsarService) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

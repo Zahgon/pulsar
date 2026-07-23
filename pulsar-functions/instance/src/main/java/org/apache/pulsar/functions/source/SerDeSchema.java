@@ -34,22 +34,21 @@ public class SerDeSchema<T> implements Schema<T> {
 
     @Override
     public byte[] encode(T value) {
-        return serDe.serialize(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T decode(byte[] bytes) {
-        return serDe.deserialize(bytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        // Do not persist schema information
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<T> clone() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

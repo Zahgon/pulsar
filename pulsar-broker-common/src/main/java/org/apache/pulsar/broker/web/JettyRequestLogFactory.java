@@ -56,9 +56,7 @@ public class JettyRequestLogFactory {
      * As the javadoc for {@link CustomRequestLog} describes, the time code can take two arguments to
      * configure the format and the time zone. They must be in the form: "%{format|timeZone}t".
      */
-    private static final String TIME_FORMAT = String.format(" %%{%s|%s}t ",
-            "dd/MMM/yyyy:HH:mm:ss Z",
-            TimeZone.getDefault().getID());
+    private static final String TIME_FORMAT = String.format(" %%{%s|%s}t ", "dd/MMM/yyyy:HH:mm:ss Z", TimeZone.getDefault().getID());
 
     /**
      * This format is essentially the {@link CustomRequestLog#EXTENDED_NCSA_FORMAT} with three modifications:
@@ -68,28 +66,14 @@ public class JettyRequestLogFactory {
      *
      * See javadoc for {@link CustomRequestLog} for more information.
      */
-    private static final String LOG_FORMAT =
-            "%{client}a - %u" + TIME_FORMAT + "\"%r\" %s %O \"%{Referer}i\" \"%{User-Agent}i\" %{ms}T";
+    private static final String LOG_FORMAT = "%{client}a - %u" + TIME_FORMAT + "\"%r\" %s %O \"%{Referer}i\" \"%{User-Agent}i\" %{ms}T";
 
-    /**
-     * Build a new Jetty request logger using the format defined in this class.
-     * @return a request logger
-     */
     public static RequestLog createRequestLogger() {
-        return createRequestLogger(false, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build a new Jetty request logger using the format defined in this class.
-     * @param showDetailedAddresses whether to show detailed addresses and ports in logs
-     * @return a request logger
-     */
     public static RequestLog createRequestLogger(boolean showDetailedAddresses, Server server) {
-        if (!showDetailedAddresses) {
-            return new CustomRequestLog(new Slf4jRequestLogWriter(), LOG_FORMAT);
-        } else {
-            return new OriginalClientIPRequestLog(server);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -101,8 +85,11 @@ public class JettyRequestLogFactory {
      */
     @Slf4j
     private static class OriginalClientIPRequestLog extends ContainerLifeCycle implements RequestLog {
+
         private final ThreadLocal<StringBuilder> requestLogStringBuilder = ThreadLocal.withInitial(StringBuilder::new);
+
         private final CustomRequestLog delegate;
+
         private final Slf4jRequestLogWriter delegateLogWriter;
 
         OriginalClientIPRequestLog(Server server) {
@@ -121,62 +108,12 @@ public class JettyRequestLogFactory {
         }
 
         void write(String requestEntry) {
-            StringBuilder sb = requestLogStringBuilder.get();
-            sb.setLength(0);
-            sb.append(requestEntry);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void log(Request request, Response response) {
-            delegate.log(request, response);
-            StringBuilder sb = requestLogStringBuilder.get();
-            sb.append(" [R:");
-            String remoteAddr = Request.getRemoteAddr(request);
-            sb.append(remoteAddr);
-            sb.append(':');
-            int remotePort = Request.getRemotePort(request);
-            sb.append(remotePort);
-
-            InetSocketAddress realRemoteAddress =
-                    lookupRealAddress(unwrap(request.getConnectionMetaData()).getRemoteSocketAddress());
-            if (realRemoteAddress != null) {
-                String realRemoteHost = HostPort.normalizeHost(realRemoteAddress.getHostString());
-                int realRemotePort = realRemoteAddress.getPort();
-                if (!realRemoteHost.equals(remoteAddr) || realRemotePort != remotePort) {
-                    sb.append(" via ");
-                    sb.append(realRemoteHost);
-                    sb.append(':');
-                    sb.append(realRemotePort);
-                }
-            }
-            sb.append("]->[L:");
-            InetSocketAddress realLocalAddress = lookupRealAddress(unwrap(request.getConnectionMetaData())
-                    .getLocalSocketAddress());
-            String localAddr = Request.getLocalAddr(request);
-            int localPort = Request.getLocalPort(request);
-            if (realLocalAddress != null) {
-                String realLocalHost = HostPort.normalizeHost(realLocalAddress.getHostString());
-                int realLocalPort = realLocalAddress.getPort();
-                sb.append(realLocalHost);
-                sb.append(':');
-                sb.append(realLocalPort);
-                if (!realLocalHost.equals(localAddr) || realLocalPort != localPort) {
-                    sb.append(" dst ");
-                    sb.append(localAddr);
-                    sb.append(':');
-                    sb.append(localPort);
-                }
-            } else {
-                sb.append(localAddr);
-                sb.append(':');
-                sb.append(localPort);
-            }
-            sb.append(']');
-            try {
-                delegateLogWriter.write(sb.toString());
-            } catch (Exception e) {
-                log.warn("Failed to write request log", e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private ConnectionMetaData unwrap(ConnectionMetaData connectionMetaData) {
@@ -194,8 +131,7 @@ public class JettyRequestLogFactory {
             if (proxyProtocolRealAddressMapping.isEmpty()) {
                 return inetSocketAddress;
             }
-            AddressEntry entry = proxyProtocolRealAddressMapping.get(new AddressKey(inetSocketAddress.getHostString(),
-                    inetSocketAddress.getPort()));
+            AddressEntry entry = proxyProtocolRealAddressMapping.get(new AddressKey(inetSocketAddress.getHostString(), inetSocketAddress.getPort()));
             if (entry != null) {
                 return entry.realAddress;
             } else {
@@ -203,19 +139,15 @@ public class JettyRequestLogFactory {
             }
         }
 
-        private final Connection.Listener proxyProtocolOriginalEndpointListener =
-                new ProxyProtocolOriginalEndpointListener();
+        private final Connection.Listener proxyProtocolOriginalEndpointListener = new ProxyProtocolOriginalEndpointListener();
 
-        private final ConcurrentHashMap<AddressKey, AddressEntry> proxyProtocolRealAddressMapping =
-                new ConcurrentHashMap<>();
+        private final ConcurrentHashMap<AddressKey, AddressEntry> proxyProtocolRealAddressMapping = new ConcurrentHashMap<>();
 
         // Use a record as key since InetSocketAddress hash code changes if the address gets resolved
         record AddressKey(String hostString, int port) {
-
         }
 
         record AddressEntry(InetSocketAddress realAddress, AtomicInteger referenceCount) {
-
         }
 
         // Tracks the real addresses of remote and local when detailed addresses are enabled.
@@ -224,27 +156,23 @@ public class JettyRequestLogFactory {
         // and the real endpoint information isn't available in the request object.
         // This listener is added to all connectors to track the real addresses of the client and server.
         class ProxyProtocolOriginalEndpointListener implements Connection.Listener {
+
             @Override
             public void onOpened(Connection connection) {
-                handleConnection(connection, true);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onClosed(Connection connection) {
-                handleConnection(connection, false);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             private void handleConnection(Connection connection, boolean increment) {
                 if (connection.getEndPoint() instanceof ProxyConnectionFactory.ProxyEndPoint) {
-                    ProxyConnectionFactory.ProxyEndPoint proxyEndPoint =
-                            (ProxyConnectionFactory.ProxyEndPoint) connection.getEndPoint();
+                    ProxyConnectionFactory.ProxyEndPoint proxyEndPoint = (ProxyConnectionFactory.ProxyEndPoint) connection.getEndPoint();
                     EndPoint originalEndpoint = proxyEndPoint.unwrap();
-                    mapAddress((InetSocketAddress) proxyEndPoint.getLocalSocketAddress(),
-                            (InetSocketAddress) originalEndpoint.getLocalSocketAddress(),
-                            increment);
-                    mapAddress((InetSocketAddress) proxyEndPoint.getRemoteSocketAddress(),
-                            (InetSocketAddress) originalEndpoint.getRemoteSocketAddress(),
-                            increment);
+                    mapAddress((InetSocketAddress) proxyEndPoint.getLocalSocketAddress(), (InetSocketAddress) originalEndpoint.getLocalSocketAddress(), increment);
+                    mapAddress((InetSocketAddress) proxyEndPoint.getRemoteSocketAddress(), (InetSocketAddress) originalEndpoint.getRemoteSocketAddress(), increment);
                 }
             }
 

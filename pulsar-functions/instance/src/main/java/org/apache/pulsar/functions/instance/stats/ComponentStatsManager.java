@@ -42,8 +42,7 @@ public abstract class ComponentStatsManager implements AutoCloseable {
 
     public static final String USER_METRIC_PREFIX = "user_metric_";
 
-    public static final String[] METRICS_LABEL_NAMES =
-            {"tenant", "namespace", "name", "instance_id", "cluster", "fqfn"};
+    public static final String[] METRICS_LABEL_NAMES = { "tenant", "namespace", "name", "instance_id", "cluster", "fqfn" };
 
     protected static final String[] EXCEPTION_METRICS_LABEL_NAMES;
 
@@ -52,29 +51,13 @@ public abstract class ComponentStatsManager implements AutoCloseable {
         EXCEPTION_METRICS_LABEL_NAMES[METRICS_LABEL_NAMES.length] = "error";
     }
 
-    public static ComponentStatsManager getStatsManager(FunctionCollectorRegistry collectorRegistry,
-                                  String[] metricsLabels,
-                                  ScheduledExecutorService scheduledExecutorService,
-                                  Function.FunctionDetails.ComponentType componentType) {
-        switch (componentType) {
-            case FUNCTION:
-                return new FunctionStatsManager(collectorRegistry, metricsLabels, scheduledExecutorService);
-            case SOURCE:
-                return new SourceStatsManager(collectorRegistry, metricsLabels, scheduledExecutorService);
-            case SINK:
-                return new SinkStatsManager(collectorRegistry, metricsLabels, scheduledExecutorService);
-            default:
-                throw new RuntimeException("Unknown component type: " + componentType);
-        }
+    public static ComponentStatsManager getStatsManager(FunctionCollectorRegistry collectorRegistry, String[] metricsLabels, ScheduledExecutorService scheduledExecutorService, Function.FunctionDetails.ComponentType componentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public ComponentStatsManager(FunctionCollectorRegistry collectorRegistry,
-                                 String[] metricsLabels,
-                                 ScheduledExecutorService scheduledExecutorService) {
-
+    public ComponentStatsManager(FunctionCollectorRegistry collectorRegistry, String[] metricsLabels, ScheduledExecutorService scheduledExecutorService) {
         this.collectorRegistry = collectorRegistry;
         this.metricsLabels = metricsLabels;
-
         scheduledFuture = scheduledExecutorService.scheduleAtFixedRate(() -> {
             try {
                 reset();
@@ -100,7 +83,6 @@ public abstract class ComponentStatsManager implements AutoCloseable {
 
     public abstract void setLastInvocation(long ts);
 
-
     public abstract void processTimeEnd(long startTime);
 
     public abstract double getTotalProcessedSuccessfully();
@@ -125,42 +107,24 @@ public abstract class ComponentStatsManager implements AutoCloseable {
 
     public abstract double getAvgProcessLatency1min();
 
-    public abstract EvictingQueue<InstanceCommunication.FunctionStatus.ExceptionInformation>
-    getLatestUserExceptions();
+    public abstract EvictingQueue<InstanceCommunication.FunctionStatus.ExceptionInformation> getLatestUserExceptions();
 
-    public abstract EvictingQueue<InstanceCommunication.FunctionStatus.ExceptionInformation>
-    getLatestSystemExceptions();
+    public abstract EvictingQueue<InstanceCommunication.FunctionStatus.ExceptionInformation> getLatestSystemExceptions();
 
-    public abstract EvictingQueue<InstanceCommunication.FunctionStatus.ExceptionInformation>
-    getLatestSourceExceptions();
+    public abstract EvictingQueue<InstanceCommunication.FunctionStatus.ExceptionInformation> getLatestSourceExceptions();
 
-    public abstract EvictingQueue<InstanceCommunication.FunctionStatus.ExceptionInformation>
-    getLatestSinkExceptions();
+    public abstract EvictingQueue<InstanceCommunication.FunctionStatus.ExceptionInformation> getLatestSinkExceptions();
 
     public String getStatsAsString() throws IOException {
-        StringWriter outputWriter = new StringWriter();
-
-        PrometheusTextFormat.write004(outputWriter, collectorRegistry.metricFamilySamples());
-
-        return outputWriter.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected InstanceCommunication.FunctionStatus.ExceptionInformation getExceptionInfo(Throwable th, long ts) {
-        InstanceCommunication.FunctionStatus.ExceptionInformation.Builder exceptionInfoBuilder =
-                InstanceCommunication.FunctionStatus.ExceptionInformation.newBuilder().setMsSinceEpoch(ts);
-        String msg = String.format("[%s]: %s", th.getClass().getName(), th.getMessage());
-        if (msg != null) {
-            exceptionInfoBuilder.setExceptionString(msg);
-        }
-        return exceptionInfoBuilder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public void close() {
-        if (scheduledFuture != null) {
-            scheduledFuture.cancel(false);
-            scheduledFuture = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

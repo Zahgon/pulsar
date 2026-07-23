@@ -32,57 +32,38 @@ public interface SchemaCompatibilityCheck {
      * @param to       the future schema i.e. the schema sent by the producer
      * @param strategy the strategy to use when comparing schemas
      */
-    void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException;
+    void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException;
 
     /**
      * @param from     the current schemas i.e. schemas that the broker has
      * @param to       the future schema i.e. the schema sent by the producer
      * @param strategy the strategy to use when comparing schemas
      */
-    void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException;
+    void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException;
 
     default boolean isCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy) {
-        try {
-            checkCompatible(from, to, strategy);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default boolean isCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy) {
-        try {
-            checkCompatible(from, to, strategy);
-            return true;
-        } catch (IncompatibleSchemaException e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     SchemaCompatibilityCheck DEFAULT = new SchemaCompatibilityCheck() {
 
         @Override
         public SchemaType getSchemaType() {
-            return SchemaType.NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy)
-                throws IncompatibleSchemaException {
-            if (strategy == SchemaCompatibilityStrategy.ALWAYS_INCOMPATIBLE) {
-                throw new IncompatibleSchemaException("Schema compatibility strategy is ALWAYS_INCOMPATIBLE");
-            }
+        public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy)
-                throws IncompatibleSchemaException {
-            if (strategy == SchemaCompatibilityStrategy.ALWAYS_INCOMPATIBLE) {
-                throw new IncompatibleSchemaException("Schema compatibility strategy is ALWAYS_INCOMPATIBLE");
-            }
+        public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     };
 }

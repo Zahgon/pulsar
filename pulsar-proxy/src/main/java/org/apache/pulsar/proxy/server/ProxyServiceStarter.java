@@ -84,30 +84,27 @@ public class ProxyServiceStarter {
     private String configFile;
 
     @Deprecated
-    @Option(names = { "-zk", "--zookeeper-servers" },
-            description = "Local zookeeper connection string, please use --metadata-store instead")
+    @Option(names = { "-zk", "--zookeeper-servers" }, description = "Local zookeeper connection string, please use --metadata-store instead")
     private String zookeeperServers = "";
+
     @Option(names = { "-md", "--metadata-store" }, description = "Metadata Store service url. eg: zk:my-zk:2181")
     private String metadataStoreUrl = "";
 
     @Deprecated
-    @Option(names = { "-gzk", "--global-zookeeper-servers" },
-            description = "Global zookeeper connection string, please use --configuration-metadata-store instead")
+    @Option(names = { "-gzk", "--global-zookeeper-servers" }, description = "Global zookeeper connection string, please use --configuration-metadata-store instead")
     private String globalZookeeperServers = "";
 
     @Deprecated
-    @Option(names = { "-cs", "--configuration-store-servers" },
-                    description = "Configuration store connection string, "
-                            + "please use --configuration-metadata-store instead")
+    @Option(names = { "-cs", "--configuration-store-servers" }, description = "Configuration store connection string, " + "please use --configuration-metadata-store instead")
     private String configurationStoreServers = "";
-    @Option(names = { "-cms", "--configuration-metadata-store" },
-            description = "The metadata store URL for the configuration data")
+
+    @Option(names = { "-cms", "--configuration-metadata-store" }, description = "The metadata store URL for the configuration data")
     private String configurationMetadataStoreUrl = "";
 
     @Option(names = { "-h", "--help" }, description = "Show this help message")
     private boolean help = false;
 
-    @Option(names = {"-g", "--generate-docs"}, description = "Generate docs")
+    @Option(names = { "-g", "--generate-docs" }, description = "Generate docs")
     private boolean generateDocs = false;
 
     private ProxyConfiguration config;
@@ -119,26 +116,25 @@ public class ProxyServiceStarter {
     private ProxyService proxyService;
 
     private WebServer server;
+
     private WebSocketService webSocketService;
+
     private static boolean metricsInitialized;
+
     private boolean embeddedMode;
 
     public ProxyServiceStarter(String[] args) throws Exception {
         this(args, null, false);
     }
 
-    public ProxyServiceStarter(String[] args, Consumer<ProxyConfiguration> proxyConfigurationCustomizer,
-                               boolean embeddedMode) throws Exception {
+    public ProxyServiceStarter(String[] args, Consumer<ProxyConfiguration> proxyConfigurationCustomizer, boolean embeddedMode) throws Exception {
         this.embeddedMode = embeddedMode;
         try {
-            DateFormat dateFormat = new SimpleDateFormat(
-                FixedDateFormat.FixedFormat.ISO8601_OFFSET_DATE_TIME_HHMM.getPattern());
+            DateFormat dateFormat = new SimpleDateFormat(FixedDateFormat.FixedFormat.ISO8601_OFFSET_DATE_TIME_HHMM.getPattern());
             Thread.setDefaultUncaughtExceptionHandler((thread, exception) -> {
-                System.out.printf("%s [%s] error Uncaught exception in thread %s: %s%n", dateFormat.format(new Date()),
-                        thread.getContextClassLoader(), thread.getName(), exception.getMessage());
+                System.out.printf("%s [%s] error Uncaught exception in thread %s: %s%n", dateFormat.format(new Date()), thread.getContextClassLoader(), thread.getName(), exception.getMessage());
                 exception.printStackTrace(System.out);
             });
-
             CommandLine commander = new CommandLine(this);
             try {
                 commander.parseArgs(args);
@@ -146,7 +142,6 @@ public class ProxyServiceStarter {
                     commander.usage(commander.getOut());
                     return;
                 }
-
                 if (this.generateDocs) {
                     CmdGenerateDocs cmd = new CmdGenerateDocs("pulsar");
                     cmd.addCommand("proxy", commander);
@@ -165,13 +160,11 @@ public class ProxyServiceStarter {
                     System.exit(1);
                 }
             }
-
             // load config file
             config = PulsarConfigurationLoader.create(configFile, ProxyConfiguration.class);
             if (proxyConfigurationCustomizer != null) {
                 proxyConfigurationCustomizer.accept(config);
             }
-
             if (!isBlank(zookeeperServers)) {
                 // Use zookeeperServers from command line
                 config.setMetadataStoreUrl(zookeeperServers);
@@ -180,7 +173,6 @@ public class ProxyServiceStarter {
                 // Use metadataStoreUrl from command line
                 config.setMetadataStoreUrl(metadataStoreUrl);
             }
-
             if (!isBlank(globalZookeeperServers)) {
                 config.setConfigurationMetadataStoreUrl(globalZookeeperServers);
             }
@@ -191,46 +183,33 @@ public class ProxyServiceStarter {
             if (!isBlank(configurationMetadataStoreUrl)) {
                 config.setConfigurationMetadataStoreUrl(configurationMetadataStoreUrl);
             }
-
             if (isNotBlank(config.getBrokerServiceURL())) {
-                checkArgument(config.getBrokerServiceURL().startsWith("pulsar://"),
-                        "brokerServiceURL must start with pulsar://");
+                checkArgument(config.getBrokerServiceURL().startsWith("pulsar://"), "brokerServiceURL must start with pulsar://");
                 ensureUrlNotContainsComma("brokerServiceURL", config.getBrokerServiceURL());
             }
             if (isNotBlank(config.getBrokerServiceURLTLS())) {
-                checkArgument(config.getBrokerServiceURLTLS().startsWith("pulsar+ssl://"),
-                        "brokerServiceURLTLS must start with pulsar+ssl://");
+                checkArgument(config.getBrokerServiceURLTLS().startsWith("pulsar+ssl://"), "brokerServiceURLTLS must start with pulsar+ssl://");
                 ensureUrlNotContainsComma("brokerServiceURLTLS", config.getBrokerServiceURLTLS());
             }
-
             if (isNotBlank(config.getBrokerWebServiceURL())) {
                 ensureUrlNotContainsComma("brokerWebServiceURL", config.getBrokerWebServiceURL());
             }
             if (isNotBlank(config.getBrokerWebServiceURLTLS())) {
                 ensureUrlNotContainsComma("brokerWebServiceURLTLS", config.getBrokerWebServiceURLTLS());
             }
-
             if (isNotBlank(config.getFunctionWorkerWebServiceURL())) {
-                ensureUrlNotContainsComma("functionWorkerWebServiceURLTLS",
-                        config.getFunctionWorkerWebServiceURL());
+                ensureUrlNotContainsComma("functionWorkerWebServiceURLTLS", config.getFunctionWorkerWebServiceURL());
             }
             if (isNotBlank(config.getFunctionWorkerWebServiceURLTLS())) {
-                ensureUrlNotContainsComma("functionWorkerWebServiceURLTLS",
-                        config.getFunctionWorkerWebServiceURLTLS());
+                ensureUrlNotContainsComma("functionWorkerWebServiceURLTLS", config.getFunctionWorkerWebServiceURLTLS());
             }
-
-            if ((isBlank(config.getBrokerServiceURL()) && isBlank(config.getBrokerServiceURLTLS()))
-                    || config.isAuthorizationEnabled()) {
+            if ((isBlank(config.getBrokerServiceURL()) && isBlank(config.getBrokerServiceURLTLS())) || config.isAuthorizationEnabled()) {
                 checkArgument(!isEmpty(config.getMetadataStoreUrl()), "metadataStoreUrl must be provided");
-                checkArgument(!isEmpty(config.getConfigurationMetadataStoreUrl()),
-                        "configurationMetadataStoreUrl must be provided");
+                checkArgument(!isEmpty(config.getConfigurationMetadataStoreUrl()), "configurationMetadataStoreUrl must be provided");
             }
-
-            if ((!config.isTlsEnabledWithBroker() && isBlank(config.getBrokerWebServiceURL()))
-                    || (config.isTlsEnabledWithBroker() && isBlank(config.getBrokerWebServiceURLTLS()))) {
+            if ((!config.isTlsEnabledWithBroker() && isBlank(config.getBrokerWebServiceURL())) || (config.isTlsEnabledWithBroker() && isBlank(config.getBrokerWebServiceURLTLS()))) {
                 checkArgument(!isEmpty(config.getMetadataStoreUrl()), "metadataStoreUrl must be provided");
             }
-
         } catch (Exception e) {
             log.error("Failed to start pulsar proxy service. error msg " + e.getMessage(), e);
             throw new PulsarServerException(e);
@@ -238,251 +217,38 @@ public class ProxyServiceStarter {
     }
 
     private void ensureUrlNotContainsComma(String paramName, String paramValue) {
-        checkArgument(!paramValue.contains(","), paramName + " does not support multi urls yet,"
-                + " it should point to the discovery service provider.");
+        checkArgument(!paramValue.contains(","), paramName + " does not support multi urls yet," + " it should point to the discovery service provider.");
     }
 
     public static void main(String[] args) throws Exception {
-        ProxyServiceStarter serviceStarter = new ProxyServiceStarter(args);
-        try {
-            serviceStarter.start();
-        } catch (Throwable t) {
-            log.error("Failed to start proxy.", t);
-            ShutdownUtil.triggerImmediateForcefulShutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void start() throws Exception {
-        AuthenticationService authenticationService = new AuthenticationService(
-                PulsarConfigurationLoader.convertFrom(config));
-
-        if (config.getBrokerClientAuthenticationPlugin() != null) {
-            proxyClientAuthentication = AuthenticationFactory.create(config.getBrokerClientAuthenticationPlugin(),
-                    config.getBrokerClientAuthenticationParameters());
-            Objects.requireNonNull(proxyClientAuthentication, "No supported auth found for proxy");
-            try {
-                proxyClientAuthentication.start();
-            } catch (Exception e) {
-                try {
-                    proxyClientAuthentication.close();
-                } catch (IOException ioe) {
-                    log.error("Failed to close the authentication service", ioe);
-                }
-                throw new PulsarClientException.InvalidConfigurationException(e.getMessage());
-            }
-        } else {
-            proxyClientAuthentication = AuthenticationDisabled.INSTANCE;
-        }
-
-        // create proxy service
-        proxyService = new ProxyService(config, authenticationService, proxyClientAuthentication);
-        // create a web-service
-        server = new WebServer(config, authenticationService);
-
-        if (!embeddedMode) {
-            Runtime.getRuntime().addShutdownHook(new Thread(this::close));
-        }
-
-        proxyService.start();
-
-        if (!metricsInitialized) {
-            // Setup metrics
-            DefaultExports.initialize();
-            CollectorRegistry registry = CollectorRegistry.defaultRegistry;
-
-            // Report direct memory from Netty counters
-            Collector jvmMemoryDirectBytesUsed =
-                    Gauge.build("jvm_memory_direct_bytes_used", "-").create().setChild(new Child() {
-                        @Override
-                        public double get() {
-                            return getJvmDirectMemoryUsed();
-                        }
-                    });
-            try {
-                registry.register(jvmMemoryDirectBytesUsed);
-            } catch (IllegalArgumentException e) {
-                // workaround issue in tests where the metric is already registered
-                log.debug("Failed to register jvm_memory_direct_bytes_used metric: {}", e.getMessage());
-            }
-
-            Collector jvmMemoryDirectBytesMax =
-                    Gauge.build("jvm_memory_direct_bytes_max", "-").create().setChild(new Child() {
-                        @Override
-                        public double get() {
-                            return DirectMemoryUtils.jvmMaxDirectMemory();
-                        }
-                    });
-            try {
-                registry.register(jvmMemoryDirectBytesMax);
-            } catch (IllegalArgumentException e) {
-                // workaround issue in tests where the metric is already registered
-                log.debug("Failed to register jvm_memory_direct_bytes_max metric: {}", e.getMessage());
-            }
-
-            metricsInitialized = true;
-        }
-
-        AtomicReference<WebSocketService> webSocketServiceRef = new AtomicReference<>();
-        addWebServerHandlers(server, config, proxyService, proxyService.getDiscoveryProvider(), webSocketServiceRef,
-                proxyClientAuthentication);
-        webSocketService = webSocketServiceRef.get();
-
-        // start web-service
-        server.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() {
-        try {
-            if (proxyService != null) {
-                proxyService.close();
-            }
-            if (server != null) {
-                server.stop();
-            }
-            if (webSocketService != null) {
-                webSocketService.close();
-            }
-            if (proxyClientAuthentication != null) {
-                proxyClientAuthentication.close();
-            }
-        } catch (Exception e) {
-            log.warn("server couldn't stop gracefully {}", e.getMessage(), e);
-        } finally {
-            if (!embeddedMode) {
-                LogManager.shutdown();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static void addWebServerHandlers(WebServer server,
-                                            ProxyConfiguration config,
-                                            ProxyService service,
-                                            BrokerDiscoveryProvider discoveryProvider,
-                                            Authentication proxyClientAuthentication) throws Exception {
-        addWebServerHandlers(server, config, service, discoveryProvider, null, proxyClientAuthentication);
+    public static void addWebServerHandlers(WebServer server, ProxyConfiguration config, ProxyService service, BrokerDiscoveryProvider discoveryProvider, Authentication proxyClientAuthentication) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static void addWebServerHandlers(WebServer server,
-                                            ProxyConfiguration config,
-                                            ProxyService service,
-                                            BrokerDiscoveryProvider discoveryProvider,
-                                            AtomicReference<WebSocketService> webSocketServiceRef,
-                                            Authentication proxyClientAuthentication) throws Exception {
-        // We can make 'status.html' publicly accessible without authentication since
-        // it does not contain any sensitive data.
-        server.addRestResource("/", VipStatus.ATTRIBUTE_STATUS_FILE_PATH, config.getStatusFilePath(),
-                VipStatus.class, false);
-        if (config.isEnableProxyStatsEndpoints()) {
-            server.addRestResource("/proxy-stats", ProxyStats.ATTRIBUTE_PULSAR_PROXY_NAME, service,
-                    ProxyStats.class);
-            if (service != null) {
-                PrometheusMetricsServlet metricsServlet = service.getMetricsServlet();
-                if (metricsServlet != null) {
-                    server.addServlet("/metrics", new ServletHolder(metricsServlet),
-                            Collections.emptyList(), config.isAuthenticateMetricsEndpoint());
-                }
-            }
-        }
-
-        AdminProxyHandler adminProxyHandler = new AdminProxyHandler(config, discoveryProvider,
-                proxyClientAuthentication);
-        ServletHolder servletHolder = new ServletHolder(adminProxyHandler);
-        server.addServlet("/admin", servletHolder);
-        server.addServlet("/lookup", servletHolder);
-
-        for (ProxyConfiguration.HttpReverseProxyConfig revProxy : config.getHttpReverseProxyConfigs()) {
-            log.debug("Adding reverse proxy with config {}", revProxy);
-            ServletHolder proxyHolder = new ServletHolder(ProxyServlet.Transparent.class);
-            proxyHolder.setInitParameter("proxyTo", revProxy.getProxyTo());
-            proxyHolder.setInitParameter("prefix", "/");
-            server.addServlet(revProxy.getPath(), proxyHolder);
-        }
-
-        // add proxy additional servlets
-        if (service != null && service.getProxyAdditionalServlets() != null) {
-            Collection<AdditionalServletWithClassLoader> additionalServletCollection =
-                    service.getProxyAdditionalServlets().getServlets().values();
-            for (AdditionalServletWithClassLoader servletWithClassLoader : additionalServletCollection) {
-                servletWithClassLoader.loadConfig(config);
-                switch (servletWithClassLoader.getServletType()) {
-                    case JAVAX_SERVLET -> {
-                        Object servletInstance = servletWithClassLoader.getServletInstance();
-                        if (!(servletInstance instanceof javax.servlet.Servlet)) {
-                            log.error("AdditionalServletWithClassLoader {} has invalid servlet instance type {} which "
-                                            + "doesn't match {}. Skipping.", servletWithClassLoader,
-                                    servletInstance.getClass().getName(), servletWithClassLoader.getServletType());
-                            try {
-                                servletWithClassLoader.close();
-                            } catch (Exception e) {
-                                log.error("Failed to close servlet {}.", servletWithClassLoader, e);
-                            }
-                            continue;
-                        }
-                        ServletHolder additionalServletHolder =
-                                new ServletHolder((Servlet) servletInstance);
-                        server.addServlet(servletWithClassLoader.getBasePath(), additionalServletHolder,
-                                Collections.emptyList(), config.isAuthenticationEnabled());
-                        log.info("proxy add additional servlet basePath {} ", servletWithClassLoader.getBasePath());
-                    }
-                    default -> {
-                        log.error("AdditionalServletWithClassLoader {} has unsupported servlet type {}. Skipping.",
-                                servletWithClassLoader, servletWithClassLoader.getServletType());
-                        try {
-                            servletWithClassLoader.close();
-                        } catch (Exception e) {
-                            log.error("Failed to close servlet {}.", servletWithClassLoader, e);
-                        }
-                        continue;
-                    }
-                }
-            }
-        }
-
-        if (config.isWebSocketServiceEnabled()) {
-            // add WebSocket servlet
-            // Use local broker address to avoid different IP address when using a VIP for service discovery
-            ServiceConfiguration serviceConfiguration = PulsarConfigurationLoader.convertFrom(config);
-            serviceConfiguration.setBrokerClientTlsEnabled(config.isTlsEnabledWithBroker());
-            WebSocketService webSocketService = new WebSocketService(createClusterData(config), serviceConfiguration);
-            webSocketService.start();
-            if (webSocketServiceRef != null) {
-                webSocketServiceRef.set(webSocketService);
-            }
-            final JettyWebSocketServlet producerWebSocketServlet = new WebSocketProducerServlet(webSocketService);
-            addWebSocketServlet(server, WebSocketProducerServlet.SERVLET_PATH, producerWebSocketServlet);
-
-            final JettyWebSocketServlet consumerWebSocketServlet = new WebSocketConsumerServlet(webSocketService);
-            addWebSocketServlet(server, WebSocketConsumerServlet.SERVLET_PATH, consumerWebSocketServlet);
-
-            final JettyWebSocketServlet readerWebSocketServlet = new WebSocketReaderServlet(webSocketService);
-            addWebSocketServlet(server, WebSocketReaderServlet.SERVLET_PATH, readerWebSocketServlet);
-
-            final WebSocketMultiTopicConsumerServlet multiTopicConsumerWebSocketServlet =
-                    new WebSocketMultiTopicConsumerServlet(webSocketService);
-            addWebSocketServlet(server, WebSocketMultiTopicConsumerServlet.SERVLET_PATH,
-                    multiTopicConsumerWebSocketServlet);
-        }
+    public static void addWebServerHandlers(WebServer server, ProxyConfiguration config, ProxyService service, BrokerDiscoveryProvider discoveryProvider, AtomicReference<WebSocketService> webSocketServiceRef, Authentication proxyClientAuthentication) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void addWebSocketServlet(WebServer server, String servletPath,
-                                            JettyWebSocketServlet producerWebSocketServlet) {
-        JettyWebSocketServletContainerInitializer.configure(server.addServlet(servletPath,
-                new ServletHolder(producerWebSocketServlet)), null);
+    private static void addWebSocketServlet(WebServer server, String servletPath, JettyWebSocketServlet producerWebSocketServlet) {
+        JettyWebSocketServletContainerInitializer.configure(server.addServlet(servletPath, new ServletHolder(producerWebSocketServlet)), null);
     }
 
     private static ClusterData createClusterData(ProxyConfiguration config) {
         if (isNotBlank(config.getBrokerServiceURL()) || isNotBlank(config.getBrokerServiceURLTLS())) {
-            return ClusterData.builder()
-                    .serviceUrl(config.getBrokerWebServiceURL())
-                    .serviceUrlTls(config.getBrokerWebServiceURLTLS())
-                    .brokerServiceUrl(config.getBrokerServiceURL())
-                    .brokerServiceUrlTls(config.getBrokerServiceURLTLS())
-                    .build();
+            return ClusterData.builder().serviceUrl(config.getBrokerWebServiceURL()).serviceUrlTls(config.getBrokerWebServiceURLTLS()).brokerServiceUrl(config.getBrokerServiceURL()).brokerServiceUrlTls(config.getBrokerServiceURLTLS()).build();
         } else if (isNotBlank(config.getBrokerWebServiceURL()) || isNotBlank(config.getBrokerWebServiceURLTLS())) {
-            return ClusterData.builder()
-                    .serviceUrl(config.getBrokerWebServiceURL())
-                    .serviceUrlTls(config.getBrokerWebServiceURLTLS())
-                    .build();
+            return ClusterData.builder().serviceUrl(config.getBrokerWebServiceURL()).serviceUrlTls(config.getBrokerWebServiceURLTLS()).build();
         } else {
             return null;
         }
@@ -490,14 +256,13 @@ public class ProxyServiceStarter {
 
     @VisibleForTesting
     public ProxyConfiguration getConfig() {
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public WebServer getServer() {
-        return server;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(ProxyServiceStarter.class);
-
 }

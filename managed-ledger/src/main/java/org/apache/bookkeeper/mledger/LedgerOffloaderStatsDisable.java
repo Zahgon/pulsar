@@ -25,56 +25,55 @@ public class LedgerOffloaderStatsDisable implements LedgerOffloaderStats {
     public static final LedgerOffloaderStats INSTANCE = new LedgerOffloaderStatsDisable();
 
     private LedgerOffloaderStatsDisable() {
-
     }
 
     @Override
     public void recordOffloadError(String topic) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordOffloadBytes(String topic, long size) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordReadLedgerLatency(String topic, long latency, TimeUnit unit) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordWriteToStorageError(String topic) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordReadOffloadError(String topic) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordReadOffloadBytes(String topic, long size) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordReadOffloadIndexLatency(String topic, long latency, TimeUnit unit) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordReadOffloadDataLatency(String topic, long latency, TimeUnit unit) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordDeleteOffloadOps(String topic, boolean succeed) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

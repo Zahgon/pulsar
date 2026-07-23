@@ -31,64 +31,16 @@ import org.apache.pulsar.common.util.ClassLoaderUtils;
 import org.apache.pulsar.functions.proto.Function;
 
 public class MessagePayloadProcessorUtils {
-    public static MessagePayloadProcessor getMessagePayloadProcessorInstance(String className,
-                                                                             Map<String, Object> configs,
-                                                                             ClassLoader classLoader) {
-        Class<?> payloadProcessorClass;
-        try {
-            payloadProcessorClass = ClassLoaderUtils.loadClass(className, classLoader);
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(
-                    String.format("Failed to load message payload processor class %sx", className));
-        }
 
-        try {
-            if (configs == null || configs.isEmpty()) {
-                Constructor<?> ctor = payloadProcessorClass.getConstructor();
-                return (MessagePayloadProcessor) ctor.newInstance();
-            } else {
-                Constructor<?> ctor = payloadProcessorClass.getConstructor(Map.class);
-                return (MessagePayloadProcessor) ctor.newInstance(configs);
-            }
-        } catch (NoSuchMethodException e) {
-            if (configs == null || configs.isEmpty()) {
-                throw new RuntimeException("Message payload processor class does not have default constructor", e);
-            } else {
-                throw new RuntimeException("Message payload processor class does not have constructor accepts map", e);
-            }
-        } catch (IllegalAccessException | InstantiationException | InvocationTargetException e) {
-            throw new RuntimeException("Failed to create instance for message payload processor class", e);
-        }
+    public static MessagePayloadProcessor getMessagePayloadProcessorInstance(String className, Map<String, Object> configs, ClassLoader classLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static MessagePayloadProcessorConfig convertFromSpec(Function.MessagePayloadProcessorSpec spec) {
-        if (spec == null || isEmpty(spec.getClassName())) {
-            return null;
-        }
-
-        MessagePayloadProcessorConfig.MessagePayloadProcessorConfigBuilder bldr =
-                MessagePayloadProcessorConfig.builder();
-
-        Type type = new TypeToken<Map<String, Object>>() {
-        }.getType();
-        Map<String, Object> configs = new Gson().fromJson(spec.getConfigs(), type);
-
-        bldr.className(spec.getClassName()).config(configs);
-
-        return bldr.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function.MessagePayloadProcessorSpec convert(MessagePayloadProcessorConfig config) {
-        Function.MessagePayloadProcessorSpec.Builder bldr = Function.MessagePayloadProcessorSpec.newBuilder()
-                .setClassName(config.getClassName());
-
-        if (config.getConfig() != null) {
-            Type type = new TypeToken<Map<String, Object>>() {
-            }.getType();
-            String readerConfigString = new Gson().toJson(config.getConfig(), type);
-            bldr.setConfigs(readerConfigString);
-        }
-
-        return bldr.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

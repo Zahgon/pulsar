@@ -82,43 +82,65 @@ import org.slf4j.LoggerFactory;
  * A Consumer is a consumer currently connected and associated with a Subscription.
  */
 public class Consumer {
+
     private final Subscription subscription;
+
     private final SubType subType;
+
     private final TransportCnx cnx;
+
     private final String appId;
+
     private final String topicName;
+
     private final int partitionIdx;
 
     private final long consumerId;
+
     private final int priorityLevel;
+
     private final boolean readCompacted;
+
     private final String consumerName;
+
     private final Rate msgOut;
+
     private final Rate msgRedeliver;
+
     private final LongAdder msgOutCounter;
+
     private final LongAdder msgRedeliverCounter;
+
     private final LongAdder bytesOutCounter;
+
     private final LongAdder messageAckCounter;
+
     private final Rate messageAckRate;
 
     private volatile long firstMessagesSentTimestamp;
+
     private volatile long lastConsumedTimestamp;
+
     private volatile long lastAckedTimestamp;
+
     private volatile long firstConsumedFlowTimestamp;
+
     private volatile long lastConsumedFlowTimestamp;
+
     private Rate chunkedMessageRate;
 
     // Represents how many messages we can safely send to the consumer without
     // overflowing its receiving queue. The consumer will use Flow commands to
     // increase its availability
-    private static final AtomicIntegerFieldUpdater<Consumer> MESSAGE_PERMITS_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(Consumer.class, "messagePermits");
+    private static final AtomicIntegerFieldUpdater<Consumer> MESSAGE_PERMITS_UPDATER = AtomicIntegerFieldUpdater.newUpdater(Consumer.class, "messagePermits");
+
     private volatile int messagePermits = 0;
+
     // It starts keep tracking of messagePermits once consumer gets blocked, as consumer needs two separate counts:
     // messagePermits (1) before and (2) after being blocked: to dispatch only blockedPermit number of messages at the
     // time of redelivery
-    private static final AtomicIntegerFieldUpdater<Consumer> PERMITS_RECEIVED_WHILE_CONSUMER_BLOCKED_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(Consumer.class, "permitsReceivedWhileConsumerBlocked");
+    private static final AtomicIntegerFieldUpdater<Consumer> PERMITS_RECEIVED_WHILE_CONSUMER_BLOCKED_UPDATER = AtomicIntegerFieldUpdater.newUpdater(Consumer.class, "permitsReceivedWhileConsumerBlocked");
+
     private volatile int permitsReceivedWhileConsumerBlocked = 0;
 
     private final PendingAcksMap pendingAcks;
@@ -129,9 +151,10 @@ public class Consumer {
 
     private final boolean isPersistentTopic;
 
-    private static final AtomicIntegerFieldUpdater<Consumer> UNACKED_MESSAGES_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(Consumer.class, "unackedMessages");
+    private static final AtomicIntegerFieldUpdater<Consumer> UNACKED_MESSAGES_UPDATER = AtomicIntegerFieldUpdater.newUpdater(Consumer.class, "unackedMessages");
+
     private volatile int unackedMessages = 0;
+
     private volatile boolean blockedConsumerOnUnackedMsgs = false;
 
     private final Map<String, String> metadata;
@@ -144,13 +167,20 @@ public class Consumer {
      * avgMessagesPerEntry = avgMessagePerEntry * avgPercent + (1 - avgPercent) * new Value.
      */
     private final AtomicDouble avgMessagesPerEntry = new AtomicDouble(0);
-    private static final long [] EMPTY_ACK_SET = new long[0];
+
+    private static final long[] EMPTY_ACK_SET = new long[0];
 
     private static final double avgPercent = 0.9;
+
     private boolean preciseDispatcherFlowControl;
+
     private Position readPositionWhenJoining;
-    private final String clientAddress; // IP address only, no port number included
+
+    // IP address only, no port number included
+    private final String clientAddress;
+
     private final MessageId startMessageId;
+
     private final boolean isAcknowledgmentAtBatchIndexLevelEnabled;
 
     @Getter
@@ -166,12 +196,13 @@ public class Consumer {
     private final Instant connectedSince = Instant.now();
 
     private volatile Attributes openTelemetryAttributes;
-    private static final AtomicReferenceFieldUpdater<Consumer, Attributes> OPEN_TELEMETRY_ATTRIBUTES_FIELD_UPDATER =
-            AtomicReferenceFieldUpdater.newUpdater(Consumer.class, Attributes.class, "openTelemetryAttributes");
+
+    private static final AtomicReferenceFieldUpdater<Consumer, Attributes> OPEN_TELEMETRY_ATTRIBUTES_FIELD_UPDATER = AtomicReferenceFieldUpdater.newUpdater(Consumer.class, Attributes.class, "openTelemetryAttributes");
 
     @Getter
     @Setter
     private volatile PendingAcksMap.PendingAcksAddHandler pendingAcksAddHandler;
+
     @Getter
     @Setter
     private volatile PendingAcksMap.PendingAcksRemoveHandler pendingAcksRemoveHandler;
@@ -180,21 +211,11 @@ public class Consumer {
     @Setter
     private volatile java.util.function.BiConsumer<Consumer, ConsumerStatsImpl> drainingHashesConsumerStatsUpdater;
 
-    public Consumer(Subscription subscription, SubType subType, String topicName, long consumerId,
-                    int priorityLevel, String consumerName,
-                    boolean isDurable, TransportCnx cnx, String appId,
-                    Map<String, String> metadata, boolean readCompacted,
-                    KeySharedMeta keySharedMeta, MessageId startMessageId, long consumerEpoch) {
-        this(subscription, subType, topicName, consumerId, priorityLevel, consumerName, isDurable, cnx, appId,
-                metadata, readCompacted, keySharedMeta, startMessageId, consumerEpoch, null);
+    public Consumer(Subscription subscription, SubType subType, String topicName, long consumerId, int priorityLevel, String consumerName, boolean isDurable, TransportCnx cnx, String appId, Map<String, String> metadata, boolean readCompacted, KeySharedMeta keySharedMeta, MessageId startMessageId, long consumerEpoch) {
+        this(subscription, subType, topicName, consumerId, priorityLevel, consumerName, isDurable, cnx, appId, metadata, readCompacted, keySharedMeta, startMessageId, consumerEpoch, null);
     }
 
-    public Consumer(Subscription subscription, SubType subType, String topicName, long consumerId,
-                    int priorityLevel, String consumerName,
-                    boolean isDurable, TransportCnx cnx, String appId,
-                    Map<String, String> metadata, boolean readCompacted,
-                    KeySharedMeta keySharedMeta, MessageId startMessageId,
-                    long consumerEpoch, SchemaType schemaType) {
+    public Consumer(Subscription subscription, SubType subType, String topicName, long consumerId, int priorityLevel, String consumerName, boolean isDurable, TransportCnx cnx, String appId, Map<String, String> metadata, boolean readCompacted, KeySharedMeta keySharedMeta, MessageId startMessageId, long consumerEpoch, SchemaType schemaType) {
         this.subscription = subscription;
         this.subType = subType;
         this.topicName = topicName;
@@ -216,17 +237,13 @@ public class Consumer {
         this.messageAckCounter = new LongAdder();
         this.messageAckRate = new Rate();
         this.appId = appId;
-
         // Ensure we start from compacted view
         this.startMessageId = (readCompacted && startMessageId == null) ? MessageId.earliest : startMessageId;
-
         this.preciseDispatcherFlowControl = cnx.isPreciseDispatcherFlowControl();
         PERMITS_RECEIVED_WHILE_CONSUMER_BLOCKED_UPDATER.set(this, 0);
         MESSAGE_PERMITS_UPDATER.set(this, 0);
         UNACKED_MESSAGES_UPDATER.set(this, 0);
-
         this.metadata = metadata != null ? metadata : Collections.emptyMap();
-
         stats = new ConsumerStatsImpl();
         stats.setAddress(cnx.clientSourceAddressAndPort());
         stats.consumerName = consumerName;
@@ -234,25 +251,18 @@ public class Consumer {
         stats.setConnectedSince(DateFormatter.format(connectedSince));
         stats.setClientVersion(cnx.getClientVersion());
         stats.metadata = this.metadata;
-
         if (Subscription.isIndividualAckMode(subType)) {
-            this.pendingAcks = new PendingAcksMap(this, this::getPendingAcksAddHandler,
-                    this::getPendingAcksRemoveHandler);
+            this.pendingAcks = new PendingAcksMap(this, this::getPendingAcksAddHandler, this::getPendingAcksRemoveHandler);
         } else {
             // We don't need to keep track of pending acks if the subscription is not shared
             this.pendingAcks = null;
         }
-
         this.clientAddress = cnx.clientSourceAddress();
         this.consumerEpoch = consumerEpoch;
-        this.isAcknowledgmentAtBatchIndexLevelEnabled = subscription.getTopic().getBrokerService()
-                .getPulsar().getConfiguration().isAcknowledgmentAtBatchIndexLevelEnabled();
-
+        this.isAcknowledgmentAtBatchIndexLevelEnabled = subscription.getTopic().getBrokerService().getPulsar().getConfiguration().isAcknowledgmentAtBatchIndexLevelEnabled();
         this.schemaType = schemaType;
-
         OPEN_TELEMETRY_ATTRIBUTES_FIELD_UPDATER.set(this, null);
     }
-
 
     @VisibleForTesting
     Consumer(String consumerName, int availablePermits) {
@@ -288,290 +298,73 @@ public class Consumer {
     }
 
     public SubType subType() {
-        return subType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long consumerId() {
-        return consumerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String consumerName() {
-        return consumerName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void notifyActiveConsumerChange(Consumer activeConsumer) {
-        if (log.isDebugEnabled()) {
-            log.debug("notify consumer {} - that [{}] for subscription {} has new active consumer : {}",
-                consumerId, topicName, subscription.getName(), activeConsumer);
-        }
-        cnx.getCommandSender().sendActiveConsumerChange(consumerId, this == activeConsumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean readCompacted() {
-        return readCompacted;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Future<Void> sendMessages(final List<? extends Entry> entries, EntryBatchSizes batchSizes,
-                                     EntryBatchIndexesAcks batchIndexesAcks,
-                                     int totalMessages, long totalBytes, long totalChunkedMessages,
-                                     RedeliveryTracker redeliveryTracker) {
-        return sendMessages(entries, batchSizes, batchIndexesAcks, totalMessages, totalBytes,
-                totalChunkedMessages, redeliveryTracker, DEFAULT_CONSUMER_EPOCH);
+    public Future<Void> sendMessages(final List<? extends Entry> entries, EntryBatchSizes batchSizes, EntryBatchIndexesAcks batchIndexesAcks, int totalMessages, long totalBytes, long totalChunkedMessages, RedeliveryTracker redeliveryTracker) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Future<Void> sendMessages(final List<? extends Entry> entries, EntryBatchSizes batchSizes,
-                                     EntryBatchIndexesAcks batchIndexesAcks,
-                                     int totalMessages, long totalBytes, long totalChunkedMessages,
-                                     RedeliveryTracker redeliveryTracker, long epoch) {
-        return sendMessages(entries, null, batchSizes, batchIndexesAcks, totalMessages, totalBytes,
-                totalChunkedMessages, redeliveryTracker, epoch);
+    public Future<Void> sendMessages(final List<? extends Entry> entries, EntryBatchSizes batchSizes, EntryBatchIndexesAcks batchIndexesAcks, int totalMessages, long totalBytes, long totalChunkedMessages, RedeliveryTracker redeliveryTracker, long epoch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Dispatch a list of entries to the consumer. <br/>
-     * <b>It is also responsible to release entries data and recycle entries object.</b>
-     *
-     * @return a SendMessageInfo object that contains the detail of what was sent to consumer
-     */
-    public Future<Void> sendMessages(final List<? extends Entry> entries,
-                                     final List<Integer> stickyKeyHashes,
-                                     EntryBatchSizes batchSizes,
-                                     EntryBatchIndexesAcks batchIndexesAcks,
-                                     int totalMessages,
-                                     long totalBytes,
-                                     long totalChunkedMessages,
-                                     RedeliveryTracker redeliveryTracker,
-                                     long epoch) {
-        this.lastConsumedTimestamp = System.currentTimeMillis();
-
-        if (entries.isEmpty() || totalMessages == 0) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}-{}] List of messages is empty, triggering write future immediately for consumerId {}",
-                        topicName, subscription, consumerId);
-            }
-            batchSizes.recyle();
-            if (batchIndexesAcks != null) {
-                batchIndexesAcks.recycle();
-            }
-            final Promise<Void> writePromise = cnx.newPromise();
-            writePromise.setSuccess(null);
-            return writePromise;
-        }
-        int unackedMessages = totalMessages;
-        int totalEntries = 0;
-
-        for (int i = 0; i < entries.size(); i++) {
-            Entry entry = entries.get(i);
-            if (entry != null) {
-                totalEntries++;
-                // Note
-                // Must ensure that the message is written to the pendingAcks before sent is first,
-                // because this consumer is possible to disconnect at this time.
-                if (pendingAcks != null) {
-                    int batchSize = batchSizes.getBatchSize(i);
-                    int stickyKeyHash;
-                    if (stickyKeyHashes == null) {
-                        if (entry instanceof EntryAndMetadata entryAndMetadata) {
-                            stickyKeyHash = entryAndMetadata.getCachedStickyKeyHash();
-                        } else {
-                            stickyKeyHash = STICKY_KEY_HASH_NOT_SET;
-                        }
-                    } else {
-                        stickyKeyHash = stickyKeyHashes.get(i);
-                    }
-                    boolean sendingAllowed;
-                    long[] ackSet = batchIndexesAcks == null ? null : batchIndexesAcks.getAckSet(i);
-                    int remainingUnacked;
-                    if (ackSet != null) {
-                        remainingUnacked = BitSet.valueOf(ackSet).cardinality();
-                        unackedMessages -= (batchSize - remainingUnacked);
-                    } else {
-                        remainingUnacked = batchSize;
-                    }
-                    sendingAllowed =
-                            pendingAcks.addPendingAckIfAllowed(entry.getLedgerId(), entry.getEntryId(),
-                                    remainingUnacked, stickyKeyHash);
-                    if (!sendingAllowed) {
-                        // sending isn't allowed when pending acks doesn't accept adding the entry
-                        // this happens when Key_Shared draining hashes contains the stickyKeyHash
-                        // because of race conditions, it might be resolved at the time of sending
-                        totalEntries--;
-                        entries.set(i, null);
-                        entry.release();
-                        if (log.isDebugEnabled()) {
-                            log.debug("[{}-{}] Skipping sending of {}:{} ledger entry with batchSize of {} since adding"
-                                            + " to pending acks failed in broker.service.Consumer for consumerId: {}",
-                                    topicName, subscription, entry.getLedgerId(), entry.getEntryId(), batchSize,
-                                    consumerId);
-                        }
-                    } else {
-                        if (log.isDebugEnabled()) {
-                            log.debug("[{}-{}] Added {}:{} ledger entry with batchSize of {} to pendingAcks in"
-                                            + " broker.service.Consumer for consumerId: {}",
-                                    topicName, subscription, entry.getLedgerId(), entry.getEntryId(), batchSize,
-                                    consumerId);
-                        }
-                    }
-                }
-            }
-        }
-
-        // calculate avg message per entry
-        if (avgMessagesPerEntry.get() < 1) { //valid avgMessagesPerEntry should always >= 1
-            // set init value.
-            avgMessagesPerEntry.set(1.0 * totalMessages / totalEntries);
-        } else {
-            avgMessagesPerEntry.set(avgMessagesPerEntry.get() * avgPercent
-                    + (1 - avgPercent) * totalMessages / totalEntries);
-        }
-
-        // reduce permit and increment unackedMsg count with total number of messages in batch-msgs
-        int ackedCount = batchIndexesAcks == null ? 0 : batchIndexesAcks.getTotalAckedIndexCount();
-        MESSAGE_PERMITS_UPDATER.addAndGet(this, ackedCount - totalMessages);
-        if (log.isDebugEnabled()){
-            log.debug("[{}-{}] Added {} minus {} messages to MESSAGE_PERMITS_UPDATER in broker.service.Consumer"
-                            + " for consumerId: {}; avgMessagesPerEntry is {}",
-                   topicName, subscription, ackedCount, totalMessages, consumerId, avgMessagesPerEntry.get());
-        }
-        incrementUnackedMessages(unackedMessages);
-        Future<Void> writeAndFlushPromise =
-                cnx.getCommandSender().sendMessagesToConsumer(consumerId, topicName, subscription, partitionIdx,
-                        entries, batchSizes, batchIndexesAcks, redeliveryTracker, epoch);
-        writeAndFlushPromise.addListener(status -> {
-            // only increment counters after the messages have been successfully written to the TCP/IP connection
-            if (status.isSuccess()) {
-                if (firstMessagesSentTimestamp == 0) {
-                    firstMessagesSentTimestamp =  System.currentTimeMillis();
-                }
-                msgOut.recordMultipleEvents(totalMessages, totalBytes);
-                msgOutCounter.add(totalMessages);
-                bytesOutCounter.add(totalBytes);
-                chunkedMessageRate.recordMultipleEvents(totalChunkedMessages, 0);
-            } else {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}-{}] Sent messages to client fail by IO exception[{}], close the connection"
-                                    + " immediately. Consumer: {}",  topicName, subscription,
-                            status.cause() == null ? "" : status.cause().getMessage(), this.toString());
-                }
-            }
-        });
-        return writeAndFlushPromise;
+    public Future<Void> sendMessages(final List<? extends Entry> entries, final List<Integer> stickyKeyHashes, EntryBatchSizes batchSizes, EntryBatchIndexesAcks batchIndexesAcks, int totalMessages, long totalBytes, long totalChunkedMessages, RedeliveryTracker redeliveryTracker, long epoch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void incrementUnackedMessages(int unackedMessages) {
-        if (Subscription.isIndividualAckMode(subType)
-                && addAndGetUnAckedMsgs(this, unackedMessages) >= getMaxUnackedMessages()
-                && getMaxUnackedMessages() > 0) {
+        if (Subscription.isIndividualAckMode(subType) && addAndGetUnAckedMsgs(this, unackedMessages) >= getMaxUnackedMessages() && getMaxUnackedMessages() > 0) {
             blockedConsumerOnUnackedMsgs = true;
         }
     }
 
     public boolean isWritable() {
-        return cnx.isWritable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Close the consumer if: a. the connection is dropped b. connection is open (graceful close) and there are no
-     * pending message acks
-     */
     public void close() throws BrokerServiceException {
-        close(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close(boolean isResetCursor) throws BrokerServiceException {
-        subscription.removeConsumer(this, isResetCursor);
-        cnx.removedConsumer(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void disconnect() {
-        disconnect(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void disconnect(boolean isResetCursor) {
-        disconnect(isResetCursor, Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void disconnect(boolean isResetCursor, Optional<BrokerLookupData> assignedBrokerLookupData) {
-        log.info("Disconnecting consumer: {}", this);
-        cnx.closeConsumer(this, assignedBrokerLookupData);
-        try {
-            close(isResetCursor);
-        } catch (BrokerServiceException e) {
-            log.warn("Consumer {} was already closed: {}", this, e.getMessage(), e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void doUnsubscribe(final long requestId, boolean force) {
-        subscription.doUnsubscribe(this, force).thenAccept(v -> {
-            log.info("Unsubscribed successfully from {}", subscription);
-            cnx.removedConsumer(this);
-            cnx.getCommandSender().sendSuccessResponse(requestId);
-        }).exceptionally(exception -> {
-            log.warn("Unsubscribe failed for {}", subscription, exception);
-            cnx.getCommandSender().sendErrorResponse(requestId, BrokerServiceException.getClientErrorCode(exception),
-                    exception.getCause().getMessage());
-            return null;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> messageAcked(CommandAck ack) {
-        CompletableFuture<Long> future;
-
-        this.lastAckedTimestamp = System.currentTimeMillis();
-        Map<String, Long> properties = Collections.emptyMap();
-        if (ack.getPropertiesCount() > 0) {
-            properties = ack.getPropertiesList().stream()
-                .collect(Collectors.toMap(KeyLongValue::getKey, KeyLongValue::getValue));
-        }
-
-        if (ack.getAckType() == AckType.Cumulative) {
-            if (ack.getMessageIdsCount() != 1) {
-                log.warn("[{}] [{}] Received multi-message ack", subscription, consumerId);
-                return CompletableFuture.completedFuture(null);
-            }
-
-            if (Subscription.isIndividualAckMode(subType)) {
-                log.warn("[{}] [{}] Received cumulative ack on shared subscription, ignoring",
-                        subscription, consumerId);
-                return CompletableFuture.completedFuture(null);
-            }
-
-            Position position;
-            MessageIdData msgId = ack.getMessageIdAt(0);
-            if (msgId.getAckSetsCount() > 0) {
-                long[] ackSets = new long[msgId.getAckSetsCount()];
-                for (int j = 0; j < msgId.getAckSetsCount(); j++) {
-                    ackSets[j] = msgId.getAckSetAt(j);
-                }
-                position = AckSetStateUtil.createPositionWithAckSet(msgId.getLedgerId(), msgId.getEntryId(), ackSets);
-            } else {
-                position = PositionFactory.create(msgId.getLedgerId(), msgId.getEntryId());
-            }
-
-            if (ack.hasTxnidMostBits() && ack.hasTxnidLeastBits()) {
-                List<Position> positionsAcked = Collections.singletonList(position);
-                future = transactionCumulativeAcknowledge(ack.getTxnidMostBits(),
-                        ack.getTxnidLeastBits(), positionsAcked)
-                        .thenApply(unused -> 1L);
-            } else {
-                List<Position> positionsAcked = Collections.singletonList(position);
-                subscription.acknowledgeMessage(positionsAcked, AckType.Cumulative, properties);
-                future = CompletableFuture.completedFuture(1L);
-            }
-        } else {
-            if (ack.hasTxnidLeastBits() && ack.hasTxnidMostBits()) {
-                future = individualAckWithTransaction(ack);
-            } else {
-                future = individualAckNormal(ack, properties);
-            }
-        }
-
-        return future
-                .thenApply(v -> {
-                    this.messageAckRate.recordEvent(v);
-                    this.messageAckCounter.add(v);
-                    return null;
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //this method is for individual ack not carry the transaction
@@ -581,8 +374,7 @@ public class Consumer {
         for (int i = 0; i < ack.getMessageIdsCount(); i++) {
             MessageIdData msgId = ack.getMessageIdAt(i);
             Position position;
-            ObjectIntPair<Consumer> ackOwnerConsumerAndBatchSize =
-                    getAckOwnerConsumerAndBatchSize(msgId.getLedgerId(), msgId.getEntryId());
+            ObjectIntPair<Consumer> ackOwnerConsumerAndBatchSize = getAckOwnerConsumerAndBatchSize(msgId.getLedgerId(), msgId.getEntryId());
             Consumer ackOwnerConsumer = ackOwnerConsumerAndBatchSize.left();
             long ackedCount = 0;
             int batchSize = ackOwnerConsumerAndBatchSize.rightInt();
@@ -596,37 +388,29 @@ public class Consumer {
                 if (isTransactionEnabled()) {
                     //sync the batch position bit set point, in order to delete the position in pending acks
                     if (Subscription.isIndividualAckMode(subType)) {
-                        ((PersistentSubscription) subscription)
-                                .syncBatchPositionBitSetForPendingAck(position);
+                        ((PersistentSubscription) subscription).syncBatchPositionBitSetForPendingAck(position);
                     }
                 }
                 if (ackedCount > 0) {
-                    boolean updated = ackOwnerConsumer.updateRemainingUnacked(
-                            position.getLedgerId(), position.getEntryId(), (int) ackedCount);
+                    boolean updated = ackOwnerConsumer.updateRemainingUnacked(position.getLedgerId(), position.getEntryId(), (int) ackedCount);
                     if (updated) {
                         addAndGetUnAckedMsgs(ackOwnerConsumer, -(int) ackedCount);
                     }
                 }
             } else {
                 position = PositionFactory.create(msgId.getLedgerId(), msgId.getEntryId());
-                IntIntPair removed = ackOwnerConsumer.removePendingAckAndGet(
-                        position.getLedgerId(), position.getEntryId());
+                IntIntPair removed = ackOwnerConsumer.removePendingAckAndGet(position.getLedgerId(), position.getEntryId());
                 if (removed != null) {
                     ackedCount = removed.leftInt();
                     addAndGetUnAckedMsgs(ackOwnerConsumer, -(int) ackedCount);
                     updateBlockedConsumerOnUnackedMsgs(ackOwnerConsumer);
                 }
             }
-
             positionsAcked.add(Pair.of(ackOwnerConsumer, position));
-
             checkAckValidationError(ack, position);
-
             totalAckCount += ackedCount;
         }
-        subscription.acknowledgeMessage(positionsAcked.stream()
-                .map(Pair::getRight)
-                .collect(Collectors.toList()), AckType.Individual, properties);
+        subscription.acknowledgeMessage(positionsAcked.stream().map(Pair::getRight).collect(Collectors.toList()), AckType.Individual, properties);
         CompletableFuture<Long> completableFuture = new CompletableFuture<>();
         completableFuture.complete(totalAckCount);
         if (isTransactionEnabled() && Subscription.isIndividualAckMode(subType)) {
@@ -636,8 +420,7 @@ public class Consumer {
                 //check if the position can remove from the consumer pending acks.
                 // the bit set is empty in pending ack handle.
                 if (AckSetStateUtil.hasAckSet(position)) {
-                    if (((PersistentSubscription) subscription)
-                            .checkIsCanDeleteConsumerPendingAck(position)) {
+                    if (((PersistentSubscription) subscription).checkIsCanDeleteConsumerPendingAck(position)) {
                         removePendingAcks(ackOwnerConsumer, position);
                     }
                 }
@@ -646,25 +429,20 @@ public class Consumer {
         return completableFuture;
     }
 
-
     //this method is for individual ack carry the transaction
     private CompletableFuture<Long> individualAckWithTransaction(CommandAck ack) {
         // Individual ack
         List<Pair<Consumer, MutablePair<Position, Integer>>> positionsAcked = new ArrayList<>();
         if (!isTransactionEnabled()) {
-            return FutureUtil.failedFuture(
-                    new BrokerServiceException.NotAllowedException("Server don't support transaction ack!"));
+            return FutureUtil.failedFuture(new BrokerServiceException.NotAllowedException("Server don't support transaction ack!"));
         }
-
         LongAdder totalAckCount = new LongAdder();
         for (int i = 0; i < ack.getMessageIdsCount(); i++) {
             MessageIdData msgId = ack.getMessageIdAt(i);
             Position position = AckSetStateUtil.createPositionWithAckSet(msgId.getLedgerId(), msgId.getEntryId(), null);
-            ObjectIntPair<Consumer> ackOwnerConsumerAndBatchSize = getAckOwnerConsumerAndBatchSize(msgId.getLedgerId(),
-                    msgId.getEntryId());
+            ObjectIntPair<Consumer> ackOwnerConsumerAndBatchSize = getAckOwnerConsumerAndBatchSize(msgId.getLedgerId(), msgId.getEntryId());
             if (ackOwnerConsumerAndBatchSize == null) {
-                log.warn("[{}] [{}] Acknowledging message at {} that was already deleted", subscription,
-                        consumerId, position);
+                log.warn("[{}] [{}] Acknowledging message at {} that was already deleted", subscription, consumerId, position);
                 continue;
             }
             Consumer ackOwnerConsumer = ackOwnerConsumerAndBatchSize.left();
@@ -682,7 +460,6 @@ public class Consumer {
                 ackedCount = 1;
                 positionsAcked.add(Pair.of(ackOwnerConsumer, new MutablePair<>(position, (int) batchSize)));
             }
-
             if (msgId.getAckSetsCount() > 0) {
                 long[] ackSets = new long[msgId.getAckSetsCount()];
                 for (int j = 0; j < msgId.getAckSetsCount(); j++) {
@@ -691,49 +468,39 @@ public class Consumer {
                 AckSetStateUtil.getAckSetState(position).setAckSet(ackSets);
                 ackedCount = getAckedCountForTransactionAck(batchSize, ackSets);
                 if (ackedCount > 0) {
-                    boolean updated = ackOwnerConsumer.updateRemainingUnacked(
-                            position.getLedgerId(), position.getEntryId(), (int) ackedCount);
+                    boolean updated = ackOwnerConsumer.updateRemainingUnacked(position.getLedgerId(), position.getEntryId(), (int) ackedCount);
                     if (updated) {
                         addAndGetUnAckedMsgs(ackOwnerConsumer, -(int) ackedCount);
                     }
                 }
             } else {
-                IntIntPair removed = ackOwnerConsumer.removePendingAckAndGet(
-                        position.getLedgerId(), position.getEntryId());
+                IntIntPair removed = ackOwnerConsumer.removePendingAckAndGet(position.getLedgerId(), position.getEntryId());
                 if (removed != null) {
                     addAndGetUnAckedMsgs(ackOwnerConsumer, -removed.leftInt());
                     updateBlockedConsumerOnUnackedMsgs(ackOwnerConsumer);
                 }
             }
-
             checkAckValidationError(ack, position);
-
             totalAckCount.add(ackedCount);
         }
-
-        CompletableFuture<Void> completableFuture = transactionIndividualAcknowledge(ack.getTxnidMostBits(),
-                ack.getTxnidLeastBits(), positionsAcked.stream().map(Pair::getRight).collect(Collectors.toList()));
+        CompletableFuture<Void> completableFuture = transactionIndividualAcknowledge(ack.getTxnidMostBits(), ack.getTxnidLeastBits(), positionsAcked.stream().map(Pair::getRight).collect(Collectors.toList()));
         if (Subscription.isIndividualAckMode(subType)) {
-            completableFuture.whenComplete((v, e) ->
-                    positionsAcked.forEach(positionPair -> {
-                        Consumer ackOwnerConsumer = positionPair.getLeft();
-                        MutablePair<Position, Integer> positionLongMutablePair = positionPair.getRight();
-                        if (AckSetStateUtil.hasAckSet(positionLongMutablePair.getLeft())) {
-                            if (((PersistentSubscription) subscription)
-                                    .checkIsCanDeleteConsumerPendingAck(positionLongMutablePair.left)) {
-                                removePendingAcks(ackOwnerConsumer, positionLongMutablePair.left);
-                            }
-                        }
-                    }));
+            completableFuture.whenComplete((v, e) -> positionsAcked.forEach(positionPair -> {
+                Consumer ackOwnerConsumer = positionPair.getLeft();
+                MutablePair<Position, Integer> positionLongMutablePair = positionPair.getRight();
+                if (AckSetStateUtil.hasAckSet(positionLongMutablePair.getLeft())) {
+                    if (((PersistentSubscription) subscription).checkIsCanDeleteConsumerPendingAck(positionLongMutablePair.left)) {
+                        removePendingAcks(ackOwnerConsumer, positionLongMutablePair.left);
+                    }
+                }
+            }));
         }
         return completableFuture.thenApply(__ -> totalAckCount.sum());
     }
 
-    private long getAckedCountForBatchIndexLevelEnabled(Position position, int batchSize, long[] ackSets,
-                                                        Consumer consumer) {
+    private long getAckedCountForBatchIndexLevelEnabled(Position position, int batchSize, long[] ackSets, Consumer consumer) {
         long ackedCount = 0;
-        if (isAcknowledgmentAtBatchIndexLevelEnabled && Subscription.isIndividualAckMode(subType)
-            && consumer.getPendingAcks().contains(position.getLedgerId(), position.getEntryId())) {
+        if (isAcknowledgmentAtBatchIndexLevelEnabled && Subscription.isIndividualAckMode(subType) && consumer.getPendingAcks().contains(position.getLedgerId(), position.getEntryId())) {
             long[] cursorAckSet = getCursorAckSet(position);
             if (cursorAckSet != null) {
                 BitSetRecyclable cursorBitSet = BitSetRecyclable.create().resetWords(cursorAckSet);
@@ -760,8 +527,7 @@ public class Consumer {
 
     private void checkAckValidationError(CommandAck ack, Position position) {
         if (ack.hasValidationError()) {
-            log.warn("[{}] [{}] Received ack for corrupted message at {} - Reason: {}", subscription,
-                    consumerId, position, ack.getValidationError());
+            log.warn("[{}] [{}] Received ack for corrupted message at {} - Reason: {}", subscription, consumerId, position, ack.getValidationError());
         }
     }
 
@@ -800,15 +566,10 @@ public class Consumer {
     }
 
     private boolean isTransactionEnabled() {
-        return subscription instanceof PersistentSubscription
-                && ((PersistentTopic) subscription.getTopic())
-                .getBrokerService().getPulsar().getConfig().isTransactionCoordinatorEnabled();
+        return subscription instanceof PersistentSubscription && ((PersistentTopic) subscription.getTopic()).getBrokerService().getPulsar().getConfig().isTransactionCoordinatorEnabled();
     }
 
-    private CompletableFuture<Void> transactionIndividualAcknowledge(
-            long txnidMostBits,
-            long txnidLeastBits,
-            List<MutablePair<Position, Integer>> positionList) {
+    private CompletableFuture<Void> transactionIndividualAcknowledge(long txnidMostBits, long txnidLeastBits, List<MutablePair<Position, Integer>> positionList) {
         if (subscription instanceof PersistentSubscription) {
             TxnID txnID = new TxnID(txnidMostBits, txnidLeastBits);
             return ((PersistentSubscription) subscription).transactionIndividualAcknowledge(txnID, positionList);
@@ -819,11 +580,9 @@ public class Consumer {
         }
     }
 
-    private CompletableFuture<Void> transactionCumulativeAcknowledge(long txnidMostBits, long txnidLeastBits,
-                                                                     List<Position> positionList) {
+    private CompletableFuture<Void> transactionCumulativeAcknowledge(long txnidMostBits, long txnidLeastBits, List<Position> positionList) {
         if (!isTransactionEnabled()) {
-            return FutureUtil.failedFuture(
-                    new BrokerServiceException.NotAllowedException("Server don't support transaction ack!"));
+            return FutureUtil.failedFuture(new BrokerServiceException.NotAllowedException("Server don't support transaction ack!"));
         }
         if (subscription instanceof PersistentSubscription) {
             TxnID txnID = new TxnID(txnidMostBits, txnidLeastBits);
@@ -836,95 +595,37 @@ public class Consumer {
     }
 
     public void flowPermits(int additionalNumberOfMessages) {
-        checkArgument(additionalNumberOfMessages > 0);
-        final long currentTs = System.currentTimeMillis();
-        if (firstConsumedFlowTimestamp == 0) {
-            firstConsumedFlowTimestamp  = currentTs;
-        }
-        this.lastConsumedFlowTimestamp = currentTs;
-
-        // block shared consumer when unacked-messages reaches limit
-        if (shouldBlockConsumerOnUnackMsgs() && unackedMessages >= getMaxUnackedMessages()) {
-            blockedConsumerOnUnackedMsgs = true;
-        }
-        int oldPermits;
-        if (!blockedConsumerOnUnackedMsgs) {
-            oldPermits = MESSAGE_PERMITS_UPDATER.getAndAdd(this, additionalNumberOfMessages);
-            if (log.isDebugEnabled()) {
-                log.debug("[{}-{}] Added {} message permits in broker.service.Consumer before updating dispatcher "
-                        + "for consumer {}", topicName, subscription, additionalNumberOfMessages, consumerId);
-            }
-            subscription.consumerFlow(this, additionalNumberOfMessages);
-        } else {
-            oldPermits = PERMITS_RECEIVED_WHILE_CONSUMER_BLOCKED_UPDATER.getAndAdd(this, additionalNumberOfMessages);
-        }
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}-{}] Added more flow control message permits {} (old was: {}), blocked = {} ", topicName,
-                    subscription, additionalNumberOfMessages, oldPermits, blockedConsumerOnUnackedMsgs);
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Triggers dispatcher to dispatch {@code blockedPermits} number of messages and adds same number of permits to
-     * {@code messagePermits} as it maintains count of actual dispatched message-permits.
-     *
-     * @param consumer:
-     *            Consumer whose blockedPermits needs to be dispatched
-     */
     void flowConsumerBlockedPermits(Consumer consumer) {
-        int additionalNumberOfPermits = PERMITS_RECEIVED_WHILE_CONSUMER_BLOCKED_UPDATER.getAndSet(consumer, 0);
-        // add newly flow permits to actual consumer.messagePermits
-        MESSAGE_PERMITS_UPDATER.getAndAdd(consumer, additionalNumberOfPermits);
-        if (log.isDebugEnabled()){
-            log.debug("[{}-{}] Added {} blocked permits to broker.service.Consumer for consumer {}", topicName,
-                    subscription, additionalNumberOfPermits, consumerId);
-        }
-        // dispatch pending permits to flow more messages: it will add more permits to dispatcher and consumer
-        subscription.consumerFlow(consumer, additionalNumberOfPermits);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getAvailablePermits() {
-        return MESSAGE_PERMITS_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return 0 if there is no entry dispatched yet.
-     */
     public int getAvgMessagesPerEntry() {
-        return (int) Math.round(avgMessagesPerEntry.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isBlocked() {
-        return blockedConsumerOnUnackedMsgs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reachedEndOfTopic() {
-        cnx.getCommandSender().sendReachedEndOfTopic(consumerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void topicMigrated(Optional<ClusterUrl> clusterUrl) {
-        if (clusterUrl.isPresent()) {
-            ClusterUrl url = clusterUrl.get();
-            cnx.getCommandSender().sendTopicMigrated(ResourceType.Consumer, consumerId, url.getBrokerServiceUrl(),
-                    url.getBrokerServiceUrlTls());
-            // disconnect consumer after sending migrated cluster url
-            disconnect();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Boolean> checkAndApplyTopicMigrationAsync() {
-        if (!subscription.isSubscriptionMigrated()) {
-            return CompletableFuture.completedFuture(false);
-        }
-        return AbstractTopic.getMigratedClusterUrlAsync(cnx.getBrokerService().getPulsar(), topicName)
-                .thenApply(clusterUrl -> {
-                    // topicMigrated() sends the migrated cluster url and disconnects the consumer if present
-                    topicMigrated(clusterUrl);
-                    return clusterUrl.isPresent();
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     /**
      * Checks if consumer-blocking on unAckedMessages is allowed for below conditions:<br/>
      * a. consumer must have Shared-subscription<br/>
@@ -937,131 +638,58 @@ public class Consumer {
     }
 
     public void updateRates() {
-        msgOut.calculateRate();
-        chunkedMessageRate.calculateRate();
-        msgRedeliver.calculateRate();
-        messageAckRate.calculateRate();
-
-        stats.msgRateOut = msgOut.getRate();
-        stats.msgThroughputOut = msgOut.getValueRate();
-        stats.msgRateRedeliver = msgRedeliver.getRate();
-        stats.messageAckRate = messageAckRate.getValueRate();
-        stats.chunkedMessageRate = chunkedMessageRate.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateStats(ConsumerStatsImpl consumerStats) {
-        msgOutCounter.add(consumerStats.msgOutCounter);
-        bytesOutCounter.add(consumerStats.bytesOutCounter);
-        msgOut.recordMultipleEvents(consumerStats.msgOutCounter, consumerStats.bytesOutCounter);
-        lastAckedTimestamp = consumerStats.lastAckedTimestamp;
-        lastConsumedTimestamp = consumerStats.lastConsumedTimestamp;
-        lastConsumedFlowTimestamp = consumerStats.lastConsumedFlowTimestamp;
-        MESSAGE_PERMITS_UPDATER.set(this, consumerStats.availablePermits);
-        if (log.isDebugEnabled()) {
-            log.debug("[{}-{}] Setting broker.service.Consumer's messagePermits to {} for consumer {}", topicName,
-                    subscription, consumerStats.availablePermits, consumerId);
-        }
-        unackedMessages = consumerStats.unackedMessages;
-        blockedConsumerOnUnackedMsgs = consumerStats.blockedConsumerOnUnackedMsgs;
-        avgMessagesPerEntry.set(consumerStats.avgMessagesPerEntry);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ConsumerStatsImpl getStats() {
-        stats.msgOutCounter = msgOutCounter.longValue();
-        stats.bytesOutCounter = bytesOutCounter.longValue();
-        stats.lastAckedTimestamp = lastAckedTimestamp;
-        stats.lastConsumedTimestamp = lastConsumedTimestamp;
-        stats.lastConsumedFlowTimestamp = lastConsumedFlowTimestamp;
-        stats.firstMessagesSentTimestamp = firstMessagesSentTimestamp;
-        stats.firstConsumedFlowTimestamp = firstConsumedFlowTimestamp;
-        stats.availablePermits = getAvailablePermits();
-        stats.unackedMessages = unackedMessages;
-        stats.blockedConsumerOnUnackedMsgs = blockedConsumerOnUnackedMsgs;
-        stats.avgMessagesPerEntry = getAvgMessagesPerEntry();
-        stats.consumerName = consumerName;
-        if (readPositionWhenJoining != null) {
-            stats.readPositionWhenJoining = readPositionWhenJoining.toString();
-        }
-        if (drainingHashesConsumerStatsUpdater != null) {
-            drainingHashesConsumerStatsUpdater.accept(this, stats);
-        }
-        return stats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgOutCounter() {
-        return msgOutCounter.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getBytesOutCounter() {
-        return bytesOutCounter.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMessageAckCounter() {
-        return messageAckCounter.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMessageRedeliverCounter() {
-        return msgRedeliverCounter.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getUnackedMessages() {
-        return unackedMessages;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public KeySharedMeta getKeySharedMeta() {
-        return keySharedMeta;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        if (subscription != null && cnx != null) {
-            return MoreObjects.toStringHelper(this).add("subscription", subscription).add("consumerId", consumerId)
-                    .add("consumerName", consumerName).add("address", this.cnx.toString()).toString();
-        } else {
-            return MoreObjects.toStringHelper(this).add("consumerId", consumerId)
-                    .add("consumerName", consumerName).toString();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> checkPermissionsAsync() {
-        TopicName topicName = TopicName.get(subscription.getTopicName());
-        if (cnx.getBrokerService().getAuthorizationService() != null) {
-            AuthenticationDataSubscription authData =
-                    new AuthenticationDataSubscription(cnx.getAuthenticationData(), subscription.getName());
-            return cnx.getBrokerService().getAuthorizationService()
-                    .allowTopicOperationAsync(topicName, TopicOperation.CONSUME, appId, authData)
-                    .handle((ok, e) -> {
-                        if (e != null) {
-                            log.warn("[{}] Get unexpected error while authorizing [{}]  {}", appId,
-                                    subscription.getTopicName(), e.getMessage(), e);
-                        }
-
-                        if (ok == null || !ok) {
-                            log.info("[{}] is not allowed to consume from topic [{}] anymore", appId,
-                                    subscription.getTopicName());
-                            disconnect();
-                        }
-                        return null;
-                    });
-        }
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)  {
-            return true;
-        }
-        if (obj instanceof Consumer) {
-            Consumer other = (Consumer) obj;
-            return consumerId == other.consumerId && Objects.equals(cnx.clientAddress(), other.cnx.clientAddress());
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return consumerName.hashCode() + 31 * cnx.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1069,7 +697,6 @@ public class Consumer {
      * if ack-message doesn't present into current_consumer's pendingAcks
      *  a. try to remove from other connected subscribed consumers (It happens when client
      * tries to acknowledge message through different consumer under the same subscription)
-     *
      *
      * @param position
      */
@@ -1087,145 +714,39 @@ public class Consumer {
     }
 
     public void updateBlockedConsumerOnUnackedMsgs(Consumer ackOwnedConsumer) {
-        // unblock consumer-throttling when limit check is disabled or receives half of maxUnackedMessages =>
-        // consumer can start again consuming messages
-        int unAckedMsgs = UNACKED_MESSAGES_UPDATER.get(ackOwnedConsumer);
-        if ((((unAckedMsgs <= getMaxUnackedMessages() / 2) && ackOwnedConsumer.blockedConsumerOnUnackedMsgs)
-                && ackOwnedConsumer.shouldBlockConsumerOnUnackMsgs())
-                || !shouldBlockConsumerOnUnackMsgs()) {
-            ackOwnedConsumer.blockedConsumerOnUnackedMsgs = false;
-            flowConsumerBlockedPermits(ackOwnedConsumer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PendingAcksMap getPendingAcks() {
-        return pendingAcks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically decrement the remaining unacked count for the specified position
-     * by the given acknowledged delta.
-     *
-     * <p>No-op if {@code pendingAcks} is not initialized.
-     *
-     * @return {@code true} if the update succeeds or pendingAcks is null;
-     *         {@code false} otherwise
-     */
     public boolean updateRemainingUnacked(long ledgerId, long entryId, int ackedDelta) {
-        if (pendingAcks != null) {
-            return pendingAcks.updateRemainingUnacked(ledgerId, entryId, ackedDelta);
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically remove the pending ack entry and return its stored values.
-     *
-     * <p>No-op if {@code pendingAcks} is not initialized.
-     *
-     * @return the removed {@link IntIntPair#leftInt() remainingUnacked} and
-     *         {@link IntIntPair#rightInt() stickyKeyHash}, or {@code null} if not found
-     */
     public IntIntPair removePendingAckAndGet(long ledgerId, long entryId) {
-        if (pendingAcks != null) {
-            return pendingAcks.removeAndGet(ledgerId, entryId);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove all pending acks up to the given mark-delete position and decrement the consumer's unacked message
-     * counter by the remaining unacked count for each removed entry.
-     *
-     * <p>This is used when the cursor's mark-delete position advances past entries that are still in the consumer's
-     * pending acks. The remaining unacked count accounts for batch index level acknowledgments — only the truly
-     * unacked batch indexes are decremented.
-     *
-     * @param markDeleteLedgerId the ledger ID up to which to remove pending acks
-     * @param markDeleteEntryId the entry ID up to which to remove pending acks
-     */
     public void removePendingAcksUpToPositionAndDecrementUnacked(long markDeleteLedgerId, long markDeleteEntryId) {
-        if (pendingAcks == null) {
-            return;
-        }
-
-        MutableInt mutableTotalUnacked = new MutableInt(0);
-        pendingAcks.removeAllUpTo(markDeleteLedgerId, markDeleteEntryId,
-                (ledgerId, entryId, remainingUnacked, stickyKeyHash) -> {
-                    mutableTotalUnacked.add(remainingUnacked);
-                });
-        int totalUnacked = mutableTotalUnacked.intValue();
-        if (totalUnacked > 0) {
-            addAndGetUnAckedMsgs(this, -totalUnacked);
-            updateBlockedConsumerOnUnackedMsgs(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getPriorityLevel() {
-        return priorityLevel;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void redeliverUnacknowledgedMessages(long consumerEpoch) {
-        // cleanup unackedMessage bucket and redeliver those unack-msgs again
-        if (log.isDebugEnabled()) {
-            log.debug("[{}-{}] consumer {} received redelivery", topicName, subscription, consumerId);
-        }
-
-        if (pendingAcks != null) {
-            List<Position> pendingPositions = new ArrayList<>((int) pendingAcks.size());
-            MutableInt totalRedeliveryMessages = new MutableInt(0);
-            pendingAcks.forEachAndClear((ledgerId, entryId, remainingUnacked, stickyKeyHash) -> {
-                totalRedeliveryMessages.add(remainingUnacked);
-                pendingPositions.add(PositionFactory.create(ledgerId, entryId));
-            });
-
-            if (totalRedeliveryMessages.intValue() > 0) {
-                addAndGetUnAckedMsgs(this, -totalRedeliveryMessages.intValue());
-            }
-            blockedConsumerOnUnackedMsgs = false;
-
-            msgRedeliver.recordMultipleEvents(totalRedeliveryMessages.intValue(), totalRedeliveryMessages.intValue());
-            msgRedeliverCounter.add(totalRedeliveryMessages.intValue());
-
-            subscription.redeliverUnacknowledgedMessages(this, pendingPositions);
-        } else {
-            clearUnAckedMsgs();
-            blockedConsumerOnUnackedMsgs = false;
-            subscription.redeliverUnacknowledgedMessages(this, consumerEpoch);
-        }
-
-        flowConsumerBlockedPermits(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void redeliverUnacknowledgedMessages(List<MessageIdData> messageIds) {
-        int totalRedeliveryMessages = 0;
-        List<Position> pendingPositions = new ArrayList<>();
-        for (MessageIdData msg : messageIds) {
-            Position position = PositionFactory.create(msg.getLedgerId(), msg.getEntryId());
-            IntIntPair pendingAck = pendingAcks.removeAndGet(position.getLedgerId(), position.getEntryId());
-            if (pendingAck != null) {
-                totalRedeliveryMessages += pendingAck.leftInt();
-                pendingPositions.add(position);
-            }
-        }
-
-        addAndGetUnAckedMsgs(this, -totalRedeliveryMessages);
-        blockedConsumerOnUnackedMsgs = false;
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}-{}] consumer {} received {} msg-redelivery {}", topicName, subscription, consumerId,
-                    totalRedeliveryMessages, pendingPositions.size());
-        }
-
-        subscription.redeliverUnacknowledgedMessages(this, pendingPositions);
-        msgRedeliver.recordMultipleEvents(totalRedeliveryMessages, totalRedeliveryMessages);
-        msgRedeliverCounter.add(totalRedeliveryMessages);
-
-        flowConsumerBlockedPermits(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Subscription getSubscription() {
-        return subscription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int addAndGetUnAckedMsgs(Consumer consumer, int ackedMessages) {
@@ -1247,72 +768,44 @@ public class Consumer {
     }
 
     public boolean isPreciseDispatcherFlowControl() {
-        return preciseDispatcherFlowControl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setReadPositionWhenJoining(Position readPositionWhenJoining) {
-        this.readPositionWhenJoining = readPositionWhenJoining;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getMaxUnackedMessages() {
-        //Unacked messages check is disabled for non-durable subscriptions.
-        if (isDurable && subscription != null) {
-            return subscription.getTopic().getHierarchyTopicPolicies().getMaxUnackedMessagesOnConsumer().get();
-        } else {
-            return 0;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public TransportCnx cnx() {
-        return cnx;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getClientAddress() {
-        return clientAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getClientAddressAndPort() {
-        return cnx.clientSourceAddressAndPort();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getClientVersion() {
-        return cnx.getClientVersion();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessageId getStartMessageId() {
-        return startMessageId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> getMetadata() {
-        return metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(Consumer.class);
 
     public Attributes getOpenTelemetryAttributes() {
-        if (openTelemetryAttributes != null) {
-            return openTelemetryAttributes;
-        }
-        return OPEN_TELEMETRY_ATTRIBUTES_FIELD_UPDATER.updateAndGet(this, oldValue -> {
-            if (oldValue != null) {
-                return oldValue;
-            }
-            var topicName = TopicName.get(subscription.getTopic().getName());
-
-            var builder = Attributes.builder()
-                    .put(OpenTelemetryAttributes.PULSAR_CONSUMER_NAME, consumerName)
-                    .put(OpenTelemetryAttributes.PULSAR_CONSUMER_ID, consumerId)
-                    .put(OpenTelemetryAttributes.PULSAR_SUBSCRIPTION_NAME, subscription.getName())
-                    .put(OpenTelemetryAttributes.PULSAR_SUBSCRIPTION_TYPE, subType.toString())
-                    .put(OpenTelemetryAttributes.PULSAR_DOMAIN, topicName.getDomain().toString())
-                    .put(OpenTelemetryAttributes.PULSAR_TENANT, topicName.getTenant())
-                    .put(OpenTelemetryAttributes.PULSAR_NAMESPACE, topicName.getNamespace())
-                    .put(OpenTelemetryAttributes.PULSAR_TOPIC, topicName.getPartitionedTopicName());
-            if (topicName.isPartitioned()) {
-                builder.put(OpenTelemetryAttributes.PULSAR_PARTITION_INDEX, topicName.getPartitionIndex());
-            }
-            return builder.build();
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -47,23 +47,21 @@ import org.slf4j.LoggerFactory;
 public class NonPersistentStickyKeyDispatcherMultipleConsumers extends NonPersistentDispatcherMultipleConsumers {
 
     private final StickyKeyConsumerSelector selector;
+
     private final KeySharedMode keySharedMode;
 
-    public NonPersistentStickyKeyDispatcherMultipleConsumers(NonPersistentTopic topic, Subscription subscription,
-                                                             KeySharedMeta ksm) {
+    public NonPersistentStickyKeyDispatcherMultipleConsumers(NonPersistentTopic topic, Subscription subscription, KeySharedMeta ksm) {
         super(topic, subscription);
         this.keySharedMode = ksm.getKeySharedMode();
-        switch (this.keySharedMode) {
+        switch(this.keySharedMode) {
             case STICKY:
                 this.selector = new HashRangeExclusiveStickyKeyConsumerSelector();
                 break;
-
             case AUTO_SPLIT:
             default:
                 ServiceConfiguration conf = topic.getBrokerService().getPulsar().getConfiguration();
                 if (conf.isSubscriptionKeySharedUseConsistentHashing()) {
-                    this.selector = new ConsistentHashingStickyKeyConsumerSelector(
-                            conf.getSubscriptionKeySharedConsistentHashingReplicaPoints());
+                    this.selector = new ConsistentHashingStickyKeyConsumerSelector(conf.getSubscriptionKeySharedConsistentHashingReplicaPoints());
                 } else {
                     this.selector = new HashRangeAutoSplitStickyKeyConsumerSelector();
                 }
@@ -72,13 +70,11 @@ public class NonPersistentStickyKeyDispatcherMultipleConsumers extends NonPersis
     }
 
     @VisibleForTesting
-    NonPersistentStickyKeyDispatcherMultipleConsumers(NonPersistentTopic topic, Subscription subscription,
-                                                             StickyKeyConsumerSelector selector) {
+    NonPersistentStickyKeyDispatcherMultipleConsumers(NonPersistentTopic topic, Subscription subscription, StickyKeyConsumerSelector selector) {
         super(topic, subscription);
         if (selector instanceof HashRangeExclusiveStickyKeyConsumerSelector) {
             keySharedMode = KeySharedMode.STICKY;
-        } else if (selector instanceof ConsistentHashingStickyKeyConsumerSelector
-                || selector instanceof HashRangeAutoSplitStickyKeyConsumerSelector) {
+        } else if (selector instanceof ConsistentHashingStickyKeyConsumerSelector || selector instanceof HashRangeAutoSplitStickyKeyConsumerSelector) {
             keySharedMode = KeySharedMode.AUTO_SPLIT;
         } else {
             keySharedMode = null;
@@ -88,116 +84,46 @@ public class NonPersistentStickyKeyDispatcherMultipleConsumers extends NonPersis
 
     @Override
     public synchronized CompletableFuture<Void> addConsumer(Consumer consumer) {
-        if (IS_CLOSED_UPDATER.get(this) == TRUE) {
-            log.warn("[{}] Dispatcher is already closed. Closing consumer {}", name, consumer);
-            consumer.disconnect();
-            return CompletableFuture.completedFuture(null);
-        }
-        return super.addConsumer(consumer).thenCompose(__ ->
-                selector.addConsumer(consumer).handle((value, ex) -> {
-                    if (ex != null) {
-                        synchronized (NonPersistentStickyKeyDispatcherMultipleConsumers.this) {
-                            consumerSet.removeAll(consumer);
-                            consumerList.remove(consumer);
-                        }
-                        throw FutureUtil.wrapToCompletionException(ex);
-                    }
-                    return value;
-                })).thenAccept(__ -> {
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void removeConsumer(Consumer consumer) throws BrokerServiceException {
-        super.removeConsumer(consumer);
-        selector.removeConsumer(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SubType getType() {
-        return SubType.Key_Shared;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static final FastThreadLocal<Map<Consumer, List<Entry>>> localGroupedEntries =
-            new FastThreadLocal<Map<Consumer, List<Entry>>>() {
-                @Override
-                protected Map<Consumer, List<Entry>> initialValue() throws Exception {
-                    return new HashMap<>();
-                }
-            };
+    private static final FastThreadLocal<Map<Consumer, List<Entry>>> localGroupedEntries = new FastThreadLocal<Map<Consumer, List<Entry>>>() {
 
-    private static final FastThreadLocal<Map<Consumer, List<Integer>>> localGroupedStickyKeyHashes =
-            new FastThreadLocal<Map<Consumer, List<Integer>>>() {
-                @Override
-                protected Map<Consumer, List<Integer>> initialValue() throws Exception {
-                    return new HashMap<>();
-                }
-            };
+        @Override
+        protected Map<Consumer, List<Entry>> initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
+
+    private static final FastThreadLocal<Map<Consumer, List<Integer>>> localGroupedStickyKeyHashes = new FastThreadLocal<Map<Consumer, List<Integer>>>() {
+
+        @Override
+        protected Map<Consumer, List<Integer>> initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 
     @Override
     public synchronized void sendMessages(List<Entry> entries) {
-        if (entries.isEmpty()) {
-            return;
-        }
-
-        if (consumerSet.isEmpty()) {
-            entries.forEach(Entry::release);
-            return;
-        }
-
-        final Map<Consumer, List<Entry>> groupedEntries = localGroupedEntries.get();
-        groupedEntries.clear();
-        final Map<Consumer, List<Integer>> consumerStickyKeyHashesMap = localGroupedStickyKeyHashes.get();
-        consumerStickyKeyHashesMap.clear();
-
-        for (Entry entry : entries) {
-            byte[] stickyKey = peekStickyKey(entry);
-            int stickyKeyHash = selector.makeStickyKeyHash(stickyKey);
-
-            Consumer consumer = selector.select(stickyKeyHash);
-            if (consumer != null) {
-                int startingSize = Math.max(10, entries.size() / (2 * consumerSet.size()));
-                groupedEntries.computeIfAbsent(consumer, k -> new ArrayList<>(startingSize)).add(entry);
-                consumerStickyKeyHashesMap
-                        .computeIfAbsent(consumer, k -> new ArrayList<>(startingSize)).add(stickyKeyHash);
-            } else {
-                entry.release();
-            }
-        }
-
-        for (Map.Entry<Consumer, List<Entry>> entriesByConsumer : groupedEntries.entrySet()) {
-            final Consumer consumer = entriesByConsumer.getKey();
-            final List<Entry> entriesForConsumer = entriesByConsumer.getValue();
-            final List<Integer> stickyKeysForConsumer = consumerStickyKeyHashesMap.get(consumer);
-
-            SendMessageInfo sendMessageInfo = SendMessageInfo.getThreadLocal();
-            EntryBatchSizes batchSizes = EntryBatchSizes.get(entriesForConsumer.size());
-            filterEntriesForConsumer(entriesForConsumer, batchSizes, sendMessageInfo, null, null, false, consumer);
-
-            if (consumer.getAvailablePermits() > 0 && consumer.isWritable()) {
-                consumer.sendMessages(entriesForConsumer, stickyKeysForConsumer, batchSizes,
-                        null, sendMessageInfo.getTotalMessages(),
-                        sendMessageInfo.getTotalBytes(), sendMessageInfo.getTotalChunkedMessages(),
-                        getRedeliveryTracker(), Commands.DEFAULT_CONSUMER_EPOCH);
-                TOTAL_AVAILABLE_PERMITS_UPDATER.addAndGet(this, -sendMessageInfo.getTotalMessages());
-            } else {
-                entriesForConsumer.forEach(e -> {
-                    int totalMsgs = getNumberOfMessagesInBatch(e);
-                    if (totalMsgs > 0) {
-                        msgDrop.recordEvent(totalMsgs);
-                    }
-                    e.release();
-                });
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public KeySharedMode getKeySharedMode() {
-        return keySharedMode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasSameKeySharedPolicy(KeySharedMeta ksm) {
-        return (ksm.getKeySharedMode() == this.keySharedMode);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(NonPersistentStickyKeyDispatcherMultipleConsumers.class);

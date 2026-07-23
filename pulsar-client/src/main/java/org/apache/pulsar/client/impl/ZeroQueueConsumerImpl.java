@@ -44,53 +44,32 @@ public class ZeroQueueConsumerImpl<T> extends ConsumerImpl<T> {
     private final Lock zeroQueueLock = new ReentrantLock();
 
     private volatile boolean waitingOnReceiveForZeroQueueSize = false;
+
     private volatile boolean waitingOnListenerForZeroQueueSize = false;
 
-    public ZeroQueueConsumerImpl(PulsarClientImpl client, String topic, ConsumerConfigurationData<T> conf,
-             ExecutorProvider executorProvider, int partitionIndex, boolean hasParentConsumer,
-             CompletableFuture<Consumer<T>> subscribeFuture, MessageId startMessageId, Schema<T> schema,
-             ConsumerInterceptors<T> interceptors,
-             boolean createTopicIfDoesNotExist) {
-        super(client, topic, conf, executorProvider, partitionIndex, hasParentConsumer, false, subscribeFuture,
-                startMessageId, 0 /* startMessageRollbackDurationInSec */, schema, interceptors,
-                createTopicIfDoesNotExist);
+    public ZeroQueueConsumerImpl(PulsarClientImpl client, String topic, ConsumerConfigurationData<T> conf, ExecutorProvider executorProvider, int partitionIndex, boolean hasParentConsumer, CompletableFuture<Consumer<T>> subscribeFuture, MessageId startMessageId, Schema<T> schema, ConsumerInterceptors<T> interceptors, boolean createTopicIfDoesNotExist) {
+        super(client, topic, conf, executorProvider, partitionIndex, hasParentConsumer, false, subscribeFuture, startMessageId, 0, /* startMessageRollbackDurationInSec */
+        schema, interceptors, createTopicIfDoesNotExist);
     }
 
     @Override
     public int minReceiverQueueSize() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initReceiverQueueSize() {
-        if (conf.isAutoScaledReceiverQueueSizeEnabled()) {
-            throw new NotImplementedException("AutoScaledReceiverQueueSize is not supported in ZeroQueueConsumerImpl");
-        } else {
-            CURRENT_RECEIVER_QUEUE_SIZE_UPDATER.set(this, 0);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Message<T> internalReceive() throws PulsarClientException {
-        zeroQueueLock.lock();
-        try {
-            Message<T> msg = fetchSingleMessageFromBroker();
-            trackMessage(msg);
-            return beforeConsume(msg);
-        } finally {
-            zeroQueueLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected CompletableFuture<Message<T>> internalReceiveAsync() {
-        CompletableFuture<Message<T>> future = super.internalReceiveAsync();
-        if (!future.isDone()) {
-            // We expect the message to be not in the queue yet
-            increaseAvailablePermits(cnx());
-        }
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Message<T> fetchSingleMessageFromBroker() throws PulsarClientException {
@@ -100,7 +79,6 @@ public class ZeroQueueConsumerImpl<T> extends ConsumerImpl<T> {
             incomingMessages.forEach(Message::release);
             incomingMessages.clear();
         }
-
         Message<T> message;
         try {
             // if cnx is null or if the connection breaks the connectionOpened function will send the flow again
@@ -124,7 +102,6 @@ public class ZeroQueueConsumerImpl<T> extends ConsumerImpl<T> {
                     }
                 }
             } while (true);
-
             stats.updateNumMsgsReceived(message);
             return message;
         } catch (InterruptedException e) {
@@ -140,53 +117,33 @@ public class ZeroQueueConsumerImpl<T> extends ConsumerImpl<T> {
 
     @Override
     protected void consumerIsReconnectedToBroker(ClientCnx cnx, int currentQueueSize) {
-        super.consumerIsReconnectedToBroker(cnx, currentQueueSize);
-
-        // For zerosize queue : If the connection is reset and someone is waiting for the messages
-        // or queue was not empty: send a flow command
-        if (waitingOnReceiveForZeroQueueSize
-                || currentQueueSize > 0
-                || (listener != null && !waitingOnListenerForZeroQueueSize)) {
-            increaseAvailablePermits(cnx);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected boolean canEnqueueMessage(Message<T> message) {
-        if (listener != null) {
-            triggerZeroQueueSizeListener(message);
-            return false;
-        } else {
-            return true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void triggerZeroQueueSizeListener(final Message<T> message) {
         Objects.requireNonNull(listener, "listener can't be null");
         Objects.requireNonNull(message, "unqueued message can't be null");
-
         externalPinnedExecutor.execute(() -> {
             stats.updateNumMsgsReceived(message);
             try {
                 if (log.isDebugEnabled()) {
-                    log.debug("[{}][{}] Calling message listener for unqueued message {}", topic, subscription,
-                            message.getMessageId());
+                    log.debug("[{}][{}] Calling message listener for unqueued message {}", topic, subscription, message.getMessageId());
                 }
                 waitingOnListenerForZeroQueueSize = true;
                 trackMessage(message);
-                unAckedMessageTracker.add(
-                        MessageIdAdvUtils.discardBatch(message.getMessageId()), message.getRedeliveryCount());
-                if (decryptFailListener != null
-                        && message.getEncryptionCtx().isPresent()
-                        && message.getEncryptionCtx().get().isEncrypted()
-                ) {
+                unAckedMessageTracker.add(MessageIdAdvUtils.discardBatch(message.getMessageId()), message.getRedeliveryCount());
+                if (decryptFailListener != null && message.getEncryptionCtx().isPresent() && message.getEncryptionCtx().get().isEncrypted()) {
                     decryptFailListener.received(ZeroQueueConsumerImpl.this, beforeConsume(message));
                 } else {
                     listener.received(ZeroQueueConsumerImpl.this, beforeConsume(message));
                 }
             } catch (Throwable t) {
-                log.error("[{}][{}] Message listener error in processing unqueued message: {}", topic, subscription,
-                        message.getMessageId(), t);
+                log.error("[{}][{}] Message listener error in processing unqueued message: {}", topic, subscription, message.getMessageId(), t);
             }
             increaseAvailablePermits(cnx());
             waitingOnListenerForZeroQueueSize = false;
@@ -195,50 +152,30 @@ public class ZeroQueueConsumerImpl<T> extends ConsumerImpl<T> {
 
     @Override
     protected void tryTriggerListener() {
-        // Ignore since it was already triggered in the triggerZeroQueueSizeListener() call
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    void receiveIndividualMessagesFromBatch(BrokerEntryMetadata brokerEntryMetadata, MessageMetadata msgMetadata,
-                                            int redeliveryCount, List<Long> ackSet, ByteBuf uncompressedPayload,
-                                            MessageIdData messageId, ClientCnx cnx, long consumerEpoch,
-                                            boolean isEncrypted) {
-
-        rejectBatchMessageByClosingConsumer(
-                new MessageIdImpl(messageId.getLedgerId(), messageId.getEntryId(), getPartitionIndex())
-        );
+    void receiveIndividualMessagesFromBatch(BrokerEntryMetadata brokerEntryMetadata, MessageMetadata msgMetadata, int redeliveryCount, List<Long> ackSet, ByteBuf uncompressedPayload, MessageIdData messageId, ClientCnx cnx, long consumerEpoch, boolean isEncrypted) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void setCurrentReceiverQueueSize(int newSize) {
-        //receiver queue size is fixed as 0.
-        throw new NotImplementedException("Receiver queue size can't be changed in ZeroQueueConsumerImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected void processPayloadByProcessor(BrokerEntryMetadata brokerEntryMetadata,
-                                             MessageMetadata messageMetadata, ByteBuf byteBuf,
-                                             MessageIdImpl messageId, Schema<T> schema,
-                                             int redeliveryCount, List<Long> ackSet, long consumerEpoch) {
-        if (this.isBatch(messageMetadata)) {
-            rejectBatchMessageByClosingConsumer(messageId);
-        } else {
-            super.processPayloadByProcessor(brokerEntryMetadata, messageMetadata, byteBuf, messageId, schema,
-                    redeliveryCount, ackSet, consumerEpoch);
-        }
+    protected void processPayloadByProcessor(BrokerEntryMetadata brokerEntryMetadata, MessageMetadata messageMetadata, ByteBuf byteBuf, MessageIdImpl messageId, Schema<T> schema, int redeliveryCount, List<Long> ackSet, long consumerEpoch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void rejectBatchMessageByClosingConsumer(MessageIdImpl messageId) {
-        log.warn(
-            "Closing consumer [{}]-[{}] due to unsupported received batch-message: {} with zero receiver queue size",
-            subscription, consumerName, messageId);
+        log.warn("Closing consumer [{}]-[{}] due to unsupported received batch-message: {} with zero receiver queue size", subscription, consumerName, messageId);
         // close connection
         closeAsync().handle((ok, e) -> {
             // notify callback with failure result
-            notifyPendingReceivedCallback(null,
-                    new PulsarClientException.InvalidMessageException(
-                            format("Unsupported Batch message with 0 size receiver queue for [%s]-[%s] ",
-                                    subscription, consumerName)));
+            notifyPendingReceivedCallback(null, new PulsarClientException.InvalidMessageException(format("Unsupported Batch message with 0 size receiver queue for [%s]-[%s] ", subscription, consumerName)));
             return null;
         });
     }

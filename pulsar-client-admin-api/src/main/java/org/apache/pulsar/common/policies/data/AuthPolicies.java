@@ -26,18 +26,25 @@ import org.apache.pulsar.client.admin.utils.ReflectionUtils;
  * Authentication policies.
  */
 public interface AuthPolicies {
+
     Map<String, Set<AuthAction>> getNamespaceAuthentication();
+
     Map<String, Map<String, Set<AuthAction>>> getTopicAuthentication();
+
     Map<String, Set<String>> getSubscriptionAuthentication();
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder("org.apache.pulsar.client.admin.internal.data.AuthPoliciesImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     interface Builder {
+
         AuthPolicies build();
+
         Builder namespaceAuthentication(Map<String, Set<AuthAction>> namespaceAuthentication);
+
         Builder topicAuthentication(Map<String, Map<String, Set<AuthAction>>> topicAuthentication);
+
         Builder subscriptionAuthentication(Map<String, Set<String>> subscriptionAuthentication);
     }
 }

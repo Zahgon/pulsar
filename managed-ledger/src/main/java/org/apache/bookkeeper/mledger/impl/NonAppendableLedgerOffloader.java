@@ -27,6 +27,7 @@ import org.apache.pulsar.common.policies.data.OffloadPolicies;
 import org.apache.pulsar.common.util.FutureUtil;
 
 public class NonAppendableLedgerOffloader implements LedgerOffloader {
+
     private LedgerOffloader delegate;
 
     public NonAppendableLedgerOffloader(LedgerOffloader delegate) {
@@ -35,40 +36,36 @@ public class NonAppendableLedgerOffloader implements LedgerOffloader {
 
     @Override
     public String getOffloadDriverName() {
-        return delegate.getOffloadDriverName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> offload(ReadHandle ledger,
-                                           UUID uid,
-                                           Map<String, String> extraMetadata) {
-        return FutureUtil.failedFuture(new UnsupportedOperationException());
+    public CompletableFuture<Void> offload(ReadHandle ledger, UUID uid, Map<String, String> extraMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<ReadHandle> readOffloaded(long ledgerId, UUID uid,
-                                                       Map<String, String> offloadDriverMetadata) {
-        return delegate.readOffloaded(ledgerId, uid, offloadDriverMetadata);
+    public CompletableFuture<ReadHandle> readOffloaded(long ledgerId, UUID uid, Map<String, String> offloadDriverMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> deleteOffloaded(long ledgerId, UUID uid,
-                                                   Map<String, String> offloadDriverMetadata) {
-        return delegate.deleteOffloaded(ledgerId, uid, offloadDriverMetadata);
+    public CompletableFuture<Void> deleteOffloaded(long ledgerId, UUID uid, Map<String, String> offloadDriverMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadPolicies getOffloadPolicies() {
-        return delegate.getOffloadPolicies();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        delegate.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isAppendable() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

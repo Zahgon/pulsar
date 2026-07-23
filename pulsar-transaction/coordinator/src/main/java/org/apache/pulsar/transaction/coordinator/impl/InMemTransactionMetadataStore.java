@@ -43,18 +43,24 @@ import org.apache.pulsar.transaction.coordinator.proto.TxnStatus;
 class InMemTransactionMetadataStore implements TransactionMetadataStore {
 
     private final TransactionCoordinatorID tcID;
+
     private final AtomicLong localID;
+
     private final ConcurrentMap<TxnID, TxnMetaImpl> transactions;
+
     private final TransactionMetadataStoreStats transactionMetadataStoreStats;
+
     private final LongAdder createTransactionCount;
+
     private final LongAdder commitTransactionCount;
+
     private final LongAdder abortTransactionCount;
+
     private final LongAdder transactionTimeoutCount;
 
     private volatile TransactionMetadataStoreAttributes attributes = null;
-    private static final AtomicReferenceFieldUpdater<InMemTransactionMetadataStore, TransactionMetadataStoreAttributes>
-            ATTRIBUTES_FIELD_UPDATER = AtomicReferenceFieldUpdater.newUpdater(
-                    InMemTransactionMetadataStore.class, TransactionMetadataStoreAttributes.class, "attributes");
+
+    private static final AtomicReferenceFieldUpdater<InMemTransactionMetadataStore, TransactionMetadataStoreAttributes> ATTRIBUTES_FIELD_UPDATER = AtomicReferenceFieldUpdater.newUpdater(InMemTransactionMetadataStore.class, TransactionMetadataStoreAttributes.class, "attributes");
 
     InMemTransactionMetadataStore(TransactionCoordinatorID tcID) {
         this.tcID = tcID;
@@ -65,120 +71,60 @@ class InMemTransactionMetadataStore implements TransactionMetadataStore {
         this.commitTransactionCount = new LongAdder();
         this.abortTransactionCount = new LongAdder();
         this.transactionTimeoutCount = new LongAdder();
-
     }
 
     @Override
     public CompletableFuture<TxnMeta> getTxnMeta(TxnID txnid) {
-        CompletableFuture<TxnMeta> getFuture = new CompletableFuture<>();
-        TxnMetaImpl txn = transactions.get(txnid);
-        if (null == txn) {
-            getFuture.completeExceptionally(new TransactionNotFoundException(txnid));
-        } else {
-            getFuture.complete(txn);
-        }
-        return getFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TxnID> newTransaction(long timeoutInMills, String owner) {
-        if (owner != null) {
-            if (StringUtils.isBlank(owner)) {
-                return CompletableFuture.failedFuture(new IllegalArgumentException("Owner can't be blank"));
-            }
-        }
-        TxnID txnID = new TxnID(
-            tcID.getId(),
-            localID.getAndIncrement()
-        );
-        TxnMetaImpl txn = new TxnMetaImpl(txnID, System.currentTimeMillis(), timeoutInMills, owner);
-        transactions.put(txnID, txn);
-        return CompletableFuture.completedFuture(txnID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> addProducedPartitionToTxn(TxnID txnid, List<String> partitions) {
-        return getTxnMeta(txnid).thenCompose(txn -> {
-            try {
-                txn.addProducedPartitions(partitions);
-                return CompletableFuture.completedFuture(null);
-            } catch (InvalidTxnStatusException e) {
-                CompletableFuture<Void> error = new CompletableFuture<>();
-                error.completeExceptionally(e);
-                return error;
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> addAckedPartitionToTxn(TxnID txnid, List<TransactionSubscription> partitions) {
-        return getTxnMeta(txnid).thenCompose(txn -> {
-            try {
-                txn.addAckedPartitions(partitions);
-                return CompletableFuture.completedFuture(null);
-            } catch (InvalidTxnStatusException e) {
-                CompletableFuture<Void> error = new CompletableFuture<>();
-                error.completeExceptionally(e);
-                return error;
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateTxnStatus(TxnID txnid, TxnStatus newStatus, TxnStatus expectedStatus,
-                                                   boolean isTimeout) {
-        return getTxnMeta(txnid).thenCompose(txn -> {
-            try {
-                txn.updateTxnStatus(newStatus, expectedStatus);
-                if (isTimeout && expectedStatus == TxnStatus.ABORTING) {
-                    transactionTimeoutCount.increment();
-                }
-                return CompletableFuture.completedFuture(null);
-            } catch (InvalidTxnStatusException e) {
-                CompletableFuture<Void> error = new CompletableFuture<>();
-                error.completeExceptionally(e);
-                return error;
-            }
-        });
+    public CompletableFuture<Void> updateTxnStatus(TxnID txnid, TxnStatus newStatus, TxnStatus expectedStatus, boolean isTimeout) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionCoordinatorID getTransactionCoordinatorID() {
-        return tcID;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionCoordinatorStats getCoordinatorStats() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        transactions.clear();
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionMetadataStoreStats getMetadataStoreStats() {
-        transactionMetadataStoreStats.setActives(transactions.size());
-        transactionMetadataStoreStats.setCoordinatorId(tcID.getId());
-        this.transactionMetadataStoreStats.setCreatedCount(this.createTransactionCount.longValue());
-        this.transactionMetadataStoreStats.setCommittedCount(this.commitTransactionCount.longValue());
-        this.transactionMetadataStoreStats.setAbortedCount(this.abortTransactionCount.longValue());
-        return transactionMetadataStoreStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<TxnMeta> getSlowTransactions(long timeout) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionMetadataStoreAttributes getAttributes() {
-        if (attributes != null) {
-            return attributes;
-        }
-        return ATTRIBUTES_FIELD_UPDATER.updateAndGet(this,
-                old -> old != null ? old : new TransactionMetadataStoreAttributes(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -37,7 +37,9 @@ import org.slf4j.LoggerFactory;
 public class GenericProtobufNativeReader implements SchemaReader<GenericRecord> {
 
     private final Descriptors.Descriptor descriptor;
+
     private final byte[] schemaVersion;
+
     private final List<Field> fields;
 
     public GenericProtobufNativeReader(Descriptors.Descriptor descriptor) {
@@ -48,10 +50,7 @@ public class GenericProtobufNativeReader implements SchemaReader<GenericRecord> 
         try {
             this.schemaVersion = schemaVersion;
             this.descriptor = descriptor;
-            this.fields = descriptor.getFields()
-                    .stream()
-                    .map(f -> new Field(f.getName(), f.getIndex()))
-                    .collect(Collectors.toList());
+            this.fields = descriptor.getFields().stream().map(f -> new Field(f.getName(), f.getIndex())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error("GenericProtobufNativeReader init error", e);
             throw new RuntimeException(e);
@@ -60,30 +59,17 @@ public class GenericProtobufNativeReader implements SchemaReader<GenericRecord> 
 
     @Override
     public GenericProtobufNativeRecord read(byte[] bytes, int offset, int length) {
-        try {
-            if (!(bytes.length == length && offset == 0)) { //skip unnecessary bytes copy
-                bytes = Arrays.copyOfRange(bytes, offset, offset + length);
-            }
-            return new GenericProtobufNativeRecord(schemaVersion, descriptor, fields,
-                    DynamicMessage.parseFrom(descriptor, bytes));
-        } catch (InvalidProtocolBufferException e) {
-            throw new SchemaSerializationException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericProtobufNativeRecord read(InputStream inputStream) {
-        try {
-            return new GenericProtobufNativeRecord(schemaVersion, descriptor, fields,
-                    DynamicMessage.parseFrom(descriptor, inputStream));
-        } catch (IOException e) {
-            throw new SchemaSerializationException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getNativeSchema() {
-        return Optional.of(descriptor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(GenericProtobufNativeReader.class);

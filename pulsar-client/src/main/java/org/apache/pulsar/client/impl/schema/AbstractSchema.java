@@ -25,21 +25,9 @@ import org.apache.pulsar.client.api.SchemaSerializationException;
 
 public abstract class AbstractSchema<T> implements Schema<T> {
 
-    /**
-     * Check if the message read able length length is a valid object for this schema.
-     *
-     * <p>The implementation can choose what its most efficient approach to validate the schema.
-     * If the implementation doesn't provide it, it will attempt to use {@link #decode(ByteBuf)}
-     * to see if this schema can decode this message or not as a validation mechanism to verify
-     * the bytes.
-     *
-     * @param byteBuf the messages to verify
-     * @return true if it is a valid message
-     * @throws SchemaSerializationException if it is not a valid message
-     */
     void validate(ByteBuf byteBuf) {
-        throw new SchemaSerializationException("This method is not supported");
-    };
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Decode a byteBuf into an object using the schema definition and deserializer implementation
@@ -50,37 +38,17 @@ public abstract class AbstractSchema<T> implements Schema<T> {
      * @return the deserialized object
      */
     public abstract T decode(ByteBuf byteBuf);
-    /**
-     * Decode a byteBuf into an object using a given version.
-     *
-     * @param byteBuf
-     *            the byte array to decode
-     * @param schemaVersion
-     *            the schema version to decode the object. null indicates using latest version.
-     * @return the deserialized object
-     */
+
     public T decode(ByteBuf byteBuf, byte[] schemaVersion) {
-        // ignore version by default (most of the primitive schema implementations ignore schema version)
-        return decode(byteBuf);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<T> clone() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return an instance of this schema at the given version.
-     * @param schemaVersion the version
-     * @return the schema at that specific version
-     * @throws SchemaSerializationException in case of unknown schema version
-     * @throws NullPointerException in case of null schemaVersion and supportSchemaVersioning is true
-     */
     public Schema<?> atSchemaVersion(byte[] schemaVersion) throws SchemaSerializationException {
-        if (!supportSchemaVersioning()) {
-            return this;
-        }
-        Objects.requireNonNull(schemaVersion);
-        throw new SchemaSerializationException("Not implemented for " + this.getClass());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

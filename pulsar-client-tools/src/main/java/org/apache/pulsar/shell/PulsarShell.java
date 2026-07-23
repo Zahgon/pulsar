@@ -68,86 +68,98 @@ import picocli.shell.jline3.PicocliCommands;
 public class PulsarShell {
 
     private static final String EXIT_MESSAGE = "Goodbye!";
-    private static final String PROPERTY_PULSAR_SHELL_DIR = "shellHistoryDirectory";
-    private static final String PROPERTY_PERSIST_HISTORY_ENABLED = "shellHistoryPersistEnabled";
-    private static final String CHECKMARK = new String(Character.toChars(0x2714));
-    private static final String XMARK = new String(Character.toChars(0x2716));
-    private static final AttributedStyle LOG_STYLE = AttributedStyle.DEFAULT
-            .foreground(25, 143, 255)
-            .background(230, 241, 255);
 
-    private static final Substitutor[] SUBSTITUTORS = {
-            (str, vars) -> new StringSubstitutor(vars, "${", "}", '\\').replace(str),
-            (str, vars) -> {
-                // unfortunately StringSubstitutor doesn't handle empty suffix regex
-                if (str.startsWith("\\$")) {
-                    return str.substring(1);
-                }
-                if (str.startsWith("$")) {
-                    final String key = str.substring(1);
-                    if (!vars.containsKey(key)) {
-                        return str;
-                    }
-                    return vars.get(key);
-                }
+    private static final String PROPERTY_PULSAR_SHELL_DIR = "shellHistoryDirectory";
+
+    private static final String PROPERTY_PERSIST_HISTORY_ENABLED = "shellHistoryPersistEnabled";
+
+    private static final String CHECKMARK = new String(Character.toChars(0x2714));
+
+    private static final String XMARK = new String(Character.toChars(0x2716));
+
+    private static final AttributedStyle LOG_STYLE = AttributedStyle.DEFAULT.foreground(25, 143, 255).background(230, 241, 255);
+
+    private static final Substitutor[] SUBSTITUTORS = { (str, vars) -> new StringSubstitutor(vars, "${", "}", '\\').replace(str), (str, vars) -> {
+        // unfortunately StringSubstitutor doesn't handle empty suffix regex
+        if (str.startsWith("\\$")) {
+            return str.substring(1);
+        }
+        if (str.startsWith("$")) {
+            final String key = str.substring(1);
+            if (!vars.containsKey(key)) {
                 return str;
             }
-    };
+            return vars.get(key);
+        }
+        return str;
+    } };
 
     private static final String DEFAULT_PULSAR_SHELL_ROOT_DIRECTORY = computeDefaultPulsarShellRootDirectory();
+
     private SystemRegistryImpl systemRegistry;
+
     private final DefaultParser parser = new DefaultParser().eofOnUnclosedQuote(true);
+
     private Terminal terminal;
 
     interface Substitutor {
+
         String replace(String str, Map<String, String> vars);
     }
 
     static final class MainOptions {
 
-        @Option(names = {"-c", "--config"}, description = "Client configuration file.")
+        @Option(names = { "-c", "--config" }, description = "Client configuration file.")
         String configFile;
 
-        @Option(names = {"-f", "--filename"}, description = "Input filename with a list of commands to be executed."
-                + " Each command must be separated by a newline.")
+        @Option(names = { "-f", "--filename" }, description = "Input filename with a list of commands to be executed." + " Each command must be separated by a newline.")
         String filename;
 
-        @Option(names = {"--fail-on-error"}, description = "If true, the shell will be interrupted "
-                + "if a command throws an exception.")
+        @Option(names = { "--fail-on-error" }, description = "If true, the shell will be interrupted " + "if a command throws an exception.")
         boolean failOnError;
 
-        @Option(names = {"-"}, description = "Read commands from the standard input.")
+        @Option(names = { "-" }, description = "Read commands from the standard input.")
         boolean readFromStdin;
 
-        @Option(names = {"-e", "--execute-command"}, description = "Execute this command and exit.")
+        @Option(names = { "-e", "--execute-command" }, description = "Execute this command and exit.")
         String inlineCommand;
 
-        @Option(names = {"-np", "--no-progress"}, description = "Display raw output of the commands without the "
-                + "fancy progress visualization.")
+        @Option(names = { "-np", "--no-progress" }, description = "Display raw output of the commands without the " + "fancy progress visualization.")
         boolean noProgress;
     }
 
     enum ExecState {
-        IDLE,
-        RUNNING
+
+        IDLE, RUNNING
     }
+
     private Properties properties;
+
     @Getter
     private final ConfigStore configStore;
+
     private final File pulsarShellDir;
+
     private final CommandLine mainCommander;
+
     @ArgGroup(exclusive = false)
     private final MainOptions mainOptions = new MainOptions();
+
     private CommandLine shellCommander;
+
     private Function<Map<String, ShellCommandsProvider>, InteractiveLineReader> readerBuilder;
+
     private InteractiveLineReader reader;
+
     private final ConfigShell configShell;
+
     private ExecState execState = ExecState.IDLE;
 
-    public PulsarShell(String args[]) throws IOException {
+    public PulsarShell(String[] args) throws IOException {
         this(args, new Properties());
     }
-    public PulsarShell(String args[], Properties props) throws IOException {
+
+    public PulsarShell(String[] args, Properties props) throws IOException {
         properties = props;
         mainCommander = new CommandLine(this);
         mainCommander.setCommandName("pulsar-shell");
@@ -160,29 +172,21 @@ public class PulsarShell {
             exit(1);
             throw new IllegalArgumentException(e);
         }
-
         pulsarShellDir = computePulsarShellFile();
         Files.createDirectories(pulsarShellDir.toPath());
         System.out.println(String.format("Using directory: %s", pulsarShellDir.getAbsolutePath()));
-
         ConfigStore.ConfigEntry defaultConfig = null;
         String configFile;
-
         if (mainOptions.configFile != null) {
             configFile = mainOptions.configFile;
         } else {
             configFile = System.getProperty("pulsar.shell.config.default");
         }
         if (configFile != null) {
-            final String defaultConfigValue =
-                    new String(Files.readAllBytes(new File(configFile).toPath()), StandardCharsets.UTF_8);
+            final String defaultConfigValue = new String(Files.readAllBytes(new File(configFile).toPath()), StandardCharsets.UTF_8);
             defaultConfig = new ConfigStore.ConfigEntry(ConfigStore.DEFAULT_CONFIG, defaultConfigValue);
         }
-
-        configStore = new FileConfigStore(
-                Paths.get(pulsarShellDir.getAbsolutePath(), "configs.json").toFile(),
-                defaultConfig);
-
+        configStore = new FileConfigStore(Paths.get(pulsarShellDir.getAbsolutePath(), "configs.json").toFile(), defaultConfig);
         final ConfigStore.ConfigEntry lastUsed = configStore.getLastUsed();
         String configName = ConfigStore.DEFAULT_CONFIG;
         if (lastUsed != null) {
@@ -217,97 +221,27 @@ public class PulsarShell {
     }
 
     public static void main(String[] args) throws Exception {
-        new PulsarShell(args).run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reload(Properties properties) throws Exception {
-        this.properties = properties;
-        final Map<String, ShellCommandsProvider> providersMap = registerProviders(properties);
-        reader = readerBuilder.apply(providersMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void run() throws Exception {
-        final Terminal terminal = TerminalBuilder.builder()
-                .nativeSignals(true)
-                .signalHandler(signal -> {
-                    if (signal == Terminal.Signal.INT || signal == Terminal.Signal.QUIT) {
-                        if (execState == ExecState.RUNNING) {
-                            throw new InterruptShellException();
-                        } else {
-                            exit(0);
-                        }
-                    }
-                })
-                .build();
-        run((providersMap) -> {
-            String serviceUrl = "";
-            String adminUrl = "";
-            for (ShellCommandsProvider provider : providersMap.values()) {
-                final String providerServiceUrl = provider.getServiceUrl();
-                if (providerServiceUrl != null) {
-                    serviceUrl = providerServiceUrl;
-                }
-                final String providerAdminUrl = provider.getAdminUrl();
-                if (providerAdminUrl != null) {
-                    adminUrl = providerAdminUrl;
-                }
-            }
-
-            LineReaderBuilder readerBuilder = LineReaderBuilder.builder()
-                    .terminal(terminal)
-                    .parser(parser)
-                    .completer(systemRegistry.completer())
-                    .variable(LineReader.INDENTATION, 2)
-                    .option(LineReader.Option.INSERT_BRACKET, true);
-
-            configureHistory(properties, readerBuilder);
-            LineReader reader = readerBuilder.build();
-
-            final String welcomeMessage =
-                    String.format("Welcome to Pulsar shell!\n  %s: %s\n  %s: %s\n\n"
-                                    + "Type %s to get started or try the autocompletion (TAB button).\n"
-                                    + "Type %s or %s to end the shell session.\n",
-                            new AttributedStringBuilder().style(AttributedStyle.BOLD).append("Service URL").toAnsi(),
-                            serviceUrl,
-                            new AttributedStringBuilder().style(AttributedStyle.BOLD).append("Admin URL").toAnsi(),
-                            adminUrl,
-                            new AttributedStringBuilder().style(AttributedStyle.BOLD).append("help").toAnsi(),
-                            new AttributedStringBuilder().style(AttributedStyle.BOLD).append("exit").toAnsi(),
-                            new AttributedStringBuilder().style(AttributedStyle.BOLD).append("quit").toAnsi());
-            output(welcomeMessage, terminal);
-            String promptMessage;
-            if (configShell.getCurrentConfig() != null) {
-                promptMessage = String.format("%s(%s)",
-                        configShell.getCurrentConfig(), getHostFromUrl(serviceUrl));
-            } else {
-                promptMessage = getHostFromUrl(serviceUrl);
-            }
-            final String prompt = createPrompt(promptMessage);
-            return new InteractiveLineReader() {
-                @Override
-                public String readLine() {
-                    return reader.readLine(prompt);
-                }
-
-                @Override
-                public List<String> parseLine(String line) {
-                    return reader.getParser().parse(line, 0, Parser.ParseContext.SPLIT_LINE).words();
-                }
-            };
-        }, () -> terminal);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void configureHistory(Properties properties, LineReaderBuilder readerBuilder) {
-        final boolean isPersistHistoryEnabled = Boolean.parseBoolean(properties.getProperty(
-                PROPERTY_PERSIST_HISTORY_ENABLED, "true"));
+        final boolean isPersistHistoryEnabled = Boolean.parseBoolean(properties.getProperty(PROPERTY_PERSIST_HISTORY_ENABLED, "true"));
         if (isPersistHistoryEnabled) {
-            final String historyPath = Paths.get(pulsarShellDir.getAbsolutePath(), "history")
-                    .toFile().getAbsolutePath();
+            final String historyPath = Paths.get(pulsarShellDir.getAbsolutePath(), "history").toFile().getAbsolutePath();
             readerBuilder.variable(LineReader.HISTORY_FILE, historyPath);
         }
     }
 
     private interface CommandReader {
+
         List<String> readCommand() throws InterruptShellException;
     }
 
@@ -318,11 +252,16 @@ public class PulsarShell {
 
         @AllArgsConstructor
         static class ExecutedCommandInfo {
+
             String command;
+
             boolean ok;
         }
+
         int totalCommands;
+
         List<ExecutedCommandInfo> executedCommands = new ArrayList<>();
+
         String executingCommand;
     }
 
@@ -333,151 +272,26 @@ public class PulsarShell {
         List<String> parseLine(String line);
     }
 
-    public void run(Function<Map<String, ShellCommandsProvider>, InteractiveLineReader> readerBuilder,
-                    Supplier<Terminal> terminalBuilder) throws Exception {
-        this.readerBuilder = readerBuilder;
-        this.terminal = terminalBuilder.get();
-        final Map<String, ShellCommandsProvider> providersMap = registerProviders(properties);
-        reader = readerBuilder.apply(providersMap);
-
-        final Map<String, String> variables = System.getenv();
-
-        CommandReader commandReader;
-        CommandsInfo commandsInfo = null;
-
-        boolean isNonInteractiveMode = isNonInteractiveMode();
-        if (isNonInteractiveMode) {
-            final List<String> lines;
-            if (mainOptions.filename != null) {
-                lines = Files.readAllLines(Paths.get(mainOptions.filename))
-                        .stream()
-                        .filter(PulsarShell::filterLine)
-                        .collect(Collectors.toList());
-            } else if (mainOptions.readFromStdin) {
-                try (BufferedReader stdinReader = new BufferedReader(new InputStreamReader(System.in))) {
-                    lines = stdinReader.lines().filter(PulsarShell::filterLine).collect(Collectors.toList());
-                }
-            } else {
-                lines = new ArrayList<>();
-                try (Scanner scanner = new Scanner(mainOptions.inlineCommand);) {
-                    while (scanner.hasNextLine()) {
-                        String line = scanner.nextLine().trim();
-                        lines.add(line);
-                    }
-                }
-            }
-            if (!mainOptions.noProgress) {
-                commandsInfo = new CommandsInfo();
-                commandsInfo.totalCommands = lines.size();
-            }
-
-            final CommandsInfo finalCommandsInfo = commandsInfo;
-            commandReader = new CommandReader() {
-                private int index = 0;
-
-                @Override
-                public List<String> readCommand() {
-                    if (index == lines.size()) {
-                        throw new InterruptShellException();
-                    }
-                    String command = lines.get(index++).trim();
-                    final List<String> words = substituteVariables(reader.parseLine(command), variables);
-                    command = words.stream().collect(Collectors.joining(" "));
-                    if (finalCommandsInfo != null) {
-                        finalCommandsInfo.executingCommand = command;
-                    } else {
-                        output(String.format("[%d/%d] Executing %s", new Object[]{index,
-                                lines.size(), command}), terminal);
-                    }
-                    return words;
-                }
-            };
-        } else {
-            commandReader = () -> {
-                try {
-                    final String line = reader.readLine().trim();
-                    return substituteVariables(reader.parseLine(line), variables);
-                } catch (org.jline.reader.UserInterruptException
-                        | org.jline.reader.EndOfFileException userInterruptException) {
-                    throw new InterruptShellException();
-                }
-            };
-        }
-
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> quit(terminal)));
-        while (true) {
-            execState = ExecState.IDLE;
-            final List<String> words;
-            try {
-                words = commandReader.readCommand();
-            } catch (InterruptShellException interruptShellException) {
-                exit(0);
-                return;
-            }
-            execState = ExecState.RUNNING;
-            final String line = words.stream().collect(Collectors.joining(" "));
-            if (StringUtils.isBlank(line)) {
-                continue;
-            }
-            if (isQuitCommand(line)) {
-                exit(0);
-                return;
-            }
-            if (isHelp(line)) {
-                shellCommander.usage(System.out);
-                continue;
-            }
-
-            final ShellCommandsProvider pulsarShellCommandsProvider = getProviderFromArgs(shellCommander, words);
-            if (pulsarShellCommandsProvider == null) {
-                shellCommander.usage(System.out);
-                continue;
-            }
-            boolean commandOk = false;
-            try {
-                printExecutingCommands(terminal, commandsInfo, false);
-                systemRegistry.execute(line);
-            } catch (InterruptShellException t) {
-                // no-op
-            } catch (Throwable t) {
-                t.printStackTrace(terminal.writer());
-            } finally {
-                final boolean willExitWithError = mainOptions.failOnError && !commandOk;
-                if (commandsInfo != null && !willExitWithError) {
-                    commandsInfo.executingCommand = null;
-                    commandsInfo.executedCommands.add(new CommandsInfo.ExecutedCommandInfo(line, commandOk));
-                    printExecutingCommands(terminal, commandsInfo, true);
-                }
-            }
-            if (mainOptions.failOnError && !commandOk) {
-                exit(1);
-                return;
-            }
-        }
+    public void run(Function<Map<String, ShellCommandsProvider>, InteractiveLineReader> readerBuilder, Supplier<Terminal> terminalBuilder) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isNonInteractiveMode() {
         boolean commandOk = true;
         if (mainOptions.inlineCommand != null) {
-            if (mainOptions.readFromStdin
-                    || mainOptions.filename != null) {
+            if (mainOptions.readFromStdin || mainOptions.filename != null) {
                 commandOk = false;
             }
-        } else if (mainOptions.readFromStdin
-                && mainOptions.filename != null) {
+        } else if (mainOptions.readFromStdin && mainOptions.filename != null) {
             commandOk = false;
         }
-
         if (!commandOk) {
-            throw new IllegalArgumentException("Cannot use stdin, -e/--execute-command "
-                    + "and -f/--filename option at the same time");
+            throw new IllegalArgumentException("Cannot use stdin, -e/--execute-command " + "and -f/--filename option at the same time");
         }
         return mainOptions.filename != null || mainOptions.readFromStdin || mainOptions.inlineCommand != null;
     }
 
-    private void printExecutingCommands(Terminal terminal,
-                                        CommandsInfo commandsInfo,
-                                        boolean printExecuted) {
+    private void printExecutingCommands(Terminal terminal, CommandsInfo commandsInfo, boolean printExecuted) {
         if (commandsInfo == null) {
             return;
         }
@@ -487,22 +301,14 @@ public class PulsarShell {
         if (printExecuted) {
             for (CommandsInfo.ExecutedCommandInfo executedCommand : commandsInfo.executedCommands) {
                 String icon = executedCommand.ok ? CHECKMARK : XMARK;
-                final String ansiLog = new AttributedStringBuilder()
-                        .style(LOG_STYLE)
-                        .append(String.format("[%d/%d] %s %s", new Object[]{index++, commandsInfo.totalCommands,
-                                icon, executedCommand.command}))
-                        .toAnsi();
+                final String ansiLog = new AttributedStringBuilder().style(LOG_STYLE).append(String.format("[%d/%d] %s %s", new Object[] { index++, commandsInfo.totalCommands, icon, executedCommand.command })).toAnsi();
                 output(ansiLog, terminal);
             }
         } else {
             index = commandsInfo.executedCommands.size() + 1;
         }
         if (commandsInfo.executingCommand != null) {
-            final String ansiLog = new AttributedStringBuilder()
-                    .style(LOG_STYLE)
-                    .append(String.format("[%d/%d] Executing %s", new Object[]{index,
-                            commandsInfo.totalCommands, commandsInfo.executingCommand}))
-                    .toAnsi();
+            final String ansiLog = new AttributedStringBuilder().style(LOG_STYLE).append(String.format("[%d/%d] Executing %s", new Object[] { index, commandsInfo.totalCommands, commandsInfo.executingCommand })).toAnsi();
             output(ansiLog, terminal);
         }
     }
@@ -518,16 +324,11 @@ public class PulsarShell {
 
     private static String createPrompt(String hostname) {
         final String string = (hostname == null ? "pulsar" : hostname) + ">";
-        return new AttributedStringBuilder()
-                .style(LOG_STYLE)
-                .append(string)
-                .style(AttributedStyle.DEFAULT)
-                .append(" ")
-                .toAnsi();
+        return new AttributedStringBuilder().style(LOG_STYLE).append(string).style(AttributedStyle.DEFAULT).append(" ").toAnsi();
     }
 
     static List<String> substituteVariables(List<String> line, Map<String, String> vars) {
-        return line.stream().map(s -> PulsarShell.substituteVariables(s, vars)).collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String substituteVariables(String string, Map<String, String> vars) {
@@ -554,42 +355,36 @@ public class PulsarShell {
         return line.equalsIgnoreCase("help");
     }
 
-    private Map<String, ShellCommandsProvider> registerProviders(Properties properties)
-            throws Exception {
+    private Map<String, ShellCommandsProvider> registerProviders(Properties properties) throws Exception {
         shellCommander = CommanderFactory.createRootCommanderWithHook(this, null);
         final Map<String, ShellCommandsProvider> providerMap = new HashMap<>();
         registerProvider(createAdminShell(properties), shellCommander, providerMap);
         registerProvider(createClientShell(properties), shellCommander, providerMap);
         registerProvider(configShell, shellCommander, providerMap);
-
         Supplier<Path> workDir = () -> Paths.get(DEFAULT_PULSAR_SHELL_ROOT_DIRECTORY);
         PicocliCommands picocliCommands = new PicocliCommands(shellCommander);
         systemRegistry = new SystemRegistryImpl(parser, terminal, workDir, null);
         systemRegistry.setCommandRegistries(picocliCommands);
         systemRegistry.register("help", picocliCommands);
-
         return providerMap;
     }
 
     protected AdminShell createAdminShell(Properties properties) throws Exception {
-        return new AdminShell(properties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ClientShell createClientShell(Properties properties) {
-        return new ClientShell(properties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void registerProvider(ShellCommandsProvider provider,
-                                         CommandLine commander,
-                                         Map<String, ShellCommandsProvider> providerMap) {
-
+    private static void registerProvider(ShellCommandsProvider provider, CommandLine commander, Map<String, ShellCommandsProvider> providerMap) {
         final String name = provider.getName();
         commander.addSubcommand(name, provider.getCommander());
         providerMap.put(name, provider);
     }
 
     protected void exit(int exitCode) {
-        System.exit(exitCode);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean filterLine(String line) {
@@ -606,5 +401,4 @@ public class PulsarShell {
             return null;
         }
     }
-
 }

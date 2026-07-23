@@ -46,50 +46,37 @@ public class CompactionReaderImpl<T> extends ReaderImpl<T> {
     ConsumerBase<T> consumer;
 
     ReaderConfigurationData<T> readerConfiguration;
-    private CompactionReaderImpl(PulsarClientImpl client, ReaderConfigurationData<T> readerConfiguration,
-                                 ExecutorProvider executorProvider, CompletableFuture<Consumer<T>> consumerFuture,
-                                 Schema<T> schema) {
+
+    private CompactionReaderImpl(PulsarClientImpl client, ReaderConfigurationData<T> readerConfiguration, ExecutorProvider executorProvider, CompletableFuture<Consumer<T>> consumerFuture, Schema<T> schema) {
         super(client, readerConfiguration, executorProvider, consumerFuture, schema);
         this.readerConfiguration = readerConfiguration;
         this.consumer = getConsumer();
     }
 
-    public static <T> CompactionReaderImpl<T> create(PulsarClientImpl client, Schema<T> schema, String topic,
-                                                     CompletableFuture<Consumer<T>> consumerFuture,
-                                                     CryptoKeyReader cryptoKeyReader) {
-        ReaderConfigurationData<T> conf = new ReaderConfigurationData<>();
-        conf.setTopicName(topic);
-        conf.setSubscriptionName(COMPACTION_SUBSCRIPTION);
-        conf.setStartMessageId(MessageId.earliest);
-        conf.setStartMessageFromRollbackDurationInSec(0);
-        conf.setReadCompacted(true);
-        conf.setSubscriptionMode(SubscriptionMode.Durable);
-        conf.setSubscriptionInitialPosition(SubscriptionInitialPosition.Earliest);
-        conf.setCryptoKeyReader(cryptoKeyReader);
-        return new CompactionReaderImpl<>(client, conf, client.externalExecutorProvider(), consumerFuture, schema);
+    public static <T> CompactionReaderImpl<T> create(PulsarClientImpl client, Schema<T> schema, String topic, CompletableFuture<Consumer<T>> consumerFuture, CryptoKeyReader cryptoKeyReader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public Message<T> readNext() throws PulsarClientException {
-        return consumer.receive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Message<T> readNext(int timeout, TimeUnit unit) throws PulsarClientException {
-        return consumer.receive(timeout, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Message<T>> readNextAsync() {
-        return consumer.receiveAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<MessageId> getLastMessageIdAsync() {
-        return consumer.getLastMessageIdAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> acknowledgeCumulativeAsync(MessageId messageId, Map<String, Long> properties) {
-        return consumer.doAcknowledge(messageId, CommandAck.AckType.Cumulative, properties, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

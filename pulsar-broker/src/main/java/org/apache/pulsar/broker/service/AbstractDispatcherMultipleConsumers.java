@@ -27,19 +27,21 @@ import org.apache.pulsar.broker.ServiceConfiguration;
 import org.apache.pulsar.common.api.proto.CommandSubscribe.SubType;
 
 /**
- *
  */
 public abstract class AbstractDispatcherMultipleConsumers extends AbstractBaseDispatcher {
 
     protected final CopyOnWriteArrayList<Consumer> consumerList = new CopyOnWriteArrayList<>();
+
     protected final ObjectSet<Consumer> consumerSet = new ObjectHashSet<>();
+
     protected volatile int currentConsumerRoundRobinIndex = 0;
 
     protected static final int FALSE = 0;
+
     protected static final int TRUE = 1;
-    protected static final AtomicIntegerFieldUpdater<AbstractDispatcherMultipleConsumers> IS_CLOSED_UPDATER =
-            AtomicIntegerFieldUpdater
-                    .newUpdater(AbstractDispatcherMultipleConsumers.class, "isClosed");
+
+    protected static final AtomicIntegerFieldUpdater<AbstractDispatcherMultipleConsumers> IS_CLOSED_UPDATER = AtomicIntegerFieldUpdater.newUpdater(AbstractDispatcherMultipleConsumers.class, "isClosed");
+
     private volatile int isClosed = FALSE;
 
     protected AbstractDispatcherMultipleConsumers(Subscription subscription, ServiceConfiguration serviceConfig) {
@@ -47,118 +49,38 @@ public abstract class AbstractDispatcherMultipleConsumers extends AbstractBaseDi
     }
 
     public boolean isConsumerConnected() {
-        return !consumerList.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CopyOnWriteArrayList<Consumer> getConsumers() {
-        return consumerList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized boolean canUnsubscribe(Consumer consumer) {
-        return consumerList.size() == 1 && consumerSet.contains(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isClosed() {
-        return isClosed == TRUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SubType getType() {
-        return SubType.Shared;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public abstract boolean isConsumerAvailable(Consumer consumer);
 
-    /**
-     * Cancel a possible pending read that is a Managed Cursor waiting to be notified for more entries.
-     * This won't cancel any other pending reads that are currently in progress.
-     */
-    protected void cancelPendingRead() {}
+    protected void cancelPendingRead() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * <pre>
-     * Broker gives more priority while dispatching messages. Here, broker follows descending priorities. (eg:
-     * 0=max-priority, 1, 2,..)
-     * <p>
-     * Broker will first dispatch messages to max priority-level consumers if they
-     * have permits, else broker will consider next priority level consumers.
-     * Also on the same priority-level, it selects consumer in round-robin manner.
-     * <p>
-     * If subscription has consumer-A with  priorityLevel 1 and Consumer-B with priorityLevel 2
-     * then broker will dispatch
-     * messages to only consumer-A until it runs out permit and then broker starts dispatching messages to Consumer-B.
-     * <p>
-     * Consumer PriorityLevel Permits
-     * C1       0             2
-     * C2       0             1
-     * C3       0             1
-     * C4       1             2
-     * C5       1             1
-     * Result of getNextConsumer(): C1, C2, C3, C1, C4, C5, C4
-     * </pre>
-     *
-     * <pre>
-     * <b>Algorithm:</b>
-     * 1. consumerList: it stores consumers in sorted-list: max-priority stored first
-     * 2. currentConsumerRoundRobinIndex: it always stores last served consumer-index
-     *
-     * Each time getNextConsumer() is called:<p>
-     * 1. It always starts to traverse from the max-priority consumer (first element) from sorted-list
-     * 2. Consumers on same priority-level will be treated equally and it tries to pick one of them in
-     *    round-robin manner
-     * 3. If consumer is not available on given priority-level then only it will go to the next lower priority-level
-     *    consumers
-     * 4. Returns null in case it doesn't find any available consumer
-     * </pre>
-     *
-     * @return nextAvailableConsumer
-     */
     public Consumer getNextConsumer() {
-        if (consumerList.isEmpty() || IS_CLOSED_UPDATER.get(this) == TRUE) {
-            // abort read if no consumers are connected or if disconnect is initiated
-            return null;
-        }
-
-        if (currentConsumerRoundRobinIndex >= consumerList.size()) {
-            currentConsumerRoundRobinIndex = 0;
-        }
-
-        int currentRoundRobinConsumerPriority = consumerList.get(currentConsumerRoundRobinIndex).getPriorityLevel();
-
-        // first find available-consumer on higher level unless currentIndex is not on highest level which is 0
-        if (currentRoundRobinConsumerPriority != 0) {
-            int higherPriorityConsumerIndex = getConsumerFromHigherPriority(currentRoundRobinConsumerPriority);
-            if (higherPriorityConsumerIndex != -1) {
-                currentConsumerRoundRobinIndex = higherPriorityConsumerIndex + 1;
-                return consumerList.get(higherPriorityConsumerIndex);
-            }
-        }
-
-        // currentIndex is already on highest level or couldn't find consumer on higher level so, find consumer on same
-        // or lower level
-        int availableConsumerIndex = getNextConsumerFromSameOrLowerLevel(currentConsumerRoundRobinIndex);
-        if (availableConsumerIndex != -1) {
-            currentConsumerRoundRobinIndex = availableConsumerIndex + 1;
-            return consumerList.get(availableConsumerIndex);
-        }
-
-        // couldn't find available consumer
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get random consumer from consumerList.
-     *
-     * @return null if no consumer available, else return random consumer from consumerList
-     */
     public Consumer getRandomConsumer() {
-        if (consumerList.isEmpty() || IS_CLOSED_UPDATER.get(this) == TRUE) {
-            // abort read if no consumers are connected of if disconnect is initiated
-            return null;
-        }
-
-        return consumerList.get(ThreadLocalRandom.current().nextInt(consumerList.size()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * Finds index of first available consumer which has higher priority then given targetPriority.
@@ -194,18 +116,16 @@ public abstract class AbstractDispatcherMultipleConsumers extends AbstractBaseDi
         if (isConsumerAvailable(currentRRConsumer)) {
             return currentRoundRobinIndex;
         }
-
         // scan the consumerList, if consumer in currentRoundRobinIndex is unavailable
         int targetPriority = currentRRConsumer.getPriorityLevel();
         int scanIndex = currentRoundRobinIndex + 1;
         int endPriorityLevelIndex = currentRoundRobinIndex;
         do {
-            Consumer scanConsumer = scanIndex < consumerList.size() ? consumerList.get(scanIndex)
-                    : null /* reached to last consumer of list */;
-
+            Consumer scanConsumer = scanIndex < consumerList.size() ? consumerList.get(scanIndex) : null;
             // if reached to last consumer of list then check from beginning to currentRRIndex of the list
             if (scanConsumer == null || scanConsumer.getPriorityLevel() != targetPriority) {
-                endPriorityLevelIndex = scanIndex; // last consumer on this level
+                // last consumer on this level
+                endPriorityLevelIndex = scanIndex;
                 scanIndex = getFirstConsumerIndexOfPriority(targetPriority);
             } else {
                 if (isConsumerAvailable(scanConsumer)) {
@@ -214,14 +134,12 @@ public abstract class AbstractDispatcherMultipleConsumers extends AbstractBaseDi
                 scanIndex++;
             }
         } while (scanIndex != currentRoundRobinIndex);
-
         // it means: didn't find consumer in the same priority-level so, check available consumer lower than this level
         for (int i = endPriorityLevelIndex; i < consumerList.size(); i++) {
             if (isConsumerAvailable(consumerList.get(i))) {
                 return i;
             }
         }
-
         return -1;
     }
 
@@ -239,5 +157,4 @@ public abstract class AbstractDispatcherMultipleConsumers extends AbstractBaseDi
         }
         return -1;
     }
-
 }

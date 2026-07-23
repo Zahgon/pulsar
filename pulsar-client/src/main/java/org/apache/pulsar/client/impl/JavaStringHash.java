@@ -21,22 +21,23 @@ package org.apache.pulsar.client.impl;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 public class JavaStringHash implements Hash {
+
     private static final JavaStringHash instance = new JavaStringHash();
 
-    private JavaStringHash(){ }
+    private JavaStringHash() {
+    }
 
     public static Hash getInstance() {
-        return instance;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int makeHash(String s) {
-        return s.hashCode() & Integer.MAX_VALUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int makeHash(byte[] b) {
-        return makeHash(new String(b, UTF_8));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

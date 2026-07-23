@@ -32,26 +32,15 @@ public class InstanceCache {
     private final ScheduledExecutorService scheduledExecutorService;
 
     private InstanceCache() {
-        ThreadFactory namedThreadFactory =
-                new ExecutorProvider.ExtendedThreadFactory("function-timer-thread");
+        ThreadFactory namedThreadFactory = new ExecutorProvider.ExtendedThreadFactory("function-timer-thread");
         scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(namedThreadFactory);
     }
 
     public static InstanceCache getInstanceCache() {
-        synchronized (InstanceCache.class) {
-            if (instance == null) {
-                instance = new InstanceCache();
-            }
-        }
-        return instance;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void shutdown() {
-        synchronized (InstanceCache.class) {
-            if (instance != null) {
-                instance.scheduledExecutorService.shutdown();
-            }
-            instance = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

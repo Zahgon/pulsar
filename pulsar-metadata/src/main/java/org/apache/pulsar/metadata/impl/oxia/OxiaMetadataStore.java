@@ -61,6 +61,7 @@ public class OxiaMetadataStore extends AbstractMetadataStore {
     private final AsyncOxiaClient client;
 
     private final String identity;
+
     private Optional<MetadataEventSynchronizer> synchronizer;
 
     public OxiaMetadataStore(AsyncOxiaClient oxia, String identity) {
@@ -71,28 +72,15 @@ public class OxiaMetadataStore extends AbstractMetadataStore {
         init();
     }
 
-    public OxiaMetadataStore(
-            @NonNull String serviceAddress,
-            @NonNull String namespace,
-            MetadataStoreConfig metadataStoreConfig,
-            boolean enableSessionWatcher)
-            throws Exception {
-        super("oxia-metadata", Objects.requireNonNull(metadataStoreConfig).getOpenTelemetry(),
-                metadataStoreConfig.getNodeSizeStats(), metadataStoreConfig.getNumSerDesThreads());
-
+    public OxiaMetadataStore(@NonNull String serviceAddress, @NonNull String namespace, MetadataStoreConfig metadataStoreConfig, boolean enableSessionWatcher) throws Exception {
+        super("oxia-metadata", Objects.requireNonNull(metadataStoreConfig).getOpenTelemetry(), metadataStoreConfig.getNodeSizeStats(), metadataStoreConfig.getNumSerDesThreads());
         var linger = metadataStoreConfig.getBatchingMaxDelayMillis();
         if (!metadataStoreConfig.isBatchingEnabled()) {
             linger = 0;
         }
         synchronizer = Optional.ofNullable(metadataStoreConfig.getSynchronizer());
         identity = UUID.randomUUID().toString();
-        OxiaClientBuilder oxiaClientBuilder = OxiaClientBuilder
-                .create(serviceAddress)
-                .clientIdentifier(identity)
-                .namespace(namespace)
-                .sessionTimeout(Duration.ofMillis(metadataStoreConfig.getSessionTimeoutMillis()))
-                .batchLinger(Duration.ofMillis(linger))
-                .maxRequestsPerBatch(metadataStoreConfig.getBatchingMaxOperations());
+        OxiaClientBuilder oxiaClientBuilder = OxiaClientBuilder.create(serviceAddress).clientIdentifier(identity).namespace(namespace).sessionTimeout(Duration.ofMillis(metadataStoreConfig.getSessionTimeoutMillis())).batchLinger(Duration.ofMillis(linger)).maxRequestsPerBatch(metadataStoreConfig.getBatchingMaxOperations());
         if (StringUtils.isNotBlank(metadataStoreConfig.getConfigFilePath())) {
             oxiaClientBuilder.loadConfig(metadataStoreConfig.getConfigFilePath());
         }
@@ -102,204 +90,104 @@ public class OxiaMetadataStore extends AbstractMetadataStore {
 
     private void init() {
         updateMetadataEventSynchronizer(synchronizer.orElse(null));
-
         client.notifications(this::notificationCallback);
         super.registerSyncListener(synchronizer);
     }
 
     private void notificationCallback(Notification notification) {
         if (notification instanceof Notification.KeyCreated keyCreated) {
-            receivedNotification(
-                    new org.apache.pulsar.metadata.api.Notification(
-                            NotificationType.Created, keyCreated.key()));
+            receivedNotification(new org.apache.pulsar.metadata.api.Notification(NotificationType.Created, keyCreated.key()));
             notifyParentChildrenChanged(keyCreated.key());
-
         } else if (notification instanceof Notification.KeyModified keyModified) {
-            receivedNotification(
-                    new org.apache.pulsar.metadata.api.Notification(
-                            NotificationType.Modified, keyModified.key()));
+            receivedNotification(new org.apache.pulsar.metadata.api.Notification(NotificationType.Modified, keyModified.key()));
         } else if (notification instanceof Notification.KeyDeleted keyDeleted) {
-            receivedNotification(
-                    new org.apache.pulsar.metadata.api.Notification(
-                            NotificationType.Deleted, keyDeleted.key()));
+            receivedNotification(new org.apache.pulsar.metadata.api.Notification(NotificationType.Deleted, keyDeleted.key()));
             notifyParentChildrenChanged(keyDeleted.key());
         } else {
             log.warn("Unknown notification type {}", notification);
         }
     }
 
-    Optional<GetResult> convertGetResult(
-            String path, io.oxia.client.api.GetResult result) {
-        if (result == null) {
-            return Optional.empty();
-        }
-        return Optional.of(result)
-                .map(
-                        oxiaResult ->
-                                new GetResult(oxiaResult.value(), convertStat(path, oxiaResult.version())));
+    Optional<GetResult> convertGetResult(String path, io.oxia.client.api.GetResult result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Stat convertStat(String path, Version version) {
-        return new Stat(
-                path,
-                version.versionId(),
-                version.createdTimestamp(),
-                version.modifiedTimestamp(),
-                version.sessionId().isPresent(),
-                version.clientIdentifier().stream().anyMatch(identity::equals),
-                version.modificationsCount() == 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getChildrenFromStore(String path) {
-        var pathWithSlash = path.endsWith("/") ? path : path + "/";
-
-        return client
-                .list(pathWithSlash, pathWithSlash + "/")
-                .thenApply(
-                        children ->
-                                children.stream().map(child -> child.substring(pathWithSlash.length())).toList())
-                .exceptionallyCompose(this::convertException);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected CompletableFuture<Boolean> existsFromStore(String path) {
-        return client.get(path).thenApply(Objects::nonNull)
-                .exceptionallyCompose(this::convertException);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected CompletableFuture<Optional<GetResult>> storeGet(String path) {
-        return client.get(path).thenApply(res -> convertGetResult(path, res))
-                .exceptionallyCompose(this::convertException);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected CompletableFuture<Void> storeDelete(String path, Optional<Long> expectedVersion) {
-        return getChildrenFromStore(path)
-                .thenCompose(
-                        children -> {
-                            if (!children.isEmpty()) {
-                                return CompletableFuture.failedFuture(
-                                        new MetadataStoreException("Key '" + path + "' has children"));
-                            } else {
-                                Set<DeleteOption> delOption =
-                                        expectedVersion
-                                                .map(v -> Collections.singleton(DeleteOption.IfVersionIdEquals(v)))
-                                                .orElse(Collections.emptySet());
-                                CompletableFuture<Boolean> result = client.delete(path, delOption);
-                                return result
-                                        .thenCompose(
-                                                exists -> {
-                                                    if (!exists) {
-                                                        return CompletableFuture.failedFuture(
-                                                                new MetadataStoreException.NotFoundException(
-                                                                        "Key '" + path + "' does not exist"));
-                                                    }
-                                                    return CompletableFuture.completedFuture((Void) null);
-                                                })
-                                        .exceptionallyCompose(this::convertException);
-                            }
-                        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected CompletableFuture<Stat> storePut(
-            String path, byte[] data, Optional<Long> optExpectedVersion, EnumSet<CreateOption> options) {
-        return doStorePut(path, data, optExpectedVersion, options, Collections.emptyMap());
+    protected CompletableFuture<Stat> storePut(String path, byte[] data, Optional<Long> optExpectedVersion, EnumSet<CreateOption> options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected CompletableFuture<Stat> storePut(
-            String path, byte[] data, Optional<Long> optExpectedVersion, EnumSet<CreateOption> options,
-            Map<String, String> secondaryIndexes) {
-        return doStorePut(path, data, optExpectedVersion, options, secondaryIndexes);
+    protected CompletableFuture<Stat> storePut(String path, byte[] data, Optional<Long> optExpectedVersion, EnumSet<CreateOption> options, Map<String, String> secondaryIndexes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected CompletableFuture<List<GetResult>> storeFindByIndex(
-            String scanPathPrefix, String indexName, String secondaryKey,
-            Predicate<GetResult> fallbackFilter) {
-        String scopedKey = scanPathPrefix + "/" + secondaryKey;
-        return client.list(scopedKey, scopedKey + "~", Set.of(ListOption.UseIndex(indexName)))
-                .thenCompose(primaryKeys -> {
-                    List<CompletableFuture<Optional<GetResult>>> futures = primaryKeys.stream()
-                            .map(this::storeGet)
-                            .toList();
-                    return FutureUtil.waitForAll(futures)
-                            .thenApply(__ -> futures.stream()
-                                    .map(CompletableFuture::join)
-                                    .filter(Optional::isPresent)
-                                    .map(Optional::get)
-                                    .toList());
-                })
-                .exceptionallyCompose(this::convertException);
+    protected CompletableFuture<List<GetResult>> storeFindByIndex(String scanPathPrefix, String indexName, String secondaryKey, Predicate<GetResult> fallbackFilter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<Stat> doStorePut(
-            String path, byte[] data, Optional<Long> optExpectedVersion, EnumSet<CreateOption> options,
-            Map<String, String> secondaryIndexes) {
+    private CompletableFuture<Stat> doStorePut(String path, byte[] data, Optional<Long> optExpectedVersion, EnumSet<CreateOption> options, Map<String, String> secondaryIndexes) {
         CompletableFuture<Void> parentsCreated = createParents(path);
-        return parentsCreated.thenCompose(
-                __ -> {
-                    var expectedVersion = optExpectedVersion;
-                    if (expectedVersion.isPresent()
-                            && expectedVersion.get() != -1L
-                            && options.contains(CreateOption.Sequential)) {
-                        return CompletableFuture.failedFuture(
-                                new MetadataStoreException(
-                                        "Can't have expectedVersion and Sequential at the same time"));
-                    }
-                    CompletableFuture<String> actualPath;
-                    if (options.contains(CreateOption.Sequential)) {
-                        var parent = parent(path);
-                        var parentPath = parent == null ? "/" : parent;
-
-                        actualPath =
-                                client
-                                        .put(parentPath, new byte[] {})
-                                        .thenApply(
-                                                r -> String.format("%s%010d", path, r.version().modificationsCount()));
-                        expectedVersion = Optional.of(-1L);
-                    } else {
-                        actualPath = CompletableFuture.completedFuture(path);
-                    }
-                    Set<PutOption> putOptions = new HashSet<>();
-                    expectedVersion
-                            .map(
-                                    ver -> {
-                                        if (ver == -1) {
-                                            return PutOption.IfRecordDoesNotExist;
-                                        }
-                                        return PutOption.IfVersionIdEquals(ver);
-                                    })
-                            .ifPresent(putOptions::add);
-
-                    if (options.contains(CreateOption.Ephemeral)) {
-                        putOptions.add(PutOption.AsEphemeralRecord);
-                    }
-                    var parentPath = parent(path);
-                    var parentPrefix = parentPath == null ? "" : parentPath;
-                    secondaryIndexes.forEach((indexName, secondaryKey) ->
-                            putOptions.add(PutOption.SecondaryIndex(indexName,
-                                    parentPrefix + "/" + secondaryKey)));
-
-                    return actualPath
-                            .thenCompose(
-                                    aPath ->
-                                            client
-                                                    .put(aPath, data, putOptions)
-                                                    .thenApply(res -> new PathWithPutResult(aPath, res)))
-                            .thenApply(res -> convertStat(res.path(), res.result().version()))
-                            .exceptionallyCompose(this::convertException);
-                });
+        return parentsCreated.thenCompose(__ -> {
+            var expectedVersion = optExpectedVersion;
+            if (expectedVersion.isPresent() && expectedVersion.get() != -1L && options.contains(CreateOption.Sequential)) {
+                return CompletableFuture.failedFuture(new MetadataStoreException("Can't have expectedVersion and Sequential at the same time"));
+            }
+            CompletableFuture<String> actualPath;
+            if (options.contains(CreateOption.Sequential)) {
+                var parent = parent(path);
+                var parentPath = parent == null ? "/" : parent;
+                actualPath = client.put(parentPath, new byte[] {}).thenApply(r -> String.format("%s%010d", path, r.version().modificationsCount()));
+                expectedVersion = Optional.of(-1L);
+            } else {
+                actualPath = CompletableFuture.completedFuture(path);
+            }
+            Set<PutOption> putOptions = new HashSet<>();
+            expectedVersion.map(ver -> {
+                if (ver == -1) {
+                    return PutOption.IfRecordDoesNotExist;
+                }
+                return PutOption.IfVersionIdEquals(ver);
+            }).ifPresent(putOptions::add);
+            if (options.contains(CreateOption.Ephemeral)) {
+                putOptions.add(PutOption.AsEphemeralRecord);
+            }
+            var parentPath = parent(path);
+            var parentPrefix = parentPath == null ? "" : parentPath;
+            secondaryIndexes.forEach((indexName, secondaryKey) -> putOptions.add(PutOption.SecondaryIndex(indexName, parentPrefix + "/" + secondaryKey)));
+            return actualPath.thenCompose(aPath -> client.put(aPath, data, putOptions).thenApply(res -> new PathWithPutResult(aPath, res))).thenApply(res -> convertStat(res.path(), res.result().version())).exceptionallyCompose(this::convertException);
+        });
     }
 
     private <T> CompletionStage<T> convertException(Throwable ex) {
         Throwable actEx = FutureUtil.unwrapCompletionException(ex);
         if (actEx instanceof UnexpectedVersionIdException || actEx instanceof KeyAlreadyExistsException) {
-            return CompletableFuture.failedFuture(
-                    new MetadataStoreException.BadVersionException(actEx));
+            return CompletableFuture.failedFuture(new MetadataStoreException.BadVersionException(actEx));
         } else if (actEx instanceof IllegalStateException) {
             return CompletableFuture.failedFuture(new MetadataStoreException.AlreadyClosedException(actEx));
         } else if (actEx instanceof MetadataStoreException) {
@@ -310,53 +198,42 @@ public class OxiaMetadataStore extends AbstractMetadataStore {
     }
 
     private static final byte[] EMPTY_VALUE = new byte[0];
-    private static final Set<PutOption> IF_RECORD_DOES_NOT_EXIST =
-            Collections.singleton(PutOption.IfRecordDoesNotExist);
+
+    private static final Set<PutOption> IF_RECORD_DOES_NOT_EXIST = Collections.singleton(PutOption.IfRecordDoesNotExist);
 
     private CompletableFuture<Void> createParents(String path) {
         var parent = parent(path);
         if (parent == null || parent.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
-        return exists(parent)
-                .thenCompose(
-                        exists -> {
-                            if (exists) {
-                                return CompletableFuture.completedFuture(null);
-                            } else {
-                                return client
-                                        .put(parent, EMPTY_VALUE, IF_RECORD_DOES_NOT_EXIST)
-                                        .thenCompose(__ -> createParents(parent));
-                            }
-                        })
-                .exceptionallyCompose(
-                        ex -> {
-                            if (ex.getCause() instanceof KeyAlreadyExistsException) {
-                                return CompletableFuture.completedFuture(null);
-                            }
-                            return CompletableFuture.failedFuture(ex.getCause());
-                        });
+        return exists(parent).thenCompose(exists -> {
+            if (exists) {
+                return CompletableFuture.completedFuture(null);
+            } else {
+                return client.put(parent, EMPTY_VALUE, IF_RECORD_DOES_NOT_EXIST).thenCompose(__ -> createParents(parent));
+            }
+        }).exceptionallyCompose(ex -> {
+            if (ex.getCause() instanceof KeyAlreadyExistsException) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return CompletableFuture.failedFuture(ex.getCause());
+        });
     }
 
     @Override
     public void close() throws Exception {
-        if (isClosed.compareAndSet(false, true)) {
-            if (client != null) {
-                client.close();
-            }
-            super.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<MetadataEventSynchronizer> getMetadataEventSynchronizer() {
-        return synchronizer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateMetadataEventSynchronizer(MetadataEventSynchronizer synchronizer) {
-        this.synchronizer = Optional.ofNullable(synchronizer);
-        registerSyncListener(this.synchronizer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private record PathWithPutResult(String path, PutResult result) {}
+    private record PathWithPutResult(String path, PutResult result) {
+    }
 }

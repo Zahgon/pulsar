@@ -120,11 +120,8 @@ public interface ConsumerStats extends Serializable {
      */
     Map<Long, Integer> getMsgNumInSubReceiverQueue();
 
-    /**
-     * @return stats for each partition if topic is partitioned topic
-     */
     default Map<String, ConsumerStats> getPartitionStats() {
-        return Collections.emptyMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

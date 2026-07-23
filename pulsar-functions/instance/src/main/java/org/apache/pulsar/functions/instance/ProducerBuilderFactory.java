@@ -49,12 +49,14 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 public class ProducerBuilderFactory {
 
     private final PulsarClient client;
+
     private final ProducerConfig producerConfig;
+
     private final Consumer<ProducerBuilder<?>> defaultConfigurer;
+
     private final Crypto crypto;
 
-    public ProducerBuilderFactory(PulsarClient client, ProducerConfig producerConfig, ClassLoader functionClassLoader,
-                                  Consumer<ProducerBuilder<?>> defaultConfigurer) {
+    public ProducerBuilderFactory(PulsarClient client, ProducerConfig producerConfig, ClassLoader functionClassLoader, Consumer<ProducerBuilder<?>> defaultConfigurer) {
         this.client = client;
         this.producerConfig = producerConfig;
         this.defaultConfigurer = defaultConfigurer;
@@ -69,120 +71,23 @@ public class ProducerBuilderFactory {
     }
 
     public <T> ProducerBuilder<T> createProducerBuilder(String topic, Schema<T> schema, String producerName) {
-        ProducerBuilder<T> builder = client.newProducer(schema);
-        if (defaultConfigurer != null) {
-            defaultConfigurer.accept(builder);
-        }
-        builder.blockIfQueueFull(true)
-                .enableBatching(true)
-                .batchingMaxPublishDelay(10, TimeUnit.MILLISECONDS)
-                .hashingScheme(HashingScheme.Murmur3_32Hash) //
-                .messageRoutingMode(MessageRoutingMode.CustomPartition)
-                .messageRouter(FunctionResultRouter.of())
-                // set send timeout to be infinity to prevent potential deadlock with consumer
-                // that might happen when consumer is blocked due to unacked messages
-                .sendTimeout(0, TimeUnit.SECONDS)
-                .topic(topic);
-        if (producerName != null) {
-            builder.producerName(producerName);
-        }
-        if (producerConfig != null) {
-            if (producerConfig.getCompressionType() != null) {
-                builder.compressionType(producerConfig.getCompressionType());
-            } else {
-                // TODO: address this inconsistency.
-                // PR https://github.com/apache/pulsar/pull/19470 removed the default compression type of LZ4
-                // from the top level. This default is only used if producer config is provided.
-                builder.compressionType(CompressionType.LZ4);
-            }
-            if (producerConfig.getMaxPendingMessages() != null && producerConfig.getMaxPendingMessages() != 0) {
-                builder.maxPendingMessages(producerConfig.getMaxPendingMessages());
-            }
-            if (producerConfig.getMaxPendingMessagesAcrossPartitions() != null
-                    && producerConfig.getMaxPendingMessagesAcrossPartitions() != 0) {
-                builder.maxPendingMessagesAcrossPartitions(producerConfig.getMaxPendingMessagesAcrossPartitions());
-            }
-            if (producerConfig.getCryptoConfig() != null) {
-                builder.cryptoKeyReader(crypto.keyReader);
-                builder.cryptoFailureAction(crypto.failureAction);
-                for (String encryptionKeyName : crypto.getEncryptionKeys()) {
-                    builder.addEncryptionKey(encryptionKeyName);
-                }
-            }
-            if (producerConfig.getBatchBuilder() != null) {
-                if (producerConfig.getBatchBuilder().equals("KEY_BASED")) {
-                    builder.batcherBuilder(BatcherBuilder.KEY_BASED);
-                } else {
-                    builder.batcherBuilder(BatcherBuilder.DEFAULT);
-                }
-            }
-            if (producerConfig.getBatchingConfig() != null) {
-                builder.enableBatching(producerConfig.getBatchingConfig().isEnabled());
-                if (producerConfig.getBatchingConfig().getBatchingMaxPublishDelayMs() != null
-                        && producerConfig.getBatchingConfig().getBatchingMaxPublishDelayMs() > 0) {
-                    builder.batchingMaxPublishDelay(producerConfig.getBatchingConfig().getBatchingMaxPublishDelayMs(),
-                            TimeUnit.MILLISECONDS);
-                }
-                if (producerConfig.getBatchingConfig().getRoundRobinRouterBatchingPartitionSwitchFrequency() != null
-                        && producerConfig.getBatchingConfig().getRoundRobinRouterBatchingPartitionSwitchFrequency()
-                        > 0) {
-                    builder.roundRobinRouterBatchingPartitionSwitchFrequency(
-                            producerConfig.getBatchingConfig().getRoundRobinRouterBatchingPartitionSwitchFrequency());
-                }
-                if (producerConfig.getBatchingConfig().getBatchingMaxMessages() != null
-                        && producerConfig.getBatchingConfig().getBatchingMaxMessages() > 0) {
-                    builder.batchingMaxMessages(producerConfig.getBatchingConfig().getBatchingMaxMessages());
-                }
-                if (producerConfig.getBatchingConfig().getBatchingMaxBytes() != null
-                        && producerConfig.getBatchingConfig().getBatchingMaxBytes() > 0) {
-                    builder.batchingMaxBytes(producerConfig.getBatchingConfig().getBatchingMaxBytes());
-                }
-                if (producerConfig.getBatchingConfig().getBatchBuilder() != null) {
-                    if (producerConfig.getBatchingConfig().getBatchBuilder().equals("KEY_BASED")) {
-                        builder.batcherBuilder(BatcherBuilder.KEY_BASED);
-                    } else {
-                        builder.batcherBuilder(BatcherBuilder.DEFAULT);
-                    }
-                }
-            }
-        }
-        return builder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @SuppressWarnings("unchecked")
     @VisibleForTesting
     Crypto initializeCrypto(ClassLoader functionClassLoader) throws ClassNotFoundException {
-        if (producerConfig == null
-                || producerConfig.getCryptoConfig() == null
-                || isEmpty(producerConfig.getCryptoConfig().getCryptoKeyReaderClassName())) {
-            return null;
-        }
-
-        CryptoConfig cryptoConfig = producerConfig.getCryptoConfig();
-
-        // add provider only if it's not in the JVM
-        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
-            Security.addProvider(new BouncyCastleProvider());
-        }
-
-        final String[] encryptionKeys = cryptoConfig.getEncryptionKeys();
-        Crypto.CryptoBuilder bldr = Crypto.builder()
-                .failureAction(cryptoConfig.getProducerCryptoFailureAction())
-                .encryptionKeys(encryptionKeys);
-
-        bldr.keyReader(CryptoUtils.getCryptoKeyReaderInstance(
-                cryptoConfig.getCryptoKeyReaderClassName(), cryptoConfig.getCryptoKeyReaderConfig(),
-                functionClassLoader));
-
-        return bldr.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     @Builder
     private static class Crypto {
+
         private CryptoKeyReader keyReader;
+
         private ProducerCryptoFailureAction failureAction;
+
         private String[] encryptionKeys;
     }
 }

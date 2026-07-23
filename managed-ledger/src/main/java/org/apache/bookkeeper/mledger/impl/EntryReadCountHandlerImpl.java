@@ -25,8 +25,8 @@ import org.apache.bookkeeper.mledger.EntryReadCountHandler;
 
 @ToString
 public class EntryReadCountHandlerImpl implements EntryReadCountHandler {
-    private static final AtomicIntegerFieldUpdater<EntryReadCountHandlerImpl> EXPECTED_READ_COUNT_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(EntryReadCountHandlerImpl.class, "expectedReadCount");
+
+    private static final AtomicIntegerFieldUpdater<EntryReadCountHandlerImpl> EXPECTED_READ_COUNT_UPDATER = AtomicIntegerFieldUpdater.newUpdater(EntryReadCountHandlerImpl.class, "expectedReadCount");
 
     private volatile int expectedReadCount;
 
@@ -35,32 +35,25 @@ public class EntryReadCountHandlerImpl implements EntryReadCountHandler {
     }
 
     public int getExpectedReadCount() {
-        return expectedReadCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementExpectedReadCount() {
-        EXPECTED_READ_COUNT_UPDATER.incrementAndGet(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void markRead() {
-        EXPECTED_READ_COUNT_UPDATER.decrementAndGet(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an instance of EntryReadCountHandlerImpl if the expected read count is greater than 0.
-     * If the expected read count is 0 or less, it returns null.
-     *
-     * @param expectedReadCount the expected read count for the entry
-     * @return an instance of EntryReadCountHandlerImpl or null
-     */
     public static EntryReadCountHandlerImpl maybeCreate(int expectedReadCount) {
-        return expectedReadCount > 0 ? new EntryReadCountHandlerImpl(expectedReadCount) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public void setExpectedReadCount(int expectedReadCount) {
-        this.expectedReadCount = expectedReadCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

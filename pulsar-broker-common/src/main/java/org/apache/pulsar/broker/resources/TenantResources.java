@@ -33,134 +33,60 @@ import org.apache.pulsar.metadata.api.MetadataStoreException;
 
 @Slf4j
 public class TenantResources extends BaseResources<TenantInfo> {
+
     public TenantResources(MetadataStore store, int operationTimeoutSec) {
         super(store, TenantInfo.class, operationTimeoutSec);
     }
 
     public List<String> listTenants() throws MetadataStoreException {
-        return getChildren(BASE_POLICIES_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<List<String>> listTenantsAsync() {
-        return getChildrenAsync(BASE_POLICIES_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> deleteTenantAsync(String tenantName) {
-        return getChildrenAsync(joinPath(BASE_POLICIES_PATH, tenantName))
-                .thenCompose(namespaces -> FutureUtil.waitForAll(namespaces.stream()
-                        .map(ns -> getCache().delete(joinPath(BASE_POLICIES_PATH, tenantName, ns)))
-                        .collect(Collectors.toList()))
-                ).thenCompose(__ -> deleteAsync(joinPath(BASE_POLICIES_PATH, tenantName)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean tenantExists(String tenantName) throws MetadataStoreException {
-        return exists(joinPath(BASE_POLICIES_PATH, tenantName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<TenantInfo> getTenant(String tenantName) throws MetadataStoreException {
-        return get(joinPath(BASE_POLICIES_PATH, tenantName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<TenantInfo>> getTenantAsync(String tenantName) {
-        return getAsync(joinPath(BASE_POLICIES_PATH, tenantName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void createTenant(String tenantName, TenantInfo ti) throws MetadataStoreException {
-        create(joinPath(BASE_POLICIES_PATH, tenantName), ti);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> createTenantAsync(String tenantName, TenantInfo ti) {
-        return createAsync(joinPath(BASE_POLICIES_PATH, tenantName), ti);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> updateTenantAsync(String tenantName, Function<TenantInfo, TenantInfo> f) {
-        return setAsync(joinPath(BASE_POLICIES_PATH, tenantName), f);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Boolean> tenantExistsAsync(String tenantName) {
-        return existsAsync(joinPath(BASE_POLICIES_PATH, tenantName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<String> getListOfNamespaces(String tenant) throws MetadataStoreException {
-        List<String> namespaces = new ArrayList<>();
-
-        for (String ns : getChildren(joinPath(BASE_POLICIES_PATH, tenant))) {
-            String namespace = NamespaceName.get(tenant, ns).toString();
-            try {
-                if (get(joinPath(BASE_POLICIES_PATH, namespace)).isPresent()) {
-                    namespaces.add(namespace);
-                }
-            } catch (MetadataStoreException.ContentDeserializationException e) {
-                // not a namespace node
-            }
-        }
-
-        return namespaces;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<List<String>> getListOfNamespacesAsync(String tenant) {
-        return getChildrenAsync(joinPath(BASE_POLICIES_PATH, tenant))
-                .thenCompose(nsList -> nsList.stream().map(key -> {
-                    String namespace = NamespaceName.get(tenant, key).toString();
-                    return getAsync(joinPath(BASE_POLICIES_PATH, namespace))
-                        .thenApply(opt -> opt.isPresent()
-                                ? List.of(namespace)
-                                : new ArrayList<String>())
-                        .exceptionally(ex -> {
-                            Throwable cause = FutureUtil.unwrapCompletionException(ex);
-                            if (cause instanceof MetadataStoreException
-                                    .ContentDeserializationException) {
-                                return new ArrayList<>();
-                            }
-                            throw FutureUtil.wrapToCompletionException(ex);
-                        });
-                }).reduce(CompletableFuture.completedFuture(new ArrayList<>()),
-                        (accumulator, n) -> accumulator.thenCompose(namespaces -> n.thenApply(m -> {
-                            namespaces.addAll(m);
-                            return namespaces;
-                        }))));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> hasActiveNamespace(String tenant) {
-        CompletableFuture<Void> activeNamespaceFuture = new CompletableFuture<>();
-        getChildrenAsync(joinPath(BASE_POLICIES_PATH, tenant)).thenAccept(nsList -> {
-            if (nsList == null || nsList.isEmpty()) {
-                activeNamespaceFuture.complete(null);
-                return;
-            }
-            List<CompletableFuture<Void>> activeNamespaceListFuture = new ArrayList<>();
-            nsList.forEach(ns -> {
-                CompletableFuture<Void> checkNs = new CompletableFuture<>();
-                activeNamespaceListFuture.add(checkNs);
-                String namespace = NamespaceName.get(tenant, ns).toString();
-                getAsync(joinPath(BASE_POLICIES_PATH, namespace)).thenApply(data -> {
-                    if (data.isPresent()) {
-                        checkNs.completeExceptionally(new IllegalStateException(
-                                "The tenant still has active namespaces"));
-                    } else {
-                        checkNs.complete(null);
-                    }
-                    return null;
-                }).exceptionally(ex2 -> {
-                    if (ex2.getCause() instanceof MetadataStoreException.ContentDeserializationException) {
-                        // it's not a valid namespace-node
-                        checkNs.complete(null);
-                    } else {
-                        checkNs.completeExceptionally(ex2);
-                    }
-                    return null;
-                });
-            });
-            FutureUtil.waitForAll(activeNamespaceListFuture).thenAccept(r -> {
-                activeNamespaceFuture.complete(null);
-            }).exceptionally(ex -> {
-                activeNamespaceFuture.completeExceptionally(ex.getCause());
-                return null;
-            });
-        }).exceptionally(ex -> {
-            activeNamespaceFuture.completeExceptionally(ex.getCause());
-            return null;
-        });
-        return activeNamespaceFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

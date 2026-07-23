@@ -19,118 +19,118 @@
 package org.apache.pulsar.client.impl;
 
 public class ProducerStatsDisabled implements ProducerStatsRecorder {
+
     private static final long serialVersionUID = 1L;
 
     static final ProducerStatsRecorder INSTANCE = new ProducerStatsDisabled();
 
     @Override
     public void incrementSendFailed() {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementSendFailed(long numMsgs) {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementNumAcksReceived(long latencyNs) {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateNumMsgsSent(long numMsgs, long totalMsgsSize) {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancelStatsTimeout() {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumMsgsSent() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumBytesSent() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumSendFailed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumAcksReceived() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalMsgsSent() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalBytesSent() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalSendFailed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalAcksReceived() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendMsgsRate() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendBytesRate() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis50pct() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis75pct() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis95pct() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis99pct() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis999pct() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillisMax() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPendingQueueSize() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

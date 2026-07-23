@@ -27,11 +27,11 @@ public class MessagePayloadFactoryImpl implements MessagePayloadFactory {
 
     @Override
     public MessagePayload wrap(byte[] bytes) {
-        return MessagePayloadImpl.create(Unpooled.wrappedBuffer(bytes));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public MessagePayload wrap(ByteBuffer buffer) {
-        return MessagePayloadImpl.create(Unpooled.wrappedBuffer(buffer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

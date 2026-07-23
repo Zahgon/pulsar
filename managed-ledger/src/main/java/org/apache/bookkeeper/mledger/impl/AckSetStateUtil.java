@@ -27,53 +27,24 @@ import org.apache.bookkeeper.mledger.Position;
  */
 @UtilityClass
 public class AckSetStateUtil {
-    /**
-     * Create a new position with the ackSet state.
-     *
-     * @param ledgerId ledger id
-     * @param entryId entry id
-     * @param ackSet ack set bitset information encoded as an array of longs
-     * @return new position
-     */
+
     public static Position createPositionWithAckSet(long ledgerId, long entryId, long[] ackSet) {
-        return new AckSetPositionImpl(ledgerId, entryId, ackSet);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the AckSetState instance from the position if it exists.
-     * @param position position which possibly contains the AckSetState
-     */
     public static Optional<AckSetState> maybeGetAckSetState(Position position) {
-        return position.getExtension(AckSetState.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the ackSet bitset information encoded as a long array from the position if it exists.
-     * @param position position which possibly contains the AckSetState
-     * @return the ackSet or null if the position does not have the AckSetState, or it's not set
-     */
     public static long[] getAckSetArrayOrNull(Position position) {
-        return maybeGetAckSetState(position).map(AckSetState::getAckSet).orElse(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the AckSetState instance from the position.
-     * @param position position which contains the AckSetState
-     * @return AckSetState instance
-     * @throws IllegalStateException if the position does not have AckSetState
-     */
     public static AckSetState getAckSetState(Position position) {
-        return maybeGetAckSetState(position)
-                .orElseThrow(() ->
-                        new IllegalStateException("Position does not have AckSetState. position=" + position));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if position contains the ackSet information and it is set.
-     * @param position position which possibly contains the AckSetState
-     * @return true if the ackSet is set, false otherwise
-     */
     public static boolean hasAckSet(Position position) {
-        return maybeGetAckSetState(position).map(AckSetState::hasAckSet).orElse(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

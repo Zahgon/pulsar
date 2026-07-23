@@ -30,120 +30,133 @@ import org.apache.pulsar.common.stats.Rate;
  */
 @Data
 public class PublisherStatsImpl implements PublisherStats {
+
     @JsonIgnore
     private int count;
 
     public ProducerAccessMode accessMode;
 
-    /** Total rate of messages published by this publisher (msg/s). */
+    /**
+     * Total rate of messages published by this publisher (msg/s).
+     */
     public double msgRateIn;
 
-    /** Total throughput of messages published by this publisher (byte/s). */
+    /**
+     * Total throughput of messages published by this publisher (byte/s).
+     */
     public double msgThroughputIn;
 
-    /** Average message size published by this publisher. */
+    /**
+     * Average message size published by this publisher.
+     */
     public double averageMsgSize;
 
-    /** The total rate of chunked messages published by this publisher. **/
+    /**
+     * The total rate of chunked messages published by this publisher. *
+     */
     public double chunkedMessageRate;
 
-    /** Id of this publisher. */
+    /**
+     * Id of this publisher.
+     */
     public long producerId;
 
-    /** Whether partial producer is supported at client. */
+    /**
+     * Whether partial producer is supported at client.
+     */
     public boolean supportsPartialProducer;
 
-    /** Producer name. */
+    /**
+     * Producer name.
+     */
     private String producerName;
-    /** Address of this publisher. */
+
+    /**
+     * Address of this publisher.
+     */
     private String address;
-    /** Timestamp of connection. */
+
+    /**
+     * Timestamp of connection.
+     */
     private String connectedSince;
-    /** Client library version. */
+
+    /**
+     * Client library version.
+     */
     private String clientVersion;
 
-    /** Metadata (key/value strings) associated with this publisher. */
+    /**
+     * Metadata (key/value strings) associated with this publisher.
+     */
     public Map<String, String> metadata;
 
     @JsonIgnore
     private final Rate msgIn = new Rate();
+
     @JsonIgnore
     private final Rate msgChunkIn = new Rate();
 
     public PublisherStatsImpl add(PublisherStatsImpl stats) {
-        if (stats == null) {
-            throw new IllegalArgumentException("stats can't be null");
-        }
-        this.count++;
-        this.msgRateIn += stats.msgRateIn;
-        this.msgThroughputIn += stats.msgThroughputIn;
-        double newAverageMsgSize = (this.averageMsgSize * (this.count - 1) + stats.averageMsgSize) / this.count;
-        this.averageMsgSize = newAverageMsgSize;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getProducerName() {
-        return producerName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProducerName(String producerName) {
-        this.producerName = producerName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getAddress() {
-        return address;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAddress(String address) {
-        this.address = address;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getConnectedSince() {
-        return connectedSince;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setConnectedSince(String connectedSince) {
-        this.connectedSince = connectedSince;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getClientVersion() {
-        return clientVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setClientVersion(String clientVersion) {
-        this.clientVersion = clientVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void calculateRates() {
-        msgIn.calculateRate();
-        msgChunkIn.calculateRate();
-
-        msgRateIn = msgIn.getRate();
-        msgThroughputIn = msgIn.getValueRate();
-        averageMsgSize = msgIn.getAverageValue();
-        chunkedMessageRate = msgChunkIn.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordMsgIn(long messageCount, long byteCount) {
-        msgIn.recordMultipleEvents(messageCount, byteCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public long getMsgInCounter() {
-        return msgIn.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public long getBytesInCounter() {
-        return msgIn.getTotalValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordChunkedMsgIn() {
-        msgChunkIn.recordEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public long getChunkedMsgInCounter() {
-        return msgChunkIn.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

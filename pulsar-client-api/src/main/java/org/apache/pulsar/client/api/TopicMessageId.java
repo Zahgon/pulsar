@@ -55,9 +55,6 @@ public interface TopicMessageId extends MessageId {
     boolean hasSameBasePartitionedTopic(String topicName);
 
     static TopicMessageId create(String topic, MessageId messageId) {
-        if (messageId instanceof TopicMessageId) {
-            return (TopicMessageId) messageId;
-        }
-        return DefaultImplementation.getDefaultImplementation().newTopicMessageId(topic, messageId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

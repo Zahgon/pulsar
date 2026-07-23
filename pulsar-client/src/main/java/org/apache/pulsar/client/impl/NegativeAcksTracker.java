@@ -43,31 +43,37 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 class NegativeAcksTracker implements Closeable {
+
     private static final Logger log = LoggerFactory.getLogger(NegativeAcksTracker.class);
 
     // timestamp -> ledgerId -> entryId, no need to batch index, if different messages have
     // different timestamp, there will be multiple entries in the map
     // RB Tree -> LongOpenHashMap -> Roaring64Bitmap
     private Long2ObjectSortedMap<Long2ObjectMap<Roaring64Bitmap>> nackedMessages = null;
+
     private final Long2ObjectMap<Long2ObjectMap<MessageId>> nackedMessageIds = new Long2ObjectOpenHashMap<>();
 
     private final ConsumerBase<?> consumer;
+
     private final Timer timer;
+
     private final long nackDelayMs;
+
     private final RedeliveryBackoff negativeAckRedeliveryBackoff;
+
     private final int negativeAckPrecisionBitCnt;
 
     private Timeout timeout;
 
     // Set a min delay to allow for grouping nacks within a single batch
     private static final long MIN_NACK_DELAY_MS = 100;
+
     private static final int DUMMY_PARTITION_INDEX = -2;
 
     public NegativeAcksTracker(ConsumerBase<?> consumer, ConsumerConfigurationData<?> conf) {
         this.consumer = consumer;
         this.timer = consumer.getClient().timer();
-        this.nackDelayMs = Math.max(TimeUnit.MICROSECONDS.toMillis(conf.getNegativeAckRedeliveryDelayMicros()),
-                MIN_NACK_DELAY_MS);
+        this.nackDelayMs = Math.max(TimeUnit.MICROSECONDS.toMillis(conf.getNegativeAckRedeliveryDelayMicros()), MIN_NACK_DELAY_MS);
         this.negativeAckRedeliveryBackoff = conf.getNegativeAckRedeliveryBackoff();
         this.negativeAckPrecisionBitCnt = conf.getNegativeAckPrecisionBitCnt();
     }
@@ -79,14 +85,12 @@ class NegativeAcksTracker implements Closeable {
                 this.timeout = null;
                 return;
             }
-
             long currentTimestamp = System.currentTimeMillis();
             for (long timestamp : nackedMessages.keySet()) {
                 if (timestamp > currentTimestamp) {
                     // We are done with all the messages that need to be redelivered
                     break;
                 }
-
                 Long2ObjectMap<Roaring64Bitmap> ledgerMap = nackedMessages.get(timestamp);
                 for (Long2ObjectMap.Entry<Roaring64Bitmap> ledgerEntry : ledgerMap.long2ObjectEntrySet()) {
                     long ledgerId = ledgerEntry.getLongKey();
@@ -108,7 +112,6 @@ class NegativeAcksTracker implements Closeable {
                     });
                 }
             }
-
             // remove entries from the nackedMessages map
             LongBidirectionalIterator iterator = nackedMessages.keySet().iterator();
             while (iterator.hasNext()) {
@@ -119,7 +122,6 @@ class NegativeAcksTracker implements Closeable {
                     break;
                 }
             }
-
             // Schedule the next redelivery if there are still messages to redeliver
             if (!nackedMessages.isEmpty()) {
                 long nextTriggerTimestamp = nackedMessages.firstLongKey();
@@ -133,7 +135,6 @@ class NegativeAcksTracker implements Closeable {
                 this.timeout = null;
             }
         }
-
         // release the lock of NegativeAcksTracker before calling consumer.redeliverUnacknowledgedMessages,
         // in which we may acquire the lock of consumer, leading to potential deadlock.
         if (!messagesToRedeliver.isEmpty()) {
@@ -144,15 +145,15 @@ class NegativeAcksTracker implements Closeable {
     }
 
     public synchronized void add(MessageId messageId) {
-        add(messageId, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void add(Message<?> message) {
-        add(message.getMessageId(), message.getRedeliveryCount());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static long trimLowerBit(long timestamp, int bits) {
-        return timestamp & (-1L << bits);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void add(MessageId messageId, int redeliveryCount) {
@@ -160,15 +161,12 @@ class NegativeAcksTracker implements Closeable {
             Span span = ((TraceableMessageId) messageId).getTracingSpan();
             if (span != null || messageId instanceof ChunkMessageIdImpl) {
                 MessageIdAdv msgId = (MessageIdAdv) messageId;
-                nackedMessageIds.computeIfAbsent(msgId.getLedgerId(), k -> new Long2ObjectOpenHashMap<>())
-                        .put(msgId.getEntryId(), messageId);
+                nackedMessageIds.computeIfAbsent(msgId.getLedgerId(), k -> new Long2ObjectOpenHashMap<>()).put(msgId.getEntryId(), messageId);
             }
         }
-
         if (nackedMessages == null) {
             nackedMessages = new Long2ObjectAVLTreeMap<>();
         }
-
         long backoffMs;
         if (negativeAckRedeliveryBackoff != null) {
             backoffMs = TimeUnit.MILLISECONDS.toMillis(negativeAckRedeliveryBackoff.next(redeliveryCount));
@@ -177,10 +175,7 @@ class NegativeAcksTracker implements Closeable {
         }
         MessageIdAdv messageIdAdv = (MessageIdAdv) messageId;
         long timestamp = trimLowerBit(System.currentTimeMillis() + backoffMs, negativeAckPrecisionBitCnt);
-        nackedMessages.computeIfAbsent(timestamp, k -> new Long2ObjectOpenHashMap<>())
-                .computeIfAbsent(messageIdAdv.getLedgerId(), k -> new Roaring64Bitmap())
-                .add(messageIdAdv.getEntryId());
-
+        nackedMessages.computeIfAbsent(timestamp, k -> new Long2ObjectOpenHashMap<>()).computeIfAbsent(messageIdAdv.getLedgerId(), k -> new Roaring64Bitmap()).add(messageIdAdv.getEntryId());
         if (this.timeout == null) {
             // Schedule a task and group all the redeliveries for same period. Leave a small buffer to allow for
             // nack immediately following the current one will be batched into the same redeliver request.
@@ -188,43 +183,17 @@ class NegativeAcksTracker implements Closeable {
         }
     }
 
-    /**
-     * Discard the batch index and partition index from the message id.
-     *
-     * @param messageId
-     * @return
-     */
     public static MessageIdAdv discardBatchAndPartitionIndex(MessageId messageId) {
-        if (messageId instanceof ChunkMessageIdImpl) {
-            return (MessageIdAdv) messageId;
-        }
-        MessageIdAdv msgId = (MessageIdAdv) messageId;
-        return new MessageIdImpl(msgId.getLedgerId(), msgId.getEntryId(), DUMMY_PARTITION_INDEX);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     synchronized long getNackedMessagesCount() {
-        if (nackedMessages == null) {
-            return 0;
-        }
-        return nackedMessages.values().stream().mapToLong(
-                ledgerMap -> ledgerMap.values().stream().mapToLong(
-                        Roaring64Bitmap::getLongCardinality).sum()).sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() {
-        if (timeout != null && !timeout.isCancelled()) {
-            timeout.cancel();
-            timeout = null;
-        }
-
-        if (nackedMessages != null) {
-            nackedMessages.clear();
-            nackedMessages = null;
-        }
-        if (nackedMessageIds != null) {
-            nackedMessageIds.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

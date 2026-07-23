@@ -37,25 +37,22 @@ public interface KubernetesFunctionAuthProvider extends FunctionAuthProvider {
      * {@link #initialize(CoreV1Api, byte[], java.util.function.Function, Map)}
      */
     @Deprecated(since = "3.0.0")
-    default void initialize(CoreV1Api coreClient, byte[] caBytes,
-                            java.util.function.Function<Function.FunctionDetails, String> namespaceCustomizerFunc) {
+    default void initialize(CoreV1Api coreClient, byte[] caBytes, java.util.function.Function<Function.FunctionDetails, String> namespaceCustomizerFunc) {
         setCaBytes(caBytes);
         setNamespaceProviderFunc(namespaceCustomizerFunc);
         initialize(coreClient);
     }
 
-    default void initialize(CoreV1Api coreClient, byte[] caBytes,
-                            java.util.function.Function<Function.FunctionDetails, String> namespaceCustomizerFunc,
-                            Map<String, Object> config) {
-        initialize(coreClient, caBytes, namespaceCustomizerFunc);
+    default void initialize(CoreV1Api coreClient, byte[] caBytes, java.util.function.Function<Function.FunctionDetails, String> namespaceCustomizerFunc, Map<String, Object> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default void setCaBytes(byte[] caBytes) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default void setNamespaceProviderFunc(java.util.function.Function<Function.FunctionDetails, String> funcDetails) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -66,7 +63,6 @@ public interface KubernetesFunctionAuthProvider extends FunctionAuthProvider {
     void configureAuthDataStatefulSet(V1StatefulSet statefulSet, Optional<FunctionAuthData> functionAuthData);
 
     static KubernetesFunctionAuthProvider getAuthProvider(String className) {
-        return Reflections.createInstance(className, KubernetesFunctionAuthProvider.class,
-                Thread.currentThread().getContextClassLoader());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

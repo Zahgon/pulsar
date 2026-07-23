@@ -35,7 +35,9 @@ import org.apache.distributedlog.api.DistributedLogManager;
 class DLOutputStream {
 
     private final DistributedLogManager distributedLogManager;
+
     private final AsyncLogWriter writer;
+
     /*
      * The LogRecord structure is:
      * -------------------
@@ -46,6 +48,7 @@ class DLOutputStream {
      * So the max buffer size should be LogRecord.MAX_LOGRECORD_SIZE - 2 * (Long.SIZE / 8) - Integer.SIZE / 8
      */
     private final byte[] readBuffer = new byte[LogRecord.MAX_LOGRECORD_SIZE - 2 * (Long.SIZE / 8) - Integer.SIZE / 8];
+
     private long offset = 0L;
 
     private DLOutputStream(DistributedLogManager distributedLogManager, AsyncLogWriter writer) {
@@ -54,8 +57,7 @@ class DLOutputStream {
     }
 
     static CompletableFuture<DLOutputStream> openWriterAsync(DistributedLogManager distributedLogManager) {
-        log.info("Open a dlog manager");
-        return distributedLogManager.openAsyncLogWriter().thenApply(w -> new DLOutputStream(distributedLogManager, w));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void writeAsyncHelper(InputStream is, CompletableFuture<DLOutputStream> result) {
@@ -66,11 +68,10 @@ class DLOutputStream {
                 final ByteBuf writeBuf = Unpooled.wrappedBuffer(readBuffer, 0, read);
                 offset += writeBuf.readableBytes();
                 final LogRecord record = new LogRecord(offset, writeBuf);
-                writer.write(record).thenAccept(v -> writeAsyncHelper(is, result))
-                        .exceptionally(e -> {
-                            result.completeExceptionally(e);
-                            return null;
-                        });
+                writer.write(record).thenAccept(v -> writeAsyncHelper(is, result)).exceptionally(e -> {
+                    result.completeExceptionally(e);
+                    return null;
+                });
             } else {
                 result.complete(this);
             }
@@ -80,28 +81,11 @@ class DLOutputStream {
         }
     }
 
-    /**
-     * Write all input stream data to the distribute log.
-     *
-     * @param inputStream the data we need to write
-     * @return CompletableFuture<DLOutputStream>
-     */
     CompletableFuture<DLOutputStream> writeAsync(InputStream inputStream) {
-        CompletableFuture<DLOutputStream> result = new CompletableFuture<>();
-        writeAsyncHelper(inputStream, result);
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Every package will be a stream. So we need mark the stream as EndOfStream when the stream
-     * write done.
-     *
-     * @return
-     */
     CompletableFuture<Void> closeAsync() {
-        return writer.markEndOfStream()
-            .thenCompose(ignore -> writer.asyncClose())
-            .thenCompose(ignore -> distributedLogManager.asyncClose());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

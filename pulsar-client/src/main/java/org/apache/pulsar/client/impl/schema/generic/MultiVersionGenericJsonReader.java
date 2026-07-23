@@ -36,35 +36,13 @@ import org.slf4j.LoggerFactory;
  */
 public class MultiVersionGenericJsonReader extends AbstractMultiVersionGenericReader {
 
-    public MultiVersionGenericJsonReader(boolean useProvidedSchemaAsReaderSchema, Schema readerSchema,
-                                         SchemaInfo schemaInfo, List<Field> fields) {
+    public MultiVersionGenericJsonReader(boolean useProvidedSchemaAsReaderSchema, Schema readerSchema, SchemaInfo schemaInfo, List<Field> fields) {
         super(useProvidedSchemaAsReaderSchema, new GenericJsonReader(fields, schemaInfo), readerSchema);
     }
 
     @Override
     protected SchemaReader<GenericRecord> loadReader(BytesSchemaVersion schemaVersion) {
-        SchemaInfo schemaInfo = getSchemaInfoByVersion(schemaVersion.get());
-        if (schemaInfo != null) {
-            LOG.info("Load schema reader for version({}), schema is : {}",
-                    SchemaUtils.getStringSchemaVersion(schemaVersion.get()),
-                    schemaInfo.getSchemaDefinition());
-            Schema readerSchema;
-            if (useProvidedSchemaAsReaderSchema) {
-                readerSchema = this.readerSchema;
-            } else {
-                readerSchema = parseAvroSchema(schemaInfo.getSchemaDefinition());
-            }
-            return new GenericJsonReader(schemaVersion.get(),
-                    readerSchema.getFields()
-                            .stream()
-                            .map(f -> new Field(f.name(), f.pos()))
-                            .collect(Collectors.toList()), schemaInfo);
-        } else {
-            LOG.warn("No schema found for version({}), use latest schema : {}",
-                    SchemaUtils.getStringSchemaVersion(schemaVersion.get()),
-                    this.readerSchema);
-            return providerSchemaReader;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static final Logger LOG = LoggerFactory.getLogger(MultiVersionGenericAvroReader.class);

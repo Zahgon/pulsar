@@ -65,69 +65,44 @@ class AdminProxyHandler extends ProxyServlet {
 
     public static final String INIT_PARAM_REQUEST_BUFFER_SIZE = "requestBufferSize";
 
-    private static final Set<String> functionRoutes = new HashSet<>(Arrays.asList(
-        "/admin/v3/function",
-        "/admin/v2/function",
-        "/admin/function",
-        "/admin/v3/source",
-        "/admin/v2/source",
-        "/admin/source",
-        "/admin/v3/sink",
-        "/admin/v2/sink",
-        "/admin/sink",
-        "/admin/v2/worker",
-        "/admin/v2/worker-stats",
-        "/admin/worker",
-        "/admin/worker-stats"
-    ));
+    private static final Set<String> functionRoutes = new HashSet<>(Arrays.asList("/admin/v3/function", "/admin/v2/function", "/admin/function", "/admin/v3/source", "/admin/v2/source", "/admin/source", "/admin/v3/sink", "/admin/v2/sink", "/admin/sink", "/admin/v2/worker", "/admin/v2/worker-stats", "/admin/worker", "/admin/worker-stats"));
 
     private final ProxyConfiguration config;
+
     private final BrokerDiscoveryProvider discoveryProvider;
+
     private final Authentication proxyClientAuthentication;
+
     private final String brokerWebServiceUrl;
+
     private final String functionWorkerWebServiceUrl;
+
     private PulsarSslFactory pulsarSslFactory;
+
     private ScheduledExecutorService sslContextRefresher;
 
-    AdminProxyHandler(ProxyConfiguration config, BrokerDiscoveryProvider discoveryProvider,
-                      Authentication proxyClientAuthentication) {
+    AdminProxyHandler(ProxyConfiguration config, BrokerDiscoveryProvider discoveryProvider, Authentication proxyClientAuthentication) {
         this.config = config;
         this.discoveryProvider = discoveryProvider;
         this.proxyClientAuthentication = proxyClientAuthentication;
-        this.brokerWebServiceUrl = config.isTlsEnabledWithBroker() ? config.getBrokerWebServiceURLTLS()
-                : config.getBrokerWebServiceURL();
-        this.functionWorkerWebServiceUrl = config.isTlsEnabledWithBroker() ? config.getFunctionWorkerWebServiceURLTLS()
-                : config.getFunctionWorkerWebServiceURL();
+        this.brokerWebServiceUrl = config.isTlsEnabledWithBroker() ? config.getBrokerWebServiceURLTLS() : config.getBrokerWebServiceURL();
+        this.functionWorkerWebServiceUrl = config.isTlsEnabledWithBroker() ? config.getFunctionWorkerWebServiceURLTLS() : config.getFunctionWorkerWebServiceURL();
         if (config.isTlsEnabledWithBroker()) {
             this.pulsarSslFactory = createPulsarSslFactory();
-            this.sslContextRefresher = Executors.newSingleThreadScheduledExecutor(
-                    new ExecutorProvider.ExtendedThreadFactory("pulsar-proxy-admin-handler-ssl-refresh"));
+            this.sslContextRefresher = Executors.newSingleThreadScheduledExecutor(new ExecutorProvider.ExtendedThreadFactory("pulsar-proxy-admin-handler-ssl-refresh"));
             if (config.getTlsCertRefreshCheckDurationSec() > 0) {
-                this.sslContextRefresher.scheduleWithFixedDelay(this::refreshSslContext,
-                        config.getTlsCertRefreshCheckDurationSec(), config.getTlsCertRefreshCheckDurationSec(),
-                        TimeUnit.SECONDS);
+                this.sslContextRefresher.scheduleWithFixedDelay(this::refreshSslContext, config.getTlsCertRefreshCheckDurationSec(), config.getTlsCertRefreshCheckDurationSec(), TimeUnit.SECONDS);
             }
         }
     }
 
     @Override
     protected HttpClient createHttpClient() throws ServletException {
-        HttpClient httpClient = super.createHttpClient();
-        customizeHttpClient(httpClient);
-        return httpClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void customizeHttpClient(HttpClient httpClient) {
-        httpClient.setFollowRedirects(true);
-
-        ProtocolHandlers protocolHandlers = httpClient.getProtocolHandlers();
-        if (protocolHandlers != null) {
-            protocolHandlers.put(new NonAbortingRedirectProtocolHandler(httpClient));
-        }
-
-        httpClient.setIdleTimeout(config.getHttpProxyIdleTimeout());
-
-        setTimeout(config.getHttpProxyTimeout());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -146,71 +121,46 @@ class AdminProxyHandler extends ProxyServlet {
      * {@link ReplayableProxyContentProvider}), which is the behavior this proxy needs.
      */
     static class NonAbortingRedirectProtocolHandler extends RedirectProtocolHandler {
+
         NonAbortingRedirectProtocolHandler(HttpClient client) {
             super(client);
         }
 
         @Override
         public void onSuccess(Response response) {
-            // Intentionally do NOT abort the request here. The redirect is followed in onComplete();
-            // aborting the in-flight request only races a 502 to the proxy when the broker returns a
-            // redirect before the request body has finished sending.
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     // This class allows the request body to be replayed, the default implementation
     // does not
     protected class ReplayableProxyContentProvider extends ProxyInputStreamRequestContent {
+
         static final int MIN_REPLAY_BODY_BUFFER_SIZE = 64;
+
         private boolean eofReached = false;
+
         private boolean bodyBufferMaxSizeReached = false;
+
         private final ByteBuffer bodyBuffer;
 
-        protected ReplayableProxyContentProvider(HttpServletRequest request, HttpServletResponse response,
-                                                 Request proxyRequest, InputStream input,
-                                                 int httpInputMaxReplayBufferSize) {
+        protected ReplayableProxyContentProvider(HttpServletRequest request, HttpServletResponse response, Request proxyRequest, InputStream input, int httpInputMaxReplayBufferSize) {
             super(request, response, proxyRequest, input);
-            bodyBuffer = ByteBuffer.allocate(
-                    Math.min(Math.max(request.getContentLength(), MIN_REPLAY_BODY_BUFFER_SIZE),
-                            httpInputMaxReplayBufferSize));
+            bodyBuffer = ByteBuffer.allocate(Math.min(Math.max(request.getContentLength(), MIN_REPLAY_BODY_BUFFER_SIZE), httpInputMaxReplayBufferSize));
         }
 
         @Override
         public Content.Chunk read() {
-            Content.Chunk chunk;
-            if (!eofReached) {
-                chunk = super.read();
-                ByteBuffer srcBuffer = chunk.getByteBuffer();
-                if (chunk.isLast() && BufferUtil.isTheEmptyBuffer(srcBuffer)) {
-                    eofReached = true;
-                    bodyBuffer.flip();
-                }
-                if (srcBuffer != null && !bodyBufferMaxSizeReached) {
-                    if (bodyBuffer.remaining() >= srcBuffer.remaining()) {
-                        srcBuffer.mark();
-                        bodyBuffer.put(srcBuffer);
-                        srcBuffer.reset();
-                    } else {
-                        bodyBufferMaxSizeReached = true;
-                        bodyBuffer.clear();
-                    }
-                }
-            } else {
-                if (!bodyBufferMaxSizeReached) {
-                    chunk = Content.Chunk.from(bodyBuffer.slice(), true);
-                } else {
-                    chunk = super.read();
-                }
-            }
-            return chunk;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean rewind() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static class JettyHttpClient extends HttpClient {
+
         private static final int NUMBER_OF_SELECTOR_THREADS = 1;
 
         public JettyHttpClient() {
@@ -222,52 +172,20 @@ class AdminProxyHandler extends ProxyServlet {
             setSslContextFactory(sslContextFactory);
         }
 
-        /**
-         * Ensure the Authorization header is carried over after a 307 redirect
-         * from brokers.
-         */
         @Override
         protected Request copyRequest(Request oldRequest, URI newURI) {
-            String authorization = oldRequest.getHeaders().get(HttpHeader.AUTHORIZATION);
-            Request newRequest = super.copyRequest(oldRequest, newURI);
-            if (authorization != null) {
-                newRequest.headers(
-                        mutable -> mutable.ensureField(new HttpField(HttpHeader.AUTHORIZATION, authorization)));
-            }
-            return newRequest;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     @Override
-    protected Request.Content proxyRequestContent(HttpServletRequest request,
-                                                  HttpServletResponse response, Request proxyRequest)
-            throws IOException {
-        return new ReplayableProxyContentProvider(request, response, proxyRequest, request.getInputStream(),
-                config.getHttpInputMaxReplayBufferSize());
+    protected Request.Content proxyRequestContent(HttpServletRequest request, HttpServletResponse response, Request proxyRequest) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected HttpClient newHttpClient() {
-        try {
-            if (config.isTlsEnabledWithBroker()) {
-                try {
-                    SslContextFactory.Client contextFactory = new Client(this.pulsarSslFactory);
-                    if (!config.isTlsHostnameVerificationEnabled()) {
-                        contextFactory.setEndpointIdentificationAlgorithm(null);
-                    }
-                    return new JettyHttpClient(contextFactory);
-                } catch (Exception e) {
-                    LOG.error("new jetty http client exception ", e);
-                    throw new PulsarClientException.InvalidConfigurationException(e.getMessage());
-                }
-            }
-        } catch (PulsarClientException e) {
-            throw new RuntimeException(e);
-        }
-
-        // return an unauthenticated client, every request will fail.
-        return new JettyHttpClient();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String getWebServiceUrl() throws PulsarServerException {
@@ -285,59 +203,12 @@ class AdminProxyHandler extends ProxyServlet {
 
     @Override
     protected String rewriteTarget(HttpServletRequest request) {
-        StringBuilder url = new StringBuilder();
-
-        boolean isFunctionsRestRequest = false;
-        String requestUri = request.getRequestURI();
-        for (String routePrefix : functionRoutes) {
-            if (requestUri.startsWith(routePrefix)) {
-                isFunctionsRestRequest = true;
-                break;
-            }
-        }
-
-        if (isFunctionsRestRequest && !isBlank(functionWorkerWebServiceUrl)) {
-            url.append(functionWorkerWebServiceUrl);
-        } else {
-            try {
-                url.append(getWebServiceUrl());
-                if (LOG.isDebugEnabled() && isBlank(brokerWebServiceUrl)) {
-                    LOG.debug("[{}:{}] Selected active broker is {}", request.getRemoteAddr(), request.getRemotePort(),
-                            url);
-                }
-            } catch (Exception e) {
-                LOG.warn("[{}:{}] Failed to get next active broker {}", request.getRemoteAddr(),
-                        request.getRemotePort(), e.getMessage(), e);
-                return null;
-            }
-        }
-
-        if (url.lastIndexOf("/") == url.length() - 1) {
-            url.deleteCharAt(url.lastIndexOf("/"));
-        }
-        url.append(requestUri);
-
-        String query = request.getQueryString();
-        if (query != null) {
-            url.append("?").append(query);
-        }
-
-        URI rewrittenUrl = URI.create(url.toString()).normalize();
-
-        if (!validateDestination(rewrittenUrl.getHost(), rewrittenUrl.getPort())) {
-            return null;
-        }
-
-        return rewrittenUrl.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void addProxyHeaders(HttpServletRequest clientRequest, Request proxyRequest) {
-        super.addProxyHeaders(clientRequest, proxyRequest);
-        String user = (String) clientRequest.getAttribute(AuthenticationFilter.AuthenticatedRoleAttributeName);
-        if (user != null) {
-            proxyRequest.headers(mutable -> mutable.ensureField(new HttpField(ORIGINAL_PRINCIPAL_HEADER, user)));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class Client extends SslContextFactory.Client {
@@ -351,68 +222,24 @@ class AdminProxyHandler extends ProxyServlet {
 
         @Override
         public SSLContext getSslContext() {
-            return this.sslFactory.getInternalSslContext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     protected PulsarSslConfiguration buildSslConfiguration(AuthenticationDataProvider authData) {
-        return PulsarSslConfiguration.builder()
-                .tlsProvider(config.getBrokerClientSslProvider())
-                .tlsKeyStoreType(config.getBrokerClientTlsKeyStoreType())
-                .tlsKeyStorePath(config.getBrokerClientTlsKeyStore())
-                .tlsKeyStorePassword(config.getBrokerClientTlsKeyStorePassword())
-                .tlsTrustStoreType(config.getBrokerClientTlsTrustStoreType())
-                .tlsTrustStorePath(config.getBrokerClientTlsTrustStore())
-                .tlsTrustStorePassword(config.getBrokerClientTlsTrustStorePassword())
-                .tlsCiphers(config.getBrokerClientTlsCiphers())
-                .tlsProtocols(config.getBrokerClientTlsProtocols())
-                .tlsTrustCertsFilePath(config.getBrokerClientTrustCertsFilePath())
-                .tlsCertificateFilePath(config.getBrokerClientCertificateFilePath())
-                .tlsKeyFilePath(config.getBrokerClientKeyFilePath())
-                .allowInsecureConnection(config.isTlsAllowInsecureConnection())
-                .requireTrustedClientCertOnConnect(false)
-                .tlsEnabledWithKeystore(config.isBrokerClientTlsEnabledWithKeyStore())
-                .tlsCustomParams(config.getBrokerClientSslFactoryPluginParams())
-                .authData(authData)
-                .serverMode(false)
-                .isHttps(true)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected PulsarSslFactory createPulsarSslFactory() {
-        try {
-            try {
-                AuthenticationDataProvider authData =
-                        proxyClientAuthentication.getAuthData(URI.create(getWebServiceUrl()).getHost());
-                PulsarSslConfiguration pulsarSslConfiguration = buildSslConfiguration(authData);
-                PulsarSslFactory sslFactory =
-                        (PulsarSslFactory) Class.forName(config.getBrokerClientSslFactoryPlugin())
-                                .getConstructor().newInstance();
-                sslFactory.initialize(pulsarSslConfiguration);
-                sslFactory.createInternalSslContext();
-                return sslFactory;
-            } catch (Exception e) {
-                LOG.error("Failed to create Pulsar SSLFactory ", e);
-                throw new PulsarClientException.InvalidConfigurationException(e.getMessage());
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void refreshSslContext() {
-        try {
-            this.pulsarSslFactory.update();
-        } catch (Exception e) {
-            LOG.error("Failed to refresh SSL context", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void destroy() {
-        super.destroy();
-        if (this.sslContextRefresher != null) {
-            this.sslContextRefresher.shutdownNow();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

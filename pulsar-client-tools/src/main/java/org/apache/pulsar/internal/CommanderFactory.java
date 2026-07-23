@@ -29,7 +29,9 @@ import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.ParseResult;
 
 public class CommanderFactory {
+
     static class CommandExecutionStrategy implements IExecutionStrategy {
+
         private int preRun(ParseResult parseResult) {
             Object userObject = parseResult.commandSpec().userObject();
             if (userObject instanceof CommandHook) {
@@ -38,54 +40,19 @@ public class CommanderFactory {
                     return exitCode;
                 }
             }
-
             if (parseResult.hasSubcommand()) {
                 return preRun(parseResult.subcommand());
             }
-
             return 0;
         }
 
-
         @Override
         public int execute(ParseResult parseResult) throws ExecutionException, ParameterException {
-            int preRunCode = preRun(parseResult);
-            if (preRunCode != 0) {
-                return preRunCode;
-            }
-
-            return new CommandLine.RunLast().execute(parseResult);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * createRootCommanderWithHook is used for the root command, which supports the hook feature.
-     *
-     * @param object               Command class or object.
-     * @param defaultValueProvider Default value provider of command.
-     * @return Picocli commander.
-     */
     public static CommandLine createRootCommanderWithHook(Object object, IDefaultValueProvider defaultValueProvider) {
-        CommandLine commander = new CommandLine(object);
-        commander.setExecutionStrategy(new CommandExecutionStrategy());
-        commander.setExecutionExceptionHandler((ex, commandLine, parseResult) -> {
-            PrintWriter errPrinter = commandLine.getErr();
-            if (ex instanceof ConnectException) {
-                errPrinter.println(ex.getMessage());
-                errPrinter.println();
-                errPrinter.println("Error connecting to Pulsar");
-                return 1;
-            } else if (ex instanceof PulsarAdminException) {
-                errPrinter.println(((PulsarAdminException) ex).getHttpError());
-                errPrinter.println();
-                errPrinter.println("Reason: " + ex.getMessage());
-                return 1;
-            }
-            throw ex;
-        });
-        if (defaultValueProvider != null) {
-            commander.setDefaultValueProvider(defaultValueProvider);
-        }
-        return commander;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

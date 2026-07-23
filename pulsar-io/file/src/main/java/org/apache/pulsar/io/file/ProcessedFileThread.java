@@ -32,7 +32,9 @@ import org.apache.commons.lang3.StringUtils;
 public class ProcessedFileThread extends Thread {
 
     private final BlockingQueue<File> recentlyProcessed;
+
     private final boolean keepOriginal;
+
     private final String processedFileSuffix;
 
     public ProcessedFileThread(FileSourceConfig fileConfig, BlockingQueue<File> recentlyProcessed) {
@@ -42,14 +44,7 @@ public class ProcessedFileThread extends Thread {
     }
 
     public void run() {
-        try {
-            while (true) {
-                File file = recentlyProcessed.take();
-                handle(file);
-            }
-        } catch (InterruptedException ie) {
-            // just terminate
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handle(File f) {

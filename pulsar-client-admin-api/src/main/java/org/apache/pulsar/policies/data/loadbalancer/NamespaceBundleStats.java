@@ -29,20 +29,30 @@ import lombok.ToString;
 public class NamespaceBundleStats implements Comparable<NamespaceBundleStats>, Serializable {
 
     public double msgRateIn;
+
     public double msgThroughputIn;
+
     public double msgRateOut;
+
     public double msgThroughputOut;
+
     public int consumerCount;
+
     public int producerCount;
+
     public long topics;
+
     public long cacheSize;
 
     // When comparing throughput, uses a resolution of 100 KB/s, effectively rounding values before comparison
     private static final double throughputComparisonResolution = 1e5;
+
     // When comparing message rate, uses a resolution of 100, effectively rounding values before comparison
     private static final double msgRateComparisonResolution = 100;
+
     // When comparing total topics/producers/consumers, uses a resolution/rounding of 500
     private static final long topicConnectionComparisonResolution = 500;
+
     // When comparing cache size, uses a resolution/rounding of 100kB
     private static final long cacheSizeComparisonResolution = 100000;
 
@@ -51,14 +61,7 @@ public class NamespaceBundleStats implements Comparable<NamespaceBundleStats>, S
     }
 
     public void reset() {
-        this.msgRateIn = 0;
-        this.msgThroughputIn = 0;
-        this.msgRateOut = 0;
-        this.msgThroughputOut = 0;
-        this.consumerCount = 0;
-        this.producerCount = 0;
-        this.topics = 0;
-        this.cacheSize = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // compare 2 bundles in below aspects:
@@ -68,28 +71,11 @@ public class NamespaceBundleStats implements Comparable<NamespaceBundleStats>, S
     // 4. Total topics and producers/consumers
     // 5. Total cache size
     public int compareTo(NamespaceBundleStats other) {
-        int result = this.compareByBandwidthIn(other);
-
-        if (result == 0) {
-            result = this.compareByBandwidthOut(other);
-        }
-        if (result == 0) {
-            result = this.compareByMsgRate(other);
-        }
-        if (result == 0) {
-            result = this.compareByTopicConnections(other);
-        }
-        if (result == 0) {
-            result = this.compareByCacheSize(other);
-        }
-
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int compareByMsgRate(NamespaceBundleStats other) {
-        double thisMsgRate = this.msgRateIn + this.msgRateOut;
-        double otherMsgRate = other.msgRateIn + other.msgRateOut;
-        return compareDoubleWithResolution(thisMsgRate, otherMsgRate, msgRateComparisonResolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int compareDoubleWithResolution(double v1, double v2, double resolution) {
@@ -101,21 +87,18 @@ public class NamespaceBundleStats implements Comparable<NamespaceBundleStats>, S
     }
 
     public int compareByTopicConnections(NamespaceBundleStats other) {
-        long thisTopicsAndConnections = this.topics + this.consumerCount + this.producerCount;
-        long otherTopicsAndConnections = other.topics + other.consumerCount + other.producerCount;
-        return compareLongWithResolution(thisTopicsAndConnections, otherTopicsAndConnections,
-                topicConnectionComparisonResolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int compareByCacheSize(NamespaceBundleStats other) {
-        return compareLongWithResolution(cacheSize, other.cacheSize, cacheSizeComparisonResolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int compareByBandwidthIn(NamespaceBundleStats other) {
-        return compareDoubleWithResolution(msgThroughputIn, other.msgThroughputIn, throughputComparisonResolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int compareByBandwidthOut(NamespaceBundleStats other) {
-        return compareDoubleWithResolution(msgThroughputOut, other.msgThroughputOut, throughputComparisonResolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

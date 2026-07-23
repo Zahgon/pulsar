@@ -23,11 +23,8 @@ import org.apache.pulsar.broker.PulsarService;
 
 public class EventTimeCompactionServiceFactory extends PulsarCompactionServiceFactory {
 
-  @Override
-  protected Compactor newCompactor() throws PulsarServerException {
-    PulsarService pulsarService = getPulsarService();
-    return new EventTimeOrderCompactor(pulsarService.getConfiguration(),
-        pulsarService.getClient(), pulsarService.getBookKeeperClient(),
-        pulsarService.getCompactorExecutor());
-  }
+    @Override
+    protected Compactor newCompactor() throws PulsarServerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

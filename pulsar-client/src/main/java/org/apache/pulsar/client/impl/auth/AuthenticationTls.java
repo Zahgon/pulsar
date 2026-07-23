@@ -31,18 +31,20 @@ import org.apache.pulsar.client.api.PulsarClientException;
 import org.apache.pulsar.client.impl.AuthenticationUtil;
 
 /**
- *
  * This plugin requires these parameters
  *
  * tlsCertFile: A file path for a client certificate. tlsKeyFile: A file path for a client private key.
- *
  */
 public class AuthenticationTls implements Authentication, EncodedAuthenticationParameterSupport {
+
     static final String AUTH_METHOD_NAME = "tls";
+
     private static final long serialVersionUID = 1L;
 
     private String certFilePath;
+
     private String keyFilePath;
+
     @SuppressFBWarnings(value = "SE_BAD_FIELD", justification = "Using custom serializer which Findbugs can't detect")
     private Supplier<ByteArrayInputStream> certStreamProvider, keyStreamProvider, trustStoreStreamProvider;
 
@@ -54,13 +56,11 @@ public class AuthenticationTls implements Authentication, EncodedAuthenticationP
         this.keyFilePath = keyFilePath;
     }
 
-    public AuthenticationTls(Supplier<ByteArrayInputStream> certStreamProvider,
-            Supplier<ByteArrayInputStream> keyStreamProvider) {
+    public AuthenticationTls(Supplier<ByteArrayInputStream> certStreamProvider, Supplier<ByteArrayInputStream> keyStreamProvider) {
         this(certStreamProvider, keyStreamProvider, null);
     }
 
-    public AuthenticationTls(Supplier<ByteArrayInputStream> certStreamProvider,
-            Supplier<ByteArrayInputStream> keyStreamProvider, Supplier<ByteArrayInputStream> trustStoreStreamProvider) {
+    public AuthenticationTls(Supplier<ByteArrayInputStream> certStreamProvider, Supplier<ByteArrayInputStream> keyStreamProvider, Supplier<ByteArrayInputStream> trustStoreStreamProvider) {
         this.certStreamProvider = certStreamProvider;
         this.keyStreamProvider = keyStreamProvider;
         this.trustStoreStreamProvider = trustStoreStreamProvider;
@@ -68,40 +68,22 @@ public class AuthenticationTls implements Authentication, EncodedAuthenticationP
 
     @Override
     public void close() throws IOException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAuthMethodName() {
-        return AUTH_METHOD_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataProvider getAuthData() throws PulsarClientException {
-        try {
-            if (certFilePath != null && keyFilePath != null) {
-                return new AuthenticationDataTls(certFilePath, keyFilePath);
-            } else if (certStreamProvider != null && keyStreamProvider != null) {
-                return new AuthenticationDataTls(certStreamProvider, keyStreamProvider, trustStoreStreamProvider);
-            }
-        } catch (Exception e) {
-            throw new PulsarClientException(e);
-        }
-        throw new IllegalArgumentException("cert/key file path or cert/key stream must be present");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(String encodedAuthParamString) {
-        Map<String, String> authParamsMap = null;
-        try {
-            authParamsMap = AuthenticationUtil.configureFromJsonString(encodedAuthParamString);
-        } catch (Exception e) {
-            // auth-param is not in json format
-        }
-        authParamsMap = (authParamsMap == null || authParamsMap.isEmpty())
-                ? AuthenticationUtil.configureFromPulsar1AuthParamString(encodedAuthParamString)
-                : authParamsMap;
-        setAuthParams(authParamsMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -112,7 +94,7 @@ public class AuthenticationTls implements Authentication, EncodedAuthenticationP
 
     @Override
     public void start() throws PulsarClientException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void setAuthParams(Map<String, String> authParams) {
@@ -122,26 +104,26 @@ public class AuthenticationTls implements Authentication, EncodedAuthenticationP
 
     @VisibleForTesting
     public String getCertFilePath() {
-        return certFilePath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public String getKeyFilePath() {
-        return keyFilePath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     Supplier<ByteArrayInputStream> getCertStreamProvider() {
-        return certStreamProvider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     Supplier<ByteArrayInputStream> getKeyStreamProvider() {
-        return keyStreamProvider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     Supplier<ByteArrayInputStream> getTrustStoreStreamProvider() {
-        return trustStoreStreamProvider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

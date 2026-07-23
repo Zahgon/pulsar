@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.qos;
 
 import java.util.function.LongSupplier;
@@ -24,47 +23,43 @@ import java.util.function.LongSupplier;
 /**
  * A builder class for creating instances of {@link DynamicRateAsyncTokenBucket}.
  */
-public class DynamicRateAsyncTokenBucketBuilder
-        extends AsyncTokenBucketBuilder<DynamicRateAsyncTokenBucketBuilder> {
+public class DynamicRateAsyncTokenBucketBuilder extends AsyncTokenBucketBuilder<DynamicRateAsyncTokenBucketBuilder> {
+
     protected LongSupplier rateFunction;
+
     protected double capacityFactor = 1.0d;
+
     protected double initialFillFactor = 1.0d;
+
     protected LongSupplier ratePeriodNanosFunction;
+
     protected double targetFillFactorAfterThrottling = 0.01d;
 
     protected DynamicRateAsyncTokenBucketBuilder() {
     }
 
     public DynamicRateAsyncTokenBucketBuilder rateFunction(LongSupplier rateFunction) {
-        this.rateFunction = rateFunction;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DynamicRateAsyncTokenBucketBuilder ratePeriodNanosFunction(LongSupplier ratePeriodNanosFunction) {
-        this.ratePeriodNanosFunction = ratePeriodNanosFunction;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DynamicRateAsyncTokenBucketBuilder capacityFactor(double capacityFactor) {
-        this.capacityFactor = capacityFactor;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DynamicRateAsyncTokenBucketBuilder initialFillFactor(double initialFillFactor) {
-        this.initialFillFactor = initialFillFactor;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public DynamicRateAsyncTokenBucketBuilder targetFillFactorAfterThrottling(
-            double targetFillFactorAfterThrottling) {
-        this.targetFillFactorAfterThrottling = targetFillFactorAfterThrottling;
-        return this;
+    public DynamicRateAsyncTokenBucketBuilder targetFillFactorAfterThrottling(double targetFillFactorAfterThrottling) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AsyncTokenBucket build() {
-        return new DynamicRateAsyncTokenBucket(this.capacityFactor, this.rateFunction, this.clock,
-                this.addTokensResolutionNanos, this.ratePeriodNanosFunction, this.initialFillFactor,
-                targetFillFactorAfterThrottling);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

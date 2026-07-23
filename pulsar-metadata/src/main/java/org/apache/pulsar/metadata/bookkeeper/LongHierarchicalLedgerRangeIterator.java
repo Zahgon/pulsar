@@ -38,44 +38,25 @@ import org.apache.pulsar.metadata.api.MetadataStore;
 class LongHierarchicalLedgerRangeIterator implements LedgerManager.LedgerRangeIterator {
 
     private final MetadataStore store;
-    private final String ledgerRootPath;
-    LedgerManager.LedgerRangeIterator rootIterator;
 
+    private final String ledgerRootPath;
+
+    LedgerManager.LedgerRangeIterator rootIterator;
 
     LongHierarchicalLedgerRangeIterator(MetadataStore store, String ledgerRootPath) {
         this.store = store;
         this.ledgerRootPath = ledgerRootPath;
     }
 
-    /**
-     * Returns all children with path as a parent.  If path is non-existent,
-     * returns an empty list anyway (after all, there are no children there).
-     * Maps all exceptions (other than NoNode) to IOException in keeping with
-     * LedgerRangeIterator.
-     *
-     * @param path
-     * @return Iterator into set of all children with path as a parent
-     * @throws IOException
-     */
     List<String> getChildrenAt(String path) throws IOException {
-        try {
-            return store.sync(path).thenCompose(__ -> store.getChildrenFromStore(path))
-                    .get(AbstractMetadataDriver.BLOCKING_CALL_TIMEOUT, TimeUnit.MILLISECONDS);
-        } catch (ExecutionException | TimeoutException e) {
-            if (log.isDebugEnabled()) {
-                log.debug("Failed to get children at {}", path);
-            }
-            throw new IOException(e);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Interrupted while reading ledgers at path " + path, ie);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Represents the ledger range rooted at a leaf node, returns at most one LedgerRange.
      */
     class LeafIterator implements LedgerManager.LedgerRangeIterator {
+
         // Null iff iteration is complete
         LedgerManager.LedgerRange range;
 
@@ -87,26 +68,20 @@ class LongHierarchicalLedgerRangeIterator implements LedgerManager.LedgerRangeIt
             }
             if (!ledgerIds.isEmpty()) {
                 range = new LedgerManager.LedgerRange(ledgerIds);
-            } // else, hasNext() should return false so that advance will skip us and move on
+            }
+            // else, hasNext() should return false so that advance will skip us and move on
         }
 
         @Override
         public boolean hasNext() throws IOException {
-            return range != null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public LedgerManager.LedgerRange next() throws IOException {
-            if (range == null) {
-                throw new NoSuchElementException(
-                        "next() must only be called if hasNext() is true");
-            }
-            LedgerManager.LedgerRange ret = range;
-            range = null;
-            return ret;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     /**
      * The main constraint is that between calls one of two things must be true.
@@ -118,11 +93,14 @@ class LongHierarchicalLedgerRangeIterator implements LedgerManager.LedgerRangeIt
      * It also means that hasNext() iff nextLevelIterator != null
      */
     private class InnerIterator implements LedgerManager.LedgerRangeIterator {
+
         final String path;
+
         final int level;
 
         // Always non-null
         final Iterator<String> thisLevelIterator;
+
         // non-null iff nextLevelIterator.hasNext() is true
         LedgerManager.LedgerRangeIterator nextLevelIterator;
 
@@ -140,43 +118,18 @@ class LongHierarchicalLedgerRangeIterator implements LedgerManager.LedgerRangeIt
             advance();
         }
 
-        /**
-         * Resolves the difference between cases 1 and 2 after nextLevelIterator is exhausted.
-         * Pre-condition: nextLevelIterator == null, thisLevelIterator != null
-         * Post-condition: nextLevelIterator == null && !thisLevelIterator.hasNext() OR
-         *                 nextLevelIterator.hasNext() == true and nextLevelIterator.next()
-         *                 yields the next result of next()
-         * @throws IOException Exception representing error
-         */
         void advance() throws IOException {
-            while (thisLevelIterator.hasNext()) {
-                String node = thisLevelIterator.next();
-                if (level == 0 && !isLedgerParentNode(node)) {
-                    continue;
-                }
-                LedgerManager.LedgerRangeIterator nextIterator = level < 3
-                        ? new InnerIterator(path + "/" + node, level + 1)
-                        : new LeafIterator(path + "/" + node);
-                if (nextIterator.hasNext()) {
-                    nextLevelIterator = nextIterator;
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean hasNext() throws IOException {
-            return nextLevelIterator != null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public LedgerManager.LedgerRange next() throws IOException {
-            LedgerManager.LedgerRange ret = nextLevelIterator.next();
-            if (!nextLevelIterator.hasNext()) {
-                nextLevelIterator = null;
-                advance();
-            }
-            return ret;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -188,23 +141,15 @@ class LongHierarchicalLedgerRangeIterator implements LedgerManager.LedgerRangeIt
 
     @Override
     public synchronized boolean hasNext() throws IOException {
-        bootstrap();
-        return rootIterator.hasNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized LedgerManager.LedgerRange next() throws IOException {
-        bootstrap();
-        return rootIterator.next();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * whether the child of ledgersRootPath is a top level parent znode for
-     * ledgers (in HierarchicalLedgerManager) or znode of a ledger (in
-     * FlatLedgerManager).
-     *
-     */
     public boolean isLedgerParentNode(String path) {
-        return path.matches(StringUtils.LONGHIERARCHICAL_LEDGER_PARENT_NODE_REGEX);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

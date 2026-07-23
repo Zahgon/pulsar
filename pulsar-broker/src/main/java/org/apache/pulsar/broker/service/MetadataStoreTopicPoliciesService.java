@@ -48,124 +48,55 @@ import org.jspecify.annotations.Nullable;
 public class MetadataStoreTopicPoliciesService implements TopicPoliciesService {
 
     public static final String GLOBAL_POLICIES_ROOT = "/admin/topic-policies/global";
+
     public static final String LOCAL_POLICIES_ROOT = "/admin/topic-policies/local";
 
     private final AtomicBoolean closed = new AtomicBoolean(false);
+
     private final Map<TopicName, List<TopicPolicyListener>> listeners = new ConcurrentHashMap<>();
+
     private MetadataCache<TopicPolicies> localPoliciesCache;
+
     private MetadataCache<TopicPolicies> globalPoliciesCache;
 
     @Override
     public void start(PulsarService pulsar) {
-        MetadataStore localStore = pulsar.getLocalMetadataStore();
-        MetadataStore configurationStore = pulsar.getConfigurationMetadataStore();
-        this.localPoliciesCache = localStore.getMetadataCache(TopicPolicies.class);
-        this.globalPoliciesCache = configurationStore.getMetadataCache(TopicPolicies.class);
-        localStore.registerListener(notification -> handleNotification(notification, false));
-        configurationStore.registerListener(notification -> handleNotification(notification, true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName) {
-        return deleteTopicPoliciesAsync(topicName, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName,
-                                                            boolean keepGlobalPoliciesAfterDeleting) {
-        TopicName partitionedTopicName = normalizeTopicName(topicName);
-        if (NamespaceService.isHeartbeatNamespace(partitionedTopicName.getNamespaceObject())) {
-            return CompletableFuture.completedFuture(null);
-        }
-        if (closed.get()) {
-            return CompletableFuture.failedFuture(new BrokerServiceException(getClass().getName() + " is closed."));
-        }
-        CompletableFuture<Void> deleteLocal =
-                deleteIfExists(localPoliciesCache, pathFor(partitionedTopicName, false));
-        if (keepGlobalPoliciesAfterDeleting) {
-            return deleteLocal;
-        }
-        CompletableFuture<Void> deleteGlobal =
-                deleteIfExists(globalPoliciesCache, pathFor(partitionedTopicName, true));
-        return CompletableFuture.allOf(deleteLocal, deleteGlobal);
+    public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName, boolean keepGlobalPoliciesAfterDeleting) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, boolean isGlobalPolicy,
-                                                            boolean skipUpdateWhenTopicPolicyDoesntExist,
-                                                            Consumer<TopicPolicies> policyUpdater) {
-        TopicName partitionedTopicName = normalizeTopicName(topicName);
-        if (NamespaceService.isHeartbeatNamespace(partitionedTopicName.getNamespaceObject())) {
-            return CompletableFuture.failedFuture(new BrokerServiceException.NotAllowedException(
-                    "Not allowed to update topic policy for the heartbeat topic"));
-        }
-        if (closed.get()) {
-            return CompletableFuture.failedFuture(new BrokerServiceException(getClass().getName() + " is closed."));
-        }
-        MetadataCache<TopicPolicies> cache = cache(isGlobalPolicy);
-        String path = pathFor(partitionedTopicName, isGlobalPolicy);
-        CompletableFuture<TopicPolicies> updateFuture;
-        if (skipUpdateWhenTopicPolicyDoesntExist) {
-            updateFuture = cache.readModifyUpdate(path,
-                    current -> updatePolicies(Optional.of(current), isGlobalPolicy, policyUpdater));
-        } else {
-            updateFuture = cache.readModifyUpdateOrCreate(path,
-                    current -> updatePolicies(current, isGlobalPolicy, policyUpdater));
-        }
-        return updateFuture.thenAccept(__ -> { }).exceptionally(error -> {
-            if (skipUpdateWhenTopicPolicyDoesntExist
-                    && FutureUtil.unwrapCompletionException(error) instanceof NotFoundException) {
-                return null;
-            }
-            throw FutureUtil.wrapToCompletionException(error);
-        });
+    public CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, boolean isGlobalPolicy, boolean skipUpdateWhenTopicPolicyDoesntExist, Consumer<TopicPolicies> policyUpdater) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Optional<TopicPolicies>> getTopicPoliciesAsync(TopicName topicName, GetType type) {
-        TopicName partitionedTopicName = normalizeTopicName(topicName);
-        if (NamespaceService.isHeartbeatNamespace(partitionedTopicName.getNamespaceObject())) {
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-        if (closed.get()) {
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-        boolean global = type == GetType.GLOBAL_ONLY;
-        return cache(global).get(pathFor(partitionedTopicName, global))
-                .thenApply(policies -> policies.map(policy -> cloneWithScope(policy, global)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean registerListener(TopicName topicName, TopicPolicyListener listener) {
-        listeners.compute(normalizeTopicName(topicName), (__, topicListeners) -> {
-            if (topicListeners == null) {
-                topicListeners = new CopyOnWriteArrayList<>();
-            }
-            topicListeners.add(listener);
-            return topicListeners;
-        });
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void unregisterListener(TopicName topicName, TopicPolicyListener listener) {
-        listeners.computeIfPresent(normalizeTopicName(topicName), (__, topicListeners) -> {
-            topicListeners.remove(listener);
-            return topicListeners.isEmpty() ? null : topicListeners;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (closed.compareAndSet(false, true)) {
-            listeners.clear();
-            if (localPoliciesCache != null) {
-                localPoliciesCache.invalidateAll();
-            }
-            if (globalPoliciesCache != null) {
-                globalPoliciesCache.invalidateAll();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private MetadataCache<TopicPolicies> cache(boolean isGlobalPolicy) {
@@ -182,9 +113,7 @@ public class MetadataStoreTopicPoliciesService implements TopicPoliciesService {
         });
     }
 
-    private static TopicPolicies updatePolicies(Optional<TopicPolicies> currentPolicies,
-                                                boolean isGlobalPolicy,
-                                                Consumer<TopicPolicies> policyUpdater) {
+    private static TopicPolicies updatePolicies(Optional<TopicPolicies> currentPolicies, boolean isGlobalPolicy, Consumer<TopicPolicies> policyUpdater) {
         TopicPolicies policies = currentPolicies.map(TopicPolicies::clone).orElseGet(TopicPolicies::new);
         policies.setIsGlobal(isGlobalPolicy);
         policyUpdater.accept(policies);
@@ -192,10 +121,7 @@ public class MetadataStoreTopicPoliciesService implements TopicPoliciesService {
     }
 
     private void handleNotification(Notification notification, boolean isGlobalPolicy) {
-        if (closed.get()
-                || (notification.getType() != NotificationType.Created
-                && notification.getType() != NotificationType.Modified
-                && notification.getType() != NotificationType.Deleted)) {
+        if (closed.get() || (notification.getType() != NotificationType.Created && notification.getType() != NotificationType.Modified && notification.getType() != NotificationType.Deleted)) {
             return;
         }
         String path = notification.getPath();
@@ -215,8 +141,7 @@ public class MetadataStoreTopicPoliciesService implements TopicPoliciesService {
                 log.warn("[{}] Failed to refresh topic policies after metadata notification", path, error);
                 return;
             }
-            notifyListeners(topicName.get(),
-                    policies.map(policy -> cloneWithScope(policy, isGlobalPolicy)).orElse(null));
+            notifyListeners(topicName.get(), policies.map(policy -> cloneWithScope(policy, isGlobalPolicy)).orElse(null));
         });
     }
 
@@ -245,22 +170,13 @@ public class MetadataStoreTopicPoliciesService implements TopicPoliciesService {
     }
 
     @VisibleForTesting
-    public CompletableFuture<Optional<TopicPolicies>> getTopicPoliciesDirectFromStore(TopicName topicName,
-                                                                                      boolean isGlobal) {
-        String path = pathFor(topicName, isGlobal);
-        MetadataCache<TopicPolicies> c = cache(isGlobal);
-        c.invalidate(path);
-        return c.get(path).thenApply(opt -> opt.map(p -> cloneWithScope(p, isGlobal)));
+    public CompletableFuture<Optional<TopicPolicies>> getTopicPoliciesDirectFromStore(TopicName topicName, boolean isGlobal) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     static String pathFor(TopicName topicName, boolean isGlobalPolicy) {
-        TopicName partitionedTopicName = normalizeTopicName(topicName);
-        return (isGlobalPolicy ? GLOBAL_POLICIES_ROOT : LOCAL_POLICIES_ROOT)
-                + "/" + partitionedTopicName.getTenant()
-                + "/" + partitionedTopicName.getNamespacePortion()
-                + "/" + partitionedTopicName.getDomain()
-                + "/" + partitionedTopicName.getEncodedLocalName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting

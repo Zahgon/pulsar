@@ -42,26 +42,21 @@ public class KafkaSchemaWrappedSchema implements Schema<byte[]>, Serializable {
         Map<String, String> props = new HashMap<>();
         boolean isJsonConverter = converter instanceof JsonConverter;
         props.put(GenericAvroSchema.OFFSET_PROP, isJsonConverter ? "0" : "5");
-        this.schemaInfo = SchemaInfo.builder()
-                .name(isJsonConverter ? "KafKaJson" : "KafkaAvro")
-                .type(isJsonConverter ? SchemaType.JSON : SchemaType.AVRO)
-                .schema(schema.toString().getBytes(StandardCharsets.UTF_8))
-                .properties(props)
-                .build();
+        this.schemaInfo = SchemaInfo.builder().name(isJsonConverter ? "KafKaJson" : "KafkaAvro").type(isJsonConverter ? SchemaType.JSON : SchemaType.AVRO).schema(schema.toString().getBytes(StandardCharsets.UTF_8)).properties(props).build();
     }
 
     @Override
     public byte[] encode(byte[] data) {
-        return data;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return schemaInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<byte[]> clone() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -31,57 +31,42 @@ public class OpenTelemetryTransactionCoordinatorStats implements AutoCloseable {
     //           'pulsar_txn_timeout_total',
     //           'pulsar_txn_active_count']
     public static final String TRANSACTION_COUNTER = "pulsar.broker.transaction.coordinator.transaction.count";
+
     private final ObservableLongMeasurement transactionCounter;
 
     // Replaces pulsar_txn_append_log_total
     public static final String APPEND_LOG_COUNTER = "pulsar.broker.transaction.coordinator.append.log.count";
+
     private final ObservableLongMeasurement appendLogCounter;
 
     private final BatchCallback batchCallback;
 
     public OpenTelemetryTransactionCoordinatorStats(PulsarService pulsar) {
         var meter = pulsar.getOpenTelemetry().getMeter();
-
-        transactionCounter = meter
-                .upDownCounterBuilder(TRANSACTION_COUNTER)
-                .setUnit("{transaction}")
-                .setDescription("The number of transactions handled by the coordinator.")
-                .buildObserver();
-
-        appendLogCounter = meter
-                .counterBuilder(APPEND_LOG_COUNTER)
-                .setUnit("{entry}")
-                .setDescription("The number of transaction metadata entries appended by the coordinator.")
-                .buildObserver();
-
+        transactionCounter = meter.upDownCounterBuilder(TRANSACTION_COUNTER).setUnit("{transaction}").setDescription("The number of transactions handled by the coordinator.").buildObserver();
+        appendLogCounter = meter.counterBuilder(APPEND_LOG_COUNTER).setUnit("{entry}").setDescription("The number of transaction metadata entries appended by the coordinator.").buildObserver();
         batchCallback = meter.batchCallback(() -> {
-                    var transactionMetadataStoreService = pulsar.getTransactionMetadataStoreService();
-                    // Avoid NPE during Pulsar shutdown.
-                    if (transactionMetadataStoreService != null) {
-                        transactionMetadataStoreService.getStores()
-                                .values()
-                                .forEach(this::recordMetricsForTransactionMetadataStore);
-                    }
-                },
-                transactionCounter,
-                appendLogCounter);
+            var transactionMetadataStoreService = pulsar.getTransactionMetadataStoreService();
+            // Avoid NPE during Pulsar shutdown.
+            if (transactionMetadataStoreService != null) {
+                transactionMetadataStoreService.getStores().values().forEach(this::recordMetricsForTransactionMetadataStore);
+            }
+        }, transactionCounter, appendLogCounter);
     }
 
     @Override
     public void close() {
-        batchCallback.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void recordMetricsForTransactionMetadataStore(TransactionMetadataStore transactionMetadataStore) {
         var attributes = transactionMetadataStore.getAttributes();
         var stats = transactionMetadataStore.getMetadataStoreStats();
-
         transactionCounter.record(stats.getAbortedCount(), attributes.getTxnAbortedAttributes());
         transactionCounter.record(stats.getActives(), attributes.getTxnActiveAttributes());
         transactionCounter.record(stats.getCommittedCount(), attributes.getTxnCommittedAttributes());
         transactionCounter.record(stats.getCreatedCount(), attributes.getTxnCreatedAttributes());
         transactionCounter.record(stats.getTimeoutCount(), attributes.getTxnTimeoutAttributes());
-
         appendLogCounter.record(stats.getAppendLogCount(), attributes.getCommonAttributes());
     }
 }

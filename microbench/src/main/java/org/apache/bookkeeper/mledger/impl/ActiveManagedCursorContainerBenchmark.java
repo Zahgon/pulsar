@@ -48,68 +48,59 @@ import org.openjdk.jmh.annotations.Warmup;
 @Measurement(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
 @Fork(1)
 public class ActiveManagedCursorContainerBenchmark {
-    @Param({"10", "100", "500"})
+
+    @Param({ "10", "100", "500" })
     private int numberOfCursors;
 
     public enum ActiveManagedCursorContainerImplType {
-        DEFAULT(ActiveManagedCursorContainerImpl::new, true),
-        NAVIGABLE_SET(ActiveManagedCursorContainerNavigableSetImpl::new, true),
-        MANAGED_CURSOR_CONTAINER(ManagedCursorContainerImpl::new, false);
+
+        DEFAULT(ActiveManagedCursorContainerImpl::new, true), NAVIGABLE_SET(ActiveManagedCursorContainerNavigableSetImpl::new, true), MANAGED_CURSOR_CONTAINER(ManagedCursorContainerImpl::new, false);
 
         private final Supplier<ActiveManagedCursorContainer> factory;
+
         private final boolean supportsGetNumberOfCursorsAtSamePositionOrBefore;
 
-        ActiveManagedCursorContainerImplType(Supplier<ActiveManagedCursorContainer> factory,
-                                             boolean supportsGetNumberOfCursorsAtSamePositionOrBefore) {
+        ActiveManagedCursorContainerImplType(Supplier<ActiveManagedCursorContainer> factory, boolean supportsGetNumberOfCursorsAtSamePositionOrBefore) {
             this.factory = factory;
             this.supportsGetNumberOfCursorsAtSamePositionOrBefore = supportsGetNumberOfCursorsAtSamePositionOrBefore;
         }
 
         public ActiveManagedCursorContainer create() {
-            return factory.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
+
     @Param
     private ActiveManagedCursorContainerImplType activeManagedCursorContainerImplType;
 
-    @Param({"0", "1", "10", "100"})
+    @Param({ "0", "1", "10", "100" })
     private int getNumberOfCursorsAtSamePositionOrBeforeRatio;
 
     private ActiveManagedCursorContainer container;
+
     private final List<MockManagedCursor> cursors = new ArrayList<>();
 
     @State(Scope.Thread)
     public static class ThreadState {
+
         // Use a fixed seed for reproducibility in benchmarks
         Random random = new Random(1);
+
         long counter = 0;
 
         public long nextCounter() {
-            return counter++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Setup(Level.Trial)
     public void setup() throws Exception {
-        if (!activeManagedCursorContainerImplType.supportsGetNumberOfCursorsAtSamePositionOrBefore
-                && getNumberOfCursorsAtSamePositionOrBeforeRatio > 0) {
-            throw new UnsupportedOperationException("Skipping getNumberOfCursorsAtSamePositionOrBeforeRatio > 0 for "
-                    + activeManagedCursorContainerImplType.name()
-                    + " as it does not support this method");
-        }
-        container = activeManagedCursorContainerImplType.create();
-        IntStream.rangeClosed(1, numberOfCursors).mapToObj(
-                        idx -> MockManagedCursor.createCursor(container, "cursor" + idx, PositionFactory.create(0,
-                                idx)))
-                .forEach(cursors::add);
-        cursors.forEach(cursor -> container.add(cursor, cursor.getReadPosition()));
-        checkState(container);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @TearDown(Level.Trial)
     public void tearDown() throws Exception {
-        // check that the state of the container is correct
-        checkState(container);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkState(ActiveManagedCursorContainer container) {
@@ -123,13 +114,13 @@ public class ActiveManagedCursorContainerBenchmark {
     @Threads(1)
     @Benchmark
     public int randomSeekingForward01(ThreadState threadState) {
-        return doRandomSeekingForward(threadState);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Threads(10)
     @Benchmark
     public int randomSeekingForward10(ThreadState threadState) {
-        return doRandomSeekingForward(threadState);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int doRandomSeekingForward(ThreadState threadState) {
@@ -140,11 +131,8 @@ public class ActiveManagedCursorContainerBenchmark {
         // seek forward by a random number of entries
         cursor.seek(cursor.getReadPosition().getPositionAfterEntries(random.nextInt(1, 100)));
         // return the number of cursors at the same position or before so that this is also part of the benchmark
-        return getNumberOfCursorsAtSamePositionOrBeforeRatio > 0
-                && counter % getNumberOfCursorsAtSamePositionOrBeforeRatio == 0
-                ? container.getNumberOfCursorsAtSamePositionOrBefore(cursor)
-                // if benchmarking this method is not enabled or the implementation does not support it,
-                // we return the entry id of the cursor's read position
-                : (int) cursor.getReadPosition().getEntryId();
+        return getNumberOfCursorsAtSamePositionOrBeforeRatio > 0 && counter % getNumberOfCursorsAtSamePositionOrBeforeRatio == 0 ? container.getNumberOfCursorsAtSamePositionOrBefore(cursor) : // if benchmarking this method is not enabled or the implementation does not support it,
+        // we return the entry id of the cursor's read position
+        (int) cursor.getReadPosition().getEntryId();
     }
 }

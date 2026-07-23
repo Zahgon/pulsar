@@ -24,129 +24,32 @@ import java.util.Map;
  * Helper methods for ConfigValidationAnnotations.
  */
 public class ConfigValidationUtils {
-    /**
-     * Returns a new NestableFieldValidator for a given class.
-     *
-     * @param cls     the Class the field should be a type of
-     * @param notNull whether or not a value of null is valid
-     * @return a NestableFieldValidator for that class
-     */
+
     public static NestableFieldValidator fv(final Class cls, final boolean notNull) {
-        return new NestableFieldValidator() {
-            @Override
-            public void validateField(String pd, String name, Object field)
-                    throws IllegalArgumentException {
-                if (field == null) {
-                    if (notNull) {
-                        throw new IllegalArgumentException("Field " + name + " must not be null");
-                    } else {
-                        return;
-                    }
-                }
-                if (!cls.isInstance(field)) {
-                    throw new IllegalArgumentException(
-                            pd + name + " must be a " + cls.getName() + ". (" + field + ")");
-                }
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a new NestableFieldValidator for a List of the given Class.
-     *
-     * @param cls     the Class of elements composing the list
-     * @param notNull whether or not a value of null is valid
-     * @return a NestableFieldValidator for a list of the given class
-     */
     public static NestableFieldValidator listFv(Class cls, boolean notNull) {
-        return listFv(fv(cls, notNull), notNull);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a new NestableFieldValidator for a List where each item is validated by validator.
-     *
-     * @param validator used to validate each item in the list
-     * @param notNull   whether or not a value of null is valid
-     * @return a NestableFieldValidator for a list with each item validated by a different validator.
-     */
-    public static NestableFieldValidator listFv(final NestableFieldValidator validator,
-                                                final boolean notNull) {
-        return new NestableFieldValidator() {
-            @Override
-            public void validateField(String pd, String name, Object field)
-                    throws IllegalArgumentException {
-
-                if (field == null) {
-                    if (notNull) {
-                        throw new IllegalArgumentException("Field " + name + " must not be null");
-                    } else {
-                        return;
-                    }
-                }
-                if (field instanceof Iterable) {
-                    for (Object e : (Iterable) field) {
-                        validator.validateField(pd + "Each element of the list ", name, e);
-                    }
-                    return;
-                }
-                throw new IllegalArgumentException(
-                        "Field " + name + " must be an Iterable but was a " + field.getClass());
-            }
-        };
+    public static NestableFieldValidator listFv(final NestableFieldValidator validator, final boolean notNull) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a new NestableFieldValidator for a Map of key to val.
-     *
-     * @param key     the Class of keys in the map
-     * @param val     the Class of values in the map
-     * @param notNull whether or not a value of null is valid
-     * @return a NestableFieldValidator for a Map of key to val
-     */
-    public static NestableFieldValidator mapFv(Class key, Class val,
-                                               boolean notNull) {
-        return mapFv(fv(key, false), fv(val, false), notNull);
+    public static NestableFieldValidator mapFv(Class key, Class val, boolean notNull) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a new NestableFieldValidator for a Map.
-     *
-     * @param key     a validator for the keys in the map
-     * @param val     a validator for the values in the map
-     * @param notNull whether or not a value of null is valid
-     * @return a NestableFieldValidator for a Map
-     */
-    public static NestableFieldValidator mapFv(final NestableFieldValidator key,
-                                               final NestableFieldValidator val, final boolean notNull) {
-        return new NestableFieldValidator() {
-            @SuppressWarnings("unchecked")
-            @Override
-            public void validateField(String pd, String name, Object field)
-                    throws IllegalArgumentException {
-                if (field == null) {
-                    if (notNull) {
-                        throw new IllegalArgumentException("Field " + name + " must not be null");
-                    } else {
-                        return;
-                    }
-                }
-                if (field instanceof Map) {
-                    for (Map.Entry<Object, Object> entry : ((Map<Object, Object>) field).entrySet()) {
-                        key.validateField("Each key of the map ", name, entry.getKey());
-                        val.validateField("Each value in the map ", name, entry.getValue());
-                    }
-                    return;
-                }
-                throw new IllegalArgumentException(
-                        "Field " + name + " must be a Map");
-            }
-        };
+    public static NestableFieldValidator mapFv(final NestableFieldValidator key, final NestableFieldValidator val, final boolean notNull) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Declares methods for validating configuration values.
      */
     public interface FieldValidator {
+
         /**
          * Validates the given field.
          *
@@ -161,9 +64,10 @@ public class ConfigValidationUtils {
      * Declares a method for validating configuration values that is nestable.
      */
     public abstract static class NestableFieldValidator implements FieldValidator {
+
         @Override
         public void validateField(String name, Object field) throws IllegalArgumentException {
-            validateField(null, name, field);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**

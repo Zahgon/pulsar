@@ -34,14 +34,12 @@ import org.testng.ITestNGMethod;
  * This is the case when running tests with maven-surefire-plugin.
  */
 abstract class BetweenTestClassesListenerAdapter implements ITestListener {
+
     private static final Logger log = LoggerFactory.getLogger(BetweenTestClassesListenerAdapter.class);
 
     @Override
     public final void onFinish(ITestContext context) {
-        List<ITestClass> testClasses =
-                Arrays.stream(context.getAllTestMethods()).map(ITestNGMethod::getTestClass).distinct()
-                        .collect(Collectors.toList());
-        onBetweenTestClasses(testClasses);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

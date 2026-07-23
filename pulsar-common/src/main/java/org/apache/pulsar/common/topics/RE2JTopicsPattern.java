@@ -21,7 +21,9 @@ package org.apache.pulsar.common.topics;
 import com.google.re2j.Pattern;
 
 class RE2JTopicsPattern implements TopicsPattern {
+
     private final String inputPattern;
+
     private final Pattern pattern;
 
     public RE2JTopicsPattern(String inputPattern, String regexWithoutTopicDomainScheme) {
@@ -31,11 +33,11 @@ class RE2JTopicsPattern implements TopicsPattern {
 
     @Override
     public boolean matches(String topicName) {
-        return pattern.matcher(topicName).matches();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String inputPattern() {
-        return inputPattern;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

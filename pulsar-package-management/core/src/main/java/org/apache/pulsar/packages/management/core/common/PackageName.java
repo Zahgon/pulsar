@@ -34,56 +34,52 @@ import java.util.concurrent.TimeUnit;
  * name is format as type://tenant/namespace/name@version.
  */
 public class PackageName {
+
     private final PackageType type;
+
     // If we use NamespaceName, that will cause an cycle reference when we use this package at pulsar service for
     // REST API handlers.
     private final String namespace;
+
     private final String tenant;
+
     private final String name;
+
     private final String version;
+
     private final String completePackageName;
+
     private final String completeName;
 
-    private static final LoadingCache<String, PackageName> cache =
-        CacheBuilder.newBuilder()
-            .maximumSize(100000)
-            .expireAfterAccess(30, TimeUnit.MINUTES)
-            .build(new CacheLoader<String, PackageName>() {
-                @Override
-                public PackageName load(String name) throws Exception {
-                    return new PackageName(name);
-                }
-            });
+    private static final LoadingCache<String, PackageName> cache = CacheBuilder.newBuilder().maximumSize(100000).expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, PackageName>() {
+
+        @Override
+        public PackageName load(String name) throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    });
 
     public static PackageName get(String type, String tenant, String namespace, String name, String version) {
-        String pkgName = type + "://" + tenant + "/" + namespace + "/" + name + "@" + version;
-        return get(pkgName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PackageName get(String type, String name, String version) {
-        String pkgName = type + "://" + name + "@" + version;
-        return get(pkgName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PackageName get(String packageName) {
-        try {
-            return cache.get(packageName);
-        } catch (ExecutionException e) {
-            throw new RuntimeException(e.getCause());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private PackageName(String packageName) {
         if (!packageName.contains("://")) {
             throw new IllegalArgumentException("Invalid package name '" + packageName + "'");
         }
-
         List<String> parts = Splitter.on("://").limit(2).splitToList(packageName);
         if (parts.size() != 2) {
             throw new IllegalArgumentException("Invalid package name '" + packageName + "'");
         }
         this.type = PackageType.getEnum(parts.get(0));
-
         String rest = parts.get(1);
         // if the package name does not contains '@', that means user does not set the version of package.
         // We will set the version to latest.
@@ -103,60 +99,48 @@ public class PackageName {
         this.name = partsWithoutVersion.get(2);
         this.version = Strings.isNullOrEmpty(parts.get(1)) ? "latest" : parts.get(1);
         this.completeName = String.format("%s/%s/%s", tenant, namespace, name);
-        this.completePackageName =
-            String.format("%s://%s/%s/%s@%s", type.toString(), tenant, namespace, name, version);
+        this.completePackageName = String.format("%s://%s/%s/%s@%s", type.toString(), tenant, namespace, name, version);
     }
 
     public PackageType getPkgType() {
-        return this.type;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getTenant() {
-        return this.tenant;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getNamespace() {
-        return this.namespace;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getVersion() {
-        return this.version;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getName() {
-        return this.name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getCompleteName() {
-        return this.completeName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String toString() {
-        return completePackageName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String toRestPath() {
-        return String.format("%s/%s/%s/%s/%s", type, tenant, namespace, name, version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-
-        PackageName another = (PackageName) obj;
-        return another.type.equals(this.type)
-            && another.completeName.equals(this.completeName)
-            && another.version.equals(this.version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(type, namespace, tenant, name, version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

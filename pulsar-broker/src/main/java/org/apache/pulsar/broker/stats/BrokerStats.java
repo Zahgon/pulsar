@@ -21,15 +21,15 @@ package org.apache.pulsar.broker.stats;
 public class BrokerStats extends NamespaceStats {
 
     public long bundleCount;
+
     public long topics;
+
     public BrokerStats(int ratePeriodInSeconds) {
         super(ratePeriodInSeconds);
     }
 
     @Override
     public void reset() {
-        super.reset();
-        bundleCount = 0;
-        topics = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

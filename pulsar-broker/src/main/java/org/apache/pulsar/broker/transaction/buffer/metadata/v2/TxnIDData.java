@@ -27,6 +27,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TxnIDData {
+
     /*
      * The most significant 64 bits of this TxnID.
      *
@@ -43,21 +44,16 @@ public class TxnIDData {
 
     @Override
     public String toString() {
-        return "(" + mostSigBits + "," + leastSigBits + ")";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(mostSigBits, leastSigBits);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof TxnIDData other) {
-            return mostSigBits == other.mostSigBits
-                    && leastSigBits == other.leastSigBits;
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

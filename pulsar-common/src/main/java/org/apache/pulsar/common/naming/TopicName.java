@@ -34,6 +34,7 @@ import org.apache.pulsar.common.util.Codec;
 public class TopicName implements ServiceUnitId {
 
     public static final String PUBLIC_TENANT = "public";
+
     public static final String DEFAULT_NAMESPACE = "default";
 
     public static final String PARTITIONED_TOPIC_SUFFIX = "-partition-";
@@ -41,8 +42,11 @@ public class TopicName implements ServiceUnitId {
     private final String completeTopicName;
 
     private final TopicDomain domain;
+
     private final String tenant;
+
     private final String namespacePortion;
+
     private final String localName;
 
     private final NamespaceName namespaceName;
@@ -52,61 +56,35 @@ public class TopicName implements ServiceUnitId {
     private static final ConcurrentHashMap<String, TopicName> cache = new ConcurrentHashMap<>();
 
     public static void clearIfReachedMaxCapacity(int maxCapacity) {
-        if (maxCapacity < 0) {
-            // Unlimited cache.
-            return;
-        }
-        if (cache.size() > maxCapacity) {
-            cache.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TopicName get(String domain, NamespaceName namespaceName, String topic) {
-        String name = domain + "://" + namespaceName.toString() + '/' + topic;
-        return TopicName.get(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TopicName get(String domain, String tenant, String namespace, String topic) {
-        String name = domain + "://" + tenant + '/' + namespace + '/' + topic;
-        return TopicName.get(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TopicName get(String topic) {
-        // Fast path: already cached — single volatile read, no lock.
-        TopicName tp = cache.get(topic);
-        if (tp != null) {
-            return tp;
-        }
-        // Use get()+put() instead of computeIfAbsent() to keep construction outside the bin-lock.
-        // Duplicate instances from racing threads are safe to discard since TopicName is immutable.
-        TopicName newTp = new TopicName(topic);
-        TopicName existing = cache.put(topic, newTp);
-        return existing != null ? existing : newTp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TopicName getPartitionedTopicName(String topic) {
-        TopicName topicName = TopicName.get(topic);
-        if (topicName.isPartitioned()) {
-            return TopicName.get(topicName.getPartitionedTopicName());
-        }
-        return topicName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isValid(String topic) {
-        try {
-            get(topic);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getPartitionPattern(String topic) {
-        return "^" + Pattern.quote(get(topic).getPartitionedTopicName().toString()) + "-partition-[0-9]+$";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getPattern(String topic) {
-        return "^" + Pattern.quote(get(topic).getPartitionedTopicName().toString()) + "$";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressFBWarnings("DCN_NULLPOINTER_EXCEPTION")
@@ -130,19 +108,14 @@ public class TopicName implements ServiceUnitId {
                     this.namespacePortion = DEFAULT_NAMESPACE;
                     this.localName = parts.get(0);
                 } else {
-                    throw new IllegalArgumentException(
-                        "Invalid short topic name '" + completeTopicName + "', it should be in the format of "
-                        + "<tenant>/<namespace>/<topic> or <topic>");
+                    throw new IllegalArgumentException("Invalid short topic name '" + completeTopicName + "', it should be in the format of " + "<tenant>/<namespace>/<topic> or <topic>");
                 }
                 this.completeTopicName = domain.name() + "://" + tenant + "/" + namespacePortion + "/" + localName;
             } else {
                 // Expected format: persistent://tenant/namespace/topic
                 List<String> parts = splitBySlash(completeTopicName.substring(index + "://".length()), 4);
                 if (parts.size() == 4) {
-                    throw new IllegalArgumentException(
-                            "V1 topic names (with cluster component) are no longer supported. "
-                                    + "Please use the V2 format: '<domain>://tenant/namespace/topic'. Got: "
-                                    + completeTopicName);
+                    throw new IllegalArgumentException("V1 topic names (with cluster component) are no longer supported. " + "Please use the V2 format: '<domain>://tenant/namespace/topic'. Got: " + completeTopicName);
                 }
                 if (parts.size() == 3) {
                     this.tenant = parts.get(0);
@@ -154,12 +127,9 @@ public class TopicName implements ServiceUnitId {
                 this.completeTopicName = completeTopicName;
                 this.domain = TopicDomain.getEnum(completeTopicName.substring(0, index));
             }
-
             if (StringUtils.isBlank(localName)) {
-                throw new IllegalArgumentException(String.format("Invalid topic name: %s. Topic local name must not"
-                        + " be blank.", completeTopicName));
+                throw new IllegalArgumentException(String.format("Invalid topic name: %s. Topic local name must not" + " be blank.", completeTopicName));
             }
-
             this.partitionIndex = getPartitionIndex(localName);
             this.namespaceName = NamespaceName.get(tenant, namespacePortion);
         } catch (NullPointerException e) {
@@ -168,274 +138,108 @@ public class TopicName implements ServiceUnitId {
     }
 
     public boolean isPersistent() {
-        return TopicDomain.persistent == domain;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Extract the namespace portion out of a completeTopicName name.
-     *
-     * @return the namespace
-     */
     public String getNamespace() {
-        return namespaceName.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the namespace object that this completeTopicName belongs to.
-     *
-     * @return namespace object
-     */
     @Override
     public NamespaceName getNamespaceObject() {
-        return namespaceName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TopicDomain getDomain() {
-        return domain;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getTenant() {
-        return tenant;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getNamespacePortion() {
-        return namespacePortion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getLocalName() {
-        return localName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getEncodedLocalName() {
-        return Codec.encode(localName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TopicName getPartition(int index) {
-        if (index == -1 || this.toString().endsWith(PARTITIONED_TOPIC_SUFFIX + index)) {
-            return this;
-        }
-        String partitionName = this.toString() + PARTITIONED_TOPIC_SUFFIX + index;
-        return get(partitionName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return partition index of the completeTopicName.
-     * It returns -1 if the completeTopicName (topic) is not partitioned.
-     */
     public int getPartitionIndex() {
-        return partitionIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isPartitioned() {
-        return partitionIndex != -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * For partitions in a topic, return the base partitioned topic name.
-     * Eg:
-     * <ul>
-     *  <li><code>persistent://prop/ns/my-topic-partition-1</code> -->
-     *  <code>persistent://prop/ns/my-topic</code>
-     *  <li><code>persistent://prop/ns/my-topic</code> --> <code>persistent://prop/ns/my-topic</code>
-     * </ul>
-     */
     public String getPartitionedTopicName() {
-        if (isPartitioned()) {
-            return completeTopicName.substring(0, completeTopicName.lastIndexOf("-partition-"));
-        } else {
-            return completeTopicName;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return partition index of the completeTopicName.
-     * It returns -1 if the completeTopicName (topic) is not partitioned.
-     */
     public static int getPartitionIndex(String topic) {
-        int partitionIndex = -1;
-        if (topic.contains(PARTITIONED_TOPIC_SUFFIX)) {
-            try {
-                String idx = StringUtils.substringAfterLast(topic, PARTITIONED_TOPIC_SUFFIX);
-                partitionIndex = Integer.parseInt(idx);
-                if (partitionIndex < 0) {
-                    // for the "topic-partition--1"
-                    partitionIndex = -1;
-                } else if (StringUtils.length(idx) != String.valueOf(partitionIndex).length()) {
-                    // for the "topic-partition-01"
-                    partitionIndex = -1;
-                }
-            } catch (NumberFormatException nfe) {
-                // ignore exception
-            }
-        }
-
-        return partitionIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * A helper method to get a partition name of a topic in String.
-     * @return topic + "-partition-" + partition.
-     */
     public static String getTopicPartitionNameString(String topic, int partitionIndex) {
-        return topic + PARTITIONED_TOPIC_SUFFIX + partitionIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the http rest path for use in the admin web service.
-     * Eg:
-     *   * "persistent/my-tenant/my-namespace/my-topic"
-     *   * "non-persistent/my-tenant/my-namespace/my-topic"
-     *
-     * @return topic rest path
-     */
     public String getRestPath() {
-        return getRestPath(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getRestPath(boolean includeDomain) {
-        String domainName = includeDomain ? domain + "/" : "";
-        return String.format("%s%s/%s/%s", domainName, tenant, namespacePortion, getEncodedLocalName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the name of the persistence resource associated with the completeTopicName.
-     *
-     * @return the relative path to be used in persistence
-     */
     public String getPersistenceNamingEncoding() {
-        // The convention is: domain://tenant/namespace/topic
-        // We want to persist in the order: tenant/namespace/domain/topic
-        return String.format("%s/%s/%s/%s", tenant, namespacePortion, domain, getEncodedLocalName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get topic full name from managedLedgerName.
-     *
-     * @return the topic full name, format -> domain://tenant/namespace/topic
-     */
     public static String fromPersistenceNamingEncoding(String mlName) {
-        // The managedLedgerName convention is: tenant/namespace/domain/topic
-        // We want to transform to topic full name in the order: domain://tenant/namespace/topic
-        if (mlName == null || mlName.length() == 0) {
-            return mlName;
-        }
-        List<String> parts = Splitter.on("/").splitToList(mlName);
-        String tenant;
-        String namespacePortion;
-        String domain;
-        String localName;
-        if (parts.size() == 4) {
-            tenant = parts.get(0);
-            namespacePortion = parts.get(1);
-            domain = parts.get(2);
-            localName = Codec.decode(parts.get(3));
-            return String.format("%s://%s/%s/%s", domain, tenant, namespacePortion, localName);
-        } else if (parts.size() == 5) {
-            // Legacy V1 managed ledger name: tenant/cluster/namespace/domain/topic
-            // Convert to V2 format, dropping the cluster component
-            tenant = parts.get(0);
-            // parts.get(1) is the cluster, which we drop
-            namespacePortion = parts.get(2);
-            domain = parts.get(3);
-            localName = Codec.decode(parts.get(4));
-            return String.format("%s://%s/%s/%s", domain, tenant, namespacePortion, localName);
-        } else {
-            throw new IllegalArgumentException("Invalid managedLedger name: " + mlName);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a string suitable for completeTopicName lookup.
-     *
-     * <p>Example:
-     *
-     * <p>persistent://tenant/namespace/completeTopicName ->
-     *   persistent/tenant/namespace/completeTopicName
-     *
-     * @return
-     */
     public String getLookupName() {
-        return String.format("%s/%s/%s/%s", domain, tenant, namespacePortion, getEncodedLocalName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getSchemaName() {
-        return getTenant()
-            + "/" + getNamespacePortion()
-            + "/" + TopicName.get(getPartitionedTopicName()).getEncodedLocalName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return completeTopicName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof TopicName) {
-            TopicName other = (TopicName) obj;
-            return Objects.equals(completeTopicName, other.completeTopicName);
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return completeTopicName.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean includes(TopicName otherTopicName) {
-        return this.equals(otherTopicName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert a topic name to a full topic name.
-     * In Pulsar, a full topic name is "<domain>://<tenant>/<namespace>/<local-topic>".
-     * For convenience, clients can pass a short topic name:
-     * - "<local-topic>", which represents "persistent://public/default/<local-topic>"
-     * - "<tenant>/<namespace>/<local-topic>", which represents "persistent://<tenant>/<namespace>/<local-topic>"
-     *
-     * @param topic the topic name from client
-     * @return the full topic name.
-     */
     public static String toFullTopicName(String topic) {
-        final int index = topic.indexOf("://");
-        if (index >= 0) {
-            TopicDomain.getEnum(topic.substring(0, index));
-            final List<String> parts = splitBySlash(topic.substring(index + "://".length()), 4);
-            if (parts.size() == 4) {
-                throw new IllegalArgumentException(
-                        "V1 topic names (with cluster component) are no longer supported. "
-                        + "Please use the V2 format: '<domain>://tenant/namespace/topic'. Got: " + topic);
-            }
-            if (parts.size() != 3) {
-                throw new IllegalArgumentException(topic + " is invalid. "
-                    + "Expected format: '<domain>://tenant/namespace/topic'");
-            }
-            NamespaceName.validateNamespaceName(parts.get(0), parts.get(1));
-            if (StringUtils.isBlank(parts.get(2))) {
-                throw new IllegalArgumentException(topic + " has blank local topic");
-            }
-            return topic; // it's a valid full topic name
-        } else {
-            List<String> parts = splitBySlash(topic, 0);
-            if (parts.size() != 1 && parts.size() != 3) {
-                throw new IllegalArgumentException(topic + " is invalid");
-            }
-            if (parts.size() == 1) {
-                if (StringUtils.isBlank(parts.get(0))) {
-                    throw new IllegalArgumentException(topic + " has blank local topic");
-                }
-                return "persistent://public/default/" + parts.get(0);
-            } else {
-                NamespaceName.validateNamespaceName(parts.get(0), parts.get(1));
-                if (StringUtils.isBlank(parts.get(2))) {
-                    throw new IllegalArgumentException(topic + " has blank local topic");
-                }
-                return "persistent://" + topic;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static List<String> splitBySlash(String topic, int limit) {

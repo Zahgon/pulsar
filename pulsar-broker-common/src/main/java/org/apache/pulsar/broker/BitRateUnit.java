@@ -21,155 +21,162 @@ package org.apache.pulsar.broker;
 public enum BitRateUnit {
 
     Bit {
+
         public double toBit(double bitRate) {
-            return bitRate;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toKilobit(double bitRate) {
-            return bitRate / C0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toMegabit(double bitRate) {
-            return bitRate / Math.pow(C0, 2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toGigabit(double bitRate) {
-            return bitRate / Math.pow(C0, 3);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toByte(double bitRate) {
-            return bitRate / C1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double convert(double bitRate, BitRateUnit bitRateUnit) {
-            return bitRateUnit.toBit(bitRate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
-    Kilobit {
+    }
+    , Kilobit {
+
         public double toBit(double bitRate) {
-            return bitRate * C0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toKilobit(double bitRate) {
-            return bitRate;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toMegabit(double bitRate) {
-            return bitRate / C0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toGigabit(double bitRate) {
-            return bitRate / Math.pow(C0, 2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toByte(double bitRate) {
-            return bitRate * C0 / C1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double convert(double bitRate, BitRateUnit bitRateUnit) {
-            return bitRateUnit.toKilobit(bitRate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
-    Megabit {
+    }
+    , Megabit {
+
         public double toBit(double bitRate) {
-            return bitRate * Math.pow(C0, 2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toKilobit(double bitRate) {
-            return bitRate * C0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toMegabit(double bitRate) {
-            return bitRate;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toGigabit(double bitRate) {
-            return bitRate / C0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toByte(double bitRate) {
-            return bitRate * Math.pow(C0, 2) / C1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double convert(double bitRate, BitRateUnit bitRateUnit) {
-            return bitRateUnit.toMegabit(bitRate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
-    Gigabit {
+    }
+    , Gigabit {
+
         public double toBit(double bitRate) {
-            return bitRate * Math.pow(C0, 3);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toKilobit(double bitRate) {
-            return bitRate * Math.pow(C0, 2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toMegabit(double bitRate) {
-            return bitRate * C0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toGigabit(double bitRate) {
-            return bitRate;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toByte(double bitRate) {
-            return bitRate * Math.pow(C0, 3) / C1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double convert(double bitRate, BitRateUnit bitRateUnit) {
-            return bitRateUnit.toGigabit(bitRate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
-    Byte {
+    }
+    , Byte {
+
         public double toBit(double bitRate) {
-            return bitRate * C1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toKilobit(double bitRate) {
-            return bitRate * C1 / C0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toMegabit(double bitRate) {
-            return bitRate * C1 / Math.pow(C0, 2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toGigabit(double bitRate) {
-            return bitRate * C1 / Math.pow(C0, 3);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double toByte(double bitRate) {
-            return bitRate;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double convert(double bitRate, BitRateUnit bitRateUnit) {
-            return bitRateUnit.toByte(bitRate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    };
+    }
+    ;
 
     static final int C0 = 1000;
+
     static final int C1 = 8;
 
     public double toBit(double bitRate) {
-        throw new AbstractMethodError();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double toKilobit(double bitRate) {
-        throw new AbstractMethodError();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double toMegabit(double bitRate) {
-        throw new AbstractMethodError();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double toGigabit(double bitRate) {
-        throw new AbstractMethodError();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double toByte(double bitRate) {
-        throw new AbstractMethodError();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double convert(double bitRate, BitRateUnit bitRateUnit) {
-        throw new AbstractMethodError();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

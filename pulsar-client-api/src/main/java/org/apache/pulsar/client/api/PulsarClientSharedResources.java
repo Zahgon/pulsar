@@ -57,7 +57,9 @@ import org.apache.pulsar.client.internal.DefaultImplementation;
  * @see SharedResource
  */
 public interface PulsarClientSharedResources extends AutoCloseable {
+
     enum SharedResource {
+
         // pulsar-io threadpool
         EventLoopGroup(SharedResourceType.EventLoopGroup),
         // pulsar-external-listener threadpool
@@ -80,15 +82,13 @@ public interface PulsarClientSharedResources extends AutoCloseable {
         }
 
         public SharedResourceType getType() {
-            return type;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     enum SharedResourceType {
-        EventLoopGroup,
-        ThreadPool,
-        Timer,
-        DnsResolver;
+
+        EventLoopGroup, ThreadPool, Timer, DnsResolver
     }
 
     /**
@@ -106,14 +106,8 @@ public interface PulsarClientSharedResources extends AutoCloseable {
      */
     Set<SharedResource> getSharedResources();
 
-    /**
-     * Creates a new builder for constructing instances of {@link PulsarClientSharedResources}.
-     *
-     * @return a new {@link PulsarClientSharedResourcesBuilder} which can be used to configure
-     *         and build shared resources for use across multiple PulsarClient instances.
-     */
     static PulsarClientSharedResourcesBuilder builder() {
-        return DefaultImplementation.getDefaultImplementation().newSharedResourcesBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

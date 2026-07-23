@@ -49,10 +49,13 @@ public class EntryFilterProvider implements AutoCloseable {
     static final String ENTRY_FILTER_DEFINITION_FILE = "entry_filter";
 
     private final ServiceConfiguration serviceConfiguration;
+
     @VisibleForTesting
     protected Map<String, EntryFilterMetaData> definitions;
+
     @VisibleForTesting
     protected Map<String, NarClassLoader> cachedClassLoaders;
+
     @VisibleForTesting
     protected List<EntryFilter> brokerEntryFilters;
 
@@ -63,51 +66,28 @@ public class EntryFilterProvider implements AutoCloseable {
     }
 
     protected void initializeBrokerEntryFilters() throws IOException {
-        if (!serviceConfiguration.getEntryFilterNames().isEmpty()) {
-            brokerEntryFilters = loadEntryFilters(serviceConfiguration.getEntryFilterNames());
-        } else {
-            brokerEntryFilters = Collections.emptyList();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void validateEntryFilters(String entryFilterNames) throws InvalidEntryFilterException {
-        if (StringUtils.isBlank(entryFilterNames)) {
-            return;
-        }
-        final List<String> entryFilterList = readEntryFiltersString(entryFilterNames);
-        for (String filterName : entryFilterList) {
-            EntryFilterMetaData metaData = definitions.get(filterName);
-            if (metaData == null) {
-                throw new InvalidEntryFilterException("Entry filter '" + filterName + "' not found");
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<String> readEntryFiltersString(String entryFilterNames) {
-        final List<String> entryFilterList = Arrays.stream(entryFilterNames.split(","))
-                .filter(n -> StringUtils.isNotBlank(n))
-                .toList();
+        final List<String> entryFilterList = Arrays.stream(entryFilterNames.split(",")).filter(n -> StringUtils.isNotBlank(n)).toList();
         return entryFilterList;
     }
 
-    public List<EntryFilter> loadEntryFiltersForPolicy(EntryFilters policy)
-            throws IOException {
-        final String names = policy.getEntryFilterNames();
-        if (StringUtils.isBlank(names)) {
-            return Collections.emptyList();
-        }
-        final List<String> entryFilterList = readEntryFiltersString(names);
-        return loadEntryFilters(entryFilterList);
+    public List<EntryFilter> loadEntryFiltersForPolicy(EntryFilters policy) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private List<EntryFilter> loadEntryFilters(Collection<String> entryFilterNames)
-            throws IOException {
+    private List<EntryFilter> loadEntryFilters(Collection<String> entryFilterNames) throws IOException {
         ImmutableMap.Builder<String, EntryFilter> builder = ImmutableMap.builder();
         for (String filterName : entryFilterNames) {
             EntryFilterMetaData metaData = definitions.get(filterName);
             if (null == metaData) {
-                throw new RuntimeException("No entry filter is found for name `" + filterName
-                        + "`. Available entry filters are : " + definitions.keySet());
+                throw new RuntimeException("No entry filter is found for name `" + filterName + "`. Available entry filters are : " + definitions.keySet());
             }
             final EntryFilter entryFilter = load(metaData);
             builder.put(filterName, entryFilter);
@@ -117,15 +97,13 @@ public class EntryFilterProvider implements AutoCloseable {
     }
 
     public List<EntryFilter> getBrokerEntryFilters() {
-        return brokerEntryFilters;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initialize() throws IOException {
         final String entryFiltersDirectory = serviceConfiguration.getEntryFiltersDirectory();
         Path path = Paths.get(entryFiltersDirectory).toAbsolutePath().normalize();
         log.info("Searching for entry filters in {}", path);
-
-
         if (!path.toFile().exists()) {
             log.info("Pulsar entry filters directory not found");
             definitions = Collections.emptyMap();
@@ -133,7 +111,6 @@ public class EntryFilterProvider implements AutoCloseable {
             return;
         }
         Map<String, EntryFilterMetaData> entryFilterDefinitions = new HashMap<>();
-
         cachedClassLoaders = new HashMap<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
             for (Path archive : stream) {
@@ -141,20 +118,14 @@ public class EntryFilterProvider implements AutoCloseable {
                     final NarClassLoader narClassLoader = loadNarClassLoader(archive);
                     EntryFilterDefinition def = getEntryFilterDefinition(narClassLoader);
                     log.info("Found entry filter from {} : {}", archive, def);
-
                     checkArgument(StringUtils.isNotBlank(def.getName()));
                     checkArgument(StringUtils.isNotBlank(def.getEntryFilterClass()));
-
                     EntryFilterMetaData metadata = new EntryFilterMetaData();
                     metadata.setDefinition(def);
                     metadata.setArchivePath(archive);
-
                     entryFilterDefinitions.put(def.getName(), metadata);
                 } catch (Throwable t) {
-                    log.warn("Failed to load entry filters from {}."
-                            + " It is OK however if you want to use this entry filters,"
-                            + " please make sure you put the correct entry filter NAR"
-                            + " package in the entry filter directory.", archive, t);
+                    log.warn("Failed to load entry filters from {}." + " It is OK however if you want to use this entry filters," + " please make sure you put the correct entry filter NAR" + " package in the entry filter directory.", archive, t);
                 }
             }
         }
@@ -164,48 +135,11 @@ public class EntryFilterProvider implements AutoCloseable {
 
     @VisibleForTesting
     static EntryFilterDefinition getEntryFilterDefinition(NarClassLoader ncl) throws IOException {
-        String configStr;
-
-        try {
-            configStr = ncl.getServiceDefinition(ENTRY_FILTER_DEFINITION_FILE + ".yaml");
-        } catch (NoSuchFileException e) {
-            configStr = ncl.getServiceDefinition(ENTRY_FILTER_DEFINITION_FILE + ".yml");
-        }
-
-        return ObjectMapperFactory.getYamlMapper().reader().readValue(
-                configStr, EntryFilterDefinition.class
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected EntryFilter load(EntryFilterMetaData metadata)
-            throws IOException {
-        final EntryFilterDefinition def = metadata.getDefinition();
-        if (StringUtils.isBlank(def.getEntryFilterClass())) {
-            throw new RuntimeException("Entry filter `" + def.getName() + "` does NOT provide a entry"
-                    + " filters implementation");
-        }
-        try {
-            final NarClassLoader ncl = getNarClassLoader(metadata.getArchivePath());
-            if (ncl == null) {
-                throw new RuntimeException("Entry filter `" + def.getName() + "` cannot be loaded, "
-                        + "see the broker logs for further details");
-            }
-            Class entryFilterClass = ncl.loadClass(def.getEntryFilterClass());
-            Object filter = entryFilterClass.getDeclaredConstructor().newInstance();
-            if (!(filter instanceof EntryFilter)) {
-                throw new IOException("Class " + def.getEntryFilterClass()
-                        + " does not implement entry filter interface");
-            }
-            EntryFilter pi = (EntryFilter) filter;
-            // the classloader is shared with the broker, the instance doesn't own it
-            return new EntryFilterWithClassLoader(pi, ncl, false);
-        } catch (Throwable e) {
-            if (e instanceof IOException) {
-                throw (IOException) e;
-            }
-            log.error("Failed to load class {}", metadata.getDefinition().getEntryFilterClass(), e);
-            throw new IOException(e);
-        }
+    protected EntryFilter load(EntryFilterMetaData metadata) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private NarClassLoader getNarClassLoader(Path archivePath) {
@@ -214,19 +148,14 @@ public class EntryFilterProvider implements AutoCloseable {
 
     private NarClassLoader loadNarClassLoader(Path archivePath) {
         final String absolutePath = classLoaderKey(archivePath);
-        return cachedClassLoaders
-                .computeIfAbsent(absolutePath, narFilePath -> {
-                    try {
-                        final File narFile = archivePath.toAbsolutePath().normalize().toFile();
-                        return NarClassLoaderBuilder.builder()
-                                .narFile(narFile)
-                                .parentClassLoader(EntryFilter.class.getClassLoader())
-                                .extractionDirectory(serviceConfiguration.getNarExtractionDirectory())
-                                .build();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                });
+        return cachedClassLoaders.computeIfAbsent(absolutePath, narFilePath -> {
+            try {
+                final File narFile = archivePath.toAbsolutePath().normalize().toFile();
+                return NarClassLoaderBuilder.builder().narFile(narFile).parentClassLoader(EntryFilter.class.getClassLoader()).extractionDirectory(serviceConfiguration.getNarExtractionDirectory()).build();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     private static String classLoaderKey(Path archivePath) {
@@ -235,19 +164,6 @@ public class EntryFilterProvider implements AutoCloseable {
 
     @Override
     public void close() throws Exception {
-        brokerEntryFilters.forEach((filter) -> {
-            try {
-                filter.close();
-            } catch (Throwable e) {
-                log.warn("Error shutting down entry filter {}", filter, e);
-            }
-        });
-        cachedClassLoaders.forEach((name, ncl) -> {
-            try {
-                ncl.close();
-            } catch (Throwable e) {
-                log.warn("Error closing entry filter class loader {}", name, e);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

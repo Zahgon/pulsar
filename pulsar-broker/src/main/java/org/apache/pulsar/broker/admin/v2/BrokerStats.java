@@ -41,36 +41,21 @@ public class BrokerStats extends BrokerStatsBase {
 
     @GET
     @Path("/topics")
-    @ApiOperation(
-            value = "Get all the topic stats by namespace",
-            response = OutputStream.class,
-            responseContainer = "OutputStream")
+    @ApiOperation(value = "Get all the topic stats by namespace", response = OutputStream.class, responseContainer = "OutputStream")
     // https://github.com/swagger-api/swagger-ui/issues/558
     // map
     // support
     // missing
     @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission") })
     public StreamingOutput getTopics2() throws Exception {
-        return super.getTopics2();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/broker-resource-availability/{tenant}/{namespace}")
-    @ApiOperation(value = "Broker availability report", notes = "This API gives the current broker availability in "
-            + "percent, each resource percentage usage is calculated and then"
-            + "sum of all of the resource usage percent is called broker-resource-availability"
-            + "<br/><br/>THIS API IS ONLY FOR USE BY TESTING FOR CONFIRMING NAMESPACE ALLOCATION ALGORITHM",
-            response = ResourceUnit.class, responseContainer = "Map")
-    @ApiResponses(value = {
-            @ApiResponse(code = 200, message = "Returns broker resource availability as Map<Long, List<ResourceUnit>>."
-                    + "Since `ResourceUnit` is an interface, its specific content is not determinable via class "
-                    + "reflection. Refer to the source code or interface tests for detailed type definitions.",
-            response = Map.class),
-            @ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 409, message = "Load-manager doesn't support operation") })
-    public Map<Long, Collection<ResourceUnit>> getBrokerResourceAvailability(@PathParam("tenant") String tenant,
-        @PathParam("namespace") String namespace) {
-        validateNamespaceName(tenant, namespace);
-        return internalBrokerResourceAvailability(namespaceName);
+    @ApiOperation(value = "Broker availability report", notes = "This API gives the current broker availability in " + "percent, each resource percentage usage is calculated and then" + "sum of all of the resource usage percent is called broker-resource-availability" + "<br/><br/>THIS API IS ONLY FOR USE BY TESTING FOR CONFIRMING NAMESPACE ALLOCATION ALGORITHM", response = ResourceUnit.class, responseContainer = "Map")
+    @ApiResponses(value = { @ApiResponse(code = 200, message = "Returns broker resource availability as Map<Long, List<ResourceUnit>>." + "Since `ResourceUnit` is an interface, its specific content is not determinable via class " + "reflection. Refer to the source code or interface tests for detailed type definitions.", response = Map.class), @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 409, message = "Load-manager doesn't support operation") })
+    public Map<Long, Collection<ResourceUnit>> getBrokerResourceAvailability(@PathParam("tenant") String tenant, @PathParam("namespace") String namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

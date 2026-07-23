@@ -43,37 +43,17 @@ public class DisableDebugHttpMethodFilter implements Filter {
     }
 
     @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
-        HttpServletResponse httpResponse = (HttpServletResponse) response;
-
-        if (this.serviceConfiguration.isDisableHttpDebugMethods()) {
-            if ("TRACE".equalsIgnoreCase(httpRequest.getMethod())) {
-                // TRACE is not allowed
-                httpResponse.setStatus(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
-
-                log.info("[{}] Rejected HTTP request using TRACE Method", request.getRemoteAddr());
-                return;
-            } else if ("TRACK".equalsIgnoreCase(httpRequest.getMethod())) {
-                // TRACK is not allowed
-                httpResponse.setStatus(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
-
-                log.info("[{}] Rejected HTTP request using TRACK Method", request.getRemoteAddr());
-                return;
-            }
-        }
-
-        chain.doFilter(request, response);
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init(FilterConfig arg) throws ServletException {
-        // No init necessary.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void destroy() {
-        // No state to clean up.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -29,28 +29,11 @@ import org.apache.pulsar.functions.api.Function;
 /**
  * Example function that uses the built in publish function in the context
  * to publish to a desired topic based on config and setting various message configurations to be passed along.
- *
  */
 public class TypedMessageBuilderPublish implements Function<String, Void> {
+
     @Override
     public Void process(String input, Context context) {
-        String publishTopic = (String) context.getUserConfigValueOrDefault("publish-topic", "publishtopic");
-        String output = String.format("%s!", input);
-
-        Map<String, String> properties = new HashMap<>();
-        properties.put("input_topic", context.getCurrentRecord().getTopicName().get());
-        properties.putAll(context.getCurrentRecord().getProperties());
-
-        try {
-            TypedMessageBuilder messageBuilder = context.newOutputMessage(publishTopic, Schema.STRING).
-                    value(output).properties(properties);
-            if (context.getCurrentRecord().getKey().isPresent()) {
-                messageBuilder.key(context.getCurrentRecord().getKey().get());
-            }
-            messageBuilder.eventTime(System.currentTimeMillis()).sendAsync();
-        } catch (PulsarClientException e) {
-            context.getLogger().error(e.toString());
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

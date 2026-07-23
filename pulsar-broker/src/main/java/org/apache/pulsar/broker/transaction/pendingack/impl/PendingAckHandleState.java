@@ -29,49 +29,44 @@ public abstract class PendingAckHandleState {
      * The state of the pending ack handle {@link PendingAckHandleState}.
      */
     public enum State {
-        None,
-        Initializing,
-        Ready,
-        Error,
-        Close
+
+        None, Initializing, Ready, Error, Close
     }
 
-    private static final AtomicReferenceFieldUpdater<PendingAckHandleState, State> STATE_UPDATER =
-            AtomicReferenceFieldUpdater.newUpdater(PendingAckHandleState.class, State.class, "state");
+    private static final AtomicReferenceFieldUpdater<PendingAckHandleState, State> STATE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(PendingAckHandleState.class, State.class, "state");
 
     @SuppressWarnings("unused")
     protected volatile State state = null;
 
     public PendingAckHandleState(State state) {
         STATE_UPDATER.set(this, state);
-
     }
 
     protected boolean changeToReadyState() {
-        return (STATE_UPDATER.compareAndSet(this, State.Initializing, State.Ready));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToInitializingState() {
-        return STATE_UPDATER.compareAndSet(this, State.None, State.Initializing);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void changeToCloseState() {
-        STATE_UPDATER.set(this, State.Close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void changeToErrorState() {
-        STATE_UPDATER.set(this, State.Error);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean checkIfReady() {
-        return STATE_UPDATER.get(this) == State.Ready;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean checkIfClose() {
-        return STATE_UPDATER.get(this) == State.Close;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public State getState() {
-        return STATE_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

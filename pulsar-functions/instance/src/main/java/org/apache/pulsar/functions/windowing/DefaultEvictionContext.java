@@ -52,8 +52,7 @@ public class DefaultEvictionContext implements EvictionContext {
         this(referenceTime, currentCount, slidingCount, null);
     }
 
-    public DefaultEvictionContext(Long referenceTime, Long currentCount, Long slidingCount, Long
-            slidingInterval) {
+    public DefaultEvictionContext(Long referenceTime, Long currentCount, Long slidingCount, Long slidingInterval) {
         this.referenceTime = referenceTime;
         this.currentCount = currentCount;
         this.slidingCount = slidingCount;
@@ -62,21 +61,21 @@ public class DefaultEvictionContext implements EvictionContext {
 
     @Override
     public Long getReferenceTime() {
-        return referenceTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getCurrentCount() {
-        return currentCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getSlidingCount() {
-        return slidingCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getSlidingInterval() {
-        return slidingInterval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

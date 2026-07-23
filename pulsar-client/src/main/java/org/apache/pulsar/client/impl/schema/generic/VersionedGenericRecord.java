@@ -28,22 +28,21 @@ import org.apache.pulsar.client.api.schema.GenericRecord;
 abstract class VersionedGenericRecord implements GenericRecord {
 
     protected final byte[] schemaVersion;
+
     protected final List<Field> fields;
 
-    protected VersionedGenericRecord(byte[] schemaVersion,
-                                     List<Field> fields) {
+    protected VersionedGenericRecord(byte[] schemaVersion, List<Field> fields) {
         this.schemaVersion = schemaVersion;
         this.fields = fields;
     }
 
     @Override
     public byte[] getSchemaVersion() {
-        return schemaVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Field> getFields() {
-        return fields;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

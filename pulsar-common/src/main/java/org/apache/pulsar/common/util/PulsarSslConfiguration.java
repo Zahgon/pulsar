@@ -36,132 +36,65 @@ public class PulsarSslConfiguration implements Serializable, Cloneable {
 
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty(
-            name = "tlsCiphers",
-            value = "TLS ciphers to be used",
-            required = true
-    )
+    @ApiModelProperty(name = "tlsCiphers", value = "TLS ciphers to be used", required = true)
     private Set<String> tlsCiphers;
 
-    @ApiModelProperty(
-            name = "tlsProtocols",
-            value = "TLS protocols to be used",
-            required = true
-    )
+    @ApiModelProperty(name = "tlsProtocols", value = "TLS protocols to be used", required = true)
     private Set<String> tlsProtocols;
 
-    @ApiModelProperty(
-            name = "allowInsecureConnection",
-            value = "Insecure Connections are allowed",
-            required = true
-    )
+    @ApiModelProperty(name = "allowInsecureConnection", value = "Insecure Connections are allowed", required = true)
     private boolean allowInsecureConnection;
 
-    @ApiModelProperty(
-            name = "requireTrustedClientCertOnConnect",
-            value = "Require trusted client certificate on connect",
-            required = true
-    )
+    @ApiModelProperty(name = "requireTrustedClientCertOnConnect", value = "Require trusted client certificate on connect", required = true)
     private boolean requireTrustedClientCertOnConnect;
 
-    @ApiModelProperty(
-            name = "authData",
-            value = "Authentication Data Provider utilized by the Client for identification"
-    )
+    @ApiModelProperty(name = "authData", value = "Authentication Data Provider utilized by the Client for identification")
     private AuthenticationDataProvider authData;
 
-    @ApiModelProperty(
-            name = "tlsCustomParams",
-            value = "Custom Parameters required by Pulsar SSL factory plugins"
-    )
+    @ApiModelProperty(name = "tlsCustomParams", value = "Custom Parameters required by Pulsar SSL factory plugins")
     private String tlsCustomParams;
 
-    @ApiModelProperty(
-            name = "tlsProvider",
-            value = "TLS Provider to be used"
-    )
+    @ApiModelProperty(name = "tlsProvider", value = "TLS Provider to be used")
     private String tlsProvider;
 
-    @ApiModelProperty(
-            name = "tlsTrustStoreType",
-            value = "TLS Trust Store Type to be used"
-    )
+    @ApiModelProperty(name = "tlsTrustStoreType", value = "TLS Trust Store Type to be used")
     private String tlsTrustStoreType;
 
-    @ApiModelProperty(
-            name = "tlsTrustStorePath",
-            value = "TLS Trust Store Path"
-    )
+    @ApiModelProperty(name = "tlsTrustStorePath", value = "TLS Trust Store Path")
     private String tlsTrustStorePath;
 
-    @ApiModelProperty(
-            name = "tlsTrustStorePassword",
-            value = "TLS Trust Store Password"
-    )
+    @ApiModelProperty(name = "tlsTrustStorePassword", value = "TLS Trust Store Password")
     private String tlsTrustStorePassword;
 
-    @ApiModelProperty(
-            name = "tlsTrustCertsFilePath",
-            value = " TLS Trust certificates file path"
-    )
+    @ApiModelProperty(name = "tlsTrustCertsFilePath", value = " TLS Trust certificates file path")
     private String tlsTrustCertsFilePath;
 
-    @ApiModelProperty(
-            name = "tlsCertificateFilePath",
-            value = "Path for the TLS Certificate file"
-    )
+    @ApiModelProperty(name = "tlsCertificateFilePath", value = "Path for the TLS Certificate file")
     private String tlsCertificateFilePath;
 
-    @ApiModelProperty(
-            name = "tlsKeyFilePath",
-            value = "Path for TLS Private key file"
-    )
+    @ApiModelProperty(name = "tlsKeyFilePath", value = "Path for TLS Private key file")
     private String tlsKeyFilePath;
 
-    @ApiModelProperty(
-            name = "tlsKeyStoreType",
-            value = "TLS Key Store Type to be used"
-    )
+    @ApiModelProperty(name = "tlsKeyStoreType", value = "TLS Key Store Type to be used")
     private String tlsKeyStoreType;
 
-    @ApiModelProperty(
-            name = "tlsKeyStorePath",
-            value = "TLS Key Store Path"
-    )
+    @ApiModelProperty(name = "tlsKeyStorePath", value = "TLS Key Store Path")
     private String tlsKeyStorePath;
 
-    @ApiModelProperty(
-            name = "tlsKeyStorePassword",
-            value = "TLS Key Store Password"
-    )
+    @ApiModelProperty(name = "tlsKeyStorePassword", value = "TLS Key Store Password")
     private String tlsKeyStorePassword;
 
-    @ApiModelProperty(
-            name = "isTlsEnabledWithKeystore",
-            value = "TLS configuration enabled with key store configs"
-    )
+    @ApiModelProperty(name = "isTlsEnabledWithKeystore", value = "TLS configuration enabled with key store configs")
     private boolean tlsEnabledWithKeystore;
 
-    @ApiModelProperty(
-            name = "isServerMode",
-            value = "Is the SSL Configuration for a Server or Client",
-            required = true
-    )
+    @ApiModelProperty(name = "isServerMode", value = "Is the SSL Configuration for a Server or Client", required = true)
     private boolean serverMode;
 
-    @ApiModelProperty(
-            name = "isHttps",
-            value = "Is the SSL Configuration for a Http client or Server"
-    )
+    @ApiModelProperty(name = "isHttps", value = "Is the SSL Configuration for a Http client or Server")
     private boolean isHttps;
 
     @Override
     public PulsarSslConfiguration clone() {
-        try {
-            return (PulsarSslConfiguration) super.clone();
-        } catch (CloneNotSupportedException e) {
-            throw new RuntimeException("Failed to clone PulsarSslConfiguration", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -28,72 +28,57 @@ import lombok.NoArgsConstructor;
 /**
  * The namespace isolation data for a given broker.
  */
-@ApiModel(
-        value = "BrokerNamespaceIsolationData",
-        description = "The namespace isolation data for a given broker"
-)
+@ApiModel(value = "BrokerNamespaceIsolationData", description = "The namespace isolation data for a given broker")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public final class BrokerNamespaceIsolationDataImpl implements BrokerNamespaceIsolationData {
 
-    @ApiModelProperty(
-            name = "brokerName",
-            value = "The broker name",
-            example = "broker1:8080"
-    )
+    @ApiModelProperty(name = "brokerName", value = "The broker name", example = "broker1:8080")
     private String brokerName;
-    @ApiModelProperty(
-            name = "policyName",
-            value = "Policy name",
-            example = "my-policy"
-    )
+
+    @ApiModelProperty(name = "policyName", value = "Policy name", example = "my-policy")
     private String policyName;
-    @ApiModelProperty(
-            name = "isPrimary",
-            value = "Is Primary broker",
-            example = "true/false"
-    )
+
+    @ApiModelProperty(name = "isPrimary", value = "Is Primary broker", example = "true/false")
     private boolean isPrimary;
-    @ApiModelProperty(
-            name = "namespaceRegex",
-            value = "The namespace-isolation policies attached to this broker"
-    )
-    private List<String> namespaceRegex; //isolated namespace regex
+
+    @ApiModelProperty(name = "namespaceRegex", value = "The namespace-isolation policies attached to this broker")
+    private List<String> //isolated namespace regex
+    namespaceRegex;
 
     public static BrokerNamespaceIsolationDataImplBuilder builder() {
-        return new BrokerNamespaceIsolationDataImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public static class BrokerNamespaceIsolationDataImplBuilder implements BrokerNamespaceIsolationData.Builder {
+
         private String brokerName;
+
         private String policyName;
+
         private boolean isPrimary;
+
         private List<String> namespaceRegex;
 
         public BrokerNamespaceIsolationDataImplBuilder brokerName(String brokerName) {
-            this.brokerName = brokerName;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerNamespaceIsolationDataImplBuilder policyName(String policyName) {
-            this.policyName = policyName;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerNamespaceIsolationDataImplBuilder primary(boolean isPrimary) {
-            this.isPrimary = isPrimary;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerNamespaceIsolationDataImplBuilder namespaceRegex(List<String> namespaceRegex) {
-            this.namespaceRegex = namespaceRegex;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerNamespaceIsolationDataImpl build() {
-            return new BrokerNamespaceIsolationDataImpl(brokerName, policyName, isPrimary, namespaceRegex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -22,17 +22,21 @@ import java.util.Set;
 import org.apache.pulsar.client.admin.utils.ReflectionUtils;
 
 public interface TenantInfo {
+
     Set<String> getAdminRoles();
 
     Set<String> getAllowedClusters();
 
     interface Builder {
+
         Builder adminRoles(Set<String> adminRoles);
+
         Builder allowedClusters(Set<String> allowedClusters);
+
         TenantInfo build();
     }
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder("org.apache.pulsar.common.policies.data.TenantInfoImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

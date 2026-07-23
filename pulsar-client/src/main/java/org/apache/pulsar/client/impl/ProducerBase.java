@@ -38,14 +38,18 @@ import org.apache.pulsar.common.util.FutureUtil;
 public abstract class ProducerBase<T> extends HandlerState implements Producer<T> {
 
     protected final CompletableFuture<Producer<T>> producerCreatedFuture;
+
     protected final ProducerConfigurationData conf;
+
     protected final Schema<T> schema;
+
     protected final ProducerInterceptors interceptors;
+
     protected final Map<SchemaHash, byte[]> schemaCache = new ConcurrentHashMap<>();
+
     protected volatile MultiSchemaMode multiSchemaMode = MultiSchemaMode.Auto;
 
-    protected ProducerBase(PulsarClientImpl client, String topic, ProducerConfigurationData conf,
-            CompletableFuture<Producer<T>> producerCreatedFuture, Schema<T> schema, ProducerInterceptors interceptors) {
+    protected ProducerBase(PulsarClientImpl client, String topic, ProducerConfigurationData conf, CompletableFuture<Producer<T>> producerCreatedFuture, Schema<T> schema, ProducerInterceptors interceptors) {
         super(client, topic);
         this.producerCreatedFuture = producerCreatedFuture;
         this.conf = conf;
@@ -58,47 +62,36 @@ public abstract class ProducerBase<T> extends HandlerState implements Producer<T
 
     @Override
     public MessageId send(T message) throws PulsarClientException {
-        return newMessage().value(message).send();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<MessageId> sendAsync(T message) {
-        try {
-            return newMessage().value(message).sendAsync();
-        } catch (SchemaSerializationException e) {
-            return FutureUtil.failedFuture(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<MessageId> sendAsync(Message<?> message) {
-        return internalSendAsync(message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> newMessage() {
-        return new TypedMessageBuilderImpl<>(this, schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <V> TypedMessageBuilder<V> newMessage(Schema<V> schema) {
-        checkArgument(schema != null);
-        return new TypedMessageBuilderImpl<>(this, schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> newMessage(Transaction txn) {
-        checkArgument(txn instanceof TransactionImpl);
-
-
-        return new TypedMessageBuilderImpl<>(this, schema, (TransactionImpl) txn);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <V> TypedMessageBuilder<V> newMessage(Schema<V> schema,
-                                                 Transaction txn) {
-        checkArgument(txn instanceof TransactionImpl);
-        checkArgument(schema != null);
-        return new TypedMessageBuilderImpl<>(this, schema, (TransactionImpl) txn);
+    public <V> TypedMessageBuilder<V> newMessage(Schema<V> schema, Transaction txn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract CompletableFuture<MessageId> internalSendAsync(Message<?> message);
@@ -106,40 +99,19 @@ public abstract class ProducerBase<T> extends HandlerState implements Producer<T
     abstract CompletableFuture<MessageId> internalSendWithTxnAsync(Message<?> message, Transaction txn);
 
     public MessageId send(Message<?> message) throws PulsarClientException {
-        try {
-            // enqueue the message to the buffer
-            CompletableFuture<MessageId> sendFuture = internalSendAsync(message);
-
-            if (!sendFuture.isDone()) {
-                // the send request wasn't completed yet (e.g. not failing at enqueuing), then attempt to triggerFlush
-                // it out
-                triggerFlush();
-            }
-
-            return sendFuture.get();
-        } catch (Exception e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flush() throws PulsarClientException {
-        try {
-            flushAsync().get();
-        } catch (Exception e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract void triggerFlush();
 
     @Override
     public void close() throws PulsarClientException {
-        try {
-            closeAsync().get();
-        } catch (Exception e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -147,43 +119,36 @@ public abstract class ProducerBase<T> extends HandlerState implements Producer<T
 
     @Override
     public String getTopic() {
-        return topic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ProducerConfigurationData getConfiguration() {
-        return conf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Producer<T>> producerCreatedFuture() {
-        return producerCreatedFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Message<?> beforeSend(Message<?> message) {
-        if (interceptors != null) {
-            return interceptors.beforeSend(this, message);
-        } else {
-            return message;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void onSendAcknowledgement(Message<?> message, MessageId msgId, Throwable exception) {
-        if (interceptors != null) {
-            interceptors.onSendAcknowledgement(this, message, msgId, exception);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void onPartitionsChange(String topicName, int partitions) {
-        if (interceptors != null) {
-            interceptors.onPartitionsChange(topicName, partitions);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "ProducerBase{" + "topic='" + topic + '\'' + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public enum MultiSchemaMode {
+
         Auto, Enabled, Disabled
     }
 }

@@ -27,7 +27,9 @@ import org.apache.pulsar.policies.data.loadbalancer.SystemResourceUsage.Resource
 /**
  */
 public class NamespaceBundleStatsComparator implements Comparator<String>, Serializable {
+
     Map<String, NamespaceBundleStats> map;
+
     ResourceType resType;
 
     public NamespaceBundleStatsComparator(Map<String, NamespaceBundleStats> map, ResourceType resType) {
@@ -37,23 +39,6 @@ public class NamespaceBundleStatsComparator implements Comparator<String>, Seria
 
     // sort in reverse order, maximum loaded should be on top
     public int compare(String a, String b) {
-        int result = 0;
-        if (this.resType == ResourceType.CPU) {
-            result = map.get(a).compareByMsgRate(map.get(b));
-        } else if (this.resType == ResourceType.Memory) {
-            result = map.get(a).compareByTopicConnections(map.get(b));
-        } else if (this.resType == ResourceType.BandwidthIn) {
-            result = map.get(a).compareByBandwidthIn(map.get(b));
-        } else if (this.resType == ResourceType.BandwidthOut) {
-            result = map.get(a).compareByBandwidthOut(map.get(b));
-        } else {
-            result = map.get(a).compareTo(map.get(b));
-        }
-
-        if (result > 0) {
-            return -1;
-        } else {
-            return 1;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

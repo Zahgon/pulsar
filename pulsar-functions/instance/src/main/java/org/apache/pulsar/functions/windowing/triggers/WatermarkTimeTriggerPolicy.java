@@ -32,16 +32,20 @@ import org.apache.pulsar.functions.windowing.WindowManager;
  */
 @Slf4j
 public class WatermarkTimeTriggerPolicy<T> implements TriggerPolicy<T, Long> {
+
     private final long slidingIntervalMs;
+
     private final TriggerHandler handler;
+
     private final EvictionPolicy<T, ?> evictionPolicy;
+
     private final WindowManager<T> windowManager;
+
     private volatile long nextWindowEndTs;
+
     private boolean started;
 
-    public WatermarkTimeTriggerPolicy(long slidingIntervalMs, TriggerHandler handler,
-                                      EvictionPolicy<T, ?> evictionPolicy, WindowManager<T>
-                                              windowManager) {
+    public WatermarkTimeTriggerPolicy(long slidingIntervalMs, TriggerHandler handler, EvictionPolicy<T, ?> evictionPolicy, WindowManager<T> windowManager) {
         this.slidingIntervalMs = slidingIntervalMs;
         this.handler = handler;
         this.evictionPolicy = evictionPolicy;
@@ -51,24 +55,22 @@ public class WatermarkTimeTriggerPolicy<T> implements TriggerPolicy<T, Long> {
 
     @Override
     public void track(Event<T> event) {
-        if (started && event.isWatermark()) {
-            handleWaterMarkEvent(event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        // NOOP
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() {
-        started = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() {
-        // NOOP
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -100,8 +102,7 @@ public class WatermarkTimeTriggerPolicy<T> implements TriggerPolicy<T, Long> {
                 }
                 if (ts == Long.MAX_VALUE) {
                     if (log.isDebugEnabled()) {
-                        log.debug("No events to process between {} and watermark ts {}",
-                                windowEndTs, watermarkTs);
+                        log.debug("No events to process between {} and watermark ts {}", windowEndTs, watermarkTs);
                     }
                     break;
                 }
@@ -131,17 +132,16 @@ public class WatermarkTimeTriggerPolicy<T> implements TriggerPolicy<T, Long> {
 
     @Override
     public Long getState() {
-        return nextWindowEndTs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void restoreState(Long state) {
-        nextWindowEndTs = state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "WatermarkTimeTriggerPolicy{" + "slidingIntervalMs=" + slidingIntervalMs
-                + ", nextWindowEndTs=" + nextWindowEndTs + ", started=" + started + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

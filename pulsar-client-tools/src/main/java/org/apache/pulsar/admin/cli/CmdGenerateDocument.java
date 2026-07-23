@@ -53,31 +53,16 @@ public class CmdGenerateDocument extends CmdBase {
     @Command(description = "Generate document for modules")
     private class GenerateDocument extends CliCommand {
 
-        @Parameters(description = "Please specify the module name, if not, documents will be generated for all modules."
-                + "Optional modules(clusters, tenants, brokers, broker-stats, namespaces, topics, schemas, bookies,"
-                + "functions, ns-isolation-policy, resource-quotas, functions, sources, sinks)")
+        @Parameters(description = "Please specify the module name, if not, documents will be generated for all modules." + "Optional modules(clusters, tenants, brokers, broker-stats, namespaces, topics, schemas, bookies," + "functions, ns-isolation-policy, resource-quotas, functions, sources, sinks)")
         private java.util.List<String> modules;
 
         @Override
         void run() throws PulsarAdminException {
-            StringBuilder sb = new StringBuilder();
-            if (modules == null || modules.isEmpty()) {
-                pulsarAdminCommandSpec.parent().subcommands().forEach((k, v) ->
-                        this.generateDocument(sb, k, v)
-                );
-            } else {
-                modules.forEach(module -> {
-                    CommandLine commandLine = pulsarAdminCommandSpec.parent().subcommands().get(module);
-                    if (commandLine == null) {
-                        return;
-                    }
-                    this.generateDocument(sb, module, commandLine);
-                });
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private boolean needsLangSupport(String module, String subK) {
-            String[] langSupport = {"localrun", "create", "update"};
+            String[] langSupport = { "localrun", "create", "update" };
             return module.equals("functions") && Arrays.asList(langSupport).contains(subK);
         }
 
@@ -90,19 +75,15 @@ public class CmdGenerateDocument extends CmdBase {
             }
             String commandName = obj.getCommandName();
             generatedModule.add(commandName);
-
             sb.append("# ").append(module).append("\n\n");
             sb.append(getCommandDescription(obj)).append("\n");
-            sb.append("\n\n```shell\n")
-                    .append("$ pulsar-admin ").append(module).append(" subcommand")
-                    .append("\n```");
+            sb.append("\n\n```shell\n").append("$ pulsar-admin ").append(module).append(" subcommand").append("\n```");
             sb.append("\n\n");
             obj.getSubcommands().forEach((subK, subV) -> {
                 sb.append("\n\n## ").append(subK).append("\n\n");
                 sb.append(getCommandDescription(subV)).append("\n\n");
                 sb.append("**Command:**\n\n");
-                sb.append("```shell\n$ pulsar-admin ").append(module).append(" ")
-                        .append(subK).append(" options").append("\n```\n\n");
+                sb.append("```shell\n$ pulsar-admin ").append(module).append(" ").append(subK).append(" options").append("\n```\n\n");
                 List<ArgSpec> options = obj.getCommandSpec().args();
                 if (options.size() > 0) {
                     sb.append("**Options:**\n\n");
@@ -118,12 +99,9 @@ public class CmdGenerateDocument extends CmdBase {
                     if (ele.hidden() || !(ele instanceof OptionSpec)) {
                         return;
                     }
-
                     String argDescription = getArgDescription(ele);
                     String[] descriptions = argDescription.replace("\n", " ").split(" #");
-                    sb.append("| `").append(Arrays.toString(((OptionSpec) ele).names()))
-                            .append("` | ").append(descriptions[0])
-                            .append("|").append(ele.defaultValue()).append("|");
+                    sb.append("| `").append(Arrays.toString(((OptionSpec) ele).names())).append("` | ").append(descriptions[0]).append("|").append(ele.defaultValue()).append("|");
                     if (needsLangSupport(module, subK) && descriptions.length > 1) {
                         sb.append(descriptions[1]);
                     }

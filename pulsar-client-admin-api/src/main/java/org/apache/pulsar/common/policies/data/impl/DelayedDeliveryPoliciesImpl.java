@@ -30,36 +30,39 @@ import org.apache.pulsar.common.policies.data.DelayedDeliveryPolicies;
 @AllArgsConstructor
 @NoArgsConstructor
 public final class DelayedDeliveryPoliciesImpl implements DelayedDeliveryPolicies {
+
     private long tickTime;
+
     private boolean active;
+
     private long maxDeliveryDelayInMillis;
 
     public static DelayedDeliveryPoliciesImplBuilder builder() {
-        return new DelayedDeliveryPoliciesImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class DelayedDeliveryPoliciesImplBuilder implements DelayedDeliveryPolicies.Builder {
+
         private long tickTime;
+
         private boolean active;
+
         private long maxDeliveryDelayInMillis;
 
         public DelayedDeliveryPoliciesImplBuilder tickTime(long tickTime) {
-            this.tickTime = tickTime;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public DelayedDeliveryPoliciesImplBuilder active(boolean active) {
-            this.active = active;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public DelayedDeliveryPoliciesImplBuilder maxDeliveryDelayInMillis(long maxDeliveryDelayInMillis) {
-            this.maxDeliveryDelayInMillis = maxDeliveryDelayInMillis;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public DelayedDeliveryPoliciesImpl build() {
-            return new DelayedDeliveryPoliciesImpl(tickTime, active, maxDeliveryDelayInMillis);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

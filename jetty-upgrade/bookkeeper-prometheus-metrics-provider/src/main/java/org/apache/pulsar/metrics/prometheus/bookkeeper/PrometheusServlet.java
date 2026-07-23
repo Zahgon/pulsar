@@ -30,6 +30,7 @@ import javax.servlet.http.HttpServletResponse;
  * Servlet used to export metrics in prometheus text format.
  */
 public class PrometheusServlet extends HttpServlet {
+
     private static final long serialVersionUID = 1L;
 
     private final transient PrometheusMetricsProvider provider;
@@ -40,21 +41,11 @@ public class PrometheusServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.setStatus(HttpServletResponse.SC_OK);
-        resp.setContentType(TextFormat.CONTENT_TYPE_004);
-
-        Writer writer = resp.getWriter();
-        try {
-            provider.writeAllMetrics(writer);
-            writer.flush();
-        } finally {
-            writer.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        doGet(req, resp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

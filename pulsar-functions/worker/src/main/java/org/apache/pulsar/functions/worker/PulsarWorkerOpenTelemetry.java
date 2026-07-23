@@ -27,6 +27,7 @@ import org.apache.pulsar.opentelemetry.OpenTelemetryService;
 public class PulsarWorkerOpenTelemetry implements Closeable {
 
     public static final String SERVICE_NAME = "pulsar-function-worker";
+
     public static final String INSTRUMENTATION_SCOPE_NAME = "org.apache.pulsar.function_worker";
 
     private final OpenTelemetryService openTelemetryService;
@@ -35,16 +36,12 @@ public class PulsarWorkerOpenTelemetry implements Closeable {
     private final Meter meter;
 
     public PulsarWorkerOpenTelemetry(WorkerConfig workerConfig) {
-        openTelemetryService = OpenTelemetryService.builder()
-                .clusterName(workerConfig.getPulsarFunctionsCluster())
-                .serviceName(SERVICE_NAME)
-                .serviceVersion(PulsarVersion.getVersion())
-                .build();
+        openTelemetryService = OpenTelemetryService.builder().clusterName(workerConfig.getPulsarFunctionsCluster()).serviceName(SERVICE_NAME).serviceVersion(PulsarVersion.getVersion()).build();
         meter = openTelemetryService.getOpenTelemetry().getMeter(INSTRUMENTATION_SCOPE_NAME);
     }
 
     @Override
     public void close() {
-        openTelemetryService.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

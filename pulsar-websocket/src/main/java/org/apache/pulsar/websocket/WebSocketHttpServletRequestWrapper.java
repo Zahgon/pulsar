@@ -27,7 +27,9 @@ import javax.servlet.http.HttpServletRequestWrapper;
 public class WebSocketHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
     static final String HTTP_HEADER_NAME = "Authorization";
+
     static final String HTTP_HEADER_VALUE_PREFIX = "Bearer ";
+
     static final String TOKEN = "token";
 
     public WebSocketHttpServletRequestWrapper(HttpServletRequest request) {
@@ -36,16 +38,6 @@ public class WebSocketHttpServletRequestWrapper extends HttpServletRequestWrappe
 
     @Override
     public String getHeader(String name) {
-        // The browser javascript WebSocket client couldn't add the auth param to the request header, use the
-        // query param `token` to transport the auth token for the browser javascript WebSocket client.
-        if (name.equals(HTTP_HEADER_NAME)
-                && ((HttpServletRequest) getRequest()).getHeader(HTTP_HEADER_NAME) == null) {
-            String token = getRequest().getParameter(TOKEN);
-            if (token != null && !token.startsWith(HTTP_HEADER_VALUE_PREFIX)) {
-                return HTTP_HEADER_VALUE_PREFIX + token;
-            }
-            return token;
-        }
-        return super.getHeader(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

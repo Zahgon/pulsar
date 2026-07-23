@@ -30,7 +30,9 @@ import org.apache.pulsar.functions.windowing.EvictionPolicy;
 public class TimeEvictionPolicy<T> implements EvictionPolicy<T, EvictionContext> {
 
     private final long windowLength;
+
     protected volatile EvictionContext evictionContext;
+
     private long delta;
 
     /**
@@ -43,70 +45,43 @@ public class TimeEvictionPolicy<T> implements EvictionPolicy<T, EvictionContext>
         this.windowLength = windowLength;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public EvictionPolicy.Action evict(Event<T> event) {
-        long now =
-                evictionContext == null ? System.currentTimeMillis() : evictionContext.getReferenceTime();
-        long diff = now - event.getTimestamp();
-        if (diff >= (windowLength + delta)) {
-            return EvictionPolicy.Action.EXPIRE;
-        } else if (diff < 0) { // do not process events beyond current ts
-            return Action.KEEP;
-        }
-        return Action.PROCESS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void track(Event<T> event) {
-        // NOOP
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setContext(EvictionContext context) {
-        EvictionContext prevContext = evictionContext;
-        evictionContext = context;
-        // compute window length adjustment (delta) to account for time drift
-        if (context.getSlidingInterval() != null) {
-            if (prevContext == null) {
-                delta = Integer.MAX_VALUE; // consider all events for the initial window
-            } else {
-                delta = context.getReferenceTime() - prevContext.getReferenceTime()
-                        - context.getSlidingInterval();
-                if (Math.abs(delta) > 100) {
-                    log.warn(String.format("Possible clock drift or long running computation in window; "
-                            + "Previous eviction time: %s, current eviction time: %s", prevContext
-                            .getReferenceTime(), context.getReferenceTime()));
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EvictionContext getContext() {
-        return evictionContext;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        // NOOP
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EvictionContext getState() {
-        return evictionContext;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void restoreState(EvictionContext state) {
-        this.evictionContext = state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "TimeEvictionPolicy{" + "windowLength=" + windowLength + ", evictionContext="
-                + evictionContext + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

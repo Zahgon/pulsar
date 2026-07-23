@@ -49,9 +49,13 @@ import org.apache.pulsar.metadata.impl.oxia.OxiaMetadataStoreProvider;
  */
 @Slf4j
 public class MigrationCoordinator {
+
     private final MetadataStore sourceStore;
+
     private final String targetUrl;
+
     private final AsyncOxiaClient oxiaClient;
+
     private final MetadataCache<MigrationState> migrationStateCache;
 
     private static final int MAX_PENDING_OPS = 1000;
@@ -60,52 +64,19 @@ public class MigrationCoordinator {
         this.sourceStore = sourceStore;
         this.targetUrl = targetUrl;
         this.migrationStateCache = sourceStore.getMetadataCache(MigrationState.class);
-
         if (!targetUrl.startsWith("oxia://")) {
             throw new MetadataStoreException("Expected target metadata store to be Oxia");
         }
-
         this.oxiaClient = new OxiaMetadataStoreProvider().getOxiaClient(targetUrl);
     }
 
-    /**
-     * Start the migration process.
-     *
-     * @throws Exception if migration fails
-     */
     public void startMigration() throws Exception {
-        log.info("=== Starting Migration ===");
-        log.info("Source: {} (current)", sourceStore.getClass().getSimpleName());
-        log.info("Target: {}", targetUrl);
-
-        try {
-            // 1. Create migration flag
-            setInitialMigrationPhase();
-
-            // 2. Wait for participants to prepare
-            waitForPreparation();
-
-            // 3. Copy persistent data
-            updatePhase(MigrationPhase.COPYING);
-            copyPersistentData();
-
-            // 4. Set state to completed
-            updatePhase(MigrationPhase.COMPLETED);
-
-            log.info("=== Migration Complete ===");
-        } catch (Exception e) {
-            log.error("Migration failed", e);
-            updatePhase(MigrationPhase.FAILED);
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void setInitialMigrationPhase() throws MetadataStoreException {
         try {
-            sourceStore.put(MigrationState.MIGRATION_FLAG_PATH,
-                    ObjectMapperFactory.getMapper().writer()
-                            .writeValueAsBytes(new MigrationState(MigrationPhase.PREPARATION, targetUrl)),
-                    Optional.of(-1L)).get();
+            sourceStore.put(MigrationState.MIGRATION_FLAG_PATH, ObjectMapperFactory.getMapper().writer().writeValueAsBytes(new MigrationState(MigrationPhase.PREPARATION, targetUrl)), Optional.of(-1L)).get();
         } catch (Exception e) {
             throw new MetadataStoreException(e);
         }
@@ -113,8 +84,7 @@ public class MigrationCoordinator {
 
     private void updatePhase(MigrationPhase phase) throws MetadataStoreException {
         try {
-            migrationStateCache.put(MigrationState.MIGRATION_FLAG_PATH,
-                    new MigrationState(phase, targetUrl), EnumSet.noneOf(CreateOption.class)).get();
+            migrationStateCache.put(MigrationState.MIGRATION_FLAG_PATH, new MigrationState(phase, targetUrl), EnumSet.noneOf(CreateOption.class)).get();
         } catch (Exception e) {
             throw new MetadataStoreException(e);
         }
@@ -122,37 +92,27 @@ public class MigrationCoordinator {
 
     private void waitForPreparation() throws Exception {
         log.info("Waiting for all participants to prepare...");
-
         long startTime = System.currentTimeMillis();
-        Backoff backoff = Backoff.builder()
-                .initialDelay(Duration.ofMillis(100))
-                .mandatoryStop(Duration.ofSeconds(60))
-                .maxBackoff(Duration.ofSeconds(60)).build();
+        Backoff backoff = Backoff.builder().initialDelay(Duration.ofMillis(100)).mandatoryStop(Duration.ofSeconds(60)).maxBackoff(Duration.ofSeconds(60)).build();
         while (System.currentTimeMillis() - startTime < 60_000) {
             List<String> pending = sourceStore.getChildren(MigrationState.PARTICIPANTS_PATH).get();
             if (pending.isEmpty()) {
                 log.info("All migration participants ready");
                 return;
             }
-
             log.info("Waiting for participants to prepare. pending: {}", pending);
             Thread.sleep(backoff.next().toMillis());
         }
-
-        log.error("Failed to wait for all participants to prepare. pending participants: {}",
-                sourceStore.getChildren(MigrationState.PARTICIPANTS_PATH).get());
+        log.error("Failed to wait for all participants to prepare. pending participants: {}", sourceStore.getChildren(MigrationState.PARTICIPANTS_PATH).get());
     }
 
     private void copyPersistentData() throws Exception {
         log.info("Starting persistent data copy...");
-
         AtomicLong copiedCount = new AtomicLong(0);
         Semaphore semaphore = new Semaphore(MAX_PENDING_OPS);
         AtomicReference<Throwable> exception = new AtomicReference<>();
-
         // Bootstrap first level
         BlockingQueue<String> workQueue = new LinkedBlockingQueue<>(getChildren("/").get());
-
         while (true) {
             String path = workQueue.poll(1, TimeUnit.SECONDS);
             if (path == null) {
@@ -163,17 +123,14 @@ public class MigrationCoordinator {
                     break;
                 }
             }
-
             semaphore.acquire();
             copy(path).whenComplete((res, e) -> {
                 semaphore.release();
                 if (e != null) {
                     exception.compareAndSet(null, e);
                 }
-
                 copiedCount.incrementAndGet();
             });
-
             semaphore.acquire();
             getChildren(path).whenComplete((res, e) -> {
                 if (e != null) {
@@ -181,51 +138,41 @@ public class MigrationCoordinator {
                 } else {
                     workQueue.addAll(res);
                 }
-
                 semaphore.release();
             });
-
             if (exception.get() != null) {
                 break;
             }
         }
-
         if (exception.get() != null) {
             throw new Exception(exception.get());
         }
-
         log.info("All data copied. total records={}", copiedCount.get());
     }
 
     private CompletableFuture<List<String>> getChildren(String parent) {
-        return sourceStore.getChildren(parent)
-                .thenApply(list -> list.stream().map(x -> {
-                    if ("/".equals(parent)) {
-                        return "/" + x;
-                    } else {
-                        return parent + "/" + x;
-                    }
-                }).toList());
+        return sourceStore.getChildren(parent).thenApply(list -> list.stream().map(x -> {
+            if ("/".equals(parent)) {
+                return "/" + x;
+            } else {
+                return parent + "/" + x;
+            }
+        }).toList());
     }
 
     private CompletableFuture<Void> copy(String path) {
-        return sourceStore.get(path)
-                .thenCompose(ogr -> {
-                    if (ogr.isPresent()) {
-                        var gr = ogr.get();
-                        if (gr.getStat().isEphemeral()) {
-                            // Ignore ephemeral at this point
-                            return CompletableFuture.completedFuture(null);
-                        } else {
-                            return oxiaClient.put(path, gr.getValue(),
-                                    Set.of(new OptionOverrideVersionId(gr.getStat().getVersion()),
-                                            new OptionOverrideModificationsCount(gr.getStat().getVersion())
-                                    )
-                            ).thenRun(() -> log.debug("--- Copied {}", path));
-                        }
-                    } else {
-                        return CompletableFuture.completedFuture(null);
-                    }
-                }).thenApply(x -> null);
+        return sourceStore.get(path).thenCompose(ogr -> {
+            if (ogr.isPresent()) {
+                var gr = ogr.get();
+                if (gr.getStat().isEphemeral()) {
+                    // Ignore ephemeral at this point
+                    return CompletableFuture.completedFuture(null);
+                } else {
+                    return oxiaClient.put(path, gr.getValue(), Set.of(new OptionOverrideVersionId(gr.getStat().getVersion()), new OptionOverrideModificationsCount(gr.getStat().getVersion()))).thenRun(() -> log.debug("--- Copied {}", path));
+                }
+            } else {
+                return CompletableFuture.completedFuture(null);
+            }
+        }).thenApply(x -> null);
     }
 }

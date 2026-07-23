@@ -37,69 +37,33 @@ public class CompressionCodecZstd implements CompressionCodec {
 
     private static final ZstdCompressor ZSTD_COMPRESSOR = new ZstdCompressor();
 
-    private static final FastThreadLocal<ZStdRawDecompressor> ZSTD_RAW_DECOMPRESSOR = //
-            new FastThreadLocal<ZStdRawDecompressor>() {
-                @Override
-                protected ZStdRawDecompressor initialValue() throws Exception {
-                    return new ZStdRawDecompressor();
-                }
-            };
+    private static final //
+    FastThreadLocal<ZStdRawDecompressor> //
+    ZSTD_RAW_DECOMPRESSOR = new FastThreadLocal<ZStdRawDecompressor>() {
 
-    private static final FastThreadLocal<ZstdDecompressor> ZSTD_DECOMPRESSOR = //
-            new FastThreadLocal<ZstdDecompressor>() {
-                @Override
-                protected ZstdDecompressor initialValue() throws Exception {
-                    return new ZstdDecompressor();
-                }
-            };
+        @Override
+        protected ZStdRawDecompressor initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
+
+    private static final //
+    FastThreadLocal<ZstdDecompressor> //
+    ZSTD_DECOMPRESSOR = new FastThreadLocal<ZstdDecompressor>() {
+
+        @Override
+        protected ZstdDecompressor initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 
     @Override
     public ByteBuf encode(ByteBuf source) {
-        int uncompressedLength = source.readableBytes();
-        int maxLength = (int) ZSTD_COMPRESSOR.maxCompressedLength(uncompressedLength);
-
-        ByteBuf target = PulsarByteBufAllocator.DEFAULT.buffer(maxLength, maxLength);
-        int compressedLength;
-
-        if (source.hasMemoryAddress() && target.hasMemoryAddress()) {
-            compressedLength = ZStdRawCompressor.compress(
-                    source.memoryAddress() + source.readerIndex(),
-                    source.memoryAddress() + source.writerIndex(),
-                    target.memoryAddress() + target.writerIndex(),
-                    target.memoryAddress() + target.writerIndex() + maxLength,
-                    ZSTD_COMPRESSION_LEVEL);
-        } else {
-            ByteBuffer sourceNio = source.nioBuffer(source.readerIndex(), source.readableBytes());
-            ByteBuffer targetNio = target.nioBuffer(0, maxLength);
-
-            ZSTD_COMPRESSOR.compress(sourceNio, targetNio);
-            compressedLength = targetNio.position();
-        }
-
-        target.writerIndex(compressedLength);
-        return target;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf decode(ByteBuf encoded, int uncompressedLength) throws IOException {
-        ByteBuf uncompressed = PulsarByteBufAllocator.DEFAULT.buffer(uncompressedLength, uncompressedLength);
-
-        if (encoded.hasMemoryAddress() && uncompressed.hasMemoryAddress()) {
-            ZSTD_RAW_DECOMPRESSOR.get().decompress(
-                    null,
-                    encoded.memoryAddress() + encoded.readerIndex(),
-                    encoded.memoryAddress() + encoded.writerIndex(),
-                    null,
-                    uncompressed.memoryAddress() + uncompressed.writerIndex(),
-                    uncompressed.memoryAddress() + uncompressed.writerIndex() + uncompressedLength);
-        } else {
-            ByteBuffer uncompressedNio = uncompressed.nioBuffer(0, uncompressedLength);
-            ByteBuffer encodedNio = encoded.nioBuffer(encoded.readerIndex(), encoded.readableBytes());
-            encodedNio = AirliftUtils.ensureAirliftSupported(encodedNio);
-            ZSTD_DECOMPRESSOR.get().decompress(encodedNio, uncompressedNio);
-        }
-
-        uncompressed.writerIndex(uncompressedLength);
-        return uncompressed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

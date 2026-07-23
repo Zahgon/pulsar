@@ -65,24 +65,25 @@ import org.slf4j.LoggerFactory;
 public abstract class AbstractWebSocketHandler extends WebSocketAdapter implements Closeable {
 
     protected final WebSocketService service;
+
     protected final HttpServletRequest request;
 
     protected TopicName topic;
+
     protected final Map<String, String> queryParams;
+
     private static final String PULSAR_AUTH_METHOD_NAME = "X-Pulsar-Auth-Method-Name";
-    protected final ObjectReader consumerCommandReader =
-            ObjectMapperFactory.getMapper().reader().forType(ConsumerCommand.class);
+
+    protected final ObjectReader consumerCommandReader = ObjectMapperFactory.getMapper().reader().forType(ConsumerCommand.class);
 
     private ScheduledFuture<?> pingFuture;
+
     @Getter
     protected boolean allowConnect = false;
 
-    public AbstractWebSocketHandler(WebSocketService service,
-                                    HttpServletRequest request,
-                                    JettyServerUpgradeResponse response) {
+    public AbstractWebSocketHandler(WebSocketService service, HttpServletRequest request, JettyServerUpgradeResponse response) {
         this.service = service;
         this.request = new WebSocketHttpServletRequestWrapper(request);
-
         this.queryParams = new TreeMap<>();
         request.getParameterMap().forEach((key, values) -> {
             queryParams.put(key, values[0]);
@@ -91,97 +92,15 @@ public abstract class AbstractWebSocketHandler extends WebSocketAdapter implemen
     }
 
     protected boolean checkAuth(JettyServerUpgradeResponse response) {
-        String authRole = "<none>";
-        String authMethodName = request.getHeader(PULSAR_AUTH_METHOD_NAME);
-        AuthenticationState authenticationState = null;
-        if (service.isAuthenticationEnabled()) {
-            try {
-                if (authMethodName != null
-                        && service.getAuthenticationService().getAuthenticationProvider(authMethodName) != null) {
-                    authenticationState = service.getAuthenticationService()
-                            .getAuthenticationProvider(authMethodName).newHttpAuthState(request);
-                }
-                if (authenticationState != null) {
-                    authRole = service.getAuthenticationService()
-                            .authenticateHttpRequest(request, authenticationState.getAuthDataSource());
-                } else {
-                    authRole = service.getAuthenticationService().authenticateHttpRequest(request);
-                }
-                log.info("[{}:{}] Authenticated WebSocket client {} on topic {}", request.getRemoteAddr(),
-                        request.getRemotePort(), authRole, topic);
-
-            } catch (javax.naming.AuthenticationException e) {
-                log.warn("[{}:{}] Failed to authenticated WebSocket client {} on topic {}: {}", request.getRemoteAddr(),
-                        request.getRemotePort(), authRole, topic, e.getMessage());
-                try {
-                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Failed to authenticate");
-                } catch (IOException e1) {
-                    log.warn("[{}:{}] Failed to send error: {}", request.getRemoteAddr(), request.getRemotePort(),
-                            e1.getMessage(), e1);
-                }
-                return false;
-            }
-        }
-
-        if (service.isAuthorizationEnabled()) {
-            AuthenticationDataSource authenticationData;
-            if (authenticationState != null) {
-                authenticationData = authenticationState.getAuthDataSource();
-            } else {
-                authenticationData = new AuthenticationDataHttps(request);
-            }
-            try {
-                if (!isAuthorized(authRole, authenticationData)) {
-                    log.warn("[{}:{}] WebSocket Client [{}] is not authorized on topic {}", request.getRemoteAddr(),
-                            request.getRemotePort(), authRole, topic);
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN, "Not authorized");
-                    return false;
-                }
-            } catch (Exception e) {
-                log.warn("[{}:{}] Got an exception when authorizing WebSocket client {} on topic {} on: {}",
-                        request.getRemoteAddr(), request.getRemotePort(), authRole, topic, e.getMessage());
-                try {
-                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Server error");
-                } catch (IOException e1) {
-                    log.warn("[{}:{}] Failed to send error: {}", request.getRemoteAddr(), request.getRemotePort(),
-                            e1.getMessage(), e1);
-                }
-                return false;
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static int getErrorCode(Exception e) {
-        if (e instanceof IllegalArgumentException) {
-            return HttpServletResponse.SC_BAD_REQUEST;
-        } else if (e instanceof AuthenticationException) {
-            return HttpServletResponse.SC_UNAUTHORIZED;
-        } else if (e instanceof AuthorizationException) {
-            return HttpServletResponse.SC_FORBIDDEN;
-        } else if (e instanceof NotFoundException || e instanceof TopicDoesNotExistException) {
-            return HttpServletResponse.SC_NOT_FOUND;
-        } else if (e instanceof ProducerBusyException || e instanceof ConsumerBusyException
-                || e instanceof ProducerFencedException || e instanceof IncompatibleSchemaException) {
-            return HttpServletResponse.SC_CONFLICT;
-        } else if (e instanceof TooManyRequestsException) {
-            return 429; // Too Many Requests
-        } else if (e instanceof ProducerBlockedQuotaExceededError || e instanceof ProducerBlockedQuotaExceededException
-                || e instanceof TopicTerminatedException) {
-            return HttpServletResponse.SC_SERVICE_UNAVAILABLE;
-        } else if (e instanceof TimeoutException) {
-            return HttpServletResponse.SC_GATEWAY_TIMEOUT;
-        } else {
-            return HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static String getErrorMessage(Exception e) {
-        if (e instanceof IllegalArgumentException) {
-            return "Invalid query params: " + e.getMessage();
-        } else {
-            return "Failed to create producer/consumer: " + e.getMessage();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void closePingFuture() {
@@ -192,102 +111,45 @@ public abstract class AbstractWebSocketHandler extends WebSocketAdapter implemen
 
     @Override
     public void onWebSocketConnect(Session session) {
-        if (!allowConnect) {
-            throw new IllegalStateException("allowConnect is false. "
-                    + "JettyWebSocketCreator should have returned null to prevent connecting.");
-        }
-        super.onWebSocketConnect(session);
-        int webSocketPingDurationSeconds = service.getConfig().getWebSocketPingDurationSeconds();
-        if (webSocketPingDurationSeconds > 0) {
-            pingFuture = service.getExecutor().scheduleAtFixedRate(() -> {
-                try {
-                    session.getRemote().sendPing(ByteBuffer.wrap("PING".getBytes(StandardCharsets.UTF_8)));
-                } catch (IOException e) {
-                    log.warn("[{}] WebSocket send ping", getSession().getRemoteAddress(), e);
-                }
-            }, webSocketPingDurationSeconds, webSocketPingDurationSeconds, TimeUnit.SECONDS);
-        }
-        log.info("[{}] New WebSocket session on topic {}", session.getRemoteAddress(), topic);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onWebSocketError(Throwable cause) {
-        super.onWebSocketError(cause);
-        log.info("[{}] WebSocket error on topic {} : {}", getSession().getRemoteAddress(), topic, cause.getMessage());
-        try {
-            closePingFuture();
-            close();
-        } catch (IOException e) {
-            log.error("Failed in closing WebSocket session for topic {} with error: {}", topic, e.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onWebSocketClose(int statusCode, String reason) {
-        log.info("[{}] Closed WebSocket session on topic {}. status: {} - reason: {}", getSession().getRemoteAddress(),
-                topic, statusCode, reason);
-        try {
-            closePingFuture();
-            close();
-        } catch (IOException e) {
-            log.warn("[{}] Failed to close handler for topic {}. ", getSession().getRemoteAddress(), topic, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close(WebSocketError error) {
-        log.warn("[{}] Closing WebSocket session for topic {} - code: [{}], reason: [{}]",
-                getSession().getRemoteAddress(), topic, error.getCode(), error.getDescription());
-        getSession().close(error.getCode(), error.getDescription());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close(WebSocketError error, String message) {
-        log.warn("[{}] Closing WebSocket session for topic {} - code: [{}], reason: [{}]",
-                getSession().getRemoteAddress(), topic, error.getCode(), error.getDescription() + ": " + message);
-        getSession().close(error.getCode(), error.getDescription() + ": " + message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String checkAuthentication() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void extractTopicName(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        List<String> parts = Splitter.on("/").splitToList(uri);
-
-        // Format must be like :
-        // /ws/v2/producer/persistent/my-property/my-ns/my-topic
-        // or
-        // /ws/v2/consumer/persistent/my-property/my-ns/my-topic/my-subscription
-        // or
-        // /ws/v2/reader/persistent/my-property/my-ns/my-topic
-
-        checkArgument(parts.size() >= 8, "Invalid topic name format");
-        checkArgument(parts.get(1).equals("ws"));
-        checkArgument(parts.get(2).equals("v2"));
-
-        checkArgument(parts.get(4).equals("persistent")
-                || parts.get(4).equals("non-persistent"));
-
-        final String domain = parts.get(4);
-        final NamespaceName namespace = NamespaceName.get(parts.get(5), parts.get(6));
-
-        final String name = Codec.decode(parts.get(7));
-
-        topic = TopicName.get(domain, namespace, name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public ScheduledFuture<?> getPingFuture() {
-        return pingFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    protected abstract Boolean isAuthorized(String authRole,
-                                            AuthenticationDataSource authenticationData) throws Exception;
+    protected abstract Boolean isAuthorized(String authRole, AuthenticationDataSource authenticationData) throws Exception;
 
     private static final Logger log = LoggerFactory.getLogger(AbstractWebSocketHandler.class);
 
     protected ObjectWriter objectWriter() {
-        return ObjectMapperFactory.getMapper().writer();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

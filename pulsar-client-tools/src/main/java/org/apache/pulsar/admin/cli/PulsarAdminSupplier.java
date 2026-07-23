@@ -31,31 +31,32 @@ public class PulsarAdminSupplier implements Supplier<PulsarAdmin> {
 
     @Data
     private static final class RootParamsKey {
+
         String serviceUrl;
+
         String authPluginClassName;
+
         int requestTimeout;
+
         String authParams;
+
         Boolean tlsAllowInsecureConnection;
+
         String tlsTrustCertsFilePath;
+
         Boolean tlsEnableHostnameVerification;
+
         String tlsProvider;
 
         static RootParamsKey fromRootParams(PulsarAdminTool.RootParams params) {
-            final RootParamsKey key = new RootParamsKey();
-            key.setServiceUrl(params.getServiceUrl());
-            key.setAuthParams(params.getAuthParams());
-            key.setAuthPluginClassName(params.getAuthPluginClassName());
-            key.setRequestTimeout(params.getRequestTimeout());
-            key.setTlsAllowInsecureConnection(params.getTlsAllowInsecureConnection());
-            key.setTlsTrustCertsFilePath(params.getTlsTrustCertsFilePath());
-            key.setTlsEnableHostnameVerification(params.getTlsEnableHostnameVerification());
-            key.setTlsProvider(params.getTlsProvider());
-            return key;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     protected PulsarAdminBuilder adminBuilder;
+
     private RootParamsKey currentParamsKey;
+
     private PulsarAdmin admin;
 
     public PulsarAdminSupplier(PulsarAdminBuilder baseAdminBuilder, PulsarAdminTool.RootParams rootParams) {
@@ -65,33 +66,15 @@ public class PulsarAdminSupplier implements Supplier<PulsarAdmin> {
 
     @Override
     public PulsarAdmin get() {
-        if (admin == null) {
-            try {
-                admin = adminBuilder.build();
-            } catch (Exception ex) {
-                System.err.println(ex.getClass() + ": " + ex.getMessage());
-                throw new RuntimeException("Not able to create pulsar admin: " + ex.getMessage(), ex);
-            }
-        }
-        return admin;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void rootParamsUpdated(PulsarAdminTool.RootParams newParams) {
-        final RootParamsKey newParamsKey = RootParamsKey.fromRootParams(newParams);
-        if (newParamsKey.equals(currentParamsKey)) {
-            return;
-        }
-        applyRootParamsToAdminBuilder(adminBuilder, newParams);
-        currentParamsKey = newParamsKey;
-        if (admin != null) {
-            admin.close();
-        }
-        this.admin = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
-    private static void applyRootParamsToAdminBuilder(PulsarAdminBuilder adminBuilder,
-                                                      PulsarAdminTool.RootParams rootParams) {
+    private static void applyRootParamsToAdminBuilder(PulsarAdminBuilder adminBuilder, PulsarAdminTool.RootParams rootParams) {
         adminBuilder.serviceHttpUrl(rootParams.serviceUrl);
         adminBuilder.authentication(rootParams.authPluginClassName, rootParams.authParams);
         adminBuilder.requestTimeout(rootParams.requestTimeout, TimeUnit.SECONDS);
@@ -111,6 +94,6 @@ public class PulsarAdminSupplier implements Supplier<PulsarAdmin> {
 
     @VisibleForTesting
     public void setAdminBuilder(PulsarAdminBuilder builder) {
-        this.adminBuilder = builder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -29,6 +29,6 @@ public class CustomObjectFunction implements Function<CustomObject, CustomObject
 
     @Override
     public CustomObject process(CustomObject input, Context context) {
-        return new CustomObject(input.getValue() + 100);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

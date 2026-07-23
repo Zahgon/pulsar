@@ -50,61 +50,44 @@ import org.apache.pulsar.metadata.api.MetadataStoreException;
 public class BaseResources<T> {
 
     protected static final String BASE_POLICIES_PATH = "/admin/policies";
+
     protected static final String BASE_CLUSTERS_PATH = "/admin/clusters";
+
     protected static final String LOCAL_POLICIES_ROOT = "/admin/local-policies";
 
     @Getter
     private final MetadataStore store;
+
     @Getter
     private final MetadataCache<T> cache;
+
     private int operationTimeoutSec;
 
     public BaseResources(MetadataStore store, Class<T> clazz, int operationTimeoutSec) {
         this.store = store;
-        this.cache = store.getMetadataCache(clazz, MetadataCacheConfig.builder()
-                .retryBackoff(Backoff.builder()
-                        .initialDelay(Duration.ofMillis(5))
-                        .maxBackoff(Duration.ofSeconds(3))
-                        .mandatoryStop(Duration.ofSeconds(operationTimeoutSec)))
-                .build());
+        this.cache = store.getMetadataCache(clazz, MetadataCacheConfig.builder().retryBackoff(Backoff.builder().initialDelay(Duration.ofMillis(5)).maxBackoff(Duration.ofSeconds(3)).mandatoryStop(Duration.ofSeconds(operationTimeoutSec))).build());
         this.operationTimeoutSec = operationTimeoutSec;
     }
 
     public BaseResources(MetadataStore store, TypeReference<T> typeRef, int operationTimeoutSec) {
         this.store = store;
-        this.cache = store.getMetadataCache(typeRef, MetadataCacheConfig.builder()
-                .retryBackoff(Backoff.builder()
-                        .initialDelay(Duration.ofMillis(5))
-                        .maxBackoff(Duration.ofSeconds(3))
-                        .mandatoryStop(Duration.ofSeconds(operationTimeoutSec)))
-                .build());
+        this.cache = store.getMetadataCache(typeRef, MetadataCacheConfig.builder().retryBackoff(Backoff.builder().initialDelay(Duration.ofMillis(5)).maxBackoff(Duration.ofSeconds(3)).mandatoryStop(Duration.ofSeconds(operationTimeoutSec))).build());
         this.operationTimeoutSec = operationTimeoutSec;
     }
 
     protected List<String> getChildren(String path) throws MetadataStoreException {
-        try {
-            return getChildrenAsync(path).get(operationTimeoutSec, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            throw (e.getCause() instanceof MetadataStoreException) ? (MetadataStoreException) e.getCause()
-                    : new MetadataStoreException(e.getCause());
-        } catch (Exception e) {
-            throw new MetadataStoreException("Failed to get children of " + path, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<List<String>> getChildrenAsync(String path) {
-        return cache.getChildren(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<List<String>> getChildrenRecursiveAsync(String path) {
-        Set<String> children = ConcurrentHashMap.newKeySet();
-        CompletableFuture<List<String>> result = new CompletableFuture<>();
-        getChildrenRecursiveAsync(path, children, result, new AtomicInteger(1), path);
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void getChildrenRecursiveAsync(String path, Set<String> children, CompletableFuture<List<String>> result,
-            AtomicInteger totalResults, String parent) {
+    private void getChildrenRecursiveAsync(String path, Set<String> children, CompletableFuture<List<String>> result, AtomicInteger totalResults, String parent) {
         cache.getChildren(path).thenAccept(childList -> {
             childList = childList != null ? childList : Collections.emptyList();
             if (totalResults.decrementAndGet() == 0 && childList.isEmpty()) {
@@ -128,127 +111,66 @@ public class BaseResources<T> {
     }
 
     protected Optional<T> get(String path) throws MetadataStoreException {
-        try {
-            return getAsync(path).get(operationTimeoutSec, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            throw (e.getCause() instanceof MetadataStoreException) ? (MetadataStoreException) e.getCause()
-                    : new MetadataStoreException(e.getCause());
-        } catch (Exception e) {
-            throw new MetadataStoreException("Failed to get data from " + path, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Optional<T>> getAsync(String path) {
-        return cache.get(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Optional<T>> refreshAndGetAsync(String path) {
-        return store.sync(path).thenCompose(___ -> {
-            cache.invalidate(path);
-            return cache.get(path);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void set(String path, Function<T, T> modifyFunction) throws MetadataStoreException {
-        try {
-            setAsync(path, modifyFunction).get(operationTimeoutSec, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            throw (e.getCause() instanceof MetadataStoreException) ? (MetadataStoreException) e.getCause()
-                    : new MetadataStoreException(e.getCause());
-        } catch (Exception e) {
-            throw new MetadataStoreException("Failed to set data for " + path, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> setAsync(String path, Function<T, T> modifyFunction) {
-        return cache.readModifyUpdate(path, modifyFunction).thenApply(__ -> null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void setWithCreate(String path, Function<Optional<T>, T> createFunction) throws MetadataStoreException {
-        try {
-            setWithCreateAsync(path, createFunction).get(operationTimeoutSec, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            throw (e.getCause() instanceof MetadataStoreException) ? (MetadataStoreException) e.getCause()
-                    : new MetadataStoreException(e.getCause());
-        } catch (Exception e) {
-            throw new MetadataStoreException("Failed to set/create " + path, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> setWithCreateAsync(String path, Function<Optional<T>, T> createFunction) {
-        return cache.readModifyUpdateOrCreate(path, createFunction).thenApply(__ -> null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void create(String path, T data) throws MetadataStoreException {
-        try {
-            createAsync(path, data).get(operationTimeoutSec, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            throw (e.getCause() instanceof MetadataStoreException) ? (MetadataStoreException) e.getCause()
-                    : new MetadataStoreException(e.getCause());
-        } catch (Exception e) {
-            throw new MetadataStoreException("Failed to create " + path, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> createAsync(String path, T data) {
-        return cache.create(path, data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void delete(String path) throws MetadataStoreException {
-        try {
-            deleteAsync(path).get(operationTimeoutSec, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            throw (e.getCause() instanceof MetadataStoreException) ? (MetadataStoreException) e.getCause()
-                    : new MetadataStoreException(e.getCause());
-        } catch (Exception e) {
-            throw new MetadataStoreException("Failed to delete " + path, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> deleteAsync(String path) {
-        return cache.delete(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Void> deleteIfExistsAsync(String path) {
-        log.info("Deleting path: {}", path);
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        cache.delete(path).whenComplete((ignore, ex) -> {
-            if (ex != null && ex.getCause() instanceof MetadataStoreException.NotFoundException) {
-                log.info("Path {} did not exist in metadata store", path);
-                future.complete(null);
-            } else if (ex != null) {
-                log.info("Failed to delete path from metadata store: {}", path, ex);
-                future.completeExceptionally(ex);
-            } else {
-                log.info("Deleted path from metadata store: {}", path);
-                future.complete(null);
-            }
-        });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean exists(String path) throws MetadataStoreException {
-        try {
-            return cache.exists(path).get(operationTimeoutSec, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            throw (e.getCause() instanceof MetadataStoreException) ? (MetadataStoreException) e.getCause()
-                    : new MetadataStoreException(e.getCause());
-        } catch (Exception e) {
-            throw new MetadataStoreException("Failed to check exist " + path, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Boolean> existsAsync(String path) {
-        return cache.exists(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getOperationTimeoutSec() {
-        return operationTimeoutSec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static String joinPath(String... parts) {
-        StringBuilder sb = new StringBuilder();
-        Joiner.on('/').appendTo(sb, parts);
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

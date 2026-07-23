@@ -32,12 +32,16 @@ import org.apache.pulsar.common.policies.data.BrokerStatus;
 @Data
 @AllArgsConstructor
 public class MinAvailablePolicy extends AutoFailoverPolicy {
+
     private static final String MIN_LIMIT_KEY = "min_limit";
+
     private static final String USAGE_THRESHOLD_KEY = "usage_threshold";
+
     private static final int MAX_USAGE_THRESHOLD = 100;
 
     @SuppressWarnings("checkstyle:MemberName")
     public int min_limit;
+
     @SuppressWarnings("checkstyle:MemberName")
     public int usage_threshold;
 
@@ -57,24 +61,16 @@ public class MinAvailablePolicy extends AutoFailoverPolicy {
 
     @Override
     public boolean isBrokerAvailable(BrokerStatus brokerStatus) {
-        return brokerStatus.isActive()
-                && (usage_threshold == MAX_USAGE_THRESHOLD || brokerStatus.getLoadFactor() < usage_threshold);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldFailoverToSecondary(SortedSet<BrokerStatus> primaryCandidates) {
-        int numAvailablePrimaryBrokers = 0;
-        for (BrokerStatus brkStatus : primaryCandidates) {
-            if (isBrokerAvailable(brkStatus)) {
-                numAvailablePrimaryBrokers++;
-            }
-        }
-
-        return numAvailablePrimaryBrokers < this.min_limit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldFailoverToSecondary(int totalPrimaryCandidates) {
-        return totalPrimaryCandidates < this.min_limit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

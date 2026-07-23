@@ -65,20 +65,24 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class BookkeeperSchemaStorage implements SchemaStorage {
+
     private static final Logger log = LoggerFactory.getLogger(BookkeeperSchemaStorage.class);
 
     private static final String SchemaPath = "/schemas";
+
     private static final byte[] LedgerPassword = "".getBytes();
 
     private final MetadataStoreExtended store;
+
     private final PulsarService pulsar;
+
     private final MetadataCache<SchemaLocator> locatorEntryCache;
 
     private final ServiceConfiguration config;
+
     private BookKeeper bookKeeper;
 
-    private final ConcurrentMap<String, CompletableFuture<StoredSchema>> readSchemaOperations =
-            new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, CompletableFuture<StoredSchema>> readSchemaOperations = new ConcurrentHashMap<>();
 
     @VisibleForTesting
     BookkeeperSchemaStorage(PulsarService pulsar) {
@@ -86,158 +90,107 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
         this.store = pulsar.getLocalMetadataStore();
         this.config = pulsar.getConfiguration();
         this.locatorEntryCache = store.getMetadataCache(new MetadataSerde<SchemaLocator>() {
+
             @Override
             public byte[] serialize(String path, SchemaLocator value) {
-                return value.toByteArray();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
-            public SchemaLocator deserialize(String path, byte[] content, Stat stat)
-                    throws IOException {
-                SchemaLocator loc = new SchemaLocator();
-                loc.parseFrom(content);
-                return loc;
+            public SchemaLocator deserialize(String path, byte[] content, Stat stat) throws IOException {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
     }
 
     @Override
     public void start() throws IOException {
-        this.bookKeeper = pulsar.getBookKeeperClientFactory().create(
-            pulsar.getConfiguration(),
-            store,
-            pulsar.getIoEventLoopGroup(),
-            Optional.empty(),
-            null
-        ).join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaVersion> put(String key, byte[] value, byte[] hash) {
-        return putSchema(key, value, hash).thenApply(LongSchemaVersion::new);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<SchemaVersion> put(String key,
-            Function<CompletableFuture<List<CompletableFuture<StoredSchema>>>,
-                    CompletableFuture<Pair<byte[], byte[]>>> fn) {
-        CompletableFuture<SchemaVersion> promise = new CompletableFuture<>();
-        put(key, fn, promise);
-        return promise;
+    public CompletableFuture<SchemaVersion> put(String key, Function<CompletableFuture<List<CompletableFuture<StoredSchema>>>, CompletableFuture<Pair<byte[], byte[]>>> fn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void put(String key,
-             Function<CompletableFuture<List<CompletableFuture<StoredSchema>>>,
-             CompletableFuture<Pair<byte[], byte[]>>> fn,
-             CompletableFuture<SchemaVersion> promise) {
-        CompletableFuture<Pair<Optional<LocatorEntry>, List<CompletableFuture<StoredSchema>>>> schemasWithLocator =
-                getAllWithLocator(key);
-        schemasWithLocator.thenCompose(pair ->
-                fn.apply(completedFuture(pair.getRight())).thenCompose(p -> {
-                    // The schema is existed
-                    if (p == null) {
-                        return CompletableFuture.completedFuture(null);
-                    }
-                    return putSchema(key, p.getLeft(), p.getRight(), pair.getLeft());
-                }).thenApply(version -> {
-                    return version != null ? new LongSchemaVersion(version) : null;
-                })).whenComplete((v, ex) -> {
-                    if (ex == null) {
-                        promise.complete(v);
-                    } else {
-                        Throwable cause = FutureUtil.unwrapCompletionException(ex);
-                        if (cause instanceof AlreadyExistsException || cause instanceof BadVersionException) {
-                            put(key, fn, promise);
-                        } else {
-                            promise.completeExceptionally(ex);
-                        }
-                    }
+    private void put(String key, Function<CompletableFuture<List<CompletableFuture<StoredSchema>>>, CompletableFuture<Pair<byte[], byte[]>>> fn, CompletableFuture<SchemaVersion> promise) {
+        CompletableFuture<Pair<Optional<LocatorEntry>, List<CompletableFuture<StoredSchema>>>> schemasWithLocator = getAllWithLocator(key);
+        schemasWithLocator.thenCompose(pair -> fn.apply(completedFuture(pair.getRight())).thenCompose(p -> {
+            // The schema is existed
+            if (p == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return putSchema(key, p.getLeft(), p.getRight(), pair.getLeft());
+        }).thenApply(version -> {
+            return version != null ? new LongSchemaVersion(version) : null;
+        })).whenComplete((v, ex) -> {
+            if (ex == null) {
+                promise.complete(v);
+            } else {
+                Throwable cause = FutureUtil.unwrapCompletionException(ex);
+                if (cause instanceof AlreadyExistsException || cause instanceof BadVersionException) {
+                    put(key, fn, promise);
+                } else {
+                    promise.completeExceptionally(ex);
+                }
+            }
         });
     }
 
     @Override
     public CompletableFuture<StoredSchema> get(String key, SchemaVersion version) {
-        if (version == SchemaVersion.Latest) {
-            return getSchema(key);
-        } else {
-            LongSchemaVersion longVersion = (LongSchemaVersion) version;
-            return getSchema(key, longVersion.getVersion());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<CompletableFuture<StoredSchema>>> getAll(String key) {
-        return getAllWithLocator(key).thenApply(Pair::getRight);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<Pair<Optional<LocatorEntry>, List<CompletableFuture<StoredSchema>>>> getAllWithLocator(
-            String key) {
+    private CompletableFuture<Pair<Optional<LocatorEntry>, List<CompletableFuture<StoredSchema>>>> getAllWithLocator(String key) {
         return getLocator(key).thenApply(locator -> {
             if (log.isDebugEnabled()) {
                 log.debug("[{}] Get all schemas - locator: {}", key, locator);
             }
-
             if (locator.isEmpty()) {
                 return Pair.of(locator, Collections.emptyList());
             }
-
             SchemaLocator schemaLocator = locator.get().locator;
             List<CompletableFuture<StoredSchema>> list = new ArrayList<>();
             for (int i = 0; i < schemaLocator.getIndexsCount(); i++) {
                 IndexEntry indexEntry = schemaLocator.getIndexAt(i);
-                list.add(readSchemaEntry(indexEntry.getPosition())
-                        .thenApply(entry -> new StoredSchema(
-                                entry.getSchemaData(),
-                                new LongSchemaVersion(indexEntry.getVersion())
-                        ))
-                );
+                list.add(readSchemaEntry(indexEntry.getPosition()).thenApply(entry -> new StoredSchema(entry.getSchemaData(), new LongSchemaVersion(indexEntry.getVersion()))));
             }
             return Pair.of(locator, list);
         });
     }
 
     CompletableFuture<Optional<LocatorEntry>> getLocator(String key) {
-        return getSchemaLocator(getSchemaPath(key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Long> getSchemaLedgerList(String key) throws IOException {
-        Optional<LocatorEntry> locatorEntry = null;
-        try {
-            locatorEntry = getLocator(key).get();
-        } catch (Exception e) {
-            log.warn("Failed to get list of schema-storage ledger for {}, the exception as follow: \n {}", key,
-                    (e instanceof ExecutionException ? e.getCause() : e));
-            throw new IOException("Failed to get schema ledger for" + key);
-        }
-        LocatorEntry entry = locatorEntry.orElse(null);
-        if (entry == null) {
-            return null;
-        }
-        List<Long> ledgerIds = new ArrayList<>(entry.locator.getIndexsCount());
-        for (int i = 0; i < entry.locator.getIndexsCount(); i++) {
-            ledgerIds.add(entry.locator.getIndexAt(i).getPosition().getLedgerId());
-        }
-        return ledgerIds;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     BookKeeper getBookKeeper() {
-        return bookKeeper;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaVersion> delete(String key, boolean forcefully) {
-        return deleteSchema(key, forcefully).thenApply(version -> {
-            if (version == null) {
-                return null;
-            }
-            return new LongSchemaVersion(version);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaVersion> delete(String key) {
-        return delete(key, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -254,12 +207,8 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
                 if (!locator.isPresent()) {
                     return completedFuture(null);
                 }
-
                 SchemaLocator schemaLocator = locator.get().locator;
-
-                return readSchemaEntry(schemaLocator.getInfo().getPosition())
-                        .thenApply(entry -> new StoredSchema(entry.getSchemaData(),
-                                new LongSchemaVersion(schemaLocator.getInfo().getVersion())));
+                return readSchemaEntry(schemaLocator.getInfo().getPosition()).thenApply(entry -> new StoredSchema(entry.getSchemaData(), new LongSchemaVersion(schemaLocator.getInfo().getVersion())));
             });
         }).whenComplete((res, ex) -> {
             if (log.isDebugEnabled()) {
@@ -271,21 +220,12 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
 
     @Override
     public SchemaVersion versionFromBytes(byte[] version) {
-        // The schema storage converts the schema from bytes to long
-        // so it handles both cases 1) version is 64 bytes long pre 2.4.0;
-        // 2) version is 8 bytes long post 2.4.0
-        //
-        // NOTE: if you are planning to change the logic here. you should consider
-        //       both 64 bytes and 8 bytes cases.
-        ByteBuffer bb = ByteBuffer.wrap(version);
-        return new LongSchemaVersion(bb.getLong());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (bookKeeper != null) {
-            bookKeeper.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -293,61 +233,42 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
         if (log.isDebugEnabled()) {
             log.debug("[{}] Get schema - version: {}", schemaId, version);
         }
-
         return getSchemaLocator(getSchemaPath(schemaId)).thenCompose(locator -> {
             if (log.isDebugEnabled()) {
                 log.debug("[{}] Get schema - version: {} - locator: {}", schemaId, version, locator);
             }
-
             if (!locator.isPresent()) {
                 return completedFuture(null);
             }
-
             SchemaLocator schemaLocator = locator.get().locator;
             if (version > schemaLocator.getInfo().getVersion()) {
                 return completedFuture(null);
             }
-
             List<IndexEntry> indexList = new ArrayList<>(schemaLocator.getIndexsCount());
             for (int i = 0; i < schemaLocator.getIndexsCount(); i++) {
                 indexList.add(schemaLocator.getIndexAt(i));
             }
-            return findSchemaEntryByVersion(indexList, version)
-                .thenApply(entry ->
-                        new StoredSchema(
-                            entry.getSchemaData(),
-                            new LongSchemaVersion(version)
-                        )
-                );
+            return findSchemaEntryByVersion(indexList, version).thenApply(entry -> new StoredSchema(entry.getSchemaData(), new LongSchemaVersion(version)));
         });
     }
 
     @NonNull
     private CompletableFuture<Long> putSchema(String schemaId, byte[] data, byte[] hash) {
-        return getSchemaLocator(getSchemaPath(schemaId)).thenCompose(optLocatorEntry ->
-                putSchema(schemaId, data, hash, optLocatorEntry));
+        return getSchemaLocator(getSchemaPath(schemaId)).thenCompose(optLocatorEntry -> putSchema(schemaId, data, hash, optLocatorEntry));
     }
 
-    private CompletableFuture<Long> putSchema(String schemaId, byte[] data, byte[] hash,
-                                              Optional<LocatorEntry> optLocatorEntry) {
+    private CompletableFuture<Long> putSchema(String schemaId, byte[] data, byte[] hash, Optional<LocatorEntry> optLocatorEntry) {
         if (optLocatorEntry.isPresent()) {
-
             SchemaLocator locator = optLocatorEntry.get().locator;
-
             if (log.isDebugEnabled()) {
                 log.debug("[{}] findSchemaEntryByHash - hash={}", schemaId, hash);
             }
-
             //don't check the schema whether already exist
             List<IndexEntry> indexList = new ArrayList<>(locator.getIndexsCount());
             for (int i = 0; i < locator.getIndexsCount(); i++) {
                 indexList.add(locator.getIndexAt(i));
             }
-            return readSchemaEntry(indexList.get(0).getPosition())
-                    .thenCompose(schemaEntry -> addNewSchemaEntryToStore(schemaId,
-                            indexList, data).thenCompose(
-                            position -> updateSchemaLocator(schemaId, optLocatorEntry.get(), position, hash))
-                    );
+            return readSchemaEntry(indexList.get(0).getPosition()).thenCompose(schemaEntry -> addNewSchemaEntryToStore(schemaId, indexList, data).thenCompose(position -> updateSchemaLocator(schemaId, optLocatorEntry.get(), position, hash)));
         } else {
             return createNewSchema(schemaId, data, hash);
         }
@@ -359,10 +280,7 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
         emptyIndex.setVersion(0);
         emptyIndex.setHash(hash);
         emptyIndex.setPosition().setEntryId(-1L).setLedgerId(-1L);
-        CompletableFuture<PositionInfo> stored = addNewSchemaEntryToStore(
-                schemaId, Collections.singletonList(emptyIndex), data
-        );
-
+        CompletableFuture<PositionInfo> stored = addNewSchemaEntryToStore(schemaId, Collections.singletonList(emptyIndex), data);
         return stored.thenCompose(position -> {
             // Step 2: Create the schema locator z-node pointing to the ledger
             IndexEntry info = new IndexEntry();
@@ -374,26 +292,20 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
             locator.addIndex().copyFrom(info);
             // Step 3: Handle failure by cleaning up the orphan ledger
             // if concurrent schema creation caused a CAS conflict
-            return createSchemaLocator(getSchemaPath(schemaId), locator)
-                    .thenApply(ignore -> 0L)
-                    .exceptionallyCompose(ex -> {
-                        Throwable cause = FutureUtil.unwrapCompletionException(ex);
-                        log.warn("Failed to create schema locator with position, schemaId {}, ledgerId {}",
-                                        schemaId, position.getLedgerId(), cause);
-                        if (cause instanceof AlreadyExistsException || cause instanceof BadVersionException) {
-                            return deleteLedgerAsync(schemaId, position.getLedgerId(),
-                                    "schema locator creation failed")
-                                    .thenCompose(__ -> FutureUtil.failedFuture(cause));
-                        }
-                        return FutureUtil.failedFuture(cause);
-                    });
+            return createSchemaLocator(getSchemaPath(schemaId), locator).thenApply(ignore -> 0L).exceptionallyCompose(ex -> {
+                Throwable cause = FutureUtil.unwrapCompletionException(ex);
+                log.warn("Failed to create schema locator with position, schemaId {}, ledgerId {}", schemaId, position.getLedgerId(), cause);
+                if (cause instanceof AlreadyExistsException || cause instanceof BadVersionException) {
+                    return deleteLedgerAsync(schemaId, position.getLedgerId(), "schema locator creation failed").thenCompose(__ -> FutureUtil.failedFuture(cause));
+                }
+                return FutureUtil.failedFuture(cause);
+            });
         });
     }
 
     @NonNull
     private CompletableFuture<Long> deleteSchema(String schemaId, boolean forcefully) {
-        return (forcefully ? CompletableFuture.completedFuture(null)
-                : ignoreUnrecoverableBKException(getSchema(schemaId))).thenCompose(schemaAndVersion -> {
+        return (forcefully ? CompletableFuture.completedFuture(null) : ignoreUnrecoverableBKException(getSchema(schemaId))).thenCompose(schemaAndVersion -> {
             if (!forcefully && isNull(schemaAndVersion)) {
                 return completedFuture(null);
             } else {
@@ -425,23 +337,21 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
                         }
                         FutureUtil.waitForAll(deleteFutures).whenComplete((v, e) -> {
                             final String path = getSchemaPath(schemaId);
-                            store.delete(path, Optional.empty())
-                                    .thenRun(() -> {
-                                        future.complete(version);
-                                    }).exceptionally(zkException -> {
-                                        if (zkException.getCause()
-                                                instanceof MetadataStoreException.NotFoundException) {
-                                            // The znode has been deleted by others.
-                                            // In some cases, the program may enter this logic.
-                                            // Since the znode is gone, we don’t need to deal with it.
-                                            if (log.isDebugEnabled()) {
-                                                log.debug("No node for schema path: {}", path);
-                                            }
-                                            future.complete(null);
-                                        } else {
-                                            future.completeExceptionally(zkException);
-                                        }
-                                        return null;
+                            store.delete(path, Optional.empty()).thenRun(() -> {
+                                future.complete(version);
+                            }).exceptionally(zkException -> {
+                                if (zkException.getCause() instanceof MetadataStoreException.NotFoundException) {
+                                    // The znode has been deleted by others.
+                                    // In some cases, the program may enter this logic.
+                                    // Since the znode is gone, we don’t need to deal with it.
+                                    if (log.isDebugEnabled()) {
+                                        log.debug("No node for schema path: {}", path);
+                                    }
+                                    future.complete(null);
+                                } else {
+                                    future.completeExceptionally(zkException);
+                                }
+                                return null;
                             });
                         });
                     }
@@ -457,53 +367,36 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
     }
 
     @NonNull
-    private CompletableFuture<PositionInfo> addNewSchemaEntryToStore(
-        String schemaId,
-        List<IndexEntry> index,
-        byte[] data
-    ) {
+    private CompletableFuture<PositionInfo> addNewSchemaEntryToStore(String schemaId, List<IndexEntry> index, byte[] data) {
         SchemaEntry schemaEntry = newSchemaEntry(index, data);
         return createLedger(schemaId).thenCompose(ledgerHandle -> {
             final long ledgerId = ledgerHandle.getId();
-            return addEntry(ledgerHandle, schemaEntry)
-                    .thenApply(entryId -> {
-                        ledgerHandle.closeAsync();
-                        return Functions.newPositionInfo(ledgerId, entryId);
-                    });
+            return addEntry(ledgerHandle, schemaEntry).thenApply(entryId -> {
+                ledgerHandle.closeAsync();
+                return Functions.newPositionInfo(ledgerId, entryId);
+            });
         });
     }
 
     @NonNull
-    private CompletableFuture<Long> updateSchemaLocator(
-        String schemaId,
-        LocatorEntry locatorEntry,
-        PositionInfo position,
-        byte[] hash
-    ) {
+    private CompletableFuture<Long> updateSchemaLocator(String schemaId, LocatorEntry locatorEntry, PositionInfo position, byte[] hash) {
         long nextVersion = locatorEntry.locator.getInfo().getVersion() + 1;
         SchemaLocator locator = locatorEntry.locator;
         IndexEntry info = new IndexEntry();
         info.setVersion(nextVersion);
         info.setPosition().copyFrom(position);
         info.setHash(hash);
-
         SchemaLocator newLocator = new SchemaLocator();
         newLocator.setInfo().copyFrom(info);
         for (int i = 0; i < locator.getIndexsCount(); i++) {
             newLocator.addIndex().copyFrom(locator.getIndexAt(i));
         }
         newLocator.addIndex().copyFrom(info);
-        return updateSchemaLocator(getSchemaPath(schemaId),
-                newLocator
-                , locatorEntry.version
-        ).thenApply(ignore -> nextVersion).exceptionallyCompose(ex -> {
+        return updateSchemaLocator(getSchemaPath(schemaId), newLocator, locatorEntry.version).thenApply(ignore -> nextVersion).exceptionallyCompose(ex -> {
             Throwable cause = FutureUtil.unwrapCompletionException(ex);
-            log.warn("Failed to update schema locator with position, schemaId {}, ledgerId {}",
-                            schemaId, position.getLedgerId(), cause);
+            log.warn("Failed to update schema locator with position, schemaId {}, ledgerId {}", schemaId, position.getLedgerId(), cause);
             if (cause instanceof AlreadyExistsException || cause instanceof BadVersionException) {
-                return deleteLedgerAsync(schemaId, position.getLedgerId(),
-                        "schema locator update failed")
-                        .thenCompose(__ -> FutureUtil.failedFuture(cause));
+                return deleteLedgerAsync(schemaId, position.getLedgerId(), "schema locator update failed").thenCompose(__ -> FutureUtil.failedFuture(cause));
             }
             return FutureUtil.failedFuture(cause);
         });
@@ -514,41 +407,32 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
         try {
             bookKeeper.asyncDeleteLedger(ledgerId, (rc, ctx) -> {
                 if (rc != BKException.Code.OK) {
-                    log.warn("Failed to delete orphan schema ledger, schemaId {}, ledgerId {}, reason {}, rc {}",
-                                    schemaId, ledgerId, reason, rc);
+                    log.warn("Failed to delete orphan schema ledger, schemaId {}, ledgerId {}, reason {}, rc {}", schemaId, ledgerId, reason, rc);
                 }
                 future.complete(null);
             }, null);
         } catch (Throwable t) {
-            log.warn("Failed to trigger orphan schema ledger deletion, schemaId {}, ledgerId {}, reason {}",
-                    schemaId, ledgerId, reason, t);
+            log.warn("Failed to trigger orphan schema ledger deletion, schemaId {}, ledgerId {}, reason {}", schemaId, ledgerId, reason, t);
             future.complete(null);
         }
         return future;
     }
 
     @NonNull
-    private CompletableFuture<SchemaEntry> findSchemaEntryByVersion(
-        List<IndexEntry> index,
-        long version
-    ) {
-
+    private CompletableFuture<SchemaEntry> findSchemaEntryByVersion(List<IndexEntry> index, long version) {
         if (index.isEmpty()) {
             return completedFuture(null);
         }
-
         IndexEntry lowest = index.get(0);
         if (version < lowest.getVersion()) {
-            return readSchemaEntry(lowest.getPosition())
-                    .thenCompose(entry -> {
-                        List<IndexEntry> entryIndex = new ArrayList<>(entry.getIndexsCount());
-                        for (int i = 0; i < entry.getIndexsCount(); i++) {
-                            entryIndex.add(entry.getIndexAt(i));
-                        }
-                        return findSchemaEntryByVersion(entryIndex, version);
-                    });
+            return readSchemaEntry(lowest.getPosition()).thenCompose(entry -> {
+                List<IndexEntry> entryIndex = new ArrayList<>(entry.getIndexsCount());
+                for (int i = 0; i < entry.getIndexsCount(); i++) {
+                    entryIndex.add(entry.getIndexAt(i));
+                }
+                return findSchemaEntryByVersion(entryIndex, version);
+            });
         }
-
         for (IndexEntry entry : index) {
             if (entry.getVersion() == version) {
                 return readSchemaEntry(entry.getPosition());
@@ -556,80 +440,46 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
                 break;
             }
         }
-
         return completedFuture(null);
     }
 
     @NonNull
-    private CompletableFuture<SchemaEntry> readSchemaEntry(
-        PositionInfo position
-    ) {
+    private CompletableFuture<SchemaEntry> readSchemaEntry(PositionInfo position) {
         if (log.isDebugEnabled()) {
             log.debug("Reading schema entry from {}", position);
         }
-
-        return openLedger(position.getLedgerId())
-            .thenCompose((ledger) ->
-                Functions.getLedgerEntry(ledger, position.getEntryId(), config.isSchemaLedgerForceRecovery())
-                    .thenCompose(entry -> closeLedger(ledger)
-                        .thenApply(ignore -> entry)
-                    )
-            ).thenCompose(Functions::parseSchemaEntry);
+        return openLedger(position.getLedgerId()).thenCompose((ledger) -> Functions.getLedgerEntry(ledger, position.getEntryId(), config.isSchemaLedgerForceRecovery()).thenCompose(entry -> closeLedger(ledger).thenApply(ignore -> entry))).thenCompose(Functions::parseSchemaEntry);
     }
 
     @NonNull
-    private CompletableFuture<Void> updateSchemaLocator(String id,
-                                                        SchemaLocator schema, long version) {
+    private CompletableFuture<Void> updateSchemaLocator(String id, SchemaLocator schema, long version) {
         return store.put(id, schema.toByteArray(), Optional.of(version)).thenApply(__ -> null);
     }
 
     @NonNull
     private CompletableFuture<LocatorEntry> createSchemaLocator(String id, SchemaLocator locator) {
-        return store.put(id, locator.toByteArray(), Optional.of(-1L))
-                .thenApply(stat -> new LocatorEntry(locator, stat.getVersion()));
+        return store.put(id, locator.toByteArray(), Optional.of(-1L)).thenApply(stat -> new LocatorEntry(locator, stat.getVersion()));
     }
 
     @NonNull
     private CompletableFuture<Optional<LocatorEntry>> getSchemaLocator(String schema) {
-        return locatorEntryCache.getWithStats(schema)
-                .thenApply(o ->
-                        o.map(r -> new LocatorEntry(r.getValue(), r.getStat().getVersion())));
+        return locatorEntryCache.getWithStats(schema).thenApply(o -> o.map(r -> new LocatorEntry(r.getValue(), r.getStat().getVersion())));
     }
 
     public CompletableFuture<SchemaMetadata> getSchemaMetadata(String schema) {
-        return getLocator(schema).thenApply(locator -> {
-            if (!locator.isPresent()) {
-                return null;
-            }
-            SchemaLocator sl = locator.get().locator;
-            SchemaMetadata metadata = new SchemaMetadata();
-            IndexEntry info = sl.getInfo();
-            metadata.info = new SchemaMetadata.Entry(info.getPosition().getLedgerId(), info.getPosition().getEntryId(),
-                    info.getVersion());
-            List<SchemaMetadata.Entry> indexEntries = new ArrayList<>(sl.getIndexsCount());
-            for (int i = 0; i < sl.getIndexsCount(); i++) {
-                IndexEntry idx = sl.getIndexAt(i);
-                indexEntries.add(new SchemaMetadata.Entry(idx.getPosition().getLedgerId(),
-                        idx.getPosition().getEntryId(), idx.getVersion()));
-            }
-            metadata.index = indexEntries;
-            return metadata;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     private CompletableFuture<Long> addEntry(LedgerHandle ledgerHandle, SchemaEntry entry) {
         final CompletableFuture<Long> future = new CompletableFuture<>();
-        ledgerHandle.asyncAddEntry(entry.toByteArray(),
-            (rc, handle, entryId, ctx) -> {
-                if (rc != BKException.Code.OK) {
-                    future.completeExceptionally(bkException("Failed to add entry", rc, ledgerHandle.getId(), -1,
-                            config.isSchemaLedgerForceRecovery()));
-                } else {
-                    future.complete(entryId);
-                }
-            }, null
-        );
+        ledgerHandle.asyncAddEntry(entry.toByteArray(), (rc, handle, entryId, ctx) -> {
+            if (rc != BKException.Code.OK) {
+                future.completeExceptionally(bkException("Failed to add entry", rc, ledgerHandle.getId(), -1, config.isSchemaLedgerForceRecovery()));
+            } else {
+                future.complete(entryId);
+            }
+        }, null);
         return future;
     }
 
@@ -638,20 +488,13 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
         Map<String, byte[]> metadata = LedgerMetadataUtils.buildMetadataForSchema(schemaId);
         final CompletableFuture<LedgerHandle> future = new CompletableFuture<>();
         try {
-            bookKeeper.asyncCreateLedger(
-                    config.getManagedLedgerDefaultEnsembleSize(),
-                    config.getManagedLedgerDefaultWriteQuorum(),
-                    config.getManagedLedgerDefaultAckQuorum(),
-                    BookKeeper.DigestType.fromApiDigestType(config.getManagedLedgerDigestType()),
-                    LedgerPassword,
-                    (rc, handle, ctx) -> {
-                        if (rc != BKException.Code.OK) {
-                            future.completeExceptionally(bkException("Failed to create ledger", rc, -1, -1,
-                                    config.isSchemaLedgerForceRecovery()));
-                        } else {
-                            future.complete(handle);
-                        }
-                    }, null, metadata);
+            bookKeeper.asyncCreateLedger(config.getManagedLedgerDefaultEnsembleSize(), config.getManagedLedgerDefaultWriteQuorum(), config.getManagedLedgerDefaultAckQuorum(), BookKeeper.DigestType.fromApiDigestType(config.getManagedLedgerDigestType()), LedgerPassword, (rc, handle, ctx) -> {
+                if (rc != BKException.Code.OK) {
+                    future.completeExceptionally(bkException("Failed to create ledger", rc, -1, -1, config.isSchemaLedgerForceRecovery()));
+                } else {
+                    future.complete(handle);
+                }
+            }, null, metadata);
         } catch (Throwable t) {
             log.error("[{}] Encountered unexpected error when creating schema ledger", schemaId, t);
             return FutureUtil.failedFuture(t);
@@ -662,19 +505,13 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
     @NonNull
     private CompletableFuture<LedgerHandle> openLedger(Long ledgerId) {
         final CompletableFuture<LedgerHandle> future = new CompletableFuture<>();
-        bookKeeper.asyncOpenLedger(
-            ledgerId,
-            BookKeeper.DigestType.fromApiDigestType(config.getManagedLedgerDigestType()),
-            LedgerPassword,
-            (rc, handle, ctx) -> {
-                if (rc != BKException.Code.OK) {
-                    future.completeExceptionally(bkException("Failed to open ledger", rc, ledgerId, -1,
-                            config.isSchemaLedgerForceRecovery()));
-                } else {
-                    future.complete(handle);
-                }
-            }, null, true
-        );
+        bookKeeper.asyncOpenLedger(ledgerId, BookKeeper.DigestType.fromApiDigestType(config.getManagedLedgerDigestType()), LedgerPassword, (rc, handle, ctx) -> {
+            if (rc != BKException.Code.OK) {
+                future.completeExceptionally(bkException("Failed to open ledger", rc, ledgerId, -1, config.isSchemaLedgerForceRecovery()));
+            } else {
+                future.complete(handle);
+            }
+        }, null, true);
         return future;
     }
 
@@ -683,8 +520,7 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
         CompletableFuture<Void> future = new CompletableFuture<>();
         ledgerHandle.asyncClose((rc, handle, ctx) -> {
             if (rc != BKException.Code.OK) {
-                future.completeExceptionally(bkException("Failed to close ledger", rc, ledgerHandle.getId(), -1,
-                        config.isSchemaLedgerForceRecovery()));
+                future.completeExceptionally(bkException("Failed to close ledger", rc, ledgerHandle.getId(), -1, config.isSchemaLedgerForceRecovery()));
             } else {
                 future.complete(null);
             }
@@ -693,81 +529,32 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
     }
 
     public CompletableFuture<List<Long>> getStoreLedgerIdsBySchemaId(String schemaId) {
-        CompletableFuture<List<Long>> ledgerIdsFuture = new CompletableFuture<>();
-        getSchemaLocator(getSchemaPath(schemaId)).thenAccept(locator -> {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Get all store schema ledgerIds - locator: {}", schemaId, locator);
-            }
-
-            if (!locator.isPresent()) {
-                ledgerIdsFuture.complete(Collections.emptyList());
-                return;
-            }
-            Set<Long> ledgerIds = new HashSet<>();
-            SchemaLocator schemaLocator = locator.get().locator;
-            for (int i = 0; i < schemaLocator.getIndexsCount(); i++) {
-                ledgerIds.add(schemaLocator.getIndexAt(i).getPosition().getLedgerId());
-            }
-            ledgerIdsFuture.complete(new ArrayList<>(ledgerIds));
-        }).exceptionally(e -> {
-            ledgerIdsFuture.completeExceptionally(e);
-            return null;
-        });
-        return ledgerIdsFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     interface Functions {
-        static CompletableFuture<LedgerEntry> getLedgerEntry(LedgerHandle ledger, long entry,
-                boolean forceRecovery) {
-            final CompletableFuture<LedgerEntry> future = new CompletableFuture<>();
-            ledger.asyncReadEntries(entry, entry,
-                (rc, handle, entries, ctx) -> {
-                    if (rc != BKException.Code.OK) {
-                        future.completeExceptionally(bkException("Failed to read entry", rc, ledger.getId(), entry,
-                                forceRecovery));
-                    } else {
-                        future.complete(entries.nextElement());
-                    }
-                }, null
-            );
-            return future;
+
+        static CompletableFuture<LedgerEntry> getLedgerEntry(LedgerHandle ledger, long entry, boolean forceRecovery) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static CompletableFuture<SchemaEntry> parseSchemaEntry(LedgerEntry ledgerEntry) {
-            CompletableFuture<SchemaEntry> result = new CompletableFuture<>();
-            try {
-                byte[] data = ledgerEntry.getEntry();
-                SchemaEntry entry = new SchemaEntry();
-                entry.parseFrom(data);
-                result.complete(entry);
-            } catch (Exception e) {
-                result.completeExceptionally(e);
-            }
-            return result;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static SchemaEntry newSchemaEntry(
-            List<IndexEntry> index,
-            byte[] data
-        ) {
-            SchemaEntry entry = new SchemaEntry();
-            entry.setSchemaData(data);
-            for (int i = 0; i < index.size(); i++) {
-                entry.addIndex().copyFrom(index.get(i));
-            }
-            return entry;
+        static SchemaEntry newSchemaEntry(List<IndexEntry> index, byte[] data) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static PositionInfo newPositionInfo(long ledgerId, long entryId) {
-            PositionInfo pos = new PositionInfo();
-            pos.setLedgerId(ledgerId);
-            pos.setEntryId(entryId);
-            return pos;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class LocatorEntry {
+
         final SchemaLocator locator;
+
         final long version;
 
         LocatorEntry(SchemaLocator locator, long version) {
@@ -776,40 +563,11 @@ public class BookkeeperSchemaStorage implements SchemaStorage {
         }
     }
 
-    public static Exception bkException(String operation, int rc, long ledgerId, long entryId,
-            boolean forceRecovery) {
-        String message = org.apache.bookkeeper.client.api.BKException.getMessage(rc)
-                + " -  ledger=" + ledgerId + " - operation=" + operation;
-
-        if (entryId != -1) {
-            message += " - entry=" + entryId;
-        }
-        boolean recoverable = rc != BKException.Code.NoSuchLedgerExistsException
-                && rc != BKException.Code.NoSuchEntryException
-                && rc != BKException.Code.NoSuchLedgerExistsOnMetadataServerException
-                // if force-recovery is enabled then made it non-recoverable exception
-                // and force schema to skip this exception and recover immediately
-                && !forceRecovery;
-        return new SchemaException(recoverable, message);
+    public static Exception bkException(String operation, int rc, long ledgerId, long entryId, boolean forceRecovery) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> CompletableFuture<T> ignoreUnrecoverableBKException(CompletableFuture<T> source) {
-        return source.exceptionally(t -> {
-            if (t.getCause() != null
-                    && (t.getCause() instanceof SchemaException)
-                    && !(t.getCause() instanceof IncompatibleSchemaException)
-                    && !((SchemaException) t.getCause()).isRecoverable()) {
-                // Meeting NoSuchLedgerExistsException, NoSuchEntryException or
-                // NoSuchLedgerExistsOnMetadataServerException when reading schemas in
-                // bookkeeper. This also means that the data has already been deleted by other operations
-                // in deleting schema.
-                if (log.isDebugEnabled()) {
-                    log.debug("Schema data in bookkeeper may be deleted by other operations.", t);
-                }
-                return null;
-            }
-            // rethrow other cases
-            throw t instanceof CompletionException ? (CompletionException) t : new CompletionException(t);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

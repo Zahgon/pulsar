@@ -32,7 +32,9 @@ import org.apache.pulsar.functions.utils.Exceptions;
  */
 public class FunctionCacheManagerImpl implements FunctionCacheManager {
 
-    /** Registered Functions. **/
+    /**
+     * Registered Functions. *
+     */
     private final Map<String, FunctionCacheEntry> cacheFunctions;
 
     private ClassLoader rootClassLoader;
@@ -43,117 +45,31 @@ public class FunctionCacheManagerImpl implements FunctionCacheManager {
     }
 
     Map<String, FunctionCacheEntry> getCacheFunctions() {
-        return cacheFunctions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ClassLoader getClassLoader(String fid) {
-        if (fid == null) {
-            throw new IllegalArgumentException("FunctionID not set");
-        }
-
-        synchronized (cacheFunctions) {
-            FunctionCacheEntry entry = cacheFunctions.get(fid);
-            if (entry == null) {
-                throw new IllegalStateException("No dependencies are registered for function " + fid);
-            }
-            return entry.getClassLoader();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void registerFunctionInstance(String fid,
-                                         String eid,
-                                         List<String> requiredJarFiles,
-                                         List<URL> requiredClasspaths)
-            throws IOException {
-        if (fid == null) {
-            throw new NullPointerException("FunctionID not set");
-        }
-
-        synchronized (cacheFunctions) {
-            FunctionCacheEntry entry = cacheFunctions.get(fid);
-
-            if (null == entry) {
-                URL[] urls = new URL[requiredJarFiles.size() + requiredClasspaths.size()];
-                int count = 0;
-                try {
-                    // add jar files to urls
-                    for (String jarFile : requiredJarFiles) {
-                        urls[count++] = new File(jarFile).toURI().toURL();
-                    }
-
-                    // add classpaths
-                    for (URL url : requiredClasspaths) {
-                        urls[count++] = url;
-                    }
-
-                    cacheFunctions.put(
-                        fid,
-                        new FunctionCacheEntry(
-                            requiredJarFiles,
-                            requiredClasspaths,
-                            urls,
-                            eid, rootClassLoader));
-                } catch (Throwable cause) {
-                    Exceptions.rethrowIOException(cause);
-                }
-            } else {
-                entry.register(
-                    eid,
-                    requiredJarFiles,
-                    requiredClasspaths);
-            }
-        }
+    public void registerFunctionInstance(String fid, String eid, List<String> requiredJarFiles, List<URL> requiredClasspaths) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void registerFunctionInstanceWithArchive(String fid, String eid,
-                                                    String narArchive, String narExtractionDirectory)
-            throws IOException {
-        if (fid == null) {
-            throw new NullPointerException("FunctionID not set");
-        }
-
-        synchronized (cacheFunctions) {
-            FunctionCacheEntry entry = cacheFunctions.get(fid);
-
-            if (null != entry) {
-                entry.register(eid, Collections.singleton(narArchive), Collections.emptyList());
-                return;
-            }
-
-            // Create new cache entry
-            try {
-                cacheFunctions
-                        .put(fid, new FunctionCacheEntry(narArchive, eid, rootClassLoader, narExtractionDirectory));
-            } catch (Throwable cause) {
-                Exceptions.rethrowIOException(cause);
-            }
-        }
+    public void registerFunctionInstanceWithArchive(String fid, String eid, String narArchive, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void unregisterFunctionInstance(String fid,
-                                           String eid) {
-        synchronized (cacheFunctions) {
-            FunctionCacheEntry entry = cacheFunctions.get(fid);
-
-            if (null != entry) {
-                if (entry.unregister(eid)) {
-                    cacheFunctions.remove(fid);
-                    entry.close();
-                }
-            }
-        }
+    public void unregisterFunctionInstance(String fid, String eid) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        synchronized (cacheFunctions) {
-            cacheFunctions.values().forEach(FunctionCacheEntry::close);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-
 }

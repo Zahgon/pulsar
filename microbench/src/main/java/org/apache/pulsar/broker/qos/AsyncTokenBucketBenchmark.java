@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.qos;
 
 import java.util.concurrent.TimeUnit;
@@ -43,15 +42,14 @@ import org.openjdk.jmh.infra.Blackhole;
 @OutputTimeUnit(TimeUnit.SECONDS)
 @State(Scope.Thread)
 public class AsyncTokenBucketBenchmark {
+
     private AsyncTokenBucket asyncTokenBucket;
-    private DefaultMonotonicClock monotonicSnapshotClock =
-            new DefaultMonotonicClock();
+
+    private DefaultMonotonicClock monotonicSnapshotClock = new DefaultMonotonicClock();
 
     @Setup(Level.Iteration)
     public void setup() {
-        long ratePerSecond = 100_000_000;
-        asyncTokenBucket = AsyncTokenBucket.builder().rate(ratePerSecond).clock(monotonicSnapshotClock)
-                .initialTokens(2 * ratePerSecond).capacity(2 * ratePerSecond).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Threads(1)
@@ -59,7 +57,7 @@ public class AsyncTokenBucketBenchmark {
     @Measurement(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     @Warmup(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     public void consumeTokensBenchmark001Threads(Blackhole blackhole) {
-        consumeTokenAndGetTokens(blackhole);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Threads(10)
@@ -67,7 +65,7 @@ public class AsyncTokenBucketBenchmark {
     @Measurement(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     @Warmup(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     public void consumeTokensBenchmark010Threads(Blackhole blackhole) {
-        consumeTokenAndGetTokens(blackhole);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Threads(100)
@@ -75,7 +73,7 @@ public class AsyncTokenBucketBenchmark {
     @Measurement(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     @Warmup(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     public void consumeTokensBenchmark100Threads(Blackhole blackhole) {
-        consumeTokenAndGetTokens(blackhole);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void consumeTokenAndGetTokens(Blackhole blackhole) {

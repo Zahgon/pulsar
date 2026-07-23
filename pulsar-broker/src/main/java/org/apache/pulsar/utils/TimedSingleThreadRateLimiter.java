@@ -27,11 +27,15 @@ public class TimedSingleThreadRateLimiter {
 
     @Getter
     private final int rate;
+
     @Getter
     private final long periodAtMs;
+
     private long lastTimeReset;
+
     @Getter
     private int remaining;
+
     private long closeAfterAtMs;
 
     public TimedSingleThreadRateLimiter(final int rate, final long period, final TimeUnit unit) {
@@ -42,36 +46,11 @@ public class TimedSingleThreadRateLimiter {
     }
 
     public int acquire(int permits) {
-        final long now = System.currentTimeMillis();
-        if (permits < 0) {
-            return 0;
-        }
-        if (now > closeAfterAtMs) {
-            return permits;
-        }
-        mayRenew(now);
-        if (remaining > permits) {
-            remaining -= permits;
-            if (log.isDebugEnabled()) {
-                log.debug("acquired: {}, remaining:{}", permits, remaining);
-            }
-            return permits;
-        } else {
-            int acquired = remaining;
-            remaining = 0;
-            if (log.isDebugEnabled()) {
-                log.debug("acquired: {}, remaining:{}", acquired, remaining);
-            }
-            return acquired;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void timingOpen(long closeAfter, final TimeUnit unit) {
-        if (closeAfter <= 0) {
-            this.closeAfterAtMs = 0;
-        } else {
-            this.closeAfterAtMs = System.currentTimeMillis() + unit.toMillis(closeAfter);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void mayRenew(long now) {

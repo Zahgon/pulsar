@@ -22,65 +22,12 @@ import org.apache.pulsar.common.functions.BatchingConfig;
 import org.apache.pulsar.functions.proto.Function;
 
 public final class BatchingUtils {
+
     public static Function.BatchingSpec convert(BatchingConfig config) {
-        if (config == null) {
-            return null;
-        }
-
-        Function.BatchingSpec.Builder builder = Function.BatchingSpec.newBuilder()
-                .setEnabled(config.isEnabled());
-
-        if (config.getBatchingMaxPublishDelayMs() != null && config.getBatchingMaxPublishDelayMs() > 0) {
-            builder.setBatchingMaxPublishDelayMs(config.getBatchingMaxPublishDelayMs());
-        }
-        if (config.getRoundRobinRouterBatchingPartitionSwitchFrequency() != null
-                && config.getRoundRobinRouterBatchingPartitionSwitchFrequency() > 0) {
-            builder.setRoundRobinRouterBatchingPartitionSwitchFrequency(
-                    config.getRoundRobinRouterBatchingPartitionSwitchFrequency());
-        }
-        if (config.getBatchingMaxMessages() != null && config.getBatchingMaxMessages() > 0) {
-            builder.setBatchingMaxMessages(config.getBatchingMaxMessages());
-        }
-        if (config.getBatchingMaxBytes() != null && config.getBatchingMaxBytes() > 0) {
-            builder.setBatchingMaxBytes(config.getBatchingMaxBytes());
-        }
-        if (config.getBatchBuilder() != null && !config.getBatchBuilder().isEmpty()) {
-            builder.setBatchBuilder(config.getBatchBuilder());
-        }
-
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static BatchingConfig convertFromSpec(Function.BatchingSpec spec) {
-        // to keep the backward compatibility, when batchingSpec is null or empty
-        // the batching is enabled by default, and the default max publish delay is 10ms
-        if (spec == null || spec.toString().equals("")) {
-            return BatchingConfig.builder()
-                    .enabled(true)
-                    .batchingMaxPublishDelayMs(10)
-                    .build();
-        }
-
-        BatchingConfig.BatchingConfigBuilder builder = BatchingConfig.builder()
-                .enabled(spec.getEnabled());
-
-        if (spec.getBatchingMaxPublishDelayMs() > 0) {
-            builder.batchingMaxPublishDelayMs(spec.getBatchingMaxPublishDelayMs());
-        }
-        if (spec.getRoundRobinRouterBatchingPartitionSwitchFrequency() > 0) {
-            builder.roundRobinRouterBatchingPartitionSwitchFrequency(
-                    spec.getRoundRobinRouterBatchingPartitionSwitchFrequency());
-        }
-        if (spec.getBatchingMaxMessages() > 0) {
-            builder.batchingMaxMessages(spec.getBatchingMaxMessages());
-        }
-        if (spec.getBatchingMaxBytes() > 0) {
-            builder.batchingMaxBytes(spec.getBatchingMaxBytes());
-        }
-        if (spec.getBatchBuilder() != null && !spec.getBatchBuilder().isEmpty()) {
-            builder.batchBuilder(spec.getBatchBuilder());
-        }
-
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -33,6 +33,7 @@ import org.slf4j.Logger;
 @InterfaceAudience.Public
 @InterfaceStability.Stable
 public interface BaseContext {
+
     /**
      * The tenant this component belongs to.
      *
@@ -76,34 +77,12 @@ public interface BaseContext {
      */
     String getSecret(String secretName);
 
-    /**
-     * Get the state store with the provided store name in the tenant & namespace.
-     *
-     * @param name the state store name
-     * @param <X> the type of interface of the store to return
-     * @return the state store instance.
-     *
-     * @throws ClassCastException if the return type isn't a type
-     * or interface of the actual returned store.
-     */
     default <X extends StateStore> X getStateStore(String name) {
-        throw new UnsupportedOperationException("Component cannot get state store");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the state store with the provided store name.
-     *
-     * @param tenant the state tenant name
-     * @param ns the state namespace name
-     * @param name the state store name
-     * @param <X> the type of interface of the store to return
-     * @return the state store instance.
-     *
-     * @throws ClassCastException if the return type isn't a type
-     * or interface of the actual returned store.
-     */
     default <X extends StateStore> X getStateStore(String tenant, String ns, String name) {
-        throw new UnsupportedOperationException("Component cannot get state store");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -193,28 +172,12 @@ public interface BaseContext {
      */
     void recordMetric(String metricName, double value);
 
-    /**
-     * Get the pre-configured pulsar client.
-     *
-     * You can use this client to access Pulsar cluster.
-     * The Function will be responsible for disposing this client.
-     *
-     * @return the instance of pulsar client
-     */
     default PulsarClient getPulsarClient() {
-        throw new UnsupportedOperationException("not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the pre-configured pulsar client builder.
-     *
-     * You can use this Builder to setup client to connect to the Pulsar cluster.
-     * But you need to close client properly after using it.
-     *
-     * @return the instance of pulsar client builder.
-     */
     default ClientBuilder getPulsarClientBuilder() {
-        throw new UnsupportedOperationException("not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

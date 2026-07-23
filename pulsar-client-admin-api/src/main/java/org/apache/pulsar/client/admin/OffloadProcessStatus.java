@@ -27,21 +27,20 @@ import org.apache.pulsar.client.api.MessageId;
 public interface OffloadProcessStatus {
 
     MessageId getFirstUnoffloadedMessage();
+
     String getLastError();
+
     LongRunningProcessStatus.Status getStatus();
 
     static OffloadProcessStatus forStatus(LongRunningProcessStatus.Status status) {
-        return DefaultImplementation.newOffloadProcessStatus(status, "", MessageId.earliest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static OffloadProcessStatus forError(String lastError) {
-        return DefaultImplementation.newOffloadProcessStatus(LongRunningProcessStatus.Status.ERROR, lastError,
-                MessageId.earliest);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static OffloadProcessStatus forSuccess(MessageId messageId) {
-        return DefaultImplementation.newOffloadProcessStatus(LongRunningProcessStatus.Status.SUCCESS, "",
-                messageId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

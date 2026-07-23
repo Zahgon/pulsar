@@ -45,182 +45,69 @@ public class DynamoDBSourceConfig implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "",
-            help = "Dynamodb streams end-point url. It can be found at "
-                    + "https://docs.aws.amazon.com/general/latest/gr/rande.html"
-    )
+    @FieldDoc(required = false, defaultValue = "", help = "Dynamodb streams end-point url. It can be found at " + "https://docs.aws.amazon.com/general/latest/gr/rande.html")
     private String awsEndpoint = "";
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "",
-            help = "Appropriate aws region. E.g. us-west-1, us-west-2"
-    )
+    @FieldDoc(required = false, defaultValue = "", help = "Appropriate aws region. E.g. us-west-1, us-west-2")
     private String awsRegion = "";
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "",
-            help = "Dynamodb stream arn"
-    )
+    @FieldDoc(required = true, defaultValue = "", help = "Dynamodb stream arn")
     private String awsDynamodbStreamArn = "";
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "",
-            help = "Fully-Qualified class name of implementation of AwsCredentialProviderPlugin."
-                    + " It is a factory class which creates an AWSCredentialsProvider that will be used by dynamodb."
-                    + " If it is empty then dynamodb will create a default AWSCredentialsProvider which accepts "
-                    + "json-map of credentials in `awsCredentialPluginParam`")
+    @FieldDoc(required = false, defaultValue = "", help = "Fully-Qualified class name of implementation of AwsCredentialProviderPlugin." + " It is a factory class which creates an AWSCredentialsProvider that will be used by dynamodb." + " If it is empty then dynamodb will create a default AWSCredentialsProvider which accepts " + "json-map of credentials in `awsCredentialPluginParam`")
     private String awsCredentialPluginName = "";
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "",
-            sensitive = true,
-            help = "json-parameters to initialize `AwsCredentialsProviderPlugin`")
+    @FieldDoc(required = false, defaultValue = "", sensitive = true, help = "json-parameters to initialize `AwsCredentialsProviderPlugin`")
     private String awsCredentialPluginParam = "";
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "LATEST",
-        help = "Used to specify the position in the stream where the connector should start from.\n"
-                + "  #\n"
-                + "  # The available options are: \n"
-                + "  #\n"
-                + "  # - AT_TIMESTAMP \n"
-                + "  #\n"
-                + "  #   Start from the record at or after the specified timestamp. \n"
-                + "  #\n"
-                + "  # - LATEST \n"
-                + "  #\n"
-                + "  #   Start after the most recent data record (fetch new data). \n"
-                + "  #\n"
-                + "  # - TRIM_HORIZON \n"
-                + "  #\n"
-                + "  #   Start from the oldest available data record. \n"
-    )
+    @FieldDoc(required = false, defaultValue = "LATEST", help = "Used to specify the position in the stream where the connector should start from.\n" + "  #\n" + "  # The available options are: \n" + "  #\n" + "  # - AT_TIMESTAMP \n" + "  #\n" + "  #   Start from the record at or after the specified timestamp. \n" + "  #\n" + "  # - LATEST \n" + "  #\n" + "  #   Start after the most recent data record (fetch new data). \n" + "  #\n" + "  # - TRIM_HORIZON \n" + "  #\n" + "  #   Start from the oldest available data record. \n")
     private InitialPositionInStream initialPositionInStream = InitialPositionInStream.LATEST;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "",
-        help = "If the initalPositionInStream is set to 'AT_TIMESTAMP', then this "
-                + " property specifies the point in time to start consumption."
-    )
+    @FieldDoc(required = false, defaultValue = "", help = "If the initalPositionInStream is set to 'AT_TIMESTAMP', then this " + " property specifies the point in time to start consumption.")
     private Date startAtTime;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "Apache Pulsar IO Connector",
-        help = "Name of the dynamodb consumer application. By default the application name is included "
-                + "in the user agent string used to make AWS requests. This can assist with troubleshooting "
-                + "(e.g. distinguish requests made by separate connectors instances)."
-    )
+    @FieldDoc(required = false, defaultValue = "Apache Pulsar IO Connector", help = "Name of the dynamodb consumer application. By default the application name is included " + "in the user agent string used to make AWS requests. This can assist with troubleshooting " + "(e.g. distinguish requests made by separate connectors instances).")
     private String applicationName = "pulsar-dynamodb";
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "60000",
-        help = "The frequency of the stream checkpointing (in milliseconds)"
-    )
+    @FieldDoc(required = false, defaultValue = "60000", help = "The frequency of the stream checkpointing (in milliseconds)")
     private long checkpointInterval = 60000L;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "3000",
-        help = "The amount of time to delay between requests when the connector encounters a Throttling"
-                + "exception from dynamodb (in milliseconds)"
-    )
+    @FieldDoc(required = false, defaultValue = "3000", help = "The amount of time to delay between requests when the connector encounters a Throttling" + "exception from dynamodb (in milliseconds)")
     private long backoffTime = 3000L;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "3",
-        help = "The number of re-attempts to make when the connector encounters an "
-                + "exception while trying to set a checkpoint"
-    )
+    @FieldDoc(required = false, defaultValue = "3", help = "The number of re-attempts to make when the connector encounters an " + "exception while trying to set a checkpoint")
     private int numRetries = 3;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "1000",
-        help = "The maximum number of AWS Records that can be buffered inside the connector. "
-                + "Once this is reached, the connector will not consume any more messages from "
-                + "Kinesis until some of the messages in the queue have been successfully consumed."
-    )
+    @FieldDoc(required = false, defaultValue = "1000", help = "The maximum number of AWS Records that can be buffered inside the connector. " + "Once this is reached, the connector will not consume any more messages from " + "Kinesis until some of the messages in the queue have been successfully consumed.")
     private int receiveQueueSize = 1000;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "",
-        help = "Dynamo end-point url. It can be found at https://docs.aws.amazon.com/general/latest/gr/rande.html"
-    )
+    @FieldDoc(required = false, defaultValue = "", help = "Dynamo end-point url. It can be found at https://docs.aws.amazon.com/general/latest/gr/rande.html")
     private String dynamoEndpoint = "";
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "",
-        help = "Cloudwatch end-point url. It can be found at https://docs.aws.amazon.com/general/latest/gr/rande.html"
-    )
+    @FieldDoc(required = false, defaultValue = "", help = "Cloudwatch end-point url. It can be found at https://docs.aws.amazon.com/general/latest/gr/rande.html")
     private String cloudwatchEndpoint = "";
 
-
     public static DynamoDBSourceConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), DynamoDBSourceConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DynamoDBSourceConfig load(Map<String, Object> map, SourceContext sourceContext) throws IOException {
-        return IOConfigUtils.loadWithSecrets(map, DynamoDBSourceConfig.class, sourceContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Region regionAsV2Region() {
-        return Region.of(this.getAwsRegion());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AmazonDynamoDBStreams buildDynamoDBStreamsClient(AwsCredentialProviderPlugin credPlugin) {
-        AmazonDynamoDBStreamsClientBuilder builder = AmazonDynamoDBStreamsClientBuilder.standard();
-
-        if (!this.getAwsEndpoint().isEmpty()) {
-            builder.setEndpointConfiguration(
-                    new AwsClientBuilder.EndpointConfiguration(this.getAwsEndpoint(), this.getAwsRegion()));
-        }
-        if (!this.getAwsRegion().isEmpty()) {
-            builder.setRegion(this.getAwsRegion());
-        }
-        builder.setCredentials(credPlugin.getCredentialProvider());
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AmazonDynamoDB buildDynamoDBClient(AwsCredentialProviderPlugin credPlugin) {
-        AmazonDynamoDBClientBuilder builder = AmazonDynamoDBClientBuilder.standard();
-
-        if (!this.getAwsEndpoint().isEmpty()) {
-            builder.setEndpointConfiguration(
-                    new AwsClientBuilder.EndpointConfiguration(this.getDynamoEndpoint(), this.getAwsRegion()));
-        }
-        if (!this.getAwsRegion().isEmpty()) {
-            builder.setRegion(this.getAwsRegion());
-        }
-        builder.setCredentials(credPlugin.getCredentialProvider());
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AmazonCloudWatch buildCloudwatchClient(AwsCredentialProviderPlugin credPlugin) {
-        AmazonCloudWatchClientBuilder builder = AmazonCloudWatchClientBuilder.standard();
-
-        if (!this.getAwsEndpoint().isEmpty()) {
-            builder.setEndpointConfiguration(
-                    new AwsClientBuilder.EndpointConfiguration(this.getCloudwatchEndpoint(), this.getAwsRegion()));
-        }
-        if (!this.getAwsRegion().isEmpty()) {
-            builder.setRegion(this.getAwsRegion());
-        }
-        builder.setCredentials(credPlugin.getCredentialProvider());
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

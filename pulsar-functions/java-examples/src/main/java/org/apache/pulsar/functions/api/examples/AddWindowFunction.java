@@ -27,8 +27,9 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class AddWindowFunction implements Function<Collection<Integer>, Integer> {
+
     @Override
     public Integer apply(Collection<Integer> integers) {
-        return integers.stream().reduce(0, (x, y) -> x + y);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

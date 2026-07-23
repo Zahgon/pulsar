@@ -85,27 +85,35 @@ import org.slf4j.Logger;
  * This class implements the Context interface exposed to the user.
  */
 @Slf4j
-@ToString(exclude = {"pulsarAdmin"})
+@ToString(exclude = { "pulsarAdmin" })
 class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable {
+
     private final ProducerBuilderFactory producerBuilderFactory;
+
     private final Map<String, String> producerProperties;
+
     private InstanceConfig config;
+
     private Logger logger;
 
     // Per Message related
     private Record<?> record;
 
     private final ClientBuilder clientBuilder;
+
     private final PulsarClient client;
+
     private final PulsarAdmin pulsarAdmin;
 
     private final TopicSchema topicSchema;
 
     private final SecretsProvider secretsProvider;
+
     private final Map<String, Object> secretsMap;
 
     @VisibleForTesting
     StateManager stateManager;
+
     @VisibleForTesting
     DefaultStateStore defaultStateStore;
 
@@ -114,7 +122,9 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
     private ComponentStatsManager statsManager;
 
     Map<String, String[]> userMetricsLabels = new HashMap<>();
+
     private final String[] metricsLabels;
+
     private final Summary userMetricsSummary;
 
     private final SubscriptionType subscriptionType;
@@ -124,12 +134,12 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
     private boolean exposePulsarAdminClientEnabled;
 
     private List<Consumer<?>> inputConsumers;
+
     private final Map<TopicName, Consumer> topicConsumers = new ConcurrentHashMap<>();
 
     static {
         // add label to indicate user metric
-        userMetricsLabelNames = Arrays.copyOf(ComponentStatsManager.METRICS_LABEL_NAMES,
-                ComponentStatsManager.METRICS_LABEL_NAMES.length + 1);
+        userMetricsLabelNames = Arrays.copyOf(ComponentStatsManager.METRICS_LABEL_NAMES, ComponentStatsManager.METRICS_LABEL_NAMES.length + 1);
         userMetricsLabelNames[ComponentStatsManager.METRICS_LABEL_NAMES.length] = "metric";
     }
 
@@ -138,14 +148,10 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
     private final java.util.function.Consumer<Throwable> fatalHandler;
 
     private final ProducerCache producerCache;
+
     private final boolean useThreadLocalProducers;
 
-    public ContextImpl(InstanceConfig config, Logger logger, PulsarClient client,
-                       SecretsProvider secretsProvider, FunctionCollectorRegistry collectorRegistry,
-                       String[] metricsLabels,
-                       Function.FunctionDetails.ComponentType componentType, ComponentStatsManager statsManager,
-                       StateManager stateManager, PulsarAdmin pulsarAdmin, ClientBuilder clientBuilder,
-                       java.util.function.Consumer<Throwable> fatalHandler, ProducerCache producerCache) {
+    public ContextImpl(InstanceConfig config, Logger logger, PulsarClient client, SecretsProvider secretsProvider, FunctionCollectorRegistry collectorRegistry, String[] metricsLabels, Function.FunctionDetails.ComponentType componentType, ComponentStatsManager statsManager, StateManager stateManager, PulsarAdmin pulsarAdmin, ClientBuilder clientBuilder, java.util.function.Consumer<Throwable> fatalHandler, ProducerCache producerCache) {
         this.config = config;
         this.logger = logger;
         this.clientBuilder = clientBuilder;
@@ -154,9 +160,7 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
         this.topicSchema = new TopicSchema(client, Thread.currentThread().getContextClassLoader());
         this.statsManager = statsManager;
         this.fatalHandler = fatalHandler;
-
         this.producerCache = producerCache;
-
         Function.ProducerSpec producerSpec = config.getFunctionDetails().getSink().getProducerSpec();
         ProducerConfig producerConfig = null;
         if (producerSpec != null) {
@@ -165,39 +169,27 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
         } else {
             useThreadLocalProducers = false;
         }
-
-        producerBuilderFactory = new ProducerBuilderFactory(client, producerConfig,
-                Thread.currentThread().getContextClassLoader(),
-                // This is for backwards compatibility. The PR https://github.com/apache/pulsar/pull/19470 removed
-                // the default and made it configurable for the producers created in PulsarSink, but not in ContextImpl.
-                // This is to keep the default unchanged for the producers created in ContextImpl.
-                producerBuilder -> producerBuilder.compressionType(CompressionType.LZ4));
-        producerProperties = Collections.unmodifiableMap(InstanceUtils.getProperties(componentType,
-                FunctionCommon.getFullyQualifiedName(
-                        this.config.getFunctionDetails().getTenant(),
-                        this.config.getFunctionDetails().getNamespace(),
-                        this.config.getFunctionDetails().getName()),
-                this.config.getInstanceId()));
-
+        producerBuilderFactory = new ProducerBuilderFactory(client, producerConfig, Thread.currentThread().getContextClassLoader(), // This is for backwards compatibility. The PR https://github.com/apache/pulsar/pull/19470 removed
+        // the default and made it configurable for the producers created in PulsarSink, but not in ContextImpl.
+        // This is to keep the default unchanged for the producers created in ContextImpl.
+        producerBuilder -> producerBuilder.compressionType(CompressionType.LZ4));
+        producerProperties = Collections.unmodifiableMap(InstanceUtils.getProperties(componentType, FunctionCommon.getFullyQualifiedName(this.config.getFunctionDetails().getTenant(), this.config.getFunctionDetails().getNamespace(), this.config.getFunctionDetails().getName()), this.config.getInstanceId()));
         if (config.getFunctionDetails().getUserConfig().isEmpty()) {
             userConfigs = new HashMap<>();
         } else {
-            userConfigs = new Gson().fromJson(config.getFunctionDetails().getUserConfig(),
-                    new TypeToken<Map<String, Object>>() {
-                    }.getType());
+            userConfigs = new Gson().fromJson(config.getFunctionDetails().getUserConfig(), new TypeToken<Map<String, Object>>() {
+            }.getType());
         }
         this.secretsProvider = secretsProvider;
         if (!StringUtils.isEmpty(config.getFunctionDetails().getSecretsMap())) {
-            secretsMap = new Gson().fromJson(config.getFunctionDetails().getSecretsMap(),
-                    new TypeToken<Map<String, Object>>() {
-                    }.getType());
+            secretsMap = new Gson().fromJson(config.getFunctionDetails().getSecretsMap(), new TypeToken<Map<String, Object>>() {
+            }.getType());
         } else {
             secretsMap = new HashMap<>();
         }
-
         this.metricsLabels = metricsLabels;
         String prefix;
-        switch (componentType) {
+        switch(componentType) {
             case FUNCTION:
                 prefix = FunctionStatsManager.PULSAR_FUNCTION_METRICS_PREFIX;
                 break;
@@ -210,28 +202,13 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
             default:
                 throw new RuntimeException("Unknown component type: " + componentType);
         }
-        this.userMetricsSummary = collectorRegistry.registerIfNotExist(
-                prefix + ComponentStatsManager.USER_METRIC_PREFIX,
-                Summary.build()
-                        .name(prefix + ComponentStatsManager.USER_METRIC_PREFIX)
-                        .help("User defined metric.")
-                        .labelNames(userMetricsLabelNames)
-                        .quantile(0.5, 0.01)
-                        .quantile(0.9, 0.01)
-                        .quantile(0.99, 0.01)
-                        .quantile(0.999, 0.01)
-                        .create());
+        this.userMetricsSummary = collectorRegistry.registerIfNotExist(prefix + ComponentStatsManager.USER_METRIC_PREFIX, Summary.build().name(prefix + ComponentStatsManager.USER_METRIC_PREFIX).help("User defined metric.").labelNames(userMetricsLabelNames).quantile(0.5, 0.01).quantile(0.9, 0.01).quantile(0.99, 0.01).quantile(0.999, 0.01).create());
         this.componentType = componentType;
         this.stateManager = stateManager;
-        this.defaultStateStore = (DefaultStateStore) stateManager.getStore(
-                config.getFunctionDetails().getTenant(),
-                config.getFunctionDetails().getNamespace(),
-                config.getFunctionDetails().getName()
-        );
+        this.defaultStateStore = (DefaultStateStore) stateManager.getStore(config.getFunctionDetails().getTenant(), config.getFunctionDetails().getNamespace(), config.getFunctionDetails().getName());
         this.exposePulsarAdminClientEnabled = config.isExposePulsarAdminClientEnabled();
-
         Function.SourceSpec sourceSpec = config.getFunctionDetails().getSource();
-        switch (sourceSpec.getSubscriptionType()) {
+        switch(sourceSpec.getSubscriptionType()) {
             case FAILOVER:
                 subscriptionType = SubscriptionType.Failover;
                 break;
@@ -245,491 +222,367 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
     }
 
     public void setCurrentMessageContext(Record<?> record) {
-        this.record = record;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Record<?> getCurrentRecord() {
-        return new PulsarFunctionRecord(record, config.getFunctionDetails());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Collection<String> getInputTopics() {
-        return config.getFunctionDetails().getSource().getInputSpecsMap().keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SinkConfig getSinkConfig() {
-        return SinkConfigUtils.convertFromDetails(config.getFunctionDetails());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getOutputTopic() {
-        return config.getFunctionDetails().getSink().getTopic();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SourceConfig getSourceConfig() {
-        return SourceConfigUtils.convertFromDetails(config.getFunctionDetails());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getOutputSchemaType() {
-        SinkSpec sink = config.getFunctionDetails().getSink();
-        if (!StringUtils.isEmpty(sink.getSchemaType())) {
-            return sink.getSchemaType();
-        } else {
-            return sink.getSerDeClassName();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getTenant() {
-        return config.getFunctionDetails().getTenant();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getNamespace() {
-        return config.getFunctionDetails().getNamespace();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSinkName() {
-        return config.getFunctionDetails().getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSourceName() {
-        return config.getFunctionDetails().getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getFunctionName() {
-        return config.getFunctionDetails().getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getFunctionId() {
-        return config.getFunctionId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getInstanceId() {
-        return config.getInstanceId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumInstances() {
-        return config.getFunctionDetails().getParallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getFunctionVersion() {
-        return config.getFunctionVersion();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Logger getLogger() {
-        return logger;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getUserConfigValue(String key) {
-        Object value = userConfigs.getOrDefault(key, null);
-
-        if (value instanceof String && ((String) value).startsWith("$")) {
-            // any string starts with '$' is considered as system env symbol and will be
-            // replaced with the actual env value
-            try {
-                String actualValue = System.getenv(((String) value).substring(1));
-                return Optional.ofNullable(actualValue);
-            } catch (SecurityException ex) {
-                throw new RuntimeException("Access to environment variable " + value + " is not allowed.", ex);
-            }
-        } else {
-            return Optional.ofNullable(value);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getUserConfigValueOrDefault(String key, Object defaultValue) {
-        return getUserConfigValue(key).orElse(defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, Object> getUserConfigMap() {
-        return userConfigs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSecret(String secretName) {
-        if (secretsMap.containsKey(secretName)) {
-            return secretsProvider.provideSecret(secretName, secretsMap.get(secretName));
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdmin getPulsarAdmin() {
-        if (exposePulsarAdminClientEnabled) {
-            return pulsarAdmin;
-        } else {
-            throw new IllegalStateException("PulsarAdmin is not enabled in function worker");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T extends StateStore> T getStateStore(String name) {
-        return getStateStore(
-            config.getFunctionDetails().getTenant(),
-            config.getFunctionDetails().getNamespace(),
-            name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T extends StateStore> T getStateStore(String tenant, String ns, String name) {
-        return (T) stateManager.getStore(tenant, ns, name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void ensureStateEnabled() {
-        checkState(null != defaultStateStore, "State %s/%s/%s is not enabled.",
-            config.getFunctionDetails().getTenant(),
-            config.getFunctionDetails().getNamespace(),
-            config.getFunctionDetails().getName());
+        checkState(null != defaultStateStore, "State %s/%s/%s is not enabled.", config.getFunctionDetails().getTenant(), config.getFunctionDetails().getNamespace(), config.getFunctionDetails().getName());
     }
 
     @Override
     public CompletableFuture<Void> incrCounterAsync(String key, long amount) {
-        ensureStateEnabled();
-        return defaultStateStore.incrCounterAsync(key, amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrCounter(String key, long amount) {
-        ensureStateEnabled();
-        defaultStateStore.incrCounter(key, amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getCounterAsync(String key) {
-        ensureStateEnabled();
-        return defaultStateStore.getCounterAsync(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCounter(String key) {
-        ensureStateEnabled();
-        return defaultStateStore.getCounter(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> putStateAsync(String key, ByteBuffer value) {
-        ensureStateEnabled();
-        return defaultStateStore.putAsync(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void putState(String key, ByteBuffer value) {
-        ensureStateEnabled();
-        defaultStateStore.put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteStateAsync(String key) {
-        ensureStateEnabled();
-        return defaultStateStore.deleteAsync(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteState(String key) {
-        ensureStateEnabled();
-        defaultStateStore.delete(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ByteBuffer> getStateAsync(String key) {
-        ensureStateEnabled();
-        return defaultStateStore.getAsync(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuffer getState(String key) {
-        ensureStateEnabled();
-        return defaultStateStore.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> CompletableFuture<Void> publish(String topicName, T object) {
-        return publish(topicName, object, "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public <T> CompletableFuture<Void> publish(String topicName, T object, String schemaOrSerdeClassName) {
-        return publish(topicName, object,
-                (Schema<T>) topicSchema.getSchema(topicName, object, schemaOrSerdeClassName, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> TypedMessageBuilder<T> newOutputMessage(String topicName, Schema<T> schema)
-            throws PulsarClientException {
-        MessageBuilderImpl<T> messageBuilder = new MessageBuilderImpl<>();
-        TypedMessageBuilder<T> typedMessageBuilder;
-        Producer<T> producer = getProducer(topicName, schema);
-        if (schema != null) {
-            typedMessageBuilder = producer.newMessage(schema);
-        } else {
-            typedMessageBuilder = producer.newMessage();
-        }
-        messageBuilder.setUnderlyingBuilder(typedMessageBuilder);
-        return messageBuilder;
+    public <T> TypedMessageBuilder<T> newOutputMessage(String topicName, Schema<T> schema) throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> ConsumerBuilder<T> newConsumerBuilder(Schema<T> schema) throws PulsarClientException {
-        return this.client.newConsumer(schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <X> FunctionRecord.FunctionRecordBuilder<X> newOutputRecordBuilder(Schema<X> schema) {
-        return FunctionRecord.from(this, schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SubscriptionType getSubscriptionType() {
-        return subscriptionType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public <T> CompletableFuture<Void> publish(String topicName, T object, Schema<T> schema) {
-        try {
-            return newOutputMessage(topicName, schema).value(object).sendAsync().thenApply(msgId -> null);
-        } catch (PulsarClientException e) {
-            logger.error("Failed to create Producer while doing user publish", e);
-            return FutureUtil.failedFuture(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordMetric(String metricName, double value) {
-        String[] userMetricLabels = userMetricsLabels.get(metricName);
-        if (userMetricLabels == null) {
-            userMetricLabels = Arrays.copyOf(metricsLabels, metricsLabels.length + 1);
-            userMetricLabels[userMetricLabels.length - 1] = metricName;
-            // set label for metrics before putting into userMetricsLabels map to
-            // prevent race condition with getMetrics calls
-            userMetricsSummary.labels(userMetricLabels).observe(value);
-            userMetricsLabels.put(metricName, userMetricLabels);
-        } else {
-            userMetricsSummary.labels(userMetricLabels).observe(value);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarClient getPulsarClient() {
-        return client;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ClientBuilder getPulsarClientBuilder() {
-        return clientBuilder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void fatal(Throwable t) {
-        fatalHandler.accept(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private <T> Producer<T> getProducer(String topicName, Schema<T> schema) throws PulsarClientException {
         Long additionalCacheKey = useThreadLocalProducers ? Thread.currentThread().getId() : null;
-        return producerCache.getOrCreateProducer(ProducerCache.CacheArea.CONTEXT_CACHE,
-                topicName, additionalCacheKey, () -> {
-                    log.info("Initializing producer on topic {} with schema {}", topicName, schema);
-                    return producerBuilderFactory
-                            .createProducerBuilder(topicName, schema, null)
-                            .properties(producerProperties)
-                            .create();
-                });
+        return producerCache.getOrCreateProducer(ProducerCache.CacheArea.CONTEXT_CACHE, topicName, additionalCacheKey, () -> {
+            log.info("Initializing producer on topic {} with schema {}", topicName, schema);
+            return producerBuilderFactory.createProducerBuilder(topicName, schema, null).properties(producerProperties).create();
+        });
     }
 
     public Map<String, Double> getAndResetMetrics() {
-        Map<String, Double> retval = getMetrics();
-        resetMetrics();
-        return retval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void resetMetrics() {
-        userMetricsSummary.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Double> getMetrics() {
-        Map<String, Double> metricsMap = new HashMap<>();
-        for (Map.Entry<String, String[]> userMetricsLabelsEntry : userMetricsLabels.entrySet()) {
-            String metricName = userMetricsLabelsEntry.getKey();
-            String[] labels = userMetricsLabelsEntry.getValue();
-            Summary.Child.Value summary = userMetricsSummary.labels(labels).get();
-            String prefix = USER_METRIC_PREFIX + metricName + "_";
-            metricsMap.put(prefix + "sum", summary.sum);
-            metricsMap.put(prefix + "count", summary.count);
-            for (Map.Entry<Double, Double> entry : summary.quantiles.entrySet()) {
-                Double quantile = entry.getKey();
-                Double value = entry.getValue();
-                metricsMap.put(prefix + quantile, value);
-            }
-        }
-        return metricsMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     class MessageBuilderImpl<T> implements TypedMessageBuilder<T> {
+
         private TypedMessageBuilder<T> underlyingBuilder;
 
         @Override
         public MessageId send() throws PulsarClientException {
-            try {
-                return sendAsync().get();
-            } catch (Exception e) {
-                throw PulsarClientException.unwrap(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<MessageId> sendAsync() {
-            return underlyingBuilder.sendAsync()
-                    .whenComplete((result, cause) -> {
-                        if (null != cause) {
-                            statsManager.incrSysExceptions(cause);
-                            logger.error("Failed to publish to topic with error", cause);
-                        }
-                    });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> key(String key) {
-            underlyingBuilder.key(key);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> keyBytes(byte[] key) {
-            underlyingBuilder.keyBytes(key);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> orderingKey(byte[] orderingKey) {
-            underlyingBuilder.orderingKey(orderingKey);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> value(T value) {
-            underlyingBuilder.value(value);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> property(String name, String value) {
-            underlyingBuilder.property(name, value);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> properties(Map<String, String> properties) {
-            underlyingBuilder.properties(properties);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> eventTime(long timestamp) {
-            underlyingBuilder.eventTime(timestamp);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> sequenceId(long sequenceId) {
-            underlyingBuilder.sequenceId(sequenceId);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> replicationClusters(List<String> clusters) {
-            underlyingBuilder.replicationClusters(clusters);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> disableReplication() {
-            underlyingBuilder.disableReplication();
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> loadConf(Map<String, Object> config) {
-            underlyingBuilder.loadConf(config);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> deliverAfter(long delay, TimeUnit unit) {
-            underlyingBuilder.deliverAfter(delay, unit);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public TypedMessageBuilder<T> deliverAt(long timestamp) {
-            underlyingBuilder.deliverAt(timestamp);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setUnderlyingBuilder(TypedMessageBuilder<T> underlyingBuilder) {
-            this.underlyingBuilder = underlyingBuilder;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public void close() {
-        if (pulsarAdmin != null) {
-            pulsarAdmin.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void seek(String topic, int partition, MessageId messageId) throws PulsarClientException {
-        Consumer<?> consumer = getConsumer(topic, partition);
-        consumer.seek(messageId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void pause(String topic, int partition) throws PulsarClientException {
-        getConsumer(topic, partition).pause();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void resume(String topic, int partition) throws PulsarClientException {
-        getConsumer(topic, partition).resume();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setInputConsumers(List<Consumer<?>> inputConsumers) {
-        this.inputConsumers = inputConsumers;
-        inputConsumers.stream()
-                .flatMap(consumer ->
-                        consumer instanceof MultiTopicsConsumerImpl
-                                ? ((MultiTopicsConsumerImpl<?>) consumer).getConsumers().stream()
-                                : Stream.of(consumer))
-                .forEach(consumer -> topicConsumers.putIfAbsent(TopicName.get(consumer.getTopic()), consumer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void reloadConsumersFromMultiTopicsConsumers() {
         // MultiTopicsConsumer in the list of inputConsumers could change its nested consumers
         // if ne partition was created or a new topic added that matches subscription pattern.
         // Let's update topicConsumers map to match.
-        inputConsumers
-                .stream()
-                .flatMap(c ->
-                        c instanceof MultiTopicsConsumerImpl
-                                ? ((MultiTopicsConsumerImpl<?>) c).getConsumers().stream()
-                                : Stream.empty() // no changes expected in regular consumers
-                ).forEach(c -> topicConsumers.putIfAbsent(TopicName.get(c.getTopic()), c));
+        inputConsumers.stream().flatMap(c -> c instanceof MultiTopicsConsumerImpl ? ((MultiTopicsConsumerImpl<?>) c).getConsumers().stream() : // no changes expected in regular consumers
+        Stream.empty()).forEach(c -> topicConsumers.putIfAbsent(TopicName.get(c.getTopic()), c));
     }
 
     // returns null if consumer not found
@@ -737,7 +590,6 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
         if (partition == 0) {
             // maybe a non-partitioned topic
             Consumer<?> consumer = topicConsumers.get(TopicName.get(topic));
-
             if (consumer != null) {
                 return consumer;
             }
@@ -748,23 +600,6 @@ class ContextImpl implements Context, SinkContext, SourceContext, AutoCloseable 
 
     @VisibleForTesting
     Consumer<?> getConsumer(String topic, int partition) throws PulsarClientException {
-        if (inputConsumers == null) {
-            throw new PulsarClientException("Getting consumer is not supported");
-        }
-
-        Consumer<?> consumer = tryGetConsumer(topic, partition);
-        if (consumer == null) {
-            // MultiTopicsConsumer's list of consumers could change
-            // if partitions changed or pattern(s) used to subscribe.
-            // Reload and try one more time.
-            reloadConsumersFromMultiTopicsConsumers();
-            consumer = tryGetConsumer(topic, partition);
-        }
-
-        if (consumer != null) {
-            return consumer;
-        }
-        throw new PulsarClientException("Consumer for topic " + topic
-                + " partition " + partition + " is not found");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

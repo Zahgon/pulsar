@@ -31,11 +31,12 @@ import org.slf4j.LoggerFactory;
 public class MultiTopicConsumerStatsRecorderImpl extends ConsumerStatsRecorderImpl implements MultiTopicConsumerStats {
 
     private static final long serialVersionUID = 1L;
+
     private Map<String, ConsumerStats> partitionStats = new ConcurrentHashMap<>();
 
     private PartitionedTopicProducerStatsRecorderImpl deadLetterStats = new PartitionedTopicProducerStatsRecorderImpl();
-    private PartitionedTopicProducerStatsRecorderImpl retryLetterStats =
-            new PartitionedTopicProducerStatsRecorderImpl();
+
+    private PartitionedTopicProducerStatsRecorderImpl retryLetterStats = new PartitionedTopicProducerStatsRecorderImpl();
 
     public MultiTopicConsumerStatsRecorderImpl() {
         super();
@@ -45,35 +46,27 @@ public class MultiTopicConsumerStatsRecorderImpl extends ConsumerStatsRecorderIm
         super(consumer);
     }
 
-    public MultiTopicConsumerStatsRecorderImpl(PulsarClientImpl pulsarClient, ConsumerConfigurationData<?> conf,
-            Consumer<?> consumer) {
+    public MultiTopicConsumerStatsRecorderImpl(PulsarClientImpl pulsarClient, ConsumerConfigurationData<?> conf, Consumer<?> consumer) {
         super(pulsarClient, conf, consumer);
     }
 
     public void updateCumulativeStats(String partition, ConsumerStats stats) {
-        super.updateCumulativeStats(stats);
-        partitionStats.put(partition, stats);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, ConsumerStats> getPartitionStats() {
-        return partitionStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerStats getDeadLetterProducerStats() {
-        deadLetterStats.reset();
-        partitionStats.forEach((partition, consumerStats) -> deadLetterStats.updateCumulativeStats(partition,
-                consumerStats.getDeadLetterProducerStats()));
-        return deadLetterStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerStats getRetryLetterProducerStats() {
-        retryLetterStats.reset();
-        partitionStats.forEach((partition, consumerStats) -> retryLetterStats.updateCumulativeStats(partition,
-                consumerStats.getRetryLetterProducerStats()));
-        return retryLetterStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(MultiTopicConsumerStatsRecorderImpl.class);

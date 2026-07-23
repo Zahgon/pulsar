@@ -38,9 +38,8 @@ import org.apache.pulsar.metadata.impl.MetadataStoreFactoryImpl;
  */
 public interface MetadataStoreExtended extends MetadataStore {
 
-    static MetadataStoreExtended create(String metadataURL, MetadataStoreConfig metadataStoreConfig)
-            throws MetadataStoreException {
-        return MetadataStoreFactoryImpl.createExtended(metadataURL, metadataStoreConfig);
+    static MetadataStoreExtended create(String metadataURL, MetadataStoreConfig metadataStoreConfig) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -50,7 +49,6 @@ public interface MetadataStoreExtended extends MetadataStore {
      * data.
      *
      * The future will return the {@link Stat} object associated with the newly inserted value.
-     *
      *
      * @param path
      *            the path of the key to delete from the store
@@ -65,26 +63,10 @@ public interface MetadataStoreExtended extends MetadataStore {
      *             if the expected version doesn't match the actual version of the data
      * @return a future to track the async request
      */
-    CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion,
-            EnumSet<CreateOption> options);
+    CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion, EnumSet<CreateOption> options);
 
-    /**
-     * Put a new value for a given key with secondary index associations.
-     *
-     * <p>Secondary indexes are hints: stores that don't support them simply ignore them
-     * and delegate to the regular {@link #put(String, byte[], Optional, EnumSet)} method.
-     *
-     * @param path              the path of the key
-     * @param value             the value to store
-     * @param expectedVersion   if present, the version will have to match for the operation to succeed
-     * @param options           a set of {@link CreateOption} to use if the key-value pair is being created
-     * @param secondaryIndexes  secondary indexes to associate with this record (index name to secondary key)
-     * @throws BadVersionException if the expected version doesn't match the actual version
-     * @return a future to track the async request
-     */
-    default CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion,
-            EnumSet<CreateOption> options, Map<String, String> secondaryIndexes) {
-        return put(path, value, expectedVersion, options);
+    default CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion, EnumSet<CreateOption> options, Map<String, String> secondaryIndexes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -95,32 +77,19 @@ public interface MetadataStoreExtended extends MetadataStore {
      */
     void registerSessionListener(Consumer<SessionEvent> listener);
 
-    /**
-     * Get {@link MetadataEventSynchronizer} to notify and synchronize metadata events.
-     *
-     * @return
-     */
     default Optional<MetadataEventSynchronizer> getMetadataEventSynchronizer() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    default void updateMetadataEventSynchronizer(MetadataEventSynchronizer synchronizer) {}
+    default void updateMetadataEventSynchronizer(MetadataEventSynchronizer synchronizer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Handles a metadata synchronizer event.
-     *
-     * @param event
-     * @return completed future when the event is handled
-     */
     default CompletableFuture<Void> handleMetadataEvent(MetadataEvent event) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Force invalidation of cached entries for the specified paths.
-     *
-     * @param paths
-     */
-    default void invalidateCaches(String...paths) {
+    default void invalidateCaches(String... paths) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

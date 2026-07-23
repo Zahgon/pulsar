@@ -29,12 +29,9 @@ import org.apache.pulsar.functions.api.WindowFunction;
  */
 @Slf4j
 public class ContextWindowFunction implements WindowFunction<Integer, Integer> {
+
     @Override
     public Integer process(Collection<Record<Integer>> integers, WindowContext context) {
-        Integer retval = 0;
-        for (Record<Integer> record : integers) {
-            retval += record.getValue();
-        }
-        return retval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

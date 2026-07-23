@@ -37,14 +37,14 @@ import org.apache.pulsar.io.file.utils.ZipFiles;
 public class FileConsumerThread extends Thread {
 
     private final PushSource<byte[]> source;
+
     private final BlockingQueue<File> workQueue;
+
     private final BlockingQueue<File> inProcess;
+
     private final BlockingQueue<File> recentlyProcessed;
 
-    public FileConsumerThread(PushSource<byte[]> source,
-            BlockingQueue<File> workQueue,
-            BlockingQueue<File> inProcess,
-            BlockingQueue<File> recentlyProcessed) {
+    public FileConsumerThread(PushSource<byte[]> source, BlockingQueue<File> workQueue, BlockingQueue<File> inProcess, BlockingQueue<File> recentlyProcessed) {
         this.source = source;
         this.workQueue = workQueue;
         this.inProcess = inProcess;
@@ -52,35 +52,20 @@ public class FileConsumerThread extends Thread {
     }
 
     public void run() {
-        try {
-            while (true) {
-                File file = workQueue.take();
-
-                boolean added = false;
-                do {
-                    added = inProcess.add(file);
-                } while (!added);
-
-                consumeFile(file);
-            }
-        } catch (InterruptedException ie) {
-            // just terminate
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void consumeFile(File file) {
         final AtomicInteger idx = new AtomicInteger(1);
         try (Stream<String> lines = getLines(file)) {
-             lines.forEachOrdered(line -> process(file, idx.getAndIncrement(), line));
+            lines.forEachOrdered(line -> process(file, idx.getAndIncrement(), line));
         } catch (IOException e) {
             e.printStackTrace();
         } finally {
-
             boolean removed = false;
             do {
                 removed = inProcess.remove(file);
             } while (!removed);
-
             boolean added = false;
             do {
                 added = recentlyProcessed.add(file);
@@ -103,5 +88,4 @@ public class FileConsumerThread extends Thread {
     private void process(File srcFile, int lineNumber, String line) {
         source.consume(new FileRecord(srcFile, lineNumber, line.getBytes()));
     }
-
 }

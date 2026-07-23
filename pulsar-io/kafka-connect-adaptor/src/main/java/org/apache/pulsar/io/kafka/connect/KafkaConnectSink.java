@@ -67,161 +67,70 @@ import org.apache.pulsar.io.kafka.connect.schema.PulsarSchemaToKafkaSchema;
 
 @Slf4j
 public class KafkaConnectSink implements Sink<GenericObject> {
+
     private boolean unwrapKeyValueIfAvailable;
 
     private PulsarKafkaSinkContext sinkContext;
+
     @VisibleForTesting
     PulsarKafkaSinkTaskContext taskContext;
+
     private SinkConnector connector;
+
     private SinkTask task;
 
     private long maxBatchSize;
+
     private final AtomicLong currentBatchSize = new AtomicLong(0L);
 
     private long lingerMs;
-    private final ScheduledExecutorService scheduledExecutor =
-            Executors.newSingleThreadScheduledExecutor(new ThreadFactoryBuilder()
-                    .setNameFormat("pulsar-io-kafka-adaptor-sink-flush-%d")
-                    .build());
+
+    private final ScheduledExecutorService scheduledExecutor = Executors.newSingleThreadScheduledExecutor(new ThreadFactoryBuilder().setNameFormat("pulsar-io-kafka-adaptor-sink-flush-%d").build());
+
     @VisibleForTesting
     protected final ConcurrentLinkedDeque<Record<GenericObject>> pendingFlushQueue = new ConcurrentLinkedDeque<>();
+
     private final AtomicBoolean isFlushRunning = new AtomicBoolean(false);
+
     private volatile boolean isRunning = false;
 
     private final Properties props = new Properties();
+
     private PulsarKafkaConnectSinkConfig kafkaSinkConfig;
 
     protected String topicName;
+
     protected boolean useOptionalPrimitives;
 
     private boolean sanitizeTopicName = false;
+
     // Thi is a workaround for https://github.com/apache/pulsar/issues/19922
     private boolean collapsePartitionedTopics = false;
 
-    private final Cache<String, String> sanitizedTopicCache =
-            CacheBuilder.newBuilder().maximumSize(1000)
-                    .expireAfterAccess(30, TimeUnit.MINUTES).build();
+    private final Cache<String, String> sanitizedTopicCache = CacheBuilder.newBuilder().maximumSize(1000).expireAfterAccess(30, TimeUnit.MINUTES).build();
 
     // Can't really safely expire these entries.  If we do, we could end up with
     // a sanitized topic name that used in e.g. resume() after a long pause but can't be
     // // re-resolved into a form usable for Pulsar.
-    private final Cache<String, String> desanitizedTopicCache =
-            CacheBuilder.newBuilder().build();
+    private final Cache<String, String> desanitizedTopicCache = CacheBuilder.newBuilder().build();
 
     private int maxBatchBitsForOffset = 12;
+
     private boolean useIndexAsOffset = true;
 
     @Override
     public void write(Record<GenericObject> sourceRecord) {
-        if (log.isDebugEnabled()) {
-            log.debug("Record sending to kafka, record={}.", sourceRecord);
-        }
-
-        if (!isRunning) {
-            log.warn("Sink is stopped. Cannot send the record {}", sourceRecord);
-            sourceRecord.fail();
-            return;
-        }
-
-        // while sourceRecord.getMessage() is Optional<>
-        // it should always be present in Sink which gets instance of PulsarRecord
-        // let's avoid checks for .isPresent() in teh rest of the code
-        Preconditions.checkArgument(sourceRecord.getMessage().isPresent());
-        try {
-            SinkRecord record = toSinkRecord(sourceRecord);
-            task.put(Lists.newArrayList(record));
-        } catch (Exception ex) {
-            log.error("Error sending the record {}", sourceRecord, ex);
-            sourceRecord.fail();
-            return;
-        }
-        pendingFlushQueue.add(sourceRecord);
-        currentBatchSize.addAndGet(sourceRecord.getMessage().get().size());
-        flushIfNeeded(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        isRunning = false;
-        flushIfNeeded(true);
-        scheduledExecutor.shutdown();
-        if (!scheduledExecutor.awaitTermination(10 * lingerMs, TimeUnit.MILLISECONDS)) {
-            log.error("scheduledExecutor did not terminate in {} ms", 10 * lingerMs);
-        }
-
-        task.stop();
-        connector.stop();
-        taskContext.close();
-
-        log.info("Kafka sink stopped.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void open(Map<String, Object> config, SinkContext ctx) throws Exception {
-        kafkaSinkConfig = PulsarKafkaConnectSinkConfig.load(config);
-        Objects.requireNonNull(kafkaSinkConfig.getTopic(), "Kafka topic is not set");
-        Preconditions.checkArgument(ctx.getSubscriptionType() == SubscriptionType.Failover
-                        || ctx.getSubscriptionType() == SubscriptionType.Exclusive,
-                "Source must run with Exclusive or Failover subscription type");
-        topicName = kafkaSinkConfig.getTopic();
-        unwrapKeyValueIfAvailable = kafkaSinkConfig.isUnwrapKeyValueIfAvailable();
-        sanitizeTopicName = kafkaSinkConfig.isSanitizeTopicName();
-        collapsePartitionedTopics = kafkaSinkConfig.isCollapsePartitionedTopics();
-        useOptionalPrimitives = kafkaSinkConfig.isUseOptionalPrimitives();
-
-        useIndexAsOffset = kafkaSinkConfig.isUseIndexAsOffset();
-        maxBatchBitsForOffset = kafkaSinkConfig.getMaxBatchBitsForOffset();
-        Preconditions.checkArgument(maxBatchBitsForOffset <= 20,
-                "Cannot use more than 20 bits for maxBatchBitsForOffset");
-
-        String kafkaConnectorFQClassName = kafkaSinkConfig.getKafkaConnectorSinkClass();
-        kafkaSinkConfig.getKafkaConnectorConfigProperties().forEach(props::put);
-
-        Class<?> clazz = Class.forName(kafkaConnectorFQClassName);
-        connector = (SinkConnector) clazz.getConstructor().newInstance();
-
-        Class<? extends Task> taskClass = connector.taskClass();
-        sinkContext = new PulsarKafkaSinkContext();
-        connector.initialize(sinkContext);
-        connector.start(Maps.fromProperties(props));
-
-        List<Map<String, String>> configs = connector.taskConfigs(1);
-        Preconditions.checkNotNull(configs);
-        Preconditions.checkArgument(configs.size() == 1);
-
-        // configs may contain immutable/unmodifiable maps
-        configs = configs.stream()
-                .map(HashMap::new)
-                .collect(Collectors.toList());
-
-        configs.forEach(x -> {
-            x.put(PulsarKafkaWorkerConfig.OFFSET_STORAGE_TOPIC_CONFIG, kafkaSinkConfig.getOffsetStorageTopic());
-        });
-        task = (SinkTask) taskClass.getConstructor().newInstance();
-        taskContext =
-                new PulsarKafkaSinkTaskContext(configs.get(0), ctx, task::open, kafkaName -> {
-                    if (sanitizeTopicName) {
-                        String pulsarTopicName = desanitizedTopicCache.getIfPresent(kafkaName);
-                        if (log.isDebugEnabled()) {
-                            log.debug("desanitizedTopicCache got: kafkaName: {}, pulsarTopicName: {}",
-                                    kafkaName, pulsarTopicName);
-                        }
-                        return pulsarTopicName != null ? pulsarTopicName : kafkaName;
-                    } else {
-                        return kafkaName;
-                    }
-                });
-        task.initialize(taskContext);
-        task.start(configs.get(0));
-
-        maxBatchSize = kafkaSinkConfig.getBatchSize();
-        lingerMs = kafkaSinkConfig.getLingerTimeMs();
-
-        isRunning = true;
-        scheduledExecutor.scheduleWithFixedDelay(() ->
-                this.flushIfNeeded(true), lingerMs, lingerMs, TimeUnit.MILLISECONDS);
-
-        log.info("Kafka sink started : {}.", props.getOrDefault(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, ""));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void flushIfNeeded(boolean force) {
@@ -235,115 +144,28 @@ public class KafkaConnectSink implements Sink<GenericObject> {
 
     // flush always happens on the same thread
     public void flush() {
-        if (log.isDebugEnabled()) {
-            log.debug("flush requested, pending: {}, batchSize: {}",
-                    currentBatchSize.get(), maxBatchSize);
-        }
-
-        if (pendingFlushQueue.isEmpty()) {
-            return;
-        }
-
-        if (!isFlushRunning.compareAndSet(false, true)) {
-            return;
-        }
-
-        final Record<GenericObject> lastNotFlushed = pendingFlushQueue.getLast();
-        Map<TopicPartition, OffsetAndMetadata> committedOffsets = null;
-        try {
-            Map<TopicPartition, OffsetAndMetadata> currentOffsets = taskContext.currentOffsets();
-            committedOffsets = task.preCommit(currentOffsets);
-            if (committedOffsets == null || committedOffsets.isEmpty()) {
-                log.info("Task returned empty committedOffsets map; skipping flush; task will retry later");
-                return;
-            }
-            if (log.isDebugEnabled() && !areMapsEqual(committedOffsets, currentOffsets)) {
-                log.debug("committedOffsets {} differ from currentOffsets {}", committedOffsets, currentOffsets);
-            }
-            taskContext.flushOffsets(committedOffsets);
-            ackUntil(lastNotFlushed, committedOffsets, Record::ack);
-            log.info("Flush succeeded");
-        } catch (Throwable t) {
-            log.error("error flushing pending records", t);
-            ackUntil(lastNotFlushed, committedOffsets, Record::fail);
-        } finally {
-            isFlushRunning.compareAndSet(true, false);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static boolean areMapsEqual(Map<TopicPartition, OffsetAndMetadata> first,
-                                        Map<TopicPartition, OffsetAndMetadata> second) {
+    private static boolean areMapsEqual(Map<TopicPartition, OffsetAndMetadata> first, Map<TopicPartition, OffsetAndMetadata> second) {
         if (first.size() != second.size()) {
             return false;
         }
-
-        return first.entrySet().stream()
-                .allMatch(e -> e.getValue().equals(second.get(e.getKey())));
+        return first.entrySet().stream().allMatch(e -> e.getValue().equals(second.get(e.getKey())));
     }
 
     @VisibleForTesting
-    protected void ackUntil(Record<GenericObject> lastNotFlushed,
-                            Map<TopicPartition, OffsetAndMetadata> committedOffsets,
-                            java.util.function.Consumer<Record<GenericObject>> cb) {
-        // lastNotFlushed is needed in case of default preCommit() implementation
-        // which calls flush() and returns currentOffsets passed to it.
-        // We don't want to ack messages added to pendingFlushQueue after the preCommit/flush call
-
-        // to avoid creation of new TopicPartition for each record in pendingFlushQueue
-        Map<String, Map<Integer, Long>> topicOffsets = new HashMap<>();
-        for (Map.Entry<TopicPartition, OffsetAndMetadata> e : committedOffsets.entrySet()) {
-            TopicPartition tp = e.getKey();
-            if (!topicOffsets.containsKey(tp.topic())) {
-                topicOffsets.put(tp.topic(), new HashMap<>());
-            }
-            Map<Integer, Long> partitionOffset = topicOffsets.get(tp.topic());
-            partitionOffset.put(tp.partition(), e.getValue().offset());
-        }
-
-        for (Record<GenericObject> r : pendingFlushQueue) {
-            final String topic = sanitizeNameIfNeeded(r.getTopicName().orElse(topicName), sanitizeTopicName);
-            final int partition = r.getPartitionIndex().orElse(0);
-
-            Long lastCommittedOffset = null;
-            if (topicOffsets.containsKey(topic)) {
-                lastCommittedOffset = topicOffsets.get(topic).get(partition);
-            }
-
-            if (lastCommittedOffset == null) {
-                if (r == lastNotFlushed) {
-                    break;
-                }
-                continue;
-            }
-
-            long offset = getMessageOffset(r);
-
-            if (offset > lastCommittedOffset) {
-                if (r == lastNotFlushed) {
-                    break;
-                }
-                continue;
-            }
-
-            cb.accept(r);
-            pendingFlushQueue.remove(r);
-            currentBatchSize.addAndGet(-1 * r.getMessage().get().size());
-            if (r == lastNotFlushed) {
-                break;
-            }
-        }
+    protected void ackUntil(Record<GenericObject> lastNotFlushed, Map<TopicPartition, OffsetAndMetadata> committedOffsets, java.util.function.Consumer<Record<GenericObject>> cb) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long getMessageOffset(Record<GenericObject> sourceRecord) {
-
         if (sourceRecord.getMessage().isPresent()) {
             // Use index added by org.apache.pulsar.common.intercept.AppendIndexMetadataInterceptor if present.
             // Requires exposingBrokerEntryMetadataToClientEnabled=true on brokers.
             if (useIndexAsOffset && sourceRecord.getMessage().get().hasIndex()) {
-                return sourceRecord.getMessage().get()
-                        .getIndex().orElse(-1L);
+                return sourceRecord.getMessage().get().getIndex().orElse(-1L);
             }
-
             MessageId messageId = sourceRecord.getMessage().get().getMessageId();
             // sourceRecord.getRecordSequence() is not unique
             // for the messages from the same batch.
@@ -353,12 +175,10 @@ public class KafkaConnectSink implements Sink<GenericObject> {
                 if (messageSequenceRef != null) {
                     long ledgerId = messageSequenceRef.getLedgerId();
                     long entryId = messageSequenceRef.getEntryId();
-
                     if (entryId > (1 << (28 - maxBatchBitsForOffset))) {
                         log.error("EntryId of the message {} over max, chance of duplicate offsets", entryId);
                     }
                     int batchIdx = messageSequenceRef.getBatchIdx();
-
                     if (batchIdx < 0) {
                         // Should not happen unless data corruption
                         log.error("BatchIdx {} of the message is negative, chance of duplicate offsets", batchIdx);
@@ -369,7 +189,6 @@ public class KafkaConnectSink implements Sink<GenericObject> {
                     }
                     // Combine entry id and batchIdx
                     entryId = (entryId << maxBatchBitsForOffset) | batchIdx;
-
                     // The same as FunctionCommon.getSequenceId():
                     // Combine ledger id and entry id to form offset
                     // Use less than 32 bits to represent entry id since it will get
@@ -379,15 +198,17 @@ public class KafkaConnectSink implements Sink<GenericObject> {
                 }
             }
         }
-        return sourceRecord.getRecordSequence()
-                .orElse(-1L);
+        return sourceRecord.getRecordSequence().orElse(-1L);
     }
 
     @Getter
     @AllArgsConstructor
     static class BatchMessageSequenceRef {
+
         long ledgerId;
+
         long entryId;
+
         int batchIdx;
     }
 
@@ -410,143 +231,22 @@ public class KafkaConnectSink implements Sink<GenericObject> {
 
     @VisibleForTesting
     static BatchMessageSequenceRef getMessageSequenceRefForBatchMessage(MessageId messageId) {
-        long ledgerId;
-        long entryId;
-        int batchIdx;
-        try {
-            try {
-                batchIdx = (int) getMethodOfMessageId(messageId, "getBatchIndex").invoke(messageId);
-                if (batchIdx < 0) {
-                    return null;
-                }
-            } catch (NoSuchMethodException noSuchMethodException) {
-                // not a BatchMessageIdImpl, returning null to use the standard sequenceId
-                return null;
-            }
-
-            ledgerId = (long) getMethodOfMessageId(messageId, "getLedgerId").invoke(messageId);
-            entryId = (long) getMethodOfMessageId(messageId, "getEntryId").invoke(messageId);
-        } catch (IllegalAccessException | NoSuchMethodException | InvocationTargetException ex) {
-            log.error("Unexpected error while retrieving sequenceId, messageId class: {}, error: {}",
-                    messageId.getClass().getName(), ex.getMessage(), ex);
-            throw new RuntimeException(ex);
-        }
-
-        return new BatchMessageSequenceRef(ledgerId, entryId, batchIdx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("rawtypes")
     protected SinkRecord toSinkRecord(Record<GenericObject> sourceRecord) {
-        final int partition;
-        final String topic;
-
-        if (collapsePartitionedTopics
-                && sourceRecord.getTopicName().isPresent()
-                && TopicName.get(sourceRecord.getTopicName().get()).isPartitioned()) {
-            TopicName tn = TopicName.get(sourceRecord.getTopicName().get());
-            partition = tn.getPartitionIndex();
-            topic = sanitizeNameIfNeeded(tn.getPartitionedTopicName(), sanitizeTopicName);
-        } else {
-            partition = sourceRecord.getPartitionIndex().orElse(0);
-            topic = sanitizeNameIfNeeded(sourceRecord.getTopicName().orElse(topicName), sanitizeTopicName);
-        }
-        final Object key;
-        final Object value;
-        final Schema keySchema;
-        final Schema valueSchema;
-
-        // sourceRecord is never instanceof KVRecord
-        // https://github.com/apache/pulsar/pull/10113
-        if (unwrapKeyValueIfAvailable && sourceRecord.getSchema() != null
-                && sourceRecord.getSchema().getSchemaInfo() != null
-                && sourceRecord.getSchema().getSchemaInfo().getType() == SchemaType.KEY_VALUE) {
-            KeyValueSchema kvSchema = (KeyValueSchema) sourceRecord.getSchema();
-            // Assume Key_Value schema's key and value are always optional
-            keySchema = PulsarSchemaToKafkaSchema
-                    .getOptionalKafkaConnectSchema(kvSchema.getKeySchema(), useOptionalPrimitives);
-            valueSchema = PulsarSchemaToKafkaSchema
-                    .getOptionalKafkaConnectSchema(kvSchema.getValueSchema(), useOptionalPrimitives);
-
-            Object nativeObject = sourceRecord.getValue().getNativeObject();
-
-            if (nativeObject instanceof KeyValue) {
-                KeyValue kv = (KeyValue) nativeObject;
-                key = KafkaConnectData.getKafkaConnectDataFromSchema(kv.getKey(), keySchema);
-                value = KafkaConnectData.getKafkaConnectDataFromSchema(kv.getValue(), valueSchema);
-            } else if (nativeObject != null) {
-                throw new IllegalStateException("Cannot extract KeyValue data from " + nativeObject.getClass());
-            } else {
-                key = null;
-                value = null;
-            }
-        } else {
-            if (sourceRecord.getMessage().get().hasBase64EncodedKey()) {
-                key = sourceRecord.getMessage().get().getKeyBytes();
-                keySchema = useOptionalPrimitives ? Schema.OPTIONAL_BYTES_SCHEMA : Schema.BYTES_SCHEMA;
-            } else {
-                key = sourceRecord.getKey().orElse(null);
-                keySchema = useOptionalPrimitives ? Schema.OPTIONAL_STRING_SCHEMA : Schema.STRING_SCHEMA;
-            }
-            valueSchema = PulsarSchemaToKafkaSchema
-                    .getKafkaConnectSchema(sourceRecord.getSchema(), useOptionalPrimitives);
-            value = KafkaConnectData.getKafkaConnectData(sourceRecord.getValue().getNativeObject(), valueSchema);
-        }
-
-        long offset = getMessageOffset(sourceRecord);
-        if (offset < 0) {
-            log.error("Message without sequenceId. Key: {} Value: {}", key, value);
-            throw new IllegalStateException("Message without sequenceId");
-        }
-        taskContext.updateLastOffset(new TopicPartition(topic, partition), offset);
-
-        Long timestamp = null;
-        TimestampType timestampType = TimestampType.NO_TIMESTAMP_TYPE;
-        if (sourceRecord.getEventTime().isPresent()) {
-            timestamp = sourceRecord.getEventTime().get();
-            timestampType = TimestampType.CREATE_TIME;
-        } else {
-            // publishTime is not a log append time.
-            // keep timestampType = TimestampType.NO_TIMESTAMP_TYPE
-            timestamp = sourceRecord.getMessage().get().getPublishTime();
-        }
-        return new SinkRecord(topic,
-                partition,
-                keySchema,
-                key,
-                valueSchema,
-                value,
-                offset,
-                timestamp,
-                timestampType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected long currentOffset(String topic, int partition) {
-        return taskContext.currentOffset(sanitizeNameIfNeeded(topic, sanitizeTopicName), partition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Replace all non-letter, non-digit characters with underscore.
     // Append underscore in front of name if it does not begin with alphabet or underscore.
     protected String sanitizeNameIfNeeded(String name, boolean sanitize) {
-        if (!sanitize) {
-            return name;
-        }
-
-        try {
-            return sanitizedTopicCache.get(name, () -> {
-                String sanitizedName = name.replaceAll("[^a-zA-Z0-9_]", "_");
-                if (sanitizedName.matches("^[^a-zA-Z_].*")) {
-                    sanitizedName = "_" + sanitizedName;
-                }
-                // do this once, sanitize() can be called on already sanitized name
-                // so avoid replacing with (sanitizedName -> sanitizedName).
-                desanitizedTopicCache.get(sanitizedName, () -> name);
-                return sanitizedName;
-            });
-        } catch (ExecutionException e) {
-            log.error("Failed to get sanitized topic name for {}", name, e);
-            throw new IllegalStateException("Failed to get sanitized topic name for " + name, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

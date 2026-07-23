@@ -23,17 +23,9 @@ package org.apache.pulsar.functions.secretsprovider;
  * the secrets as being passed in cleartext.
  */
 public class ClearTextSecretsProvider implements SecretsProvider {
-    /**
-     * Fetches a secret.
-     *
-     * @return The actual secret
-     */
+
     @Override
     public String provideSecret(String secretName, Object pathToSecret) {
-        if (pathToSecret != null) {
-            return pathToSecret.toString();
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

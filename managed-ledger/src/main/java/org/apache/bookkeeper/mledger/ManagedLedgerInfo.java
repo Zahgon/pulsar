@@ -27,12 +27,18 @@ import org.apache.bookkeeper.common.annotation.InterfaceStability;
 @InterfaceStability.Stable
 @SuppressWarnings("checkstyle:javadoctype")
 public class ManagedLedgerInfo {
-    /** Z-Node version. */
+
+    /**
+     * Z-Node version.
+     */
     public long version;
+
     public String creationDate;
+
     public String modificationDate;
 
     public List<LedgerInfo> ledgers;
+
     public PositionInfo terminatedPosition;
 
     public Map<String, CursorInfo> cursors;
@@ -40,18 +46,29 @@ public class ManagedLedgerInfo {
     public Map<String, String> properties;
 
     public static class LedgerInfo {
+
         public long ledgerId;
+
         public Long entries;
+
         public Long size;
+
         public Long timestamp;
+
         public boolean isOffloaded;
+
         public String offloadedContextUuid;
     }
 
     public static class CursorInfo {
-        /** Z-Node version. */
+
+        /**
+         * Z-Node version.
+         */
         public long version;
+
         public String creationDate;
+
         public String modificationDate;
 
         // If the ledger id is -1, then the mark-delete position is
@@ -60,21 +77,26 @@ public class ManagedLedgerInfo {
 
         // Last snapshot of the mark-delete position
         public PositionInfo markDelete;
+
         public List<MessageRangeInfo> individualDeletedMessages;
+
         public Map<String, Long> properties;
     }
 
     public static class PositionInfo {
+
         public long ledgerId;
+
         public long entryId;
 
         @Override
         public String toString() {
-            return String.format("%d:%d", ledgerId, entryId);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static class MessageRangeInfo {
+
         // Starting of the range (not included)
         public PositionInfo from = new PositionInfo();
 
@@ -83,7 +105,7 @@ public class ManagedLedgerInfo {
 
         @Override
         public String toString() {
-            return String.format("(%s, %s]", from, to);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

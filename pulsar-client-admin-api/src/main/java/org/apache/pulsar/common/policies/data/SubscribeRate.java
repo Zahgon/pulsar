@@ -29,6 +29,7 @@ import lombok.ToString;
 public class SubscribeRate implements Cloneable {
 
     public int subscribeThrottlingRatePerConsumer = -1;
+
     public int ratePeriodInSecond = 30;
 
     public SubscribeRate() {
@@ -40,34 +41,22 @@ public class SubscribeRate implements Cloneable {
     }
 
     public static SubscribeRate normalize(SubscribeRate subscribeRate) {
-        if (subscribeRate != null
-            && subscribeRate.subscribeThrottlingRatePerConsumer > 0
-            && subscribeRate.ratePeriodInSecond > 0) {
-            return subscribeRate;
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
     @Override
     protected SubscribeRate clone() {
-        return SubscribeRate.class.cast(super.clone());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(subscribeThrottlingRatePerConsumer, ratePeriodInSecond);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof SubscribeRate) {
-            SubscribeRate rate = (SubscribeRate) obj;
-            return Objects.equals(subscribeThrottlingRatePerConsumer, rate.subscribeThrottlingRatePerConsumer)
-                    && Objects.equals(ratePeriodInSecond, rate.ratePeriodInSecond);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -38,6 +38,6 @@ public class WebExecutorThreadPool extends ExecutorThreadPool {
 
     @Override
     protected Thread newThread(Runnable job) {
-        return threadFactory.newThread(job);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

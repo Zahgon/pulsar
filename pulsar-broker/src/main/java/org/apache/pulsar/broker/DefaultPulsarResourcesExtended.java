@@ -38,19 +38,17 @@ public class DefaultPulsarResourcesExtended implements PulsarResourcesExtended {
     private PulsarService pulsarService;
 
     @Override
-    public CompletableFuture<List<String>> listTopicOfNamespace(NamespaceName namespaceName,
-                                                                CommandGetTopicsOfNamespace.Mode mode,
-                                                                Map<String, String> properties) {
-        return pulsarService.getNamespaceService().getListOfTopics(namespaceName, mode);
+    public CompletableFuture<List<String>> listTopicOfNamespace(NamespaceName namespaceName, CommandGetTopicsOfNamespace.Mode mode, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(PulsarService pulsarService) {
-        this.pulsarService = pulsarService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        // No specific resources to close in the default implementation
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

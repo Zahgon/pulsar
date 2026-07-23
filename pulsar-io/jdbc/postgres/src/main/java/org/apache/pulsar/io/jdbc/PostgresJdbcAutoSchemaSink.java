@@ -30,134 +30,22 @@ import org.apache.pulsar.io.core.annotations.Connector;
 import org.apache.pulsar.io.core.annotations.IOType;
 
 @Slf4j
-@Connector(
-        name = "jdbc-postgres",
-        type = IOType.SINK,
-        help = "A simple JDBC sink for PostgreSQL that writes pulsar messages to a database table",
-        configClass = JdbcSinkConfig.class
-)
+@Connector(name = "jdbc-postgres", type = IOType.SINK, help = "A simple JDBC sink for PostgreSQL that writes pulsar messages to a database table", configClass = JdbcSinkConfig.class)
 public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
 
     @Override
     public String generateUpsertQueryStatement() {
-        final List<JdbcUtils.ColumnId> keyColumns = tableDefinition.getKeyColumns();
-        if (keyColumns.isEmpty()) {
-            throw new IllegalStateException("UPSERT is not supported if 'key' config is not set.");
-        }
-        final String keys = keyColumns.stream().map(JdbcUtils.ColumnId::getName)
-                .collect(Collectors.joining(","));
-        return JdbcUtils.buildInsertSql(tableDefinition)
-                + " ON CONFLICT(" + keys + ") "
-                + "DO UPDATE SET " + JdbcUtils.buildUpdateSqlSetPart(tableDefinition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<JdbcUtils.ColumnId> getColumnsForUpsert() {
-        final List<JdbcUtils.ColumnId> columns = new ArrayList<>();
-        columns.addAll(tableDefinition.getColumns());
-        columns.addAll(tableDefinition.getNonKeyColumns());
-        return columns;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Handles PostgreSQL-specific array value binding with comprehensive type support.
-     * <p>
-     * This method converts Avro GenericData.Array objects to PostgreSQL Array objects
-     * and binds them to the PreparedStatement using {@code setArray()}. It supports
-     * all common PostgreSQL array types and provides detailed error handling with
-     * actionable error messages.
-     * </p>
-     * <p>
-     * <strong>Supported PostgreSQL Array Types:</strong>
-     * <ul>
-     * <li>INTEGER[] / INT4[] - for integer arrays</li>
-     * <li>BIGINT[] / INT8[] - for long arrays</li>
-     * <li>TEXT[] / VARCHAR[] / CHAR[] - for string arrays</li>
-     * <li>BOOLEAN[] / BOOL[] - for boolean arrays</li>
-     * <li>NUMERIC[] / DECIMAL[] - for numeric arrays</li>
-     * <li>REAL[] / FLOAT4[] - for float arrays</li>
-     * <li>DOUBLE PRECISION[] / FLOAT8[] - for double arrays</li>
-     * <li>TIMESTAMP[] / TIMESTAMPTZ[] - for timestamp arrays</li>
-     * </ul>
-     * </p>
-     * <p>
-     * <strong>Error Handling:</strong>
-     * The method provides comprehensive error handling with specific error messages for:
-     * <ul>
-     * <li>Null arrays (handled gracefully by setting column to NULL)</li>
-     * <li>Unsupported array types (with list of supported types)</li>
-     * <li>Array element type mismatches (with expected vs actual type information)</li>
-     * <li>JDBC array creation failures (with database connectivity context)</li>
-     * </ul>
-     * </p>
-     * <p>
-     * <strong>Example Usage:</strong>
-     * <pre>{@code
-     * // Integer array binding
-     * GenericData.Array<Integer> intArray = new GenericData.Array<>(schema, Arrays.asList(1, 2, 3));
-     * handleArrayValue(statement, 1, intArray, "integer");
-     *
-     * // String array binding
-     * GenericData.Array<String> textArray = new GenericData.Array<>(schema, Arrays.asList("a", "b", "c"));
-     * handleArrayValue(statement, 2, textArray, "text");
-     *
-     * // Null array handling
-     * handleArrayValue(statement, 3, null, "integer"); // Sets column to NULL
-     * }</pre>
-     * </p>
-     *
-     * @param statement     the PreparedStatement to bind the array value to
-     * @param index         the parameter index (1-based) in the PreparedStatement
-     * @param arrayValue    the array value to be bound, expected to be {@code GenericData.Array} or {@code Object[]}
-     * @param targetSqlType the target SQL type name for the array column (e.g., "integer", "text", "_int4")
-     * @throws IllegalArgumentException if the array type is unsupported or elements don't match the target type
-     * @throws SQLException             if JDBC array creation or binding fails
-     * @throws Exception                for other unexpected errors during array conversion
-     * @see #convertToPostgresArray(Object, String, int)
-     * @see #inferPostgresArrayType(String)
-     * @see #validateArrayElements(Object[], String, int)
-     */
     @Override
-    protected void handleArrayValue(PreparedStatement statement, int index, Object arrayValue, String targetSqlType)
-            throws Exception {
-        // Handle null arrays using proper null handling
-        if (arrayValue == null) {
-            try {
-                statement.setNull(index, java.sql.Types.ARRAY);
-                if (log.isDebugEnabled()) {
-                    log.debug("Set array column at index {} to NULL", index);
-                }
-            } catch (SQLException e) {
-                throw new SQLException("Failed to set array column to NULL at index " + index + ": " + e.getMessage(),
-                        e);
-            }
-            return;
-        }
-
-        // Validate input parameters
-        if (targetSqlType == null || targetSqlType.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Target SQL type cannot be null or empty for array conversion at column index " + index);
-        }
-
-        try {
-            Array postgresArray = convertToPostgresArray(arrayValue, targetSqlType, index);
-            statement.setArray(index, postgresArray);
-        } catch (IllegalArgumentException e) {
-            // Re-throw validation errors with additional context
-            throw new IllegalArgumentException("Array type validation failed for column at index " + index
-                    + " with target type '" + targetSqlType + "': " + e.getMessage(), e);
-        } catch (SQLException e) {
-            // Wrap JDBC array creation failures with contextual information
-            throw new SQLException("Failed to create PostgreSQL array for column at index " + index
-                    + " with target type '" + targetSqlType + "'. "
-                    + "Ensure the target column type supports arrays and the data types are compatible. "
-                    + "Original error: " + e.getMessage(), e.getSQLState(), e.getErrorCode(), e);
-        } catch (Exception e) {
-            // Wrap any other unexpected errors with context
-            throw new Exception("Unexpected error during array conversion for column at index " + index
-                    + " with target type '" + targetSqlType + "': " + e.getMessage(), e);
-        }
+    protected void handleArrayValue(PreparedStatement statement, int index, Object arrayValue, String targetSqlType) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -215,7 +103,6 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
      */
     private Array convertToPostgresArray(Object arrayValue, String targetSqlType, int columnIndex) throws SQLException {
         Object[] elements;
-
         // Convert GenericData.Array to Object[] if needed
         if (arrayValue instanceof GenericData.Array) {
             GenericData.Array<?> avroArray = (GenericData.Array<?>) arrayValue;
@@ -223,47 +110,35 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
         } else if (arrayValue instanceof Object[]) {
             elements = (Object[]) arrayValue;
         } else {
-            throw new IllegalArgumentException("Unsupported array type: " + arrayValue.getClass().getName()
-                    + ". Expected GenericData.Array or Object[] for column at index " + columnIndex);
+            throw new IllegalArgumentException("Unsupported array type: " + arrayValue.getClass().getName() + ". Expected GenericData.Array or Object[] for column at index " + columnIndex);
         }
-
         // Infer PostgreSQL array type from target SQL type (this may throw IllegalArgumentException for unsupported
         // types)
         String postgresArrayType;
         try {
             postgresArrayType = inferPostgresArrayType(targetSqlType);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Unsupported array element type for column at index " + columnIndex
-                    + ": " + e.getMessage());
+            throw new IllegalArgumentException("Unsupported array element type for column at index " + columnIndex + ": " + e.getMessage());
         }
-
         // Handle empty arrays - they are valid for any array type
         if (elements.length == 0) {
             try {
                 return getConnection().createArrayOf(postgresArrayType, elements);
             } catch (SQLException e) {
-                throw new SQLException("Failed to create empty PostgreSQL array of type '" + postgresArrayType
-                        + "' for column at index " + columnIndex + ": "
-                        + e.getMessage(), e.getSQLState(), e.getErrorCode(), e);
+                throw new SQLException("Failed to create empty PostgreSQL array of type '" + postgresArrayType + "' for column at index " + columnIndex + ": " + e.getMessage(), e.getSQLState(), e.getErrorCode(), e);
             }
         }
-
         // Validate array element types match expected type
         try {
             validateArrayElements(elements, postgresArrayType, columnIndex);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Array element type mismatch for column at index " + columnIndex
-                    + ": " + e.getMessage());
+            throw new IllegalArgumentException("Array element type mismatch for column at index " + columnIndex + ": " + e.getMessage());
         }
-
         // Create the PostgreSQL array
         try {
             return getConnection().createArrayOf(postgresArrayType, elements);
         } catch (SQLException e) {
-            throw new SQLException("Failed to create PostgreSQL array of type '" + postgresArrayType
-                    + "' for column at index " + columnIndex + ". "
-                    + "This may indicate a data type mismatch or database connectivity issue. "
-                    + "Original error: " + e.getMessage(), e.getSQLState(), e.getErrorCode(), e);
+            throw new SQLException("Failed to create PostgreSQL array of type '" + postgresArrayType + "' for column at index " + columnIndex + ". " + "This may indicate a data type mismatch or database connectivity issue. " + "Original error: " + e.getMessage(), e.getSQLState(), e.getErrorCode(), e);
         }
     }
 
@@ -321,18 +196,15 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
         if (targetSqlType == null || targetSqlType.trim().isEmpty()) {
             throw new IllegalArgumentException("Target SQL type cannot be null or empty for array conversion");
         }
-
         // Handle PostgreSQL array type naming conventions
         // PostgreSQL uses underscore prefix for array types (e.g., "_int4" for INTEGER[])
         String lowerType = targetSqlType.toLowerCase().trim();
-
         // Remove underscore prefix if present (array type indicators)
         if (lowerType.startsWith("_")) {
             lowerType = lowerType.substring(1);
         }
-
         // Map PostgreSQL internal type names to createArrayOf() type names
-        switch (lowerType) {
+        switch(lowerType) {
             case "int4":
             case "integer":
                 return "integer";
@@ -365,13 +237,7 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                 return "timestamp";
             default:
                 // Provide actionable error message with supported types
-                throw new IllegalArgumentException(
-                        "Unsupported PostgreSQL array element type: '" + targetSqlType + "'. "
-                                + "Supported types are: INTEGER/INT4, BIGINT/INT8, TEXT/VARCHAR/CHAR, "
-                                + "BOOLEAN/BOOL, NUMERIC/DECIMAL, REAL/FLOAT4, DOUBLE/FLOAT8, "
-                                + "TIMESTAMP/TIMESTAMPTZ. "
-                                + "Please ensure your PostgreSQL table column is defined with one of these supported "
-                                + "array types.");
+                throw new IllegalArgumentException("Unsupported PostgreSQL array element type: '" + targetSqlType + "'. " + "Supported types are: INTEGER/INT4, BIGINT/INT8, TEXT/VARCHAR/CHAR, " + "BOOLEAN/BOOL, NUMERIC/DECIMAL, REAL/FLOAT4, DOUBLE/FLOAT8, " + "TIMESTAMP/TIMESTAMPTZ. " + "Please ensure your PostgreSQL table column is defined with one of these supported " + "array types.");
         }
     }
 
@@ -414,7 +280,7 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
             return null;
         }
         Class<?> elementClass = element.getClass();
-        switch (postgresArrayType) {
+        switch(postgresArrayType) {
             case "text":
                 // Fast path: already a String
                 if (elementClass == String.class) {
@@ -431,8 +297,7 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                 if (element instanceof GenericData.Record) {
                     String recordStr = element.toString();
                     if (log.isDebugEnabled()) {
-                        log.debug("Coerced Avro Record to String for text array at column {} element {}: {}",
-                                columnIndex, elementIndex, recordStr);
+                        log.debug("Coerced Avro Record to String for text array at column {} element {}: {}", columnIndex, elementIndex, recordStr);
                     }
                     return recordStr;
                 }
@@ -447,14 +312,12 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                     try {
                         Integer coerced = Integer.valueOf((String) element);
                         if (log.isDebugEnabled()) {
-                            log.debug("Coerced String '{}' to Integer for integer array at column {} element {}",
-                                    element, columnIndex, elementIndex);
+                            log.debug("Coerced String '{}' to Integer for integer array at column {} element {}", element, columnIndex, elementIndex);
                         }
                         return coerced;
                     } catch (NumberFormatException e) {
                         if (log.isDebugEnabled()) {
-                            log.debug("Failed to coerce String '{}' to Integer at column {} element {}: {}",
-                                    element, columnIndex, elementIndex, e.getMessage());
+                            log.debug("Failed to coerce String '{}' to Integer at column {} element {}: {}", element, columnIndex, elementIndex, e.getMessage());
                         }
                     }
                 }
@@ -462,12 +325,10 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                 if (element instanceof Number) {
                     Number num = (Number) element;
                     // Check if conversion would lose precision
-                    if (num.longValue() >= Integer.MIN_VALUE && num.longValue() <= Integer.MAX_VALUE
-                            && num.doubleValue() == num.longValue()) {
+                    if (num.longValue() >= Integer.MIN_VALUE && num.longValue() <= Integer.MAX_VALUE && num.doubleValue() == num.longValue()) {
                         Integer coerced = num.intValue();
                         if (log.isDebugEnabled()) {
-                            log.debug("Coerced {} to Integer for integer array at column {} element {}",
-                                    num.getClass().getSimpleName(), columnIndex, elementIndex);
+                            log.debug("Coerced {} to Integer for integer array at column {} element {}", num.getClass().getSimpleName(), columnIndex, elementIndex);
                         }
                         return coerced;
                     }
@@ -483,14 +344,12 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                     try {
                         Long coerced = Long.valueOf((String) element);
                         if (log.isDebugEnabled()) {
-                            log.debug("Coerced String '{}' to Long for bigint array at column {} element {}",
-                                    element, columnIndex, elementIndex);
+                            log.debug("Coerced String '{}' to Long for bigint array at column {} element {}", element, columnIndex, elementIndex);
                         }
                         return coerced;
                     } catch (NumberFormatException e) {
                         if (log.isDebugEnabled()) {
-                            log.debug("Failed to coerce String '{}' to Long at column {} element {}: {}",
-                                    element, columnIndex, elementIndex, e.getMessage());
+                            log.debug("Failed to coerce String '{}' to Long at column {} element {}: {}", element, columnIndex, elementIndex, e.getMessage());
                         }
                     }
                 }
@@ -498,8 +357,7 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                 if (element instanceof Number) {
                     Long coerced = ((Number) element).longValue();
                     if (log.isDebugEnabled()) {
-                        log.debug("Coerced {} to Long for bigint array at column {} element {}",
-                                element.getClass().getSimpleName(), columnIndex, elementIndex);
+                        log.debug("Coerced {} to Long for bigint array at column {} element {}", element.getClass().getSimpleName(), columnIndex, elementIndex);
                     }
                     return coerced;
                 }
@@ -514,14 +372,12 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                     String str = ((String) element).toLowerCase().trim();
                     if ("true".equals(str) || "1".equals(str) || "yes".equals(str)) {
                         if (log.isDebugEnabled()) {
-                            log.debug("Coerced String '{}' to Boolean(true) for boolean array at column {} element {}",
-                                    element, columnIndex, elementIndex);
+                            log.debug("Coerced String '{}' to Boolean(true) for boolean array at column {} element {}", element, columnIndex, elementIndex);
                         }
                         return Boolean.TRUE;
                     } else if ("false".equals(str) || "0".equals(str) || "no".equals(str)) {
                         if (log.isDebugEnabled()) {
-                            log.debug("Coerced String '{}' to Boolean(false) for boolean array at column {} element {}",
-                                    element, columnIndex, elementIndex);
+                            log.debug("Coerced String '{}' to Boolean(false) for boolean array at column {} element {}", element, columnIndex, elementIndex);
                         }
                         return Boolean.FALSE;
                     }
@@ -537,14 +393,12 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                     try {
                         Float coerced = Float.valueOf((String) element);
                         if (log.isDebugEnabled()) {
-                            log.debug("Coerced String '{}' to Float for real array at column {} element {}",
-                                    element, columnIndex, elementIndex);
+                            log.debug("Coerced String '{}' to Float for real array at column {} element {}", element, columnIndex, elementIndex);
                         }
                         return coerced;
                     } catch (NumberFormatException e) {
                         if (log.isDebugEnabled()) {
-                            log.debug("Failed to coerce String '{}' to Float at column {} element {}: {}",
-                                    element, columnIndex, elementIndex, e.getMessage());
+                            log.debug("Failed to coerce String '{}' to Float at column {} element {}: {}", element, columnIndex, elementIndex, e.getMessage());
                         }
                     }
                 }
@@ -552,8 +406,7 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                 if (element instanceof Number) {
                     Float coerced = ((Number) element).floatValue();
                     if (log.isDebugEnabled()) {
-                        log.debug("Coerced {} to Float for real array at column {} element {}",
-                                element.getClass().getSimpleName(), columnIndex, elementIndex);
+                        log.debug("Coerced {} to Float for real array at column {} element {}", element.getClass().getSimpleName(), columnIndex, elementIndex);
                     }
                     return coerced;
                 }
@@ -568,14 +421,12 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                     try {
                         Double coerced = Double.valueOf((String) element);
                         if (log.isDebugEnabled()) {
-                            log.debug("Coerced String '{}' to Double for float8 array at column {} element {}",
-                                    element, columnIndex, elementIndex);
+                            log.debug("Coerced String '{}' to Double for float8 array at column {} element {}", element, columnIndex, elementIndex);
                         }
                         return coerced;
                     } catch (NumberFormatException e) {
                         if (log.isDebugEnabled()) {
-                            log.debug("Failed to coerce String '{}' to Double at column {} element {}: {}",
-                                    element, columnIndex, elementIndex, e.getMessage());
+                            log.debug("Failed to coerce String '{}' to Double at column {} element {}: {}", element, columnIndex, elementIndex, e.getMessage());
                         }
                     }
                 }
@@ -583,8 +434,7 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
                 if (element instanceof Number) {
                     Double coerced = ((Number) element).doubleValue();
                     if (log.isDebugEnabled()) {
-                        log.debug("Coerced {} to Double for float8 array at column {} element {}",
-                                element.getClass().getSimpleName(), columnIndex, elementIndex);
+                        log.debug("Coerced {} to Double for float8 array at column {} element {}", element.getClass().getSimpleName(), columnIndex, elementIndex);
                     }
                     return coerced;
                 }
@@ -667,7 +517,8 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
      */
     private void validateArrayElements(Object[] elements, String postgresArrayType, int columnIndex) {
         if (elements.length == 0) {
-            return; // Empty arrays are always valid
+            // Empty arrays are always valid
+            return;
         }
         // First pass: Attempt to coerce elements to expected types
         boolean coercionApplied = false;
@@ -690,8 +541,7 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
         // Use the coerced elements array for the rest of the validation
         elements = coercedElements;
         if (coercionApplied && log.isDebugEnabled()) {
-            log.debug("Applied type coercion to array elements for {} array at column {}",
-                    postgresArrayType, columnIndex);
+            log.debug("Applied type coercion to array elements for {} array at column {}", postgresArrayType, columnIndex);
         }
         // Check first non-null element for type compatibility (after coercion)
         Object sampleElement = null;
@@ -704,105 +554,60 @@ public class PostgresJdbcAutoSchemaSink extends BaseJdbcAutoSchemaSink {
             }
         }
         if (sampleElement == null) {
-            return; // All elements are null, which is valid for any array type
+            // All elements are null, which is valid for any array type
+            return;
         }
         Class<?> elementClass = sampleElement.getClass();
         // Validate all non-null elements have consistent types (after coercion)
         for (int i = sampleIndex + 1; i < elements.length; i++) {
             if (elements[i] != null && !elements[i].getClass().equals(elementClass)) {
-                throw new IllegalArgumentException("Inconsistent array element types after coercion: found "
-                        + elementClass.getSimpleName() + " at index " + sampleIndex
-                        + " and " + elements[i].getClass().getSimpleName() + " at index " + i
-                        + ". Array elements could not be coerced to a consistent type for PostgreSQL "
-                        + postgresArrayType + "[] column.");
+                throw new IllegalArgumentException("Inconsistent array element types after coercion: found " + elementClass.getSimpleName() + " at index " + sampleIndex + " and " + elements[i].getClass().getSimpleName() + " at index " + i + ". Array elements could not be coerced to a consistent type for PostgreSQL " + postgresArrayType + "[] column.");
             }
         }
-        switch (postgresArrayType) {
+        switch(postgresArrayType) {
             case "integer":
                 if (!(elementClass == Integer.class)) {
-                    throw new IllegalArgumentException("expected Integer for PostgreSQL integer[] column, got "
-                            + elementClass.getSimpleName() + " after type coercion attempts. "
-                            + "Original data types could not be converted to integers. "
-                            + "Ensure your Avro schema uses 'int' type for integer array elements, "
-                            + "or that string values contain valid integer representations.");
+                    throw new IllegalArgumentException("expected Integer for PostgreSQL integer[] column, got " + elementClass.getSimpleName() + " after type coercion attempts. " + "Original data types could not be converted to integers. " + "Ensure your Avro schema uses 'int' type for integer array elements, " + "or that string values contain valid integer representations.");
                 }
                 break;
             case "bigint":
                 if (!(elementClass == Long.class)) {
-                    throw new IllegalArgumentException("expected Long for PostgreSQL bigint[] column, got "
-                            + elementClass.getSimpleName() + " after type coercion attempts. "
-                            + "Original data types could not be converted to long integers. "
-                            + "Ensure your Avro schema uses 'long' type for bigint array elements, "
-                            + "or that string values contain valid long integer representations.");
+                    throw new IllegalArgumentException("expected Long for PostgreSQL bigint[] column, got " + elementClass.getSimpleName() + " after type coercion attempts. " + "Original data types could not be converted to long integers. " + "Ensure your Avro schema uses 'long' type for bigint array elements, " + "or that string values contain valid long integer representations.");
                 }
                 break;
             case "text":
                 if (!(elementClass == String.class)) {
-                    throw new IllegalArgumentException("expected String for PostgreSQL text[] column, got "
-                            + elementClass.getSimpleName() + " after type coercion attempts. "
-                            + "Most data types should be convertible to strings, including Avro Records. "
-                            + "This error suggests an unusual data type that couldn't be converted. "
-                            + "Ensure your Avro schema uses 'string' type for text array elements, "
-                            + "or verify that complex types like Records are properly structured.");
+                    throw new IllegalArgumentException("expected String for PostgreSQL text[] column, got " + elementClass.getSimpleName() + " after type coercion attempts. " + "Most data types should be convertible to strings, including Avro Records. " + "This error suggests an unusual data type that couldn't be converted. " + "Ensure your Avro schema uses 'string' type for text array elements, " + "or verify that complex types like Records are properly structured.");
                 }
                 break;
             case "boolean":
                 if (!(elementClass == Boolean.class)) {
-                    throw new IllegalArgumentException("expected Boolean for PostgreSQL boolean[] column, got "
-                            + elementClass.getSimpleName() + " after type coercion attempts. "
-                            + "String values like 'true', 'false', '1', '0' should be convertible to booleans. "
-                            + "Ensure your Avro schema uses 'boolean' type for boolean array elements, "
-                            + "or that string values contain valid boolean representations.");
+                    throw new IllegalArgumentException("expected Boolean for PostgreSQL boolean[] column, got " + elementClass.getSimpleName() + " after type coercion attempts. " + "String values like 'true', 'false', '1', '0' should be convertible to booleans. " + "Ensure your Avro schema uses 'boolean' type for boolean array elements, " + "or that string values contain valid boolean representations.");
                 }
                 break;
             case "numeric":
-                if (!(elementClass == Double.class || elementClass == Float.class
-                        || elementClass == Integer.class || elementClass == Long.class)) {
-                    throw new IllegalArgumentException(
-                            "expected numeric type (Double, Float, Integer, or Long) for PostgreSQL numeric[] column"
-                            + ", got " + elementClass.getSimpleName() + " after type coercion attempts. "
-                            + "String representations of numbers should be convertible. "
-                            + "Ensure your Avro schema uses 'double', 'float', 'int', or 'long' type for "
-                            + "numeric array elements, or that string values contain valid numeric representations.");
+                if (!(elementClass == Double.class || elementClass == Float.class || elementClass == Integer.class || elementClass == Long.class)) {
+                    throw new IllegalArgumentException("expected numeric type (Double, Float, Integer, or Long) for PostgreSQL numeric[] column" + ", got " + elementClass.getSimpleName() + " after type coercion attempts. " + "String representations of numbers should be convertible. " + "Ensure your Avro schema uses 'double', 'float', 'int', or 'long' type for " + "numeric array elements, or that string values contain valid numeric representations.");
                 }
                 break;
             case "real":
                 if (!(elementClass == Float.class)) {
-                    throw new IllegalArgumentException("expected Float for PostgreSQL real[] column, got "
-                            + elementClass.getSimpleName() + " after type coercion attempts. "
-                            + "String and other numeric types should be convertible to floats. "
-                            + "Ensure your Avro schema uses 'float' type for real array elements, "
-                            + "or that string values contain valid floating-point representations.");
+                    throw new IllegalArgumentException("expected Float for PostgreSQL real[] column, got " + elementClass.getSimpleName() + " after type coercion attempts. " + "String and other numeric types should be convertible to floats. " + "Ensure your Avro schema uses 'float' type for real array elements, " + "or that string values contain valid floating-point representations.");
                 }
                 break;
             case "float8":
                 if (!(elementClass == Double.class)) {
-                    throw new IllegalArgumentException("expected Double for PostgreSQL float8[] column, got "
-                            + elementClass.getSimpleName() + " after type coercion attempts. "
-                            + "String and other numeric types should be convertible to doubles. "
-                            + "Ensure your Avro schema uses 'double' type for float8 array elements, "
-                            + "or that string values contain valid double-precision representations.");
+                    throw new IllegalArgumentException("expected Double for PostgreSQL float8[] column, got " + elementClass.getSimpleName() + " after type coercion attempts. " + "String and other numeric types should be convertible to doubles. " + "Ensure your Avro schema uses 'double' type for float8 array elements, " + "or that string values contain valid double-precision representations.");
                 }
                 break;
             case "timestamp":
-                if (!(elementClass == java.sql.Timestamp.class || elementClass == java.util.Date.class
-                        || elementClass == java.time.LocalDateTime.class
-                        || elementClass == java.time.Instant.class)) {
-                    throw new IllegalArgumentException(
-                            "expected timestamp type (Timestamp, Date, LocalDateTime, or Instant) for PostgreSQL "
-                            + "timestamp[] column, got " + elementClass.getSimpleName()
-                            + " after type coercion attempts. "
-                            + "Currently, automatic conversion to timestamp types is not supported. "
-                            + "Ensure your Avro schema uses appropriate timestamp type for timestamp array elements.");
+                if (!(elementClass == java.sql.Timestamp.class || elementClass == java.util.Date.class || elementClass == java.time.LocalDateTime.class || elementClass == java.time.Instant.class)) {
+                    throw new IllegalArgumentException("expected timestamp type (Timestamp, Date, LocalDateTime, or Instant) for PostgreSQL " + "timestamp[] column, got " + elementClass.getSimpleName() + " after type coercion attempts. " + "Currently, automatic conversion to timestamp types is not supported. " + "Ensure your Avro schema uses appropriate timestamp type for timestamp array elements.");
                 }
                 break;
             default:
                 // This should not happen if inferPostgresArrayType() is working correctly
-                throw new IllegalArgumentException(
-                        "Internal error: Unknown PostgreSQL array type for validation: " + postgresArrayType
-                                + ". This indicates a bug in the array type inference logic. "
-                                + "Supported types are: integer, "
-                                + "bigint, text, boolean, numeric, real, float8, timestamp.");
+                throw new IllegalArgumentException("Internal error: Unknown PostgreSQL array type for validation: " + postgresArrayType + ". This indicates a bug in the array type inference logic. " + "Supported types are: integer, " + "bigint, text, boolean, numeric, real, float8, timestamp.");
         }
     }
 }

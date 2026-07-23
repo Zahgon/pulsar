@@ -56,48 +56,63 @@ import org.jclouds.s3.reference.S3Constants;
 public class TieredStorageConfiguration {
 
     private static final long serialVersionUID = 1L;
+
     public static final String BLOB_STORE_PROVIDER_KEY = "managedLedgerOffloadDriver";
+
     public static final String METADATA_FIELD_BUCKET = "bucket";
+
     public static final String METADATA_FIELD_REGION = "region";
+
     public static final String METADATA_FIELD_ENDPOINT = "serviceEndpoint";
+
     public static final String METADATA_FIELD_MAX_BLOCK_SIZE = "maxBlockSizeInBytes";
+
     public static final String METADATA_FIELD_MIN_BLOCK_SIZE = "minBlockSizeInBytes";
+
     public static final String METADATA_FIELD_READ_BUFFER_SIZE = "readBufferSizeInBytes";
+
     public static final String METADATA_FIELD_WRITE_BUFFER_SIZE = "writeBufferSizeInBytes";
+
     public static final String OFFLOADER_PROPERTY_PREFIX = "managedLedgerOffload";
+
     public static final String MAX_OFFLOAD_SEGMENT_ROLLOVER_TIME_SEC = "maxOffloadSegmentRolloverTimeInSeconds";
+
     public static final String MIN_OFFLOAD_SEGMENT_ROLLOVER_TIME_SEC = "minOffloadSegmentRolloverTimeInSeconds";
+
     public static final long DEFAULT_MAX_SEGMENT_TIME_IN_SECOND = 600;
+
     public static final long DEFAULT_MIN_SEGMENT_TIME_IN_SECOND = 0;
+
     public static final String MAX_OFFLOAD_SEGMENT_SIZE_IN_BYTES = "maxOffloadSegmentSizeInBytes";
+
     public static final long DEFAULT_MAX_SEGMENT_SIZE_IN_BYTES = 1024 * 1024 * 1024;
 
     protected static final int MB = 1024 * 1024;
 
     public static final String GCS_ACCOUNT_KEY_FILE_FIELD = "gcsManagedLedgerOffloadServiceAccountKeyFile";
+
     public static final String S3_ID_FIELD = "s3ManagedLedgerOffloadCredentialId";
+
     public static final String S3_SECRET_FIELD = "s3ManagedLedgerOffloadCredentialSecret";
+
     public static final String S3_ROLE_FIELD = "s3ManagedLedgerOffloadRole";
+
     public static final String S3_ROLE_SESSION_NAME_FIELD = "s3ManagedLedgerOffloadRoleSessionName";
 
     public static TieredStorageConfiguration create(Properties props) throws IOException {
-        Map<String, String> map = new HashMap<String, String>();
-        map.putAll(props.entrySet()
-                .stream()
-                .collect(Collectors.toMap(e -> e.getKey().toString(),
-                                          e -> e.getValue().toString())));
-
-        return new TieredStorageConfiguration(map);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TieredStorageConfiguration create(Map<String, String> props) {
-        return new TieredStorageConfiguration(props);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Getter
     private final Map<String, String> configProperties;
+
     @Getter
     private Supplier<Credentials> credentials;
+
     private JCloudBlobStoreProvider provider;
 
     public TieredStorageConfiguration(Map<String, String> configProperties) {
@@ -109,241 +124,124 @@ public class TieredStorageConfiguration {
     }
 
     public List<String> getKeys(String property) {
-        List<String> keys = new ArrayList<String> ();
-
-        String bc = getBackwardCompatibleKey(property);
-        if (StringUtils.isNotBlank(bc)) {
-            keys.add(bc);
-        }
-
-        String key = getKeyName(property);
-        if (StringUtils.isNotBlank(key)) {
-            keys.add(key);
-        }
-        return keys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String getKeyName(String property) {
         StringBuilder sb = new StringBuilder();
-        sb.append(OFFLOADER_PROPERTY_PREFIX)
-          .append(StringUtils.capitalize(property));
-
+        sb.append(OFFLOADER_PROPERTY_PREFIX).append(StringUtils.capitalize(property));
         return sb.toString();
     }
 
     private String getBackwardCompatibleKey(String property) {
-        switch (getProvider()) {
+        switch(getProvider()) {
             case AWS_S3:
-                return new StringBuilder().append("s3ManagedLedgerOffload")
-                                          .append(StringUtils.capitalize(property))
-                                          .toString();
-
+                return new StringBuilder().append("s3ManagedLedgerOffload").append(StringUtils.capitalize(property)).toString();
             case GOOGLE_CLOUD_STORAGE:
-                return new StringBuilder().append("gcsManagedLedgerOffload")
-                                          .append(StringUtils.capitalize(property))
-                                          .toString();
-
+                return new StringBuilder().append("gcsManagedLedgerOffload").append(StringUtils.capitalize(property)).toString();
             default:
                 return null;
         }
     }
 
     public String getBlobStoreProviderKey() {
-        return configProperties.getOrDefault(BLOB_STORE_PROVIDER_KEY, JCloudBlobStoreProvider.AWS_S3.getDriver());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getDriver() {
-        return getProvider().getDriver();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getRegion() {
-        for (String key : getKeys(METADATA_FIELD_REGION)) {
-            if (configProperties.containsKey(key)) {
-                return configProperties.get(key);
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRegion(String s) {
-        configProperties.put(getKeyName(METADATA_FIELD_REGION), s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBucket() {
-        for (String key : getKeys(METADATA_FIELD_BUCKET)) {
-            if (configProperties.containsKey(key)) {
-                return configProperties.get(key);
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getServiceEndpoint() {
-        for (String key : getKeys(METADATA_FIELD_ENDPOINT)) {
-            if (configProperties.containsKey(key)) {
-                return configProperties.get(key);
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMaxSegmentTimeInSecond() {
-        if (configProperties.containsKey(MAX_OFFLOAD_SEGMENT_ROLLOVER_TIME_SEC)) {
-            return Long.parseLong(configProperties.get(MAX_OFFLOAD_SEGMENT_ROLLOVER_TIME_SEC));
-        } else {
-            return DEFAULT_MAX_SEGMENT_TIME_IN_SECOND;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMinSegmentTimeInSecond() {
-        if (configProperties.containsKey(MIN_OFFLOAD_SEGMENT_ROLLOVER_TIME_SEC)) {
-            return Long.parseLong(configProperties.get(MIN_OFFLOAD_SEGMENT_ROLLOVER_TIME_SEC));
-        } else {
-            return DEFAULT_MIN_SEGMENT_TIME_IN_SECOND;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMaxSegmentSizeInBytes() {
-        if (configProperties.containsKey(MAX_OFFLOAD_SEGMENT_SIZE_IN_BYTES)) {
-            return Long.parseLong(configProperties.get(MAX_OFFLOAD_SEGMENT_SIZE_IN_BYTES));
-        } else {
-            return DEFAULT_MAX_SEGMENT_SIZE_IN_BYTES;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setServiceEndpoint(String s) {
-        configProperties.put(getKeyName(METADATA_FIELD_ENDPOINT), s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Used to find a specific configuration property other than
-     * one of the predefined ones. This allows for any number of
-     * provider specific, or new properties to added in the future.
-     *
-     * @param propertyName
-     * @return
-     */
     public String getConfigProperty(String propertyName) {
-        return configProperties.get(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public JCloudBlobStoreProvider getProvider() {
-        if (provider == null) {
-            provider = JCloudBlobStoreProvider.getProvider(getBlobStoreProviderKey());
-        }
-        return provider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProvider(JCloudBlobStoreProvider provider) {
-        this.provider = provider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Integer getMaxBlockSizeInBytes() {
-        for (String key : getKeys(METADATA_FIELD_MAX_BLOCK_SIZE)) {
-            if (configProperties.containsKey(key)) {
-                return Integer.valueOf(configProperties.get(key));
-            }
-        }
-        return 64 * MB;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Integer getMinBlockSizeInBytes() {
-        for (String key : getKeys(METADATA_FIELD_MIN_BLOCK_SIZE)) {
-            if (configProperties.containsKey(key)) {
-                return Integer.valueOf(configProperties.get(key));
-            }
-        }
-        return 5 * MB;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Integer getReadBufferSizeInBytes() {
-        for (String key : getKeys(METADATA_FIELD_READ_BUFFER_SIZE)) {
-            if (configProperties.containsKey(key)) {
-                return Integer.valueOf(configProperties.get(key));
-            }
-        }
-        return MB;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Integer getWriteBufferSizeInBytes() {
-        for (String key : getKeys(METADATA_FIELD_WRITE_BUFFER_SIZE)) {
-            if (configProperties.containsKey(key)) {
-                return Integer.valueOf(configProperties.get(key));
-            }
-        }
-        return 10 * MB;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Supplier<Credentials> getProviderCredentials() {
-        if (credentials == null) {
-            getProvider().buildCredentials(this);
-        }
-        return credentials;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProviderCredentials(Supplier<Credentials> credentials) {
-        this.credentials = credentials;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void validate() {
-        getProvider().validate(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ProviderMetadata getProviderMetadata() {
-        return getProvider().getProviderMetadata();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BlobStoreLocation getBlobStoreLocation() {
-        return new BlobStoreLocation(getOffloadDriverMetadata());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BlobStore getBlobStore() {
-        return getProvider().getBlobStore(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> getOffloadDriverMetadata() {
-        return ImmutableMap.of(
-                BLOB_STORE_PROVIDER_KEY, (getProvider() != null) ? getProvider().toString() : "",
-                METADATA_FIELD_BUCKET,  (getBucket() != null) ?  getBucket() : "",
-                METADATA_FIELD_REGION, (getRegion() != null) ? getRegion() : "",
-                METADATA_FIELD_ENDPOINT, (getServiceEndpoint() != null) ? getServiceEndpoint() : ""
-             );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Properties getOverrides() {
-        Properties overrides = new Properties();
-        // This property controls the number of parts being uploaded in parallel.
-        overrides.setProperty("jclouds.mpu.parallel.degree", "1");
-        overrides.setProperty("jclouds.mpu.parts.size", Integer.toString(getMaxBlockSizeInBytes()));
-        overrides.setProperty(Constants.PROPERTY_SO_TIMEOUT, "25000");
-        overrides.setProperty(Constants.PROPERTY_MAX_RETRIES, Integer.toString(100));
-
-        if (getDriver().equalsIgnoreCase(AWS_S3.getDriver())) {
-            ApiRegistry.registerApi(new S3ApiMetadata());
-            ProviderRegistry.registerProvider(new AWSS3ProviderMetadata());
-        } else if (getDriver().equalsIgnoreCase(GOOGLE_CLOUD_STORAGE.getDriver())) {
-            ProviderRegistry.registerProvider(new GoogleCloudStorageProviderMetadata());
-        }
-
-        if (StringUtils.isNotEmpty(getServiceEndpoint())) {
-            overrides.setProperty(S3Constants.PROPERTY_S3_VIRTUAL_HOST_BUCKETS, "false");
-        }
-
-        // load more jclouds properties into the overrides
-        System.getProperties().entrySet().stream()
-            .filter(p -> p.getKey().toString().startsWith("jclouds"))
-            .forEach(jcloudsProp -> {
-                overrides.setProperty(jcloudsProp.getKey().toString(), jcloudsProp.getValue().toString());
-            });
-
-        System.getenv().entrySet().stream()
-            .filter(p -> p.getKey().toString().startsWith("jclouds"))
-            .forEach(jcloudsProp -> {
-                overrides.setProperty(jcloudsProp.getKey().toString(), jcloudsProp.getValue().toString());
-            });
-
-        log.info("getOverrides: {}", overrides.toString());
-        return overrides;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
@@ -354,6 +252,7 @@ public class TieredStorageConfiguration {
      * required properties are set, and that all properties are valid.
      */
     public interface ConfigValidation {
+
         void validate(TieredStorageConfiguration config) throws IllegalArgumentException;
     }
 
@@ -362,6 +261,7 @@ public class TieredStorageConfiguration {
      * from the given TieredStorageConfiguration.
      */
     public interface CredentialBuilder {
+
         void buildCredentials(TieredStorageConfiguration config);
     }
 
@@ -371,6 +271,7 @@ public class TieredStorageConfiguration {
      * storage system.
      */
     public interface BlobStoreBuilder {
+
         BlobStore getBlobStore(TieredStorageConfiguration config);
     }
 }

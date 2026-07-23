@@ -53,83 +53,81 @@ public interface Topic {
     interface PublishContext {
 
         default String getProducerName() {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default long getSequenceId() {
-            return -1L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default void setOriginalProducerName(String originalProducerName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default void setOriginalSequenceId(long originalSequenceId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Return the producer name for the original producer.
-         * <p>
-         * For messages published locally, this will return the same local producer name, though in case of replicated
-         * messages, the original producer name will differ
-         */
         default String getOriginalProducerName() {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default long getOriginalSequenceId() {
-            return -1L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void completed(Exception e, long ledgerId, long entryId);
 
         default void setMetadataFromEntryData(ByteBuf entryData) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default long getHighestSequenceId() {
-            return  -1L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default void setOriginalHighestSequenceId(long originalHighestSequenceId) {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default long getOriginalHighestSequenceId() {
-            return  -1L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default long getNumberOfMessages() {
-            return  1L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default long getMsgSize() {
-            return  -1L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default boolean isMarkerMessage() {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default void setProperty(String propertyName, Object value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default Object getProperty(String propertyName) {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default boolean isChunked() {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default long getEntryTimestamp() {
-            return -1L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default void setEntryTimestamp(long entryTimestamp) {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default boolean supportsReplDedupByLidAndEid() {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -167,13 +165,7 @@ public interface Topic {
     long increasePublishLimitedTimes();
 
     @Deprecated
-    CompletableFuture<Consumer> subscribe(TransportCnx cnx, String subscriptionName, long consumerId, SubType subType,
-                                          int priorityLevel, String consumerName, boolean isDurable,
-                                          MessageId startMessageId,
-                                          Map<String, String> metadata, boolean readCompacted,
-                                          InitialPosition initialPosition,
-                                          long startMessageRollbackDurationSec, boolean replicateSubscriptionState,
-                                          KeySharedMeta keySharedMeta);
+    CompletableFuture<Consumer> subscribe(TransportCnx cnx, String subscriptionName, long consumerId, SubType subType, int priorityLevel, String consumerName, boolean isDurable, MessageId startMessageId, Map<String, String> metadata, boolean readCompacted, InitialPosition initialPosition, long startMessageRollbackDurationSec, boolean replicateSubscriptionState, KeySharedMeta keySharedMeta);
 
     /**
      * Subscribe a topic.
@@ -182,8 +174,7 @@ public interface Topic {
      */
     CompletableFuture<Consumer> subscribe(SubscriptionOption option);
 
-    CompletableFuture<Subscription> createSubscription(String subscriptionName, InitialPosition initialPosition,
-            boolean replicateSubscriptionState, Map<String, String> properties);
+    CompletableFuture<Subscription> createSubscription(String subscriptionName, InitialPosition initialPosition, boolean replicateSubscriptionState, Map<String, String> properties);
 
     CompletableFuture<Void> unsubscribe(String subName);
 
@@ -199,8 +190,7 @@ public interface Topic {
 
     CompletableFuture<Void> close(boolean closeWithoutWaitingClientDisconnect);
 
-    CompletableFuture<Void> close(
-            boolean disconnectClients, boolean closeWithoutWaitingClientDisconnect);
+    CompletableFuture<Void> close(boolean disconnectClients, boolean closeWithoutWaitingClientDisconnect);
 
     void checkGC();
 
@@ -216,14 +206,8 @@ public interface Topic {
 
     void checkCursorsToCacheEntries();
 
-    /**
-     * Indicate if the current topic enabled server side deduplication.
-     * This is a dynamic configuration, user may update it by namespace/topic policies.
-     *
-     * @return whether enabled server side deduplication
-     */
     default boolean isDeduplicationEnabled() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void checkDeduplicationSnapshot();
@@ -262,10 +246,7 @@ public interface Topic {
      */
     long getBestEffortOldestUnacknowledgedMessageAgeSeconds();
 
-
-    void updateRates(NamespaceStats nsStats, NamespaceBundleStats currentBundleStats,
-            StatsOutputStream topicStatsStream, ClusterReplicationMetrics clusterReplicationMetrics,
-            String namespaceName, boolean hydratePublishers);
+    void updateRates(NamespaceStats nsStats, NamespaceBundleStats currentBundleStats, StatsOutputStream topicStatsStream, ClusterReplicationMetrics clusterReplicationMetrics, String namespaceName, boolean hydratePublishers);
 
     Subscription getSubscription(String subscription);
 
@@ -273,14 +254,11 @@ public interface Topic {
 
     Map<String, ? extends Replicator> getShadowReplicators();
 
-    TopicStatsImpl getStats(boolean getPreciseBacklog, boolean subscriptionBacklogSize,
-                            boolean getEarliestTimeInBacklog);
+    TopicStatsImpl getStats(boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog);
 
     TopicStatsImpl getStats(GetStatsOptions getStatsOptions);
 
-    CompletableFuture<? extends TopicStatsImpl> asyncGetStats(boolean getPreciseBacklog,
-                                                              boolean subscriptionBacklogSize,
-                                                              boolean getEarliestTimeInBacklog);
+    CompletableFuture<? extends TopicStatsImpl> asyncGetStats(boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog);
 
     CompletableFuture<? extends TopicStatsImpl> asyncGetStats(GetStatsOptions getStatsOptions);
 
@@ -288,12 +266,8 @@ public interface Topic {
 
     Position getLastPosition();
 
-    /**
-     * Get the last message position that can be dispatch.
-     */
     default CompletableFuture<Position> getLastDispatchablePosition() {
-        return FutureUtil.failedFuture(
-                new UnsupportedOperationException("getLastDispatchablePosition is not supported by default"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<MessageId> getLastMessageId();
@@ -329,19 +303,19 @@ public interface Topic {
     CompletableFuture<Void> deleteForcefully();
 
     default Optional<DispatchRateLimiter> getDispatchRateLimiter() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default Optional<SubscribeRateLimiter> getSubscribeRateLimiter() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default Optional<DispatchRateLimiter> getBrokerDispatchRateLimiter() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default boolean isSystemTopic() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isPersistent();
@@ -349,7 +323,6 @@ public interface Topic {
     boolean isTransferring();
 
     /* ------ Transaction related ------ */
-
     /**
      * Publish Transaction message to this Topic's TransactionBuffer.
      *

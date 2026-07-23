@@ -26,48 +26,26 @@ import org.apache.commons.lang3.tuple.Pair;
 
 @Slf4j
 class RangeEntryCacheManagerEvictionHandler {
+
     private final RangeEntryCacheManagerImpl manager;
+
     private final RangeCacheRemovalQueue rangeCacheRemovalQueue;
 
-    public RangeEntryCacheManagerEvictionHandler(RangeEntryCacheManagerImpl manager,
-                                                 RangeCacheRemovalQueue rangeCacheRemovalQueue) {
+    public RangeEntryCacheManagerEvictionHandler(RangeEntryCacheManagerImpl manager, RangeCacheRemovalQueue rangeCacheRemovalQueue) {
         this.manager = manager;
         this.rangeCacheRemovalQueue = rangeCacheRemovalQueue;
     }
 
-    /**
-     * Invalidate all entries in the cache which were created before the given timestamp.
-     *
-     * @param timestamp the timestamp before which entries will be invalidated
-     */
     public void invalidateEntriesBeforeTimestampNanos(long timestamp) {
-        Pair<Integer, Long> evictedPair = rangeCacheRemovalQueue.evictLEntriesBeforeTimestamp(timestamp);
-        manager.entriesRemoved(evictedPair.getRight(), evictedPair.getLeft());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Force the cache to drop entries to free space.
-     *
-     * @param sizeToFree the total memory size to free
-     * @return a pair containing the number of entries evicted and their total size
-     */
     public Pair<Integer, Long> evictEntries(long sizeToFree) {
-        checkArgument(sizeToFree > 0);
-        Pair<Integer, Long> evicted = rangeCacheRemovalQueue.evictLeastAccessedEntries(sizeToFree);
-        int evictedEntries = evicted.getLeft();
-        long evictedSize = evicted.getRight();
-        if (log.isDebugEnabled()) {
-            log.debug(
-                    "Doing cache eviction of at least {} Mb -- Deleted {} entries - Total size deleted: {} Mb "
-                            + " -- Current Size: {} Mb",
-                    sizeToFree / MB, evictedEntries, evictedSize / MB, manager.getSize() / MB);
-        }
-        manager.entriesRemoved(evictedSize, evictedEntries);
-        return evicted;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public Pair<Integer, Long> getNonEvictableSize() {
-        return rangeCacheRemovalQueue.getNonEvictableSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

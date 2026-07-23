@@ -42,60 +42,30 @@ import java.util.function.BiConsumer;
  * future will get handled.
  */
 public class CompletableFutureCancellationHandler {
+
     private enum CompletionStatus {
-        PENDING,
-        CANCELLED,
-        DONE
+
+        PENDING, CANCELLED, DONE
     }
+
     private volatile CompletionStatus completionStatus = CompletionStatus.PENDING;
+
     private volatile Runnable cancelAction;
+
     private final AtomicBoolean cancelHandled = new AtomicBoolean();
+
     private boolean attached;
 
-    /**
-     * Creates a new {@link CompletableFuture} and attaches the cancellation handler
-     * to handle cancels and timeouts.
-     *
-     * @param <T> the result type of the future
-     * @return a new future instance
-     */
     public <T> CompletableFuture<T> createFuture() {
-        CompletableFuture<T> future = new CompletableFuture<>();
-        attachToFuture(future);
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Attaches the cancellation handler to handle cancels
-     * and timeouts. A cancellation handler instance can be used only once.
-     *
-     * @param future the future to attach the handler to
-     */
     public synchronized void attachToFuture(CompletableFuture<?> future) {
-        if (attached) {
-            throw new IllegalStateException("A future has already been attached to this instance.");
-        }
-        attached = true;
-        future.whenComplete(whenCompleteFunction());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the action to run when the future gets cancelled or timeouts.
-     * The cancellation or timeout might be originating from any "upstream" future.
-     * The implementation ensures that the cancel action gets called once.
-     * Handles possible race conditions that might happen when the future gets cancelled
-     * before the cancel action is set to this handler. In this case, the
-     * cancel action gets called when the action is set.
-     *
-     * @param cancelAction the action to run when the the future gets cancelled or timeouts
-     */
     public void setCancelAction(Runnable cancelAction) {
-        if (this.cancelAction != null || cancelHandled.get()) {
-            throw new IllegalStateException("cancelAction can only be set once.");
-        }
-        this.cancelAction = Objects.requireNonNull(cancelAction);
-        // handle race condition in the case that the future was already cancelled when the handler is set
-        runCancelActionOnceIfCancelled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private BiConsumer<Object, ? super Throwable> whenCompleteFunction() {
@@ -110,8 +80,7 @@ public class CompletableFutureCancellationHandler {
     }
 
     private void runCancelActionOnceIfCancelled() {
-        if (completionStatus != CompletionStatus.PENDING && cancelAction != null
-                && cancelHandled.compareAndSet(false, true)) {
+        if (completionStatus != CompletionStatus.PENDING && cancelAction != null && cancelHandled.compareAndSet(false, true)) {
             if (completionStatus == CompletionStatus.CANCELLED) {
                 cancelAction.run();
             }

@@ -41,7 +41,7 @@ public interface StickyKeyDispatcher extends Dispatcher {
     long getNumberOfMessagesInReplay();
 
     default LinkedHashMap<Consumer, Position> getRecentlyJoinedConsumers() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isClassic();

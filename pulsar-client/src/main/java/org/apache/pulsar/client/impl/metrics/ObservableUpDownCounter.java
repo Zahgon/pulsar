@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.client.impl.metrics;
 
 import static org.apache.pulsar.client.impl.metrics.MetricsUtil.getDefaultAggregationLabels;
@@ -33,21 +32,15 @@ public class ObservableUpDownCounter implements AutoCloseable {
 
     private final ObservableLongUpDownCounter counter;
 
-    ObservableUpDownCounter(Meter meter, String name, Unit unit, String description, String topic,
-                           Attributes attributes, Consumer<ObservableLongMeasurement> callback) {
-        LongUpDownCounterBuilder builder = meter.upDownCounterBuilder(name)
-                .setDescription(description)
-                .setUnit(unit.toString());
-
+    ObservableUpDownCounter(Meter meter, String name, Unit unit, String description, String topic, Attributes attributes, Consumer<ObservableLongMeasurement> callback) {
+        LongUpDownCounterBuilder builder = meter.upDownCounterBuilder(name).setDescription(description).setUnit(unit.toString());
         if (topic != null) {
             if (builder instanceof ExtendedLongUpDownCounterBuilder) {
                 ExtendedLongUpDownCounterBuilder eb = (ExtendedLongUpDownCounterBuilder) builder;
                 eb.setAttributesAdvice(getDefaultAggregationLabels(attributes));
             }
-
             attributes = getTopicAttributes(topic, attributes);
         }
-
         final Attributes finalAttributes = attributes;
         this.counter = builder.buildWithCallback(measurement -> {
             if (finalAttributes != null && !finalAttributes.isEmpty()) {
@@ -60,20 +53,19 @@ public class ObservableUpDownCounter implements AutoCloseable {
 
     @Override
     public void close() {
-        counter.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private record AttributeWrappedMeasurement(ObservableLongMeasurement delegate,
-                                               Attributes attributes) implements ObservableLongMeasurement {
+    private record AttributeWrappedMeasurement(ObservableLongMeasurement delegate, Attributes attributes) implements ObservableLongMeasurement {
 
         @Override
         public void record(long value) {
-            delegate.record(value, attributes);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void record(long value, Attributes attributes) {
-            delegate.record(value, this.attributes.toBuilder().putAll(attributes).build());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

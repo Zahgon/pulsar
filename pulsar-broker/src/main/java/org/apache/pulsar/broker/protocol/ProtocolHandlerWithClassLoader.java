@@ -39,87 +39,41 @@ import org.apache.pulsar.common.nar.NarClassLoader;
 class ProtocolHandlerWithClassLoader implements ProtocolHandler {
 
     private final ProtocolHandler handler;
+
     private final NarClassLoader classLoader;
 
     @Override
     public String protocolName() {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            return handler.protocolName();
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean accept(String protocol) {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            return handler.accept(protocol);
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(ServiceConfiguration conf) throws Exception {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            handler.initialize(conf);
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getProtocolDataToAdvertise() {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            return handler.getProtocolDataToAdvertise();
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start(BrokerService service) {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            handler.start(service);
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<InetSocketAddress, ChannelInitializer<SocketChannel>> newChannelInitializers() {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            return handler.newChannelInitializers();
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            handler.close();
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
-        try {
-            classLoader.close();
-        } catch (IOException e) {
-            log.warn("Failed to close the protocol handler class loader", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

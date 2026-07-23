@@ -34,30 +34,30 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ManagedLedgerInterceptorImpl implements ManagedLedgerInterceptor {
+
     private static final Logger log = LoggerFactory.getLogger(ManagedLedgerInterceptorImpl.class);
+
     private static final String INDEX = "index";
+
     private final Set<BrokerEntryMetadataInterceptor> brokerEntryMetadataInterceptors;
 
     private final AppendIndexMetadataInterceptor appendIndexMetadataInterceptor;
+
     private final Set<ManagedLedgerPayloadProcessor.Processor> inputProcessors;
+
     private final Set<ManagedLedgerPayloadProcessor.Processor> outputProcessors;
 
-    public ManagedLedgerInterceptorImpl(Set<BrokerEntryMetadataInterceptor> brokerEntryMetadataInterceptors,
-                                        Set<ManagedLedgerPayloadProcessor> brokerEntryPayloadProcessors) {
+    public ManagedLedgerInterceptorImpl(Set<BrokerEntryMetadataInterceptor> brokerEntryMetadataInterceptors, Set<ManagedLedgerPayloadProcessor> brokerEntryPayloadProcessors) {
         this.brokerEntryMetadataInterceptors = brokerEntryMetadataInterceptors;
-
         // save appendIndexMetadataInterceptor to field
         AppendIndexMetadataInterceptor appendIndexMetadataInterceptor = null;
-
         for (BrokerEntryMetadataInterceptor interceptor : this.brokerEntryMetadataInterceptors) {
             if (interceptor instanceof AppendIndexMetadataInterceptor) {
                 appendIndexMetadataInterceptor = (AppendIndexMetadataInterceptor) interceptor;
                 break;
             }
         }
-
         this.appendIndexMetadataInterceptor = appendIndexMetadataInterceptor;
-
         if (brokerEntryPayloadProcessors != null) {
             this.inputProcessors = new LinkedHashSet<>();
             this.outputProcessors = new LinkedHashSet<>();
@@ -72,72 +72,35 @@ public class ManagedLedgerInterceptorImpl implements ManagedLedgerInterceptor {
     }
 
     public long getIndex() {
-        long index = -1;
-
-        if (appendIndexMetadataInterceptor != null) {
-            return appendIndexMetadataInterceptor.getIndex();
-        }
-
-        return index;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void beforeAddEntry(AddEntryOperation op, int numberOfMessages) {
-       if (op == null || numberOfMessages <= 0) {
-           return;
-       }
-        op.setData(Commands.addBrokerEntryMetadata(op.getData(), brokerEntryMetadataInterceptors, numberOfMessages));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void afterFailedAddEntry(int numberOfMessages) {
-        if (appendIndexMetadataInterceptor != null) {
-            appendIndexMetadataInterceptor.decreaseWithNumberOfMessages(numberOfMessages);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onManagedLedgerPropertiesInitialize(Map<String, String> propertiesMap) {
-        if (propertiesMap == null || propertiesMap.size() == 0) {
-            return;
-        }
-
-        if (propertiesMap.containsKey(INDEX)) {
-            if (appendIndexMetadataInterceptor != null) {
-                appendIndexMetadataInterceptor.recoveryIndexGenerator(
-                        Long.parseLong(propertiesMap.get(INDEX)));
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> onManagedLedgerLastLedgerInitialize(String name, LastEntryHandle lh) {
-        return lh.readLastEntryAsync().thenAccept(lastEntryOptional -> {
-            if (lastEntryOptional.isPresent()) {
-                Entry lastEntry = lastEntryOptional.get();
-                try {
-                    Commands.peekBrokerEntryMetadataAndConsume(lastEntry.getDataBuffer(), brokerEntryMetadata -> {
-                        if (brokerEntryMetadata != null && brokerEntryMetadata.hasIndex()) {
-                            appendIndexMetadataInterceptor.recoveryIndexGenerator(brokerEntryMetadata.getIndex());
-                        }
-                    });
-                } finally {
-                    lastEntry.release();
-                }
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onUpdateManagedLedgerInfo(Map<String, String> propertiesMap) {
-        if (appendIndexMetadataInterceptor != null) {
-            propertiesMap.put(INDEX, String.valueOf(appendIndexMetadataInterceptor.getIndex()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private PayloadProcessorHandle processPayload(Set<ManagedLedgerPayloadProcessor.Processor> processors,
-                                                  Object context, ByteBuf payload) {
-
+    private PayloadProcessorHandle processPayload(Set<ManagedLedgerPayloadProcessor.Processor> processors, Object context, ByteBuf payload) {
         ByteBuf tmpData = payload;
         final Set<ImmutablePair<ManagedLedgerPayloadProcessor.Processor, ByteBuf>> processedSet = new LinkedHashSet<>();
         for (ManagedLedgerPayloadProcessor.Processor payloadProcessor : processors) {
@@ -148,33 +111,26 @@ public class ManagedLedgerInterceptorImpl implements ManagedLedgerInterceptor {
         }
         final ByteBuf dataToReturn = tmpData;
         return new PayloadProcessorHandle() {
+
             @Override
             public ByteBuf getProcessedPayload() {
-                return dataToReturn;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void release() {
-                for (ImmutablePair<ManagedLedgerPayloadProcessor.Processor, ByteBuf> p : processedSet) {
-                    p.left.release(p.right);
-                }
-                processedSet.clear();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
+
     @Override
     public PayloadProcessorHandle processPayloadBeforeLedgerWrite(Object ctx, ByteBuf ledgerData) {
-        if (this.inputProcessors == null || this.inputProcessors.size() == 0) {
-            return null;
-        }
-        return processPayload(this.inputProcessors, ctx, ledgerData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public PayloadProcessorHandle processPayloadBeforeEntryCache(ByteBuf ledgerData){
-        if (this.outputProcessors == null || this.outputProcessors.size() == 0) {
-            return null;
-        }
-        return processPayload(this.outputProcessors, null, ledgerData);
+    public PayloadProcessorHandle processPayloadBeforeEntryCache(ByteBuf ledgerData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

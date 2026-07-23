@@ -50,34 +50,21 @@ import org.apache.pulsar.io.kafka.connect.schema.KafkaSchemaWrappedSchema;
 @Slf4j
 public class KafkaConnectSource extends AbstractKafkaConnectSource<KeyValue<byte[], byte[]>> {
 
-    private final Cache<org.apache.kafka.connect.data.Schema, KafkaSchemaWrappedSchema> readerCache =
-            CacheBuilder.newBuilder().maximumSize(10000)
-                    .expireAfterAccess(30, TimeUnit.MINUTES).build();
+    private final Cache<org.apache.kafka.connect.data.Schema, KafkaSchemaWrappedSchema> readerCache = CacheBuilder.newBuilder().maximumSize(10000).expireAfterAccess(30, TimeUnit.MINUTES).build();
 
     private boolean jsonWithEnvelope = false;
+
     private static final String JSON_WITH_ENVELOPE_CONFIG = "json-with-envelope";
 
     private Map<String, Predicate<SourceRecord>> predicates = new HashMap<>();
 
-    private record PredicatedTransform(
-            Predicate<SourceRecord> predicate,
-            Transformation<SourceRecord> transform,
-            boolean negated
-    ) {}
+    private record PredicatedTransform(Predicate<SourceRecord> predicate, Transformation<SourceRecord> transform, boolean negated) {
+    }
+
     private List<PredicatedTransform> transformations = new ArrayList<>();
 
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        if (config.get(JSON_WITH_ENVELOPE_CONFIG) != null) {
-            jsonWithEnvelope = Boolean.parseBoolean(config.get(JSON_WITH_ENVELOPE_CONFIG).toString());
-            config.put(JsonConverterConfig.SCHEMAS_ENABLE_CONFIG, jsonWithEnvelope);
-        } else {
-            config.put(JsonConverterConfig.SCHEMAS_ENABLE_CONFIG, false);
-        }
-        log.info("jsonWithEnvelope: {}", jsonWithEnvelope);
-
-        initPredicates(config);
-        initTransforms(config);
-        super.open(config, sourceContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initPredicates(Map<String, Object> config) {
@@ -95,15 +82,9 @@ public class KafkaConnectSource extends AbstractKafkaConnectSource<KeyValue<byte
                 String className = classNameObj.toString();
                 try {
                     @SuppressWarnings("unchecked")
-                    Class<Predicate<SourceRecord>> clazz =
-                        (Class<Predicate<SourceRecord>>) Class.forName(className);
+                    Class<Predicate<SourceRecord>> clazz = (Class<Predicate<SourceRecord>>) Class.forName(className);
                     Predicate<SourceRecord> predicate = clazz.getDeclaredConstructor().newInstance();
-                    java.util.Map<String, Object> predicateConfig = config.entrySet().stream()
-                        .filter(e -> e.getKey().startsWith(prefix))
-                        .collect(java.util.stream.Collectors.toMap(
-                            e -> e.getKey().substring(prefix.length()),
-                            java.util.Map.Entry::getValue
-                        ));
+                    java.util.Map<String, Object> predicateConfig = config.entrySet().stream().filter(e -> e.getKey().startsWith(prefix)).collect(java.util.stream.Collectors.toMap(e -> e.getKey().substring(prefix.length()), java.util.Map.Entry::getValue));
                     log.info("predicate config: {}", predicateConfig);
                     predicate.configure(predicateConfig);
                     predicates.put(predicateName, predicate);
@@ -130,25 +111,17 @@ public class KafkaConnectSource extends AbstractKafkaConnectSource<KeyValue<byte
                 String className = classNameObj.toString();
                 try {
                     @SuppressWarnings("unchecked")
-                    Class<Transformation<SourceRecord>> clazz =
-                        (Class<Transformation<SourceRecord>>) Class.forName(className);
+                    Class<Transformation<SourceRecord>> clazz = (Class<Transformation<SourceRecord>>) Class.forName(className);
                     Transformation<SourceRecord> transform = clazz.getDeclaredConstructor().newInstance();
-                    java.util.Map<String, Object> transformConfig = config.entrySet().stream()
-                        .filter(e -> e.getKey().startsWith(prefix))
-                        .collect(java.util.stream.Collectors.toMap(
-                            e -> e.getKey().substring(prefix.length()),
-                            java.util.Map.Entry::getValue
-                        ));
+                    java.util.Map<String, Object> transformConfig = config.entrySet().stream().filter(e -> e.getKey().startsWith(prefix)).collect(java.util.stream.Collectors.toMap(e -> e.getKey().substring(prefix.length()), java.util.Map.Entry::getValue));
                     log.info("transform config: {}", transformConfig);
                     String predicateName = (String) transformConfig.get("predicate");
-                    boolean negated = Boolean.parseBoolean(
-                        String.valueOf(transformConfig.getOrDefault("negate", "false")));
+                    boolean negated = Boolean.parseBoolean(String.valueOf(transformConfig.getOrDefault("negate", "false")));
                     Predicate<SourceRecord> predicate = null;
                     if (predicateName != null) {
                         predicate = predicates.get(predicateName);
                         if (predicate == null) {
-                            log.warn("Transform {} references non-existent predicate: {}",
-                                    transformName, predicateName);
+                            log.warn("Transform {} references non-existent predicate: {}", transformName, predicateName);
                         }
                     }
                     transform.configure(transformConfig);
@@ -163,37 +136,17 @@ public class KafkaConnectSource extends AbstractKafkaConnectSource<KeyValue<byte
     private static final AvroData avroData = new AvroData(1000);
 
     public synchronized KafkaSourceRecord processSourceRecord(final SourceRecord srcRecord) {
-        SourceRecord transformedRecord = applyTransforms(srcRecord);
-
-        offsetWriter.offset(srcRecord.sourcePartition(), srcRecord.sourceOffset());
-        if (transformedRecord == null) {
-            return null;
-        }
-
-        KafkaSourceRecord record = new KafkaSourceRecord(transformedRecord);
-        return record;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SourceRecord applyTransforms(SourceRecord record) {
-        SourceRecord current = record;
-        for (PredicatedTransform pt : transformations) {
-            if (current == null) {
-                break;
-            }
-
-            if (pt.predicate != null && !(pt.negated != pt.predicate.test(current))) {
-                continue;
-            }
-
-            current = pt.transform.apply(current);
-        }
-        return current;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public class KafkaSourceRecord extends AbstractKafkaSourceRecord<KeyValue<byte[], byte[]>>
-            implements KVRecord<byte[], byte[]> {
+    public class KafkaSourceRecord extends AbstractKafkaSourceRecord<KeyValue<byte[], byte[]>> implements KVRecord<byte[], byte[]> {
 
         final int keySize;
+
         final int valueSize;
 
         final SourceRecord srcRecord;
@@ -201,56 +154,37 @@ public class KafkaConnectSource extends AbstractKafkaConnectSource<KeyValue<byte
         KafkaSourceRecord(SourceRecord srcRecord) {
             super(srcRecord);
             this.srcRecord = srcRecord;
-
-            byte[] keyBytes = keyConverter.fromConnectData(
-                    srcRecord.topic(), srcRecord.keySchema(), srcRecord.key());
+            byte[] keyBytes = keyConverter.fromConnectData(srcRecord.topic(), srcRecord.keySchema(), srcRecord.key());
             keySize = keyBytes != null ? keyBytes.length : 0;
             this.key = keyBytes != null ? Optional.of(Base64.getEncoder().encodeToString(keyBytes)) : Optional.empty();
-
-            byte[] valueBytes = valueConverter.fromConnectData(
-                    srcRecord.topic(), srcRecord.valueSchema(), srcRecord.value());
+            byte[] valueBytes = valueConverter.fromConnectData(srcRecord.topic(), srcRecord.valueSchema(), srcRecord.value());
             valueSize = valueBytes != null ? valueBytes.length : 0;
-
             this.value = new KeyValue<>(keyBytes, valueBytes);
-
             this.topicName = Optional.of(srcRecord.topic());
-
             if (srcRecord.keySchema() != null) {
                 keySchema = readerCache.getIfPresent(srcRecord.keySchema());
             }
             if (srcRecord.valueSchema() != null) {
                 valueSchema = readerCache.getIfPresent(srcRecord.valueSchema());
             }
-
             if (srcRecord.keySchema() != null && keySchema == null) {
-                keySchema = new KafkaSchemaWrappedSchema(
-                        avroData.fromConnectSchema(srcRecord.keySchema()), keyConverter);
+                keySchema = new KafkaSchemaWrappedSchema(avroData.fromConnectSchema(srcRecord.keySchema()), keyConverter);
                 readerCache.put(srcRecord.keySchema(), keySchema);
             }
-
             if (srcRecord.valueSchema() != null && valueSchema == null) {
-                valueSchema = new KafkaSchemaWrappedSchema(
-                        avroData.fromConnectSchema(srcRecord.valueSchema()), valueConverter);
+                valueSchema = new KafkaSchemaWrappedSchema(avroData.fromConnectSchema(srcRecord.valueSchema()), valueConverter);
                 readerCache.put(srcRecord.valueSchema(), valueSchema);
             }
-
             this.eventTime = Optional.ofNullable(srcRecord.timestamp());
-            this.partitionId = Optional.of(srcRecord.sourcePartition()
-                .entrySet()
-                .stream()
-                .map(e -> e.getKey() + "=" + e.getValue())
-                .collect(Collectors.joining(",")));
+            this.partitionId = Optional.of(srcRecord.sourcePartition().entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).collect(Collectors.joining(",")));
             this.partitionIndex = Optional.ofNullable(srcRecord.kafkaPartition());
-
             // Propagate Kafka Connect record headers as Pulsar message properties.
             if (srcRecord.headers() != null && !srcRecord.headers().isEmpty()) {
                 Map<String, String> headerProperties = new HashMap<>();
                 for (var h : srcRecord.headers()) {
                     Object val = h.value();
                     if (val != null) {
-                        headerProperties.put(h.key(), val instanceof byte[]
-                                ? Base64.getEncoder().encodeToString((byte[]) val)
-                                : val.toString());
+                        headerProperties.put(h.key(), val instanceof byte[] ? Base64.getEncoder().encodeToString((byte[]) val) : val.toString());
                     }
                 }
                 this.properties = Collections.unmodifiableMap(headerProperties);
@@ -258,66 +192,28 @@ public class KafkaConnectSource extends AbstractKafkaConnectSource<KeyValue<byte
         }
 
         @Override
-        public boolean isEmpty(){
-            return this.value.getValue() == null;
+        public boolean isEmpty() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Schema<byte[]> getKeySchema() {
-            if (jsonWithEnvelope || keySchema == null) {
-                return Schema.BYTES;
-            } else {
-                return keySchema;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Schema<byte[]> getValueSchema() {
-            if (jsonWithEnvelope || valueSchema == null) {
-                return Schema.BYTES;
-            } else {
-                return valueSchema;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public KeyValueEncodingType getKeyValueEncodingType() {
-            if (jsonWithEnvelope) {
-                return KeyValueEncodingType.INLINE;
-            } else {
-                return KeyValueEncodingType.SEPARATED;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void ack() {
-            // first try to commitRecord() for the current record in the batch
-            // then call super.ack() which calls commit() after complete batch of records is processed
-            try {
-                if (log.isDebugEnabled()) {
-                    log.debug("commitRecord() for record: {}", srcRecord);
-                }
-                getSourceTask().commitRecord(srcRecord,
-                        new RecordMetadata(
-                                new TopicPartition(srcRecord.topic() == null
-                                            ? topicName.orElse("UNDEFINED")
-                                            : srcRecord.topic(),
-                                        srcRecord.kafkaPartition() == null ? 0 : srcRecord.kafkaPartition()),
-                                -1L, // baseOffset == -1L means no offset
-                                0, // batchIndex, doesn't matter if baseOffset == -1L
-                                null == srcRecord.timestamp() ? -1L : srcRecord.timestamp(),
-                                keySize, // serializedKeySize
-                                valueSize // serializedValueSize
-                        ));
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                log.error("Source task failed to commit record, "
-                        + "source task should resend data, will get duplicate", e);
-                return;
-            }
-            super.ack();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
-
 }

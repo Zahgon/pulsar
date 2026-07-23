@@ -27,21 +27,11 @@ public class ProtobufNativeSchemaDataValidator implements SchemaDataValidator {
 
     @Override
     public void validate(SchemaData schemaData) throws InvalidSchemaDataException {
-        Descriptors.Descriptor descriptor;
-        try {
-            descriptor = ProtobufNativeSchemaUtils.deserialize(schemaData.getData());
-        } catch (Exception e) {
-            throw new InvalidSchemaDataException("deserialize ProtobufNative Schema failed", e);
-        }
-        if (descriptor == null) {
-            throw new InvalidSchemaDataException(
-                    "protobuf root message descriptor is null,"
-                            + " please recheck rootMessageTypeName or rootFileDescriptorName conf. ");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ProtobufNativeSchemaDataValidator of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final ProtobufNativeSchemaDataValidator INSTANCE = new ProtobufNativeSchemaDataValidator();

@@ -48,22 +48,26 @@ import org.apache.pulsar.metadata.cache.impl.JSONMetadataSerdeSimpleType;
 class LockManagerImpl<T> implements LockManager<T> {
 
     private final Map<String, ResourceLockImpl<T>> locks = new ConcurrentHashMap<>();
+
     private final MetadataStoreExtended store;
+
     private final MetadataCache<T> cache;
+
     private final MetadataSerde<T> serde;
+
     private final FutureUtil.Sequencer<Void> sequencer;
+
     private final ScheduledExecutorService executor;
 
     private enum State {
+
         Ready, Closed
     }
 
     private State state = State.Ready;
 
     LockManagerImpl(MetadataStoreExtended store, Class<T> clazz, ScheduledExecutorService executor) {
-        this(store, new JSONMetadataSerdeSimpleType<>(
-                TypeFactory.defaultInstance().constructSimpleType(clazz, null)),
-                executor);
+        this(store, new JSONMetadataSerdeSimpleType<>(TypeFactory.defaultInstance().constructSimpleType(clazz, null)), executor);
     }
 
     LockManagerImpl(MetadataStoreExtended store, MetadataSerde<T> serde, ScheduledExecutorService executor) {
@@ -78,41 +82,12 @@ class LockManagerImpl<T> implements LockManager<T> {
 
     @Override
     public CompletableFuture<Optional<T>> readLock(String path) {
-        return cache.get(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ResourceLock<T>> acquireLock(String path, T value) {
-        ResourceLockImpl<T> lock = new ResourceLockImpl<>(store, serde, path, executor);
-
-        CompletableFuture<ResourceLock<T>> result = new CompletableFuture<>();
-        lock.acquire(value).thenRun(() -> {
-            synchronized (LockManagerImpl.this) {
-                if (state == State.Ready) {
-                    locks.put(path, lock);
-                    lock.getLockExpiredFuture().thenRun(() -> {
-                        log.info("Released resource lock on {}", path);
-                        synchronized (LockManagerImpl.this) {
-                            locks.remove(path, lock);
-                        }
-                    });
-                } else {
-                    // LockManager was closed in between. Release the lock asynchronously
-                    lock.release();
-                }
-            }
-            result.complete(lock);
-        }).exceptionally(ex -> {
-            if (ex.getCause() instanceof BadVersionException) {
-                result.completeExceptionally(
-                        new LockBusyException("Resource at " + path + " is already locked"));
-            } else {
-                result.completeExceptionally(ex.getCause());
-            }
-            return null;
-        });
-
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleSessionEvent(SessionEvent se) {
@@ -125,18 +100,16 @@ class LockManagerImpl<T> implements LockManager<T> {
                 for (ResourceLockImpl<T> lock : locks.values()) {
                     futures.add(lock.silentRevalidateOnce());
                 }
-
             } else if (se == SessionEvent.Reconnected) {
                 log.info("Metadata store connection has been re-established. Revalidating locks that were pending.");
                 for (ResourceLockImpl<T> lock : locks.values()) {
                     futures.add(lock.revalidateIfNeededAfterReconnection());
                 }
             }
-            return FutureUtil.waitForAll(futures)
-                    .exceptionally(ex -> {
-                        log.warn("Failure when processing session event", ex);
-                        return null;
-                    });
+            return FutureUtil.waitForAll(futures).exceptionally(ex -> {
+                log.warn("Failure when processing session event", ex);
+                return null;
+            });
         }, executor));
     }
 
@@ -151,32 +124,16 @@ class LockManagerImpl<T> implements LockManager<T> {
 
     @Override
     public CompletableFuture<List<String>> listLocks(String path) {
-        return cache.getChildren(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        try {
-            asyncClose().join();
-        } catch (CompletionException e) {
-            throw MetadataStoreException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> asyncClose() {
-        Map<String, ResourceLock<T>> locks;
-        synchronized (this) {
-            if (state != State.Ready) {
-                return CompletableFuture.completedFuture(null);
-            }
-
-            locks = new HashMap<>(this.locks);
-            this.state = State.Closed;
-        }
-
-        return FutureUtil.waitForAll(locks.values().stream()
-                .map(ResourceLock::release)
-                .collect(Collectors.toList()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

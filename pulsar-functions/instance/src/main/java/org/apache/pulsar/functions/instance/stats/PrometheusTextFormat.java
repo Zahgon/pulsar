@@ -27,60 +27,27 @@ import java.util.Enumeration;
  * Provide Prometheus text format for a collection of metrics, without the HELP string.
  */
 public class PrometheusTextFormat {
-    /**
-     * Write out the text version 0.0.4 of the given MetricFamilySamples.
-     */
+
     public static void write004(Writer writer, Enumeration<Collector.MetricFamilySamples> mfs) throws IOException {
-        /*
-         * See http://prometheus.io/docs/instrumenting/exposition_formats/ for the output format specification.
-         */
-        while (mfs.hasMoreElements()) {
-            Collector.MetricFamilySamples metricFamilySamples = mfs.nextElement();
-            writer.write("# TYPE ");
-            writer.write(metricFamilySamples.name);
-            writer.write(' ');
-            writer.write(metricFamilySamples.type.name().toLowerCase());
-            writer.write('\n');
-            for (Collector.MetricFamilySamples.Sample sample : metricFamilySamples.samples) {
-                writer.write(sample.name);
-                if (sample.labelNames.size() > 0) {
-                    writer.write('{');
-                    for (int i = 0; i < sample.labelNames.size(); ++i) {
-                        writer.write(sample.labelNames.get(i));
-                        writer.write("=\"");
-                        writeEscapedLabelValue(writer, sample.labelValues.get(i));
-                        writer.write("\",");
-                    }
-                    writer.write('}');
-                }
-                writer.write(' ');
-                writer.write(Collector.doubleToGoString(sample.value));
-                if (sample.timestampMs != null) {
-                    writer.write(' ');
-                    writer.write(sample.timestampMs.toString());
-                }
-                writer.write('\n');
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void writeEscapedLabelValue(Writer writer, String s) throws IOException {
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            switch (c) {
-            case '\\':
-                writer.append("\\\\");
-                break;
-            case '\"':
-                writer.append("\\\"");
-                break;
-            case '\n':
-                writer.append("\\n");
-                break;
-            default:
-                writer.append(c);
+            switch(c) {
+                case '\\':
+                    writer.append("\\\\");
+                    break;
+                case '\"':
+                    writer.append("\\\"");
+                    break;
+                case '\n':
+                    writer.append("\\n");
+                    break;
+                default:
+                    writer.append(c);
             }
         }
     }
-
 }

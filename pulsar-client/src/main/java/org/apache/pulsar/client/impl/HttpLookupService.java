@@ -58,223 +58,80 @@ import org.slf4j.LoggerFactory;
 public class HttpLookupService implements LookupService {
 
     private final HttpClient httpClient;
+
     private final boolean useTls;
+
     private final String listenerName;
 
     private static final String BasePath = "lookup/v2/topic/";
 
     private final LatencyHistogram histoGetBroker;
+
     private final LatencyHistogram histoGetTopicMetadata;
+
     private final LatencyHistogram histoGetSchema;
+
     private final LatencyHistogram histoListTopics;
 
     @Deprecated
-    public HttpLookupService(InstrumentProvider instrumentProvider, ClientConfigurationData conf,
-                             EventLoopGroup eventLoopGroup) throws PulsarClientException {
+    public HttpLookupService(InstrumentProvider instrumentProvider, ClientConfigurationData conf, EventLoopGroup eventLoopGroup) throws PulsarClientException {
         this(instrumentProvider, conf, eventLoopGroup, null, null);
     }
 
-    public HttpLookupService(InstrumentProvider instrumentProvider, ClientConfigurationData conf,
-                             EventLoopGroup eventLoopGroup, Timer timer,
-                             NameResolver<InetAddress> nameResolver)
-            throws PulsarClientException {
+    public HttpLookupService(InstrumentProvider instrumentProvider, ClientConfigurationData conf, EventLoopGroup eventLoopGroup, Timer timer, NameResolver<InetAddress> nameResolver) throws PulsarClientException {
         this.httpClient = new HttpClient(conf, eventLoopGroup, timer, nameResolver);
         this.useTls = conf.isUseTls();
         this.listenerName = conf.getListenerName();
-
-        LatencyHistogram histo = instrumentProvider.newLatencyHistogram("pulsar.client.lookup.duration",
-                "Duration of lookup operations", null,
-                Attributes.builder().put("pulsar.lookup.transport-type", "http").build());
+        LatencyHistogram histo = instrumentProvider.newLatencyHistogram("pulsar.client.lookup.duration", "Duration of lookup operations", null, Attributes.builder().put("pulsar.lookup.transport-type", "http").build());
         histoGetBroker = histo.withAttributes(Attributes.builder().put("pulsar.lookup.type", "topic").build());
-        histoGetTopicMetadata =
-                histo.withAttributes(Attributes.builder().put("pulsar.lookup.type", "metadata").build());
+        histoGetTopicMetadata = histo.withAttributes(Attributes.builder().put("pulsar.lookup.type", "metadata").build());
         histoGetSchema = histo.withAttributes(Attributes.builder().put("pulsar.lookup.type", "schema").build());
         histoListTopics = histo.withAttributes(Attributes.builder().put("pulsar.lookup.type", "list-topics").build());
     }
 
     @Override
     public void updateServiceUrl(String serviceUrl) throws PulsarClientException {
-        httpClient.setServiceUrl(serviceUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calls http-lookup api to find broker-service address which can serve a given topic.
-     *
-     * @param topicName topic-name
-     * @return broker-socket-address that serves given topic
-     */
     @Override
     public CompletableFuture<LookupTopicResult> getBroker(TopicName topicName, Map<String, String> lookupProperties) {
-        if (lookupProperties == null) {
-            lookupProperties = httpClient.clientConf.getLookupProperties();
-        }
-        if (lookupProperties != null && !lookupProperties.isEmpty()) {
-            log.warn("Lookup properties aren't supported for http lookup service. lookupProperties: {}",
-                    lookupProperties);
-        }
-        String path = BasePath + topicName.getLookupName();
-        path = StringUtils.isBlank(listenerName) ? path : path + "?listenerName=" + Codec.encode(listenerName);
-
-        long startTime = System.nanoTime();
-        CompletableFuture<LookupData> httpFuture = httpClient.get(path, LookupData.class);
-
-        httpFuture.thenRun(() -> {
-            histoGetBroker.recordSuccess(System.nanoTime() - startTime);
-        }).exceptionally(x -> {
-            histoGetBroker.recordFailure(System.nanoTime() - startTime);
-            return null;
-        });
-
-        return httpFuture.thenCompose(lookupData -> {
-            // Convert LookupData into as SocketAddress, handling exceptions
-            URI uri = null;
-            try {
-                if (useTls) {
-                    uri = new URI(lookupData.getBrokerUrlTls());
-                } else {
-                    String serviceUrl = lookupData.getBrokerUrl();
-                    if (serviceUrl == null) {
-                        serviceUrl = lookupData.getNativeUrl();
-                    }
-                    uri = new URI(serviceUrl);
-                }
-
-                InetSocketAddress brokerAddress = InetSocketAddress.createUnresolved(uri.getHost(), uri.getPort());
-                return CompletableFuture.completedFuture(new LookupTopicResult(brokerAddress, brokerAddress,
-                        false /* HTTP lookups never use the proxy */));
-            } catch (Exception e) {
-                // Failed to parse url
-                log.warn("[{}] Lookup Failed due to invalid url {}, {}", topicName, uri, e.getMessage());
-                return FutureUtil.failedFuture(e);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * @param useFallbackForNonPIP344Brokers HttpLookupService ignores this parameter
-     */
     @Override
-    public CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadata(
-            TopicName topicName, boolean metadataAutoCreationEnabled, boolean useFallbackForNonPIP344Brokers) {
-        long startTime = System.nanoTime();
-
-        String format = "admin/v2/%s/partitions";
-        CompletableFuture<PartitionedTopicMetadata> httpFuture =  httpClient.get(
-                String.format(format, topicName.getLookupName()) + "?checkAllowAutoCreation="
-                        + metadataAutoCreationEnabled,
-                PartitionedTopicMetadata.class);
-
-        httpFuture.thenRun(() -> {
-            histoGetTopicMetadata.recordSuccess(System.nanoTime() - startTime);
-        }).exceptionally(x -> {
-            histoGetTopicMetadata.recordFailure(System.nanoTime() - startTime);
-            return null;
-        });
-
-        return httpFuture;
+    public CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadata(TopicName topicName, boolean metadataAutoCreationEnabled, boolean useFallbackForNonPIP344Brokers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getServiceUrl() {
-        return httpClient.getServiceUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public InetSocketAddress resolveHost() {
-        return httpClient.resolveHost();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<GetTopicsResult> getTopicsUnderNamespace(NamespaceName namespace, Mode mode,
-                                                                      String topicsPattern, String topicsHash,
-                                                                      Map<String, String> properties) {
-        long startTime = System.nanoTime();
-
-        CompletableFuture<GetTopicsResult> future = new CompletableFuture<>();
-
-        String format = "admin/v2/namespaces/%s/topics?mode=%s";
-        httpClient
-            .get(String.format(format, namespace, mode.toString()), String[].class)
-            .thenAccept(topics -> {
-                future.complete(new GetTopicsResult(topics));
-            }).exceptionally(ex -> {
-                Throwable cause = FutureUtil.unwrapCompletionException(ex);
-                log.warn("Failed to getTopicsUnderNamespace namespace {} {}.", namespace, cause.getMessage());
-                future.completeExceptionally(cause);
-                return null;
-            });
-
-        future.thenRun(() -> {
-            histoListTopics.recordSuccess(System.nanoTime() - startTime);
-        }).exceptionally(x -> {
-            histoListTopics.recordFailure(System.nanoTime() - startTime);
-            return null;
-        });
-
-        return future;
+    public CompletableFuture<GetTopicsResult> getTopicsUnderNamespace(NamespaceName namespace, Mode mode, String topicsPattern, String topicsHash, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isBinaryProtoLookupService() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Optional<SchemaInfo>> getSchema(TopicName topicName, byte[] version) {
-        long startTime = System.nanoTime();
-        CompletableFuture<Optional<SchemaInfo>> future = new CompletableFuture<>();
-
-        String schemaName = topicName.getSchemaName();
-        String path = String.format("admin/v2/schemas/%s/schema", schemaName);
-        if (version != null) {
-            if (version.length == 0) {
-                future.completeExceptionally(new SchemaSerializationException("Empty schema version"));
-                return future;
-            }
-            path = String.format("admin/v2/schemas/%s/schema/%s",
-                    schemaName,
-                    ByteBuffer.wrap(version).getLong());
-        }
-        httpClient.get(path, GetSchemaResponse.class).thenAccept(response -> {
-            if (response.getType() == SchemaType.KEY_VALUE) {
-                SchemaData data = SchemaData
-                        .builder()
-                        .data(SchemaUtils.convertKeyValueDataStringToSchemaInfoSchema(
-                                response.getData().getBytes(StandardCharsets.UTF_8)))
-                        .type(response.getType())
-                        .props(response.getProperties())
-                        .build();
-                future.complete(Optional.of(SchemaInfoUtil.newSchemaInfo(schemaName, data)));
-            } else {
-                future.complete(Optional.of(SchemaInfoUtil.newSchemaInfo(schemaName, response)));
-            }
-        }).exceptionally(ex -> {
-            Throwable cause = FutureUtil.unwrapCompletionException(ex);
-            if (cause instanceof NotFoundException) {
-                future.complete(Optional.empty());
-            } else {
-                log.warn("Failed to get schema for topic {} version {}",
-                        topicName,
-                        version != null ? Base64.getEncoder().encodeToString(version) : null,
-                        cause);
-                future.completeExceptionally(cause);
-            }
-            return null;
-        });
-
-        future.thenRun(() -> {
-            histoGetSchema.recordSuccess(System.nanoTime() - startTime);
-        }).exceptionally(x -> {
-            histoGetSchema.recordFailure(System.nanoTime() - startTime);
-            return null;
-        });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        httpClient.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(HttpLookupService.class);

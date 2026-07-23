@@ -54,56 +54,8 @@ public class SharedConsumerAssignor {
 
     private final Subscription subscription;
 
-    public Map<Consumer, List<EntryAndMetadata>> assign(final List<EntryAndMetadata> entryAndMetadataList,
-                                                        final int numConsumers) {
-        assert numConsumers >= 0;
-        consumerToPermits.clear();
-        final Map<Consumer, List<EntryAndMetadata>> consumerToEntries = new IdentityHashMap<>();
-
-        Consumer consumer = getConsumer(numConsumers);
-        if (consumer == null) {
-            if (subscription != null) {
-                log.info("No consumer found to assign in topic:{}, subscription:{}, redelivering {} messages.",
-                        subscription.getTopic().getName(), subscription.getName(), entryAndMetadataList.size());
-            }
-            entryAndMetadataList.forEach(unassignedMessageProcessor);
-            return consumerToEntries;
-        }
-        // The actual available permits might change, here we use the permits at the moment to assign entries
-        int availablePermits = consumerToPermits.computeIfAbsent(consumer, Consumer::getAvailablePermits);
-        int index = 0;
-        for (; index < entryAndMetadataList.size(); index++) {
-            final EntryAndMetadata entryAndMetadata = entryAndMetadataList.get(index);
-            final MessageMetadata metadata = entryAndMetadata.getMetadata();
-
-            // Select another consumer to ensure `consumer != null` and `availablePermits > 0`
-            if (availablePermits <= 0) {
-                consumerToPermits.put(consumer, availablePermits);
-                consumer = getConsumer(numConsumers);
-                if (consumer == null) {
-                    break;
-                }
-                availablePermits = consumer.getAvailablePermits();
-            }
-
-            if (metadata == null || !metadata.hasUuid() || !metadata.hasChunkId() || !metadata.hasNumChunksFromMsg()) {
-                consumerToEntries.computeIfAbsent(consumer, __ -> new ArrayList<>()).add(entryAndMetadata);
-            } else {
-                final Consumer consumerForUuid = getConsumerForUuid(metadata, consumer);
-                if (consumerForUuid == null) {
-                    unassignedMessageProcessor.accept(entryAndMetadata);
-                    continue;
-                }
-                consumerToEntries.computeIfAbsent(consumerForUuid, __ -> new ArrayList<>()).add(entryAndMetadata);
-            }
-            availablePermits--;
-        }
-
-        for (; index < entryAndMetadataList.size(); index++) {
-            unassignedMessageProcessor.accept(entryAndMetadataList.get(index));
-        }
-
-        return consumerToEntries;
+    public Map<Consumer, List<EntryAndMetadata>> assign(final List<EntryAndMetadata> entryAndMetadataList, final int numConsumers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Consumer getConsumer(final int numConsumers) {

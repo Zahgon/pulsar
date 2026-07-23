@@ -32,38 +32,37 @@ import org.apache.pulsar.policies.data.loadbalancer.SystemResourceUsage;
  * Class that will return the broker host usage.
  */
 public class GenericBrokerHostUsageImpl implements BrokerHostUsage {
+
     // The interval for host usage check command
     private static final int CPU_CHECK_MILLIS = 1000;
+
     private double totalCpuLimit;
+
     private double cpuUsageSum = 0d;
+
     private int cpuUsageCount = 0;
+
     private OperatingSystemMXBean systemBean;
+
     private SystemResourceUsage usage;
 
     public GenericBrokerHostUsageImpl(PulsarService pulsar) {
-        this(
-            pulsar.getConfiguration().getLoadBalancerHostUsageCheckIntervalMinutes(),
-            pulsar.getLoadManagerExecutor()
-        );
+        this(pulsar.getConfiguration().getLoadBalancerHostUsageCheckIntervalMinutes(), pulsar.getLoadManagerExecutor());
     }
 
-    public GenericBrokerHostUsageImpl(int hostUsageCheckIntervalMin,
-                                      ScheduledExecutorService executorService) {
+    public GenericBrokerHostUsageImpl(int hostUsageCheckIntervalMin, ScheduledExecutorService executorService) {
         this.systemBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
         this.usage = new SystemResourceUsage();
         this.totalCpuLimit = getTotalCpuLimit();
         // Call now to initialize values before the constructor returns
         calculateBrokerHostUsage();
-        executorService.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::checkCpuLoad), CPU_CHECK_MILLIS,
-                CPU_CHECK_MILLIS, TimeUnit.MILLISECONDS);
-        executorService.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::doCalculateBrokerHostUsage),
-                hostUsageCheckIntervalMin,
-                hostUsageCheckIntervalMin, TimeUnit.MINUTES);
+        executorService.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::checkCpuLoad), CPU_CHECK_MILLIS, CPU_CHECK_MILLIS, TimeUnit.MILLISECONDS);
+        executorService.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::doCalculateBrokerHostUsage), hostUsageCheckIntervalMin, hostUsageCheckIntervalMin, TimeUnit.MINUTES);
     }
 
     @Override
     public SystemResourceUsage getBrokerHostUsage() {
-        return usage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void checkCpuLoad() {
@@ -73,16 +72,11 @@ public class GenericBrokerHostUsageImpl implements BrokerHostUsage {
 
     @Override
     public void calculateBrokerHostUsage() {
-        checkCpuLoad();
-        doCalculateBrokerHostUsage();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void doCalculateBrokerHostUsage() {
-        SystemResourceUsage usage = new SystemResourceUsage();
-        usage.setCpu(getCpuUsage());
-        usage.setMemory(getMemUsage());
-
-        this.usage = usage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private double getTotalCpuLimit() {

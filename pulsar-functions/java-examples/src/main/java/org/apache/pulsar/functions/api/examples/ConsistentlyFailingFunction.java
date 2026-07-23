@@ -21,18 +21,13 @@ package org.apache.pulsar.functions.api.examples;
 import org.apache.pulsar.functions.api.Context;
 import org.apache.pulsar.functions.api.Function;
 
-
 /**
  * This Function simulates a pulsar function encountering failing on a particular message.
  */
 public class ConsistentlyFailingFunction implements Function<String, String> {
+
     @Override
     public String process(String input, Context context) {
-        if (input.equals("FAIL")) {
-            throw new RuntimeException("Failed");
-        } else {
-            return "SUCCESS";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

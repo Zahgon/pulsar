@@ -22,17 +22,17 @@ package org.apache.pulsar.client.admin;
  * Status of long running process.
  */
 public class LongRunningProcessStatus {
+
     /**
      * Status code.
      */
     public enum Status {
-        NOT_RUN,
-        RUNNING,
-        SUCCESS,
-        ERROR
-    };
+
+        NOT_RUN, RUNNING, SUCCESS, ERROR
+    }
 
     public Status status;
+
     public String lastError;
 
     public LongRunningProcessStatus() {
@@ -46,10 +46,10 @@ public class LongRunningProcessStatus {
     }
 
     public static LongRunningProcessStatus forStatus(Status status) {
-        return new LongRunningProcessStatus(status, "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static LongRunningProcessStatus forError(String lastError) {
-        return new LongRunningProcessStatus(Status.ERROR, lastError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

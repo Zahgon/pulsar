@@ -25,27 +25,40 @@ import java.util.function.UnaryOperator;
 import org.apache.commons.lang3.StringUtils;
 
 abstract class HandlerState {
+
     protected final PulsarClientImpl client;
+
     protected final String topic;
+
     protected volatile URI redirectedClusterURI;
 
-    private static final AtomicReferenceFieldUpdater<HandlerState, State> STATE_UPDATER =
-            AtomicReferenceFieldUpdater.newUpdater(HandlerState.class, State.class, "state");
+    private static final AtomicReferenceFieldUpdater<HandlerState, State> STATE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(HandlerState.class, State.class, "state");
+
     @SuppressWarnings("unused")
     private volatile State state = null;
 
     enum State {
-        Uninitialized, // Not initialized
-        Connecting, // Client connecting to broker
-        Ready, // Handler is being used
-        Closing, // Close cmd has been sent to broker
-        Closed, // Broker acked the close
-        Terminated, // Topic associated with this handler
-                    // has been terminated
-        Failed, // Handler is failed
-        RegisteringSchema, // Handler is registering schema
-        ProducerFenced, // The producer has been fenced by the broker
-    };
+
+        // Not initialized
+        Uninitialized,
+        // Client connecting to broker
+        Connecting,
+        // Handler is being used
+        Ready,
+        // Close cmd has been sent to broker
+        Closing,
+        // Broker acked the close
+        Closed,
+        // Topic associated with this handler
+        Terminated,
+        // has been terminated
+        // Handler is failed
+        Failed,
+        // Handler is registering schema
+        RegisteringSchema,
+        // The producer has been fenced by the broker
+        ProducerFenced
+    }
 
     public HandlerState(PulsarClientImpl client, String topic) {
         this.client = client;
@@ -54,52 +67,41 @@ abstract class HandlerState {
     }
 
     protected void setRedirectedClusterURI(String serviceUrl, String serviceUrlTls) throws URISyntaxException {
-        String url = client.conf.isUseTls() && StringUtils.isNotBlank(serviceUrlTls) ? serviceUrlTls : serviceUrl;
-        this.redirectedClusterURI = new URI(url);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // moves the state to ready if it wasn't closed
     protected boolean changeToReadyState() {
-        if (STATE_UPDATER.get(this) == State.Ready) {
-            return true;
-        }
-        return (STATE_UPDATER.compareAndSet(this, State.Uninitialized, State.Ready)
-                || STATE_UPDATER.compareAndSet(this, State.Connecting, State.Ready)
-                || STATE_UPDATER.compareAndSet(this, State.RegisteringSchema, State.Ready));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean compareAndSetState(State expect, State update) {
-        return STATE_UPDATER.compareAndSet(this, expect, update);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToRegisteringSchemaState() {
-        return STATE_UPDATER.compareAndSet(this, State.Ready, State.RegisteringSchema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected State getState() {
-        return STATE_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToConnecting() {
-        if (STATE_UPDATER.get(this) == State.Connecting) {
-            return true;
-        }
-        return (STATE_UPDATER.compareAndSet(this, State.Uninitialized, State.Connecting)
-                || STATE_UPDATER.compareAndSet(this, State.Ready, State.Connecting)
-                || STATE_UPDATER.compareAndSet(this, State.RegisteringSchema, State.Connecting));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void setState(State s) {
-        STATE_UPDATER.set(this, s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract String getHandlerName();
 
     protected State getAndUpdateState(final UnaryOperator<State> updater) {
-        return STATE_UPDATER.getAndUpdate(this, updater);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarClientImpl getClient() {
-        return client;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -24,16 +24,21 @@ import org.apache.pulsar.common.policies.data.impl.BrokerInfoImpl;
  * Broker Information.
  */
 public interface BrokerInfo {
+
     String getServiceUrl();
+
     String getBrokerId();
 
     interface Builder {
+
         Builder serviceUrl(String serviceUrl);
+
         Builder brokerId(String brokerId);
+
         BrokerInfo build();
     }
 
     static Builder builder() {
-        return BrokerInfoImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

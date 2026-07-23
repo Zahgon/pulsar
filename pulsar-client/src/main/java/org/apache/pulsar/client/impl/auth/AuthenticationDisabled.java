@@ -28,9 +28,10 @@ import org.apache.pulsar.client.api.PulsarClientException;
 public class AuthenticationDisabled implements Authentication, EncodedAuthenticationParameterSupport {
 
     protected final AuthenticationDataProvider nullData = new AuthenticationDataNull();
+
     public static final AuthenticationDisabled INSTANCE = new AuthenticationDisabled();
+
     /**
-     *
      */
     private static final long serialVersionUID = 1L;
 
@@ -39,16 +40,17 @@ public class AuthenticationDisabled implements Authentication, EncodedAuthentica
 
     @Override
     public String getAuthMethodName() {
-        return "none";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataProvider getAuthData() throws PulsarClientException {
-        return nullData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(String encodedAuthParamString) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -58,10 +60,11 @@ public class AuthenticationDisabled implements Authentication, EncodedAuthentica
 
     @Override
     public void start() throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

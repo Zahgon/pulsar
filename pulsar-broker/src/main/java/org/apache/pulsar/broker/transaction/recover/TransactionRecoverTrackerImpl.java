@@ -31,7 +31,6 @@ import org.apache.pulsar.transaction.coordinator.TransactionTimeoutTracker;
 import org.apache.pulsar.transaction.coordinator.exceptions.CoordinatorException.InvalidTxnStatusException;
 import org.apache.pulsar.transaction.coordinator.proto.TxnStatus;
 
-
 /**
  * The transaction recover tracker implementation {@link TransactionRecoverTracker}.
  */
@@ -39,7 +38,9 @@ import org.apache.pulsar.transaction.coordinator.proto.TxnStatus;
 public class TransactionRecoverTrackerImpl implements TransactionRecoverTracker {
 
     private final long tcId;
+
     private final TransactionMetadataStoreService transactionMetadataStoreService;
+
     private final TransactionTimeoutTracker timeoutTracker;
 
     /**
@@ -50,7 +51,6 @@ public class TransactionRecoverTrackerImpl implements TransactionRecoverTracker 
      * <p>
      *     When transactionMetadataStore recover complete, the transaction don't update status, it will send all
      *     transaction to transactionTimeoutTracker.
-     *
      */
     private final Map<Long, Long> openTransactions;
 
@@ -76,8 +76,7 @@ public class TransactionRecoverTrackerImpl implements TransactionRecoverTracker 
      */
     private final Set<Long> abortingTransactions;
 
-    public TransactionRecoverTrackerImpl(TransactionMetadataStoreService transactionMetadataStoreService,
-                                  TransactionTimeoutTracker timeoutTracker, long tcId) {
+    public TransactionRecoverTrackerImpl(TransactionMetadataStoreService transactionMetadataStoreService, TransactionTimeoutTracker timeoutTracker, long tcId) {
         this.tcId = tcId;
         this.transactionMetadataStoreService = transactionMetadataStoreService;
         this.openTransactions = new HashMap<>();
@@ -88,46 +87,21 @@ public class TransactionRecoverTrackerImpl implements TransactionRecoverTracker 
 
     @Override
     public void updateTransactionStatus(long sequenceId, TxnStatus txnStatus) throws InvalidTxnStatusException {
-        switch (txnStatus) {
-            case COMMITTING:
-                openTransactions.remove(sequenceId);
-                committingTransactions.add(sequenceId);
-                break;
-            case ABORTING:
-                openTransactions.remove(sequenceId);
-                abortingTransactions.add(sequenceId);
-                break;
-            case ABORTED:
-                abortingTransactions.remove(sequenceId);
-                break;
-            case COMMITTED:
-                committingTransactions.remove(sequenceId);
-                break;
-            default:
-                throw new InvalidTxnStatusException("Transaction recover tracker`"
-                        + new TxnID(tcId, sequenceId) + "` load replay metadata operation "
-                        + "from transaction log with unknown operation");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handleOpenStatusTransaction(long sequenceId, long timeout) {
-        openTransactions.put(sequenceId, timeout);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void appendOpenTransactionToTimeoutTracker() {
-        openTransactions.forEach(timeoutTracker::replayAddTransaction);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handleCommittingAndAbortingTransaction() {
-        committingTransactions.forEach(k ->
-                transactionMetadataStoreService.endTransaction(new TxnID(tcId, k), TxnAction.COMMIT_VALUE,
-                        false));
-
-        abortingTransactions.forEach(k ->
-                transactionMetadataStoreService.endTransaction(new TxnID(tcId, k), TxnAction.ABORT_VALUE,
-                        false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

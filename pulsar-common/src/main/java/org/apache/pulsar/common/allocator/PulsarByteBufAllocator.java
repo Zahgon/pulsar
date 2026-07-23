@@ -44,23 +44,24 @@ import org.apache.pulsar.common.util.ShutdownUtil;
 public class PulsarByteBufAllocator {
 
     public static final String PULSAR_ALLOCATOR_POOLED = "pulsar.allocator.pooled";
+
     public static final String PULSAR_ALLOCATOR_EXIT_ON_OOM = "pulsar.allocator.exit_on_oom";
+
     public static final String PULSAR_ALLOCATOR_LEAK_DETECTION = "pulsar.allocator.leak_detection";
+
     public static final String PULSAR_ALLOCATOR_OUT_OF_MEMORY_POLICY = "pulsar.allocator.out_of_memory_policy";
 
     // the highest level of leak detection policy will be used when it is set by any of the following property names
-    private static final String[] LEAK_DETECTION_PROPERTY_NAMES = {
-            PULSAR_ALLOCATOR_LEAK_DETECTION,
-            "io.netty.leakDetection.level", // io.netty.util.ResourceLeakDetector.PROP_LEVEL
-            "io.netty.leakDetectionLevel" // io.netty.util.ResourceLeakDetector.PROP_LEVEL_OLD
-    };
+    private static final String[] LEAK_DETECTION_PROPERTY_NAMES = { PULSAR_ALLOCATOR_LEAK_DETECTION, // io.netty.util.ResourceLeakDetector.PROP_LEVEL
+    "io.netty.leakDetection.level", // io.netty.util.ResourceLeakDetector.PROP_LEVEL_OLD
+    "io.netty.leakDetectionLevel" };
 
     public static final ByteBufAllocator DEFAULT;
 
     private static final List<Consumer<OutOfMemoryError>> LISTENERS = new CopyOnWriteArrayList<>();
 
     public static void registerOOMListener(Consumer<OutOfMemoryError> listener) {
-        LISTENERS.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static {
@@ -69,58 +70,11 @@ public class PulsarByteBufAllocator {
 
     @VisibleForTesting
     static ByteBufAllocator createByteBufAllocator() {
-        final boolean isPooled = "true".equalsIgnoreCase(System.getProperty(PULSAR_ALLOCATOR_POOLED, "true"));
-        final boolean isExitOnOutOfMemory = "true".equalsIgnoreCase(
-                System.getProperty(PULSAR_ALLOCATOR_EXIT_ON_OOM, "false"));
-        final OutOfMemoryPolicy outOfMemoryPolicy = OutOfMemoryPolicy.valueOf(
-                System.getProperty(PULSAR_ALLOCATOR_OUT_OF_MEMORY_POLICY, "FallbackToHeap"));
-
-        final LeakDetectionPolicy leakDetectionPolicy = resolveLeakDetectionPolicyWithHighestLevel(System::getProperty);
-        if (log.isDebugEnabled()) {
-            log.debug("Is Pooled: {} -- Exit on OOM: {}", isPooled, isExitOnOutOfMemory);
-        }
-
-        ByteBufAllocatorBuilder builder = ByteBufAllocatorBuilder.create()
-                .leakDetectionPolicy(leakDetectionPolicy)
-                .pooledAllocator(PooledByteBufAllocator.DEFAULT)
-                .outOfMemoryListener(oomException -> {
-                    // First notify all listeners
-                    LISTENERS.forEach(c -> {
-                        try {
-                            c.accept(oomException);
-                        } catch (Throwable t) {
-                            log.warn("Exception during OOM listener: {}", t.getMessage(), t);
-                        }
-                    });
-
-                    if (isExitOnOutOfMemory) {
-                        log.info("Exiting JVM process for OOM error: {}", oomException.getMessage(), oomException);
-                        ShutdownUtil.triggerImmediateForcefulShutdown();
-                    }
-                });
-
-        if (isPooled) {
-            builder.poolingPolicy(PoolingPolicy.PooledDirect);
-        } else {
-            builder.poolingPolicy(PoolingPolicy.UnpooledHeap);
-        }
-        builder.outOfMemoryPolicy(outOfMemoryPolicy);
-        return builder.build();
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resolve the leak detection policy. The value is resolved from the system properties in
-     * the order of LEAK_DETECTION_PROPERTY_NAMES.
-     * @return parsed leak detection policy
-     */
     @VisibleForTesting
     static LeakDetectionPolicy resolveLeakDetectionPolicyWithHighestLevel(Function<String, String> propertyResolver) {
-        return Arrays.stream(LEAK_DETECTION_PROPERTY_NAMES)
-                .map(propertyResolver)
-                .filter(Objects::nonNull)
-                .map(LeakDetectionPolicy::parseLevel)
-                .max(Comparator.comparingInt(Enum::ordinal))
-                .orElse(LeakDetectionPolicy.Disabled);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

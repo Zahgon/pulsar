@@ -27,10 +27,15 @@ import org.apache.pulsar.common.stats.Metrics;
 /**
  */
 public class ClusterReplicationMetrics {
+
     private final List<Metrics> metricsList;
+
     private final String localCluster;
+
     private final Map<String, ReplicationMetrics> metricsMap = new ConcurrentHashMap<>();
+
     public static final String SEPARATOR = "_";
+
     public final boolean metricsEnabled;
 
     public ClusterReplicationMetrics(String localCluster, boolean metricsEnabled) {
@@ -40,32 +45,27 @@ public class ClusterReplicationMetrics {
     }
 
     public boolean isMetricsEnabled() {
-        return metricsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ReplicationMetrics get(String namespaceCluster) {
-        return metricsMap.get(namespaceCluster);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void put(String namespaceCluster, ReplicationMetrics replicationMetrics) {
-        metricsMap.put(namespaceCluster, replicationMetrics);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getKeyName(String namespace, String cluster) {
-        return namespace + SEPARATOR + cluster;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void remove(String namespaceCluster) {
-        ReplicationMetrics replicationMetrics = metricsMap.get(namespaceCluster);
-        if (replicationMetrics != null) {
-            replicationMetrics.recycle();
-            metricsMap.remove(namespaceCluster);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Metrics> get() {
-        generate();
-        return metricsList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void generate() {
@@ -81,6 +81,6 @@ public class ClusterReplicationMetrics {
     }
 
     public void reset() {
-        metricsList.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

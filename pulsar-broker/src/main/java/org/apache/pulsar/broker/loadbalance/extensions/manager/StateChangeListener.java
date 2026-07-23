@@ -22,13 +22,9 @@ import org.apache.pulsar.broker.loadbalance.extensions.channel.ServiceUnitStateD
 
 public interface StateChangeListener {
 
-    /**
-     * Called before the state change is handled.
-     *
-     * @param serviceUnit - Service Unit(Namespace bundle).
-     * @param data - Service unit state data.
-     */
-    default void beforeEvent(String serviceUnit, ServiceUnitStateData data) { }
+    default void beforeEvent(String serviceUnit, ServiceUnitStateData data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Called after the service unit state change has been handled.

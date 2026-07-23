@@ -40,83 +40,26 @@ public class PulsarTransactionCoordinatorMetadataSetup {
         @Option(names = { "-c", "--cluster" }, description = "Cluster name", required = true)
         private String cluster;
 
-        @Option(names = { "-cs",
-                "--configuration-store" }, description = "Configuration Store connection string", required = true)
+        @Option(names = { "-cs", "--configuration-store" }, description = "Configuration Store connection string", required = true)
         private String configurationStore;
 
-        @Option(names = {"-cmscp",
-                "--configuration-metadata-store-config-path"}, description = "Configuration Metadata Store config path",
-                hidden = false)
+        @Option(names = { "-cmscp", "--configuration-metadata-store-config-path" }, description = "Configuration Metadata Store config path", hidden = false)
         private String configurationStoreConfigPath;
 
-        @Option(names = {
-                "--zookeeper-session-timeout-ms"
-        }, description = "Local zookeeper session timeout ms")
+        @Option(names = { "--zookeeper-session-timeout-ms" }, description = "Local zookeeper session timeout ms")
         private int zkSessionTimeoutMillis = 30000;
 
-        @Option(names = {
-                "--initial-num-transaction-coordinators"
-        }, description = "Num transaction coordinators will assigned in cluster")
+        @Option(names = { "--initial-num-transaction-coordinators" }, description = "Num transaction coordinators will assigned in cluster")
         private int numTransactionCoordinators = 16;
 
         @Option(names = { "-h", "--help" }, description = "Show this help message")
         private boolean help = false;
 
-        @Option(names = {"-g", "--generate-docs"}, description = "Generate docs")
+        @Option(names = { "-g", "--generate-docs" }, description = "Generate docs")
         private boolean generateDocs = false;
     }
 
     public static void main(String[] args) throws Exception {
-        Arguments arguments = new Arguments();
-        CommandLine commander = new CommandLine(arguments);
-        try {
-            commander.parseArgs(args);
-            if (arguments.help) {
-                commander.usage(commander.getOut());
-                return;
-            }
-            if (arguments.generateDocs) {
-                CmdGenerateDocs cmd = new CmdGenerateDocs("pulsar");
-                cmd.addCommand("initialize-transaction-coordinator-metadata", commander);
-                cmd.run(null);
-                return;
-            }
-        } catch (Exception e) {
-            commander.usage(commander.getOut());
-            throw e;
-        }
-
-        if (arguments.configurationStore == null) {
-            System.err.println("Configuration store address argument is required (--configuration-store)");
-            commander.usage(commander.getOut());
-            System.exit(1);
-        }
-
-        if (arguments.numTransactionCoordinators <= 0) {
-            System.err.println("Number of transaction coordinators must greater than 0");
-            System.exit(1);
-        }
-
-        try (MetadataStoreExtended configStore = PulsarClusterMetadataSetup.initConfigMetadataStore(
-                arguments.configurationStore,
-                arguments.configurationStoreConfigPath,
-                arguments.zkSessionTimeoutMillis)) {
-            PulsarResources pulsarResources = new PulsarResources(null, configStore);
-            // Create system tenant
-            PulsarClusterMetadataSetup
-                    .createTenantIfAbsent(pulsarResources, NamespaceName.SYSTEM_NAMESPACE.getTenant(),
-                            arguments.cluster);
-
-            // Create system namespace
-            PulsarClusterMetadataSetup.createNamespaceIfAbsent(pulsarResources, NamespaceName.SYSTEM_NAMESPACE,
-                    arguments.cluster);
-
-            // Create transaction coordinator assign partitioned topic
-            PulsarClusterMetadataSetup.createPartitionedTopic(configStore,
-                    SystemTopicNames.TRANSACTION_COORDINATOR_ASSIGN,
-                    arguments.numTransactionCoordinators);
-        }
-
-        System.out.println("Transaction coordinator metadata setup success");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

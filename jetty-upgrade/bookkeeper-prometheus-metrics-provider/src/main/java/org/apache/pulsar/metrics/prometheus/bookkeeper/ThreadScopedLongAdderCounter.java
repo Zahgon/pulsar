@@ -29,15 +29,18 @@ import org.apache.bookkeeper.stats.ThreadRegistry;
  *  * with added labels for the threadpool/thread name and thread no.
  */
 public class ThreadScopedLongAdderCounter implements Counter {
+
     private ThreadLocal<LongAdderCounter> counters;
+
     private LongAdderCounter defaultCounter;
+
     private Map<String, String> originalLabels;
+
     private ScopeContext scopeContext;
+
     private PrometheusMetricsProvider provider;
 
-    public ThreadScopedLongAdderCounter(PrometheusMetricsProvider provider,
-                                        ScopeContext scopeContext,
-                                        Map<String, String> labels) {
+    public ThreadScopedLongAdderCounter(PrometheusMetricsProvider provider, ScopeContext scopeContext, Map<String, String> labels) {
         this.provider = provider;
         this.scopeContext = scopeContext;
         this.originalLabels = new HashMap<>(labels);
@@ -46,7 +49,6 @@ public class ThreadScopedLongAdderCounter implements Counter {
         defaultLabels.put("threadPool", "?");
         defaultLabels.put("thread", "?");
         this.defaultCounter.initializeThread(defaultLabels);
-
         this.counters = ThreadLocal.withInitial(() -> {
             return new LongAdderCounter(labels);
         });
@@ -54,44 +56,42 @@ public class ThreadScopedLongAdderCounter implements Counter {
 
     @Override
     public void clear() {
-        getCounter().clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void inc() {
-        getCounter().inc();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dec() {
-        getCounter().dec();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addCount(long delta) {
-        getCounter().addCount(delta);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addLatency(long eventLatency, TimeUnit unit) {
-        getCounter().addLatency(eventLatency, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long get() {
-        return getCounter().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private LongAdderCounter getCounter() {
         LongAdderCounter counter = counters.get();
-
         // Lazy registration
         // Update the counter with the thread labels then add to the provider
         // If for some reason this thread did not get registered,
         // then we fallback to a standard counter (defaultCounter)
         if (!counter.isThreadInitialized()) {
             ThreadRegistry.ThreadPoolThread tpt = ThreadRegistry.get();
-
             if (tpt == null) {
                 counters.set(defaultCounter);
                 provider.counters.put(new ScopeContext(scopeContext.getScope(), originalLabels), defaultCounter);
@@ -100,12 +100,10 @@ public class ThreadScopedLongAdderCounter implements Counter {
                 Map<String, String> threadScopedlabels = new HashMap<>(originalLabels);
                 threadScopedlabels.put("threadPool", tpt.getThreadPool());
                 threadScopedlabels.put("thread", String.valueOf(tpt.getOrdinal()));
-
                 counter.initializeThread(threadScopedlabels);
                 provider.counters.put(new ScopeContext(scopeContext.getScope(), threadScopedlabels), counter);
             }
         }
-
         return counter;
     }
 }

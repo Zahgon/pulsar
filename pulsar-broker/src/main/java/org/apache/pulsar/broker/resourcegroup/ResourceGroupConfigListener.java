@@ -46,14 +46,17 @@ import org.slf4j.LoggerFactory;
  * <P>Listens to resource group configuration changes and updates internal datastructures.
  *
  * @see <a href="https://github.com/apache/pulsar/wiki/PIP-82%3A-Tenant-and-namespace-level-rate-limiting">Global-quotas</a>
- *
  */
 public class ResourceGroupConfigListener implements Consumer<Notification> {
 
     private static final Logger LOG = LoggerFactory.getLogger(ResourceGroupConfigListener.class);
+
     private final ResourceGroupService rgService;
+
     private final PulsarService pulsarService;
+
     private final ResourceGroupResources rgResources;
+
     private volatile ResourceGroupNamespaceConfigListener rgNamespaceConfigListener;
 
     public ResourceGroupConfigListener(ResourceGroupService rgService, PulsarService pulsarService) {
@@ -82,54 +85,31 @@ public class ResourceGroupConfigListener implements Consumer<Notification> {
         return rgResources.listResourceGroupsAsync().thenCompose(rgList -> {
             final Set<String> existingSet = rgService.resourceGroupGetAll();
             HashSet<String> newSet = new HashSet<>();
-
             newSet.addAll(rgList);
-
             final Sets.SetView<String> deleteList = Sets.difference(existingSet, newSet);
-
             for (String rgName : deleteList) {
                 deleteResourceGroup(rgName);
             }
-
             final Sets.SetView<String> addList = Sets.difference(newSet, existingSet);
             List<CompletableFuture<Void>> futures = new ArrayList<>();
             for (String rgName : addList) {
-                futures.add(pulsarService.getPulsarResources()
-                        .getResourcegroupResources()
-                        .getResourceGroupAsync(rgName)
-                        .thenAccept(optionalRg -> {
-                            if (optionalRg.isPresent()) {
-                                ResourceGroup rg = optionalRg.get();
-                                createResourceGroup(rgName, rg);
-                            }
-                        })
-                );
+                futures.add(pulsarService.getPulsarResources().getResourcegroupResources().getResourceGroupAsync(rgName).thenAccept(optionalRg -> {
+                    if (optionalRg.isPresent()) {
+                        ResourceGroup rg = optionalRg.get();
+                        createResourceGroup(rgName, rg);
+                    }
+                }));
             }
-
             return FutureUtil.waitForAll(futures);
         });
     }
 
     public synchronized void deleteResourceGroup(String rgName) {
-        try {
-            if (rgService.resourceGroupGet(rgName) != null) {
-                LOG.info("Deleting resource group {}", rgName);
-                rgService.resourceGroupDelete(rgName);
-            }
-        } catch (PulsarAdminException e) {
-            LOG.error("Got exception while deleting resource group {}, {}", rgName, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void createResourceGroup(String rgName, ResourceGroup rg) {
-        if (rgService.resourceGroupGet(rgName) == null) {
-            LOG.info("Creating resource group {}, {}", rgName, rg.toString());
-            try {
-                rgService.resourceGroupCreate(rgName, rg);
-            } catch (PulsarAdminException ex1) {
-                LOG.error("Got an exception while creating RG {}", rgName, ex1);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void updateResourceGroup(String rgName) {
@@ -150,41 +130,19 @@ public class ResourceGroupConfigListener implements Consumer<Notification> {
 
     @Override
     public void accept(Notification notification) {
-        String notifyPath = notification.getPath();
-
-        if (!ResourceGroupResources.isResourceGroupPath(notifyPath)) {
-            return;
-        }
-        LOG.info("Metadata store notification: Path {}, Type {}", notifyPath, notification.getType());
-
-        Optional<String> rgName = ResourceGroupResources.resourceGroupNameFromPath(notifyPath);
-        if ((notification.getType() == NotificationType.ChildrenChanged)
-            || (notification.getType() == NotificationType.Created)) {
-            loadAllResourceGroupsAsync().exceptionally((ex) -> {
-                LOG.error("Exception when fetching resource groups", ex);
-                return null;
-            });
-        } else if (rgName.isPresent()) {
-            switch (notification.getType()) {
-            case Modified:
-                updateResourceGroup(rgName.get());
-                break;
-            default:
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void execute(Runnable runnable) {
-        pulsarService.getExecutor().execute(catchingAndLoggingThrowables(runnable));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void schedule(Runnable runnable, long delayMs) {
-        pulsarService.getExecutor().schedule(catchingAndLoggingThrowables(runnable), delayMs, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     ResourceGroupNamespaceConfigListener getRgNamespaceConfigListener() {
-        return rgNamespaceConfigListener;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

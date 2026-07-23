@@ -32,21 +32,23 @@ public class Summary extends SimpleCollector<Summary.Child> implements Collector
     private static final List<DataSketchesSummaryLogger> LOGGERS = new ArrayList<>();
 
     public static class Builder extends SimpleCollector.Builder<Builder, Summary> {
+
         private final List<Double> quantiles = new ArrayList<>();
 
         public Builder quantile(double quantile) {
-            this.quantiles.add(quantile);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Summary create() {
-            return new Summary(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static class Child {
+
         private final DataSketchesSummaryLogger logger;
+
         private final List<Double> quantiles;
 
         public Child(List<Double> quantiles) {
@@ -60,16 +62,16 @@ public class Summary extends SimpleCollector<Summary.Child> implements Collector
         }
 
         public void observe(long eventLatency, TimeUnit unit) {
-            logger.registerEvent(eventLatency, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static Builder build(String name, String help) {
-        return build().name(name).help(help);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Builder build() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final List<Double> quantiles;
@@ -82,49 +84,24 @@ public class Summary extends SimpleCollector<Summary.Child> implements Collector
 
     @Override
     protected Child newChild() {
-        if (quantiles != null) {
-            return new Child(quantiles);
-        } else {
-            return new Child(Collections.emptyList());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void observe(long eventLatency, TimeUnit unit) {
-        noLabelsChild.observe(eventLatency, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void rotateLatencyCollection() {
-        synchronized (LOGGERS) {
-            for (int i = 0, n = LOGGERS.size(); i < n; i++) {
-                LOGGERS.get(i).rotateLatencyCollection();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<MetricFamilySamples> collect() {
-        List<MetricFamilySamples.Sample> samples = new ArrayList<MetricFamilySamples.Sample>();
-        for (Map.Entry<List<String>, Child> c : children.entrySet()) {
-            Child child = c.getValue();
-            List<String> labelNamesWithQuantile = new ArrayList<String>(labelNames);
-            labelNamesWithQuantile.add("quantile");
-            for (Double q : child.quantiles) {
-                List<String> labelValuesWithQuantile = new ArrayList<String>(c.getKey());
-                labelValuesWithQuantile.add(doubleToGoString(q));
-                samples.add(new MetricFamilySamples.Sample(fullname, labelNamesWithQuantile, labelValuesWithQuantile,
-                        child.logger.getQuantileValue(q)));
-            }
-            samples.add(new MetricFamilySamples.Sample(fullname + "_count", labelNames, c.getKey(),
-                    child.logger.getCount()));
-            samples.add(
-                    new MetricFamilySamples.Sample(fullname + "_sum", labelNames, c.getKey(), child.logger.getSum()));
-        }
-
-        return familySamplesList(Type.SUMMARY, samples);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<MetricFamilySamples> describe() {
-        return Collections.singletonList(new SummaryMetricFamily(fullname, help, labelNames));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

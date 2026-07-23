@@ -34,20 +34,20 @@ import org.slf4j.LoggerFactory;
  * mocked/stubbed.
  */
 public final class MockitoThreadLocalStateCleaner {
+
     public static final MockitoThreadLocalStateCleaner INSTANCE = new MockitoThreadLocalStateCleaner();
+
     private static final Logger LOG = LoggerFactory.getLogger(MockitoThreadLocalStateCleaner.class);
+
     private static final ThreadLocal<?> MOCKING_PROGRESS_PROVIDER = lookupMockingProgressThreadLocal();
 
     private static ThreadLocal<?> lookupMockingProgressThreadLocal() {
         try {
-            Field profilerField = FieldUtils.getDeclaredField(
-                    ClassUtils.getClass("org.mockito.internal.progress.ThreadSafeMockingProgress"),
-                    "MOCKING_PROGRESS_PROVIDER", true);
+            Field profilerField = FieldUtils.getDeclaredField(ClassUtils.getClass("org.mockito.internal.progress.ThreadSafeMockingProgress"), "MOCKING_PROGRESS_PROVIDER", true);
             if (profilerField != null) {
                 return (ThreadLocal<?>) profilerField.get(null);
             } else {
-                LOG.warn("Cannot find Mockito's ThreadSafeMockingProgress.MOCKING_PROGRESS_PROVIDER field."
-                        + " This might be due to using an unsupported Mockito version.");
+                LOG.warn("Cannot find Mockito's ThreadSafeMockingProgress.MOCKING_PROGRESS_PROVIDER field." + " This might be due to using an unsupported Mockito version.");
                 return null;
             }
         } catch (IllegalAccessException | ClassNotFoundException e) {
@@ -58,50 +58,21 @@ public final class MockitoThreadLocalStateCleaner {
 
     // force singleton
     private MockitoThreadLocalStateCleaner() {
-
     }
 
     public void cleanup() {
-        ThreadLocalStateCleaner.INSTANCE.cleanupThreadLocal(MOCKING_PROGRESS_PROVIDER, (thread, mockingProgress) -> {
-            try {
-                LOG.info("Removing {} instance from thread {}", mockingProgress.getClass().getName(), thread);
-                LOG.info("Calling MockingProgress.validateState() method on instance (toString={})", mockingProgress);
-                MethodUtils.invokeMethod(mockingProgress, "validateState");
-                Object ongoingStubbing = MethodUtils.invokeMethod(mockingProgress, "pullOngoingStubbing");
-                if (ongoingStubbing != null) {
-                    Object mock = MethodUtils.invokeMethod(ongoingStubbing, "getMock");
-                    if (mock != null && MockUtil.isMock(mock)) {
-                        LOG.warn("Invalid usage of Mockito detected on thread {}."
-                                        + " There is ongoing stubbing on mock of class={} instance={}",
-                                thread, mock.getClass().getName(), mock);
-                        try {
-                            clearInvocations(thread, mock);
-                        } catch (Exception e) {
-                            LOG.warn("Clearing invocations failed", e);
-                        }
-                    }
-                }
-            } catch (NoSuchMethodException | IllegalAccessException e) {
-                LOG.debug("Cannot call validateState on existing Mockito ProgressProvider");
-            } catch (InvocationTargetException e) {
-                LOG.warn("Invalid usage of Mockito detected on thread {}", thread, e.getCause());
-            } catch (Exception e) {
-                LOG.warn("Removing {} instance from thread {} failed", mockingProgress.getClass().getName(), thread, e);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void clearInvocations(Thread thread, Object mock) {
         InvocationContainerImpl invocationContainer = MockUtil.getInvocationContainer(mock);
         if (invocationContainer.hasInvocationForPotentialStubbing()) {
-            LOG.warn("Mock contains registered invocations that should be cleared. thread {} class={} "
-                            + "instance={}",
-                    thread, mock.getClass().getName(), mock);
+            LOG.warn("Mock contains registered invocations that should be cleared. thread {} class={} " + "instance={}", thread, mock.getClass().getName(), mock);
             invocationContainer.clearInvocations();
         }
     }
 
     public boolean isEnabled() {
-        return MOCKING_PROGRESS_PROVIDER != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

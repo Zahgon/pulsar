@@ -40,78 +40,37 @@ import java.util.concurrent.TimeUnit;
  * The default value for termination timeout is 10% of the shutdown timeout.
  */
 public class GracefulExecutorServicesShutdown {
+
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(15);
+
     private static final Double DEFAULT_TERMINATION_TIMEOUT_RATIO = 0.1d;
+
     private final List<ExecutorService> executorServices = new ArrayList<>();
+
     private Duration timeout = DEFAULT_TIMEOUT;
+
     private Duration terminationTimeout;
 
     private GracefulExecutorServicesShutdown() {
-
     }
 
-    /**
-     * Initiates a new shutdown for one or many {@link ExecutorService}s.
-     *
-     * @return a new instance for controlling graceful shutdown
-     */
     public static GracefulExecutorServicesShutdown initiate() {
-        return new GracefulExecutorServicesShutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calls {@link ExecutorService#shutdown()} and enlists the executor as part of the
-     * shutdown handling.
-     *
-     * @param executorServices one or many executors to shutdown
-     * @return the current instance for controlling graceful shutdown
-     */
     public GracefulExecutorServicesShutdown shutdown(ExecutorService... executorServices) {
-        for (ExecutorService executorService : executorServices) {
-            if (executorService != null) {
-                executorService.shutdown();
-                this.executorServices.add(executorService);
-            }
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the timeout for graceful shutdown.
-     *
-     * @param timeout duration for the timeout
-     * @return the current instance for controlling graceful shutdown
-     */
     public GracefulExecutorServicesShutdown timeout(Duration timeout) {
-        this.timeout = timeout;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the timeout for waiting for executors to complete in forceful termination.
-     *
-     * @param terminationTimeout duration for the timeout
-     * @return the current instance for controlling graceful shutdown
-     */
     public GracefulExecutorServicesShutdown terminationTimeout(Duration terminationTimeout) {
-        this.terminationTimeout = terminationTimeout;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Starts the handler for polling frequently for the completed termination of enlisted executors.
-     *
-     * If the termination times out or the future is cancelled, all active executors will be forcefully
-     * terminated by calling {@link ExecutorService#shutdownNow()}.
-     *
-     * @return a future which completes when all executors have terminated
-     */
     public CompletableFuture<Void> handle() {
-        // if termination timeout isn't provided, calculate a termination timeout based on the shutdown timeout
-        if (terminationTimeout == null) {
-            terminationTimeout = Duration.ofNanos((long) (timeout.toNanos() * DEFAULT_TERMINATION_TIMEOUT_RATIO));
-        }
-        return new GracefulExecutorServicesTerminationHandler(timeout, terminationTimeout,
-                executorServices).getFuture();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

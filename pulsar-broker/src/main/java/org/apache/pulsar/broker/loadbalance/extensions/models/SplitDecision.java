@@ -28,16 +28,20 @@ import lombok.Data;
  */
 @Data
 public class SplitDecision {
+
     Split split;
+
     Label label;
+
     Reason reason;
 
     public enum Label {
-        Success,
-        Failure
+
+        Success, Failure
     }
 
     public enum Reason {
+
         Topics,
         Sessions,
         MsgRate,
@@ -53,20 +57,14 @@ public class SplitDecision {
     }
 
     public void clear() {
-        split = null;
-        label = null;
-        reason = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void succeed(Reason reason) {
-        label = Success;
-        this.reason = reason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     public void fail() {
-        label = Failure;
-        reason = Unknown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -34,8 +34,7 @@ public class GenericJsonSchema extends GenericSchemaImpl {
         this(schemaInfo, true);
     }
 
-    GenericJsonSchema(SchemaInfo schemaInfo,
-                      boolean useProvidedSchemaAsReaderSchema) {
+    GenericJsonSchema(SchemaInfo schemaInfo, boolean useProvidedSchemaAsReaderSchema) {
         super(schemaInfo);
         setWriter(new GenericJsonWriter());
         setReader(new MultiVersionGenericJsonReader(useProvidedSchemaAsReaderSchema, schema, schemaInfo, fields));
@@ -43,19 +42,14 @@ public class GenericJsonSchema extends GenericSchemaImpl {
 
     @Override
     public GenericRecordBuilder newRecordBuilder() {
-        return new JsonRecordBuilderImpl(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean supportSchemaVersioning() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<GenericRecord> clone() {
-        Schema<GenericRecord> schema = of(this.schemaInfo,
-                ((AbstractMultiVersionGenericReader) this.reader).useProvidedSchemaAsReaderSchema);
-        if (this.schemaInfoProvider != null) {
-            schema.setSchemaInfoProvider(this.schemaInfoProvider);
-        }
-        return schema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

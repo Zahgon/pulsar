@@ -22,12 +22,8 @@ package org.apache.pulsar.internal;
  * CommandHook is used for injecting or configuring parameters during different stages of command execution.
  */
 public interface CommandHook {
-    /**
-     * The preRun hook is used to execute commands before.
-     *
-     * @return If the return value is 0, continue to the next stage.
-     */
+
     default int preRun() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

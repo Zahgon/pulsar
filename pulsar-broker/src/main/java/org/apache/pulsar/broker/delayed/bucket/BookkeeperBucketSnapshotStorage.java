@@ -47,7 +47,9 @@ public class BookkeeperBucketSnapshotStorage implements BucketSnapshotStorage {
     private static final byte[] LedgerPassword = "".getBytes();
 
     private final PulsarService pulsar;
+
     private final ServiceConfiguration config;
+
     private BookKeeper bookKeeper;
 
     private final Map<Long, CompletableFuture<LedgerHandle>> ledgerHandleFutureCache = new ConcurrentHashMap<>();
@@ -58,79 +60,53 @@ public class BookkeeperBucketSnapshotStorage implements BucketSnapshotStorage {
     }
 
     @Override
-    public CompletableFuture<Long> createBucketSnapshot(SnapshotMetadata snapshotMetadata,
-                                                        List<SnapshotSegment> bucketSnapshotSegments,
-                                                        String bucketKey, String topicName, String cursorName) {
-        ByteBuf metadataByteBuf = Unpooled.wrappedBuffer(snapshotMetadata.toByteArray());
-        return createLedger(bucketKey, topicName, cursorName)
-                .thenCompose(ledgerHandle -> addEntry(ledgerHandle, metadataByteBuf)
-                        .thenCompose(__ -> addSnapshotSegments(ledgerHandle, bucketSnapshotSegments))
-                        .thenCompose(__ -> closeLedger(ledgerHandle))
-                        .thenApply(__ -> ledgerHandle.getId()));
+    public CompletableFuture<Long> createBucketSnapshot(SnapshotMetadata snapshotMetadata, List<SnapshotSegment> bucketSnapshotSegments, String bucketKey, String topicName, String cursorName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SnapshotMetadata> getBucketSnapshotMetadata(long bucketId) {
-        return getLedgerHandle(bucketId).thenCompose(ledgerHandle -> getLedgerEntry(ledgerHandle, 0, 0)
-                .thenApply(entryEnumeration -> parseSnapshotMetadataEntry(entryEnumeration.nextElement())));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<List<SnapshotSegment>> getBucketSnapshotSegment(long bucketId, long firstSegmentEntryId,
-                                                                             long lastSegmentEntryId) {
-        return getLedgerHandle(bucketId).thenCompose(
-                ledgerHandle -> getLedgerEntry(ledgerHandle, firstSegmentEntryId, lastSegmentEntryId)
-                        .thenApply(this::parseSnapshotSegmentEntries));
+    public CompletableFuture<List<SnapshotSegment>> getBucketSnapshotSegment(long bucketId, long firstSegmentEntryId, long lastSegmentEntryId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getBucketSnapshotLength(long bucketId) {
-        return getLedgerHandle(bucketId).thenCompose(
-                ledgerHandle -> CompletableFuture.completedFuture(ledgerHandle.getLength()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteBucketSnapshot(long bucketId) {
-        CompletableFuture<LedgerHandle> ledgerHandleFuture = ledgerHandleFutureCache.remove(bucketId);
-        if (ledgerHandleFuture != null) {
-            ledgerHandleFuture.whenComplete((lh, ex) -> closeLedger(lh));
-        }
-        return deleteLedger(bucketId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() throws Exception {
-        this.bookKeeper = pulsar.getBookKeeperClientFactory().create(
-                pulsar.getConfiguration(),
-                pulsar.getLocalMetadataStore(),
-                pulsar.getIoEventLoopGroup(),
-                Optional.empty(),
-                null
-        ).get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (bookKeeper != null) {
-            bookKeeper.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<Void> addSnapshotSegments(LedgerHandle ledgerHandle,
-                                                        List<SnapshotSegment> bucketSnapshotSegments) {
+    private CompletableFuture<Void> addSnapshotSegments(LedgerHandle ledgerHandle, List<SnapshotSegment> bucketSnapshotSegments) {
         List<CompletableFuture<Void>> addFutures = new ArrayList<>();
         ByteBuf byteBuf;
         for (SnapshotSegment bucketSnapshotSegment : bucketSnapshotSegments) {
             byteBuf = PulsarByteBufAllocator.DEFAULT.directBuffer(bucketSnapshotSegment.getSerializedSize());
             try {
                 bucketSnapshotSegment.writeTo(byteBuf);
-            } catch (Exception e){
+            } catch (Exception e) {
                 byteBuf.release();
                 throw e;
             }
             addFutures.add(addEntry(ledgerHandle, byteBuf));
         }
-
         return FutureUtil.waitForAll(addFutures);
     }
 
@@ -167,27 +143,19 @@ public class BookkeeperBucketSnapshotStorage implements BucketSnapshotStorage {
     @NonNull
     private CompletableFuture<LedgerHandle> createLedger(String bucketKey, String topicName, String cursorName) {
         CompletableFuture<LedgerHandle> future = new CompletableFuture<>();
-        Map<String, byte[]> metadata = LedgerMetadataUtils.buildMetadataForDelayedIndexBucket(bucketKey,
-                topicName, cursorName);
-        bookKeeper.asyncCreateLedger(
-                config.getManagedLedgerDefaultEnsembleSize(),
-                config.getManagedLedgerDefaultWriteQuorum(),
-                config.getManagedLedgerDefaultAckQuorum(),
-                BookKeeper.DigestType.fromApiDigestType(config.getManagedLedgerDigestType()),
-                LedgerPassword,
-                (rc, handle, ctx) -> {
-                    if (rc != BKException.Code.OK) {
-                        future.completeExceptionally(bkException("Create ledger", rc, -1));
-                    } else {
-                        future.complete(handle);
-                    }
-                }, null, metadata);
+        Map<String, byte[]> metadata = LedgerMetadataUtils.buildMetadataForDelayedIndexBucket(bucketKey, topicName, cursorName);
+        bookKeeper.asyncCreateLedger(config.getManagedLedgerDefaultEnsembleSize(), config.getManagedLedgerDefaultWriteQuorum(), config.getManagedLedgerDefaultAckQuorum(), BookKeeper.DigestType.fromApiDigestType(config.getManagedLedgerDigestType()), LedgerPassword, (rc, handle, ctx) -> {
+            if (rc != BKException.Code.OK) {
+                future.completeExceptionally(bkException("Create ledger", rc, -1));
+            } else {
+                future.complete(handle);
+            }
+        }, null, metadata);
         return future;
     }
 
     private CompletableFuture<LedgerHandle> getLedgerHandle(Long ledgerId) {
-        CompletableFuture<LedgerHandle> ledgerHandleCompletableFuture =
-                ledgerHandleFutureCache.computeIfAbsent(ledgerId, k -> openLedger(ledgerId));
+        CompletableFuture<LedgerHandle> ledgerHandleCompletableFuture = ledgerHandleFutureCache.computeIfAbsent(ledgerId, k -> openLedger(ledgerId));
         // remove future of completed exceptionally
         ledgerHandleCompletableFuture.whenComplete((__, ex) -> {
             if (ex != null) {
@@ -199,21 +167,16 @@ public class BookkeeperBucketSnapshotStorage implements BucketSnapshotStorage {
 
     private CompletableFuture<LedgerHandle> openLedger(Long ledgerId) {
         final CompletableFuture<LedgerHandle> future = new CompletableFuture<>();
-        bookKeeper.asyncOpenLedger(
-                ledgerId,
-                BookKeeper.DigestType.fromApiDigestType(config.getManagedLedgerDigestType()),
-                LedgerPassword,
-                (rc, handle, ctx) -> {
-                    if (rc == BKException.Code.NoSuchLedgerExistsException) {
-                        // If the ledger does not exist, throw BucketNotExistException
-                        future.completeExceptionally(noSuchLedgerException("Open ledger", ledgerId));
-                    } else if (rc != BKException.Code.OK) {
-                        future.completeExceptionally(bkException("Open ledger", rc, ledgerId));
-                    } else {
-                        future.complete(handle);
-                    }
-                }, null, true
-        );
+        bookKeeper.asyncOpenLedger(ledgerId, BookKeeper.DigestType.fromApiDigestType(config.getManagedLedgerDigestType()), LedgerPassword, (rc, handle, ctx) -> {
+            if (rc == BKException.Code.NoSuchLedgerExistsException) {
+                // If the ledger does not exist, throw BucketNotExistException
+                future.completeExceptionally(noSuchLedgerException("Open ledger", ledgerId));
+            } else if (rc != BKException.Code.OK) {
+                future.completeExceptionally(bkException("Open ledger", rc, ledgerId));
+            } else {
+                future.complete(handle);
+            }
+        }, null, true);
         return future;
     }
 
@@ -232,16 +195,13 @@ public class BookkeeperBucketSnapshotStorage implements BucketSnapshotStorage {
 
     private CompletableFuture<Void> addEntry(LedgerHandle ledgerHandle, ByteBuf data) {
         final CompletableFuture<Void> future = new CompletableFuture<>();
-        ledgerHandle.asyncAddEntry(data,
-                (rc, handle, entryId, ctx) -> {
-                    if (rc != BKException.Code.OK) {
-                        future.completeExceptionally(bkException("Add entry", rc, ledgerHandle.getId()));
-                    } else {
-                        future.complete(null);
-                    }
-                }, null
-        );
-
+        ledgerHandle.asyncAddEntry(data, (rc, handle, entryId, ctx) -> {
+            if (rc != BKException.Code.OK) {
+                future.completeExceptionally(bkException("Add entry", rc, ledgerHandle.getId()));
+            } else {
+                future.complete(null);
+            }
+        }, null);
         return future.whenComplete((__, ex) -> {
             if (ex != null) {
                 deleteLedger(ledgerHandle.getId());
@@ -249,19 +209,8 @@ public class BookkeeperBucketSnapshotStorage implements BucketSnapshotStorage {
         });
     }
 
-    CompletableFuture<Enumeration<LedgerEntry>> getLedgerEntry(LedgerHandle ledger,
-                                                               long firstEntryId, long lastEntryId) {
-        final CompletableFuture<Enumeration<LedgerEntry>> future = new CompletableFuture<>();
-        ledger.asyncReadEntries(firstEntryId, lastEntryId,
-                (rc, handle, entries, ctx) -> {
-                    if (rc != BKException.Code.OK) {
-                        future.completeExceptionally(bkException("Read entry", rc, ledger.getId()));
-                    } else {
-                        future.complete(entries);
-                    }
-                }, null
-        );
-        return future;
+    CompletableFuture<Enumeration<LedgerEntry>> getLedgerEntry(LedgerHandle ledger, long firstEntryId, long lastEntryId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> deleteLedger(long ledgerId) {
@@ -270,7 +219,7 @@ public class BookkeeperBucketSnapshotStorage implements BucketSnapshotStorage {
             if (rc == BKException.Code.NoSuchLedgerExistsException || rc == BKException.Code.OK) {
                 // If the ledger does not exist or has been deleted, we can treat it as success
                 future.complete(null);
-            } else  {
+            } else {
                 future.completeExceptionally(bkException("Delete ledger", rc, ledgerId));
             }
         }, null);
@@ -278,14 +227,12 @@ public class BookkeeperBucketSnapshotStorage implements BucketSnapshotStorage {
     }
 
     private static BucketSnapshotPersistenceException bkException(String operation, int rc, long ledgerId) {
-        String message = BKException.getMessage(rc)
-                + " -  ledger=" + ledgerId + " - operation=" + operation;
+        String message = BKException.getMessage(rc) + " -  ledger=" + ledgerId + " - operation=" + operation;
         return new BucketSnapshotPersistenceException(message);
     }
 
     private static BucketNotExistException noSuchLedgerException(String operation, long ledgerId) {
-        String message = BKException.getMessage(BKException.Code.NoSuchLedgerExistsException)
-                + " - ledger=" + ledgerId + " - operation=" + operation;
+        String message = BKException.getMessage(BKException.Code.NoSuchLedgerExistsException) + " - ledger=" + ledgerId + " - operation=" + operation;
         return new BucketNotExistException(message);
     }
 }

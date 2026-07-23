@@ -33,15 +33,16 @@ public interface StateStoreProvider extends AutoCloseable {
      * The state store provider returns `null` state stores.
      */
     StateStoreProvider NULL = new StateStoreProvider() {
+
         @Override
         public <T extends StateStore> T getStateStore(String tenant, String namespace, String name) {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     };
 
     /**
@@ -52,15 +53,12 @@ public interface StateStoreProvider extends AutoCloseable {
      * @throws Exception when failed to init the state store provider.
      */
     @Deprecated
-    default void init(Map<String, Object> config, FunctionDetails functionDetails) throws Exception {}
+    default void init(Map<String, Object> config, FunctionDetails functionDetails) throws Exception {
+    }
 
-    /**
-     * Initialize the state store provider.
-     *
-     * @param config the config to init the state store provider.
-     * @throws Exception when failed to init the state store provider.
-     */
-    default void init(Map<String, Object> config) throws Exception {}
+    default void init(Map<String, Object> config) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Get the state store with the provided store name.
@@ -76,15 +74,9 @@ public interface StateStoreProvider extends AutoCloseable {
      */
     <T extends StateStore> T getStateStore(String tenant, String namespace, String name) throws Exception;
 
-    /**
-     * Clean up the state store with the provided store name.
-     *
-     * @param tenant the tenant that owns this state store
-     * @param namespace the namespace that owns this state store
-     * @param name the state store name
-     * @throws Exception when failed to clean up the state store provider.
-     */
-    default void cleanUp(String tenant, String namespace, String name) throws Exception {}
+    default void cleanUp(String tenant, String namespace, String name) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
     void close();

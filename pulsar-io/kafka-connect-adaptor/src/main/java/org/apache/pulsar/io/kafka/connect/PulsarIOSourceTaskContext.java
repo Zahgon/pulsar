@@ -26,6 +26,7 @@ import org.apache.kafka.connect.storage.OffsetStorageReader;
 class PulsarIOSourceTaskContext implements SourceTaskContext {
 
     private final OffsetStorageReader reader;
+
     private final PulsarKafkaWorkerConfig pulsarKafkaWorkerConfig;
 
     PulsarIOSourceTaskContext(OffsetStorageReader reader, PulsarKafkaWorkerConfig pulsarKafkaWorkerConfig) {
@@ -35,16 +36,16 @@ class PulsarIOSourceTaskContext implements SourceTaskContext {
 
     @Override
     public Map<String, String> configs() {
-        return pulsarKafkaWorkerConfig.originalsStrings();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffsetStorageReader offsetStorageReader() {
-        return reader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PluginMetrics pluginMetrics() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -36,20 +36,14 @@ import picocli.CommandLine.ScopeType;
 @Command(showDefaultValues = true, scope = ScopeType.INHERIT)
 public class CmdGenerateDocs implements Callable<Integer> {
 
-    @Option(
-            names = {"-h", "--help"},
-            description = "Display help information",
-            usageHelp = true
-    )
+    @Option(names = { "-h", "--help" }, description = "Display help information", usageHelp = true)
     public boolean help;
 
-    @Option(
-            names = {"-n", "--command-names"},
-            description = "List of command names"
-    )
+    @Option(names = { "-n", "--command-names" }, description = "List of command names")
     private List<String> commandNames = new ArrayList<>();
 
     private static final String name = "gen-doc";
+
     private final CommandLine commander;
 
     public CmdGenerateDocs(String cmdName) {
@@ -58,15 +52,11 @@ public class CmdGenerateDocs implements Callable<Integer> {
     }
 
     public CmdGenerateDocs addCommand(String name, Object command) {
-        commander.addSubcommand(name, command);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean run(String[] args) {
-        if (args == null) {
-            args = new String[]{};
-        }
-        return commander.execute(args) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String getCommandDescription(CommandLine commandLine) {
@@ -92,8 +82,7 @@ public class CmdGenerateDocs implements Callable<Integer> {
         if (null != desc && !desc.isEmpty()) {
             sb.append(desc).append("\n");
         }
-        sb.append("\n\n```shell\n")
-                .append("$ ");
+        sb.append("\n\n```shell\n").append("$ ");
         String commandName = commander.getCommandName();
         sb.append(this.commander.getCommandName() + " " + commandName);
         if (!commander.getSubcommands().isEmpty()) {
@@ -113,14 +102,11 @@ public class CmdGenerateDocs implements Callable<Integer> {
                         sb.append("|Flag|Description|Default|\n");
                         sb.append("|---|---|---|\n");
                     }
-
                     argSpecs.forEach(option -> {
                         if (option.hidden() || !(option instanceof OptionSpec)) {
                             return;
                         }
-                        sb.append("| `").append(String.join(", ", ((OptionSpec) option).names()))
-                                .append("` | ").append(getArgDescription(option).replace("\n", " "))
-                                .append("|").append(option.defaultValueString()).append("|\n");
+                        sb.append("| `").append(String.join(", ", ((OptionSpec) option).names())).append("` | ").append(getArgDescription(option).replace("\n", " ")).append("|").append(option.defaultValueString()).append("|\n");
                     });
                 }
             });
@@ -133,12 +119,7 @@ public class CmdGenerateDocs implements Callable<Integer> {
                 if (option.hidden() || !(option instanceof OptionSpec)) {
                     return;
                 }
-                sb.append("| `")
-                        .append(String.join(", ", ((OptionSpec) option).names()))
-                        .append("` | ")
-                        .append(getArgDescription(option).replace("\n", " "))
-                        .append("|")
-                        .append(option.defaultValueString()).append("|\n");
+                sb.append("| `").append(String.join(", ", ((OptionSpec) option).names())).append("` | ").append(getArgDescription(option).replace("\n", " ")).append("|").append(option.defaultValueString()).append("|\n");
             });
         }
         return sb.toString();
@@ -167,27 +148,11 @@ public class CmdGenerateDocs implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        if (commandNames.size() == 0) {
-            commander.getSubcommands().forEach((name, cmd) -> {
-                commander.getOut().println(generateDocument(name, cmd));
-            });
-        } else {
-            for (String commandName : commandNames) {
-                if (commandName.equals(name)) {
-                    continue;
-                }
-                CommandLine cmd = commander.getSubcommands().get(commandName);
-                if (cmd == null) {
-                    continue;
-                }
-                commander.getOut().println(generateDocument(commandName, cmd));
-            }
-        }
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     CommandLine getCommander() {
-        return commander;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

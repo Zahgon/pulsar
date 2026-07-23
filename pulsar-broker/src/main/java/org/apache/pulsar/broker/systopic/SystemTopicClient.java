@@ -106,25 +106,12 @@ public interface SystemTopicClient<T> {
          */
         CompletableFuture<MessageId> writeAsync(String key, T t);
 
-        /**
-         * Delete event in the system topic.
-         * @param key the key of the event
-         * @param t pulsar event
-         * @return message id
-         * @throws PulsarClientException exception while write event cause
-         */
         default MessageId delete(String key, T t) throws PulsarClientException {
-            throw new UnsupportedOperationException("Unsupported operation");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Async delete event in the system topic.
-         * @param key the key of the event
-         * @param t pulsar event
-         * @return message id future
-         */
         default CompletableFuture<MessageId> deleteAsync(String key, T t) {
-            return FutureUtil.failedFuture(new UnsupportedOperationException("Unsupported operation"));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -142,7 +129,6 @@ public interface SystemTopicClient<T> {
          * @return system topic
          */
         SystemTopicClient<T> getSystemTopicClient();
-
     }
 
     /**
@@ -190,5 +176,4 @@ public interface SystemTopicClient<T> {
          */
         SystemTopicClient<T> getSystemTopic();
     }
-
 }

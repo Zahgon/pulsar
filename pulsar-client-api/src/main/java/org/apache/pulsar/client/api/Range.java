@@ -29,11 +29,12 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceAudience.Public
 @InterfaceStability.Stable
 public class Range implements Comparable<Range>, Serializable {
+
     private static final long serialVersionUID = 1L;
 
     private final int start;
-    private final int end;
 
+    private final int end;
 
     public Range(int start, int end) {
         if (end < start) {
@@ -44,81 +45,50 @@ public class Range implements Comparable<Range>, Serializable {
     }
 
     public static Range of(int start, int end) {
-        return new Range(start, end);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getStart() {
-        return start;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getEnd() {
-        return end;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Range intersect(Range range) {
-        int start = Math.max(range.getStart(), this.getStart());
-        int end = Math.min(range.getEnd(), this.getEnd());
-        if (end >= start) {
-            return Range.of(start, end);
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Range range = (Range) o;
-        return start == range.start && end == range.end;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(start, end);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "[" + start + ", " + end + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(Range o) {
-        int result = Integer.compare(start, o.start);
-        if (result == 0) {
-            result = Integer.compare(end, o.end);
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the value is in the range.
-     * @param value
-     * @return true if the value is in the range.
-     */
     public boolean contains(int value) {
-        return value >= start && value <= end;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the range is fully contained in the other range.
-     * @param otherRange
-     * @return true if the range is fully contained in the other range.
-     */
     public boolean contains(Range otherRange) {
-        return start <= otherRange.start && end >= otherRange.end;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the size of the range.
-     * @return the size of the range.
-     */
     public int size() {
-        return end - start + 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -35,7 +35,9 @@ import org.apache.pulsar.client.impl.conf.ConfigurationDataUtils;
 public class TableViewBuilderImpl<T> implements TableViewBuilder<T> {
 
     private final PulsarClientImpl client;
+
     private final Schema<T> schema;
+
     private TableViewConfigurationData conf;
 
     TableViewBuilderImpl(PulsarClientImpl client, Schema<T> schema) {
@@ -46,67 +48,51 @@ public class TableViewBuilderImpl<T> implements TableViewBuilder<T> {
 
     @Override
     public TableViewBuilder<T> loadConf(Map<String, Object> config) {
-        conf = ConfigurationDataUtils.loadData(
-                config, conf, TableViewConfigurationData.class);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TableView<T> create() throws PulsarClientException {
-       try {
-           return createAsync().get();
-       } catch (Exception e) {
-           throw PulsarClientException.unwrap(e);
-       }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TableView<T>> createAsync() {
-       return new TableViewImpl<>(client, schema, conf).start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TableViewBuilder<T> topic(String topic) {
-       checkArgument(StringUtils.isNotBlank(topic), "topic cannot be blank");
-       conf.setTopicName(StringUtils.trim(topic));
-       return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TableViewBuilder<T> autoUpdatePartitionsInterval(int interval, TimeUnit unit) {
-       checkArgument(unit.toSeconds(interval) >= 1, "minimum is 1 second");
-       conf.setAutoUpdatePartitionsSeconds(unit.toSeconds(interval));
-       return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TableViewBuilder<T> subscriptionName(String subscriptionName) {
-        checkArgument(StringUtils.isNotBlank(subscriptionName), "subscription name cannot be blank");
-        conf.setSubscriptionName(StringUtils.trim(subscriptionName));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TableViewBuilder<T> cryptoKeyReader(CryptoKeyReader cryptoKeyReader) {
-        conf.setCryptoKeyReader(cryptoKeyReader);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TableViewBuilder<T> defaultCryptoKeyReader(String privateKey) {
-        checkArgument(StringUtils.isNotBlank(privateKey), "privateKey cannot be blank");
-        return cryptoKeyReader(DefaultCryptoKeyReader.builder().defaultPrivateKey(privateKey).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TableViewBuilder<T> defaultCryptoKeyReader(@NonNull Map<String, String> privateKeys) {
-        checkArgument(!privateKeys.isEmpty(), "privateKeys cannot be empty");
-        return cryptoKeyReader(DefaultCryptoKeyReader.builder().privateKeys(privateKeys).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TableViewBuilder<T> cryptoFailureAction(ConsumerCryptoFailureAction action) {
-        conf.setCryptoFailureAction(action);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

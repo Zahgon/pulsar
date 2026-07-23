@@ -30,41 +30,26 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class SerDeUtils {
+
     public static Object deserialize(String objectBase64Encoded, ClassLoader classLoader) {
-        byte[] data = Base64.getDecoder().decode(objectBase64Encoded);
-        try (InputStream bai = new ByteArrayInputStream(data);
-             PulsarClientBuilderInputStream ois = new PulsarClientBuilderInputStream(bai, classLoader)) {
-           return ois.readObject();
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "Failed to initialize the pulsar client to store debezium schema history", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String serialize(Object obj) throws Exception {
-        try (ByteArrayOutputStream bao = new ByteArrayOutputStream();
-             ObjectOutputStream oos = new ObjectOutputStream(bao)) {
-            oos.writeObject(obj);
-            oos.flush();
-            byte[] data = bao.toByteArray();
-            return Base64.getEncoder().encodeToString(data);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static class PulsarClientBuilderInputStream extends ObjectInputStream {
+
         private final ClassLoader classLoader;
+
         public PulsarClientBuilderInputStream(InputStream in, ClassLoader ldr) throws IOException {
             super(in);
             this.classLoader = ldr;
         }
 
         protected Class resolveClass(ObjectStreamClass desc) throws IOException, ClassNotFoundException {
-            try {
-                return Class.forName(desc.getName(), true, classLoader);
-            } catch (Exception ex) {
-                log.warn("PulsarClientBuilderInputStream resolveClass failed {} {}", desc.getName(), ex);
-            }
-            return super.resolveClass(desc);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -37,6 +37,7 @@ import org.asynchttpclient.Response;
 public class TokenClient implements ClientCredentialsExchanger {
 
     private final URL tokenUrl;
+
     private final AsyncHttpClient httpClient;
 
     public TokenClient(URL tokenUrl, AsyncHttpClient httpClient) {
@@ -46,80 +47,14 @@ public class TokenClient implements ClientCredentialsExchanger {
 
     @Override
     public void close() throws Exception {
-        httpClient.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Constructing http request parameters.
-     *
-     * @param req object with relevant request parameters
-     * @return Generate the final request body from a map.
-     */
     String buildClientCredentialsBody(ClientCredentialsExchangeRequest req) {
-        TokenEndpointAuthMethod authMethod = req.getAuthMethod() == null
-                ? TokenEndpointAuthMethod.CLIENT_SECRET_POST
-                : req.getAuthMethod();
-        Map<String, String> bodyMap = new TreeMap<>();
-        bodyMap.put("grant_type", "client_credentials");
-        bodyMap.put("client_id", req.getClientId());
-        if (authMethod == TokenEndpointAuthMethod.CLIENT_SECRET_POST) {
-            bodyMap.put("client_secret", req.getClientSecret());
-        }
-        // Only set audience and scope if they are non-empty.
-        if (!StringUtils.isBlank(req.getAudience())) {
-            bodyMap.put("audience", req.getAudience());
-        }
-        if (!StringUtils.isBlank(req.getScope())) {
-            bodyMap.put("scope", req.getScope());
-        }
-        return bodyMap.entrySet().stream()
-                .map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8) + '='
-                        + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
-                .collect(Collectors.joining("&"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Performs a token exchange using client credentials.
-     *
-     * @param req the client credentials request details.
-     * @return a token result
-     * @throws TokenExchangeException
-     */
-    public TokenResult exchangeClientCredentials(ClientCredentialsExchangeRequest req)
-            throws TokenExchangeException, IOException {
-        String body = buildClientCredentialsBody(req);
-
-        try {
-
-            Response res = httpClient.preparePost(tokenUrl.toString())
-                    .setHeader("Accept", "application/json")
-                    .setHeader("Content-Type", "application/x-www-form-urlencoded")
-                    .setBody(body)
-                    .execute()
-                    .get();
-
-            switch (res.getStatusCode()) {
-                case 200:
-                    return ObjectMapperFactory.getMapper().reader().readValue(res.getResponseBodyAsBytes(),
-                            TokenResult.class);
-
-                case 400: // Bad request
-                case 401: // Unauthorized
-                    throw new TokenExchangeException(
-                            ObjectMapperFactory.getMapper().reader().readValue(res.getResponseBodyAsBytes(),
-                                    TokenError.class));
-
-                default:
-                    throw new IOException(
-                            "Failed to perform HTTP request. res: " + res.getStatusCode() + " " + res.getStatusText());
-            }
-
-
-        } catch (InterruptedException | ExecutionException e1) {
-            if (e1 instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
-            throw new IOException(e1);
-        }
+    public TokenResult exchangeClientCredentials(ClientCredentialsExchangeRequest req) throws TokenExchangeException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

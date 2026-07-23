@@ -40,12 +40,15 @@ import org.apache.pulsar.common.naming.TopicName;
 public class SystemTopicTxnBufferSnapshotService<T> {
 
     protected final ConcurrentHashMap<NamespaceName, SystemTopicClient<T>> clients;
+
     protected final NamespaceEventsSystemTopicFactory namespaceEventsSystemTopicFactory;
 
     protected final Class<T> schemaType;
+
     protected final EventType systemTopicType;
 
     private final ConcurrentHashMap<NamespaceName, ReferenceCountedWriter<T>> refCountedWriterMap;
+
     @Getter
     private final TableView<T> tableView;
 
@@ -54,26 +57,27 @@ public class SystemTopicTxnBufferSnapshotService<T> {
     public static class ReferenceCountedWriter<T> {
 
         private final AtomicLong referenceCount;
+
         private final NamespaceName namespaceName;
+
         private final CompletableFuture<SystemTopicClient.Writer<T>> future;
+
         private final SystemTopicTxnBufferSnapshotService<T> snapshotService;
 
-        public ReferenceCountedWriter(NamespaceName namespaceName,
-                                      CompletableFuture<SystemTopicClient.Writer<T>> future,
-                                      SystemTopicTxnBufferSnapshotService<T> snapshotService) {
+        public ReferenceCountedWriter(NamespaceName namespaceName, CompletableFuture<SystemTopicClient.Writer<T>> future, SystemTopicTxnBufferSnapshotService<T> snapshotService) {
             this.referenceCount = new AtomicLong(1);
             this.namespaceName = namespaceName;
             this.snapshotService = snapshotService;
             this.future = future;
             this.future.exceptionally(t -> {
-                        log.error("[{}] Failed to create TB snapshot writer.", namespaceName, t);
+                log.error("[{}] Failed to create TB snapshot writer.", namespaceName, t);
                 snapshotService.refCountedWriterMap.remove(namespaceName, this);
                 return null;
             });
         }
 
         public CompletableFuture<SystemTopicClient.Writer<T>> getFuture() {
-            return future;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private synchronized boolean retain() {
@@ -81,96 +85,41 @@ public class SystemTopicTxnBufferSnapshotService<T> {
         }
 
         public synchronized void release() {
-            if (this.referenceCount.decrementAndGet() == 0) {
-                snapshotService.refCountedWriterMap.remove(namespaceName, this);
-                future.thenAccept(writer -> {
-                    final String topicName = writer.getSystemTopicClient().getTopicName().toString();
-                    writer.closeAsync().exceptionally(t -> {
-                        if (t != null) {
-                            log.error("[{}] Failed to close TB snapshot writer.", topicName, t);
-                        } else {
-                            if (log.isDebugEnabled()) {
-                                log.debug("[{}] Success to close TB snapshot writer.", topicName);
-                            }
-                        }
-                        return null;
-                    });
-                });
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
-    public SystemTopicTxnBufferSnapshotService(PulsarService pulsar, EventType systemTopicType,
-                                               Class<T> schemaType) throws PulsarServerException {
+    public SystemTopicTxnBufferSnapshotService(PulsarService pulsar, EventType systemTopicType, Class<T> schemaType) throws PulsarServerException {
         final var client = (PulsarClientImpl) pulsar.getClient();
         this.namespaceEventsSystemTopicFactory = new NamespaceEventsSystemTopicFactory(client);
         this.systemTopicType = systemTopicType;
         this.schemaType = schemaType;
         this.clients = new ConcurrentHashMap<>();
         this.refCountedWriterMap = new ConcurrentHashMap<>();
-        this.tableView = new TableView<>(this::createReader,
-                client.getConfiguration().getOperationTimeoutMs(), pulsar.getExecutor());
+        this.tableView = new TableView<>(this::createReader, client.getConfiguration().getOperationTimeoutMs(), pulsar.getExecutor());
     }
 
     public CompletableFuture<SystemTopicClient.Reader<T>> createReader(TopicName topicName) {
-        return getTransactionBufferSystemTopicClient(topicName.getNamespaceObject()).newReaderAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void removeClient(TopicName topicName, SystemTopicClientBase<T> transactionBufferSystemTopicClient) {
-        if (transactionBufferSystemTopicClient.getReaders().size() == 0
-                && transactionBufferSystemTopicClient.getWriters().size() == 0) {
-            clients.remove(topicName.getNamespaceObject());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ReferenceCountedWriter<T> getReferenceWriter(NamespaceName namespaceName) {
-        return refCountedWriterMap.compute(namespaceName, (k, v) -> {
-            if (v != null && v.retain()) {
-                return v;
-            } else {
-                return new ReferenceCountedWriter<>(namespaceName,
-                        getTransactionBufferSystemTopicClient(namespaceName).newWriterAsync(), this);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private SystemTopicClient<T> getTransactionBufferSystemTopicClient(NamespaceName namespaceName) {
-        TopicName systemTopicName = NamespaceEventsSystemTopicFactory
-                .getSystemTopicName(namespaceName, systemTopicType);
+        TopicName systemTopicName = NamespaceEventsSystemTopicFactory.getSystemTopicName(namespaceName, systemTopicType);
         if (systemTopicName == null) {
-            throw new RuntimeException(new PulsarClientException.InvalidTopicNameException(
-                    "Can't get the TB system topic client for namespace " + namespaceName
-                            + " with type " + systemTopicType + "."));
+            throw new RuntimeException(new PulsarClientException.InvalidTopicNameException("Can't get the TB system topic client for namespace " + namespaceName + " with type " + systemTopicType + "."));
         }
-
-        return clients.computeIfAbsent(namespaceName,
-                (v) -> namespaceEventsSystemTopicFactory
-                        .createTransactionBufferSystemTopicClient(systemTopicName, this, schemaType));
+        return clients.computeIfAbsent(namespaceName, (v) -> namespaceEventsSystemTopicFactory.createTransactionBufferSystemTopicClient(systemTopicName, this, schemaType));
     }
 
     public void close() throws Exception {
-        for (Map.Entry<NamespaceName, SystemTopicClient<T>> entry : clients.entrySet()) {
-            try {
-                entry.getValue().close();
-            } catch (Exception e) {
-                log.error("Failed to close system topic client for namespace {}", entry.getKey(), e);
-            }
-        }
-        clients.clear();
-        for (Map.Entry<NamespaceName, ReferenceCountedWriter<T>> entry : refCountedWriterMap.entrySet()) {
-            CompletableFuture<SystemTopicClient.Writer<T>> future = entry.getValue().getFuture();
-            if (!future.isCompletedExceptionally()) {
-                future.thenAccept(writer -> {
-                    try {
-                        writer.close();
-                    } catch (Exception e) {
-                        log.error("Failed to close writer for namespace {}", entry.getKey(), e);
-                    }
-                });
-            }
-        }
-        refCountedWriterMap.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

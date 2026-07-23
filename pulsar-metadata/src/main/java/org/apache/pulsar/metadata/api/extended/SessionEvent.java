@@ -27,36 +27,21 @@ public enum SessionEvent {
      * The client is temporarily disconnected, although the session is still valid.
      */
     ConnectionLost,
-
     /**
      * The client was able to successfully reconnect.
      */
     Reconnected,
-
     /**
      * The session was lost, all the ephemeral keys created on the store within the current session might have been
      * already expired.
      */
     SessionLost,
-
     /**
      * The session was established.
      */
     SessionReestablished;
 
-    /**
-     * Check whether the state represents a connected or not-connected state.
-     */
     public boolean isConnected() {
-        switch (this) {
-            case Reconnected:
-            case SessionReestablished:
-                return true;
-
-            case ConnectionLost:
-            case SessionLost:
-            default:
-                return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

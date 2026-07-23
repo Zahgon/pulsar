@@ -31,12 +31,9 @@ import org.apache.pulsar.functions.api.WindowFunction;
  * persistent and consistent manner.
  */
 public class WordCountWindowFunction implements WindowFunction<String, Void> {
+
     @Override
     public Void process(Collection<Record<String>> inputs, WindowContext context) throws Exception {
-        for (Record<String> input : inputs) {
-            Arrays.asList(input.getValue().split("\\.")).forEach(word -> context.incrCounter(word, 1));
-        }
-        return null;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

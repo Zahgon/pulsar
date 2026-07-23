@@ -34,25 +34,29 @@ public class AerospikeSinkConfig implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String seedHosts;
+
     private String keyspace;
+
     private String columnName;
 
     // Optional
     private String userName;
+
     private String password;
+
     private String keySet;
+
     private int maxConcurrentRequests = 100;
+
     private int timeoutMs = 100;
+
     private int retries = 1;
 
-
     public static AerospikeSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), AerospikeSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static AerospikeSinkConfig load(Map<String, Object> map) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.readValue(mapper.writeValueAsString(map), AerospikeSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

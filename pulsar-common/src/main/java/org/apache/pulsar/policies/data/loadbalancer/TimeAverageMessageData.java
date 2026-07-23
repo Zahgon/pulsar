@@ -26,6 +26,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode
 public class TimeAverageMessageData implements Comparable<TimeAverageMessageData> {
+
     // The maximum number of samples this data will consider.
     private int maxSamples;
 
@@ -47,6 +48,7 @@ public class TimeAverageMessageData implements Comparable<TimeAverageMessageData
 
     // When comparing throughput, uses a resolution of 100 KB/s, effectively rounding values before comparison
     private static final double throughputComparisonResolution = 1e5;
+
     // When comparing message rate, uses a resolution of 100, effectively rounding values before comparison
     private static final double msgRateComparisonResolution = 100;
 
@@ -80,36 +82,12 @@ public class TimeAverageMessageData implements Comparable<TimeAverageMessageData
         msgRateOut = defaultStats.msgRateOut;
     }
 
-    /**
-     * Update using new samples for the message data.
-     *
-     * @param newMsgThroughputIn
-     *            Most recently observed throughput in.
-     * @param newMsgThroughputOut
-     *            Most recently observed throughput out.
-     * @param newMsgRateIn
-     *            Most recently observed message rate in.
-     * @param newMsgRateOut
-     *            Most recently observed message rate out.
-     */
-    public void update(final double newMsgThroughputIn, final double newMsgThroughputOut, final double newMsgRateIn,
-                       final double newMsgRateOut) {
-        // If max samples has been reached, don't increase numSamples.
-        numSamples = Math.min(numSamples + 1, maxSamples);
-        msgThroughputIn = getUpdatedValue(msgThroughputIn, newMsgThroughputIn);
-        msgThroughputOut = getUpdatedValue(msgThroughputOut, newMsgThroughputOut);
-        msgRateIn = getUpdatedValue(msgRateIn, newMsgRateIn);
-        msgRateOut = getUpdatedValue(msgRateOut, newMsgRateOut);
+    public void update(final double newMsgThroughputIn, final double newMsgThroughputOut, final double newMsgRateIn, final double newMsgRateOut) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update using a new bundle sample.
-     *
-     * @param newSample
-     *            Most recently observed bundle stats.
-     */
     public void update(final NamespaceBundleStats newSample) {
-        update(newSample.msgThroughputIn, newSample.msgThroughputOut, newSample.msgRateIn, newSample.msgRateOut);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Update the average of a sample using the number of samples, the previous
@@ -122,95 +100,75 @@ public class TimeAverageMessageData implements Comparable<TimeAverageMessageData
     }
 
     public int getMaxSamples() {
-        return maxSamples;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMaxSamples(int maxSamples) {
-        this.maxSamples = maxSamples;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumSamples() {
-        return numSamples;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNumSamples(int numSamples) {
-        this.numSamples = numSamples;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgThroughputIn() {
-        return msgThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgThroughputIn(double msgThroughputIn) {
-        this.msgThroughputIn = msgThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgThroughputOut() {
-        return msgThroughputOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgThroughputOut(double msgThroughputOut) {
-        this.msgThroughputOut = msgThroughputOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgRateIn() {
-        return msgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgRateIn(double msgRateIn) {
-        this.msgRateIn = msgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgRateOut() {
-        return msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgRateOut(double msgRateOut) {
-        this.msgRateOut = msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the total message rate.
-     *
-     * @return Message rate in + message rate out.
-     */
     public double totalMsgRate() {
-        return msgRateIn + msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the total message throughput.
-     *
-     * @return Message throughput in + message throughput out.
-     */
     public double totalMsgThroughput() {
-        return msgThroughputIn + msgThroughputOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(TimeAverageMessageData other) {
-        int result = this.compareByBandwidthIn(other);
-
-        if (result == 0) {
-            result = this.compareByBandwidthOut(other);
-        }
-        if (result == 0) {
-            result = this.compareByMsgRate(other);
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int compareByMsgRate(TimeAverageMessageData other) {
-        double thisMsgRate = this.msgRateIn + this.msgRateOut;
-        double otherMsgRate = other.msgRateIn + other.msgRateOut;
-        return compareDoubleWithResolution(thisMsgRate, otherMsgRate, msgRateComparisonResolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int compareByBandwidthIn(TimeAverageMessageData other) {
-        return compareDoubleWithResolution(msgThroughputIn, other.msgThroughputIn, throughputComparisonResolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int compareByBandwidthOut(TimeAverageMessageData other) {
-        return compareDoubleWithResolution(msgThroughputOut, other.msgThroughputOut, throughputComparisonResolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

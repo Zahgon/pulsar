@@ -27,76 +27,42 @@ import org.apache.pulsar.common.api.AuthData;
  * Interface for accessing data which are used in variety of authentication schemes on server side.
  */
 public interface AuthenticationDataSource {
+
     /*
      * TLS
      */
-
-    /**
-     * Check if data from TLS are available.
-     *
-     * @return true if this authentication data contain data from TLS
-     */
     default boolean hasDataFromTls() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return a client certificate chain, or null if the data are not available
-     */
     default Certificate[] getTlsCertificates() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * HTTP
      */
-
-    /**
-     * Check if data from HTTP are available.
-     *
-     * @return true if this authentication data contain data from HTTP
-     */
     default boolean hasDataFromHttp() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return a authentication scheme, or <code>null</code> if the request is not be authenticated.
-     */
     default String getHttpAuthType() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return a <code>String</code> containing the value of the specified header, or <code>null</code> if the header
-     *         does not exist.
-     */
     default String getHttpHeader(String name) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * Command
      */
-
-    /**
-     * Check if data from Pulsar protocol are available.
-     *
-     * @return true if this authentication data contain data from Pulsar protocol
-     */
     default boolean hasDataFromCommand() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return authentication data which is stored in a command
-     */
     default String getCommandData() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -113,44 +79,23 @@ public interface AuthenticationDataSource {
     /*
      * Peer
      */
-
-    /**
-     * Check if data from peer are available.
-     *
-     * @return true if this authentication data contain data from peer
-     */
     default boolean hasDataFromPeer() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return a <code>String</code> containing the IP address of the client
-     */
     default SocketAddress getPeerAddress() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if subscription is defined available.
-     *
-     * @return true if this authentication data contain subscription
-     */
     default boolean hasSubscription() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Subscription name can be necessary for consumption.
-     *
-     * @return a <code>String</code> containing the subscription name
-     */
     default String getSubscription() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Subscription name can be necessary for consumption.
-     */
-    default void setSubscription(String subscription) { };
+    default void setSubscription(String subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

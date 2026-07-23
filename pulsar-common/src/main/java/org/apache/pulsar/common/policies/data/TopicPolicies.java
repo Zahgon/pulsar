@@ -35,7 +35,6 @@ import org.apache.pulsar.common.policies.data.impl.AutoSubscriptionCreationOverr
 import org.apache.pulsar.common.policies.data.impl.BacklogQuotaImpl;
 import org.apache.pulsar.common.policies.data.impl.DispatchRateImpl;
 
-
 /**
  * Topic policies.
  */
@@ -47,38 +46,70 @@ public class TopicPolicies implements Cloneable {
 
     @Builder.Default
     private Map<String, BacklogQuotaImpl> backLogQuotaMap = new HashMap<>();
+
     @Builder.Default
     private List<SubType> subscriptionTypesEnabled = new ArrayList<>();
+
     private List<String> replicationClusters;
+
     private List<String> shadowTopics;
+
     private Boolean isGlobal = false;
+
     private PersistencePolicies persistence;
+
     private RetentionPolicies retentionPolicies;
+
     private Boolean deduplicationEnabled;
+
     private Integer messageTTLInSeconds;
+
     private Integer subscriptionExpirationTimeInMinutes;
+
     private Integer maxProducerPerTopic;
+
     private Integer maxConsumerPerTopic;
+
     private Integer maxConsumersPerSubscription;
+
     private Integer maxUnackedMessagesOnConsumer;
+
     private Integer maxUnackedMessagesOnSubscription;
+
     private Long delayedDeliveryTickTimeMillis;
+
     private Boolean delayedDeliveryEnabled;
+
     private Long delayedDeliveryMaxDelayInMillis;
+
     private Boolean dispatcherPauseOnAckStatePersistentEnabled;
+
     private OffloadPoliciesImpl offloadPolicies;
+
     private InactiveTopicPolicies inactiveTopicPolicies;
+
     private DispatchRateImpl dispatchRate;
+
     private DispatchRateImpl subscriptionDispatchRate;
+
     private Long compactionThreshold;
+
     private PublishRate publishRate;
+
     private SubscribeRate subscribeRate;
+
     private Integer deduplicationSnapshotIntervalSeconds;
+
     private Integer maxMessageSize;
+
     private Integer maxSubscriptionsPerTopic;
+
     private DispatchRateImpl replicatorDispatchRate;
+
     private SchemaCompatibilityStrategy schemaCompatibilityStrategy;
+
     private EntryFilters entryFilters;
+
     // If set, it will override the namespace settings for allowing auto subscription creation
     private AutoSubscriptionCreationOverrideImpl autoSubscriptionCreationOverride;
 
@@ -86,191 +117,130 @@ public class TopicPolicies implements Cloneable {
      * Subscription level policies for specific subscription.
      */
     @Builder.Default
-    private Map<String/*subscription*/, SubscriptionPolicies> subscriptionPolicies = new HashMap<>();
+    private Map<String, SubscriptionPolicies> /*subscription*/
+    subscriptionPolicies = new HashMap<>();
 
     private Boolean schemaValidationEnforced;
 
     @SneakyThrows
     @Override
     public TopicPolicies clone() {
-        TopicPolicies cloned = TopicPolicies.class.cast(super.clone());
-
-        if (this.backLogQuotaMap != null) {
-            cloned.backLogQuotaMap = new HashMap<>();
-            for (Map.Entry<String, BacklogQuotaImpl> entry : this.backLogQuotaMap.entrySet()) {
-                cloned.backLogQuotaMap.put(entry.getKey(),
-                        entry.getValue() != null ? entry.getValue().clone() : null);
-            }
-        } else {
-            cloned.backLogQuotaMap = new HashMap<>();
-        }
-
-        cloned.subscriptionTypesEnabled = this.subscriptionTypesEnabled != null
-                ? new ArrayList<>(this.subscriptionTypesEnabled) : new ArrayList<>();
-        cloned.replicationClusters = this.replicationClusters != null
-                ? new ArrayList<>(this.replicationClusters) : null;
-        cloned.shadowTopics = this.shadowTopics != null ? new ArrayList<>(this.shadowTopics) : null;
-
-        cloned.persistence = this.persistence != null ? this.persistence.clone() : null;
-        cloned.retentionPolicies = this.retentionPolicies != null ? this.retentionPolicies.clone() : null;
-
-        cloned.offloadPolicies =
-                this.offloadPolicies != null ? OffloadPoliciesImpl.create(this.offloadPolicies.toProperties()) : null;
-
-        cloned.inactiveTopicPolicies =
-                this.inactiveTopicPolicies != null ? this.inactiveTopicPolicies.clone() : null;
-
-        cloned.dispatchRate = this.dispatchRate != null ? this.dispatchRate.clone() : null;
-        cloned.subscriptionDispatchRate =
-                this.subscriptionDispatchRate != null ? this.subscriptionDispatchRate.clone() : null;
-
-        cloned.publishRate = this.publishRate != null ? this.publishRate.clone() : null;
-        cloned.subscribeRate = this.subscribeRate != null ? this.subscribeRate.clone() : null;
-
-        cloned.entryFilters =
-                this.entryFilters != null ? new EntryFilters(this.entryFilters.getEntryFilterNames()) : null;
-        cloned.autoSubscriptionCreationOverride = this.autoSubscriptionCreationOverride != null
-                ? AutoSubscriptionCreationOverrideImpl.builder()
-                .allowAutoSubscriptionCreation(
-                        this.autoSubscriptionCreationOverride.isAllowAutoSubscriptionCreation())
-                .build() : null;
-        cloned.replicatorDispatchRate =
-                this.replicatorDispatchRate != null ? this.replicatorDispatchRate.clone() : null;
-
-
-        if (this.subscriptionPolicies != null) {
-            cloned.subscriptionPolicies = new HashMap<>();
-            for (Map.Entry<String, SubscriptionPolicies> entry : this.subscriptionPolicies.entrySet()) {
-                cloned.subscriptionPolicies.put(entry.getKey(),
-                        entry.getValue() != null ? entry.getValue().clone() : null);
-            }
-        } else {
-            cloned.subscriptionPolicies = new HashMap<>();
-        }
-
-        // Primitive types (Boolean, Integer, Long, String) and enums (SchemaCompatibilityStrategy)
-        // are fine with the shallow copy from super.clone().
-        // isGlobal, deduplicationEnabled, messageTTLInSeconds, maxProducerPerTopic, etc.
-
-        return cloned;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isGlobalPolicies() {
-        return isGlobal != null && isGlobal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isReplicatorDispatchRateSet() {
-        return replicatorDispatchRate != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMaxSubscriptionsPerTopicSet() {
-        return maxSubscriptionsPerTopic != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMaxMessageSizeSet() {
-        return maxMessageSize != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public boolean isDeduplicationSnapshotIntervalSecondsSet(){
-        return deduplicationSnapshotIntervalSeconds != null;
+    public boolean isDeduplicationSnapshotIntervalSecondsSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isInactiveTopicPoliciesSet() {
-        return inactiveTopicPolicies != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isOffloadPoliciesSet() {
-        return offloadPolicies != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMaxUnackedMessagesOnConsumerSet() {
-        return maxUnackedMessagesOnConsumer != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public boolean isDelayedDeliveryTickTimeMillisSet(){
-        return delayedDeliveryTickTimeMillis != null;
+    public boolean isDelayedDeliveryTickTimeMillisSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public boolean isDelayedDeliveryEnabledSet(){
-        return delayedDeliveryEnabled != null;
+    public boolean isDelayedDeliveryEnabledSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public boolean isDelayedDeliveryMaxDelayInMillisSet(){
-        return delayedDeliveryMaxDelayInMillis != null;
+    public boolean isDelayedDeliveryMaxDelayInMillisSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMaxUnackedMessagesOnSubscriptionSet() {
-        return maxUnackedMessagesOnSubscription != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isBacklogQuotaSet() {
-        return !backLogQuotaMap.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isPersistentPolicySet() {
-        return persistence != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isRetentionSet() {
-        return retentionPolicies != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isDeduplicationSet() {
-        return deduplicationEnabled != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMessageTTLSet() {
-        return messageTTLInSeconds != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isSubscriptionExpirationTimeInMinutesSet() {
-        return subscriptionExpirationTimeInMinutes != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMaxProducerPerTopicSet() {
-        return maxProducerPerTopic != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMaxConsumerPerTopicSet() {
-        return maxConsumerPerTopic != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMaxConsumersPerSubscriptionSet() {
-        return maxConsumersPerSubscription != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isDispatchRateSet() {
-        return dispatchRate != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isSubscriptionDispatchRateSet() {
-        return subscriptionDispatchRate != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isCompactionThresholdSet() {
-        return compactionThreshold != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isPublishRateSet() {
-        return publishRate != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isSubscribeRateSet() {
-        return subscribeRate != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isSchemaValidationEnforced() {
-        return schemaValidationEnforced != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<String> getReplicationClustersSet() {
-        return replicationClusters != null ? Sets.newTreeSet(this.replicationClusters) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, SubscriptionPolicies> getSubscriptionPolicies() {
-        if (subscriptionPolicies == null) {
-            subscriptionPolicies = new ConcurrentHashMap<>();
-        }
-        return subscriptionPolicies;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

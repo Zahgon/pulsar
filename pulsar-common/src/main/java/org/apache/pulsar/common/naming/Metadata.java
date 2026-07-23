@@ -25,21 +25,11 @@ import java.util.Map;
  */
 public class Metadata {
 
-    private Metadata() {}
+    private Metadata() {
+    }
 
-    public static void validateMetadata(Map<String, String> metadata,
-                                        int maxConsumerMetadataSize) throws IllegalArgumentException {
-        if (metadata == null) {
-            return;
-        }
-
-        int size = 0;
-        for (Map.Entry<String, String> e : metadata.entrySet()) {
-            size += (e.getKey().length() + e.getValue().length());
-            if (size > maxConsumerMetadataSize) {
-                throw new IllegalArgumentException(getErrorMessage(maxConsumerMetadataSize));
-            }
-        }
+    public static void validateMetadata(Map<String, String> metadata, int maxConsumerMetadataSize) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String getErrorMessage(int maxConsumerMetadataSize) {

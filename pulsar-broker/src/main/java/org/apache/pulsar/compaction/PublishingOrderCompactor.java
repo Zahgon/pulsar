@@ -34,94 +34,30 @@ import org.apache.pulsar.common.api.proto.MessageMetadata;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 public class PublishingOrderCompactor extends AbstractTwoPhaseCompactor<MessageId> {
 
     private static final Logger log = LoggerFactory.getLogger(PublishingOrderCompactor.class);
 
-    public PublishingOrderCompactor(ServiceConfiguration conf,
-        PulsarClient pulsar,
-        BookKeeper bk,
-        ScheduledExecutorService scheduler) {
+    public PublishingOrderCompactor(ServiceConfiguration conf, PulsarClient pulsar, BookKeeper bk, ScheduledExecutorService scheduler) {
         super(conf, pulsar, bk, scheduler);
     }
 
     @Override
     protected Map<String, MessageId> toLatestMessageIdForKey(Map<String, MessageId> latestForKey) {
-        return latestForKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected boolean compactMessage(String topic, Map<String, MessageId> latestForKey,
-        RawMessage m, MessageMetadata metadata, MessageId id) {
-        boolean deletedMessage = false;
-        boolean replaceMessage = false;
-        Pair<String, Integer> keyAndSize = extractKeyAndSize(m, metadata);
-        if (keyAndSize != null) {
-            if (keyAndSize.getRight() > 0) {
-                MessageId old = latestForKey.put(keyAndSize.getLeft(), id);
-                replaceMessage = old != null;
-            } else {
-                deletedMessage = true;
-                latestForKey.remove(keyAndSize.getLeft());
-            }
-        } else {
-            if (!topicCompactionRetainNullKey) {
-                deletedMessage = true;
-            }
-        }
-        if (replaceMessage || deletedMessage) {
-            mxBean.addCompactionRemovedEvent(topic);
-        }
-        return deletedMessage;
+    protected boolean compactMessage(String topic, Map<String, MessageId> latestForKey, RawMessage m, MessageMetadata metadata, MessageId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected boolean compactBatchMessage(String topic, Map<String, MessageId> latestForKey,
-        RawMessage m, MessageMetadata metadata, MessageId id) {
-        boolean deletedMessage = false;
-        try {
-            int numMessagesInBatch = metadata.getNumMessagesInBatch();
-            int deleteCnt = 0;
-            for (ImmutableTriple<MessageId, String, Integer> e : extractIdsAndKeysAndSizeFromBatch(
-                m, metadata)) {
-                if (e != null) {
-                    if (e.getMiddle() == null) {
-                        if (!topicCompactionRetainNullKey) {
-                            // record delete null-key message event
-                            deleteCnt++;
-                            mxBean.addCompactionRemovedEvent(topic);
-                        }
-                        continue;
-                    }
-                    if (e.getRight() > 0) {
-                        MessageId old = latestForKey.put(e.getMiddle(), e.getLeft());
-                        if (old != null) {
-                            mxBean.addCompactionRemovedEvent(topic);
-                        }
-                    } else {
-                        latestForKey.remove(e.getMiddle());
-                        deleteCnt++;
-                        mxBean.addCompactionRemovedEvent(topic);
-                    }
-                }
-            }
-            if (deleteCnt == numMessagesInBatch) {
-                deletedMessage = true;
-            }
-        } catch (IOException ioe) {
-            log.info(
-                "Error decoding batch for message {}. Whole batch will be included in output",
-                id, ioe);
-        }
-
-        return deletedMessage;
+    protected boolean compactBatchMessage(String topic, Map<String, MessageId> latestForKey, RawMessage m, MessageMetadata metadata, MessageId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected List<ImmutableTriple<MessageId, String, Integer>> extractIdsAndKeysAndSizeFromBatch(
-        RawMessage msg, MessageMetadata metadata)
-        throws IOException {
-        return RawBatchConverter.extractIdsAndKeysAndSize(msg, metadata);
+    protected List<ImmutableTriple<MessageId, String, Integer>> extractIdsAndKeysAndSizeFromBatch(RawMessage msg, MessageMetadata metadata) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

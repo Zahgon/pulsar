@@ -35,48 +35,42 @@ public class ResourceGroupResources extends BaseResources<ResourceGroup> {
     }
 
     public Optional<ResourceGroup> getResourceGroup(String resourceGroupName) throws MetadataStoreException {
-        return get(joinPath(BASE_PATH, resourceGroupName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<ResourceGroup>> getResourceGroupAsync(String resourceGroupName) {
-        return getAsync(joinPath(BASE_PATH, resourceGroupName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean resourceGroupExists(String resourceGroupName) throws MetadataStoreException {
-        return exists(joinPath(BASE_PATH, resourceGroupName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void createResourceGroup(String resourceGroupName, ResourceGroup rg) throws MetadataStoreException {
-        create(joinPath(BASE_PATH, resourceGroupName), rg);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void deleteResourceGroup(String resourceGroupName) throws MetadataStoreException {
-        delete(joinPath(BASE_PATH, resourceGroupName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void updateResourceGroup(String resourceGroupName,
-                                    Function<ResourceGroup, ResourceGroup> modifyFunction)
-            throws MetadataStoreException {
-        set(joinPath(BASE_PATH, resourceGroupName), modifyFunction);
+    public void updateResourceGroup(String resourceGroupName, Function<ResourceGroup, ResourceGroup> modifyFunction) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<String> listResourceGroups() throws MetadataStoreException {
-        return getChildren(BASE_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<List<String>> listResourceGroupsAsync(){
-        return getChildrenAsync(BASE_PATH);
+    public CompletableFuture<List<String>> listResourceGroupsAsync() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isResourceGroupPath(String path) {
-        return path.startsWith(BASE_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Optional<String> resourceGroupNameFromPath(String path) {
-        if (path.length() > BASE_PATH.length() + 1) {
-            return Optional.of(path.substring(BASE_PATH.length() + 1));
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

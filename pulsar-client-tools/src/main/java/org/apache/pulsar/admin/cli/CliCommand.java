@@ -39,123 +39,76 @@ import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Spec;
 
 public abstract class CliCommand implements Callable<Integer> {
+
     @Spec
     private CommandSpec commandSpec;
 
     static String validateNamespace(String namespace) {
-        return NamespaceName.get(namespace).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String validateTopicName(String topic) {
-        return TopicName.get(topic).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String validatePersistentTopic(String topic) {
-        TopicName topicName = TopicName.get(topic);
-        if (topicName.getDomain() != TopicDomain.persistent) {
-            throw new IllegalArgumentException("Need to provide a persistent topic name");
-        }
-        return topicName.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String validateNonPersistentTopic(String topic) {
-        TopicName topicName = TopicName.get(topic);
-        if (topicName.getDomain() != TopicDomain.non_persistent) {
-            throw new IllegalArgumentException("Need to provide a non-persistent topic name");
-        }
-        return topicName.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static MessageId validateMessageIdString(String resetMessageIdStr) throws PulsarAdminException {
-        return validateMessageIdString(resetMessageIdStr, -1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static MessageId validateMessageIdString(String resetMessageIdStr, int partitionIndex) throws PulsarAdminException {
-        String[] messageId = resetMessageIdStr.split(":");
-        try {
-            com.google.common.base.Preconditions.checkArgument(messageId.length == 2);
-            return new MessageIdImpl(Long.parseLong(messageId[0]), Long.parseLong(messageId[1]), partitionIndex);
-        } catch (Exception e) {
-            throw new PulsarAdminException(
-                    "Invalid message id (must be in format: ledgerId:entryId) value " + resetMessageIdStr);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Set<AuthAction> getAuthActions(List<String> actions) {
-        Set<AuthAction> res = new TreeSet<>();
-        AuthAction authAction;
-        for (String action : actions) {
-            try {
-                authAction = AuthAction.valueOf(action);
-            } catch (IllegalArgumentException exception) {
-                throw new ParameterException(String.format("Illegal auth action '%s'. Possible values: %s",
-                        action, Arrays.toString(AuthAction.values())));
-            }
-            res.add(authAction);
-        }
-
-        return res;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     <T> void print(List<T> items) {
-        for (T item : items) {
-            print(item);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     <K, V> void print(Map<K, V> items) {
-        for (Map.Entry<K, V> entry : items.entrySet()) {
-            print(entry.getKey() + "    " + entry.getValue());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     <T> void print(T item) {
-        print(item, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     <T> void print(T item, boolean prettyPrint) {
-        try {
-            if (item instanceof String) {
-                commandSpec.commandLine().getOut().println(item);
-            } else if (prettyPrint) {
-                prettyPrint(item);
-            } else {
-                plainPrint(item);
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     <T> void prettyPrint(T item) {
-        try {
-            commandSpec.commandLine().getOut().println(WRITER.writeValueAsString(item));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     <T> void plainPrint(T item) {
-        try {
-            commandSpec.commandLine().getOut().println(MAPPER.writeValueAsString(item));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final ObjectMapper MAPPER = ObjectMapperFactory.create();
+
     private static final ObjectWriter WRITER = MAPPER.writerWithDefaultPrettyPrinter();
 
     // Picocli entrypoint.
     @Override
     public Integer call() throws Exception {
-        run();
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract void run() throws Exception;
 
     protected class ParameterException extends CommandLine.ParameterException {
+
         public ParameterException(String msg) {
             super(commandSpec.commandLine(), msg);
         }

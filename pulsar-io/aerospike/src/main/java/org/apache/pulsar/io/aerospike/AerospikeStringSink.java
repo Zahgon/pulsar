@@ -27,9 +27,9 @@ import org.apache.pulsar.io.core.KeyValue;
  * and write identical key/value pairs.
  */
 public class AerospikeStringSink extends AerospikeAbstractSink<String, String> {
+
     @Override
     public KeyValue<String, String> extractKeyValue(Record<byte[]> record) {
-        String key = record.getKey().orElseGet(() -> new String(record.getValue(), StandardCharsets.UTF_8));
-        return new KeyValue<>(key, new String(record.getValue(), StandardCharsets.UTF_8));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

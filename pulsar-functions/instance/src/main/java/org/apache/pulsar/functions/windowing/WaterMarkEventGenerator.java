@@ -41,14 +41,23 @@ import org.apache.pulsar.functions.api.Context;
  */
 @Slf4j
 public class WaterMarkEventGenerator<T> implements Runnable {
+
     private final WindowManager<T> windowManager;
+
     private final long eventTsLagMs;
+
     private final Set<String> inputTopics;
+
     private final Map<String, Long> topicToTs;
+
     private final ScheduledExecutorService executorService;
+
     private final long intervalMs;
+
     private ScheduledFuture<?> executorFuture;
+
     private volatile long lastWaterMarkTs;
+
     private Context context;
 
     /**
@@ -59,52 +68,24 @@ public class WaterMarkEventGenerator<T> implements Runnable {
      * @param eventTsLagMs The max allowed lag behind the last watermark event before an event is considered late
      * @param inputTopics The input topics this generator is expected to handle
      */
-    public WaterMarkEventGenerator(WindowManager<T> windowManager, long intervalMs,
-                                   long eventTsLagMs, Set<String> inputTopics, Context context) {
+    public WaterMarkEventGenerator(WindowManager<T> windowManager, long intervalMs, long eventTsLagMs, Set<String> inputTopics, Context context) {
         this.windowManager = windowManager;
         topicToTs = new ConcurrentHashMap<>();
-
-        ThreadFactory threadFactory = new ThreadFactoryBuilder()
-                .setNameFormat("watermark-event-generator-%d")
-                .setDaemon(true)
-                .build();
+        ThreadFactory threadFactory = new ThreadFactoryBuilder().setNameFormat("watermark-event-generator-%d").setDaemon(true).build();
         executorService = Executors.newSingleThreadScheduledExecutor(threadFactory);
-
         this.intervalMs = intervalMs;
         this.eventTsLagMs = eventTsLagMs;
         this.inputTopics = inputTopics;
         this.context = context;
     }
 
-    /**
-     * Tracks the timestamp of the event from a topic, returns
-     * true if the event can be considered for processing or
-     * false if its a late event.
-     */
     public boolean track(String inputTopic, long ts) {
-        Long currentVal = topicToTs.get(inputTopic);
-        if (currentVal == null || ts > currentVal) {
-            topicToTs.put(inputTopic, ts);
-        }
-        checkFailures();
-        return ts >= lastWaterMarkTs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void run() {
-        // initialize the thread context
-        ThreadContext.put("function", WindowUtils.getFullyQualifiedName(
-                context.getTenant(), context.getNamespace(), context.getFunctionName()));
-        try {
-            long waterMarkTs = computeWaterMarkTs();
-            if (waterMarkTs > lastWaterMarkTs) {
-                windowManager.add(new WaterMarkEvent<>(waterMarkTs));
-                lastWaterMarkTs = waterMarkTs;
-            }
-        } catch (Throwable th) {
-            log.error("Failed while processing watermark event ", th);
-            throw th;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -134,22 +115,10 @@ public class WaterMarkEventGenerator<T> implements Runnable {
     }
 
     public void start() {
-        this.executorFuture =
-                executorService.scheduleAtFixedRate(catchingAndLoggingThrowables(this), intervalMs, intervalMs,
-                        TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void shutdown() {
-        log.debug("Shutting down WaterMarkEventGenerator");
-        executorService.shutdown();
-
-        try {
-            if (!executorService.awaitTermination(2, TimeUnit.SECONDS)) {
-                executorService.shutdownNow();
-            }
-        } catch (InterruptedException ie) {
-            executorService.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

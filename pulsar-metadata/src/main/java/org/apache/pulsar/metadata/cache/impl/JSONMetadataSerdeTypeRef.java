@@ -29,6 +29,7 @@ import org.apache.pulsar.metadata.api.Stat;
 public class JSONMetadataSerdeTypeRef<T> implements MetadataSerde<T> {
 
     private final ObjectReader objectReader;
+
     private final ObjectWriter objectWriter;
 
     public JSONMetadataSerdeTypeRef(TypeReference<T> typeRef) {
@@ -38,11 +39,11 @@ public class JSONMetadataSerdeTypeRef<T> implements MetadataSerde<T> {
 
     @Override
     public byte[] serialize(String path, T value) throws IOException {
-        return objectWriter.writeValueAsBytes(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T deserialize(String path, byte[] content, Stat stat) throws IOException {
-        return objectReader.readValue(content);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -32,13 +32,16 @@ import org.glassfish.jersey.client.spi.ConnectorProvider;
 public class AsyncHttpConnectorProvider implements ConnectorProvider {
 
     private final ClientConfigurationData conf;
+
     private AsyncHttpConnector connector;
+
     private final int autoCertRefreshTimeSeconds;
+
     private final boolean acceptGzipCompression;
+
     private boolean followRedirects = true;
 
-    public AsyncHttpConnectorProvider(ClientConfigurationData conf, int autoCertRefreshTimeSeconds,
-                                      boolean acceptGzipCompression) {
+    public AsyncHttpConnectorProvider(ClientConfigurationData conf, int autoCertRefreshTimeSeconds, boolean acceptGzipCompression) {
         this.conf = conf;
         this.autoCertRefreshTimeSeconds = autoCertRefreshTimeSeconds;
         this.acceptGzipCompression = acceptGzipCompression;
@@ -46,29 +49,19 @@ public class AsyncHttpConnectorProvider implements ConnectorProvider {
 
     @Override
     public Connector getConnector(Client client, Configuration runtimeConfig) {
-        if (connector == null) {
-            connector = new AsyncHttpConnector(client, conf, autoCertRefreshTimeSeconds, acceptGzipCompression);
-            connector.setFollowRedirects(followRedirects);
-        }
-        return connector;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    public AsyncHttpConnector getConnector(int connectTimeoutMs, int readTimeoutMs, int requestTimeoutMs,
-            int autoCertRefreshTimeSeconds, PulsarClientSharedResourcesImpl sharedResources) {
-        return new AsyncHttpConnector(connectTimeoutMs, readTimeoutMs, requestTimeoutMs, autoCertRefreshTimeSeconds,
-                conf, acceptGzipCompression, sharedResources);
+    public AsyncHttpConnector getConnector(int connectTimeoutMs, int readTimeoutMs, int requestTimeoutMs, int autoCertRefreshTimeSeconds, PulsarClientSharedResourcesImpl sharedResources) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public AsyncHttpConnector getAsyncHttpConnector() {
-        return connector;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFollowRedirects(boolean followRedirects) {
-        this.followRedirects = followRedirects;
-        if (connector != null) {
-            connector.setFollowRedirects(followRedirects);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

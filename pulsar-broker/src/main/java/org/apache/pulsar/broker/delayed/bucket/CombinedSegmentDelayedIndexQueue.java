@@ -32,6 +32,7 @@ class CombinedSegmentDelayedIndexQueue implements DelayedIndexQueue {
 
     @AllArgsConstructor
     static class Node {
+
         List<SnapshotSegment> segmentList;
 
         int segmentListCursor;
@@ -39,9 +40,7 @@ class CombinedSegmentDelayedIndexQueue implements DelayedIndexQueue {
         int segmentCursor;
     }
 
-    private static final Comparator<Node> COMPARATOR_NODE = (node1, node2) -> DelayedIndexQueue.COMPARATOR.compare(
-            node1.segmentList.get(node1.segmentListCursor).getIndexeAt(node1.segmentCursor),
-            node2.segmentList.get(node2.segmentListCursor).getIndexeAt(node2.segmentCursor));
+    private static final Comparator<Node> COMPARATOR_NODE = (node1, node2) -> DelayedIndexQueue.COMPARATOR.compare(node1.segmentList.get(node1.segmentListCursor).getIndexeAt(node1.segmentCursor), node2.segmentList.get(node2.segmentListCursor).getIndexeAt(node2.segmentCursor));
 
     private final PriorityQueue<Node> kpq;
 
@@ -54,46 +53,42 @@ class CombinedSegmentDelayedIndexQueue implements DelayedIndexQueue {
     }
 
     public static CombinedSegmentDelayedIndexQueue wrap(List<List<SnapshotSegment>> segmentLists) {
-        return new CombinedSegmentDelayedIndexQueue(segmentLists);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return kpq.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DelayedIndex peek() {
-        return getValue(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DelayedIndex pop() {
-        return getValue(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private DelayedIndex getValue(boolean needAdvanceCursor) {
         Node node = kpq.peek();
         Objects.requireNonNull(node);
-
         SnapshotSegment snapshotSegment = node.segmentList.get(node.segmentListCursor);
         DelayedIndex delayedIndex = snapshotSegment.getIndexeAt(node.segmentCursor);
         if (!needAdvanceCursor) {
             return delayedIndex;
         }
-
         kpq.poll();
-
         if (node.segmentCursor + 1 < snapshotSegment.getIndexesCount()) {
             node.segmentCursor++;
             kpq.offer(node);
-        } else  {
+        } else {
             // help GC
             node.segmentList.set(node.segmentListCursor, null);
             while (node.segmentListCursor + 1 < node.segmentList.size()) {
                 node.segmentListCursor++;
                 node.segmentCursor = 0;
-
                 // skip empty segment
                 if (node.segmentList.get(node.segmentListCursor).getIndexesCount() > 0) {
                     kpq.offer(node);
@@ -101,19 +96,16 @@ class CombinedSegmentDelayedIndexQueue implements DelayedIndexQueue {
                 }
             }
         }
-
         return delayedIndex;
     }
 
     @Override
     public void popToObject(DelayedIndex delayedIndex) {
-        DelayedIndex value = getValue(true);
-        delayedIndex.copyFrom(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long peekTimestamp() {
-        DelayedIndex value = getValue(false);
-        return value.getTimestamp();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -35,15 +35,14 @@ import org.apache.pulsar.common.schema.SchemaType;
 
 @Slf4j
 final class AvroSchemaCache {
-    private final LoadingCache<Integer, Schema<ByteBuffer>> cache = CacheBuilder
-            .newBuilder()
-            .maximumSize(100)
-            .build(new CacheLoader<>() {
-                @Override
-                public Schema<ByteBuffer> load(Integer schemaId) {
-                    return fetchSchema(schemaId);
-                }
-            });
+
+    private final LoadingCache<Integer, Schema<ByteBuffer>> cache = CacheBuilder.newBuilder().maximumSize(100).build(new CacheLoader<>() {
+
+        @Override
+        public Schema<ByteBuffer> load(Integer schemaId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    });
 
     private final SchemaRegistryClient schemaRegistryClient;
 
@@ -52,11 +51,7 @@ final class AvroSchemaCache {
     }
 
     public Schema<ByteBuffer> get(int schemaId) {
-        try {
-            return cache.get(schemaId);
-        } catch (ExecutionException err) {
-            throw new RuntimeException(err.getCause());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Schema<ByteBuffer> fetchSchema(int schemaId) {
@@ -64,17 +59,10 @@ final class AvroSchemaCache {
             org.apache.avro.Schema schema = schemaRegistryClient.getById(schemaId);
             String definition = schema.toString(false);
             log.info("Schema {} definition {}", schemaId, definition);
-            SchemaInfo schemaInfo = SchemaInfo.builder()
-                    .type(SchemaType.AVRO)
-                    .name(schema.getName())
-                    .properties(Collections.emptyMap())
-                    .schema(definition.getBytes(StandardCharsets.UTF_8)
-                    ).build();
+            SchemaInfo schemaInfo = SchemaInfo.builder().type(SchemaType.AVRO).name(schema.getName()).properties(Collections.emptyMap()).schema(definition.getBytes(StandardCharsets.UTF_8)).build();
             return new ByteBufferSchemaWrapper(schemaInfo);
         } catch (IOException | RestClientException e) {
             throw new RuntimeException(e);
         }
     }
-
-
 }

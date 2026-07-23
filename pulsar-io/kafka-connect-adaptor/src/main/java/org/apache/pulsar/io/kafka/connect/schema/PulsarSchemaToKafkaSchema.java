@@ -55,110 +55,85 @@ public class PulsarSchemaToKafkaSchema {
 
         @Override
         public Type type() {
-            return sourceSchema.type();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isOptional() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Object defaultValue() {
-            return sourceSchema.defaultValue();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String name() {
-            return sourceSchema.name();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Integer version() {
-            return sourceSchema.version();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String doc() {
-            return sourceSchema.doc();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Map<String, String> parameters() {
-            return sourceSchema.parameters();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Schema keySchema() {
-            return sourceSchema.keySchema();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Schema valueSchema() {
-            return sourceSchema.valueSchema();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public List<Field> fields() {
-            return sourceSchema.fields();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Field field(String s) {
-            return sourceSchema.field(s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Schema schema() {
-            return sourceSchema.schema();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static final ImmutableMap<SchemaType, Schema> pulsarSchemaTypeToKafkaSchema;
+
     private static final ImmutableMap<SchemaType, Schema> pulsarSchemaTypeToOptionalKafkaSchema;
+
     private static final ImmutableSet<String> kafkaLogicalSchemas;
+
     private static final AvroData avroData = new AvroData(1000);
-    private static final Cache<byte[], Schema> schemaCache =
-            CacheBuilder.newBuilder().maximumSize(10000)
-                    .expireAfterAccess(30, TimeUnit.MINUTES).build();
-    private static final Cache<Schema, Schema> optionalSchemaCache =
-            CacheBuilder.newBuilder().maximumSize(1000)
-                    .expireAfterAccess(30, TimeUnit.MINUTES).build();
+
+    private static final Cache<byte[], Schema> schemaCache = CacheBuilder.newBuilder().maximumSize(10000).expireAfterAccess(30, TimeUnit.MINUTES).build();
+
+    private static final Cache<Schema, Schema> optionalSchemaCache = CacheBuilder.newBuilder().maximumSize(1000).expireAfterAccess(30, TimeUnit.MINUTES).build();
 
     static {
-        pulsarSchemaTypeToKafkaSchema = ImmutableMap.<SchemaType, Schema>builder()
-                .put(SchemaType.BOOLEAN, Schema.BOOLEAN_SCHEMA)
-                .put(SchemaType.INT8, Schema.INT8_SCHEMA)
-                .put(SchemaType.INT16, Schema.INT16_SCHEMA)
-                .put(SchemaType.INT32, Schema.INT32_SCHEMA)
-                .put(SchemaType.INT64, Schema.INT64_SCHEMA)
-                .put(SchemaType.FLOAT, Schema.FLOAT32_SCHEMA)
-                .put(SchemaType.DOUBLE, Schema.FLOAT64_SCHEMA)
-                .put(SchemaType.STRING, Schema.STRING_SCHEMA)
-                .put(SchemaType.BYTES, Schema.BYTES_SCHEMA)
-                .put(SchemaType.DATE, Date.SCHEMA)
-                .build();
-        pulsarSchemaTypeToOptionalKafkaSchema = ImmutableMap.<SchemaType, Schema>builder()
-                .put(SchemaType.BOOLEAN, Schema.OPTIONAL_BOOLEAN_SCHEMA)
-                .put(SchemaType.INT8, Schema.OPTIONAL_INT8_SCHEMA)
-                .put(SchemaType.INT16, Schema.OPTIONAL_INT16_SCHEMA)
-                .put(SchemaType.INT32, Schema.OPTIONAL_INT32_SCHEMA)
-                .put(SchemaType.INT64, Schema.OPTIONAL_INT64_SCHEMA)
-                .put(SchemaType.FLOAT, Schema.OPTIONAL_FLOAT32_SCHEMA)
-                .put(SchemaType.DOUBLE, Schema.OPTIONAL_FLOAT64_SCHEMA)
-                .put(SchemaType.STRING, Schema.OPTIONAL_STRING_SCHEMA)
-                .put(SchemaType.BYTES, Schema.OPTIONAL_BYTES_SCHEMA)
-                .build();
-        kafkaLogicalSchemas = ImmutableSet.<String>builder()
-                .add(Timestamp.LOGICAL_NAME)
-                .add(Date.LOGICAL_NAME)
-                .add(Time.LOGICAL_NAME)
-                .add(Decimal.LOGICAL_NAME)
-                .build();
+        pulsarSchemaTypeToKafkaSchema = ImmutableMap.<SchemaType, Schema>builder().put(SchemaType.BOOLEAN, Schema.BOOLEAN_SCHEMA).put(SchemaType.INT8, Schema.INT8_SCHEMA).put(SchemaType.INT16, Schema.INT16_SCHEMA).put(SchemaType.INT32, Schema.INT32_SCHEMA).put(SchemaType.INT64, Schema.INT64_SCHEMA).put(SchemaType.FLOAT, Schema.FLOAT32_SCHEMA).put(SchemaType.DOUBLE, Schema.FLOAT64_SCHEMA).put(SchemaType.STRING, Schema.STRING_SCHEMA).put(SchemaType.BYTES, Schema.BYTES_SCHEMA).put(SchemaType.DATE, Date.SCHEMA).build();
+        pulsarSchemaTypeToOptionalKafkaSchema = ImmutableMap.<SchemaType, Schema>builder().put(SchemaType.BOOLEAN, Schema.OPTIONAL_BOOLEAN_SCHEMA).put(SchemaType.INT8, Schema.OPTIONAL_INT8_SCHEMA).put(SchemaType.INT16, Schema.OPTIONAL_INT16_SCHEMA).put(SchemaType.INT32, Schema.OPTIONAL_INT32_SCHEMA).put(SchemaType.INT64, Schema.OPTIONAL_INT64_SCHEMA).put(SchemaType.FLOAT, Schema.OPTIONAL_FLOAT32_SCHEMA).put(SchemaType.DOUBLE, Schema.OPTIONAL_FLOAT64_SCHEMA).put(SchemaType.STRING, Schema.OPTIONAL_STRING_SCHEMA).put(SchemaType.BYTES, Schema.OPTIONAL_BYTES_SCHEMA).build();
+        kafkaLogicalSchemas = ImmutableSet.<String>builder().add(Timestamp.LOGICAL_NAME).add(Date.LOGICAL_NAME).add(Time.LOGICAL_NAME).add(Decimal.LOGICAL_NAME).build();
     }
 
     public static boolean matchesToKafkaLogicalSchema(Schema kafkaSchema) {
-        return kafkaLogicalSchemas.contains(kafkaSchema.name());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Parse json to shaded schema
@@ -169,99 +144,19 @@ public class PulsarSchemaToKafkaSchema {
     }
 
     public static Schema makeOptional(Schema s) {
-        if (s == null || s.isOptional()) {
-            return s;
-        }
-
-        String logicalSchemaName = s.name();
-        if (kafkaLogicalSchemas.contains(logicalSchemaName)) {
-            return s;
-        }
-
-        try {
-            return optionalSchemaCache.get(s, () -> new OptionalForcingSchema(s));
-        } catch (ExecutionException | UncheckedExecutionException | ExecutionError ee) {
-            String msg = "Failed to create optional schema for " + s;
-            log.error(msg);
-            throw new IllegalStateException(msg, ee);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Schema getOptionalKafkaConnectSchema(org.apache.pulsar.client.api.Schema pulsarSchema,
-                                               boolean useOptionalPrimitives) {
-        return makeOptional(getKafkaConnectSchema(pulsarSchema, useOptionalPrimitives));
-
+    public static Schema getOptionalKafkaConnectSchema(org.apache.pulsar.client.api.Schema pulsarSchema, boolean useOptionalPrimitives) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Schema getKafkaConnectSchema(org.apache.pulsar.client.api.Schema pulsarSchema,
-                                               boolean useOptionalPrimitives) {
-        if (pulsarSchema == null || pulsarSchema.getSchemaInfo() == null) {
-            throw logAndThrowOnUnsupportedSchema(pulsarSchema, "Schema is required.", null);
-        }
-
-        String logicalSchemaName = pulsarSchema.getSchemaInfo().getName();
-        if (kafkaLogicalSchemas.contains(logicalSchemaName)) {
-            if (Timestamp.LOGICAL_NAME.equals(logicalSchemaName)) {
-                return Timestamp.SCHEMA;
-            } else if (Date.LOGICAL_NAME.equals(logicalSchemaName)) {
-                return Date.SCHEMA;
-            } else if (Time.LOGICAL_NAME.equals(logicalSchemaName)) {
-                return Time.SCHEMA;
-            } else if (Decimal.LOGICAL_NAME.equals(logicalSchemaName)) {
-                String scaleString = null;
-                final int scale;
-                if (pulsarSchema.getSchemaInfo().getProperties() != null) {
-                    scaleString = pulsarSchema.getSchemaInfo().getProperties().get("scale");
-                }
-                if (scaleString == null) {
-                    throw new DataException("Invalid Decimal schema: scale parameter not found.");
-                } else {
-                    try {
-                        scale = Integer.parseInt(scaleString);
-                    } catch (NumberFormatException nfe) {
-                        throw new DataException("Invalid scale parameter found in Decimal schema: ", nfe);
-                    }
-                }
-                return Decimal.schema(scale);
-            }
-            throw new IllegalStateException("Unsupported Kafka Logical Schema " + logicalSchemaName);
-        }
-
-        if (useOptionalPrimitives
-                && pulsarSchemaTypeToOptionalKafkaSchema.containsKey(pulsarSchema.getSchemaInfo().getType())) {
-            return pulsarSchemaTypeToOptionalKafkaSchema.get(pulsarSchema.getSchemaInfo().getType());
-        }
-
-        if (pulsarSchemaTypeToKafkaSchema.containsKey(pulsarSchema.getSchemaInfo().getType())) {
-            return pulsarSchemaTypeToKafkaSchema.get(pulsarSchema.getSchemaInfo().getType());
-        }
-
-        try {
-            return schemaCache.get(pulsarSchema.getSchemaInfo().getSchema(), () -> {
-                if (pulsarSchema.getSchemaInfo().getType() == SchemaType.KEY_VALUE) {
-                    KeyValueSchema kvSchema = (KeyValueSchema) pulsarSchema;
-                    return SchemaBuilder.map(
-                            makeOptional(getKafkaConnectSchema(kvSchema.getKeySchema(), useOptionalPrimitives)),
-                            makeOptional(getKafkaConnectSchema(kvSchema.getValueSchema(), useOptionalPrimitives)))
-                                .optional()
-                                .build();
-                }
-                org.apache.avro.Schema avroSchema = parseAvroSchema(
-                        new String(pulsarSchema.getSchemaInfo().getSchema(), StandardCharsets.UTF_8));
-                return avroData.toConnectSchema(avroSchema);
-            });
-        } catch (ExecutionException | UncheckedExecutionException | ExecutionError ee) {
-            throw logAndThrowOnUnsupportedSchema(pulsarSchema, "Failed to convert to Kafka Schema.", ee);
-        }
+    public static Schema getKafkaConnectSchema(org.apache.pulsar.client.api.Schema pulsarSchema, boolean useOptionalPrimitives) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static IllegalStateException logAndThrowOnUnsupportedSchema(
-            org.apache.pulsar.client.api.Schema pulsarSchema,
-            String prefix,
-            Throwable cause) {
-        String msg = prefix + " Pulsar Schema: "
-                + (pulsarSchema == null || pulsarSchema.getSchemaInfo() == null
-                ? "null" : pulsarSchema.getSchemaInfo().toString());
+    private static IllegalStateException logAndThrowOnUnsupportedSchema(org.apache.pulsar.client.api.Schema pulsarSchema, String prefix, Throwable cause) {
+        String msg = prefix + " Pulsar Schema: " + (pulsarSchema == null || pulsarSchema.getSchemaInfo() == null ? "null" : pulsarSchema.getSchemaInfo().toString());
         log.error(msg);
         return new IllegalStateException(msg, cause);
     }

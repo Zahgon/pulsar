@@ -34,68 +34,49 @@ import org.apache.bookkeeper.mledger.impl.EntryImpl;
  */
 @Slf4j
 class RangeCacheEntryWrapper {
+
     private final Recycler.Handle<RangeCacheEntryWrapper> recyclerHandle;
+
     private static final Recycler<RangeCacheEntryWrapper> RECYCLER = new Recycler<RangeCacheEntryWrapper>() {
+
         @Override
         protected RangeCacheEntryWrapper newObject(Handle<RangeCacheEntryWrapper> recyclerHandle) {
-            return new RangeCacheEntryWrapper(recyclerHandle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
+
     private final StampedLock lock = new StampedLock();
+
     Position key;
+
     ReferenceCountedEntry value;
+
     RangeCache rangeCache;
+
     long size;
+
     long timestampNanos;
+
     int requeueCount;
+
     boolean messageMetadataInitialized;
+
     volatile boolean accessed;
 
     private RangeCacheEntryWrapper(Recycler.Handle<RangeCacheEntryWrapper> recyclerHandle) {
         this.recyclerHandle = recyclerHandle;
     }
 
-    static <R> R withNewInstance(RangeCache rangeCache, Position key, ReferenceCountedEntry value, long size,
-                                 Function<RangeCacheEntryWrapper, R> function) {
-        RangeCacheEntryWrapper entryWrapper = RECYCLER.get();
-        StampedLock lock = entryWrapper.lock;
-        long stamp = lock.writeLock();
-        try {
-            entryWrapper.rangeCache = rangeCache;
-            entryWrapper.key = key;
-            entryWrapper.value = value;
-            entryWrapper.size = size;
-            // Set the timestamp to the current time in nanoseconds
-            // This is used for time-based eviction of entries
-            entryWrapper.timestampNanos = System.nanoTime();
-            return function.apply(entryWrapper);
-        } finally {
-            lock.unlockWrite(stamp);
-        }
+    static <R> R withNewInstance(RangeCache rangeCache, Position key, ReferenceCountedEntry value, long size, Function<RangeCacheEntryWrapper, R> function) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the value associated with the key. Returns null if the key does not match the key.
-     *
-     * @param key               the key to match
-     * @param managedLedgerName
-     * @return the value associated with the key, or null if the value has already been recycled or the key does not
-     * match
-     */
     ReferenceCountedEntry getValue(Position key, String managedLedgerName) {
-        return getValueInternal(key, false, managedLedgerName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the value associated with the Map.Entry's key and value. Exact instance of the key is required to match.
-     *
-     * @param entry the entry which contains the key and {@link RangeCacheEntryWrapper} value to get the value from
-     * @return the value associated with the key, or null if the value has already been recycled or the key does not
-     * exactly match the same instance
-     */
-    static ReferenceCountedEntry getValueMatchingMapEntry(Map.Entry<Position, RangeCacheEntryWrapper> entry,
-                                                          String managedLedgerName) {
-        return entry.getValue().getValueInternal(entry.getKey(), true, managedLedgerName);
+    static ReferenceCountedEntry getValueMatchingMapEntry(Map.Entry<Position, RangeCacheEntryWrapper> entry, String managedLedgerName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -110,8 +91,7 @@ class RangeCacheEntryWrapper {
      * @param managedLedgerName
      * @return the value associated with the key, or null if the key does not match
      */
-    private ReferenceCountedEntry getValueInternal(Position key, boolean requireSameKeyInstance,
-                                                   String managedLedgerName) {
+    private ReferenceCountedEntry getValueInternal(Position key, boolean requireSameKeyInstance, String managedLedgerName) {
         long stamp = lock.tryOptimisticRead();
         Position localKey = this.key;
         ReferenceCountedEntry localValue = this.value;
@@ -148,51 +128,19 @@ class RangeCacheEntryWrapper {
         return localValue;
     }
 
-    /**
-     * Marks the entry as removed if the key and value match the current key and value.
-     * This method should only be called while holding the write lock within {@link #withWriteLock(Function)}.
-     * @param key the expected key of the entry
-     * @param value the expected value of the entry
-     * @return the size of the entry if the entry was removed, -1 otherwise
-     */
     long markRemoved(Position key, ReferenceCountedEntry value) {
-        if (this.key != key || this.value != value) {
-            return -1;
-        }
-        rangeCache = null;
-        this.key = null;
-        this.value = null;
-        long removedSize = size;
-        size = 0;
-        timestampNanos = 0;
-        requeueCount = 0;
-        return removedSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     <R> R withWriteLock(Function<RangeCacheEntryWrapper, R> function) {
-        long stamp = lock.writeLock();
-        try {
-            return function.apply(this);
-        } finally {
-            lock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void markRequeued() {
-        timestampNanos = System.nanoTime();
-        accessed = false;
-        requeueCount++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void recycle() {
-        rangeCache = null;
-        key = null;
-        value = null;
-        size = 0;
-        timestampNanos = 0;
-        requeueCount = 0;
-        messageMetadataInitialized = false;
-        accessed = false;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

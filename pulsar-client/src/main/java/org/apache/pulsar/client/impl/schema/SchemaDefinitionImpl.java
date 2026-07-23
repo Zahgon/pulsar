@@ -18,7 +18,6 @@
  */
 package org.apache.pulsar.client.impl.schema;
 
-
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
@@ -36,13 +35,13 @@ public class SchemaDefinitionImpl<T> implements SchemaDefinition<T> {
      * the schema definition class.
      */
     private Class<T> pojo;
+
     /**
      * The flag of schema type always allow null.
      *
      * If it's true, will make all of the pojo field generate schema
      * define default can be null,false default can't be null, but it's
      * false you can define the field by yourself by the annotation@Nullable
-     *
      */
     private final boolean alwaysAllowNull;
 
@@ -60,10 +59,7 @@ public class SchemaDefinitionImpl<T> implements SchemaDefinition<T> {
 
     private final SchemaWriter<T> writer;
 
-    public SchemaDefinitionImpl(Class<T> pojo, String jsonDef, ClassLoader classLoader,
-                                boolean alwaysAllowNull, Map<String, String> properties,
-                                boolean supportSchemaVersioning, boolean jsr310ConversionEnabled,
-                                SchemaReader<T> reader, SchemaWriter<T> writer) {
+    public SchemaDefinitionImpl(Class<T> pojo, String jsonDef, ClassLoader classLoader, boolean alwaysAllowNull, Map<String, String> properties, boolean supportSchemaVersioning, boolean jsr310ConversionEnabled, SchemaReader<T> reader, SchemaWriter<T> writer) {
         this.alwaysAllowNull = alwaysAllowNull;
         this.properties = properties;
         this.jsonDef = jsonDef;
@@ -75,66 +71,45 @@ public class SchemaDefinitionImpl<T> implements SchemaDefinition<T> {
         this.writer = writer;
     }
 
-    /**
-     * get schema whether always allow null or not.
-     *
-     * @return schema always null or not
-     */
     public boolean getAlwaysAllowNull() {
-        return alwaysAllowNull;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isJsr310ConversionEnabled() {
-        return jsr310ConversionEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get json schema definition.
-     *
-     * @return schema class
-     */
     public String getJsonDef() {
-        return jsonDef;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get pojo schema definition.
-     *
-     * @return pojo class
-     */
     @Override
     public Class<T> getPojo() {
-        return pojo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ClassLoader getClassLoader() {
-        return this.classLoader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean getSupportSchemaVersioning() {
-        return supportSchemaVersioning;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<SchemaReader<T>> getSchemaReaderOpt() {
-        return Optional.ofNullable(reader);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<SchemaWriter<T>> getSchemaWriterOpt() {
-        return Optional.ofNullable(writer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get schema class.
-     *
-     * @return schema class
-     */
     public Map<String, String> getProperties() {
-        return Collections.unmodifiableMap(properties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

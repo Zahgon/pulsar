@@ -38,10 +38,7 @@ public interface LoadSheddingStrategy {
      */
     Multimap<String, String> findBundlesForUnloading(LoadData loadData, ServiceConfiguration conf);
 
-    /**
-     * Triggered when active broker changes.
-     *
-     * @param activeBrokers active Brokers
-     */
-    default void onActiveBrokersChange(Set<String> activeBrokers) {}
+    default void onActiveBrokersChange(Set<String> activeBrokers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

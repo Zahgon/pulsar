@@ -26,6 +26,7 @@ import org.apache.commons.lang3.StringUtils;
 @Data
 @Builder
 public class LookupOptions {
+
     /**
      * If authoritative, it means the lookup had already been redirected here by a different broker.
      */
@@ -47,9 +48,10 @@ public class LookupOptions {
     private final boolean requestHttps;
 
     private final String advertisedListenerName;
+
     private final Map<String, String> properties;
 
     public boolean hasAdvertisedListenerName() {
-        return StringUtils.isNotBlank(advertisedListenerName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

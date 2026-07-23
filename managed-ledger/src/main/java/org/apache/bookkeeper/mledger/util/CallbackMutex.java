@@ -33,40 +33,19 @@ public class CallbackMutex {
     private Semaphore semaphore = new Semaphore(1, true);
 
     String owner;
+
     String position;
 
     public void lock() {
-        semaphore.acquireUninterruptibly();
-
-        if (log.isDebugEnabled()) {
-            owner = Thread.currentThread().getName();
-            position = Thread.currentThread().getStackTrace()[2].toString();
-            log.debug("<<< Lock {} acquired at {}", this.hashCode(), position);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean tryLock() {
-        if (!semaphore.tryAcquire()) {
-            return false;
-        }
-
-        if (log.isDebugEnabled()) {
-            owner = Thread.currentThread().getName();
-            position = Thread.currentThread().getStackTrace()[2].toString();
-            log.debug("<<< Lock {} acquired at {}", this.hashCode(), position);
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void unlock() {
-        if (log.isDebugEnabled()) {
-            owner = null;
-            position = null;
-            log.debug(">>> Lock {} released at {}", this.hashCode(),
-                    Thread.currentThread().getStackTrace()[2]);
-        }
-
-        semaphore.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(CallbackMutex.class);

@@ -18,7 +18,6 @@
  */
 package org.apache.pulsar.client.impl;
 
-
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
@@ -53,9 +52,7 @@ public class MultiTopicsReaderImpl<T> implements Reader<T> {
 
     private final MultiTopicsConsumerImpl<T> multiTopicsConsumer;
 
-    public MultiTopicsReaderImpl(PulsarClientImpl client, ReaderConfigurationData<T> readerConfiguration,
-                                 ExecutorProvider executorProvider, CompletableFuture<Consumer<T>> consumerFuture,
-                                 Schema<T> schema) {
+    public MultiTopicsReaderImpl(PulsarClientImpl client, ReaderConfigurationData<T> readerConfiguration, ExecutorProvider executorProvider, CompletableFuture<Consumer<T>> consumerFuture, Schema<T> schema) {
         String subscription;
         if (StringUtils.isNotBlank(readerConfiguration.getSubscriptionName())) {
             subscription = readerConfiguration.getSubscriptionName();
@@ -73,55 +70,39 @@ public class MultiTopicsReaderImpl<T> implements Reader<T> {
         consumerConfiguration.setReceiverQueueSize(readerConfiguration.getReceiverQueueSize());
         consumerConfiguration.setReadCompacted(readerConfiguration.isReadCompacted());
         consumerConfiguration.setPoolMessages(readerConfiguration.isPoolMessages());
-
         // chunking configuration
         consumerConfiguration.setMaxPendingChunkedMessage(readerConfiguration.getMaxPendingChunkedMessage());
-        consumerConfiguration.setAutoAckOldestChunkedMessageOnQueueFull(
-                readerConfiguration.isAutoAckOldestChunkedMessageOnQueueFull());
-        consumerConfiguration.setExpireTimeOfIncompleteChunkedMessageMillis(
-                readerConfiguration.getExpireTimeOfIncompleteChunkedMessageMillis());
-
+        consumerConfiguration.setAutoAckOldestChunkedMessageOnQueueFull(readerConfiguration.isAutoAckOldestChunkedMessageOnQueueFull());
+        consumerConfiguration.setExpireTimeOfIncompleteChunkedMessageMillis(readerConfiguration.getExpireTimeOfIncompleteChunkedMessageMillis());
         if (readerConfiguration.getReaderListener() != null) {
             ReaderListener<T> readerListener = readerConfiguration.getReaderListener();
             consumerConfiguration.setMessageListener(new MessageListener<T>() {
+
                 private static final long serialVersionUID = 1L;
 
                 @Override
                 public void received(Consumer<T> consumer, Message<T> msg) {
-                    final MessageId messageId = msg.getMessageId();
-                    readerListener.received(MultiTopicsReaderImpl.this, msg);
-                    consumer.acknowledgeCumulativeAsync(messageId).exceptionally(ex -> {
-                        log.error("[{}][{}] auto acknowledge message {} cumulative fail.", getTopic(),
-                                getMultiTopicsConsumer().getSubscription(), messageId, ex);
-                        return null;
-                    });
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void reachedEndOfTopic(Consumer<T> consumer) {
-                    readerListener.reachedEndOfTopic(MultiTopicsReaderImpl.this);
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         }
-
         if (readerConfiguration.getReaderDecryptFailListener() != null) {
             ReaderDecryptFailListener<T> readerDecryptFailListener = readerConfiguration.getReaderDecryptFailListener();
             consumerConfiguration.setDecryptFailListener(new DecryptFailListener<T>() {
+
                 private static final long serialVersionUID = 1L;
 
                 @Override
                 public void received(Consumer<T> consumer, Message<T> msg) {
-                    final MessageId messageId = msg.getMessageId();
-                    readerDecryptFailListener.received(MultiTopicsReaderImpl.this, msg);
-                    consumer.acknowledgeCumulativeAsync(messageId).exceptionally(ex -> {
-                        log.error("[{}][{}] auto acknowledge decrypt fail message {} cumulative fail.", getTopic(),
-                                getMultiTopicsConsumer().getSubscription(), messageId, ex);
-                        return null;
-                    });
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         }
-
         if (readerConfiguration.getReaderName() != null) {
             consumerConfiguration.setConsumerName(readerConfiguration.getReaderName());
         }
@@ -136,140 +117,110 @@ public class MultiTopicsReaderImpl<T> implements Reader<T> {
         if (readerConfiguration.getCryptoKeyReader() != null) {
             consumerConfiguration.setCryptoKeyReader(readerConfiguration.getCryptoKeyReader());
         }
-
         if (readerConfiguration.getMessageCrypto() != null) {
             consumerConfiguration.setMessageCrypto(readerConfiguration.getMessageCrypto());
         }
         if (readerConfiguration.getKeyHashRanges() != null) {
-            consumerConfiguration.setKeySharedPolicy(
-                    KeySharedPolicy
-                            .stickyHashRange()
-                            .ranges(readerConfiguration.getKeyHashRanges())
-            );
+            consumerConfiguration.setKeySharedPolicy(KeySharedPolicy.stickyHashRange().ranges(readerConfiguration.getKeyHashRanges()));
         }
         if (readerConfiguration.isAutoUpdatePartitions()) {
-            consumerConfiguration.setAutoUpdatePartitionsIntervalSeconds(
-                    readerConfiguration.getAutoUpdatePartitionsIntervalSeconds()
-            );
+            consumerConfiguration.setAutoUpdatePartitionsIntervalSeconds(readerConfiguration.getAutoUpdatePartitionsIntervalSeconds());
         }
-
-        ConsumerInterceptors<T> consumerInterceptors =
-                ReaderInterceptorUtil.convertToConsumerInterceptors(
-                        this, readerConfiguration.getReaderInterceptorList());
-        multiTopicsConsumer = new MultiTopicsConsumerImpl<>(client, consumerConfiguration, executorProvider,
-                consumerFuture, schema, consumerInterceptors, true,
-                readerConfiguration.getStartMessageId(),
-                readerConfiguration.getStartMessageFromRollbackDurationInSec());
+        ConsumerInterceptors<T> consumerInterceptors = ReaderInterceptorUtil.convertToConsumerInterceptors(this, readerConfiguration.getReaderInterceptorList());
+        multiTopicsConsumer = new MultiTopicsConsumerImpl<>(client, consumerConfiguration, executorProvider, consumerFuture, schema, consumerInterceptors, true, readerConfiguration.getStartMessageId(), readerConfiguration.getStartMessageFromRollbackDurationInSec());
     }
 
     @Override
     public String getTopic() {
-        return multiTopicsConsumer.getTopic();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Message<T> readNext() throws PulsarClientException {
-        Message<T> msg = multiTopicsConsumer.receive();
-        multiTopicsConsumer.tryAcknowledgeMessage(msg);
-        return msg;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Message<T> readNext(int timeout, TimeUnit unit) throws PulsarClientException {
-        Message<T> msg = multiTopicsConsumer.receive(timeout, unit);
-        multiTopicsConsumer.tryAcknowledgeMessage(msg);
-        return msg;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Message<T>> readNextAsync() {
-        CompletableFuture<Message<T>> originalFuture = multiTopicsConsumer.receiveAsync();
-        CompletableFuture<Message<T>> result = originalFuture.thenApply(msg -> {
-            multiTopicsConsumer.acknowledgeCumulativeAsync(msg)
-                    .exceptionally(ex -> {
-                        log.warn("[{}][{}] acknowledge message {} cumulative fail.", getTopic(),
-                                getMultiTopicsConsumer().getSubscription(), msg.getMessageId(), ex);
-                        return null;
-                    });
-            return msg;
-        });
-        CompletableFutureCancellationHandler handler = new CompletableFutureCancellationHandler();
-        handler.attachToFuture(result);
-        handler.setCancelAction(() -> originalFuture.cancel(false));
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        return multiTopicsConsumer.closeAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasReachedEndOfTopic() {
-        return multiTopicsConsumer.hasReachedEndOfTopic();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasMessageAvailable() throws PulsarClientException {
-        return multiTopicsConsumer.hasMessageAvailable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> hasMessageAvailableAsync() {
-        return multiTopicsConsumer.hasMessageAvailableAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isConnected() {
-        return multiTopicsConsumer.isConnected();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void seek(MessageId messageId) throws PulsarClientException {
-        multiTopicsConsumer.seek(messageId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void seek(long timestamp) throws PulsarClientException {
-        multiTopicsConsumer.seek(timestamp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void seek(Function<String, Object> function) throws PulsarClientException {
-        multiTopicsConsumer.seek(function);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> seekAsync(MessageId messageId) {
-        return multiTopicsConsumer.seekAsync(messageId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> seekAsync(long timestamp) {
-        return multiTopicsConsumer.seekAsync(timestamp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> seekAsync(Function<String, Object> function) {
-        return multiTopicsConsumer.seekAsync(function);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        multiTopicsConsumer.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MultiTopicsConsumerImpl<T> getMultiTopicsConsumer() {
-        return multiTopicsConsumer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<TopicMessageId> getLastMessageIds() throws PulsarClientException {
-        return multiTopicsConsumer.getLastMessageIds();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<TopicMessageId>> getLastMessageIdsAsync() {
-        return multiTopicsConsumer.getLastMessageIdsAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

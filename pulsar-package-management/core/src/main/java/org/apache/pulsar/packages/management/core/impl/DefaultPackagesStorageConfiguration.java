@@ -27,21 +27,21 @@ public class DefaultPackagesStorageConfiguration implements PackagesStorageConfi
 
     @Override
     public String getProperty(String key) {
-        return (String) properties.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setProperty(String key, String value) {
-        properties.setProperty(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setProperty(Properties properties) {
-        this.properties = properties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Properties getProperties() {
-        return this.properties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

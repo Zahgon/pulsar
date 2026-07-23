@@ -28,8 +28,11 @@ import java.util.Objects;
 import org.apache.pulsar.common.util.ObjectMapperFactory;
 
 public class EnsemblePlacementPolicyConfig {
+
     public static final String ENSEMBLE_PLACEMENT_POLICY_CONFIG = "EnsemblePlacementPolicyConfig";
+
     private final Class policyClass;
+
     private final Map<String, Object> properties;
 
     // Add a default constructor for decode data from bytes to construct this.
@@ -45,52 +48,35 @@ public class EnsemblePlacementPolicyConfig {
     }
 
     public Class getPolicyClass() {
-        return policyClass;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Object> getProperties() {
-        return properties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(policyClass != null ? policyClass.getName() : "", properties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof EnsemblePlacementPolicyConfig) {
-            EnsemblePlacementPolicyConfig other = (EnsemblePlacementPolicyConfig) obj;
-            return Objects.equals(this.policyClass == null ? null : this.policyClass.getName(),
-                other.policyClass == null ? null : other.policyClass.getName())
-                && Objects.equals(this.properties, other.properties);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public byte[] encode() throws ParseEnsemblePlacementPolicyConfigException {
-        try {
-            return ObjectMapperFactory.getMapper()
-                .writer().withDefaultPrettyPrinter()
-                .writeValueAsString(this)
-                .getBytes(StandardCharsets.UTF_8);
-        } catch (JsonProcessingException e) {
-            throw new ParseEnsemblePlacementPolicyConfigException("Failed to encode to json", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static final ObjectReader ENSEMBLE_PLACEMENT_CONFIG_READER = ObjectMapperFactory.getMapper()
-            .reader().forType(EnsemblePlacementPolicyConfig.class);
+    private static final ObjectReader ENSEMBLE_PLACEMENT_CONFIG_READER = ObjectMapperFactory.getMapper().reader().forType(EnsemblePlacementPolicyConfig.class);
 
     public static EnsemblePlacementPolicyConfig decode(byte[] data) throws ParseEnsemblePlacementPolicyConfigException {
-        try {
-            return ENSEMBLE_PLACEMENT_CONFIG_READER.readValue(data);
-        } catch (IOException e) {
-            throw new ParseEnsemblePlacementPolicyConfigException("Failed to decode from json", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class ParseEnsemblePlacementPolicyConfigException extends Exception {
+
         ParseEnsemblePlacementPolicyConfigException(String message, Throwable throwable) {
             super(message, throwable);
         }

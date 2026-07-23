@@ -44,23 +44,27 @@ import org.apache.pulsar.client.api.ReaderBuilder;
 public class FunctionAssignmentTailer implements AutoCloseable {
 
     private final FunctionRuntimeManager functionRuntimeManager;
+
     private final ReaderBuilder readerBuilder;
+
     private final WorkerConfig workerConfig;
+
     private final ErrorNotifier errorNotifier;
+
     private Reader<byte[]> reader;
+
     private volatile boolean isRunning = false;
+
     private volatile boolean exitOnEndOfTopic = false;
+
     private CompletableFuture<Void> exitFuture;
+
     private Thread tailerThread;
 
     @Getter
     private MessageId lastMessageId = null;
 
-    public FunctionAssignmentTailer(
-            FunctionRuntimeManager functionRuntimeManager,
-            ReaderBuilder readerBuilder,
-            WorkerConfig workerConfig,
-            ErrorNotifier errorNotifier) {
+    public FunctionAssignmentTailer(FunctionRuntimeManager functionRuntimeManager, ReaderBuilder readerBuilder, WorkerConfig workerConfig, ErrorNotifier errorNotifier) {
         this.functionRuntimeManager = functionRuntimeManager;
         this.exitFuture = new CompletableFuture<>();
         this.readerBuilder = readerBuilder;
@@ -69,76 +73,25 @@ public class FunctionAssignmentTailer implements AutoCloseable {
     }
 
     public synchronized CompletableFuture<Void> triggerReadToTheEndAndExit() {
-        exitOnEndOfTopic = true;
-        return this.exitFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startFromMessage(MessageId startMessageId) throws PulsarClientException {
-        if (!isRunning) {
-            isRunning = true;
-            if (reader == null) {
-                reader = createReader(startMessageId);
-            }
-            if (tailerThread == null || !tailerThread.isAlive()) {
-                tailerThread = getTailerThread();
-            }
-            tailerThread.start();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void start() throws PulsarClientException {
-        MessageId startMessageId = lastMessageId == null ? MessageId.earliest : lastMessageId;
-        startFromMessage(startMessageId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() {
-        log.info("Closing function assignment tailer");
-        try {
-            isRunning = false;
-
-            if (tailerThread != null) {
-                while (true) {
-                    tailerThread.interrupt();
-
-                    try {
-                        tailerThread.join(5000, 0);
-                    } catch (InterruptedException e) {
-                        log.warn("Waiting for assignment tailer thread to stop is interrupted", e);
-                    }
-
-                    if (tailerThread.isAlive()) {
-                        log.warn("Assignment tailer thread is still alive.  Will attempt to interrupt again.");
-                    } else {
-                        break;
-                    }
-                }
-                tailerThread = null;
-
-                // complete exit future to be safe
-                exitFuture.complete(null);
-                // reset the future
-                exitFuture = new CompletableFuture<>();
-            }
-            if (reader != null) {
-                reader.close();
-                reader = null;
-            }
-
-            exitOnEndOfTopic = false;
-        } catch (IOException e) {
-            log.error("Failed to stop function assignment tailer", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Reader<byte[]> createReader(MessageId startMessageId) throws PulsarClientException {
         log.info("Assignment tailer will start reading from message id {}", startMessageId);
-
-        return WorkerUtils.createReader(
-                readerBuilder,
-                workerConfig.getWorkerId() + "-function-assignment-tailer",
-                workerConfig.getFunctionAssignmentTopic(),
-                startMessageId);
+        return WorkerUtils.createReader(readerBuilder, workerConfig.getWorkerId() + "-function-assignment-tailer", workerConfig.getFunctionAssignmentTopic(), startMessageId);
     }
 
     private Thread getTailerThread() {
@@ -176,6 +129,6 @@ public class FunctionAssignmentTailer implements AutoCloseable {
     }
 
     Thread getThread() {
-        return tailerThread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,10 +30,11 @@ import org.apache.pulsar.common.stats.Rate;
  */
 @SuppressFBWarnings("EQ_DOESNT_OVERRIDE_EQUALS")
 public class NonPersistentPublisherStatsImpl extends PublisherStatsImpl implements NonPersistentPublisherStats {
+
     /**
      * for non-persistent topic: broker drops msg if publisher publishes messages more than configured max inflight
      * messages per connection.
-     **/
+     */
     @Getter
     public double msgDropRate;
 
@@ -41,24 +42,19 @@ public class NonPersistentPublisherStatsImpl extends PublisherStatsImpl implemen
     private final Rate msgDrop = new Rate();
 
     public NonPersistentPublisherStatsImpl add(NonPersistentPublisherStatsImpl stats) {
-        Objects.requireNonNull(stats);
-        super.add(stats);
-        this.msgDropRate += stats.msgDropRate;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void calculateRates() {
-        super.calculateRates();
-        msgDrop.calculateRate();
-        msgDropRate = msgDrop.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordMsgDrop(long numMessages) {
-        msgDrop.recordEvent(numMessages);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public long getMsgDropCount() {
-        return msgDrop.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

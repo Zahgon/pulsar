@@ -45,803 +45,483 @@ import org.apache.pulsar.common.util.collections.OpenLongPairRangeSet;
 public class ManagedLedgerConfig {
 
     private boolean createIfMissing = true;
+
     private int maxUnackedRangesToPersist = 10000;
+
     private int maxBatchDeletedIndexToPersist = 10000;
+
     private boolean persistentUnackedRangesWithMultipleEntriesEnabled = false;
+
     private boolean deletionAtBatchIndexLevelEnabled = true;
+
     private int maxUnackedRangesToPersistInMetadataStore = 1000;
+
     private int maxEntriesPerLedger = 50000;
+
     private int maxSizePerLedgerMb = 100;
+
     private int minimumRolloverTimeMs = 0;
+
     private long maximumRolloverTimeMs = TimeUnit.HOURS.toMillis(4);
+
     private int ensembleSize = 3;
+
     private int writeQuorumSize = 2;
+
     private int ackQuorumSize = 2;
+
     private int metadataEnsembleSize = 3;
+
     private int metadataWriteQuorumSize = 2;
+
     private int metadataAckQuorumSize = 2;
+
     private int metadataMaxEntriesPerLedger = 50000;
+
     private int ledgerRolloverTimeout = 4 * 3600;
+
     private double throttleMarkDelete = 0;
+
     private Semaphore ledgerDeletionSemaphore;
+
     private ExecutorService ledgerDeleteExecutor;
+
     private long retentionTimeMs = 0;
+
     private long retentionSizeInMB = 0;
+
     private boolean autoSkipNonRecoverableData;
+
     private boolean ledgerForceRecovery;
+
     private boolean lazyCursorRecovery = false;
+
     private long metadataOperationsTimeoutSeconds = 60;
+
     private long readEntryTimeoutSeconds = 120;
+
     private long addEntryTimeoutSeconds = 120;
+
     private DigestType digestType = DigestType.CRC32C;
+
     private byte[] password = "".getBytes(StandardCharsets.UTF_8);
+
     private boolean unackedRangesOpenCacheSetEnabled = true;
-    private Class<? extends EnsemblePlacementPolicy>  bookKeeperEnsemblePlacementPolicyClassName;
+
+    private Class<? extends EnsemblePlacementPolicy> bookKeeperEnsemblePlacementPolicyClassName;
+
     private Map<String, Object> bookKeeperEnsemblePlacementPolicyProperties;
+
     private LedgerOffloader ledgerOffloader = NullLedgerOffloader.INSTANCE;
+
     private int newEntriesCheckDelayInMillis = 10;
+
     private Clock clock = Clock.systemUTC();
+
     private ManagedLedgerInterceptor managedLedgerInterceptor;
+
     private Map<String, String> properties;
+
     private int inactiveLedgerRollOverTimeMs = 0;
+
     private long inactiveOffloadedLedgerEvictionTimeMs = 0;
+
     @Getter
     @Setter
     private boolean cacheEvictionByMarkDeletedPosition = false;
+
     @Getter
     @Setter
     private boolean cacheEvictionByExpectedReadCount = true;
+
     @Getter
     private long continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis;
+
     private int minimumBacklogCursorsForCaching = 0;
+
     private int minimumBacklogEntriesForCaching = 1000;
+
     private int maxBacklogBetweenCursorsForCaching = 1000;
+
     private boolean triggerOffloadOnTopicLoad = false;
+
     @Getter
     @Setter
     private String storageClassName;
+
     @Getter
     @Setter
     private String shadowSourceName;
+
     @Getter
     private boolean persistIndividualAckAsLongArray;
 
     public boolean isCreateIfMissing() {
-        return createIfMissing;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ManagedLedgerConfig setCreateIfMissing(boolean createIfMissing) {
-        this.createIfMissing = createIfMissing;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ManagedLedgerConfig setPersistIndividualAckAsLongArray(boolean persistIndividualAckAsLongArray) {
-        this.persistIndividualAckAsLongArray = persistIndividualAckAsLongArray;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the lazyCursorRecovery
-     */
     public boolean isLazyCursorRecovery() {
-        return lazyCursorRecovery;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Whether to recover cursors lazily when trying to recover a
-     * managed ledger backing a persistent topic. It can improve write availability of topics.
-     * The caveat is now when recovered ledger is ready to write we're not sure if all old consumers last mark
-     * delete position can be recovered or not.
-     * @param lazyCursorRecovery if enable lazy cursor recovery.
-     */
     public ManagedLedgerConfig setLazyCursorRecovery(boolean lazyCursorRecovery) {
-        this.lazyCursorRecovery = lazyCursorRecovery;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the maxEntriesPerLedger
-     */
     public int getMaxEntriesPerLedger() {
-        return maxEntriesPerLedger;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param maxEntriesPerLedger
-     *            the maxEntriesPerLedger to set
-     */
     public ManagedLedgerConfig setMaxEntriesPerLedger(int maxEntriesPerLedger) {
-        this.maxEntriesPerLedger = maxEntriesPerLedger;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the maxSizePerLedgerMb
-     */
     public int getMaxSizePerLedgerMb() {
-        return maxSizePerLedgerMb;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param maxSizePerLedgerMb
-     *            the maxSizePerLedgerMb to set
-     */
     public ManagedLedgerConfig setMaxSizePerLedgerMb(int maxSizePerLedgerMb) {
-        this.maxSizePerLedgerMb = maxSizePerLedgerMb;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the minimum rollover time
-     */
     public int getMinimumRolloverTimeMs() {
-        return minimumRolloverTimeMs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the minimum rollover time for ledgers in this managed ledger.
-     *
-     * <p/>If this time is > 0, a ledger will not be rolled over more frequently than the specified time, even if it has
-     * reached the maximum number of entries or maximum size. This parameter can be used to reduce the amount of
-     * rollovers on managed ledger with high write throughput.
-     *
-     * @param minimumRolloverTime
-     *            the minimum rollover time
-     * @param unit
-     *            the time unit
-     */
     public void setMinimumRolloverTime(int minimumRolloverTime, TimeUnit unit) {
-        this.minimumRolloverTimeMs = (int) unit.toMillis(minimumRolloverTime);
-        checkArgument(maximumRolloverTimeMs >= minimumRolloverTimeMs,
-                "Minimum rollover time needs to be less than maximum rollover time");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the maximum rollover time.
-     */
     public long getMaximumRolloverTimeMs() {
-        return maximumRolloverTimeMs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the maximum rollover time for ledgers in this managed ledger.
-     *
-     * <p/>If the ledger is not rolled over until this time, even if it has not reached the number of entry or size
-     * limit, this setting will trigger rollover. This parameter can be used for topics with low request rate to force
-     * rollover, so recovery failure does not have to go far back.
-     *
-     * @param maximumRolloverTime
-     *            the maximum rollover time
-     * @param unit
-     *            the time unit
-     */
     public void setMaximumRolloverTime(int maximumRolloverTime, TimeUnit unit) {
-        this.maximumRolloverTimeMs = unit.toMillis(maximumRolloverTime);
-        checkArgument(maximumRolloverTimeMs >= minimumRolloverTimeMs,
-                "Maximum rollover time needs to be greater than minimum rollover time");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the ensembleSize
-     */
     public int getEnsembleSize() {
-        return ensembleSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param ensembleSize
-     *            the ensembleSize to set
-     */
     public ManagedLedgerConfig setEnsembleSize(int ensembleSize) {
-        this.ensembleSize = ensembleSize;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the ackQuorumSize
-     */
     public int getAckQuorumSize() {
-        return ackQuorumSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the writeQuorumSize
-     */
     public int getWriteQuorumSize() {
-        return writeQuorumSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param writeQuorumSize
-     *            the writeQuorumSize to set
-     */
     public ManagedLedgerConfig setWriteQuorumSize(int writeQuorumSize) {
-        this.writeQuorumSize = writeQuorumSize;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param ackQuorumSize
-     *            the ackQuorumSize to set
-     */
     public ManagedLedgerConfig setAckQuorumSize(int ackQuorumSize) {
-        this.ackQuorumSize = ackQuorumSize;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the digestType
-     */
     public DigestType getDigestType() {
-        return digestType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param digestType
-     *            the digestType to set
-     */
     public ManagedLedgerConfig setDigestType(DigestType digestType) {
-        this.digestType = digestType;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the password
-     */
     public byte[] getPassword() {
-        return Arrays.copyOf(password, password.length);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param password
-     *            the password to set
-     */
     public ManagedLedgerConfig setPassword(String password) {
-        this.password = password.getBytes(StandardCharsets.UTF_8);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * should use {@link OpenLongPairRangeSet} to store unacked ranges.
-     * @return
-     */
     public boolean isUnackedRangesOpenCacheSetEnabled() {
-        return unackedRangesOpenCacheSetEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ManagedLedgerConfig setUnackedRangesOpenCacheSetEnabled(boolean unackedRangesOpenCacheSetEnabled) {
-        this.unackedRangesOpenCacheSetEnabled = unackedRangesOpenCacheSetEnabled;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the metadataEnsemblesize
-     */
     public int getMetadataEnsemblesize() {
-        return metadataEnsembleSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param metadataEnsembleSize
-     *            the metadataEnsembleSize to set
-     */
     public ManagedLedgerConfig setMetadataEnsembleSize(int metadataEnsembleSize) {
-        this.metadataEnsembleSize = metadataEnsembleSize;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the metadataAckQuorumSize
-     */
     public int getMetadataAckQuorumSize() {
-        return metadataAckQuorumSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the metadataWriteQuorumSize
-     */
     public int getMetadataWriteQuorumSize() {
-        return metadataWriteQuorumSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param metadataAckQuorumSize
-     *            the metadataAckQuorumSize to set
-     */
     public ManagedLedgerConfig setMetadataAckQuorumSize(int metadataAckQuorumSize) {
-        this.metadataAckQuorumSize = metadataAckQuorumSize;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param metadataWriteQuorumSize
-     *            the metadataWriteQuorumSize to set
-     */
     public ManagedLedgerConfig setMetadataWriteQuorumSize(int metadataWriteQuorumSize) {
-        this.metadataWriteQuorumSize = metadataWriteQuorumSize;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the metadataMaxEntriesPerLedger
-     */
     public int getMetadataMaxEntriesPerLedger() {
-        return metadataMaxEntriesPerLedger;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param metadataMaxEntriesPerLedger
-     *            the metadataMaxEntriesPerLedger to set
-     */
     public ManagedLedgerConfig setMetadataMaxEntriesPerLedger(int metadataMaxEntriesPerLedger) {
-        this.metadataMaxEntriesPerLedger = metadataMaxEntriesPerLedger;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the ledgerRolloverTimeout
-     */
     public int getLedgerRolloverTimeout() {
-        return ledgerRolloverTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param ledgerRolloverTimeout
-     *            the ledgerRolloverTimeout to set
-     */
     public ManagedLedgerConfig setLedgerRolloverTimeout(int ledgerRolloverTimeout) {
-        this.ledgerRolloverTimeout = ledgerRolloverTimeout;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the throttling rate limit for mark-delete calls
-     */
     public double getThrottleMarkDelete() {
-        return throttleMarkDelete;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the rate limiter on how many mark-delete calls per second are allowed. If the value is set to 0, the rate
-     * limiter is disabled. Default is 0.
-     *
-     * @param throttleMarkDelete
-     *            the max number of mark-delete calls allowed per second
-     */
     public ManagedLedgerConfig setThrottleMarkDelete(double throttleMarkDelete) {
-        checkArgument(throttleMarkDelete >= 0.0);
-        this.throttleMarkDelete = throttleMarkDelete;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the semaphore used to limit concurrent ledger deletions
-     */
     public Semaphore getLedgerDeletionSemaphore() {
-        return ledgerDeletionSemaphore;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ManagedLedgerConfig setLedgerDeletionSemaphore(Semaphore semaphore) {
-        this.ledgerDeletionSemaphore = semaphore;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the executor service to be used for deleting ledgers
-     */
     public ExecutorService getLedgerDeleteExecutor() {
-        return ledgerDeleteExecutor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ManagedLedgerConfig setLedgerDeleteExecutor(ExecutorService executor) {
-        this.ledgerDeleteExecutor = executor;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the retention time for the ManagedLedger.
-     * <p>
-     * Retention time and retention size ({@link #setRetentionSizeInMB(long)}) are together used to retain the
-     * ledger data when there are no cursors or when all the cursors have marked the data for deletion.
-     * Data will be deleted in this case when both retention time and retention size settings don't prevent deleting
-     * the data marked for deletion.
-     * <p>
-     * A retention time of 0 (default) will make data to be deleted immediately.
-     * <p>
-     * A retention time of -1, means to have an unlimited retention time.
-     *
-     * @param retentionTime
-     *            duration for which messages should be retained
-     * @param unit
-     *            time unit for retention time
-     */
     public ManagedLedgerConfig setRetentionTime(int retentionTime, TimeUnit unit) {
-        this.retentionTimeMs = unit.toMillis(retentionTime);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return duration for which messages are retained
-     *
-     */
     public long getRetentionTimeMillis() {
-        return retentionTimeMs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The retention size is used to set a maximum retention size quota on the ManagedLedger.
-     * <p>
-     * Retention size and retention time ({@link #setRetentionTime(int, TimeUnit)}) are together used to retain the
-     * ledger data when there are no cursors or when all the cursors have marked the data for deletion.
-     * Data will be deleted in this case when both retention time and retention size settings don't prevent deleting
-     * the data marked for deletion.
-     * <p>
-     * A retention size of 0 (default) will make data to be deleted immediately.
-     * <p>
-     * A retention size of -1, means to have an unlimited retention size.
-     *
-     * @param retentionSizeInMB
-     *            quota for message retention
-     */
     public ManagedLedgerConfig setRetentionSizeInMB(long retentionSizeInMB) {
-        this.retentionSizeInMB = retentionSizeInMB;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return quota for message retention
-     *
-     */
     public long getRetentionSizeInMB() {
-        return retentionSizeInMB;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    /**
-     * Skip reading non-recoverable/unreadable data-ledger under managed-ledger's list. It helps when data-ledgers gets
-     * corrupted at bookkeeper and managed-cursor is stuck at that ledger.
-     */
     public boolean isAutoSkipNonRecoverableData() {
-        return autoSkipNonRecoverableData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAutoSkipNonRecoverableData(boolean skipNonRecoverableData) {
-        this.autoSkipNonRecoverableData = skipNonRecoverableData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Skip managed ledger failure to recover managed ledger forcefully.
-     */
     public boolean isLedgerForceRecovery() {
-        return ledgerForceRecovery;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setLedgerForceRecovery(boolean ledgerForceRecovery) {
-        this.ledgerForceRecovery = ledgerForceRecovery;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return max unacked message ranges that will be persisted and recovered.
-     *
-     */
     public int getMaxUnackedRangesToPersist() {
-        return maxUnackedRangesToPersist;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return max batch deleted index that will be persisted and recoverd.
-     */
     public int getMaxBatchDeletedIndexToPersist() {
-        return maxBatchDeletedIndexToPersist;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set max batch deleted index that will be persisted and recovered.
-     *
-     * @param maxBatchDeletedIndexToPersist
-     *            max batch deleted index that will be persisted and recovered.
-     */
     public void setMaxBatchDeletedIndexToPersist(int maxBatchDeletedIndexToPersist) {
-        this.maxBatchDeletedIndexToPersist = maxBatchDeletedIndexToPersist;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isPersistentUnackedRangesWithMultipleEntriesEnabled() {
-        return persistentUnackedRangesWithMultipleEntriesEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPersistentUnackedRangesWithMultipleEntriesEnabled(boolean multipleEntriesEnabled) {
-        this.persistentUnackedRangesWithMultipleEntriesEnabled = multipleEntriesEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param maxUnackedRangesToPersist
-     *            max unacked message ranges that will be persisted and receverd.
-     */
     public ManagedLedgerConfig setMaxUnackedRangesToPersist(int maxUnackedRangesToPersist) {
-        this.maxUnackedRangesToPersist = maxUnackedRangesToPersist;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return max unacked message ranges up to which it can store in Zookeeper
-     *
-     */
     public int getMaxUnackedRangesToPersistInMetadataStore() {
-        return maxUnackedRangesToPersistInMetadataStore;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public ManagedLedgerConfig setMaxUnackedRangesToPersistInMetadataStore(
-            int maxUnackedRangesToPersistInMetadataStore) {
-        this.maxUnackedRangesToPersistInMetadataStore = maxUnackedRangesToPersistInMetadataStore;
-        return this;
+    public ManagedLedgerConfig setMaxUnackedRangesToPersistInMetadataStore(int maxUnackedRangesToPersistInMetadataStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get ledger offloader which will be used to offload ledgers to longterm storage.
-     *
-     * The default offloader throws an exception on any attempt to offload.
-     *
-     * @return a ledger offloader
-     */
     public LedgerOffloader getLedgerOffloader() {
-        return ledgerOffloader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set ledger offloader to use for offloading ledgers to longterm storage.
-     *
-     * @param offloader the ledger offloader to use
-     */
     public ManagedLedgerConfig setLedgerOffloader(LedgerOffloader offloader) {
-        this.ledgerOffloader = offloader;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get clock to use to time operations.
-     *
-     * @return a clock
-     */
     public Clock getClock() {
-        return clock;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set clock to use for time operations.
-     *
-     * @param clock the clock to use
-     */
     public ManagedLedgerConfig setClock(Clock clock) {
-        this.clock = clock;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * Ledger-Op (Create/Delete) timeout.
-     *
-     * @return
-     */
     public long getMetadataOperationsTimeoutSeconds() {
-        return metadataOperationsTimeoutSeconds;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Ledger-Op (Create/Delete) timeout after which callback will be completed with failure.
-     *
-     * @param metadataOperationsTimeoutSeconds
-     */
     public ManagedLedgerConfig setMetadataOperationsTimeoutSeconds(long metadataOperationsTimeoutSeconds) {
-        this.metadataOperationsTimeoutSeconds = metadataOperationsTimeoutSeconds;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Ledger read-entry timeout.
-     *
-     * @return
-     */
     public long getReadEntryTimeoutSeconds() {
-        return readEntryTimeoutSeconds;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Ledger read entry timeout after which callback will be completed with failure. (disable timeout by setting.
-     * readTimeoutSeconds <= 0)
-     *
-     * @param readEntryTimeoutSeconds
-     * @return
-     */
     public ManagedLedgerConfig setReadEntryTimeoutSeconds(long readEntryTimeoutSeconds) {
-        this.readEntryTimeoutSeconds = readEntryTimeoutSeconds;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAddEntryTimeoutSeconds() {
-        return addEntryTimeoutSeconds;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add-entry timeout after which add-entry callback will be failed if add-entry is not succeeded.
-     *
-     * @param addEntryTimeoutSeconds
-     */
     public ManagedLedgerConfig setAddEntryTimeoutSeconds(long addEntryTimeoutSeconds) {
-        this.addEntryTimeoutSeconds = addEntryTimeoutSeconds;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Managed-ledger can setup different custom EnsemblePlacementPolicy (eg: affinity to write ledgers to only setup of
-     * group of bookies).
-     *
-     * @return
-     */
     public Class<? extends EnsemblePlacementPolicy> getBookKeeperEnsemblePlacementPolicyClassName() {
-        return bookKeeperEnsemblePlacementPolicyClassName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns EnsemblePlacementPolicy configured for the Managed-ledger.
-     *
-     * @param bookKeeperEnsemblePlacementPolicyClassName
-     */
-    public void setBookKeeperEnsemblePlacementPolicyClassName(
-            Class<? extends EnsemblePlacementPolicy> bookKeeperEnsemblePlacementPolicyClassName) {
-        this.bookKeeperEnsemblePlacementPolicyClassName = bookKeeperEnsemblePlacementPolicyClassName;
+    public void setBookKeeperEnsemblePlacementPolicyClassName(Class<? extends EnsemblePlacementPolicy> bookKeeperEnsemblePlacementPolicyClassName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns properties required by configured bookKeeperEnsemblePlacementPolicy.
-     *
-     * @return
-     */
     public Map<String, Object> getBookKeeperEnsemblePlacementPolicyProperties() {
-        return bookKeeperEnsemblePlacementPolicyProperties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Managed-ledger can setup different custom EnsemblePlacementPolicy which needs
-     * bookKeeperEnsemblePlacementPolicy-Properties.
-     *
-     * @param bookKeeperEnsemblePlacementPolicyProperties
-     */
-    public void setBookKeeperEnsemblePlacementPolicyProperties(
-            Map<String, Object> bookKeeperEnsemblePlacementPolicyProperties) {
-        this.bookKeeperEnsemblePlacementPolicyProperties = bookKeeperEnsemblePlacementPolicyProperties;
+    public void setBookKeeperEnsemblePlacementPolicyProperties(Map<String, Object> bookKeeperEnsemblePlacementPolicyProperties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     public Map<String, String> getProperties() {
-        return properties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public void setProperties(Map<String, String> properties) {
-        this.properties = properties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isDeletionAtBatchIndexLevelEnabled() {
-        return deletionAtBatchIndexLevelEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDeletionAtBatchIndexLevelEnabled(boolean deletionAtBatchIndexLevelEnabled) {
-        this.deletionAtBatchIndexLevelEnabled = deletionAtBatchIndexLevelEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNewEntriesCheckDelayInMillis() {
-        return newEntriesCheckDelayInMillis;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNewEntriesCheckDelayInMillis(int newEntriesCheckDelayInMillis) {
-        this.newEntriesCheckDelayInMillis = newEntriesCheckDelayInMillis;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ManagedLedgerInterceptor getManagedLedgerInterceptor() {
-        return managedLedgerInterceptor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setManagedLedgerInterceptor(ManagedLedgerInterceptor managedLedgerInterceptor) {
-        this.managedLedgerInterceptor = managedLedgerInterceptor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getInactiveLedgerRollOverTimeMs() {
-        return inactiveLedgerRollOverTimeMs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set rollOver time for inactive ledgers.
-     *
-     * @param inactiveLedgerRollOverTimeMs
-     * @param unit
-     */
     public void setInactiveLedgerRollOverTime(int inactiveLedgerRollOverTimeMs, TimeUnit unit) {
-        this.inactiveLedgerRollOverTimeMs = (int) unit.toMillis(inactiveLedgerRollOverTimeMs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getInactiveOffloadedLedgerEvictionTimeMs() {
-        return inactiveOffloadedLedgerEvictionTimeMs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setInactiveOffloadedLedgerEvictionTime(long inactiveOffloadedLedgerEvictionTime, TimeUnit unit) {
-        this.inactiveOffloadedLedgerEvictionTimeMs = unit.toMillis(inactiveOffloadedLedgerEvictionTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Minimum cursors with backlog after which broker is allowed to cache read entries to reuse them for other cursors'
-     * backlog reads. (Default = 0, broker will not cache backlog reads)
-     *
-     * @return
-     */
     public int getMinimumBacklogCursorsForCaching() {
-        return minimumBacklogCursorsForCaching;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set Minimum cursors with backlog after which broker is allowed to cache read entries to reuse them for other
-     * cursors' backlog reads.
-     *
-     * @param minimumBacklogCursorsForCaching
-     */
     public void setMinimumBacklogCursorsForCaching(int minimumBacklogCursorsForCaching) {
-        this.minimumBacklogCursorsForCaching = minimumBacklogCursorsForCaching;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Minimum backlog should exist to leverage caching for backlog reads.
-     *
-     * @return
-     */
     public int getMinimumBacklogEntriesForCaching() {
-        return minimumBacklogEntriesForCaching;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set Minimum backlog after that broker will start caching backlog reads.
-     *
-     * @param minimumBacklogEntriesForCaching
-     */
     public void setMinimumBacklogEntriesForCaching(int minimumBacklogEntriesForCaching) {
-        this.minimumBacklogEntriesForCaching = minimumBacklogEntriesForCaching;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Max backlog gap between backlogged cursors while caching to avoid caching entry which can be
-     * invalidated before other backlog cursor can reuse it from cache.
-     *
-     * @return
-     */
     public int getMaxBacklogBetweenCursorsForCaching() {
-        return maxBacklogBetweenCursorsForCaching;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set maximum backlog distance between backlogged curosr to avoid caching unused entry.
-     *
-     * @param maxBacklogBetweenCursorsForCaching
-     */
     public void setMaxBacklogBetweenCursorsForCaching(int maxBacklogBetweenCursorsForCaching) {
-        this.maxBacklogBetweenCursorsForCaching = maxBacklogBetweenCursorsForCaching;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Trigger offload on topic load.
-     * @return
-     */
     public boolean isTriggerOffloadOnTopicLoad() {
-        return triggerOffloadOnTopicLoad;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set trigger offload on topic load.
-     * @param triggerOffloadOnTopicLoad
-     */
     public void setTriggerOffloadOnTopicLoad(boolean triggerOffloadOnTopicLoad) {
-        this.triggerOffloadOnTopicLoad = triggerOffloadOnTopicLoad;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getShadowSource() {
-        return MapUtils.getString(properties, PROPERTY_SOURCE_TOPIC_KEY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final String PROPERTY_SOURCE_TOPIC_KEY = "PULSAR.SHADOW_SOURCE";

@@ -37,27 +37,26 @@ public class PulsarMetadataBookieDriver extends AbstractMetadataDriver implement
 
     @Override
     protected void initialize(AbstractConfiguration serverConfiguration) throws MetadataException {
-        super.initialize(serverConfiguration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public MetadataBookieDriver initialize(ServerConfiguration conf, StatsLogger statsLogger) throws MetadataException {
-        super.initialize(conf);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RegistrationManager createRegistrationManager() {
-        return super.createRegistrationManager();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerManagerFactory getLedgerManagerFactory() throws MetadataException {
-        return ledgerManagerFactory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LayoutManager getLayoutManager() {
-        return layoutManager;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

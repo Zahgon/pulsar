@@ -29,77 +29,45 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class ShortSchema extends AbstractSchema<Short> {
 
     private static final ShortSchema INSTANCE;
+
     private static final SchemaInfo SCHEMA_INFO;
 
     static {
-        SCHEMA_INFO = SchemaInfoImpl.builder()
-            .name("INT16")
-            .type(SchemaType.INT16)
-            .schema(new byte[0]).build();
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("INT16").type(SchemaType.INT16).schema(new byte[0]).build();
         INSTANCE = new ShortSchema();
     }
 
     public static ShortSchema of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(byte[] message) {
-        if (message.length != 2) {
-            throw new SchemaSerializationException("Size of data received by ShortSchema is not 2");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(ByteBuf message) {
-        if (message.readableBytes() != 2) {
-            throw new SchemaSerializationException("Size of data received by ShortSchema is not 2");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] encode(Short message) {
-        if (null == message) {
-            return null;
-        } else {
-            return new byte[] {
-                (byte) (message >>> 8),
-                message.byteValue()
-            };
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Short decode(byte[] bytes) {
-        if (null == bytes) {
-            return null;
-        }
-        validate(bytes);
-        short value = 0;
-        for (byte b : bytes) {
-            value <<= 8;
-            value |= b & 0xFF;
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Short decode(ByteBuf byteBuf) {
-        if (null == byteBuf) {
-            return null;
-        }
-        validate(byteBuf);
-        short value = 0;
-
-        for (int i = 0; i < 2; i++) {
-            value <<= 8;
-            value |= byteBuf.getByte(i) & 0xFF;
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return SCHEMA_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.functions.utils.functions;
 
 import java.io.File;
@@ -39,149 +38,49 @@ import org.apache.pulsar.common.nar.NarClassLoader;
 import org.apache.pulsar.common.util.ObjectMapperFactory;
 import org.zeroturnaround.zip.ZipUtil;
 
-
 @UtilityClass
 @Slf4j
 public class FunctionUtils {
 
     private static final String PULSAR_IO_SERVICE_NAME = "pulsar-io.yaml";
 
-    /**
-     * Computes MD5 digest of a file as lower-case hex (for function archive identity on reload).
-     */
     public static String computeArchiveMd5Hex(Path path) throws IOException {
-        return calculateMd5Hex(path.toAbsolutePath().normalize().toFile());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String calculateMd5Hex(File file) throws IOException {
         return HexFormat.of().formatHex(FileUtils.calculateMd5sum(file));
     }
 
-    /**
-     * Extract the Pulsar Function class from a function or archive.
-     */
     public static String getFunctionClass(File narFile) throws IOException {
-        return getFunctionDefinition(narFile).getFunctionClass();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static FunctionDefinition getFunctionDefinition(File narFile) throws IOException {
-        return getPulsarIOServiceConfig(narFile, FunctionDefinition.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> T getPulsarIOServiceConfig(File narFile, Class<T> valueType) throws IOException {
-        String filename = "META-INF/services/" + PULSAR_IO_SERVICE_NAME;
-        byte[] configEntry = ZipUtil.unpackEntry(narFile, filename);
-        if (configEntry != null) {
-            return ObjectMapperFactory.getYamlMapper().reader().readValue(configEntry, valueType);
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getFunctionClass(NarClassLoader narClassLoader) throws IOException {
-        return getFunctionDefinition(narClassLoader).getFunctionClass();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static FunctionDefinition getFunctionDefinition(NarClassLoader narClassLoader) throws IOException {
-        return getPulsarIOServiceConfig(narClassLoader, FunctionDefinition.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> T getPulsarIOServiceConfig(NarClassLoader narClassLoader, Class<T> valueType) throws IOException {
-        return ObjectMapperFactory.getYamlMapper().reader()
-                .readValue(narClassLoader.getServiceDefinition(PULSAR_IO_SERVICE_NAME), valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Map<String, FunctionArchive> searchForFunctions(String functionsDirectory,
-                                                                      String narExtractionDirectory,
-                                                                      boolean enableClassloading) throws IOException {
-        Path path = Paths.get(functionsDirectory).toAbsolutePath().normalize();
-        log.info("Searching for functions in {}", path);
-
-        TreeMap<String, FunctionArchive> functions = new TreeMap<>();
-
-        if (!path.toFile().exists()) {
-            log.warn("Functions archive directory not found");
-            return functions;
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
-            for (Path archive : stream) {
-                try {
-                    FunctionDefinition cntDef = FunctionUtils.getFunctionDefinition(archive.toFile());
-                    log.info("Found function {} from {}", cntDef, archive);
-                    if (!StringUtils.isEmpty(cntDef.getFunctionClass())) {
-                        FunctionArchive functionArchive =
-                                new FunctionArchive(archive, cntDef, narExtractionDirectory, enableClassloading);
-                        functions.put(cntDef.getName(), functionArchive);
-                    }
-                } catch (Throwable t) {
-                    log.warn("Failed to load function from {}", archive, t);
-                }
-            }
-        }
-
-        return functions;
+    public static Map<String, FunctionArchive> searchForFunctions(String functionsDirectory, String narExtractionDirectory, boolean enableClassloading) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reloads functions from disk against {@code previous}, reusing {@link FunctionArchive} instances when path and
-     * archive MD5 are unchanged (keeps class loaders open). New or changed archives get new instances.
-     * <p>
-     * {@link ReloadFunctionsResult#functionsToClose()} lists function archives evicted from the active set (replaced
-     * or no longer present on disk); the caller must {@link FunctionArchive#close()} each.
-     *
-     * @param previous functions from the previous scan (may be empty, never null)
-     * @param functionsDirectory same semantics as {@link #searchForFunctions}
-     * @param narExtractionDirectory same semantics as {@link #searchForFunctions}
-     * @param enableClassloading same semantics as {@link #searchForFunctions}
-     * @return new map keyed by function name (reused values are identical instances from {@code previous}) and
-     *         functions the caller should close
-     */
-    public static ReloadFunctionsResult reloadFunctions(
-            Map<String, FunctionArchive> previous,
-            String functionsDirectory,
-            String narExtractionDirectory,
-            boolean enableClassloading) throws IOException {
-
-        TreeMap<String, FunctionArchive> remaining = new TreeMap<>(previous);
-        TreeMap<String, FunctionArchive> next = new TreeMap<>();
-        List<FunctionArchive> toClose = new ArrayList<>();
-
-        Path dir = Paths.get(functionsDirectory).toAbsolutePath().normalize();
-        if (!dir.toFile().exists()) {
-            toClose.addAll(remaining.values());
-            return new ReloadFunctionsResult(next, toClose);
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.nar")) {
-            for (Path archive : stream) {
-                try {
-                    FunctionDefinition funcDef = FunctionUtils.getFunctionDefinition(archive.toFile());
-                    if (!StringUtils.isEmpty(funcDef.getFunctionClass())) {
-                        String name = funcDef.getName();
-                        String md5Hex = computeArchiveMd5Hex(archive);
-                        FunctionArchive prev = remaining.remove(name);
-                        if (prev != null
-                                && prev.getArchivePath() != null
-                                && archive.equals(prev.getArchivePath())
-                                && md5Hex.equals(prev.getArchiveMd5Hex())) {
-                            next.put(name, prev);
-                        } else {
-                            if (prev != null) {
-                                log.info("Reloading changed function {} from {} (previous archive {})",
-                                        name, archive, prev.getArchivePath());
-                                toClose.add(prev);
-                            }
-                            next.put(name, new FunctionArchive(archive, funcDef, narExtractionDirectory,
-                                    enableClassloading, md5Hex));
-                        }
-                    }
-                } catch (Throwable t) {
-                    log.warn("Failed to load function from {}", archive, t);
-                }
-            }
-        }
-        toClose.addAll(remaining.values());
-        return new ReloadFunctionsResult(next, toClose);
+    public static ReloadFunctionsResult reloadFunctions(Map<String, FunctionArchive> previous, String functionsDirectory, String narExtractionDirectory, boolean enableClassloading) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

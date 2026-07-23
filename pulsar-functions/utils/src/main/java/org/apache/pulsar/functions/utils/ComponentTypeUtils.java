@@ -21,16 +21,8 @@ package org.apache.pulsar.functions.utils;
 import org.apache.pulsar.functions.proto.Function.FunctionDetails;
 
 public class ComponentTypeUtils {
+
     public static String toString(FunctionDetails.ComponentType componentType) {
-        switch (componentType) {
-            case FUNCTION:
-                return "Function";
-            case SOURCE:
-                return "Source";
-            case SINK:
-                return "Sink";
-            default:
-                throw new RuntimeException("Unknown componentType " + componentType);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

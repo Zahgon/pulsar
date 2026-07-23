@@ -28,7 +28,6 @@ public class InstanceIdAppenderFunction implements Function<String, String> {
 
     @Override
     public String process(String input, Context context) {
-        return input + context.getInstanceId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

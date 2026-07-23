@@ -24,18 +24,25 @@ import org.apache.pulsar.common.policies.data.impl.DelayedDeliveryPoliciesImpl;
  * Definition of the delayed delivery policy.
  */
 public interface DelayedDeliveryPolicies {
+
     long getTickTime();
+
     boolean isActive();
+
     long getMaxDeliveryDelayInMillis();
 
     interface Builder {
+
         Builder tickTime(long tickTime);
+
         Builder active(boolean active);
+
         Builder maxDeliveryDelayInMillis(long maxDeliveryDelayInMillis);
+
         DelayedDeliveryPolicies build();
     }
 
     static Builder builder() {
-        return DelayedDeliveryPoliciesImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

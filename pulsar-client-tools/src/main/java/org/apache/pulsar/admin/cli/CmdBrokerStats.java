@@ -37,55 +37,31 @@ import picocli.CommandLine.Parameters;
 
 @Command(description = "Operations to collect broker statistics")
 public class CmdBrokerStats extends CmdBase {
+
     private static final String DEFAULT_INDENTATION = "    ";
 
     @Command(description = "dump metrics for Monitoring")
     private class CmdMonitoringMetrics extends CliCommand {
-        @Option(names = {"-i", "--indent"}, description = "Indent JSON output", required = false)
+
+        @Option(names = { "-i", "--indent" }, description = "Indent JSON output", required = false)
         private boolean indent = false;
 
         @Override
         void run() throws Exception {
-            String s = getAdmin().brokerStats().getMetrics();
-            JsonArray metrics = new Gson().fromJson(s, JsonArray.class);
-
-            try (Writer out = new OutputStreamWriter(System.out, StandardCharsets.UTF_8);
-                 JsonWriter jsonWriter = new JsonWriter(out)) {
-                for (int i = 0; i < metrics.size(); i++) {
-                    JsonObject m = (JsonObject) metrics.get(i);
-                    if (indent) {
-                        jsonWriter.setIndent(DEFAULT_INDENTATION);
-                        new Gson().toJson(m, jsonWriter);
-                        out.write('\n');
-                        out.write('\n');
-                    } else {
-                        new Gson().toJson(m, jsonWriter);
-                    }
-                    out.flush();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "dump mbean stats")
     private class CmdDumpMBeans extends CliCommand {
-        @Option(names = {"-i", "--indent"}, description = "Indent JSON output", required = false)
+
+        @Option(names = { "-i", "--indent" }, description = "Indent JSON output", required = false)
         private boolean indent = false;
 
         @Override
         void run() throws Exception {
-            String s = getAdmin().brokerStats().getMBeans();
-            JsonArray result = new Gson().fromJson(s, JsonArray.class);
-            try (Writer out = new OutputStreamWriter(System.out, StandardCharsets.UTF_8);
-                 JsonWriter jsonWriter = new JsonWriter(out)) {
-                if (indent) {
-                    jsonWriter.setIndent(DEFAULT_INDENTATION);
-                }
-                new Gson().toJson(result, jsonWriter);
-                out.flush();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     @Command(description = "dump broker load-report")
@@ -93,47 +69,32 @@ public class CmdBrokerStats extends CmdBase {
 
         @Override
         void run() throws Exception {
-            print(getAdmin().brokerStats().getLoadReport());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "dump topics stats")
     private class CmdTopics extends CliCommand {
-        @Option(names = {"-i", "--indent"}, description = "Indent JSON output", required = false)
+
+        @Option(names = { "-i", "--indent" }, description = "Indent JSON output", required = false)
         private boolean indent = false;
 
         @Override
         void run() throws Exception {
-            String s = getAdmin().brokerStats().getTopics();
-            JsonObject result = new Gson().fromJson(s, JsonObject.class);
-            try (Writer out = new OutputStreamWriter(System.out, StandardCharsets.UTF_8);
-                 JsonWriter jsonWriter = new JsonWriter(out)) {
-                if (indent) {
-                    jsonWriter.setIndent(DEFAULT_INDENTATION);
-                }
-                new Gson().toJson(result, jsonWriter);
-                out.flush();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     @Command(description = "dump allocator stats")
     private class CmdAllocatorStats extends CliCommand {
+
         @Parameters(description = "allocator-name", arity = "1")
         private String allocatorName;
 
         @Override
         void run() throws Exception {
-            AllocatorStats stats = getAdmin().brokerStats().getAllocatorStats(allocatorName);
-            ObjectMapper mapper = ObjectMapperFactory.create();
-            ObjectWriter writer = mapper.writerWithDefaultPrettyPrinter();
-            try (Writer out = new OutputStreamWriter(System.out, StandardCharsets.UTF_8)) {
-                out.write(writer.writeValueAsString(stats));
-                out.flush();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     public CmdBrokerStats(Supplier<PulsarAdmin> admin) {
@@ -144,5 +105,4 @@ public class CmdBrokerStats extends CmdBase {
         addCommand("allocator-stats", new CmdAllocatorStats());
         addCommand("load-report", new CmdLoadReport());
     }
-
 }

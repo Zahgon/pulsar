@@ -27,86 +27,34 @@ import java.util.concurrent.locks.StampedLock;
 import org.apache.bookkeeper.mledger.Position;
 
 public class InMemoryRedeliveryTracker implements RedeliveryTracker {
+
     // ledgerId -> entryId -> count
     private Long2ObjectMap<Long2IntMap> trackerCache = new Long2ObjectOpenHashMap<>();
+
     private final StampedLock rwLock = new StampedLock();
 
     @Override
     public int incrementAndGetRedeliveryCount(Position position) {
-        long stamp = rwLock.writeLock();
-        int newCount;
-        try {
-            Long2IntMap entryMap = trackerCache.computeIfAbsent(position.getLedgerId(),
-                    k -> new Long2IntOpenHashMap());
-            newCount = entryMap.getOrDefault(position.getEntryId(), 0) + 1;
-            entryMap.put(position.getEntryId(), newCount);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
-        return newCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getRedeliveryCount(long ledgerId, long entryId) {
-        long stamp = rwLock.tryOptimisticRead();
-        Long2IntMap entryMap = trackerCache.get(ledgerId);
-        int count = entryMap != null ? entryMap.get(entryId) : 0;
-        if (!rwLock.validate(stamp)) {
-            stamp = rwLock.readLock();
-            try {
-                entryMap = trackerCache.get(ledgerId);
-                count = entryMap != null ? entryMap.get(entryId) : 0;
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void remove(Position position) {
-        long stamp = rwLock.writeLock();
-        try {
-            Long2IntMap entryMap = trackerCache.get(position.getLedgerId());
-            if (entryMap != null) {
-                entryMap.remove(position.getEntryId());
-                if (entryMap.isEmpty()) {
-                    trackerCache.remove(position.getLedgerId());
-                }
-            }
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeBatch(List<Position> positions) {
-        if (positions == null) {
-            return;
-        }
-        long stamp = rwLock.writeLock();
-        try {
-            for (Position position : positions) {
-                Long2IntMap entryMap = trackerCache.get(position.getLedgerId());
-                if (entryMap != null) {
-                    entryMap.remove(position.getEntryId());
-                    if (entryMap.isEmpty()) {
-                        trackerCache.remove(position.getLedgerId());
-                    }
-                }
-            }
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        long stamp = rwLock.writeLock();
-        try {
-            trackerCache.clear();
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

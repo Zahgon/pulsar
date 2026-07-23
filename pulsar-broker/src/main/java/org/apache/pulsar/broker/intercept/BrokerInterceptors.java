@@ -52,230 +52,103 @@ public class BrokerInterceptors implements BrokerInterceptor {
         this.interceptors = interceptors;
     }
 
-    /**
-     * Load the broker event interceptor for the given <tt>interceptor</tt> list.
-     *
-     * @param conf the pulsar broker service configuration
-     * @return the collection of broker event interceptor
-     */
     public static BrokerInterceptor load(ServiceConfiguration conf) throws IOException {
-        if (conf.getBrokerInterceptors().isEmpty()) {
-            return null;
-        }
-        BrokerInterceptorDefinitions definitions =
-                BrokerInterceptorUtils.searchForInterceptors(conf.getBrokerInterceptorsDirectory(),
-                        conf.getNarExtractionDirectory());
-
-        // Use LinkedHashMap as a temporary container to ensure insertion order
-        Map<String, BrokerInterceptorWithClassLoader> orderedInterceptorMap = new LinkedHashMap<>();
-
-        conf.getBrokerInterceptors().forEach(interceptorName -> {
-
-            BrokerInterceptorMetadata definition = definitions.interceptors().get(interceptorName);
-            if (null == definition) {
-                throw new RuntimeException("No broker interceptor is found for name `" + interceptorName
-                        + "`. Available broker interceptors are : " + definitions.interceptors());
-            }
-
-            BrokerInterceptorWithClassLoader interceptor;
-            try {
-                interceptor = BrokerInterceptorUtils.load(definition, conf.getNarExtractionDirectory());
-                if (interceptor != null) {
-                    orderedInterceptorMap.put(interceptorName, interceptor);
-                }
-                log.info("Successfully loaded broker interceptor for name `{}`", interceptorName);
-            } catch (IOException e) {
-                log.error("Failed to load the broker interceptor for name `" + interceptorName + "`", e);
-                throw new RuntimeException("Failed to load the broker interceptor for name `" + interceptorName + "`");
-            }
-        });
-
-        if (!orderedInterceptorMap.isEmpty()) {
-            return new BrokerInterceptors(Map.copyOf(orderedInterceptorMap));
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void onMessagePublish(Producer producer,
-                                 ByteBuf headersAndPayload,
-                                 Topic.PublishContext publishContext) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.onMessagePublish(producer, headersAndPayload, publishContext);
-            }
-        }
+    public void onMessagePublish(Producer producer, ByteBuf headersAndPayload, Topic.PublishContext publishContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void beforeSendMessage(Subscription subscription,
-                                  Entry entry,
-                                  long[] ackSet,
-                                  MessageMetadata msgMetadata) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.beforeSendMessage(subscription, entry, ackSet, msgMetadata);
-            }
-        }
+    public void beforeSendMessage(Subscription subscription, Entry entry, long[] ackSet, MessageMetadata msgMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void beforeSendMessage(Subscription subscription,
-                                  Entry entry,
-                                  long[] ackSet,
-                                  MessageMetadata msgMetadata,
-                                  Consumer consumer) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.beforeSendMessage(subscription, entry, ackSet, msgMetadata, consumer);
-            }
-        }
+    public void beforeSendMessage(Subscription subscription, Entry entry, long[] ackSet, MessageMetadata msgMetadata, Consumer consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void consumerCreated(ServerCnx cnx,
-                                 Consumer consumer,
-                                 Map<String, String> metadata) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.consumerCreated(
-                        cnx,
-                        consumer,
-                        metadata);
-            }
-        }
+    public void consumerCreated(ServerCnx cnx, Consumer consumer, Map<String, String> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void consumerClosed(ServerCnx cnx,
-                               Consumer consumer,
-                               Map<String, String> metadata) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.consumerClosed(cnx, consumer, metadata);
-            }
-        }
+    public void consumerClosed(ServerCnx cnx, Consumer consumer, Map<String, String> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void producerCreated(ServerCnx cnx, Producer producer,
-                                 Map<String, String> metadata){
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.producerCreated(cnx, producer, metadata);
-            }
-        }
+    public void producerCreated(ServerCnx cnx, Producer producer, Map<String, String> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void producerClosed(ServerCnx cnx,
-                               Producer producer,
-                               Map<String, String> metadata) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.producerClosed(cnx, producer, metadata);
-            }
-        }
+    public void producerClosed(ServerCnx cnx, Producer producer, Map<String, String> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void messageProduced(ServerCnx cnx, Producer producer, long startTimeNs, long ledgerId,
-                                 long entryId, Topic.PublishContext publishContext) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.messageProduced(cnx, producer, startTimeNs, ledgerId, entryId, publishContext);
-            }
-        }
+    public void messageProduced(ServerCnx cnx, Producer producer, long startTimeNs, long ledgerId, long entryId, Topic.PublishContext publishContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public  void messageDispatched(ServerCnx cnx, Consumer consumer, long ledgerId,
-                                   long entryId, ByteBuf headersAndPayload) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.messageDispatched(cnx, consumer, ledgerId, entryId, headersAndPayload);
-            }
-        }
+    public void messageDispatched(ServerCnx cnx, Consumer consumer, long ledgerId, long entryId, ByteBuf headersAndPayload) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void messageAcked(ServerCnx cnx, Consumer consumer,
-                              CommandAck ackCmd) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.messageAcked(cnx, consumer, ackCmd);
-            }
-        }
+    public void messageAcked(ServerCnx cnx, Consumer consumer, CommandAck ackCmd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void txnOpened(long tcId, String txnID) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.txnOpened(tcId, txnID);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void txnEnded(String txnID, long txnAction) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.txnEnded(txnID, txnAction);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public void onConnectionCreated(ServerCnx cnx) {
-        if (interceptorsEnabled()) {
-            for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-                value.onConnectionCreated(cnx);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onPulsarCommand(BaseCommand command, ServerCnx cnx) throws InterceptException {
-        for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-            value.onPulsarCommand(command, cnx);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onConnectionClosed(ServerCnx cnx) {
-        for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-            value.onConnectionClosed(cnx);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onWebserviceRequest(ServletRequest request) throws IOException, ServletException, InterceptException {
-        for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-            value.onWebserviceRequest(request);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void onWebserviceResponse(ServletRequest request, ServletResponse response)
-            throws IOException, ServletException {
-        for (BrokerInterceptorWithClassLoader value : interceptors.values()) {
-            value.onWebserviceResponse(request, response);
-        }
+    public void onWebserviceResponse(ServletRequest request, ServletResponse response) throws IOException, ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(PulsarService pulsarService) throws Exception {
-        for (BrokerInterceptorWithClassLoader v : interceptors.values()) {
-            v.initialize(pulsarService);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        interceptors.values().forEach(BrokerInterceptorWithClassLoader::close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean interceptorsEnabled() {
@@ -284,6 +157,6 @@ public class BrokerInterceptors implements BrokerInterceptor {
 
     @VisibleForTesting
     public Map<String, BrokerInterceptorWithClassLoader> getInterceptors() {
-        return interceptors;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

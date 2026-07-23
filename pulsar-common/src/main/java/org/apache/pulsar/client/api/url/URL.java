@@ -29,11 +29,12 @@ import java.net.URLStreamHandlerFactory;
  * Wrapper around {@code java.net.URL} to improve usability.
  */
 public class URL {
+
     private static final URLStreamHandlerFactory urlStreamHandlerFactory = new PulsarURLStreamHandlerFactory();
+
     private final java.net.URL url;
 
-    public URL(String spec)
-            throws MalformedURLException, URISyntaxException, InstantiationException, IllegalAccessException {
+    public URL(String spec) throws MalformedURLException, URISyntaxException, InstantiationException, IllegalAccessException {
         String scheme = new URI(spec).getScheme();
         if (scheme == null) {
             this.url = new java.net.URL(null, "file:" + spec);
@@ -42,27 +43,19 @@ public class URL {
         }
     }
 
-    /**
-     * Creates java.net.URL with data protocol support.
-     *
-     * @param spec the input URL as String
-     * @return java.net.URL instance
-     */
-    public static final java.net.URL createURL(String spec)
-            throws MalformedURLException, URISyntaxException, InstantiationException, IllegalAccessException {
-        return new URL(spec).url;
+    public static final java.net.URL createURL(String spec) throws MalformedURLException, URISyntaxException, InstantiationException, IllegalAccessException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public URLConnection openConnection() throws IOException {
-        return this.url.openConnection();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Object getContent() throws IOException {
-        return this.url.getContent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Object getContent(Class<?>[] classes) throws IOException {
-        return this.url.getContent(classes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -42,97 +42,76 @@ public class SystemTopic extends PersistentTopic {
 
     @Override
     public boolean isDeleteWhileInactive() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isSizeBacklogExceeded() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> checkTimeBacklogExceeded(boolean shouldUpdateOldPositionInfo) {
-        return CompletableFuture.completedFuture(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isSystemTopic() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void checkMessageExpiry() {
-        // do nothing for system topic
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void checkGC() {
-        // do nothing for system topic
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> checkReplication() {
-        if (SystemTopicNames.isTopicPoliciesSystemTopic(topic)) {
-            return super.checkReplication();
-        }
-        // Since the txn system topic is not allowed to access anymore, we should delete data.
-        if (SystemTopicNames.isTransactionBufferOrPendingAckSystemTopicName(TopicName.get(topic))) {
-            return super.removeTopicIfLocalClusterNotAllowed().thenAccept(__ -> {});
-        }
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isCompactionEnabled() {
-        // All system topics are using compaction except `HealthCheck`,
-        // even though is not explicitly set in the policies.
-        return !NamespaceService.isHeartbeatNamespace(TopicName.get(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDeduplicationEnabled() {
-        /*
-            Disable deduplication on system topic to avoid recovering deduplication WAL
-            (especially from offloaded topic).
-            Because the system topic usually is a precondition of other topics. therefore,
-            we should pay attention on topic loading time.
-
-            Note: If the system topic loading timeout may cause dependent topics to fail to run.
-
-            Dependency diagram: normal topic --rely on--> system topic --rely on--> deduplication recover
-                                --may rely on--> (tiered storage)
-         */
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEncryptionRequired() {
-        // System topics are only written by the broker that can't know the encryption context.
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EntryFilters getEntryFiltersPolicy() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<EntryFilter> getEntryFilters() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PublishRateLimiter getBrokerPublishRateLimiter() {
-        return DisabledPublishRateLimiter.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateResourceGroupLimiter(@NonNull Policies namespacePolicies) {
-        // nothing todo.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<DispatchRateLimiter> getBrokerDispatchRateLimiter() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

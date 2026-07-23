@@ -27,22 +27,21 @@ import org.apache.pulsar.io.core.SourceContext;
 public class DataGeneratorSource implements Source<Person> {
 
     private Fairy fairy;
+
     private DataGeneratorSourceConfig dataGeneratorSourceConfig;
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        dataGeneratorSourceConfig = DataGeneratorSourceConfig.loadOrGetDefault(config);
-        this.fairy = Fairy.create();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Record<Person> read() throws Exception {
-        Thread.sleep(dataGeneratorSourceConfig.getSleepBetweenMessages());
-        return () -> new Person(fairy.person());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

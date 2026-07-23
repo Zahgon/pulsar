@@ -44,192 +44,126 @@ public class PackagesManagementImpl implements PackagesManagement {
 
     @Override
     public void initialize(PackagesStorage storage) {
-        this.storage = storage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PackageMetadata> getMeta(PackageName packageName) {
-        CompletableFuture<PackageMetadata> future = new CompletableFuture<>();
-        String metadataPath = metadataPath(packageName);
-        checkMetadataNotExistsAndThrowException(packageName)
-            .whenComplete((ignore, throwable) -> {
-                if (throwable != null) {
-                    future.completeExceptionally(throwable);
-                    return;
-                }
-                try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-                    storage.readAsync(metadataPath, outputStream)
-                        .thenCompose(aVoid -> metadataReadFromStream(outputStream))
-                        .whenComplete((metadata, t) -> {
-                            if (t != null) {
-                                future.completeExceptionally(t);
-                            } else {
-                                future.complete(metadata);
-                            }
-                        });
-                } catch (IOException e) {
-                    future.completeExceptionally(new PackagesManagementException(
-                        String.format("Read package '%s' metadata failed", packageName.toString()), e));
-                }
-            });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateMeta(PackageName packageName, PackageMetadata metadata) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        String metadataPath = metadataPath(packageName);
-        checkMetadataNotExistsAndThrowException(packageName)
-            .whenComplete((ignore, throwable) -> {
-                if (throwable != null) {
-                    future.completeExceptionally(throwable);
-                    return;
-                }
-                try (ByteArrayInputStream in = new ByteArrayInputStream(PackageMetadataUtil.toBytes(metadata))) {
-                    storage.deleteAsync(metadataPath)
-                        .thenCompose(aVoid -> storage.writeAsync(metadataPath, in))
-                        .whenComplete((aVoid, t) -> {
-                            if (t != null) {
-                                future.completeExceptionally(new PackagesManagementException(
-                                    String.format("Update package '%s' metadata failed", packageName), t));
-                            } else {
-                                future.complete(null);
-                            }
-                        });
-                } catch (IOException e) {
-                    future.completeExceptionally(new PackagesManagementException(
-                        String.format("Read package '%s' metadata failed", packageName), e));
-                }
-            });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> writeMeta(PackageName packageName, PackageMetadata metadata) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         String metadataPath = metadataPath(packageName);
         try (ByteArrayInputStream inputStream = new ByteArrayInputStream(PackageMetadataUtil.toBytes(metadata))) {
-            storage.writeAsync(metadataPath, inputStream)
-                .whenComplete((aVoid, t) -> {
-                    if (t != null) {
-                        future.completeExceptionally(new PackagesManagementException(
-                            String.format("Update package '%s' metadata failed", packageName.toString()), t));
-                    } else {
-                        future.complete(null);
-                    }
-                });
+            storage.writeAsync(metadataPath, inputStream).whenComplete((aVoid, t) -> {
+                if (t != null) {
+                    future.completeExceptionally(new PackagesManagementException(String.format("Update package '%s' metadata failed", packageName.toString()), t));
+                } else {
+                    future.complete(null);
+                }
+            });
         } catch (IOException e) {
-            future.completeExceptionally(new PackagesManagementException(
-                String.format("Read package '%s' metadata failed", packageName.toString()), e));
+            future.completeExceptionally(new PackagesManagementException(String.format("Read package '%s' metadata failed", packageName.toString()), e));
         }
         return future;
     }
 
     @Override
     public CompletableFuture<Void> download(PackageName packageName, OutputStream outputStream) {
-        String packagePath = packagePath(packageName);
-        return checkPackageNotExistsAndThrowException(packageName)
-            .thenCompose(ignore -> storage.readAsync(packagePath, outputStream));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> upload(PackageName packageName, PackageMetadata metadata, InputStream inputStream) {
-        return CompletableFuture.allOf(
-            checkMetadataExistsAndThrowException(packageName),
-            checkPackageExistsAndThrowException(packageName)
-        ).thenCompose(ignore -> writeMeta(packageName, metadata))
-            .thenCompose(ignore -> storage.writeAsync(packagePath(packageName), inputStream));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> delete(PackageName packageName) {
-        return CompletableFuture.allOf(
-            storage.deleteAsync(metadataPath(packageName)),
-            storage.deleteAsync(packagePath(packageName)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> list(PackageName packageName) {
-        return storage.listAsync(packageWithoutVersionPath(packageName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> list(PackageType type, String tenant, String namespace) {
-        return storage.listAsync(String.format("%s/%s/%s", type, tenant, namespace));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> checkMetadataNotExistsAndThrowException(PackageName packageName) {
         String path = metadataPath(packageName);
         CompletableFuture<Void> future = new CompletableFuture<>();
-        storage.existAsync(path)
-            .whenComplete((exist, throwable) -> {
-                if (throwable != null) {
-                    future.completeExceptionally(throwable);
-                    return;
-                }
-                if (exist) {
-                    future.complete(null);
-                } else {
-                    future.completeExceptionally(
-                        new NotFoundException(String.format("Package '%s' metadata does not exist", packageName)));
-                }
-            });
+        storage.existAsync(path).whenComplete((exist, throwable) -> {
+            if (throwable != null) {
+                future.completeExceptionally(throwable);
+                return;
+            }
+            if (exist) {
+                future.complete(null);
+            } else {
+                future.completeExceptionally(new NotFoundException(String.format("Package '%s' metadata does not exist", packageName)));
+            }
+        });
         return future;
     }
 
     private CompletableFuture<Void> checkMetadataExistsAndThrowException(PackageName packageName) {
         String path = metadataPath(packageName);
         CompletableFuture<Void> future = new CompletableFuture<>();
-        storage.existAsync(path)
-            .whenComplete((exist, throwable) -> {
-                if (throwable != null) {
-                    future.completeExceptionally(throwable);
-                    return;
-                }
-                if (!exist) {
-                    future.complete(null);
-                } else {
-                    future.completeExceptionally(new FileAlreadyExistsException(
-                            String.format("Package '%s' metadata already exists", packageName)));
-                }
-            });
+        storage.existAsync(path).whenComplete((exist, throwable) -> {
+            if (throwable != null) {
+                future.completeExceptionally(throwable);
+                return;
+            }
+            if (!exist) {
+                future.complete(null);
+            } else {
+                future.completeExceptionally(new FileAlreadyExistsException(String.format("Package '%s' metadata already exists", packageName)));
+            }
+        });
         return future;
     }
 
     private CompletableFuture<Void> checkPackageNotExistsAndThrowException(PackageName packageName) {
         String path = packagePath(packageName);
         CompletableFuture<Void> future = new CompletableFuture<>();
-        storage.existAsync(path)
-            .whenComplete((exist, throwable) -> {
-                if (throwable != null) {
-                    future.completeExceptionally(throwable);
-                    return;
-                }
-                if (exist) {
-                    future.complete(null);
-                } else {
-                    future.completeExceptionally(
-                        new NotFoundException(String.format("Package '%s' does not exist", packageName.toString())));
-                }
-            });
+        storage.existAsync(path).whenComplete((exist, throwable) -> {
+            if (throwable != null) {
+                future.completeExceptionally(throwable);
+                return;
+            }
+            if (exist) {
+                future.complete(null);
+            } else {
+                future.completeExceptionally(new NotFoundException(String.format("Package '%s' does not exist", packageName.toString())));
+            }
+        });
         return future;
     }
 
     private CompletableFuture<Void> checkPackageExistsAndThrowException(PackageName packageName) {
         String path = packagePath(packageName);
         CompletableFuture<Void> future = new CompletableFuture<>();
-        storage.existAsync(path)
-            .whenComplete((exist, throwable) -> {
-                if (throwable != null) {
-                    future.completeExceptionally(throwable);
-                    return;
-                }
-                if (!exist) {
-                    future.complete(null);
-                } else {
-                    future.completeExceptionally(
-                        new NotFoundException(String.format("Package '%s' already exists", packageName.toString())));
-                }
-            });
+        storage.existAsync(path).whenComplete((exist, throwable) -> {
+            if (throwable != null) {
+                future.completeExceptionally(throwable);
+                return;
+            }
+            if (!exist) {
+                future.complete(null);
+            } else {
+                future.completeExceptionally(new NotFoundException(String.format("Package '%s' already exists", packageName.toString())));
+            }
+        });
         return future;
     }
 
@@ -245,18 +179,14 @@ public class PackagesManagementImpl implements PackagesManagement {
     }
 
     protected String metadataPath(PackageName packageName) {
-        return packageName.toRestPath() + "/meta";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String packagePath(PackageName packageName) {
-        return packageName.toRestPath() + storage.dataPath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String packageWithoutVersionPath(PackageName packageName) {
-        return String.format("%s/%s/%s/%s",
-            packageName.getPkgType().toString(),
-            packageName.getTenant(),
-            packageName.getNamespace(),
-            packageName.getName());
+        return String.format("%s/%s/%s/%s", packageName.getPkgType().toString(), packageName.getTenant(), packageName.getNamespace(), packageName.getName());
     }
 }

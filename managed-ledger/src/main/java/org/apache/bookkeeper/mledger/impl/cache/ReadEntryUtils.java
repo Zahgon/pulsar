@@ -26,29 +26,7 @@ import org.apache.bookkeeper.mledger.ManagedLedgerException;
 
 class ReadEntryUtils {
 
-    static CompletableFuture<LedgerEntries> readAsync(ManagedLedger ml, ReadHandle handle, long firstEntry,
-                                                      long lastEntry) {
-        if (ml.getOptionalLedgerInfo(handle.getId()).isEmpty()) {
-            // The read handle comes from another managed ledger, in this case, we can only compare the entry range with
-            // the LAC of that read handle. Specifically, it happens when this method is called by a
-            // ReadOnlyManagedLedgerImpl object.
-            return handle.readAsync(firstEntry, lastEntry);
-        }
-        // Compare the entry range with the lastConfirmedEntry maintained by the managed ledger because the entry cache
-        // of `ShadowManagedLedgerImpl` reads entries via `ReadOnlyLedgerHandle`, which never updates `lastAddConfirmed`
-        final var lastConfirmedEntry = ml.getLastConfirmedEntry();
-        if (lastConfirmedEntry == null) {
-            return CompletableFuture.failedFuture(new ManagedLedgerException(
-                    "LastConfirmedEntry is null when reading ledger " + handle.getId()));
-        }
-        if (handle.getId() > lastConfirmedEntry.getLedgerId()) {
-            return CompletableFuture.failedFuture(new ManagedLedgerException("LastConfirmedEntry is "
-                    + lastConfirmedEntry + " when reading ledger " + handle.getId()));
-        }
-        if (handle.getId() == lastConfirmedEntry.getLedgerId() && lastEntry > lastConfirmedEntry.getEntryId()) {
-            return CompletableFuture.failedFuture(new ManagedLedgerException("LastConfirmedEntry is "
-                    + lastConfirmedEntry + " when reading entry " + lastEntry));
-        }
-        return handle.readUnconfirmedAsync(firstEntry, lastEntry);
+    static CompletableFuture<LedgerEntries> readAsync(ManagedLedger ml, ReadHandle handle, long firstEntry, long lastEntry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

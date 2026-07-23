@@ -21,7 +21,9 @@ package org.apache.pulsar.common.intercept;
 import io.netty.buffer.ByteBuf;
 
 public interface ManagedLedgerPayloadProcessor {
+
     interface Processor {
+
         /**
          * Process the input payload and return a new payload.
          * NOTE: If this processor returns a different ByteBuf instance than the passed one
@@ -44,19 +46,12 @@ public interface ManagedLedgerPayloadProcessor {
          */
         void release(ByteBuf processedPayload);
     }
-    /**
-     * Used by ManagedLedger for pre-processing payload before storing in bookkeeper ledger.
-     * @return Handle to Processor instance
-     */
+
     default Processor inputProcessor() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Used by ManagedLedger for processing payload after reading from bookkeeper ledger.
-     * @return Handle to Processor instance
-     */
     default Processor outputProcessor() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

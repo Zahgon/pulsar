@@ -68,75 +68,72 @@ public class BKCluster implements AutoCloseable {
 
     // BookKeeper related variables
     private final List<File> tmpDirs = new ArrayList<>();
+
     private final List<LifecycleComponentStack> bookieComponents = new ArrayList<>();
+
     @Getter
     private final List<ServerConfiguration> bsConfs = new ArrayList<>();
 
     protected final ServerConfiguration baseConf;
+
     protected final ClientConfiguration baseClientConf;
 
     private final List<Integer> lockedPorts = new ArrayList<>();
+
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
     public static class BKClusterConf {
 
         private ServerConfiguration baseServerConfiguration;
+
         private String metadataServiceUri;
+
         private int numBookies = 1;
+
         private String dataDir;
+
         private int bkPort = 0;
 
         private boolean clearOldData;
 
         public BKClusterConf baseServerConfiguration(ServerConfiguration baseServerConfiguration) {
-            this.baseServerConfiguration = baseServerConfiguration;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BKClusterConf metadataServiceUri(String metadataServiceUri) {
-            this.metadataServiceUri = metadataServiceUri;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BKClusterConf numBookies(int numBookies) {
-            this.numBookies = numBookies;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BKClusterConf dataDir(String dataDir) {
-            this.dataDir = dataDir;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BKClusterConf bkPort(int bkPort) {
-            this.bkPort = bkPort;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BKClusterConf clearOldData(boolean clearOldData) {
-            this.clearOldData = clearOldData;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BKCluster build() throws Exception {
-            return new BKCluster(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static BKClusterConf builder() {
-        return new BKClusterConf();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private BKCluster(BKClusterConf bkClusterConf) throws Exception {
         this.clusterConf = bkClusterConf;
-
-        this.baseConf = bkClusterConf.baseServerConfiguration != null
-                ? bkClusterConf.baseServerConfiguration : newBaseServerConfiguration();
+        this.baseConf = bkClusterConf.baseServerConfiguration != null ? bkClusterConf.baseServerConfiguration : newBaseServerConfiguration();
         this.baseClientConf = newBaseClientConfiguration();
-
-        this.store =
-                MetadataStoreExtended.create(clusterConf.metadataServiceUri, MetadataStoreConfig.builder()
-                        .metadataStoreName(MetadataStoreConfig.METADATA_STORE).build());
+        this.store = MetadataStoreExtended.create(clusterConf.metadataServiceUri, MetadataStoreConfig.builder().metadataStoreName(MetadataStoreConfig.METADATA_STORE).build());
         baseConf.setJournalRemovePagesFromCache(false);
         baseConf.setProperty(AbstractMetadataDriver.METADATA_STORE_INSTANCE, store);
         baseClientConf.setProperty(AbstractMetadataDriver.METADATA_STORE_INSTANCE, store);
@@ -152,24 +149,7 @@ public class BKCluster implements AutoCloseable {
 
     @Override
     public void close() throws Exception {
-        if (closed.compareAndSet(false, true)) {
-            // stop bookkeeper service
-            try {
-                stopBKCluster();
-            } catch (Exception e) {
-                log.error("Got Exception while trying to stop BKCluster", e);
-            }
-            lockedPorts.forEach(PortManager::releaseLockedPort);
-            lockedPorts.clear();
-            // cleanup temp dirs
-            try {
-                cleanupTempDirs();
-            } catch (Exception e) {
-                log.error("Got Exception while trying to cleanupTempDirs", e);
-            }
-
-            this.store.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private File createTempDir(String prefix, String suffix) throws IOException {
@@ -187,10 +167,8 @@ public class BKCluster implements AutoCloseable {
     private void startBKCluster(int numBookies) throws Exception {
         PulsarRegistrationManager rm = new PulsarRegistrationManager(store, "/ledgers", baseConf);
         rm.initNewCluster();
-
         baseConf.setMetadataServiceUri("metadata-store:" + clusterConf.metadataServiceUri);
         baseClientConf.setMetadataServiceUri("metadata-store:" + clusterConf.metadataServiceUri);
-
         // Create Bookie Servers (B1, B2, B3)
         for (int i = 0; i < numBookies; i++) {
             startNewBookie(i);
@@ -198,24 +176,15 @@ public class BKCluster implements AutoCloseable {
     }
 
     public BookKeeper newClient() throws Exception {
-        return new BookKeeper(baseClientConf);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop cluster. Also, stops all the auto recovery processes for the bookie
-     * cluster, if isAutoRecoveryEnabled is true.
-     *
-     * @throws Exception
-     */
     protected void stopBKCluster() throws Exception {
-        bookieComponents.forEach(LifecycleComponentStack::close);
-        bookieComponents.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void cleanupTempDirs() throws Exception {
-        for (File f : tmpDirs) {
-            FileUtils.deleteDirectory(f);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ServerConfiguration newServerConfiguration(int index) throws Exception {
@@ -228,14 +197,12 @@ public class BKCluster implements AutoCloseable {
             }
         } else {
             // Use temp dir and clean it up later
-            dataDir = createTempDir("bookie",  "test-" + index);
+            dataDir = createTempDir("bookie", "test-" + index);
         }
-
         if (clusterConf.clearOldData && dataDir.exists()) {
             log.info("Wiping Bookie data directory at {}", dataDir.getAbsolutePath());
             cleanDirectory(dataDir);
         }
-
         int port;
         if (baseConf.isEnableLocalTransport() || !baseConf.getAllowEphemeralPorts() || clusterConf.bkPort == 0) {
             port = PortManager.nextLockedFreePort();
@@ -253,7 +220,7 @@ public class BKCluster implements AutoCloseable {
                 port = Integer.parseInt(existBookieAddr.split(":")[1]);
             }
         }
-        return newServerConfiguration(port, dataDir, new File[]{dataDir});
+        return newServerConfiguration(port, dataDir, new File[] { dataDir });
     }
 
     private String parseBookieAddressFromCookie(File dir) throws IOException {
@@ -282,80 +249,31 @@ public class BKCluster implements AutoCloseable {
     }
 
     protected void stopAllBookies() throws Exception {
-        stopAllBookies(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void stopAllBookies(boolean shutdownClient) throws Exception {
-        bookieComponents.forEach(LifecycleComponent::close);
-        bookieComponents.clear();
-        bsConfs.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void startAllBookies() throws Exception {
-        for (ServerConfiguration conf : bsConfs) {
-            bookieComponents.add(startBookie(conf));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Helper method to startup a new bookie server with the indicated port
-     * number. Also, starts the auto recovery process, if the
-     * isAutoRecoveryEnabled is set true.
-     * @param index Bookie index
-     * @throws IOException
-     */
-    public int startNewBookie(int index)
-            throws Exception {
-        ServerConfiguration conf = newServerConfiguration(index);
-        bsConfs.add(conf);
-        log.info("Starting new bookie on port: {}", conf.getBookiePort());
-        LifecycleComponentStack server = startBookie(conf);
-        bookieComponents.add(server);
-        return conf.getBookiePort();
+    public int startNewBookie(int index) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Helper method to startup a bookie server using a configuration object.
-     * Also, starts the auto recovery process if isAutoRecoveryEnabled is true.
-     *
-     * @param conf
-     *            Server Configuration Object
-     *
-     */
-    protected LifecycleComponentStack startBookie(ServerConfiguration conf)
-            throws Exception {
-        LifecycleComponentStack server =
-                org.apache.bookkeeper.server.Main.buildBookieServer(new BookieConfiguration(conf));
-
-        BookieId address = BookieImpl.getBookieId(conf);
-        ComponentStarter.startComponent(server);
-
-        // Wait for up to 30 seconds for the bookie to start
-        for (int i = 0; i < 3000; i++) {
-            if (server.lifecycleState() == Lifecycle.State.STARTED) {
-                break;
-            }
-
-            Thread.sleep(10);
-        }
-
-        if (server.lifecycleState() != Lifecycle.State.STARTED) {
-            throw new RuntimeException("Bookie failed to start within timeout period");
-        }
-
-        log.info("New bookie '{}' has been created.", address);
-
-        return server;
+    protected LifecycleComponentStack startBookie(ServerConfiguration conf) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void startAutoRecovery(BookieServer bserver,
-                                   ServerConfiguration conf) throws Exception {
+    private void startAutoRecovery(BookieServer bserver, ServerConfiguration conf) throws Exception {
         if (isAutoRecoveryEnabled()) {
             AutoRecoveryMain autoRecoveryProcess = new AutoRecoveryMain(conf);
             autoRecoveryProcess.start();
             autoRecoveryProcesses.put(bserver, autoRecoveryProcess);
-            log.debug("Starting Auditor Recovery for the bookie:"
-                    + bserver.getBookieId());
+            log.debug("Starting Auditor Recovery for the bookie:" + bserver.getBookieId());
         }
     }
 
@@ -379,16 +297,13 @@ public class BKCluster implements AutoCloseable {
     }
 
     public static ClientConfiguration newBaseClientConfiguration() {
-        ClientConfiguration clientConfiguration = new ClientConfiguration();
-        clientConfiguration.setTLSEnabledProtocols("TLSv1.2,TLSv1.1");
-        return clientConfiguration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String getLoopbackInterfaceName() {
         try {
             Enumeration<NetworkInterface> nifs = NetworkInterface.getNetworkInterfaces();
             Iterator<NetworkInterface> var1 = Collections.list(nifs).iterator();
-
             while (var1.hasNext()) {
                 NetworkInterface nif = var1.next();
                 if (nif.isLoopback()) {
@@ -399,7 +314,6 @@ public class BKCluster implements AutoCloseable {
             log.warn("Exception while figuring out loopback interface. Will use null.", var3);
             return null;
         }
-
         log.warn("Unable to deduce loopback interface. Will use null");
         return null;
     }
@@ -411,6 +325,6 @@ public class BKCluster implements AutoCloseable {
     }
 
     public boolean isClosed() {
-        return closed.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

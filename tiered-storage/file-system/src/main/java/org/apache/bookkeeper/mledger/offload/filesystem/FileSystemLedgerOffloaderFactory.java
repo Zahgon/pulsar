@@ -28,23 +28,19 @@ import org.apache.bookkeeper.mledger.offload.filesystem.impl.FileSystemManagedLe
 import org.apache.pulsar.common.policies.data.OffloadPoliciesImpl;
 
 public class FileSystemLedgerOffloaderFactory implements LedgerOffloaderFactory<FileSystemManagedLedgerOffloader> {
+
     @Override
     public boolean isDriverSupported(String driverName) {
-        return FileSystemManagedLedgerOffloader.driverSupported(driverName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public FileSystemManagedLedgerOffloader create(OffloadPoliciesImpl offloadPolicies,
-                                                   Map<String, String> userMetadata, OrderedScheduler scheduler)
-            throws IOException {
-        return create(offloadPolicies, userMetadata, scheduler, LedgerOffloaderStatsDisable.INSTANCE);
+    public FileSystemManagedLedgerOffloader create(OffloadPoliciesImpl offloadPolicies, Map<String, String> userMetadata, OrderedScheduler scheduler) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public FileSystemManagedLedgerOffloader create(OffloadPoliciesImpl offloadPolicies,
-                                                   Map<String, String> userMetadata,
-                                                   OrderedScheduler scheduler,
-                                                   LedgerOffloaderStats offloaderStats) throws IOException {
-        return FileSystemManagedLedgerOffloader.create(offloadPolicies, scheduler, offloaderStats);
+    public FileSystemManagedLedgerOffloader create(OffloadPoliciesImpl offloadPolicies, Map<String, String> userMetadata, OrderedScheduler scheduler, LedgerOffloaderStats offloaderStats) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -47,13 +47,19 @@ import org.apache.pulsar.metadata.cache.impl.JSONMetadataSerdeSimpleType;
 
 @Slf4j
 class LeaderElectionImpl<T> implements LeaderElection<T> {
+
     private final String path;
+
     private final MetadataSerde<T> serde;
+
     private final MetadataStoreExtended store;
+
     private final Consumer<LeaderElectionState> stateChangesListener;
 
     private LeaderElectionState leaderElectionState;
+
     private Optional<Long> version = Optional.empty();
+
     private Optional<T> proposedValue;
 
     // The leader value as known by the election cycle (the leader can only change through an
@@ -64,9 +70,11 @@ class LeaderElectionImpl<T> implements LeaderElection<T> {
     private CompletableFuture<Optional<T>> currentLeaderFuture = new CompletableFuture<>();
 
     private final ScheduledExecutorService executor;
+
     private final FutureUtil.Sequencer<Void> sequencer;
 
     private enum InternalState {
+
         Init, ElectionInProgress, LeaderIsPresent, Closed
     }
 
@@ -80,12 +88,10 @@ class LeaderElectionImpl<T> implements LeaderElection<T> {
 
     @VisibleForTesting
     void setLeaderElectionCompletionTimeoutSeconds(int leaderElectionCompletionTimeoutSeconds) {
-        this.leaderElectionCompletionTimeoutSeconds = leaderElectionCompletionTimeoutSeconds;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    LeaderElectionImpl(MetadataStoreExtended store, Class<T> clazz, String path,
-            Consumer<LeaderElectionState> stateChangesListener,
-                       ScheduledExecutorService executor) {
+    LeaderElectionImpl(MetadataStoreExtended store, Class<T> clazz, String path, Consumer<LeaderElectionState> stateChangesListener, ScheduledExecutorService executor) {
         this.path = path;
         this.serde = new JSONMetadataSerdeSimpleType<>(TypeFactory.defaultInstance().constructSimpleType(clazz, null));
         this.store = store;
@@ -122,18 +128,7 @@ class LeaderElectionImpl<T> implements LeaderElection<T> {
 
     @Override
     public synchronized CompletableFuture<LeaderElectionState> elect(T proposedValue) {
-        if (internalState == InternalState.Closed) {
-            // Reopened after close() (e.g. the broker's LeaderElectionService is close()d and then
-            // start()ed again): reset so a fresh election cycle runs and readers wait for it.
-            leaderElectionState = LeaderElectionState.NoLeader;
-            currentLeaderFuture = new CompletableFuture<>();
-        }
-        if (leaderElectionState != LeaderElectionState.NoLeader) {
-            return CompletableFuture.completedFuture(leaderElectionState);
-        }
-
-        this.proposedValue = Optional.of(proposedValue);
-        return elect();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized CompletableFuture<LeaderElectionState> elect() {
@@ -155,36 +150,27 @@ class LeaderElectionImpl<T> implements LeaderElection<T> {
         } catch (Throwable t) {
             return FutureUtils.exception(t);
         }
-
         T value = proposedValue.orElse(null);
         if (existingValue.equals(value)) {
             // If the value is the same as our proposed value, it means this instance was the leader at some
             // point before. The existing value can either be for this same session or for a previous one.
             if (res.getStat().isCreatedBySelf()) {
-                log.info("Keeping the existing value {} for {} as it's from the same session stat={}", existingValue,
-                        path, res.getStat());
+                log.info("Keeping the existing value {} for {} as it's from the same session stat={}", existingValue, path, res.getStat());
                 // The value is still valid because it was created in the same session
                 leaderKnown(Optional.of(existingValue));
                 changeState(LeaderElectionState.Leading);
                 return CompletableFuture.completedFuture(LeaderElectionState.Leading);
             } else {
-                log.info("Conditionally deleting existing equals value {} for {} because it's not created in the "
-                        + "current session. stat={}", existingValue, path, res.getStat());
+                log.info("Conditionally deleting existing equals value {} for {} because it's not created in the " + "current session. stat={}", existingValue, path, res.getStat());
                 // Since the value was created in a different session, it might be expiring. We need to delete it
                 // and try the election again.
-                return store.delete(path, Optional.of(res.getStat().getVersion()))
-                        .thenCompose(__ -> tryToBecomeLeader());
+                return store.delete(path, Optional.of(res.getStat().getVersion())).thenCompose(__ -> tryToBecomeLeader());
             }
         } else if (res.getStat().isCreatedBySelf()) {
-            log.warn("Conditionally deleting existing value {} for {} because it's different from the proposed value "
-                            + "({}). This is unexpected since it was created within the same session. "
-                            + "In tests this could happen because of an invalid shared session id when using mocks.",
-                    existingValue, path, value);
+            log.warn("Conditionally deleting existing value {} for {} because it's different from the proposed value " + "({}). This is unexpected since it was created within the same session. " + "In tests this could happen because of an invalid shared session id when using mocks.", existingValue, path, value);
             // The existing value is different but was created from the same session
-            return store.delete(path, Optional.of(res.getStat().getVersion()))
-                    .thenCompose(__ -> tryToBecomeLeader());
+            return store.delete(path, Optional.of(res.getStat().getVersion())).thenCompose(__ -> tryToBecomeLeader());
         }
-
         // If the existing value is different, it means there's already another leader
         leaderKnown(Optional.of(existingValue));
         changeState(LeaderElectionState.Following);
@@ -211,127 +197,66 @@ class LeaderElectionImpl<T> implements LeaderElection<T> {
         } catch (Throwable t) {
             return FutureUtils.exception(t);
         }
-
         CompletableFuture<LeaderElectionState> result = new CompletableFuture<>();
-        store.put(path, payload, Optional.of(-1L), EnumSet.of(CreateOption.Ephemeral))
-                .thenAccept(stat -> {
-                    synchronized (LeaderElectionImpl.this) {
-                        if (internalState == InternalState.ElectionInProgress) {
-                            log.info("Acquired leadership on {} with {}", path, value);
-                            internalState = InternalState.LeaderIsPresent;
-                            leaderKnown(Optional.of(value));
-                            if (leaderElectionState != LeaderElectionState.Leading) {
-                                leaderElectionState = LeaderElectionState.Leading;
-                                try {
-                                    stateChangesListener.accept(leaderElectionState);
-                                } catch (Throwable t) {
-                                    log.warn("Exception in state change listener", t);
-                                }
-                            }
-                            result.complete(leaderElectionState);
-                        } else {
-                            log.info("Leadership on {} with value {} was lost. "
-                                            + "Conditionally deleting entry with stat={}.", path, value, stat);
-                            // LeaderElection was closed in between. Release the lock asynchronously
-                            store.delete(path, Optional.of(stat.getVersion()))
-                                    .thenRun(() -> result.completeExceptionally(
-                                            new AlreadyClosedException("The leader election was already closed")))
-                                    .exceptionally(ex -> {
-                                        result.completeExceptionally(ex);
-                                        return null;
-                                    });
+        store.put(path, payload, Optional.of(-1L), EnumSet.of(CreateOption.Ephemeral)).thenAccept(stat -> {
+            synchronized (LeaderElectionImpl.this) {
+                if (internalState == InternalState.ElectionInProgress) {
+                    log.info("Acquired leadership on {} with {}", path, value);
+                    internalState = InternalState.LeaderIsPresent;
+                    leaderKnown(Optional.of(value));
+                    if (leaderElectionState != LeaderElectionState.Leading) {
+                        leaderElectionState = LeaderElectionState.Leading;
+                        try {
+                            stateChangesListener.accept(leaderElectionState);
+                        } catch (Throwable t) {
+                            log.warn("Exception in state change listener", t);
                         }
                     }
-                }).exceptionally(ex -> {
-                    if (ex.getCause() instanceof BadVersionException) {
-                        // There was a conflict between 2 participants trying to become leaders at same time. Retry
-                        // to fetch info on new leader.
-                        log.info("There was a conflict between 2 participants trying to become leaders at the same "
-                                        + "time on {}. Attempted with value {}. Retrying.",
-                                path, value);
-                        elect()
-                            .thenAccept(lse -> result.complete(lse))
-                            .exceptionally(ex2 -> {
-                                result.completeExceptionally(ex2);
-                                return null;
-                            });
-                    } else {
-                        result.completeExceptionally(ex.getCause());
-                    }
+                    result.complete(leaderElectionState);
+                } else {
+                    log.info("Leadership on {} with value {} was lost. " + "Conditionally deleting entry with stat={}.", path, value, stat);
+                    // LeaderElection was closed in between. Release the lock asynchronously
+                    store.delete(path, Optional.of(stat.getVersion())).thenRun(() -> result.completeExceptionally(new AlreadyClosedException("The leader election was already closed"))).exceptionally(ex -> {
+                        result.completeExceptionally(ex);
+                        return null;
+                    });
+                }
+            }
+        }).exceptionally(ex -> {
+            if (ex.getCause() instanceof BadVersionException) {
+                // There was a conflict between 2 participants trying to become leaders at same time. Retry
+                // to fetch info on new leader.
+                log.info("There was a conflict between 2 participants trying to become leaders at the same " + "time on {}. Attempted with value {}. Retrying.", path, value);
+                elect().thenAccept(lse -> result.complete(lse)).exceptionally(ex2 -> {
+                    result.completeExceptionally(ex2);
                     return null;
                 });
-
+            } else {
+                result.completeExceptionally(ex.getCause());
+            }
+            return null;
+        });
         return result;
     }
 
     @Override
     public void close() throws Exception {
-        try {
-            asyncClose().join();
-        } catch (CompletionException e) {
-            throw MetadataStoreException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized CompletableFuture<Void> asyncClose() {
-        if (internalState == InternalState.Closed) {
-            return CompletableFuture.completedFuture(null);
-        }
-
-        internalState = InternalState.Closed;
-        // A closed election reports "no leader" rather than waiting or failing: callers like the
-        // extensible load manager's handleNoChannelOwnerError() key off the resulting
-        // "no channel owner" condition to restart the election.
-        if (!currentLeaderFuture.isDone()) {
-            currentLeaderFuture.complete(Optional.empty());
-        }
-
-        if (leaderElectionState != LeaderElectionState.Leading) {
-            return CompletableFuture.completedFuture(null);
-        }
-
-        return store.delete(path, version)
-                .thenAccept(__ -> {
-                            synchronized (LeaderElectionImpl.this) {
-                                leaderElectionState = LeaderElectionState.NoLeader;
-                                // The deleted leader node was ours and a closed instance no longer
-                                // observes elections; don't keep reporting ourselves as leader.
-                                currentLeaderFuture = CompletableFuture.completedFuture(Optional.empty());
-                            }
-                        }
-                );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized LeaderElectionState getState() {
-        return leaderElectionState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Optional<T>> getLeaderValue() {
-        CompletableFuture<Optional<T>> future;
-        synchronized (this) {
-            if (internalState == InternalState.Init) {
-                // This instance never participated in the election (a pure observer, e.g.
-                // BookKeeper's MetadataDrivers helpers querying the current auditor): there is no
-                // local election cycle to wait for, so the store content is the authoritative
-                // answer.
-                return readLeaderValueFromStore();
-            }
-            future = currentLeaderFuture;
-        }
-        if (future.isDone()) {
-            // Hand out a derived future so callers cannot complete the internal one.
-            return future.thenApply(value -> value);
-        }
-        int timeoutSeconds = leaderElectionCompletionTimeoutSeconds;
-        return FutureUtil.addTimeoutHandling(whenLeaderKnown(future),
-                Duration.ofSeconds(timeoutSeconds), executor,
-                () -> FutureUtil.createTimeoutException(
-                        "Leader election on path " + path + " did not complete within "
-                                + timeoutSeconds + " seconds",
-                        LeaderElectionImpl.class, "getLeaderValue()"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Optional<T>> readLeaderValueFromStore() {
@@ -360,11 +285,7 @@ class LeaderElectionImpl<T> implements LeaderElection<T> {
 
     @Override
     public Optional<T> getLeaderValueIfPresent() {
-        CompletableFuture<Optional<T>> future;
-        synchronized (this) {
-            future = currentLeaderFuture;
-        }
-        return future.isDone() && !future.isCompletedExceptionally() ? future.join() : Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleSessionNotification(SessionEvent event) {
@@ -388,44 +309,38 @@ class LeaderElectionImpl<T> implements LeaderElection<T> {
             // Ignore notifications we don't care about
             return;
         }
-
         synchronized (this) {
             if (internalState != InternalState.LeaderIsPresent) {
                 // Ignoring notification since we're not trying to become leader
                 return;
             }
-
             if (notification.getType() == NotificationType.Deleted) {
                 if (leaderElectionState == LeaderElectionState.Leading) {
                     // We've lost the leadership, switch to follower mode
                     log.warn("Leadership released for {}", path);
                 }
-
                 leaderElectionState = LeaderElectionState.NoLeader;
                 // The leader is unknown until the re-election below settles; getLeaderValue()
                 // callers wait for it instead of observing the stale value.
                 leaderUnknown();
-
                 if (proposedValue.isPresent()) {
-                    elect()
-                            .exceptionally(ex -> {
-                                log.warn("Leader election for path {} has failed", path, ex);
-                                synchronized (LeaderElectionImpl.this) {
-                                    try {
-                                        stateChangesListener.accept(leaderElectionState);
-                                    } catch (Throwable t) {
-                                        log.warn("Exception in state change listener", t);
-                                    }
-
-                                    if (internalState != InternalState.Closed) {
-                                        executor.schedule(() -> {
-                                            log.info("Retrying Leader election for path {}", path);
-                                            elect();
-                                        }, LEADER_ELECTION_RETRY_DELAY_SECONDS, TimeUnit.SECONDS);
-                                    }
-                                }
-                                return null;
-                            });
+                    elect().exceptionally(ex -> {
+                        log.warn("Leader election for path {} has failed", path, ex);
+                        synchronized (LeaderElectionImpl.this) {
+                            try {
+                                stateChangesListener.accept(leaderElectionState);
+                            } catch (Throwable t) {
+                                log.warn("Exception in state change listener", t);
+                            }
+                            if (internalState != InternalState.Closed) {
+                                executor.schedule(() -> {
+                                    log.info("Retrying Leader election for path {}", path);
+                                    elect();
+                                }, LEADER_ELECTION_RETRY_DELAY_SECONDS, TimeUnit.SECONDS);
+                            }
+                        }
+                        return null;
+                    });
                 }
             }
         }
@@ -433,6 +348,6 @@ class LeaderElectionImpl<T> implements LeaderElection<T> {
 
     @VisibleForTesting
     protected ScheduledExecutorService getSchedulerExecutor() {
-        return executor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

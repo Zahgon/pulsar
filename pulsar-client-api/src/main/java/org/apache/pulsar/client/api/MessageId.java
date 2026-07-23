@@ -45,36 +45,15 @@ public interface MessageId extends Comparable<MessageId>, Serializable {
      */
     byte[] toByteArray();
 
-    /**
-     * De-serialize a message id from a byte array.
-     *
-     * @param data
-     *            byte array containing the serialized message id
-     * @return the de-serialized messageId object
-     * @throws IOException if the de-serialization fails
-     */
     static MessageId fromByteArray(byte[] data) throws IOException {
-        return DefaultImplementation.getDefaultImplementation().newMessageIdFromByteArray(data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * De-serialize a message id from a byte array with its topic
-     * information attached.
-     *
-     * <p>The topic information is needed when acknowledging a {@link MessageId} on
-     * a consumer that is consuming from multiple topics.
-     *
-     * @param data the byte array with the serialized message id
-     * @param topicName the topic name
-     * @return a {@link MessageId instance}
-     * @throws IOException if the de-serialization fails
-     */
     static MessageId fromByteArrayWithTopic(byte[] data, String topicName) throws IOException {
-        return DefaultImplementation.getDefaultImplementation().newMessageIdFromByteArrayWithTopic(data, topicName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // CHECKSTYLE.OFF: ConstantName
-
     /**
      * MessageId that represents the oldest message available in the topic.
      */
@@ -83,8 +62,6 @@ public interface MessageId extends Comparable<MessageId>, Serializable {
     /**
      * MessageId that represents the next message published in the topic.
      */
-    MessageId latest = DefaultImplementation.getDefaultImplementation()
-            .newMessageId(Long.MAX_VALUE, Long.MAX_VALUE, -1);
-
+    MessageId latest = DefaultImplementation.getDefaultImplementation().newMessageId(Long.MAX_VALUE, Long.MAX_VALUE, -1);
     // CHECKSTYLE.ON: ConstantName
 }

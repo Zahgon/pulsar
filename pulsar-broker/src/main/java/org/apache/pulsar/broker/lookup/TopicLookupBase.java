@@ -57,271 +57,37 @@ public class TopicLookupBase extends PulsarWebResource {
 
     private static final String LOOKUP_PATH = "/lookup/v2/topic/";
 
-    protected CompletableFuture<LookupData> internalLookupTopicAsync(final TopicName topicName, boolean authoritative,
-                                                                     String listenerName) {
-        if (!pulsar().getBrokerService().getLookupRequestSemaphore().tryAcquire()) {
-            log.warn("No broker was found available for topic {}", topicName);
-            return FutureUtil.failedFuture(new WebApplicationException(Response.Status.SERVICE_UNAVAILABLE));
-        }
-        return validateGlobalNamespaceOwnershipAsync(topicName.getNamespaceObject())
-                .thenCompose(__ -> validateTopicOperationAsync(topicName, TopicOperation.LOOKUP, null))
-                .thenCompose(__ -> {
-                    // Case-1: Non-persistent topic.
-                    // Currently, it's hard to check the non-persistent-non-partitioned topic, because it only exists
-                    // in the broker, it doesn't have metadata. If the topic is non-persistent and non-partitioned,
-                    // we'll return the true flag. So either it is a partitioned topic or not, the result will be true.
-                    if (!topicName.isPersistent()) {
-                        return CompletableFuture.completedFuture(true);
-                    }
-                    // Case-2: Persistent topic.
-                    return pulsar().getNamespaceService().checkTopicExistsAsync(topicName).thenCompose(info -> {
-                        boolean exists = info.isExists();
-                        info.recycle();
-                        if (exists) {
-                            return CompletableFuture.completedFuture(true);
-                        }
-                        return pulsar().getBrokerService().isAllowAutoTopicCreationAsync(topicName);
-                    });
-                })
-                .thenCompose(exist -> {
-                    if (!exist) {
-                        throw new RestException(Response.Status.NOT_FOUND,
-                                String.format("Topic not found %s", topicName.toString()));
-                    }
-                    CompletableFuture<Optional<LookupResult>> lookupFuture = pulsar().getNamespaceService()
-                            .getBrokerServiceUrlAsync(topicName,
-                                    LookupOptions.builder()
-                                            .advertisedListenerName(listenerName)
-                                            .authoritative(authoritative)
-                                            .loadTopicsInBundle(false)
-                                            .build());
-
-                    return lookupFuture.thenApply(optionalResult -> {
-                        if (optionalResult == null || !optionalResult.isPresent()) {
-                            log.warn("No broker was found available for topic {}", topicName);
-                            throw new WebApplicationException(Response.Status.SERVICE_UNAVAILABLE);
-                        }
-
-                        LookupResult result = optionalResult.get();
-                        // We have found either a broker that owns the topic, or a broker to
-                        // which we should redirect the client to
-                        if (result.isRedirect()) {
-                            boolean newAuthoritative = result.isAuthoritativeRedirect();
-                            URI redirect;
-                            try {
-                                String redirectUrl = isRequestHttps() ? result.getLookupData().getHttpUrlTls()
-                                        : result.getLookupData().getHttpUrl();
-                                if (redirectUrl == null) {
-                                    log.error("Redirected cluster's service url is not configured");
-                                    throw new RestException(Response.Status.PRECONDITION_FAILED,
-                                            "Redirected cluster's service url is not configured.");
-                                }
-                                String lookupPath = LOOKUP_PATH;
-                                String path = String.format("%s%s%s?authoritative=%s",
-                                        redirectUrl, lookupPath, topicName.getLookupName(), newAuthoritative);
-                                path = listenerName == null ? path : path + "&listenerName=" + listenerName;
-                                redirect = new URI(path);
-                            } catch (URISyntaxException e) {
-                                log.error("Error in preparing redirect url for {}: {}", topicName, e.getMessage(), e);
-                                throw new RestException(Response.Status.PRECONDITION_FAILED, e.getMessage());
-                            }
-                            if (log.isDebugEnabled()) {
-                                log.debug("Redirect lookup for topic {} to {}", topicName, redirect);
-                            }
-                            throw new WebApplicationException(Response.temporaryRedirect(redirect).build());
-                        } else {
-                            // Found broker owning the topic
-                            if (log.isDebugEnabled()) {
-                                log.debug("Lookup succeeded for topic {} -- broker: {}", topicName,
-                                        result.getLookupData());
-                            }
-                            pulsar().getBrokerService().getLookupRequestSemaphore().release();
-                            return result.getLookupData();
-                        }
-                    });
-                }).exceptionally(ex -> {
-                    pulsar().getBrokerService().getLookupRequestSemaphore().release();
-                    throw FutureUtil.wrapToCompletionException(ex);
-                });
+    protected CompletableFuture<LookupData> internalLookupTopicAsync(final TopicName topicName, boolean authoritative, String listenerName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String internalGetNamespaceBundle(TopicName topicName) {
-        validateNamespaceOperation(topicName.getNamespaceObject(), NamespaceOperation.GET_BUNDLE);
-        try {
-            NamespaceBundle bundle = pulsar().getNamespaceService().getBundle(topicName);
-            return bundle.getBundleRange();
-        } catch (Exception e) {
-            log.error("[{}] Failed to get namespace bundle for {}", clientAppId(), topicName, e);
-            throw new RestException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * Lookup broker-service address for a given namespace-bundle which contains given topic.
-     *
-     * a. Returns broker-address if namespace-bundle is already owned by any broker
-     * b. If current-broker receives lookup-request and if it's not a leader then current broker redirects request
-     *    to leader by returning leader-service address.
-     * c. If current-broker is leader then it finds out least-loaded broker
-     *    to own namespace bundle and redirects request
-     *    by returning least-loaded broker.
-     * d. If current-broker receives request to own the namespace-bundle then
-     *    it owns a bundle and returns success(connect)
-     *    response to client.
-     *
-     * @param pulsarService
-     * @param topicName
-     * @param authoritative
-     * @param clientAppId
-     * @param requestId
-     * @param advertisedListenerName
-     * @return
-     */
-    public static CompletableFuture<ByteBuf> lookupTopicAsync(PulsarService pulsarService, TopicName topicName,
-                                                              boolean authoritative, String clientAppId,
-                                                              String originalPrinciple,
-                                                              AuthenticationDataSource authenticationData,
-                                                              AuthenticationDataSource originalAuthenticationData,
-                                                              long requestId, final String advertisedListenerName,
-                                                              Map<String, String> properties) {
-
-        final CompletableFuture<ByteBuf> validationFuture = new CompletableFuture<>();
-        final CompletableFuture<ByteBuf> lookupfuture = new CompletableFuture<>();
-
-        // (1) authorize client
-        checkAuthorizationAsync(pulsarService, topicName, clientAppId, originalPrinciple,
-                authenticationData, originalAuthenticationData).thenRun(() -> {
-                    // (2) validate global namespace
-                    // It is necessary for system topic operations because system topics are used to store metadata
-                    // and other vital information. Even after namespace starting deletion,
-                    // we need to access the metadata of system topics to create readers and clean up topic data.
-                    // If we don't do this, it can prevent namespace deletion due to inaccessible readers.
-                    checkLocalOrGetPeerReplicationCluster(pulsarService,
-                            topicName.getNamespaceObject(), SystemTopicNames.isSystemTopic(topicName))
-                            .thenAccept(peerClusterData -> {
-                                if (peerClusterData == null) {
-                                    // (3) all validation passed: initiate lookup
-                                    validationFuture.complete(null);
-                                    return;
-                                }
-                                // if peer-cluster-data is present it means namespace is owned by that peer-cluster
-                                // and request should be redirect to the peer-cluster
-                                if (StringUtils.isBlank(peerClusterData.getBrokerServiceUrl())
-                                        && StringUtils.isBlank(peerClusterData.getBrokerServiceUrlTls())) {
-                                    validationFuture.complete(newLookupErrorResponse(ServerError.MetadataError,
-                                            "Redirected cluster's brokerService url is not configured",
-                                            requestId));
-                                    return;
-                                }
-                                validationFuture.complete(newLookupResponse(peerClusterData.getBrokerServiceUrl(),
-                                        peerClusterData.getBrokerServiceUrlTls(), true,
-                                        LookupType.Redirect, requestId,
-                                        false));
-                            }).exceptionally(ex -> {
-                                Throwable throwable = FutureUtil.unwrapCompletionException(ex);
-                                if (throwable instanceof RestException restException){
-                                    if (restException.getResponse().getStatus()
-                                            == Response.Status.NOT_FOUND.getStatusCode()) {
-                                        validationFuture.complete(
-                                                newLookupErrorResponse(ServerError.TopicNotFound,
-                                                        throwable.getMessage(), requestId));
-                                        return null;
-                                    }
-                                }
-                                validationFuture.complete(
-                                        newLookupErrorResponse(ServerError.MetadataError,
-                                                throwable.getMessage(), requestId));
-                                return null;
-                            });
-                })
-                .exceptionally(e -> {
-                    Throwable throwable = FutureUtil.unwrapCompletionException(e);
-                    if (throwable instanceof RestException) {
-                        log.warn("Failed to authorized {} on topic {}", clientAppId, topicName);
-                        validationFuture.complete(newLookupErrorResponse(ServerError.AuthorizationError,
-                                throwable.getMessage(), requestId));
-                    } else {
-                        log.warn("Unknown error while authorizing {} on topic {}", clientAppId, topicName);
-                        validationFuture.completeExceptionally(throwable);
-                    }
-                    return null;
-                });
-
-        // Initiate lookup once validation completes
-        validationFuture.thenAccept(validationFailureResponse -> {
-            if (validationFailureResponse != null) {
-                lookupfuture.complete(validationFailureResponse);
-            } else {
-                LookupOptions options = LookupOptions.builder()
-                        .authoritative(authoritative)
-                        .advertisedListenerName(advertisedListenerName)
-                        .loadTopicsInBundle(true)
-                        .properties(properties)
-                        .build();
-                pulsarService.getNamespaceService().getBrokerServiceUrlAsync(topicName, options)
-                        .thenAccept(lookupResult -> {
-
-                            if (log.isDebugEnabled()) {
-                                log.debug("[{}] Lookup result {}", topicName.toString(), lookupResult);
-                            }
-
-                            if (!lookupResult.isPresent()) {
-                                lookupfuture.complete(newLookupErrorResponse(ServerError.ServiceNotReady,
-                                        "No broker was available to own " + topicName, requestId));
-                                return;
-                            }
-
-                            LookupData lookupData = lookupResult.get().getLookupData();
-                            printWarnLogIfLookupResUnexpected(topicName, lookupData, options, pulsarService);
-                            if (lookupResult.get().isRedirect()) {
-                                boolean newAuthoritative = lookupResult.get().isAuthoritativeRedirect();
-                                lookupfuture.complete(
-                                        newLookupResponse(lookupData.getBrokerUrl(), lookupData.getBrokerUrlTls(),
-                                                newAuthoritative, LookupType.Redirect, requestId, false));
-                            } else {
-                                ServiceConfiguration conf = pulsarService.getConfiguration();
-                                lookupfuture.complete(newLookupResponse(lookupData.getBrokerUrl(),
-                                        lookupData.getBrokerUrlTls(), true /* authoritative */, LookupType.Connect,
-                                        requestId, shouldRedirectThroughServiceUrl(conf, lookupData)));
-                            }
-                        }).exceptionally(ex -> {
-                            handleLookupError(lookupfuture, topicName.toString(), clientAppId, requestId, ex);
-                            return null;
-                        });
-            }
-        }).exceptionally(ex -> {
-            handleLookupError(lookupfuture, topicName.toString(), clientAppId, requestId, ex);
-            return null;
-        });
-
-        return lookupfuture;
+    public static CompletableFuture<ByteBuf> lookupTopicAsync(PulsarService pulsarService, TopicName topicName, boolean authoritative, String clientAppId, String originalPrinciple, AuthenticationDataSource authenticationData, AuthenticationDataSource originalAuthenticationData, long requestId, final String advertisedListenerName, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Check if a internal client will get a null lookup result.
      */
-    private static void printWarnLogIfLookupResUnexpected(TopicName topic, LookupData lookupData, LookupOptions options,
-                                                          PulsarService pulsar) {
+    private static void printWarnLogIfLookupResUnexpected(TopicName topic, LookupData lookupData, LookupOptions options, PulsarService pulsar) {
         if (!pulsar.getBrokerService().isSystemTopic(topic)) {
             return;
         }
-        if (SystemTopicNames.TRANSACTION_COORDINATOR_ASSIGN.getPartitionedTopicName()
-                .equals(topic.getPartitionedTopicName())) {
+        if (SystemTopicNames.TRANSACTION_COORDINATOR_ASSIGN.getPartitionedTopicName().equals(topic.getPartitionedTopicName())) {
             return;
         }
         boolean tlsEnabled = pulsar.getConfig().isBrokerClientTlsEnabled();
         if (!tlsEnabled && StringUtils.isBlank(lookupData.getBrokerUrl())) {
-            log.warn("[{}] Unexpected lookup result: brokerUrl is required when TLS isn't enabled. options: {},"
-                + " result {}", topic, options, lookupData);
+            log.warn("[{}] Unexpected lookup result: brokerUrl is required when TLS isn't enabled. options: {}," + " result {}", topic, options, lookupData);
         } else if (tlsEnabled && StringUtils.isBlank(lookupData.getBrokerUrlTls())) {
-            log.warn("[{}] Unexpected lookup result: brokerUrlTls is required when TLS is enabled. options: {},"
-                    + " result {}", topic, options, lookupData);
+            log.warn("[{}] Unexpected lookup result: brokerUrlTls is required when TLS is enabled. options: {}," + " result {}", topic, options, lookupData);
         }
     }
 
-    private static void handleLookupError(CompletableFuture<ByteBuf> lookupFuture, String topicName, String clientAppId,
-                                   long requestId, Throwable ex){
+    private static void handleLookupError(CompletableFuture<ByteBuf> lookupFuture, String topicName, String clientAppId, long requestId, Throwable ex) {
         Throwable unwrapEx = FutureUtil.unwrapCompletionException(ex);
         final String errorMsg = unwrapEx.getMessage();
         if (unwrapEx instanceof PulsarServerException) {
@@ -342,10 +108,8 @@ public class TopicLookupBase extends PulsarWebResource {
         }
     }
 
-    protected TopicName getTopicName(String topicDomain, String tenant, String namespace,
-            @Encoded String encodedTopic) {
-        String decodedName = Codec.decode(encodedTopic);
-        return TopicName.get(TopicDomain.getEnum(topicDomain).value(), tenant, namespace, decodedName);
+    protected TopicName getTopicName(String topicDomain, String tenant, String namespace, @Encoded String encodedTopic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean shouldRedirectThroughServiceUrl(ServiceConfiguration conf, LookupData lookupData) {

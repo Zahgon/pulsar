@@ -27,6 +27,7 @@ import org.apache.pulsar.common.schema.SchemaInfo;
  * This is a ByteBuffer schema that reports SchemaInfo from another Schema instance.
  */
 class ByteBufferSchemaWrapper implements Schema<ByteBuffer> {
+
     private final Supplier<SchemaInfo> original;
 
     public ByteBufferSchemaWrapper(Schema<?> original) {
@@ -43,41 +44,29 @@ class ByteBufferSchemaWrapper implements Schema<ByteBuffer> {
 
     @Override
     public byte[] encode(ByteBuffer message) {
-        return getBytes(message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return original.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema<ByteBuffer> clone() {
-        return new ByteBufferSchemaWrapper(original);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuffer decode(byte[] bytes, byte[] schemaVersion) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String toString() {
-        return original.get().toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static byte[] getBytes(ByteBuffer buffer) {
-        int remaining = buffer.remaining();
-        if (buffer.hasArray() && buffer.arrayOffset() == 0) {
-            // do not copy data if the ByteBuffer is a simple wrapper over an array
-            byte[] array = buffer.array();
-            if (array.length == remaining) {
-                return array;
-            }
-        }
-        buffer.mark();
-        byte[] avroEncodedData = new byte[remaining];
-        buffer.get(avroEncodedData);
-        buffer.reset();
-        return avroEncodedData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

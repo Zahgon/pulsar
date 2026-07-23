@@ -38,21 +38,12 @@ public class MaxRequestSizeFilter implements Filter {
 
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
-
-        long size = request.getContentLengthLong();
-
-        if (size > maxSize || isChunked(request)) {
-            // Size it's either unknown or too large
-            HttpServletResponse httpResponse = (HttpServletResponse) response;
-            httpResponse.sendError(HttpServletResponse.SC_BAD_REQUEST, "Bad Request");
-        } else {
-            chain.doFilter(request, response);
-        }
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean isChunked(ServletRequest request) {
@@ -67,5 +58,6 @@ public class MaxRequestSizeFilter implements Filter {
 
     @Override
     public void destroy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

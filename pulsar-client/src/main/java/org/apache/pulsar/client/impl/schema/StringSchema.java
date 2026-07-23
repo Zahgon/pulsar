@@ -36,43 +36,37 @@ public class StringSchema extends AbstractSchema<String> {
     static final String CHARSET_KEY;
 
     private static final SchemaInfo DEFAULT_SCHEMA_INFO;
+
     private static final Charset DEFAULT_CHARSET;
+
     private static final StringSchema UTF8;
 
     static {
         // Ensure the ordering of the static initialization
         CHARSET_KEY = "__charset";
         DEFAULT_CHARSET = StandardCharsets.UTF_8;
-        DEFAULT_SCHEMA_INFO = SchemaInfoImpl.builder()
-                .name("String")
-                .type(SchemaType.STRING)
-                .schema(new byte[0]).build();
-
+        DEFAULT_SCHEMA_INFO = SchemaInfoImpl.builder().name("String").type(SchemaType.STRING).schema(new byte[0]).build();
         UTF8 = new StringSchema(StandardCharsets.UTF_8);
     }
 
     private static final FastThreadLocal<byte[]> tmpBuffer = new FastThreadLocal<byte[]>() {
+
         @Override
         protected byte[] initialValue() {
-            return new byte[1024];
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     public static StringSchema fromSchemaInfo(SchemaInfo schemaInfo) {
-        checkArgument(SchemaType.STRING == schemaInfo.getType(), "Not a string schema");
-        String charsetName = schemaInfo.getProperties().get(CHARSET_KEY);
-        if (null == charsetName) {
-            return UTF8;
-        } else {
-            return new StringSchema(Charset.forName(charsetName));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static StringSchema utf8() {
-        return UTF8;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final Charset charset;
+
     private final SchemaInfo schemaInfo;
 
     public StringSchema() {
@@ -84,47 +78,22 @@ public class StringSchema extends AbstractSchema<String> {
         this.charset = charset;
         Map<String, String> properties = new HashMap<>();
         properties.put(CHARSET_KEY, charset.name());
-        this.schemaInfo = SchemaInfoImpl.builder()
-                .name(DEFAULT_SCHEMA_INFO.getName())
-                .type(SchemaType.STRING)
-                .schema(DEFAULT_SCHEMA_INFO.getSchema())
-                .properties(properties)
-                .build();
+        this.schemaInfo = SchemaInfoImpl.builder().name(DEFAULT_SCHEMA_INFO.getName()).type(SchemaType.STRING).schema(DEFAULT_SCHEMA_INFO.getSchema()).properties(properties).build();
     }
 
     public byte[] encode(String message) {
-        if (null == message) {
-            return null;
-        } else {
-            return message.getBytes(charset);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String decode(byte[] bytes) {
-        if (null == bytes) {
-            return null;
-        } else {
-            return new String(bytes, charset);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String decode(ByteBuf byteBuf) {
-        if (null == byteBuf) {
-            return null;
-        } else {
-            int size = byteBuf.readableBytes();
-            byte[] bytes = tmpBuffer.get();
-            if (size > bytes.length) {
-                bytes = new byte[size * 2];
-                tmpBuffer.set(bytes);
-            }
-            byteBuf.getBytes(byteBuf.readerIndex(), bytes, 0, size);
-
-            return new String(bytes, 0, size, charset);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SchemaInfo getSchemaInfo() {
-        return schemaInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

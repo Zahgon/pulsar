@@ -52,240 +52,120 @@ import lombok.extern.slf4j.Slf4j;
  * </ul>
  */
 @Slf4j
-public class RateLimiter implements AutoCloseable{
+public class RateLimiter implements AutoCloseable {
+
     private final ScheduledExecutorService executorService;
+
     private long rateTime;
+
     private TimeUnit timeUnit;
+
     private final boolean externalExecutor;
+
     private ScheduledFuture<?> renewTask;
+
     private volatile long permits;
+
     private volatile long acquiredPermits;
+
     private boolean isClosed;
+
     // permitUpdate helps to update permit-rate at runtime
     private Supplier<Long> permitUpdater;
+
     private RateLimitFunction rateLimitFunction;
+
     private boolean isDispatchOrPrecisePublishRateLimiter;
 
     @Builder
-    RateLimiter(final ScheduledExecutorService scheduledExecutorService, final long permits, final long rateTime,
-            final TimeUnit timeUnit, Supplier<Long> permitUpdater, boolean isDispatchOrPrecisePublishRateLimiter,
-                       RateLimitFunction rateLimitFunction) {
+    RateLimiter(final ScheduledExecutorService scheduledExecutorService, final long permits, final long rateTime, final TimeUnit timeUnit, Supplier<Long> permitUpdater, boolean isDispatchOrPrecisePublishRateLimiter, RateLimitFunction rateLimitFunction) {
         checkArgument(permits > 0, "rate must be > 0");
         checkArgument(rateTime > 0, "Renew permit time must be > 0");
-
         this.rateTime = rateTime;
         this.timeUnit = timeUnit;
         this.permits = permits;
         this.permitUpdater = permitUpdater;
         this.isDispatchOrPrecisePublishRateLimiter = isDispatchOrPrecisePublishRateLimiter;
-
         if (scheduledExecutorService != null) {
             this.executorService = scheduledExecutorService;
             this.externalExecutor = true;
         } else {
-            final ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(1,
-                    new DefaultThreadFactory("pulsar-rate-limiter"));
+            final ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(1, new DefaultThreadFactory("pulsar-rate-limiter"));
             executor.setContinueExistingPeriodicTasksAfterShutdownPolicy(false);
             executor.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
             this.executorService = executor;
             this.externalExecutor = false;
         }
-
         this.rateLimitFunction = rateLimitFunction;
-
     }
 
     // default values for Lombok generated builder class
     public static class RateLimiterBuilder {
+
         private long rateTime = 1;
+
         private TimeUnit timeUnit = TimeUnit.SECONDS;
     }
 
     @Override
     public synchronized void close() {
-        if (!isClosed) {
-            if (!externalExecutor) {
-                executorService.shutdownNow();
-            }
-            if (renewTask != null) {
-                renewTask.cancel(false);
-            }
-            isClosed = true;
-            // If there is a ratelimit function registered, invoke it to unblock.
-            if (rateLimitFunction != null) {
-                rateLimitFunction.apply();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized boolean isClosed() {
-        return isClosed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Acquires the given number of permits from this {@code RateLimiter}, blocking until the request be granted.
-     *
-     * <p>This method is equivalent to {@code acquire(1)}.
-     */
     public synchronized void acquire() throws InterruptedException {
-        acquire(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Acquires the given number of permits from this {@code RateLimiter}, blocking until the request be granted.
-     *
-     * @param acquirePermit
-     *            the number of permits to acquire
-     */
     public synchronized void acquire(long acquirePermit) throws InterruptedException {
-        checkArgument(!isClosed(), "Rate limiter is already shutdown");
-        checkArgument(acquirePermit <= this.permits,
-                "acquiring permits must be less or equal than initialized rate =" + this.permits);
-
-        // lazy init and start task only once application start using it
-        if (renewTask == null) {
-            renewTask = createTask();
-        }
-
-        boolean canAcquire = false;
-        do {
-            canAcquire = acquirePermit < 0 || acquiredPermits < this.permits;
-            if (!canAcquire) {
-                wait();
-            } else {
-                acquiredPermits += acquirePermit;
-            }
-        } while (!canAcquire);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Acquires permits from this {@link RateLimiter} if it can be acquired immediately without delay.
-     *
-     * <p>This method is equivalent to {@code tryAcquire(1)}.
-     *
-     * @return {@code true} if the permits were acquired, {@code false} otherwise
-     */
     public synchronized boolean tryAcquire() {
-        return tryAcquire(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Acquires permits from this {@link RateLimiter} if it can be acquired immediately without delay.
-     *
-     * @param acquirePermit
-     *            the number of permits to acquire
-     * @return {@code true} if the permits were acquired, {@code false} otherwise
-     */
     public synchronized boolean tryAcquire(long acquirePermit) {
-        if (isClosed()) {
-            log.info("The current rate limiter is already shutdown, acquire permits directly.");
-            return true;
-        }
-        // lazy init and start task only once application start using it
-        if (renewTask == null) {
-            renewTask = createTask();
-        }
-
-        boolean canAcquire = acquirePermit < 0 || acquiredPermits < this.permits;
-        if (isDispatchOrPrecisePublishRateLimiter) {
-            // for dispatch rate limiter just add acquirePermit
-            acquiredPermits += acquirePermit;
-
-            // we want to back-pressure from the current state of the rateLimiter therefore we should check if there
-            // are any available premits again
-            canAcquire = acquirePermit < 0 || acquiredPermits < this.permits;
-        } else {
-            // acquired-permits can't be larger than the rate
-            if (acquirePermit + acquiredPermits > this.permits) {
-                return false;
-            }
-
-            if (canAcquire) {
-                acquiredPermits += acquirePermit;
-            }
-        }
-
-        return canAcquire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return available permits for this {@link RateLimiter}.
-     *
-     * @return returns 0 if permits is not available
-     */
     public long getAvailablePermits() {
-        return Math.max(0, this.permits - this.acquiredPermits);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets new rate by configuring new value for permits per configured rate-period.
-     *
-     * @param permits
-     */
     public synchronized void setRate(long permits) {
-        this.permits = permits;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets new rate with new permits and rate-time.
-     *
-     * @param permits
-     * @param rateTime
-     * @param timeUnit
-     * @param permitUpdaterByte
-     */
     public synchronized void setRate(long permits, long rateTime, TimeUnit timeUnit, Supplier<Long> permitUpdaterByte) {
-        if (renewTask != null) {
-            renewTask.cancel(false);
-        }
-        this.permits = permits;
-        this.rateTime = rateTime;
-        this.timeUnit = timeUnit;
-        this.permitUpdater = permitUpdaterByte;
-        this.renewTask = createTask();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns configured permit rate per pre-configured rate-period.
-     *
-     * @return rate
-     */
     public synchronized long getRate() {
-        return this.permits;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized long getRateTime() {
-        return this.rateTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized TimeUnit getRateTimeUnit() {
-        return this.timeUnit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ScheduledFuture<?> createTask() {
-        return executorService.scheduleAtFixedRate(catchingAndLoggingThrowables(this::renew), this.rateTime,
-                this.rateTime, this.timeUnit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     synchronized void renew() {
-        acquiredPermits = isDispatchOrPrecisePublishRateLimiter ? Math.max(0, acquiredPermits - permits) : 0;
-        if (permitUpdater != null) {
-            long newPermitRate = permitUpdater.get();
-            if (newPermitRate > 0) {
-                setRate(newPermitRate);
-            }
-        }
-        // release the back-pressure by applying the rateLimitFunction only when there are available permits
-        if (rateLimitFunction != null && this.getAvailablePermits() > 0) {
-            rateLimitFunction.apply();
-        }
-        notifyAll();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("rateTime", rateTime).add("permits", permits)
-                .add("acquiredPermits", acquiredPermits).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -30,16 +30,14 @@ import org.apache.pulsar.common.util.RestException;
 public final class RestUtils {
 
     public static ObjectNode createBaseMessage(String message) {
-        final ObjectMapper mapper = ObjectMapperFactory.getMapperWithIncludeAlways().getObjectMapper();
-        return mapper.createObjectNode().put("message", message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String createMessage(String message) {
-        return createBaseMessage(message).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void throwUnavailableException() {
-        throw new RestException(Response.Status.SERVICE_UNAVAILABLE,
-                "Function worker service is not done initializing. " + "Please try again in a little while.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

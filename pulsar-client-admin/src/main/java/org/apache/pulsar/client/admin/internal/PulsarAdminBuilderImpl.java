@@ -40,13 +40,14 @@ public class PulsarAdminBuilderImpl implements PulsarAdminBuilder {
     protected ClientConfigurationData conf;
 
     private ClassLoader clientBuilderClassLoader = null;
+
     private boolean acceptGzipCompression = true;
+
     private transient PulsarClientSharedResourcesImpl sharedResources;
 
     @Override
     public PulsarAdmin build() throws PulsarClientException {
-        return new PulsarAdminImpl(conf.getServiceUrl(), conf,
-                clientBuilderClassLoader, acceptGzipCompression, sharedResources);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarAdminBuilderImpl() {
@@ -60,60 +61,32 @@ public class PulsarAdminBuilderImpl implements PulsarAdminBuilder {
 
     @Override
     public PulsarAdminBuilder clone() {
-        PulsarAdminBuilderImpl pulsarAdminBuilder = new PulsarAdminBuilderImpl(conf.clone());
-        pulsarAdminBuilder.clientBuilderClassLoader = clientBuilderClassLoader;
-        pulsarAdminBuilder.acceptGzipCompression = acceptGzipCompression;
-        return pulsarAdminBuilder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder loadConf(Map<String, Object> config) {
-        conf = ConfigurationDataUtils.loadData(config, conf, ClientConfigurationData.class);
-        setAuthenticationFromPropsIfAvailable(conf);
-        if (config.containsKey("acceptGzipCompression")) {
-            Object acceptGzipCompressionObj = config.get("acceptGzipCompression");
-            if (acceptGzipCompressionObj instanceof Boolean) {
-                acceptGzipCompression = (Boolean) acceptGzipCompressionObj;
-            } else {
-                acceptGzipCompression = Boolean.parseBoolean(acceptGzipCompressionObj.toString());
-            }
-        }
-        // in ClientConfigurationData, the maxConnectionsPerHost maps to connectionsPerBroker
-        if (config.containsKey("maxConnectionsPerHost")) {
-            Object maxConnectionsPerHostObj = config.get("maxConnectionsPerHost");
-            if (maxConnectionsPerHostObj instanceof Integer) {
-                maxConnectionsPerHost((Integer) maxConnectionsPerHostObj);
-            } else {
-                maxConnectionsPerHost(Integer.parseInt(maxConnectionsPerHostObj.toString()));
-            }
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder serviceHttpUrl(String serviceHttpUrl) {
-        conf.setServiceUrl(serviceHttpUrl);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder authentication(Authentication authentication) {
-        conf.setAuthentication(authentication);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public PulsarAdminBuilder authentication(String authPluginClassName, Map<String, String> authParams)
-            throws UnsupportedAuthenticationException {
-        conf.setAuthentication(AuthenticationFactory.create(authPluginClassName, authParams));
-        return this;
+    public PulsarAdminBuilder authentication(String authPluginClassName, Map<String, String> authParams) throws UnsupportedAuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public PulsarAdminBuilder authentication(String authPluginClassName, String authParamsString)
-            throws UnsupportedAuthenticationException {
-        conf.setAuthentication(AuthenticationFactory.create(authPluginClassName, authParamsString));
-        return this;
+    public PulsarAdminBuilder authentication(String authPluginClassName, String authParamsString) throws UnsupportedAuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void setAuthenticationFromPropsIfAvailable(ClientConfigurationData clientConfig) {
@@ -136,170 +109,136 @@ public class PulsarAdminBuilderImpl implements PulsarAdminBuilder {
 
     @Override
     public PulsarAdminBuilder tlsKeyFilePath(String tlsKeyFilePath) {
-        conf.setTlsKeyFilePath(tlsKeyFilePath);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsCertificateFilePath(String tlsCertificateFilePath) {
-        conf.setTlsCertificateFilePath(tlsCertificateFilePath);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsTrustCertsFilePath(String tlsTrustCertsFilePath) {
-        conf.setTlsTrustCertsFilePath(tlsTrustCertsFilePath);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder allowTlsInsecureConnection(boolean allowTlsInsecureConnection) {
-        conf.setTlsAllowInsecureConnection(allowTlsInsecureConnection);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder enableTlsHostnameVerification(boolean enableTlsHostnameVerification) {
-        conf.setTlsHostnameVerificationEnable(enableTlsHostnameVerification);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder useKeyStoreTls(boolean useKeyStoreTls) {
-        conf.setUseKeyStoreTls(useKeyStoreTls);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder sslProvider(String sslProvider) {
-        conf.setSslProvider(sslProvider);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsKeyStoreType(String tlsKeyStoreType) {
-        conf.setTlsKeyStoreType(tlsKeyStoreType);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsKeyStorePath(String tlsTrustStorePath) {
-        conf.setTlsKeyStorePath(tlsTrustStorePath);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsKeyStorePassword(String tlsKeyStorePassword) {
-        conf.setTlsKeyStorePassword(tlsKeyStorePassword);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsTrustStoreType(String tlsTrustStoreType) {
-        conf.setTlsTrustStoreType(tlsTrustStoreType);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsTrustStorePath(String tlsTrustStorePath) {
-        conf.setTlsTrustStorePath(tlsTrustStorePath);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsTrustStorePassword(String tlsTrustStorePassword) {
-        conf.setTlsTrustStorePassword(tlsTrustStorePassword);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsCiphers(Set<String> tlsCiphers) {
-        conf.setTlsCiphers(tlsCiphers);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder sslFactoryPlugin(String sslFactoryPlugin) {
-        if (StringUtils.isNotBlank(sslFactoryPlugin)) {
-            conf.setSslFactoryPlugin(sslFactoryPlugin);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder sslFactoryPluginParams(String sslFactoryPluginParams) {
-        conf.setSslFactoryPluginParams(sslFactoryPluginParams);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder tlsProtocols(Set<String> tlsProtocols) {
-        conf.setTlsProtocols(tlsProtocols);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder connectionTimeout(int connectionTimeout, TimeUnit connectionTimeoutUnit) {
-        this.conf.setConnectionTimeoutMs((int) connectionTimeoutUnit.toMillis(connectionTimeout));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder readTimeout(int readTimeout, TimeUnit readTimeoutUnit) {
-        this.conf.setReadTimeoutMs((int) readTimeoutUnit.toMillis(readTimeout));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder requestTimeout(int requestTimeout, TimeUnit requestTimeoutUnit) {
-        this.conf.setRequestTimeoutMs((int) requestTimeoutUnit.toMillis(requestTimeout));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder autoCertRefreshTime(int autoCertRefreshTime, TimeUnit autoCertRefreshTimeUnit) {
-        this.conf.setAutoCertRefreshSeconds((int) autoCertRefreshTimeUnit.toSeconds(autoCertRefreshTime));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder setContextClassLoader(ClassLoader clientBuilderClassLoader) {
-        this.clientBuilderClassLoader = clientBuilderClassLoader;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder acceptGzipCompression(boolean acceptGzipCompression) {
-        this.acceptGzipCompression = acceptGzipCompression;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder maxConnectionsPerHost(int maxConnectionsPerHost) {
-        // reuse the same configuration as the client, however for the admin client, the connection
-        // is usually established to a cluster address and not to a broker address
-        this.conf.setConnectionsPerBroker(maxConnectionsPerHost);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder connectionMaxIdleSeconds(int connectionMaxIdleSeconds) {
-        this.conf.setConnectionMaxIdleSeconds(connectionMaxIdleSeconds);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder description(String description) {
-        if (description != null && description.length() > 64) {
-            throw new IllegalArgumentException("description should be at most 64 characters");
-        }
-        this.conf.setDescription(description);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarAdminBuilder sharedResources(PulsarClientSharedResources sharedResources) {
-        this.sharedResources = (PulsarClientSharedResourcesImpl) sharedResources;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

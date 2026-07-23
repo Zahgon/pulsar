@@ -38,13 +38,16 @@ import org.slf4j.LoggerFactory;
 public class ManagedLedgerOfflineBacklog {
 
     private final byte[] password;
+
     private final BookKeeper.DigestType digestType;
+
     private static final int META_READ_TIMEOUT_SECONDS = 60;
+
     private final boolean accurate;
+
     private final String brokerName;
 
-    public ManagedLedgerOfflineBacklog(DigestType digestType, byte[] password, String brokerName,
-            boolean accurate) {
+    public ManagedLedgerOfflineBacklog(DigestType digestType, byte[] password, String brokerName, boolean accurate) {
         this.digestType = BookKeeper.DigestType.fromApiDigestType(digestType);
         this.password = password;
         this.accurate = accurate;
@@ -52,13 +55,11 @@ public class ManagedLedgerOfflineBacklog {
     }
 
     // need a better way than to duplicate the functionality below from ML
-    private long getNumberOfEntries(Range<Position> range,
-            NavigableMap<Long, ManagedLedgerInfo.LedgerInfo> ledgers) {
+    private long getNumberOfEntries(Range<Position> range, NavigableMap<Long, ManagedLedgerInfo.LedgerInfo> ledgers) {
         Position fromPosition = range.lowerEndpoint();
         boolean fromIncluded = range.lowerBoundType() == BoundType.CLOSED;
         Position toPosition = range.upperEndpoint();
         boolean toIncluded = range.upperBoundType() == BoundType.CLOSED;
-
         if (fromPosition.getLedgerId() == toPosition.getLedgerId()) {
             // If the 2 positions are in the same ledger
             long count = toPosition.getEntryId() - fromPosition.getEntryId() - 1;
@@ -71,46 +72,26 @@ public class ManagedLedgerOfflineBacklog {
             // 1. Add the entries in the ledger pointed by toPosition
             count += toPosition.getEntryId();
             count += toIncluded ? 1 : 0;
-
             // 2. Add the entries in the ledger pointed by fromPosition
             ManagedLedgerInfo.LedgerInfo li = ledgers.get(fromPosition.getLedgerId());
             if (li != null) {
                 count += li.getEntries() - (fromPosition.getEntryId() + 1);
                 count += fromIncluded ? 1 : 0;
             }
-
             // 3. Add the whole ledgers entries in between
-            for (ManagedLedgerInfo.LedgerInfo ls : ledgers
-                    .subMap(fromPosition.getLedgerId(), false, toPosition.getLedgerId(), false).values()) {
+            for (ManagedLedgerInfo.LedgerInfo ls : ledgers.subMap(fromPosition.getLedgerId(), false, toPosition.getLedgerId(), false).values()) {
                 count += ls.getEntries();
             }
-
             return count;
         }
     }
 
-    public PersistentOfflineTopicStats getEstimatedUnloadedTopicBacklog(ManagedLedgerFactory factory,
-            String managedLedgerName) throws Exception {
-        return estimateUnloadedTopicBacklog(factory, TopicName.get("persistent://" + managedLedgerName));
+    public PersistentOfflineTopicStats getEstimatedUnloadedTopicBacklog(ManagedLedgerFactory factory, String managedLedgerName) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public PersistentOfflineTopicStats estimateUnloadedTopicBacklog(ManagedLedgerFactory factory,
-                                                                    TopicName topicName) throws Exception {
-        String managedLedgerName = topicName.getPersistenceNamingEncoding();
-        final PersistentOfflineTopicStats offlineTopicStats = new PersistentOfflineTopicStats(managedLedgerName,
-                brokerName);
-        if (factory instanceof ManagedLedgerFactoryImpl) {
-            List<Object> ctx = new ArrayList<>();
-            ctx.add(digestType);
-            ctx.add(password);
-            factory.estimateUnloadedTopicBacklog(offlineTopicStats, topicName, accurate, ctx);
-        } else {
-            Object ctx = null;
-            factory.estimateUnloadedTopicBacklog(offlineTopicStats, topicName, accurate, ctx);
-        }
-
-
-        return offlineTopicStats;
+    public PersistentOfflineTopicStats estimateUnloadedTopicBacklog(ManagedLedgerFactory factory, TopicName topicName) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(ManagedLedgerOfflineBacklog.class);

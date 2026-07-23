@@ -31,53 +31,43 @@ import org.apache.bookkeeper.mledger.proto.ManagedLedgerInfo;
 @Slf4j
 public class ReadOnlyCursorImpl extends ManagedCursorImpl implements ReadOnlyCursor {
 
-    public ReadOnlyCursorImpl(BookKeeper bookkeeper, ManagedLedgerImpl ledger,
-                              Position startPosition, String cursorName) {
+    public ReadOnlyCursorImpl(BookKeeper bookkeeper, ManagedLedgerImpl ledger, Position startPosition, String cursorName) {
         super(bookkeeper, ledger, cursorName);
-
         if (startPosition.equals(PositionFactory.EARLIEST)) {
             readPosition = ledger.getFirstPosition().getNext();
         } else {
             readPosition = startPosition;
         }
         ledger.onCursorReadPositionUpdated(this, readPosition);
-
         if (ledger.getLastPosition().compareTo(readPosition) <= 0) {
             messagesConsumedCounter = 0;
         } else {
             messagesConsumedCounter = -getNumberOfEntries(Range.closed(readPosition, ledger.getLastPosition()));
         }
-
         this.state = State.NoLedger;
     }
 
     @Override
     public void skipEntries(int numEntriesToSkip) {
-        log.info("[{}] Skipping {} entries on read-only cursor {}", ledger.getName(), numEntriesToSkip, getName());
-        Position updatedReadPosition = READ_POSITION_UPDATER.updateAndGet(this, lastRead ->
-                ledger.getPositionAfterN(lastRead, numEntriesToSkip, PositionBound.startIncluded).getNext());
-        ledger.onCursorReadPositionUpdated(this, updatedReadPosition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncClose(final AsyncCallbacks.CloseCallback callback, final Object ctx) {
-        state = State.Closed;
-        closeWaitingCursor();
-        setInactive();
-        callback.closeComplete(ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ManagedLedgerInfo.LedgerInfo getCurrentLedgerInfo() {
-        return this.ledger.getLedgersInfo().get(this.readPosition.getLedgerId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfEntries(Range<Position> range) {
-        return this.ledger.getNumberOfEntries(range);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isMessageDeleted(Position position) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

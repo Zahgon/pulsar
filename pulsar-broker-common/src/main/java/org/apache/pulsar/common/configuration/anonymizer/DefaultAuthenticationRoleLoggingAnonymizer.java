@@ -50,18 +50,18 @@ import static org.apache.pulsar.common.configuration.anonymizer.DefaultRoleAnony
  * - hash:MD5: Hashes the role using the MD5 algorithm and prefixes it with "MD5:"
  */
 public final class DefaultAuthenticationRoleLoggingAnonymizer {
-   private static DefaultRoleAnonymizerType anonymizerType = NONE;
 
-   public DefaultAuthenticationRoleLoggingAnonymizer(String authenticationRoleLoggingAnonymizer) {
-      if (authenticationRoleLoggingAnonymizer.startsWith("hash:")) {
-         anonymizerType = DefaultRoleAnonymizerType.valueOf(authenticationRoleLoggingAnonymizer
-                 .substring("hash:".length()).toUpperCase());
-      } else {
-         anonymizerType = DefaultRoleAnonymizerType.valueOf(authenticationRoleLoggingAnonymizer);
-      }
-   }
+    private static DefaultRoleAnonymizerType anonymizerType = NONE;
 
-   public String anonymize(String role) {
-      return anonymizerType.anonymize(role);
-   }
+    public DefaultAuthenticationRoleLoggingAnonymizer(String authenticationRoleLoggingAnonymizer) {
+        if (authenticationRoleLoggingAnonymizer.startsWith("hash:")) {
+            anonymizerType = DefaultRoleAnonymizerType.valueOf(authenticationRoleLoggingAnonymizer.substring("hash:".length()).toUpperCase());
+        } else {
+            anonymizerType = DefaultRoleAnonymizerType.valueOf(authenticationRoleLoggingAnonymizer);
+        }
+    }
+
+    public String anonymize(String role) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

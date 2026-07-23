@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.loadbalance.extensions.channel;
 
 import static org.apache.pulsar.broker.loadbalance.extensions.channel.ServiceUnitState.StorageType.MetadataStore;
@@ -41,8 +40,11 @@ import org.apache.pulsar.metadata.tableview.impl.MetadataStoreTableViewImpl;
 
 @Slf4j
 public class ServiceUnitStateMetadataStoreTableViewImpl extends ServiceUnitStateTableViewBase {
+
     public static final String PATH_PREFIX = "/service_unit_state";
+
     private static final String VALID_PATH_REG_EX = "^\\/service_unit_state\\/.*\\/0x[0-9a-fA-F]{8}_0x[0-9a-fA-F]{8}$";
+
     private static final Pattern VALID_PATH_PATTERN;
 
     static {
@@ -53,70 +55,31 @@ public class ServiceUnitStateMetadataStoreTableViewImpl extends ServiceUnitState
             throw new IllegalArgumentException(error);
         }
     }
+
     private ServiceUnitStateDataConflictResolver conflictResolver;
+
     private volatile MetadataStoreTableView<ServiceUnitStateData> tableview;
 
     @Override
-    public void start(PulsarService pulsar,
-                      BiConsumer<String, ServiceUnitStateData> tailItemListener,
-                      BiConsumer<String, ServiceUnitStateData> existingItemListener,
-                      BiConsumer<String, ServiceUnitStateData> outdatedItemListeners)
-            throws MetadataStoreException {
-        init(pulsar);
-        conflictResolver = new ServiceUnitStateDataConflictResolver();
-        conflictResolver.setStorageType(MetadataStore);
-        if (!(pulsar.getLocalMetadataStore() instanceof MetadataStoreExtended)
-            && !MetadataSessionExpiredPolicy.shutdown.equals(pulsar.getConfig().getZookeeperSessionExpiredPolicy())) {
-            String errorMsg = String.format("Your current metadata store [%s] does not support the registration of "
-                    + "session event listeners. Please set \"zookeeperSessionExpiredPolicy\" to \"shutdown\";"
-                    + " otherwise, you will encounter the issue that messages lost because of conflicted topic loading",
-                    pulsar.getLocalMetadataStore().getClass().getName());
-            log.warn(errorMsg);
-        }
-        tableview = new MetadataStoreTableViewImpl<>(ServiceUnitStateData.class,
-                pulsar.getBrokerId(),
-                pulsar.getLocalMetadataStore(),
-                PATH_PREFIX,
-                this::resolveConflict,
-                this::validateServiceUnitPath,
-                List.of(this::updateOwnedServiceUnits, tailItemListener),
-                List.of(this::updateOwnedServiceUnits, existingItemListener),
-                List.of(this::invalidateOwnedServiceUnits, outdatedItemListeners),
-                true,
-                TimeUnit.SECONDS.toMillis(pulsar.getConfiguration().getMetadataStoreOperationTimeoutSeconds()),
-                t -> handleTableViewShutDownEvent(t)
-        );
-        tableview.start();
-
+    public void start(PulsarService pulsar, BiConsumer<String, ServiceUnitStateData> tailItemListener, BiConsumer<String, ServiceUnitStateData> existingItemListener, BiConsumer<String, ServiceUnitStateData> outdatedItemListeners) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void handleTableViewShutDownEvent(Throwable throwable) {
-        log.error("The component of load-balance, which named metadata store table view has shutdown. This Broker can"
-                    + " not work anymore, start tp shutdow,");
-        pulsar.shutdownNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean resolveConflict(ServiceUnitStateData prev, ServiceUnitStateData cur) {
-        return !conflictResolver.shouldKeepLeft(prev, cur);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     protected boolean validateServiceUnitPath(String path) {
-        try {
-            var matcher = VALID_PATH_PATTERN.matcher(path);
-            return matcher.matches();
-        } catch (Exception e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public void close() throws IOException {
-        if (tableview != null) {
-            tableview = null;
-            log.info("Successfully closed the channel tableview.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isValidState() {
@@ -128,54 +91,31 @@ public class ServiceUnitStateMetadataStoreTableViewImpl extends ServiceUnitState
 
     @Override
     public ServiceUnitStateData get(String key) {
-        if (!isValidState()) {
-            throw new IllegalStateException(INVALID_STATE_ERROR_MSG);
-        }
-        return tableview.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> put(String key, @NonNull ServiceUnitStateData value) {
-        if (!isValidState()) {
-            return CompletableFuture.failedFuture(new IllegalStateException(INVALID_STATE_ERROR_MSG));
-        }
-        return tableview.put(key, value).exceptionally(e -> {
-            if (e.getCause() instanceof MetadataStoreTableView.ConflictException) {
-                return null;
-            }
-            throw FutureUtil.wrapToCompletionException(e);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flush(long waitDurationInMillis) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isMetadataStoreBased() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> delete(String key) {
-        if (!isValidState()) {
-            return CompletableFuture.failedFuture(new IllegalStateException(INVALID_STATE_ERROR_MSG));
-        }
-        return tableview.delete(key).exceptionally(e -> {
-            if (e.getCause() instanceof MetadataStoreException.NotFoundException) {
-                return null;
-            }
-            throw FutureUtil.wrapToCompletionException(e);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public Set<Map.Entry<String, ServiceUnitStateData>> entrySet() {
-        if (!isValidState()) {
-            throw new IllegalStateException(INVALID_STATE_ERROR_MSG);
-        }
-        return tableview.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

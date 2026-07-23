@@ -27,10 +27,13 @@ import lombok.Data;
  */
 @Data
 public class SinkStatus {
+
     // The total number of sink instances that ought to be running
     public int numInstances;
+
     // The number of source instances that are actually running
     public int numRunning;
+
     public List<SinkInstanceStatus> instances = new LinkedList<>();
 
     /**
@@ -38,7 +41,9 @@ public class SinkStatus {
      */
     @Data
     public static class SinkInstanceStatus {
+
         public int instanceId;
+
         public SinkInstanceStatusData status;
 
         /**
@@ -46,6 +51,7 @@ public class SinkStatus {
          */
         @Data
         public static class SinkInstanceStatusData {
+
             // Is this instance running?
             public boolean running;
 
@@ -81,7 +87,6 @@ public class SinkStatus {
     }
 
     public void addInstance(SinkInstanceStatus sinkInstanceStatus) {
-        instances.add(sinkInstanceStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -36,6 +36,7 @@ import picocli.CommandLine.Parameters;
 
 @Command(description = "Operations about schemas")
 public class CmdSchemas extends CmdBase {
+
     private static final ObjectMapper MAPPER = ObjectMapperFactory.create();
 
     public CmdSchemas(Supplier<PulsarAdmin> admin) {
@@ -50,66 +51,52 @@ public class CmdSchemas extends CmdBase {
 
     @Command(description = "Get the schema for a topic")
     private class GetSchema extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = {"-v", "--version"}, description = "version", required = false)
+        @Option(names = { "-v", "--version" }, description = "version", required = false)
         private Long version;
 
-        @Option(names = {"-a", "--all-version"}, description = "all version", required = false)
+        @Option(names = { "-a", "--all-version" }, description = "all version", required = false)
         private boolean all = false;
 
         @Override
         void run() throws Exception {
-            String topic = validateTopicName(topicName);
-            if (version != null && all) {
-                throw new ParameterException("Only one or neither of --version and --all-version can be specified.");
-            }
-            if (version == null && !all) {
-                System.out.println(getAdmin().schemas().getSchemaInfoWithVersion(topic));
-            } else if (!all) {
-                if (version < 0) {
-                    throw new ParameterException("Option --version must be greater than 0, but found " + version);
-                }
-                System.out.println(getAdmin().schemas().getSchemaInfo(topic, version));
-            } else {
-                print(getAdmin().schemas().getAllSchemas(topic));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the schema for a topic")
     private class GetSchemaMetadata extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws Exception {
-            String topic = validateTopicName(topicName);
-            print(getAdmin().schemas().getSchemaMetadata(topic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Delete all versions schema of a topic")
     private class DeleteSchema extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-f",
-                "--force" }, description = "whether to delete schema completely. If true, delete "
-                + "all resources (including metastore and ledger), otherwise only do a mark deletion"
-                + " and not remove any resources indeed")
+        @Option(names = { "-f", "--force" }, description = "whether to delete schema completely. If true, delete " + "all resources (including metastore and ledger), otherwise only do a mark deletion" + " and not remove any resources indeed")
         private boolean force = false;
 
         @Override
         void run() throws Exception {
-            String topic = validateTopicName(topicName);
-            getAdmin().schemas().deleteSchema(topic, force);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Update the schema for a topic")
     private class UploadSchema extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
@@ -118,26 +105,13 @@ public class CmdSchemas extends CmdBase {
 
         @Override
         void run() throws Exception {
-            String topic = validateTopicName(topicName);
-            Path schemaPath = Path.of(schemaFileName);
-            File schemaFile = schemaPath.toFile();
-            if (!schemaFile.exists()) {
-                final StringBuilder sb = new StringBuilder();
-                sb.append("Schema file ").append(schemaPath).append(" is not found.");
-                if (!schemaPath.isAbsolute()) {
-                    sb.append(" Relative path ").append(schemaPath)
-                            .append(" is resolved to ").append(schemaPath.toAbsolutePath())
-                            .append(". Try to use absolute path if the relative one resolved wrongly.");
-                }
-                throw new FileNotFoundException(sb.toString());
-            }
-            PostSchemaPayload input = MAPPER.readValue(schemaFile, PostSchemaPayload.class);
-            getAdmin().schemas().createSchema(topic, input);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Provide the schema via a topic")
     private class ExtractSchema extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
@@ -150,50 +124,21 @@ public class CmdSchemas extends CmdBase {
         @Option(names = { "-c", "--classname" }, description = "class name of pojo", required = true)
         private String className;
 
-        @Option(names = {"-a", "--always-allow-null"}, arity = "1",
-                   description = "set schema whether always allow null or not")
+        @Option(names = { "-a", "--always-allow-null" }, arity = "1", description = "set schema whether always allow null or not")
         private boolean alwaysAllowNull = true;
 
-        @Option(names = { "-n", "--dry-run"},
-                   description = "dost not apply to schema registry, just prints the post schema payload")
+        @Option(names = { "-n", "--dry-run" }, description = "dost not apply to schema registry, just prints the post schema payload")
         private boolean dryRun = false;
 
         @Override
         void run() throws Exception {
-            String topic = validateTopicName(topicName);
-
-            File file  = new File(jarFilePath);
-            ClassLoader cl = new URLClassLoader(new URL[]{ file.toURI().toURL() });
-            Class cls = cl.loadClass(className);
-
-            PostSchemaPayload input = new PostSchemaPayload();
-            SchemaDefinition<Object> schemaDefinition =
-                    SchemaDefinition.builder()
-                                    .withPojo(cls)
-                                    .withAlwaysAllowNull(alwaysAllowNull)
-                                    .build();
-            if (type.equalsIgnoreCase("avro")) {
-                input.setType("AVRO");
-                input.setSchema(SchemaExtractor.getAvroSchemaInfo(schemaDefinition));
-            } else if (type.equalsIgnoreCase("json")){
-                input.setType("JSON");
-                input.setSchema(SchemaExtractor.getJsonSchemaInfo(schemaDefinition));
-            } else {
-                throw new ParameterException("Invalid schema type " + type + ". Valid options are: avro, json");
-            }
-            input.setProperties(schemaDefinition.getProperties());
-            if (dryRun) {
-                System.out.println(topic);
-                System.out.println(MAPPER.writerWithDefaultPrettyPrinter()
-                                         .writeValueAsString(input));
-            } else {
-                getAdmin().schemas().createSchema(topic, input);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Test schema compatibility")
     private class TestCompatibility extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
@@ -202,10 +147,7 @@ public class CmdSchemas extends CmdBase {
 
         @Override
         void run() throws Exception {
-            String topic = validateTopicName(topicName);
-            PostSchemaPayload input = MAPPER.readValue(new File(schemaFileName), PostSchemaPayload.class);
-            getAdmin().schemas().testCompatibility(topic, input);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

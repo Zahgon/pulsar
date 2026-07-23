@@ -28,37 +28,27 @@ import org.apache.pulsar.io.netty.server.NettyServer;
 /**
  * A simple Netty Source connector to listen for incoming messages and write to user-defined Pulsar topic.
  */
-@Connector(
-    name = "netty",
-    type = IOType.SOURCE,
-    help = "A simple Netty Source connector to listen for incoming messages and write to user-defined Pulsar topic",
-    configClass = NettySourceConfig.class)
+@Connector(name = "netty", type = IOType.SOURCE, help = "A simple Netty Source connector to listen for incoming messages and write to user-defined Pulsar topic", configClass = NettySourceConfig.class)
 public class NettySource extends PushSource<byte[]> {
 
     private NettyServer nettyServer;
+
     private Thread thread;
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        NettySourceConfig nettySourceConfig = NettySourceConfig.load(config);
-        if (nettySourceConfig.getType() == null
-                || nettySourceConfig.getHost() == null
-                || nettySourceConfig.getPort() <= 0) {
-            throw new IllegalArgumentException("Required property not set.");
-        }
-
-        thread = new Thread(new PulsarServerRunnable(nettySourceConfig, this));
-        thread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        nettyServer.shutdownGracefully();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class PulsarServerRunnable implements Runnable {
 
         private NettySourceConfig nettySourceConfig;
+
         private NettySource nettySource;
 
         public PulsarServerRunnable(NettySourceConfig nettySourceConfig, NettySource nettySource) {
@@ -68,16 +58,7 @@ public class NettySource extends PushSource<byte[]> {
 
         @Override
         public void run() {
-            nettyServer = new NettyServer.Builder()
-                    .setType(NettyServer.Type.valueOf(nettySourceConfig.getType().toUpperCase()))
-                    .setHost(nettySourceConfig.getHost())
-                    .setPort(nettySourceConfig.getPort())
-                    .setNumberOfThreads(nettySourceConfig.getNumberOfThreads())
-                    .setNettySource(nettySource)
-                    .build();
-
-            nettyServer.run();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

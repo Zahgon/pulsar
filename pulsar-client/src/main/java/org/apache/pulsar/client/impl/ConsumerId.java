@@ -22,7 +22,9 @@ import com.google.common.collect.ComparisonChain;
 import java.util.Objects;
 
 public class ConsumerId implements Comparable<ConsumerId> {
+
     private final String topic;
+
     private final String subscription;
 
     public ConsumerId(String topic, String subscription) {
@@ -31,31 +33,25 @@ public class ConsumerId implements Comparable<ConsumerId> {
     }
 
     public String getTopic() {
-        return topic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getSubscription() {
-        return subscription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(topic, subscription);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof ConsumerId) {
-            ConsumerId other = (ConsumerId) obj;
-            return Objects.equals(this.topic, other.topic) && Objects.equals(this.subscription, other.subscription);
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(ConsumerId o) {
-        return ComparisonChain.start().compare(this.topic, o.topic).compare(this.subscription, o.subscription).result();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

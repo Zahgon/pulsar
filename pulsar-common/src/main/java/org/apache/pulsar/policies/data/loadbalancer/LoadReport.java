@@ -35,28 +35,47 @@ import org.apache.pulsar.policies.data.loadbalancer.SystemResourceUsage.Resource
  */
 @JsonDeserialize(as = LoadReport.class)
 public class LoadReport implements LoadManagerReport {
+
     private String name;
+
     private String brokerVersionString;
 
     private final String webServiceUrl;
+
     private final String webServiceUrlTls;
+
     private final String pulsarServiceUrl;
+
     private final String pulsarServiceUrlTls;
+
     private boolean persistentTopicsEnabled = true;
+
     private boolean nonPersistentTopicsEnabled = true;
 
     private boolean isUnderLoaded;
+
     private boolean isOverLoaded;
+
     private long timestamp;
+
     private double msgRateIn;
+
     private double msgRateOut;
+
     private long numTopics;
+
     private int numConsumers;
+
     private int numProducers;
+
     private int numBundles;
+
     private Map<String, String> protocols;
+
     private String loadManagerClassName;
+
     private long startTimestamp;
+
     // This place-holder requires to identify correct LoadManagerReport type while deserializing
     @SuppressWarnings("checkstyle:ConstantName")
     public static final String loadReportType = LoadReport.class.getSimpleName();
@@ -65,8 +84,7 @@ public class LoadReport implements LoadManagerReport {
         this(null, null, null, null);
     }
 
-    public LoadReport(String webServiceUrl, String webServiceUrlTls, String pulsarServiceUrl,
-            String pulsarServiceUrlTls) {
+    public LoadReport(String webServiceUrl, String webServiceUrlTls, String pulsarServiceUrl, String pulsarServiceUrlTls) {
         this.webServiceUrl = webServiceUrl;
         this.webServiceUrlTls = webServiceUrlTls;
         this.pulsarServiceUrl = pulsarServiceUrl;
@@ -97,401 +115,349 @@ public class LoadReport implements LoadManagerReport {
     private Set<String> bundleLosses;
 
     private double allocatedCPU;
+
     private double allocatedMemory;
+
     private double allocatedBandwidthIn;
+
     private double allocatedBandwidthOut;
+
     private double allocatedMsgRateIn;
+
     private double allocatedMsgRateOut;
 
     private double preAllocatedCPU;
+
     private double preAllocatedMemory;
+
     private double preAllocatedBandwidthIn;
+
     private double preAllocatedBandwidthOut;
+
     private double preAllocatedMsgRateIn;
+
     private double preAllocatedMsgRateOut;
 
     public void setBundleStats(Map<String, NamespaceBundleStats> stats) {
-        bundleStats = (stats == null) ? null : new HashMap<String, NamespaceBundleStats>(stats);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, NamespaceBundleStats> getBundleStats() {
-        return bundleStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setName(String brokerName) {
-        this.name = brokerName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SystemResourceUsage getSystemResourceUsage() {
-        return systemResourceUsage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setSystemResourceUsage(SystemResourceUsage systemResourceUsage) {
-        this.systemResourceUsage = systemResourceUsage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isUnderLoaded() {
-        return isUnderLoaded;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setUnderLoaded(boolean isUnderLoaded) {
-        this.isUnderLoaded = isUnderLoaded;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isOverLoaded() {
-        return isOverLoaded;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public ResourceType getBottleneckResourceType() {
-        ResourceType type = ResourceType.CPU;
-        double maxUsage = systemResourceUsage.cpu.percentUsage();
-        if (systemResourceUsage.memory.percentUsage() > maxUsage) {
-            maxUsage = systemResourceUsage.memory.percentUsage();
-            type = ResourceType.Memory;
-        }
-
-        if (systemResourceUsage.bandwidthIn.percentUsage() > maxUsage) {
-            maxUsage = systemResourceUsage.bandwidthIn.percentUsage();
-            type = ResourceType.BandwidthIn;
-        }
-
-        if (systemResourceUsage.bandwidthOut.percentUsage() > maxUsage) {
-            maxUsage = systemResourceUsage.bandwidthOut.percentUsage();
-            type = ResourceType.BandwidthOut;
-        }
-
-        return type;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOverLoaded(boolean isOverLoaded) {
-        this.isOverLoaded = isOverLoaded;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTimestamp() {
-        return timestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTimestamp(long timestamp) {
-        this.timestamp = timestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgRateIn() {
-        msgRateIn = 0.0;
-        if (this.bundleStats != null) {
-            this.bundleStats.forEach((bundle, stats) -> {
-                msgRateIn += stats.msgRateIn;
-            });
-        }
-        return msgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgRateOut() {
-        msgRateOut = 0.0;
-        if (this.bundleStats != null) {
-            this.bundleStats.forEach((bundle, stats) -> {
-                msgRateOut += stats.msgRateOut;
-            });
-        }
-        return msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getLoadReportType() {
-        return loadReportType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumTopics() {
-        numTopics = 0;
-        if (this.bundleStats != null) {
-            this.bundleStats.forEach((bundle, stats) -> {
-                numTopics += stats.topics;
-            });
-        }
-        return numTopics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumConsumers() {
-        numConsumers = 0;
-        if (this.bundleStats != null) {
-            for (Map.Entry<String, NamespaceBundleStats> entry : this.bundleStats.entrySet()) {
-                numConsumers = numConsumers + entry.getValue().consumerCount;
-            }
-        }
-        return numConsumers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumProducers() {
-        numProducers = 0;
-        if (this.bundleStats != null) {
-            for (Map.Entry<String, NamespaceBundleStats> entry : this.bundleStats.entrySet()) {
-                numProducers = numProducers + entry.getValue().producerCount;
-            }
-        }
-        return numProducers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumBundles() {
-        numBundles = 0;
-        if (this.bundleStats != null) {
-            numBundles = this.bundleStats.size();
-        }
-        return numBundles;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public Set<String> getBundles() {
-        if (this.bundleStats != null) {
-            return new HashSet<String>(this.bundleStats.keySet());
-        } else {
-            return new HashSet<String>();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public TreeMap<String, NamespaceBundleStats> getSortedBundleStats(ResourceType resType) {
-        if (bundleStats == null) {
-            return null;
-        }
-
-        NamespaceBundleStatsComparator nsc = new NamespaceBundleStatsComparator(bundleStats, resType);
-        TreeMap<String, NamespaceBundleStats> sortedBundleStats = new TreeMap<>(nsc);
-        sortedBundleStats.putAll(bundleStats);
-        return sortedBundleStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<String> getBundleGains() {
-        return bundleGains;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBundleGains(Set<String> bundleGains) {
-        this.bundleGains = bundleGains;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<String> getBundleLosses() {
-        return bundleLosses;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBundleLosses(Set<String> bundleLosses) {
-        this.bundleLosses = bundleLosses;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getAllocatedCPU() {
-        return allocatedCPU;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAllocatedCPU(double allocatedCPU) {
-        this.allocatedCPU = allocatedCPU;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getAllocatedMemory() {
-        return allocatedMemory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAllocatedMemory(double allocatedMemory) {
-        this.allocatedMemory = allocatedMemory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getAllocatedBandwidthIn() {
-        return allocatedBandwidthIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAllocatedBandwidthIn(double allocatedBandwidthIn) {
-        this.allocatedBandwidthIn = allocatedBandwidthIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getAllocatedBandwidthOut() {
-        return allocatedBandwidthOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAllocatedBandwidthOut(double allocatedBandwidthOut) {
-        this.allocatedBandwidthOut = allocatedBandwidthOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getAllocatedMsgRateIn() {
-        return allocatedMsgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAllocatedMsgRateIn(double allocatedMsgRateIn) {
-        this.allocatedMsgRateIn = allocatedMsgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getAllocatedMsgRateOut() {
-        return allocatedMsgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAllocatedMsgRateOut(double allocatedMsgRateOut) {
-        this.allocatedMsgRateOut = allocatedMsgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getPreAllocatedCPU() {
-        return preAllocatedCPU;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPreAllocatedCPU(double preAllocatedCPU) {
-        this.preAllocatedCPU = preAllocatedCPU;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getPreAllocatedMemory() {
-        return preAllocatedMemory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPreAllocatedMemory(double preAllocatedMemory) {
-        this.preAllocatedMemory = preAllocatedMemory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getPreAllocatedBandwidthIn() {
-        return preAllocatedBandwidthIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPreAllocatedBandwidthIn(double preAllocatedBandwidthIn) {
-        this.preAllocatedBandwidthIn = preAllocatedBandwidthIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getPreAllocatedBandwidthOut() {
-        return preAllocatedBandwidthOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPreAllocatedBandwidthOut(double preAllocatedBandwidthOut) {
-        this.preAllocatedBandwidthOut = preAllocatedBandwidthOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getPreAllocatedMsgRateIn() {
-        return preAllocatedMsgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPreAllocatedMsgRateIn(double preAllocatedMsgRateIn) {
-        this.preAllocatedMsgRateIn = preAllocatedMsgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getPreAllocatedMsgRateOut() {
-        return preAllocatedMsgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPreAllocatedMsgRateOut(double preAllocatedMsgRateOut) {
-        this.preAllocatedMsgRateOut = preAllocatedMsgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBrokerVersionString(String brokerVersionString) {
-        this.brokerVersionString = brokerVersionString;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBrokerVersionString() {
-        return brokerVersionString;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getWebServiceUrl() {
-        return webServiceUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getWebServiceUrlTls() {
-        return webServiceUrlTls;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getPulsarServiceUrl() {
-        return pulsarServiceUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getPulsarServiceUrlTls() {
-        return pulsarServiceUrlTls;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isPersistentTopicsEnabled() {
-        return persistentTopicsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPersistentTopicsEnabled(boolean persistentTopicsEnabled) {
-        this.persistentTopicsEnabled = persistentTopicsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isNonPersistentTopicsEnabled() {
-        return nonPersistentTopicsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNonPersistentTopicsEnabled(boolean nonPersistentTopicsEnabled) {
-        this.nonPersistentTopicsEnabled = nonPersistentTopicsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceUsage getCpu() {
-        return systemResourceUsage != null ? systemResourceUsage.cpu : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceUsage getMemory() {
-        return systemResourceUsage != null ? systemResourceUsage.memory : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceUsage getDirectMemory() {
-        return systemResourceUsage != null ? systemResourceUsage.directMemory : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceUsage getBandwidthIn() {
-        return systemResourceUsage != null ? systemResourceUsage.bandwidthIn : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceUsage getBandwidthOut() {
-        return systemResourceUsage != null ? systemResourceUsage.bandwidthOut : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLastUpdate() {
-        return timestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getMsgThroughputIn() {
-        return msgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getMsgThroughputOut() {
-        return msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getProtocols() {
-        return protocols;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProtocols(Map<String, String> protocols) {
-        this.protocols = protocols;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getProtocol(String protocol) {
-        return Optional.ofNullable(protocols.get(protocol));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getLoadManagerClassName() {
-        return this.loadManagerClassName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setLoadManagerClassName(String loadManagerClassName) {
-        this.loadManagerClassName = loadManagerClassName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getStartTimestamp() {
-        return this.startTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setStartTimestamp(long startTimestamp) {
-        this.startTimestamp = startTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

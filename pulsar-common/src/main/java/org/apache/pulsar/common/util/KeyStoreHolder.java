@@ -44,23 +44,14 @@ public class KeyStoreHolder {
     }
 
     public KeyStore getKeyStore() {
-        return keyStore;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCertificate(String alias, Certificate certificate) throws KeyStoreException {
-        try {
-            keyStore.setCertificateEntry(alias, certificate);
-        } catch (GeneralSecurityException e) {
-            throw new KeyStoreException("Failed to set the certificate", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPrivateKey(String alias, PrivateKey privateKey, Certificate[] certChain) throws KeyStoreException {
-        try {
-            keyStore.setKeyEntry(alias, privateKey, "".toCharArray(), certChain);
-        } catch (GeneralSecurityException e) {
-            throw new KeyStoreException("Failed to set the private key", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

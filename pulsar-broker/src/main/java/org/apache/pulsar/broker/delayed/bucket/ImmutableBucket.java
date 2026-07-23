@@ -50,93 +50,72 @@ class ImmutableBucket extends Bucket {
     @Setter
     List<Long> firstScheduleTimestamps = new ArrayList<>();
 
-    ImmutableBucket(String dispatcherName, ManagedCursor cursor, FutureUtil.Sequencer<Void> sequencer,
-                    BucketSnapshotStorage storage, long startLedgerId, long endLedgerId) {
+    ImmutableBucket(String dispatcherName, ManagedCursor cursor, FutureUtil.Sequencer<Void> sequencer, BucketSnapshotStorage storage, long startLedgerId, long endLedgerId) {
         super(dispatcherName, cursor, sequencer, storage, startLedgerId, endLedgerId);
     }
 
     public Optional<List<SnapshotSegment>> getSnapshotSegments() {
-        return Optional.ofNullable(snapshotSegments);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<List<DelayedIndex>> asyncLoadNextBucketSnapshotEntry() {
-        return asyncLoadNextBucketSnapshotEntry(false, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<List<DelayedIndex>> asyncRecoverBucketSnapshotEntry(Supplier<Long> cutoffTimeSupplier) {
-        return asyncLoadNextBucketSnapshotEntry(true, cutoffTimeSupplier);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<List<DelayedIndex>> asyncLoadNextBucketSnapshotEntry(boolean isRecover,
-                                                                                   Supplier<Long> cutoffTimeSupplier) {
+    private CompletableFuture<List<DelayedIndex>> asyncLoadNextBucketSnapshotEntry(boolean isRecover, Supplier<Long> cutoffTimeSupplier) {
         final long bucketId = getAndUpdateBucketId();
         final CompletableFuture<Integer> loadMetaDataFuture;
         if (isRecover) {
             final long cutoffTime = cutoffTimeSupplier.get();
             // Load Metadata of bucket snapshot
             final String bucketKey = bucketKey();
-            loadMetaDataFuture = executeWithRetry(() -> bucketSnapshotStorage.getBucketSnapshotMetadata(bucketId)
-                    .whenComplete((___, ex) -> {
-                        if (ex != null) {
-                            log.warn("[{}] Failed to get bucket snapshot metadata,"
-                                            + " bucketKey: {}, bucketId: {}",
-                                    dispatcherName, bucketKey, bucketId, ex);
-                        }
-                    }), BucketSnapshotPersistenceException.class, MaxRetryTimes)
-                    .thenApply(snapshotMetadata -> {
-                        int metadataListSize = snapshotMetadata.getMetadataListCount();
-
-                        // Skip all already reach schedule time snapshot segments
-                        int nextSnapshotEntryIndex = 0;
-                        while (nextSnapshotEntryIndex < metadataListSize
-                                && snapshotMetadata.getMetadataAt(nextSnapshotEntryIndex)
-                                        .getMaxScheduleTimestamp() <= cutoffTime) {
-                            nextSnapshotEntryIndex++;
-                        }
-
-                        this.setLastSegmentEntryId(metadataListSize);
-                        this.recoverDelayedIndexBitMapAndNumber(nextSnapshotEntryIndex, snapshotMetadata);
-                        List<Long> firstScheduleTimestamps = new ArrayList<>();
-                        for (int i = 0; i < metadataListSize; i++) {
-                            firstScheduleTimestamps.add(
-                                    snapshotMetadata.getMetadataAt(i).getMinScheduleTimestamp());
-                        }
-                        this.setFirstScheduleTimestamps(firstScheduleTimestamps);
-
-                        return nextSnapshotEntryIndex + 1;
-                    });
+            loadMetaDataFuture = executeWithRetry(() -> bucketSnapshotStorage.getBucketSnapshotMetadata(bucketId).whenComplete((___, ex) -> {
+                if (ex != null) {
+                    log.warn("[{}] Failed to get bucket snapshot metadata," + " bucketKey: {}, bucketId: {}", dispatcherName, bucketKey, bucketId, ex);
+                }
+            }), BucketSnapshotPersistenceException.class, MaxRetryTimes).thenApply(snapshotMetadata -> {
+                int metadataListSize = snapshotMetadata.getMetadataListCount();
+                // Skip all already reach schedule time snapshot segments
+                int nextSnapshotEntryIndex = 0;
+                while (nextSnapshotEntryIndex < metadataListSize && snapshotMetadata.getMetadataAt(nextSnapshotEntryIndex).getMaxScheduleTimestamp() <= cutoffTime) {
+                    nextSnapshotEntryIndex++;
+                }
+                this.setLastSegmentEntryId(metadataListSize);
+                this.recoverDelayedIndexBitMapAndNumber(nextSnapshotEntryIndex, snapshotMetadata);
+                List<Long> firstScheduleTimestamps = new ArrayList<>();
+                for (int i = 0; i < metadataListSize; i++) {
+                    firstScheduleTimestamps.add(snapshotMetadata.getMetadataAt(i).getMinScheduleTimestamp());
+                }
+                this.setFirstScheduleTimestamps(firstScheduleTimestamps);
+                return nextSnapshotEntryIndex + 1;
+            });
         } else {
             loadMetaDataFuture = CompletableFuture.completedFuture(currentSegmentEntryId + 1);
         }
-
         return loadMetaDataFuture.thenCompose(nextSegmentEntryId -> {
             if (nextSegmentEntryId > lastSegmentEntryId) {
                 return CompletableFuture.completedFuture(null);
             }
-
-            return executeWithRetry(
-                    () -> bucketSnapshotStorage.getBucketSnapshotSegment(bucketId, nextSegmentEntryId,
-                            nextSegmentEntryId).whenComplete((___, ex) -> {
-                        if (ex != null) {
-                            log.warn("[{}] Failed to get bucket snapshot segment. bucketKey: {},"
-                                            + " bucketId: {}, segmentEntryId: {}", dispatcherName, bucketKey(),
-                                    bucketId, nextSegmentEntryId, ex);
-                        }
-                    }), BucketSnapshotPersistenceException.class, MaxRetryTimes)
-                    .thenApply(bucketSnapshotSegments -> {
-                        if (CollectionUtils.isEmpty(bucketSnapshotSegments)) {
-                            return Collections.emptyList();
-                        }
-
-                        SnapshotSegment snapshotSegment =
-                                bucketSnapshotSegments.get(0);
-                        List<DelayedIndex> indexList = snapshotSegment.getIndexesList();
-                        this.setCurrentSegmentEntryId(nextSegmentEntryId);
-                        if (isRecover) {
-                            this.asyncUpdateSnapshotLength();
-                        }
-                        return indexList;
-                    });
+            return executeWithRetry(() -> bucketSnapshotStorage.getBucketSnapshotSegment(bucketId, nextSegmentEntryId, nextSegmentEntryId).whenComplete((___, ex) -> {
+                if (ex != null) {
+                    log.warn("[{}] Failed to get bucket snapshot segment. bucketKey: {}," + " bucketId: {}, segmentEntryId: {}", dispatcherName, bucketKey(), bucketId, nextSegmentEntryId, ex);
+                }
+            }), BucketSnapshotPersistenceException.class, MaxRetryTimes).thenApply(bucketSnapshotSegments -> {
+                if (CollectionUtils.isEmpty(bucketSnapshotSegments)) {
+                    return Collections.emptyList();
+                }
+                SnapshotSegment snapshotSegment = bucketSnapshotSegments.get(0);
+                List<DelayedIndex> indexList = snapshotSegment.getIndexesList();
+                this.setCurrentSegmentEntryId(nextSegmentEntryId);
+                if (isRecover) {
+                    this.asyncUpdateSnapshotLength();
+                }
+                return indexList;
+            });
         });
     }
 
@@ -144,9 +123,9 @@ class ImmutableBucket extends Bucket {
      * Recover delayed index bit map and message numbers.
      * @throws InvalidRoaringFormat invalid bitmap serialization format
      */
-    private void recoverDelayedIndexBitMapAndNumber(int startSnapshotIndex,
-                                                    SnapshotMetadata snapshotMetadata) {
-        delayedIndexBitMap.clear(); // cleanup dirty bm
+    private void recoverDelayedIndexBitMapAndNumber(int startSnapshotIndex, SnapshotMetadata snapshotMetadata) {
+        // cleanup dirty bm
+        delayedIndexBitMap.clear();
         final var numberMessages = new MutableLong(0);
         for (int i = startSnapshotIndex; i < snapshotMetadata.getMetadataListCount(); i++) {
             snapshotMetadata.getMetadataAt(i).forEachDelayedIndexBitMap((ledgerId, bs) -> {
@@ -172,63 +151,18 @@ class ImmutableBucket extends Bucket {
     }
 
     CompletableFuture<List<SnapshotSegment>> getRemainSnapshotSegment() {
-        int nextSegmentEntryId = currentSegmentEntryId + 1;
-        if (nextSegmentEntryId > lastSegmentEntryId) {
-            return CompletableFuture.completedFuture(Collections.emptyList());
-        }
-        return executeWithRetry(() -> {
-            return bucketSnapshotStorage.getBucketSnapshotSegment(getAndUpdateBucketId(), nextSegmentEntryId,
-                    lastSegmentEntryId).whenComplete((__, ex) -> {
-                if (ex != null) {
-                    log.warn(
-                            "[{}] Failed to get remain bucket snapshot segment, bucketKey: {},"
-                                    + " nextSegmentEntryId: {}, lastSegmentEntryId: {}",
-                            dispatcherName, bucketKey(), nextSegmentEntryId, lastSegmentEntryId, ex);
-                }
-            });
-        }, BucketSnapshotPersistenceException.class, MaxRetryTimes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<Void> asyncDeleteBucketSnapshot(BucketDelayedMessageIndexStats stats) {
-        long deleteStartTime = System.currentTimeMillis();
-        stats.recordTriggerEvent(BucketDelayedMessageIndexStats.Type.delete);
-        String bucketKey = bucketKey();
-        long bucketId = getAndUpdateBucketId();
-
-        return executeWithRetry(() -> bucketSnapshotStorage.deleteBucketSnapshot(bucketId),
-                BucketSnapshotPersistenceException.class, MaxRetryTimes)
-                .whenComplete((__, ex) -> {
-                    if (ex != null) {
-                        log.error("[{}] Failed to delete bucket snapshot, bucketId: {}, bucketKey: {}",
-                                dispatcherName, bucketId, bucketKey, ex);
-
-                        stats.recordFailEvent(BucketDelayedMessageIndexStats.Type.delete);
-                    } else {
-                        log.info("[{}] Delete bucket snapshot finish, bucketId: {}, bucketKey: {}",
-                                dispatcherName, bucketId, bucketKey);
-
-                        stats.recordSuccessEvent(BucketDelayedMessageIndexStats.Type.delete,
-                                System.currentTimeMillis() - deleteStartTime);
-                    }
-                })
-                .thenCompose(__ -> removeBucketCursorProperty(bucketKey));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<Void> clear(BucketDelayedMessageIndexStats stats) {
-        delayedIndexBitMap.clear();
-        return getSnapshotCreateFuture().orElse(NULL_LONG_PROMISE).exceptionally(e -> null)
-                .thenCompose(__ -> asyncDeleteBucketSnapshot(stats));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected CompletableFuture<Long> asyncUpdateSnapshotLength() {
-        long bucketId = getAndUpdateBucketId();
-        return bucketSnapshotStorage.getBucketSnapshotLength(bucketId).whenComplete((length, ex) -> {
-            if (ex != null) {
-                log.error("[{}] Failed to get snapshot length, bucketId: {}, bucketKey: {}",
-                        dispatcherName, bucketId, bucketKey(), ex);
-            } else {
-                setSnapshotLength(length);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

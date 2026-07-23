@@ -50,14 +50,7 @@ public interface ReaderInterceptor<T> {
      */
     Message<T> beforeRead(Reader<T> reader, Message<T> message);
 
-    /**
-     * This method is called when partitions of the topic (partitioned-topic) changes.
-     *
-     * @param topicName topic name
-     * @param partitions new updated number of partitions
-     */
     default void onPartitionsChange(String topicName, int partitions) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

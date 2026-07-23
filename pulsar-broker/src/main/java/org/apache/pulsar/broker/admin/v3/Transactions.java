@@ -67,281 +67,86 @@ public class Transactions extends TransactionsBase {
 
     @GET
     @Path("/coordinators")
-    @ApiOperation(value = "List transaction coordinators.",
-            response = TransactionCoordinatorInfo.class, responseContainer = "List")
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 503, message = "This Broker is not "
-                    + "configured with transactionCoordinatorEnabled=true.")})
+    @ApiOperation(value = "List transaction coordinators.", response = TransactionCoordinatorInfo.class, responseContainer = "List")
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 503, message = "This Broker is not " + "configured with transactionCoordinatorEnabled=true.") })
     public void listCoordinators(@Suspended final AsyncResponse asyncResponse) {
-        checkTransactionCoordinatorEnabled();
-        internalListCoordinators(asyncResponse);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/coordinatorStats")
     @ApiOperation(value = "Get transaction coordinator stats.", response = TransactionCoordinatorStats.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 503, message = "This Broker is not "
-                    + "configured with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 404, message = "Transaction coordinator not found"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getCoordinatorStats(@Suspended final AsyncResponse asyncResponse,
-                                    @QueryParam("authoritative")
-                                    @DefaultValue("false") boolean authoritative,
-                                    @QueryParam("coordinatorId") Integer coordinatorId) {
-        checkTransactionCoordinatorEnabled();
-        internalGetCoordinatorStats(asyncResponse, authoritative, coordinatorId);
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 503, message = "This Broker is not " + "configured with transactionCoordinatorEnabled=true."), @ApiResponse(code = 404, message = "Transaction coordinator not found"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getCoordinatorStats(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @QueryParam("coordinatorId") Integer coordinatorId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/transactionInBufferStats/{tenant}/{namespace}/{topic}/{mostSigBits}/{leastSigBits}")
     @ApiOperation(value = "Get transaction state in transaction buffer.", response = TransactionInBufferStats.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getTransactionInBufferStats(@Suspended final AsyncResponse asyncResponse,
-                                            @QueryParam("authoritative")
-                                            @DefaultValue("false") boolean authoritative,
-                                            @PathParam("tenant") String tenant,
-                                            @PathParam("namespace") String namespace,
-                                            @PathParam("topic") @Encoded String encodedTopic,
-                                            @PathParam("mostSigBits") String mostSigBits,
-                                            @PathParam("leastSigBits") String leastSigBits) {
-        try {
-            checkTransactionCoordinatorEnabled();
-            validateTopicName(tenant, namespace, encodedTopic);
-            internalGetTransactionInBufferStats(authoritative, Long.parseLong(mostSigBits),
-                    Long.parseLong(leastSigBits))
-                    .thenAccept(asyncResponse::resume)
-                    .exceptionally(ex -> {
-                        if (isNot307And404Exception(ex)) {
-                            log.error("[{}] Failed to get transaction state in transaction buffer {}",
-                                    clientAppId(), topicName, ex);
-                        }
-                        resumeAsyncResponseExceptionally(asyncResponse, ex);
-                        return null;
-                    });
-        } catch (Exception ex) {
-            resumeAsyncResponseExceptionally(asyncResponse, ex);
-        }
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getTransactionInBufferStats(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("tenant") String tenant, @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic, @PathParam("mostSigBits") String mostSigBits, @PathParam("leastSigBits") String leastSigBits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/transactionInPendingAckStats/{tenant}/{namespace}/{topic}/{subName}/{mostSigBits}/{leastSigBits}")
     @ApiOperation(value = "Get transaction state in pending ack.", response = TransactionInPendingAckStats.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getTransactionInPendingAckStats(@Suspended final AsyncResponse asyncResponse,
-                                                @QueryParam("authoritative")
-                                                @DefaultValue("false") boolean authoritative,
-                                                @PathParam("tenant") String tenant,
-                                                @PathParam("namespace") String namespace,
-                                                @PathParam("topic") @Encoded String encodedTopic,
-                                                @PathParam("mostSigBits") String mostSigBits,
-                                                @PathParam("leastSigBits") String leastSigBits,
-                                                @PathParam("subName") String subName) {
-        try {
-            checkTransactionCoordinatorEnabled();
-            validateTopicName(tenant, namespace, encodedTopic);
-            internalGetTransactionInPendingAckStats(authoritative, Long.parseLong(mostSigBits),
-                    Long.parseLong(leastSigBits), subName)
-                    .thenAccept(asyncResponse::resume)
-                    .exceptionally(ex -> {
-                        if (isNot307And404Exception(ex)) {
-                            log.error("[{}] Failed to get transaction state in pending ack {}",
-                                    clientAppId(), topicName, ex);
-                        }
-                        resumeAsyncResponseExceptionally(asyncResponse, ex);
-                        return null;
-                    });
-        } catch (Exception ex) {
-            resumeAsyncResponseExceptionally(asyncResponse, ex);
-        }
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getTransactionInPendingAckStats(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("tenant") String tenant, @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic, @PathParam("mostSigBits") String mostSigBits, @PathParam("leastSigBits") String leastSigBits, @PathParam("subName") String subName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/transactionBufferStats/{tenant}/{namespace}/{topic}")
     @ApiOperation(value = "Get transaction buffer stats in topic.", response = TransactionBufferStats.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getTransactionBufferStats(@Suspended final AsyncResponse asyncResponse,
-                                          @QueryParam("authoritative")
-                                          @DefaultValue("false") boolean authoritative,
-                                          @PathParam("tenant") String tenant,
-                                          @PathParam("namespace") String namespace,
-                                          @PathParam("topic") @Encoded String encodedTopic,
-                                          @QueryParam("lowWaterMarks") @DefaultValue("false")
-                                                      boolean lowWaterMarks,
-                                          @QueryParam("segmentStats") @DefaultValue("false")
-                                              boolean segmentStats) {
-        try {
-            checkTransactionCoordinatorEnabled();
-            validateTopicName(tenant, namespace, encodedTopic);
-            internalGetTransactionBufferStats(authoritative, lowWaterMarks, segmentStats)
-                    .thenAccept(asyncResponse::resume)
-                    .exceptionally(ex -> {
-                        if (isNot307And404Exception(ex)) {
-                            log.error("[{}] Failed to get transaction buffer stats in topic {}",
-                                    clientAppId(), topicName, ex);
-                        }
-                        resumeAsyncResponseExceptionally(asyncResponse, ex);
-                        return null;
-                    });
-        } catch (Exception ex) {
-            resumeAsyncResponseExceptionally(asyncResponse, ex);
-        }
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getTransactionBufferStats(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("tenant") String tenant, @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic, @QueryParam("lowWaterMarks") @DefaultValue("false") boolean lowWaterMarks, @QueryParam("segmentStats") @DefaultValue("false") boolean segmentStats) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/pendingAckStats/{tenant}/{namespace}/{topic}/{subName}")
     @ApiOperation(value = "Get transaction pending ack stats in topic.", response = TransactionPendingAckStats.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic or subName doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getPendingAckStats(@Suspended final AsyncResponse asyncResponse,
-                                   @QueryParam("authoritative")
-                                   @DefaultValue("false") boolean authoritative,
-                                   @PathParam("tenant") String tenant,
-                                   @PathParam("namespace") String namespace,
-                                   @PathParam("topic") @Encoded String encodedTopic,
-                                   @PathParam("subName") String subName,
-                                   @QueryParam("lowWaterMarks") @DefaultValue("false") boolean lowWaterMarks) {
-        try {
-            checkTransactionCoordinatorEnabled();
-            validateTopicName(tenant, namespace, encodedTopic);
-            internalGetPendingAckStats(authoritative, subName, lowWaterMarks)
-                    .thenAccept(asyncResponse::resume)
-                    .exceptionally(ex -> {
-                        if (isNot307And404Exception(ex)) {
-                            log.error("[{}] Failed to get transaction pending ack stats in topic {}",
-                                    clientAppId(), topicName, ex);
-                        }
-                        resumeAsyncResponseExceptionally(asyncResponse, ex);
-                        return null;
-                    });
-        } catch (Exception ex) {
-            resumeAsyncResponseExceptionally(asyncResponse, ex);
-        }
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic or subName doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getPendingAckStats(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("tenant") String tenant, @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic, @PathParam("subName") String subName, @QueryParam("lowWaterMarks") @DefaultValue("false") boolean lowWaterMarks) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/transactionMetadata/{mostSigBits}/{leastSigBits}")
     @ApiOperation(value = "Get transaction metadata", response = TransactionMetadata.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic "
-                    + "or coordinator or transaction doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getTransactionMetadata(@Suspended final AsyncResponse asyncResponse,
-                                       @QueryParam("authoritative")
-                                       @DefaultValue("false") boolean authoritative,
-                                       @PathParam("mostSigBits") String mostSigBits,
-                                       @PathParam("leastSigBits") String leastSigBits) {
-        checkTransactionCoordinatorEnabled();
-        internalGetTransactionMetadata(asyncResponse, authoritative, Integer.parseInt(mostSigBits),
-                Long.parseLong(leastSigBits));
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic " + "or coordinator or transaction doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getTransactionMetadata(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("mostSigBits") String mostSigBits, @PathParam("leastSigBits") String leastSigBits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/slowTransactions/{timeout}")
     @ApiOperation(value = "Get slow transactions.", response = TransactionMetadata.class, responseContainer = "Map")
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic "
-                    + "or coordinator or transaction doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic don't owner by this broker!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getSlowTransactions(@Suspended final AsyncResponse asyncResponse,
-                                    @QueryParam("authoritative")
-                                    @DefaultValue("false") boolean authoritative,
-                                    @PathParam("timeout") String timeout,
-                                    @QueryParam("coordinatorId") Integer coordinatorId) {
-        checkTransactionCoordinatorEnabled();
-        internalGetSlowTransactions(asyncResponse, authoritative, Long.parseLong(timeout), coordinatorId);
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic " + "or coordinator or transaction doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic don't owner by this broker!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getSlowTransactions(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("timeout") String timeout, @QueryParam("coordinatorId") Integer coordinatorId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/coordinatorInternalStats/{coordinatorId}")
     @ApiOperation(value = "Get coordinator internal stats.", response = TransactionCoordinatorInternalStats.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 503, message = "This Broker is not "
-                    + "configured with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 404, message = "Transaction coordinator not found"),
-            @ApiResponse(code = 405, message = "Broker don't use MLTransactionMetadataStore!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getCoordinatorInternalStats(@Suspended final AsyncResponse asyncResponse,
-                                            @QueryParam("authoritative")
-                                            @DefaultValue("false") boolean authoritative,
-                                            @PathParam("coordinatorId") String coordinatorId,
-                                            @QueryParam("metadata") @DefaultValue("false") boolean metadata) {
-        checkTransactionCoordinatorEnabled();
-        internalGetCoordinatorInternalStats(asyncResponse, authoritative, metadata, Integer.parseInt(coordinatorId));
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 503, message = "This Broker is not " + "configured with transactionCoordinatorEnabled=true."), @ApiResponse(code = 404, message = "Transaction coordinator not found"), @ApiResponse(code = 405, message = "Broker don't use MLTransactionMetadataStore!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getCoordinatorInternalStats(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("coordinatorId") String coordinatorId, @QueryParam("metadata") @DefaultValue("false") boolean metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/pendingAckInternalStats/{tenant}/{namespace}/{topic}/{subName}")
-    @ApiOperation(value = "Get transaction pending ack internal stats.",
-            response = TransactionPendingAckInternalStats.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic "
-                    + "or subscription name doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 405, message = "Pending ack handle don't use managedLedger!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getPendingAckInternalStats(@Suspended final AsyncResponse asyncResponse,
-                                           @QueryParam("authoritative")
-                                           @DefaultValue("false") boolean authoritative,
-                                           @PathParam("tenant") String tenant,
-                                           @PathParam("namespace") String namespace,
-                                           @PathParam("topic") @Encoded String encodedTopic,
-                                           @PathParam("subName") String subName,
-                                           @QueryParam("metadata") @DefaultValue("false") boolean metadata) {
-        try {
-            checkTransactionCoordinatorEnabled();
-            validateTopicName(tenant, namespace, encodedTopic);
-            internalGetPendingAckInternalStats(authoritative, subName, metadata)
-                    .thenAccept(asyncResponse::resume)
-                    .exceptionally(ex -> {
-                        if (isNot307And404Exception(ex)) {
-                            log.error("[{}] Failed to get pending ack internal stats {}",
-                                    clientAppId(), topicName, ex);
-                        }
-                        return resumeAsyncResponseWithBrokerException(asyncResponse, ex);
-                    });
-        } catch (Exception ex) {
-            resumeAsyncResponseExceptionally(asyncResponse, ex);
-        }
+    @ApiOperation(value = "Get transaction pending ack internal stats.", response = TransactionPendingAckInternalStats.class)
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic " + "or subscription name doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 405, message = "Pending ack handle don't use managedLedger!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getPendingAckInternalStats(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("tenant") String tenant, @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic, @PathParam("subName") String subName, @QueryParam("metadata") @DefaultValue("false") boolean metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
-    private Void resumeAsyncResponseWithBrokerException(@Suspended AsyncResponse asyncResponse,
-                                                        Throwable ex) {
+    private Void resumeAsyncResponseWithBrokerException(@Suspended AsyncResponse asyncResponse, Throwable ex) {
         Throwable cause = FutureUtil.unwrapCompletionException(ex);
         if (cause instanceof BrokerServiceException.ServiceUnitNotReadyException) {
             asyncResponse.resume(new RestException(SERVICE_UNAVAILABLE, cause));
@@ -358,130 +163,31 @@ public class Transactions extends TransactionsBase {
     @GET
     @Path("/transactionBufferInternalStats/{tenant}/{namespace}/{topic}")
     @ApiOperation(value = "Get transaction buffer internal stats.", response = TransactionBufferInternalStats.class)
-    @ApiResponses(value = {
-            @ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not enable transaction"),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 405, message = "Transaction buffer don't use managedLedger!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")
-    })
-    public void getTransactionBufferInternalStats(@Suspended final AsyncResponse asyncResponse,
-                                                  @QueryParam("authoritative")
-                                                  @DefaultValue("false") boolean authoritative,
-                                                  @PathParam("tenant") String tenant,
-                                                  @PathParam("namespace") String namespace,
-                                                  @PathParam("topic") @Encoded String encodedTopic,
-                                                  @QueryParam("metadata") @DefaultValue("false") boolean metadata) {
-        try {
-            validateTopicName(tenant, namespace, encodedTopic);
-            internalGetTransactionBufferInternalStats(authoritative, metadata)
-                    .thenAccept(asyncResponse::resume)
-                    .exceptionally(ex -> {
-                        if (isNot307And404Exception(ex)) {
-                            log.error("[{}] Failed to get transaction buffer internal stats {}",
-                                    clientAppId(), topicName, ex);
-                        }
-                        return resumeAsyncResponseWithBrokerException(asyncResponse, ex);
-                    });
-        } catch (Exception ex) {
-            resumeAsyncResponseExceptionally(asyncResponse, ex);
-        }
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not enable transaction"), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 405, message = "Transaction buffer don't use managedLedger!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getTransactionBufferInternalStats(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("tenant") String tenant, @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic, @QueryParam("metadata") @DefaultValue("false") boolean metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @Path("/transactionCoordinator/replicas")
-    @ApiResponses(value = {
-            @ApiResponse(code = 204, message = "Operation successful"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 406, message = "The number of replicas should be more than "
-                    + "the current number of transaction coordinator replicas"),
-            @ApiResponse(code = 401, message = "This operation requires super-user access")})
+    @ApiResponses(value = { @ApiResponse(code = 204, message = "Operation successful"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 406, message = "The number of replicas should be more than " + "the current number of transaction coordinator replicas"), @ApiResponse(code = 401, message = "This operation requires super-user access") })
     public void scaleTransactionCoordinators(@Suspended final AsyncResponse asyncResponse, int replicas) {
-        try {
-            checkTransactionCoordinatorEnabled();
-            internalScaleTransactionCoordinators(replicas)
-                    .thenRun(() -> asyncResponse.resume(Response.noContent().build()))
-                    .exceptionally(e -> {
-                        resumeAsyncResponseExceptionally(asyncResponse, e);
-                        return null;
-                    });
-        } catch (Exception e) {
-            log.warn("{} Failed to update the scale of transaction coordinators", clientAppId());
-            resumeAsyncResponseExceptionally(asyncResponse, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/positionStatsInPendingAck/{tenant}/{namespace}/{topic}/{subName}/{ledgerId}/{entryId}")
     @ApiOperation(value = "Get position stats in pending ack.", response = PositionInPendingAckStats.class)
-    @ApiResponses(value = {@ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic "
-                    + "or subscription name doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 405, message = "Pending ack handle don't use managedLedger!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification")})
-    public void getPositionStatsInPendingAck(@Suspended final AsyncResponse asyncResponse,
-                                             @QueryParam("authoritative")
-                                             @DefaultValue("false") boolean authoritative,
-                                             @PathParam("tenant") String tenant,
-                                             @PathParam("namespace") String namespace,
-                                             @PathParam("topic") @Encoded String encodedTopic,
-                                             @PathParam("subName") String subName,
-                                             @PathParam("ledgerId") Long ledgerId,
-                                             @PathParam("entryId") Long entryId,
-                                             @QueryParam("batchIndex") Integer batchIndex) {
-        try {
-            checkTransactionCoordinatorEnabled();
-            validateTopicName(tenant, namespace, encodedTopic);
-            Position position = PositionFactory.create(ledgerId, entryId);
-            internalGetPositionStatsPendingAckStats(authoritative, subName, position, batchIndex)
-                    .thenAccept(asyncResponse::resume)
-                    .exceptionally(ex -> {
-                        log.warn("{} Failed to check position [{}] stats for topic [{}], subscription [{}]",
-                                clientAppId(), position, topicName, subName, ex);
-                        resumeAsyncResponseExceptionally(asyncResponse, ex);
-                        return null;
-                    });
-        } catch (Exception ex) {
-            log.warn("Failed to get position stats in pending ack", ex);
-            resumeAsyncResponseExceptionally(asyncResponse, ex);
-        }
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic " + "or subscription name doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 405, message = "Pending ack handle don't use managedLedger!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification") })
+    public void getPositionStatsInPendingAck(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("tenant") String tenant, @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic, @PathParam("subName") String subName, @PathParam("ledgerId") Long ledgerId, @PathParam("entryId") Long entryId, @QueryParam("batchIndex") Integer batchIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @Path("/abortTransaction/{mostSigBits}/{leastSigBits}")
     @ApiOperation(value = "Abort transaction")
-    @ApiResponses(value = {
-            @ApiResponse(code = 204, message = "Operation successful"),
-            @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic "
-                    + "or coordinator or transaction doesn't exist"),
-            @ApiResponse(code = 503, message = "This Broker is not configured "
-                    + "with transactionCoordinatorEnabled=true."),
-            @ApiResponse(code = 307, message = "Topic is not owned by this broker!"),
-            @ApiResponse(code = 400, message = "Topic is not a persistent topic!"),
-            @ApiResponse(code = 409, message = "Concurrent modification"),
-            @ApiResponse(code = 401, message = "This operation requires super-user access")})
-    public void abortTransaction(@Suspended final AsyncResponse asyncResponse,
-                                 @QueryParam("authoritative")
-                                 @DefaultValue("false") boolean authoritative,
-                                 @PathParam("mostSigBits") String mostSigBits,
-                                 @PathParam("leastSigBits") String leastSigBits) {
-        try {
-            checkTransactionCoordinatorEnabled();
-            internalAbortTransaction(authoritative, Long.parseLong(mostSigBits), Long.parseLong(leastSigBits))
-                    .thenAccept(__ -> asyncResponse.resume(Response.noContent().build()))
-                    .exceptionally(ex -> {
-                        resumeAsyncResponseExceptionally(asyncResponse, ex);
-                        return null;
-                    });
-        } catch (Exception e) {
-            resumeAsyncResponseExceptionally(asyncResponse, e);
-        }
+    @ApiResponses(value = { @ApiResponse(code = 204, message = "Operation successful"), @ApiResponse(code = 404, message = "Tenant or cluster or namespace or topic " + "or coordinator or transaction doesn't exist"), @ApiResponse(code = 503, message = "This Broker is not configured " + "with transactionCoordinatorEnabled=true."), @ApiResponse(code = 307, message = "Topic is not owned by this broker!"), @ApiResponse(code = 400, message = "Topic is not a persistent topic!"), @ApiResponse(code = 409, message = "Concurrent modification"), @ApiResponse(code = 401, message = "This operation requires super-user access") })
+    public void abortTransaction(@Suspended final AsyncResponse asyncResponse, @QueryParam("authoritative") @DefaultValue("false") boolean authoritative, @PathParam("mostSigBits") String mostSigBits, @PathParam("leastSigBits") String leastSigBits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

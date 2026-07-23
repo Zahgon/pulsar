@@ -22,14 +22,17 @@ import java.util.Set;
 import org.apache.pulsar.client.admin.utils.ReflectionUtils;
 
 public interface FailureDomain {
+
     Set<String> getBrokers();
 
     interface Builder {
+
         Builder brokers(Set<String> brokers);
+
         FailureDomain build();
     }
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder("org.apache.pulsar.common.policies.data.FailureDomainImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

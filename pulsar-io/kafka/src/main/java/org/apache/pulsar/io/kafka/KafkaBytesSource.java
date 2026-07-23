@@ -60,48 +60,21 @@ import org.apache.pulsar.io.core.annotations.IOType;
  * is stored in the Pulsar value with a Schema.
  * This way there is a one-to-one mapping between Kafka key/value pair and the Pulsar data model.
  */
-@Connector(
-        name = "kafka",
-        type = IOType.SOURCE,
-        help = "Transfer data from Kafka to Pulsar.",
-        configClass = KafkaSourceConfig.class
-)
+@Connector(name = "kafka", type = IOType.SOURCE, help = "Transfer data from Kafka to Pulsar.", configClass = KafkaSourceConfig.class)
 @Slf4j
 public class KafkaBytesSource extends KafkaAbstractSource<ByteBuffer> {
 
     private AvroSchemaCache schemaCache;
+
     private Schema<ByteBuffer> keySchema;
+
     private Schema<ByteBuffer> valueSchema;
+
     private boolean produceKeyValue;
 
     @Override
     protected Properties beforeCreateConsumer(Properties props) {
-        props.putIfAbsent(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
-        props.putIfAbsent(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class.getName());
-        log.info("Created kafka consumer on : {}", props.getOrDefault(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, ""));
-
-        keySchema = getSchemaFromDeserializerAndAdaptConfiguration(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
-                props, true);
-        valueSchema = getSchemaFromDeserializerAndAdaptConfiguration(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
-                props, false);
-
-        boolean needsSchemaCache = keySchema == DeferredSchemaPlaceholder.INSTANCE
-                || valueSchema == DeferredSchemaPlaceholder.INSTANCE;
-
-        if (needsSchemaCache) {
-            initSchemaCache(props);
-        }
-
-        if (keySchema.getSchemaInfo().getType() != SchemaType.STRING) {
-            // If the Key is a String we can use native Pulsar Key.
-            // Otherwise, we use KeyValue schema.
-            // That allows you to set a schema for the Key and a schema for the Value.
-            // Using SEPARATED encoding the key is saved into the binary key,
-            // so it is used for routing and for compaction.
-            produceKeyValue = true;
-        }
-
-        return props;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initSchemaCache(Properties props) {
@@ -115,25 +88,7 @@ public class KafkaBytesSource extends KafkaAbstractSource<ByteBuffer> {
 
     @Override
     public KafkaRecord<ByteBuffer> buildRecord(ConsumerRecord<Object, Object> consumerRecord) {
-        if (produceKeyValue) {
-            ByteBuffer key = extractSimpleValue(consumerRecord.key());
-            ByteBuffer value = extractSimpleValue(consumerRecord.value());
-            Schema<ByteBuffer> currentKeySchema = getSchemaFromObject(consumerRecord.key(), keySchema);
-            Schema<ByteBuffer> currentValueSchema = getSchemaFromObject(consumerRecord.value(), valueSchema);
-            return new KeyValueKafkaRecord<ByteBuffer, ByteBuffer>(consumerRecord,
-                    new KeyValue<>(key, value),
-                    currentKeySchema,
-                    currentValueSchema,
-                    copyKafkaHeaders(consumerRecord));
-
-        } else {
-            Object value = consumerRecord.value();
-            return new KafkaRecord<>(consumerRecord,
-                    extractSimpleValue(value),
-                    getSchemaFromObject(value, valueSchema),
-                    copyKafkaHeaders(consumerRecord));
-
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static ByteBuffer extractSimpleValue(Object value) {
@@ -162,20 +117,15 @@ public class KafkaBytesSource extends KafkaAbstractSource<ByteBuffer> {
         }
     }
 
-    private static Schema<ByteBuffer> getSchemaFromDeserializerAndAdaptConfiguration(String key, Properties props,
-                                                                                     boolean isKey) {
+    private static Schema<ByteBuffer> getSchemaFromDeserializerAndAdaptConfiguration(String key, Properties props, boolean isKey) {
         String kafkaDeserializerClass = props.getProperty(key);
         Objects.requireNonNull(kafkaDeserializerClass);
-
         // we want to simply transfer the bytes,
         // by default we override the Kafka Consumer configuration
         // to pass the original ByteBuffer
         props.put(key, ByteBufferDeserializer.class.getCanonicalName());
-
         Schema<?> result;
-        if (ByteArrayDeserializer.class.getName().equals(kafkaDeserializerClass)
-                || ByteBufferDeserializer.class.getName().equals(kafkaDeserializerClass)
-                || BytesDeserializer.class.getName().equals(kafkaDeserializerClass)) {
+        if (ByteArrayDeserializer.class.getName().equals(kafkaDeserializerClass) || ByteBufferDeserializer.class.getName().equals(kafkaDeserializerClass) || BytesDeserializer.class.getName().equals(kafkaDeserializerClass)) {
             result = Schema.BYTEBUFFER;
         } else if (StringDeserializer.class.getName().equals(kafkaDeserializerClass)) {
             if (isKey) {
@@ -207,48 +157,31 @@ public class KafkaBytesSource extends KafkaAbstractSource<ByteBuffer> {
     }
 
     Schema<ByteBuffer> getKeySchema() {
-        return keySchema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Schema<ByteBuffer> getValueSchema() {
-        return valueSchema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isProduceKeyValue() {
-        return produceKeyValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     public static class ExtractKafkaAvroSchemaDeserializer implements Deserializer<BytesWithKafkaSchema> {
 
         @Override
         public BytesWithKafkaSchema deserialize(String topic, byte[] payload) {
-            if (payload == null) {
-                return null;
-            } else {
-                try {
-                    ByteBuffer buffer = ByteBuffer.wrap(payload);
-                    buffer.get(); // magic number
-                    int id = buffer.getInt();
-                    return new BytesWithKafkaSchema(buffer, id);
-                } catch (Exception err) {
-                    throw new SerializationException("Error deserializing Avro message", err);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class DeferredSchemaPlaceholder extends ByteBufferSchemaWrapper {
+
         DeferredSchemaPlaceholder() {
-            super(SchemaInfoImpl
-                    .builder()
-                    .type(SchemaType.AVRO)
-                    .properties(Collections.emptyMap())
-                    .schema(new byte[0])
-                    .build());
+            super(SchemaInfoImpl.builder().type(SchemaType.AVRO).properties(Collections.emptyMap()).schema(new byte[0]).build());
         }
 
         static final DeferredSchemaPlaceholder INSTANCE = new DeferredSchemaPlaceholder();
     }
-
 }

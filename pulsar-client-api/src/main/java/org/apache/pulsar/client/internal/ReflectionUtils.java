@@ -25,59 +25,26 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 class ReflectionUtils {
+
     interface SupplierWithException<T> {
+
         T get() throws Exception;
     }
 
     static <T> T catchExceptions(SupplierWithException<T> s) {
-        try {
-            return s.get();
-        } catch (Throwable t) {
-            if (t instanceof InvocationTargetException) {
-                // exception is thrown during invocation
-                Throwable cause = t.getCause();
-                if (cause instanceof RuntimeException) {
-                    throw (RuntimeException) cause;
-                } else {
-                    throw new RuntimeException(cause);
-                }
-            }
-            throw new RuntimeException(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     static <T> Class<T> newClassInstance(String className) {
-        try {
-            try {
-                // when the API is loaded in the same classloader as the impl
-                return (Class<T>) Class.forName(className, true, DefaultImplementation.class.getClassLoader());
-            } catch (Exception e) {
-                // when the API is loaded in a separate classloader as the impl
-                // the classloader that loaded the impl needs to be a child classloader of the classloader
-                // that loaded the API
-                return (Class<T>) Class.forName(className, true, Thread.currentThread().getContextClassLoader());
-            }
-        } catch (ClassNotFoundException | NoClassDefFoundError e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static <T> Constructor<T> getConstructor(String className, Class<?>... argTypes) {
-        try {
-            Class<T> clazz = newClassInstance(className);
-            return clazz.getConstructor(argTypes);
-        } catch (NoSuchMethodException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static <T> Method getStaticMethod(String className, String method, Class<?>... argTypes) {
-        try {
-            Class<T> clazz = newClassInstance(className);
-            return clazz.getMethod(method, argTypes);
-        } catch (NoSuchMethodException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

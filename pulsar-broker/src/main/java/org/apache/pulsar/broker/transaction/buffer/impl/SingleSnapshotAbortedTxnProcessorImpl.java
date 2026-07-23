@@ -40,8 +40,11 @@ import org.apache.pulsar.common.policies.data.TransactionBufferStats;
 
 @Slf4j
 public class SingleSnapshotAbortedTxnProcessorImpl implements AbortedTxnProcessor {
+
     private final PersistentTopic topic;
+
     private final ReferenceCountedWriter<TransactionBufferSnapshot> takeSnapshotWriter;
+
     /**
      * Aborts, map for jude message is aborted, linked for remove abort txn in memory when this
      * position have been deleted.
@@ -54,135 +57,58 @@ public class SingleSnapshotAbortedTxnProcessorImpl implements AbortedTxnProcesso
 
     public SingleSnapshotAbortedTxnProcessorImpl(PersistentTopic topic) {
         this.topic = topic;
-        this.takeSnapshotWriter = this.topic.getBrokerService().getPulsar()
-                .getTransactionBufferSnapshotServiceFactory()
-                .getTxnBufferSnapshotService().getReferenceWriter(TopicName.get(topic.getName()).getNamespaceObject());
+        this.takeSnapshotWriter = this.topic.getBrokerService().getPulsar().getTransactionBufferSnapshotServiceFactory().getTxnBufferSnapshotService().getReferenceWriter(TopicName.get(topic.getName()).getNamespaceObject());
         this.takeSnapshotWriter.getFuture().exceptionally((ex) -> {
-                    log.error("{} Failed to create snapshot writer", topic.getName());
-                    topic.close();
-                    return null;
-                });
+            log.error("{} Failed to create snapshot writer", topic.getName());
+            topic.close();
+            return null;
+        });
     }
 
     @Override
     public void putAbortedTxnAndPosition(TxnID abortedTxnId, Position abortedMarkerPersistentPosition) {
-        aborts.put(abortedTxnId, abortedMarkerPersistentPosition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //In this implementation we clear the invalid aborted txn ID one by one.
     @Override
     public void trimExpiredAbortedTxns() {
-        while (!aborts.isEmpty() && !topic.getManagedLedger().getLedgersInfo()
-                .containsKey(aborts.get(aborts.firstKey()).getLedgerId())) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Topic transaction buffer clear aborted transaction, TxnId : {}, Position : {}",
-                        topic.getName(), aborts.firstKey(), aborts.get(aborts.firstKey()));
-            }
-            aborts.remove(aborts.firstKey());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean checkAbortedTransaction(TxnID txnID) {
-        return aborts.containsKey(txnID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Position> recoverFromSnapshot() {
-        final var future = new CompletableFuture<Position>();
-        final var pulsar = topic.getBrokerService().getPulsar();
-        pulsar.getTransactionSnapshotRecoverExecutorProvider().getExecutor(this).execute(() -> {
-            try {
-                final var snapshot = pulsar.getTransactionBufferSnapshotServiceFactory().getTxnBufferSnapshotService()
-                        .getTableView().readLatest(topic.getName());
-                if (snapshot != null) {
-                    handleSnapshot(snapshot);
-                    final var startReadCursorPosition = PositionFactory.create(snapshot.getMaxReadPositionLedgerId(),
-                            snapshot.getMaxReadPositionEntryId());
-                    future.complete(startReadCursorPosition);
-                } else {
-                    future.complete(null);
-                }
-            } catch (Throwable e) {
-                future.completeExceptionally(e);
-            }
-        });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> clearAbortedTxnSnapshot() {
-        NamespaceName namespaceName = TopicName.get(topic.getName()).getNamespaceObject();
-        PulsarService pulsar = topic.getBrokerService().getPulsar();
-        return NamespaceEventsSystemTopicFactory.checkSystemTopicExists(
-                    namespaceName, EventType.TRANSACTION_BUFFER_SNAPSHOT, pulsar)
-            .thenCompose(exists -> {
-                if (exists) {
-                    return this.takeSnapshotWriter.getFuture().thenCompose(writer -> {
-                        TransactionBufferSnapshot snapshot = new TransactionBufferSnapshot();
-                        snapshot.setTopicName(topic.getName());
-                        return writer.deleteAsync(snapshot.getTopicName(), snapshot);
-                    }).thenRun(() -> log.info("[{}] Successes to delete the aborted transaction snapshot", this.topic));
-                }
-                return CompletableFuture.completedFuture(null);
-            });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> takeAbortedTxnsSnapshot(Position maxReadPosition) {
-        return takeSnapshotWriter.getFuture().thenCompose(writer -> {
-            TransactionBufferSnapshot snapshot = new TransactionBufferSnapshot();
-            snapshot.setTopicName(topic.getName());
-            snapshot.setMaxReadPositionLedgerId(maxReadPosition.getLedgerId());
-            snapshot.setMaxReadPositionEntryId(maxReadPosition.getEntryId());
-            List<AbortTxnMetadata> list = new ArrayList<>();
-            aborts.forEach((k, v) -> {
-                AbortTxnMetadata abortTxnMetadata = new AbortTxnMetadata();
-                abortTxnMetadata.setTxnIdMostBits(k.getMostSigBits());
-                abortTxnMetadata.setTxnIdLeastBits(k.getLeastSigBits());
-                abortTxnMetadata.setLedgerId(v.getLedgerId());
-                abortTxnMetadata.setEntryId(v.getEntryId());
-                list.add(abortTxnMetadata);
-            });
-            snapshot.setAborts(list);
-            return writer.writeAsync(snapshot.getTopicName(), snapshot).thenAccept(messageId -> {
-                this.lastSnapshotTimestamps = System.currentTimeMillis();
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}]Transaction buffer take snapshot success! "
-                            + "messageId : {}", topic.getName(), messageId);
-                }
-            }).exceptionally(e -> {
-                log.warn("[{}]Transaction buffer take snapshot fail! ", topic.getName(), e.getCause());
-                return null;
-            });
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBufferStats generateSnapshotStats(boolean segmentStats) {
-        TransactionBufferStats transactionBufferStats = new TransactionBufferStats();
-        transactionBufferStats.lastSnapshotTimestamps = this.lastSnapshotTimestamps;
-        transactionBufferStats.totalAbortedTransactions = aborts.size();
-        return transactionBufferStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized CompletableFuture<Void> closeAsync() {
-        if (!isClosed) {
-            isClosed = true;
-            takeSnapshotWriter.release();
-        }
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleSnapshot(TransactionBufferSnapshot snapshot) {
         if (snapshot.getAborts() != null) {
-            snapshot.getAborts().forEach(abortTxnMetadata ->
-                    aborts.put(new TxnID(abortTxnMetadata.getTxnIdMostBits(),
-                                    abortTxnMetadata.getTxnIdLeastBits()),
-                            PositionFactory.create(abortTxnMetadata.getLedgerId(),
-                                    abortTxnMetadata.getEntryId())));
+            snapshot.getAborts().forEach(abortTxnMetadata -> aborts.put(new TxnID(abortTxnMetadata.getTxnIdMostBits(), abortTxnMetadata.getTxnIdLeastBits()), PositionFactory.create(abortTxnMetadata.getLedgerId(), abortTxnMetadata.getEntryId())));
         }
     }
-
 }

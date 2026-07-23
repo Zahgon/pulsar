@@ -24,29 +24,26 @@ import org.apache.bookkeeper.mledger.util.StatsBuckets;
 public class ManagedLedgerStats {
 
     long storageSize;
+
     long backlogSize;
+
     long offloadedStorageUsed;
+
     long storageLogicalSize;
 
     StatsBuckets storageWriteLatencyBuckets = new StatsBuckets(ManagedLedgerMBeanImpl.ENTRY_LATENCY_BUCKETS_USEC);
+
     StatsBuckets storageLedgerWriteLatencyBuckets = new StatsBuckets(ManagedLedgerMBeanImpl.ENTRY_LATENCY_BUCKETS_USEC);
+
     StatsBuckets entrySizeBuckets = new StatsBuckets(ManagedLedgerMBeanImpl.ENTRY_SIZE_BUCKETS_BYTES);
 
     double storageWriteRate;
+
     double storageReadRate;
+
     double storageReadCacheMissesRate;
 
     public void reset() {
-        storageSize = 0;
-        storageWriteRate = 0;
-        storageReadRate = 0;
-        storageReadCacheMissesRate = 0;
-        backlogSize = 0;
-        offloadedStorageUsed = 0;
-        storageLogicalSize = 0;
-
-        storageWriteLatencyBuckets.reset();
-        storageLedgerWriteLatencyBuckets.reset();
-        entrySizeBuckets.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

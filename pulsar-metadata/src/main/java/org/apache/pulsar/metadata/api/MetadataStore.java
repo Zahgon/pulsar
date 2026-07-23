@@ -56,15 +56,8 @@ public interface MetadataStore extends AutoCloseable {
      */
     CompletableFuture<Optional<GetResult>> get(String path);
 
-
-    /**
-     * Ensure that the next value read from  the local client will be up-to-date with the latest version of the value
-     * as it can be seen by all the other clients.
-     * @param path
-     * @return a handle to the operation
-     */
     default CompletableFuture<Void> sync(String path) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -77,7 +70,6 @@ public interface MetadataStore extends AutoCloseable {
      * @return a future to track the async request
      */
     CompletableFuture<List<String>> getChildren(String path);
-
 
     /**
      * Return all the nodes (lexicographically sorted) that are children to the specific path.
@@ -92,6 +84,7 @@ public interface MetadataStore extends AutoCloseable {
      * @return a future to track the async request
      */
     CompletableFuture<List<String>> getChildrenFromStore(String path);
+
     /**
      * Read whether a specific path exists.
      *
@@ -112,7 +105,6 @@ public interface MetadataStore extends AutoCloseable {
      *
      * The future will return the {@link Stat} object associated with the newly inserted value.
      *
-     *
      * @param path
      *            the path of the key to delete from the store
      * @param value
@@ -127,7 +119,6 @@ public interface MetadataStore extends AutoCloseable {
     CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion);
 
     /**
-     *
      * @param path
      *            the path of the key to delete from the store
      * @param expectedVersion
@@ -142,20 +133,7 @@ public interface MetadataStore extends AutoCloseable {
     CompletableFuture<Void> delete(String path, Optional<Long> expectedVersion);
 
     default CompletableFuture<Void> deleteIfExists(String path, Optional<Long> expectedVersion) {
-        return delete(path, expectedVersion)
-                .exceptionally(e -> {
-                    if (e.getCause() instanceof NotFoundException) {
-                        LOGGER.info("Path {} not found while deleting (this is not a problem)", path);
-                        return null;
-                    } else {
-                        if (expectedVersion.isEmpty()) {
-                            LOGGER.info("Failed to delete path {}", path, e);
-                        } else {
-                            LOGGER.info("Failed to delete path {} with expected version {}", path, expectedVersion, e);
-                        }
-                        throw new CompletionException(e);
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -190,16 +168,8 @@ public interface MetadataStore extends AutoCloseable {
      */
     <T> MetadataCache<T> getMetadataCache(Class<T> clazz, MetadataCacheConfig cacheConfig);
 
-    /**
-     * Create a metadata cache specialized for a specific class.
-     *
-     * @param <T>
-     * @param clazz
-     *            the class type to be used for serialization/deserialization
-     * @return the metadata cache object
-     */
     default <T> MetadataCache<T> getMetadataCache(Class<T> clazz) {
-        return getMetadataCache(clazz, getDefaultMetadataCacheConfig());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -214,16 +184,8 @@ public interface MetadataStore extends AutoCloseable {
      */
     <T> MetadataCache<T> getMetadataCache(TypeReference<T> typeRef, MetadataCacheConfig cacheConfig);
 
-    /**
-     * Create a metadata cache specialized for a specific class.
-     *
-     * @param <T>
-     * @param typeRef
-     *            the type ref description to be used for serialization/deserialization
-     * @return the metadata cache object
-     */
     default <T> MetadataCache<T> getMetadataCache(TypeReference<T> typeRef) {
-        return getMetadataCache(typeRef, getDefaultMetadataCacheConfig());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -242,57 +204,19 @@ public interface MetadataStore extends AutoCloseable {
         return getMetadataCache("serde", serde, cacheConfig);
     }
 
-    /**
-     * Create a metadata cache that uses a particular serde object.
-     *
-     * @param <T>
-     * @param serde
-     *            the custom serialization/deserialization object
-     * @return the metadata cache object
-     */
     default <T> MetadataCache<T> getMetadataCache(MetadataSerde<T> serde) {
-        return getMetadataCache(serde, getDefaultMetadataCacheConfig());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a metadata cache that uses a particular serde object.
-     *
-     * @param <T>
-     * @param serde
-     *            the custom serialization/deserialization object
-     * @return the metadata cache object
-     */
-    default <T> MetadataCache<T> getMetadataCache(String cacheName, MetadataSerde<T> serde,
-                                                  MetadataCacheConfig cacheConfig) {
-        return getMetadataCache(serde, cacheConfig);
+    default <T> MetadataCache<T> getMetadataCache(String cacheName, MetadataSerde<T> serde, MetadataCacheConfig cacheConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Find all records matching a secondary index.
-     *
-     * <p>On stores that support secondary indexes natively (e.g. Oxia), this uses the index
-     * efficiently. On stores that don't (e.g. ZooKeeper), it falls back to listing all children
-     * under {@code scanPathPrefix}, fetching each record, and applying {@code fallbackFilter}.
-     *
-     * @param scanPathPrefix path prefix for fallback scan (used by stores without native index support)
-     * @param indexName      the secondary index name
-     * @param secondaryKey   the secondary key to look up
-     * @param fallbackFilter predicate to filter results during fallback scan; ignored by native implementations
-     * @return list of matching {@link GetResult} entries
-     */
-    default CompletableFuture<List<GetResult>> findByIndex(
-            String scanPathPrefix, String indexName, String secondaryKey,
-            Predicate<GetResult> fallbackFilter) {
-        return CompletableFuture.failedFuture(
-                new MetadataStoreException("Secondary index queries not supported by this store"));
+    default CompletableFuture<List<GetResult>> findByIndex(String scanPathPrefix, String indexName, String secondaryKey, Predicate<GetResult> fallbackFilter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the default metadata cache config.
-     *
-     * @return default metadata cache config
-     */
     default MetadataCacheConfig getDefaultMetadataCacheConfig() {
-        return MetadataCacheConfig.builder().build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

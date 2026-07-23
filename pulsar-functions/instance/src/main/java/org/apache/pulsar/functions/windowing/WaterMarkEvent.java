@@ -30,11 +30,11 @@ public class WaterMarkEvent<T> extends EventImpl<T> {
 
     @Override
     public boolean isWatermark() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "WaterMarkEvent{} " + super.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

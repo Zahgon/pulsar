@@ -32,9 +32,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Data
 public class AdvertisedListener {
+
     //
     // the broker service uri without ssl
     private URI brokerServiceUrl;
+
     //
     // the broker service uri with ssl
     private URI brokerServiceUrlTls;
@@ -42,21 +44,12 @@ public class AdvertisedListener {
     //
     // the broker service uri without ssl
     private URI brokerHttpUrl;
+
     //
     // the broker service uri with ssl
     private URI brokerHttpsUrl;
 
     public boolean hasUriForProtocol(String protocol) {
-        if ("pulsar".equals(protocol)) {
-            return brokerServiceUrl != null;
-        } else if ("pulsar+ssl".equals(protocol)) {
-            return brokerServiceUrlTls != null;
-        } else if ("http".equals(protocol)) {
-            return brokerHttpUrl != null;
-        } else if ("https".equals(protocol)) {
-            return brokerHttpsUrl != null;
-        } else {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

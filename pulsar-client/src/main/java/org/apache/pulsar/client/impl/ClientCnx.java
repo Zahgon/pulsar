@@ -119,6 +119,7 @@ import org.slf4j.LoggerFactory;
 public class ClientCnx extends PulsarHandler {
 
     protected final Authentication authentication;
+
     protected State state;
 
     @VisibleForTesting
@@ -126,81 +127,82 @@ public class ClientCnx extends PulsarHandler {
 
     @VisibleForTesting
     @Getter
-    protected final ConcurrentLongHashMap<TimedCompletableFuture<? extends Object>> pendingRequests =
-            ConcurrentLongHashMap.<TimedCompletableFuture<? extends Object>>newBuilder()
-                    .expectedItems(16)
-                    .concurrencyLevel(1)
-                    .build();
+    protected final ConcurrentLongHashMap<TimedCompletableFuture<? extends Object>> pendingRequests = ConcurrentLongHashMap.<TimedCompletableFuture<? extends Object>>newBuilder().expectedItems(16).concurrencyLevel(1).build();
+
     // LookupRequests that waiting in client side.
     private final Queue<Pair<Long, Pair<ByteBuf, TimedCompletableFuture<LookupDataResult>>>> waitingLookupRequests;
 
     @VisibleForTesting
-    final ConcurrentLongHashMap<ProducerImpl<?>> producers =
-            ConcurrentLongHashMap.<ProducerImpl<?>>newBuilder()
-                    .expectedItems(16)
-                    .concurrencyLevel(1)
-                    .build();
+    final ConcurrentLongHashMap<ProducerImpl<?>> producers = ConcurrentLongHashMap.<ProducerImpl<?>>newBuilder().expectedItems(16).concurrencyLevel(1).build();
+
     @VisibleForTesting
-    final ConcurrentLongHashMap<ConsumerImpl<?>> consumers =
-            ConcurrentLongHashMap.<ConsumerImpl<?>>newBuilder()
-                    .expectedItems(16)
-                    .concurrencyLevel(1)
-                    .build();
-    private final ConcurrentLongHashMap<TransactionMetaStoreHandler> transactionMetaStoreHandlers =
-            ConcurrentLongHashMap.<TransactionMetaStoreHandler>newBuilder()
-                    .expectedItems(16)
-                    .concurrencyLevel(1)
-                    .build();
+    final ConcurrentLongHashMap<ConsumerImpl<?>> consumers = ConcurrentLongHashMap.<ConsumerImpl<?>>newBuilder().expectedItems(16).concurrencyLevel(1).build();
+
+    private final ConcurrentLongHashMap<TransactionMetaStoreHandler> transactionMetaStoreHandlers = ConcurrentLongHashMap.<TransactionMetaStoreHandler>newBuilder().expectedItems(16).concurrencyLevel(1).build();
+
     @Getter(AccessLevel.PACKAGE)
-    private final ConcurrentLongHashMap<TopicListWatcher> topicListWatchers =
-            ConcurrentLongHashMap.<TopicListWatcher>newBuilder()
-                    .expectedItems(16)
-                    .concurrencyLevel(1)
-                    .build();
+    private final ConcurrentLongHashMap<TopicListWatcher> topicListWatchers = ConcurrentLongHashMap.<TopicListWatcher>newBuilder().expectedItems(16).concurrencyLevel(1).build();
 
     private final CompletableFuture<Void> connectionFuture = new CompletableFuture<Void>();
+
     private final ConcurrentLinkedQueue<RequestTime> requestTimeoutQueue = new ConcurrentLinkedQueue<>();
 
     @VisibleForTesting
     @Getter(AccessLevel.PACKAGE)
     private final Semaphore pendingLookupRequestSemaphore;
+
     private final Semaphore maxLookupRequestSemaphore;
+
     private final EventLoopGroup eventLoopGroup;
 
-    private static final AtomicIntegerFieldUpdater<ClientCnx> NUMBER_OF_REJECTED_REQUESTS_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(ClientCnx.class, "numberOfRejectRequests");
+    private static final AtomicIntegerFieldUpdater<ClientCnx> NUMBER_OF_REJECTED_REQUESTS_UPDATER = AtomicIntegerFieldUpdater.newUpdater(ClientCnx.class, "numberOfRejectRequests");
+
     @SuppressWarnings("unused")
     private volatile int numberOfRejectRequests = 0;
 
     @Getter
     private int maxMessageSize = Commands.DEFAULT_MAX_MESSAGE_SIZE;
+
     private final int maxNumberOfRejectedRequestPerConnection;
+
     private final int rejectedRequestResetTimeSec = 60;
+
     protected final int protocolVersion;
+
     private final long operationTimeoutMs;
 
     protected String proxyToTargetBrokerAddress = null;
+
     // Remote hostName with which client is connected
     protected String remoteHostName = null;
 
     private ScheduledFuture<?> timeoutTask;
+
     private SocketAddress localAddress;
+
     private SocketAddress remoteAddress;
 
     // Added for mutual authentication.
     @Getter
     protected AuthenticationDataProvider authenticationDataProvider;
+
     private TransactionBufferHandler transactionBufferHandler;
+
     @Getter
     private boolean supportsTopicWatchers;
+
     @Getter
     private boolean supportsGetPartitionedMetadataWithoutAutoCreation;
+
     @Getter
     private boolean brokerSupportsReplDedupByLidAndEid;
+
     @Getter
     private boolean supportsTopicWatcherReconcile;
 
-    /** Idle stat. **/
+    /**
+     * Idle stat. *
+     */
     @Getter
     private final ClientCnxIdleState idleState;
 
@@ -208,18 +210,24 @@ public class ClientCnx extends PulsarHandler {
     private long lastDisconnectedTimestamp;
 
     protected final String clientVersion;
+
     protected final String originalPrincipal;
 
     protected enum State {
+
         None, SentConnectFrame, Ready, Failed, Connecting
     }
 
     private final Counter connectionsOpenedCounter;
+
     private final Counter connectionsClosedCounter;
 
     private static class RequestTime {
+
         private final long creationTimeNanos;
+
         final long requestId;
+
         final RequestType requestType;
 
         RequestTime(long requestId, RequestType requestType) {
@@ -229,12 +237,12 @@ public class ClientCnx extends PulsarHandler {
         }
 
         boolean isTimedOut(long timeoutMillis) {
-            long requestAgeMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - creationTimeNanos);
-            return requestAgeMillis > timeoutMillis;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private enum RequestType {
+
         Command,
         GetLastMessageId,
         GetTopics,
@@ -244,26 +252,19 @@ public class ClientCnx extends PulsarHandler {
         Lookup;
 
         String getDescription() {
-            if (this == Command) {
-                return "request";
-            } else {
-                return name() + " request";
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public ClientCnx(InstrumentProvider instrumentProvider,
-                     ClientConfigurationData conf, EventLoopGroup eventLoopGroup) {
+    public ClientCnx(InstrumentProvider instrumentProvider, ClientConfigurationData conf, EventLoopGroup eventLoopGroup) {
         this(instrumentProvider, conf, eventLoopGroup, Commands.getCurrentProtocolVersion());
     }
 
-    public ClientCnx(InstrumentProvider instrumentProvider, ClientConfigurationData conf, EventLoopGroup eventLoopGroup,
-                     int protocolVersion) {
+    public ClientCnx(InstrumentProvider instrumentProvider, ClientConfigurationData conf, EventLoopGroup eventLoopGroup, int protocolVersion) {
         super(conf.getKeepAliveIntervalSeconds(), TimeUnit.SECONDS);
         checkArgument(conf.getMaxLookupRequest() > conf.getConcurrentLookupRequest());
         this.pendingLookupRequestSemaphore = new Semaphore(conf.getConcurrentLookupRequest(), false);
-        this.maxLookupRequestSemaphore =
-                new Semaphore(conf.getMaxLookupRequest() - conf.getConcurrentLookupRequest(), false);
+        this.maxLookupRequestSemaphore = new Semaphore(conf.getMaxLookupRequest() - conf.getConcurrentLookupRequest(), false);
         this.waitingLookupRequests = Queues.newConcurrentLinkedQueue();
         this.authentication = conf.getAuthentication();
         this.eventLoopGroup = eventLoopGroup;
@@ -272,480 +273,104 @@ public class ClientCnx extends PulsarHandler {
         this.state = State.None;
         this.protocolVersion = protocolVersion;
         this.idleState = new ClientCnxIdleState(this);
-        this.clientVersion = "Pulsar-Java-v" + PulsarVersion.getVersion()
-                + (conf.getDescription() == null ? "" : ("-" + conf.getDescription()));
+        this.clientVersion = "Pulsar-Java-v" + PulsarVersion.getVersion() + (conf.getDescription() == null ? "" : ("-" + conf.getDescription()));
         this.originalPrincipal = conf.getOriginalPrincipal();
-        this.connectionsOpenedCounter =
-                instrumentProvider.newCounter("pulsar.client.connection.opened", Unit.Connections,
-                        "The number of connections opened", null, Attributes.empty());
-        this.connectionsClosedCounter =
-                instrumentProvider.newCounter("pulsar.client.connection.closed", Unit.Connections,
-                        "The number of connections closed", null, Attributes.empty());
-
+        this.connectionsOpenedCounter = instrumentProvider.newCounter("pulsar.client.connection.opened", Unit.Connections, "The number of connections opened", null, Attributes.empty());
+        this.connectionsClosedCounter = instrumentProvider.newCounter("pulsar.client.connection.closed", Unit.Connections, "The number of connections closed", null, Attributes.empty());
     }
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        super.channelActive(ctx);
-        connectionsOpenedCounter.increment();
-        this.localAddress = ctx.channel().localAddress();
-        this.remoteAddress = ctx.channel().remoteAddress();
-
-        this.timeoutTask = this.eventLoopGroup
-                .scheduleAtFixedRate(catchingAndLoggingThrowables(this::checkRequestTimeout), operationTimeoutMs,
-                        operationTimeoutMs, TimeUnit.MILLISECONDS);
-
-        if (proxyToTargetBrokerAddress == null) {
-            if (log.isDebugEnabled()) {
-                log.debug("{} Connected to broker", ctx.channel());
-            }
-        } else {
-            log.info("{} Connected through proxy to target broker at {}", ctx.channel(), proxyToTargetBrokerAddress);
-        }
-        // Send CONNECT command
-        ctx.writeAndFlush(newConnectCommand())
-                .addListener(future -> {
-                    if (future.isSuccess()) {
-                        if (log.isDebugEnabled()) {
-                            log.debug("Complete: {}", future.isSuccess());
-                        }
-                        state = State.SentConnectFrame;
-                    } else {
-                        log.warn("Error during handshake", future.cause());
-                        ctx.close();
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ByteBuf newConnectCommand() throws Exception {
-        // mutual authentication is to auth between `remoteHostName` and this client for this channel.
-        // each channel will have a mutual client/server pair, mutual client evaluateChallenge with init data,
-        // and return authData to server.
-        authenticationDataProvider = authentication.getAuthData(remoteHostName);
-        AuthData authData = authenticationDataProvider.authenticate(AuthData.INIT_AUTH_DATA);
-        return Commands.newConnect(authentication.getAuthMethodName(), authData, this.protocolVersion,
-                clientVersion, proxyToTargetBrokerAddress, originalPrincipal, null, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-        super.channelInactive(ctx);
-        connectionsClosedCounter.increment();
-        lastDisconnectedTimestamp = System.currentTimeMillis();
-        log.info("{} Disconnected", ctx.channel());
-        if (!connectionFuture.isDone()) {
-            connectionFuture.completeExceptionally(new PulsarClientException("Connection already closed"));
-        }
-
-        ConnectException e = new ConnectException(
-                "Disconnected from server at " + ctx.channel().remoteAddress());
-
-        // Fail out all the pending ops
-        pendingRequests.forEach((key, future) -> {
-            if (pendingRequests.remove(key, future) && !future.isDone()) {
-                future.completeExceptionally(e);
-            }
-        });
-        waitingLookupRequests.forEach(pair -> pair.getRight().getRight().completeExceptionally(e));
-
-        // Notify all attached producers/consumers so they have a chance to reconnect
-        producers.forEach((id, producer) -> producer.connectionClosed(this, Optional.empty(), Optional.empty()));
-        consumers.forEach((id, consumer) -> consumer.connectionClosed(this, Optional.empty(), Optional.empty()));
-        transactionMetaStoreHandlers.forEach((id, handler) -> handler.connectionClosed(this));
-        topicListWatchers.forEach((__, watcher) -> watcher.connectionClosed(this));
-
-        waitingLookupRequests.clear();
-
-        producers.clear();
-        consumers.clear();
-        topicListWatchers.clear();
-
-        timeoutTask.cancel(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Command Handlers
-
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
-        if (state != State.Failed) {
-            // No need to report stack trace for known exceptions that happen in disconnections
-            log.warn("[{}] Got exception {}", remoteAddress,
-                    ClientCnx.isKnownException(cause) ? cause : ExceptionUtils.getStackTrace(cause));
-            state = State.Failed;
-        } else {
-            // At default info level, suppress all subsequent exceptions that are thrown when the connection has already
-            // failed
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Got exception: {}", remoteAddress, cause.getMessage(), cause);
-            }
-        }
-
-        ctx.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isKnownException(Throwable t) {
-        return t instanceof NativeIoException || t instanceof ClosedChannelException;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public long getDuplicatedResponseCount() {
-        return duplicatedResponseCounter.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleConnected(CommandConnected connected) {
-        checkArgument(state == State.SentConnectFrame || state == State.Connecting);
-        if (connected.hasMaxMessageSize()) {
-            if (log.isDebugEnabled()) {
-                log.debug("{} Connection has max message size setting, replace old frameDecoder with "
-                          + "server frame size {}", ctx.channel(), connected.getMaxMessageSize());
-            }
-            maxMessageSize = connected.getMaxMessageSize();
-            FrameDecoderUtil.replaceFrameDecoder(ctx.pipeline(), connected.getMaxMessageSize());
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("{} Connection is ready", ctx.channel());
-        }
-
-        supportsTopicWatchers =
-            connected.hasFeatureFlags() && connected.getFeatureFlags().isSupportsTopicWatchers();
-        supportsGetPartitionedMetadataWithoutAutoCreation =
-            connected.hasFeatureFlags()
-                    && connected.getFeatureFlags().isSupportsGetPartitionedMetadataWithoutAutoCreation();
-        brokerSupportsReplDedupByLidAndEid =
-            connected.hasFeatureFlags() && connected.getFeatureFlags().isSupportsReplDedupByLidAndEid();
-        supportsTopicWatcherReconcile =
-            connected.hasFeatureFlags() && connected.getFeatureFlags().isSupportsTopicWatcherReconcile();
-
-        // set remote protocol version to the correct version before we complete the connection future
-        setRemoteEndpointProtocolVersion(connected.getProtocolVersion());
-        connectionFuture.complete(null);
-        state = State.Ready;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleAuthChallenge(CommandAuthChallenge authChallenge) {
-        checkArgument(authChallenge.hasChallenge());
-        checkArgument(authChallenge.getChallenge().hasAuthData());
-
-        if (Arrays.equals(AuthData.REFRESH_AUTH_DATA_BYTES, authChallenge.getChallenge().getAuthData())) {
-            try {
-                authenticationDataProvider = authentication.getAuthData(remoteHostName);
-            } catch (PulsarClientException e) {
-                log.error("{} Error when refreshing authentication data provider: {}", ctx.channel(), e);
-                connectionFuture.completeExceptionally(e);
-                return;
-            }
-        }
-
-        // mutual authn. If auth not complete, continue auth; if auth complete, complete connectionFuture.
-        try {
-            AuthData authData = authenticationDataProvider
-                .authenticate(AuthData.of(authChallenge.getChallenge().getAuthData()));
-
-            checkState(!authData.isComplete());
-
-            ByteBuf request = Commands.newAuthResponse(authentication.getAuthMethodName(),
-                    authData,
-                    this.protocolVersion,
-                    clientVersion);
-
-            if (log.isDebugEnabled()) {
-                log.debug("{} Mutual auth {}", ctx.channel(), authentication.getAuthMethodName());
-            }
-
-            ctx.writeAndFlush(request).addListener(writeFuture -> {
-                if (!writeFuture.isSuccess()) {
-                    log.warn("{} Failed to send request for mutual auth to broker: {}", ctx.channel(),
-                        writeFuture.cause().getMessage());
-                    connectionFuture.completeExceptionally(writeFuture.cause());
-                }
-            });
-
-            if (state == State.SentConnectFrame) {
-                state = State.Connecting;
-            }
-        } catch (Exception e) {
-            log.error("{} Error mutual verify: {}", ctx.channel(), e);
-            connectionFuture.completeExceptionally(e);
-            return;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleSendReceipt(CommandSendReceipt sendReceipt) {
-        checkArgument(state == State.Ready);
-
-        long producerId = sendReceipt.getProducerId();
-        long sequenceId = sendReceipt.getSequenceId();
-        long highestSequenceId = sendReceipt.getHighestSequenceId();
-        long ledgerId = -1;
-        long entryId = -1;
-        if (sendReceipt.hasMessageId()) {
-            ledgerId = sendReceipt.getMessageId().getLedgerId();
-            entryId = sendReceipt.getMessageId().getEntryId();
-        }
-        ProducerImpl<?> producer = producers.get(producerId);
-        if (ledgerId == -1 && entryId == -1) {
-            if (producer == null) {
-                log.warn("{} Message with sequence-id {}-{} published by producer [id:{}, name:{}] has been dropped",
-                        ctx.channel(), sequenceId, highestSequenceId, producerId, "null");
-            } else {
-                producer.printWarnLogWhenCanNotDetermineDeduplication(ctx.channel(), sequenceId, highestSequenceId);
-            }
-
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("{} Got receipt for producer: [id:{}, name:{}] -- sequence-id: {}-{} -- entry-id: {}:{}",
-                        ctx.channel(), producerId, producer.getProducerName(), sequenceId, highestSequenceId,
-                        ledgerId, entryId);
-            }
-        }
-
-        if (producer != null) {
-            producer.ackReceived(this, sequenceId, highestSequenceId, ledgerId, entryId);
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("Producer is {} already closed, ignore published message [{}-{}]", producerId, ledgerId,
-                        entryId);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleAckResponse(CommandAckResponse ackResponse) {
-        checkArgument(state == State.Ready);
-        checkArgument(ackResponse.getRequestId() >= 0);
-        CompletableFuture<?> completableFuture = pendingRequests.remove(ackResponse.getRequestId());
-        if (completableFuture != null && !completableFuture.isDone()) {
-            if (!ackResponse.hasError()) {
-                completableFuture.complete(null);
-            } else {
-                completableFuture.completeExceptionally(
-                        getPulsarClientException(ackResponse.getError(),
-                                                 buildError(ackResponse.getRequestId(), ackResponse.getMessage())));
-            }
-        } else {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("AckResponse has complete when receive response! requestId : {}, consumerId : {}",
-                    ackResponse.getRequestId(), ackResponse.hasConsumerId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     protected void handleMessage(CommandMessage cmdMessage, ByteBuf headersAndPayload) {
-        checkArgument(state == State.Ready);
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received a message from the server: {}", ctx.channel(), cmdMessage);
-        }
-        ConsumerImpl<?> consumer = consumers.get(cmdMessage.getConsumerId());
-        if (consumer != null) {
-            consumer.messageReceived(cmdMessage, headersAndPayload, this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleActiveConsumerChange(CommandActiveConsumerChange change) {
-        checkArgument(state == State.Ready);
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received a consumer group change message from the server : {}", ctx.channel(), change);
-        }
-        ConsumerImpl<?> consumer = consumers.get(change.getConsumerId());
-        if (consumer != null) {
-            consumer.activeConsumerChanged(change.isIsActive());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleSuccess(CommandSuccess success) {
-        checkArgument(state == State.Ready);
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received success response from server: {}", ctx.channel(), success.getRequestId());
-        }
-        long requestId = success.getRequestId();
-        CompletableFuture<?> requestFuture = pendingRequests.remove(requestId);
-        if (requestFuture != null) {
-            requestFuture.complete(null);
-        } else {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), success.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleGetLastMessageIdSuccess(CommandGetLastMessageIdResponse success) {
-        checkArgument(state == State.Ready);
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received success GetLastMessageId response from server: {}",
-                    ctx.channel(), success.getRequestId());
-        }
-        long requestId = success.getRequestId();
-        CompletableFuture<CommandGetLastMessageIdResponse> requestFuture =
-                (CompletableFuture<CommandGetLastMessageIdResponse>) pendingRequests.remove(requestId);
-        if (requestFuture != null) {
-            requestFuture.complete(new CommandGetLastMessageIdResponse().copyFrom(success));
-        } else {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), success.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleProducerSuccess(CommandProducerSuccess success) {
-        checkArgument(state == State.Ready);
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received producer success response from server: {} - producer-name: {}", ctx.channel(),
-                    success.getRequestId(), success.getProducerName());
-        }
-        long requestId = success.getRequestId();
-        if (!success.isProducerReady()) {
-            // We got a success operation but the producer is not ready. This means that the producer has been queued up
-            // in broker. We need to leave the future pending until we get the final confirmation. We just mark that
-            // we have received a response, in order to avoid the timeout.
-            TimedCompletableFuture<?> requestFuture = pendingRequests.get(requestId);
-            if (requestFuture != null) {
-                log.info("{} Producer {} has been queued up at broker. request: {}", ctx.channel(),
-                        success.getProducerName(), requestId);
-                requestFuture.markAsResponded();
-            }
-            return;
-        }
-
-        CompletableFuture<ProducerResponse> requestFuture =
-                (CompletableFuture<ProducerResponse>) pendingRequests.remove(requestId);
-        if (requestFuture != null) {
-            ProducerResponse pr = new ProducerResponse(success.getProducerName(),
-                    success.getLastSequenceId(),
-                    success.getSchemaVersion(),
-                    success.hasTopicEpoch() ? Optional.of(success.getTopicEpoch()) : Optional.empty());
-            requestFuture.complete(pr);
-        } else {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), success.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleLookupResponse(CommandLookupTopicResponse lookupResult) {
-        if (log.isDebugEnabled()) {
-            CommandLookupTopicResponse.LookupType response =
-                    lookupResult.hasResponse() ? lookupResult.getResponse() : null;
-            log.debug("Received Broker lookup response: {} {}", lookupResult.getRequestId(), response);
-        }
-
-        long requestId = lookupResult.getRequestId();
-        CompletableFuture<LookupDataResult> requestFuture = getAndRemovePendingLookupRequest(requestId);
-
-        if (requestFuture != null) {
-            if (requestFuture.isCompletedExceptionally()) {
-                if (log.isDebugEnabled()) {
-                    log.debug("{} Request {} already timed-out", ctx.channel(), lookupResult.getRequestId());
-                }
-                return;
-            }
-            // Complete future with exception if : Result.response=fail/null
-            if (!lookupResult.hasResponse()
-                    || CommandLookupTopicResponse.LookupType.Failed.equals(lookupResult.getResponse())) {
-                if (lookupResult.hasError()) {
-                    checkServerError(lookupResult.getError(),
-                            lookupResult.hasMessage() ? lookupResult.getMessage() : lookupResult.getError().name());
-                    requestFuture.completeExceptionally(
-                            getPulsarClientException(lookupResult.getError(),
-                                    buildError(lookupResult.getRequestId(),
-                                            lookupResult.hasMessage() ? lookupResult.getMessage() : null)));
-                } else {
-                    requestFuture
-                            .completeExceptionally(new PulsarClientException.LookupException("Empty lookup response"));
-                }
-            } else {
-                requestFuture.complete(new LookupDataResult(lookupResult));
-            }
-        } else {
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), lookupResult.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handlePartitionResponse(CommandPartitionedTopicMetadataResponse lookupResult) {
-        if (log.isDebugEnabled()) {
-            CommandPartitionedTopicMetadataResponse.LookupType response =
-                    lookupResult.hasResponse() ? lookupResult.getResponse() : null;
-            int partitions = lookupResult.hasPartitions() ? lookupResult.getPartitions() : -1;
-            log.debug("Received Broker Partition response: {} {} {}", lookupResult.getRequestId(), response,
-                    partitions);
-        }
-
-        long requestId = lookupResult.getRequestId();
-        CompletableFuture<LookupDataResult> requestFuture = getAndRemovePendingLookupRequest(requestId);
-
-        if (requestFuture != null) {
-            if (requestFuture.isCompletedExceptionally()) {
-                if (log.isDebugEnabled()) {
-                    log.debug("{} Request {} already timed-out", ctx.channel(), lookupResult.getRequestId());
-                }
-                return;
-            }
-            // Complete future with exception if : Result.response=fail/null
-            if (!lookupResult.hasResponse()
-                    || CommandPartitionedTopicMetadataResponse.LookupType.Failed.equals(lookupResult.getResponse())) {
-                if (lookupResult.hasError()) {
-                    String message = buildError(lookupResult.getRequestId(),
-                                                lookupResult.hasMessage() ? lookupResult.getMessage() : null);
-                    checkServerError(lookupResult.getError(), message);
-                    requestFuture.completeExceptionally(
-                            getPulsarClientException(lookupResult.getError(), message));
-                } else {
-                    requestFuture
-                            .completeExceptionally(new PulsarClientException.LookupException("Empty lookup response"));
-                }
-            } else {
-                // return LookupDataResult when Result.response = success/redirect
-                requestFuture.complete(new LookupDataResult(lookupResult.getPartitions()));
-            }
-        } else {
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), lookupResult.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleReachedEndOfTopic(CommandReachedEndOfTopic commandReachedEndOfTopic) {
-        final long consumerId = commandReachedEndOfTopic.getConsumerId();
-
-        log.info("[{}] Broker notification reached the end of topic: {}", remoteAddress, consumerId);
-
-        ConsumerImpl<?> consumer = consumers.get(consumerId);
-        if (consumer != null) {
-            consumer.setTerminated();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleTopicMigrated(CommandTopicMigrated commandTopicMigrated) {
-        final long resourceId = commandTopicMigrated.getResourceId();
-        final String serviceUrl = commandTopicMigrated.hasBrokerServiceUrl()
-                ? commandTopicMigrated.getBrokerServiceUrl()
-                : null;
-        final String serviceUrlTls = commandTopicMigrated.hasBrokerServiceUrlTls()
-                ? commandTopicMigrated.getBrokerServiceUrlTls()
-                : null;
-        HandlerState resource = commandTopicMigrated.getResourceType() == ResourceType.Producer
-                ? producers.get(resourceId)
-                : consumers.get(resourceId);
-        log.info("{} is migrated to {}/{}", commandTopicMigrated.getResourceType().name(), serviceUrl, serviceUrlTls);
-        if (resource != null) {
-            try {
-                resource.setRedirectedClusterURI(serviceUrl, serviceUrlTls);
-            } catch (URISyntaxException e) {
-                log.info("[{}] Invalid redirect url {}/{} for {}", remoteAddress, serviceUrl, serviceUrlTls,
-                        resourceId);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // caller of this method needs to be protected under pendingLookupRequestSemaphore
@@ -755,11 +380,9 @@ public class ClientCnx extends PulsarHandler {
     }
 
     private CompletableFuture<LookupDataResult> getAndRemovePendingLookupRequest(long requestId) {
-        CompletableFuture<LookupDataResult> result =
-                (CompletableFuture<LookupDataResult>) pendingRequests.remove(requestId);
+        CompletableFuture<LookupDataResult> result = (CompletableFuture<LookupDataResult>) pendingRequests.remove(requestId);
         if (result != null) {
-            Pair<Long, Pair<ByteBuf, TimedCompletableFuture<LookupDataResult>>> firstOneWaiting =
-                    waitingLookupRequests.poll();
+            Pair<Long, Pair<ByteBuf, TimedCompletableFuture<LookupDataResult>>> firstOneWaiting = waitingLookupRequests.poll();
             if (firstOneWaiting != null) {
                 maxLookupRequestSemaphore.release();
                 // schedule a new lookup in.
@@ -769,8 +392,7 @@ public class ClientCnx extends PulsarHandler {
                     addPendingLookupRequests(newId, newFuture);
                     ctx.writeAndFlush(firstOneWaiting.getRight().getLeft()).addListener(writeFuture -> {
                         if (!writeFuture.isSuccess()) {
-                            log.warn("{} Failed to send request {} to broker: {}", ctx.channel(), newId,
-                                writeFuture.cause().getMessage());
+                            log.warn("{} Failed to send request {} to broker: {}", ctx.channel(), newId, writeFuture.cause().getMessage());
                             getAndRemovePendingLookupRequest(newId);
                             newFuture.completeExceptionally(writeFuture.cause());
                         }
@@ -787,81 +409,17 @@ public class ClientCnx extends PulsarHandler {
 
     @Override
     protected void handleSendError(CommandSendError sendError) {
-        log.warn("{} Received send error from server: {} : {}", ctx.channel(), sendError.getError(),
-                sendError.getMessage());
-
-        long producerId = sendError.getProducerId();
-        long sequenceId = sendError.getSequenceId();
-
-        ProducerImpl<?> producer = producers.get(producerId);
-        if (producer == null) {
-            log.warn("{} Producer with id {} not found while handling send error", ctx.channel(), producerId);
-            return;
-        }
-
-        switch (sendError.getError()) {
-        case ChecksumError:
-            producer.recoverChecksumError(this, sequenceId);
-            break;
-        case TopicTerminatedError:
-            producer.terminated(this);
-            break;
-        case NotAllowedError:
-            producer.recoverNotAllowedError(sequenceId, sendError.getMessage());
-            break;
-        default:
-            // don't close this ctx, otherwise it will close all consumers and producers which use this ctx
-            producer.connectionClosed(this, Optional.empty(), Optional.empty());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleError(CommandError error) {
-        checkArgument(state == State.SentConnectFrame || state == State.Ready);
-
-        log.warn("{} Received error from server: {}", ctx.channel(), error.getMessage());
-        long requestId = error.getRequestId();
-        if (error.getError() == ServerError.ProducerBlockedQuotaExceededError) {
-            log.warn("{} Producer creation has been blocked because backlog quota exceeded for producer topic",
-                    ctx.channel());
-        }
-        if (error.getError() == ServerError.AuthenticationError) {
-            connectionFuture.completeExceptionally(
-                    new PulsarClientException.AuthenticationException(error.getMessage()));
-            log.error("{} Failed to authenticate the client", ctx.channel());
-        }
-        if (error.getError() == ServerError.NotAllowedError) {
-            log.error("Get not allowed error, {}", error.getMessage());
-            connectionFuture.completeExceptionally(new PulsarClientException.NotAllowedException(error.getMessage()));
-        }
-        CompletableFuture<?> requestFuture = pendingRequests.remove(requestId);
-        if (requestFuture != null) {
-            requestFuture.completeExceptionally(
-                    getPulsarClientException(error.getError(),
-                                             buildError(error.getRequestId(), error.getMessage())));
-        } else {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), error.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleCloseProducer(CommandCloseProducer closeProducer) {
-        final long producerId = closeProducer.getProducerId();
-        log.info("[{}] Broker notification of closed producer: {}, assignedBrokerUrl: {}, assignedBrokerUrlTls: {}",
-                remoteAddress, producerId,
-                closeProducer.hasAssignedBrokerServiceUrl() ? closeProducer.getAssignedBrokerServiceUrl() : null,
-                closeProducer.hasAssignedBrokerServiceUrlTls() ? closeProducer.getAssignedBrokerServiceUrlTls() : null);
-        ProducerImpl<?> producer = producers.remove(producerId);
-        if (producer != null) {
-            String brokerServiceUrl = getBrokerServiceUrl(closeProducer, producer);
-            Optional<URI> hostUri = parseUri(brokerServiceUrl,
-                                             closeProducer.hasRequestId() ? closeProducer.getRequestId() : null);
-            Optional<Long> initialConnectionDelayMs = hostUri.map(__ -> 0L);
-            producer.connectionClosed(this, initialConnectionDelayMs, hostUri);
-        } else {
-            log.warn("[{}] Producer with id {} not found while closing producer", remoteAddress, producerId);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String getBrokerServiceUrl(CommandCloseProducer closeProducer, ProducerImpl<?> producer) {
@@ -877,21 +435,7 @@ public class ClientCnx extends PulsarHandler {
 
     @Override
     protected void handleCloseConsumer(CommandCloseConsumer closeConsumer) {
-        final long consumerId = closeConsumer.getConsumerId();
-        log.info("[{}] Broker notification of closed consumer: {}, assignedBrokerUrl: {}, assignedBrokerUrlTls: {}",
-                remoteAddress, consumerId,
-                closeConsumer.hasAssignedBrokerServiceUrl() ? closeConsumer.getAssignedBrokerServiceUrl() : null,
-                closeConsumer.hasAssignedBrokerServiceUrlTls() ? closeConsumer.getAssignedBrokerServiceUrlTls() : null);
-        ConsumerImpl<?> consumer = consumers.remove(consumerId);
-        if (consumer != null) {
-            String brokerServiceUrl = getBrokerServiceUrl(closeConsumer, consumer);
-            Optional<URI> hostUri = parseUri(brokerServiceUrl,
-                                             closeConsumer.hasRequestId() ? closeConsumer.getRequestId() : null);
-            Optional<Long> initialConnectionDelayMs = hostUri.map(__ -> 0L);
-            consumer.connectionClosed(this, initialConnectionDelayMs, hostUri);
-        } else {
-            log.warn("[{}] Consumer with id {} not found while closing consumer", remoteAddress, consumerId);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String getBrokerServiceUrl(CommandCloseConsumer closeConsumer, ConsumerImpl<?> consumer) {
@@ -918,150 +462,67 @@ public class ClientCnx extends PulsarHandler {
 
     @Override
     protected boolean isHandshakeCompleted() {
-        return state == State.Ready;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<LookupDataResult> newLookup(ByteBuf request, long requestId) {
-        TimedCompletableFuture<LookupDataResult> future = new TimedCompletableFuture<>();
-
-        if (pendingLookupRequestSemaphore.tryAcquire()) {
-            future.whenComplete((lookupDataResult, throwable) -> {
-                if (throwable instanceof ConnectException
-                        || throwable instanceof PulsarClientException.LookupException
-                        || FutureUtil.unwrapCompletionException(throwable) instanceof TimeoutException) {
-                    pendingLookupRequestSemaphore.release();
-                }
-            });
-            addPendingLookupRequests(requestId, future);
-            ctx.writeAndFlush(request).addListener(writeFuture -> {
-                if (!writeFuture.isSuccess()) {
-                    log.warn("{} Failed to send request {} to broker: {}", ctx.channel(), requestId,
-                        writeFuture.cause().getMessage());
-                    getAndRemovePendingLookupRequest(requestId);
-                    future.completeExceptionally(writeFuture.cause());
-                }
-            });
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("{} Failed to add lookup-request into pending queue", requestId);
-            }
-
-            if (maxLookupRequestSemaphore.tryAcquire()) {
-                waitingLookupRequests.add(Pair.of(requestId, Pair.of(request, future)));
-            } else {
-                request.release();
-                if (log.isDebugEnabled()) {
-                    log.debug("{} Failed to add lookup-request into waiting queue", requestId);
-                }
-                future.completeExceptionally(new PulsarClientException.TooManyRequestsException(String.format(
-                    "Requests number out of config: There are {%s} lookup requests outstanding and {%s} requests"
-                            + " pending.",
-                    pendingLookupRequestSemaphore.getQueueLength(),
-                    waitingLookupRequests.size())));
-            }
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<GetTopicsResult> newGetTopicsOfNamespace(ByteBuf request, long requestId) {
-        return sendRequestAndHandleTimeout(request, requestId, RequestType.GetTopics, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> newAckForReceipt(ByteBuf request, long requestId) {
-        return sendRequestAndHandleTimeout(request, requestId, RequestType.AckResponse, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void newAckForReceiptWithFuture(ByteBuf request, long requestId,
-                                           TimedCompletableFuture<Void> future) {
-        sendRequestAndHandleTimeout(request, requestId, RequestType.AckResponse, false, future);
+    public void newAckForReceiptWithFuture(ByteBuf request, long requestId, TimedCompletableFuture<Void> future) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleGetTopicsOfNamespaceSuccess(CommandGetTopicsOfNamespaceResponse success) {
-        checkArgument(state == State.Ready);
-
-        long requestId = success.getRequestId();
-        List<String> topics = success.getTopicsList();
-
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received get topics of namespace success response from server: {} - topics.size: {}",
-                ctx.channel(), success.getRequestId(), topics.size());
-        }
-
-        CompletableFuture<GetTopicsResult> requestFuture =
-                (CompletableFuture<GetTopicsResult>) pendingRequests.remove(requestId);
-        if (requestFuture != null) {
-            requestFuture.complete(new GetTopicsResult(topics,
-                    success.hasTopicsHash() ? success.getTopicsHash() : null,
-                    success.isFiltered(),
-                    success.isChanged()));
-        } else {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), success.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleGetSchemaResponse(CommandGetSchemaResponse commandGetSchemaResponse) {
-        checkArgument(state == State.Ready);
-
-        long requestId = commandGetSchemaResponse.getRequestId();
-
-        CompletableFuture<CommandGetSchemaResponse> future =
-                (CompletableFuture<CommandGetSchemaResponse>) pendingRequests.remove(requestId);
-        if (future == null) {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), requestId);
-            return;
-        }
-        future.complete(new CommandGetSchemaResponse().copyFrom(commandGetSchemaResponse));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleGetOrCreateSchemaResponse(CommandGetOrCreateSchemaResponse commandGetOrCreateSchemaResponse) {
-        checkArgument(state == State.Ready);
-        long requestId = commandGetOrCreateSchemaResponse.getRequestId();
-        CompletableFuture<CommandGetOrCreateSchemaResponse> future =
-                (CompletableFuture<CommandGetOrCreateSchemaResponse>) pendingRequests.remove(requestId);
-        if (future == null) {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("{} Received unknown request id from server: {}", ctx.channel(), requestId);
-            return;
-        }
-        future.complete(new CommandGetOrCreateSchemaResponse().copyFrom(commandGetOrCreateSchemaResponse));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Promise<Void> newPromise() {
-        return ctx.newPromise();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ChannelHandlerContext ctx() {
-        return ctx;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected Channel channel() {
-        return ctx.channel();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<Void> connectionFuture() {
-        return connectionFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<ProducerResponse> sendRequestWithId(ByteBuf cmd, long requestId) {
-        return sendRequestAndHandleTimeout(cmd, requestId, RequestType.Command, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private <T> void sendRequestAndHandleTimeout(ByteBuf requestMessage, long requestId,
-                                                 RequestType requestType, boolean flush,
-                                                 TimedCompletableFuture<T> future) {
+    private <T> void sendRequestAndHandleTimeout(ByteBuf requestMessage, long requestId, RequestType requestType, boolean flush, TimedCompletableFuture<T> future) {
         pendingRequests.put(requestId, future);
         (flush ? ctx.writeAndFlush(requestMessage) : ctx.write(requestMessage)).addListener(writeFuture -> {
             if (!writeFuture.isSuccess()) {
                 if (pendingRequests.remove(requestId, future) && !future.isDone()) {
-                    log.warn("{} Failed to send {} to broker: {}", ctx.channel(),
-                            requestType.getDescription(), writeFuture.cause().getMessage());
+                    log.warn("{} Failed to send {} to broker: {}", ctx.channel(), requestType.getDescription(), writeFuture.cause().getMessage());
                     future.completeExceptionally(writeFuture.cause());
                 }
             }
@@ -1069,132 +530,61 @@ public class ClientCnx extends PulsarHandler {
         requestTimeoutQueue.add(new RequestTime(requestId, requestType));
     }
 
-    private <T> CompletableFuture<T> sendRequestAndHandleTimeout(ByteBuf requestMessage, long requestId,
-                                                   RequestType requestType, boolean flush) {
+    private <T> CompletableFuture<T> sendRequestAndHandleTimeout(ByteBuf requestMessage, long requestId, RequestType requestType, boolean flush) {
         TimedCompletableFuture<T> future = new TimedCompletableFuture<>();
         sendRequestAndHandleTimeout(requestMessage, requestId, requestType, flush, future);
         return future;
     }
 
     public CompletableFuture<CommandGetLastMessageIdResponse> sendGetLastMessageId(ByteBuf request, long requestId) {
-        return sendRequestAndHandleTimeout(request, requestId, RequestType.GetLastMessageId, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<SchemaInfo>> sendGetSchema(ByteBuf request, long requestId) {
-        return sendGetRawSchema(request, requestId).thenCompose(commandGetSchemaResponse -> {
-            if (commandGetSchemaResponse.hasErrorCode()) {
-                // Request has failed
-                ServerError rc = commandGetSchemaResponse.getErrorCode();
-                if (rc == ServerError.TopicNotFound) {
-                    return CompletableFuture.completedFuture(Optional.empty());
-                } else {
-                    return FutureUtil.failedFuture(
-                        getPulsarClientException(rc,
-                                buildError(requestId, commandGetSchemaResponse.getErrorMessage())));
-                }
-            } else {
-                return CompletableFuture.completedFuture(
-                    Optional.of(SchemaInfoUtil.newSchemaInfo(commandGetSchemaResponse.getSchema())));
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<CommandGetSchemaResponse> sendGetRawSchema(ByteBuf request, long requestId) {
-        return sendRequestAndHandleTimeout(request, requestId, RequestType.GetSchema, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<byte[]> sendGetOrCreateSchema(ByteBuf request, long requestId) {
-        CompletableFuture<CommandGetOrCreateSchemaResponse> future = sendRequestAndHandleTimeout(request, requestId,
-                RequestType.GetOrCreateSchema, true);
-        return future.thenCompose(response -> {
-            if (response.hasErrorCode()) {
-                // Request has failed
-                ServerError rc = response.getErrorCode();
-                if (rc == ServerError.TopicNotFound) {
-                    return CompletableFuture.completedFuture(SchemaVersion.Empty.bytes());
-                } else {
-                    return FutureUtil.failedFuture(getPulsarClientException(
-                                                           rc, buildError(requestId, response.getErrorMessage())));
-                }
-            } else {
-                return CompletableFuture.completedFuture(response.getSchemaVersion());
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleNewTxnResponse(CommandNewTxnResponse command) {
-        TransactionMetaStoreHandler handler = checkAndGetTransactionMetaStoreHandler(command.getTxnidMostBits());
-        if (handler != null) {
-            handler.handleNewTxnResponse(command);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleAddPartitionToTxnResponse(CommandAddPartitionToTxnResponse command) {
-        TransactionMetaStoreHandler handler = checkAndGetTransactionMetaStoreHandler(command.getTxnidMostBits());
-        if (handler != null) {
-            handler.handleAddPublishPartitionToTxnResponse(command);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleAddSubscriptionToTxnResponse(CommandAddSubscriptionToTxnResponse command) {
-        TransactionMetaStoreHandler handler = checkAndGetTransactionMetaStoreHandler(command.getTxnidMostBits());
-        if (handler != null) {
-            handler.handleAddSubscriptionToTxnResponse(command);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleEndTxnOnPartitionResponse(CommandEndTxnOnPartitionResponse command) {
-        TransactionBufferHandler handler = checkAndGetTransactionBufferHandler();
-        if (handler != null) {
-            handler.handleEndTxnOnTopicResponse(command.getRequestId(), command);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleEndTxnOnSubscriptionResponse(CommandEndTxnOnSubscriptionResponse command) {
-        TransactionBufferHandler handler = checkAndGetTransactionBufferHandler();
-        if (handler != null) {
-            handler.handleEndTxnOnSubscriptionResponse(command.getRequestId(), command);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleEndTxnResponse(CommandEndTxnResponse command) {
-        TransactionMetaStoreHandler handler = checkAndGetTransactionMetaStoreHandler(command.getTxnidMostBits());
-        if (handler != null) {
-            handler.handleEndTxnResponse(command);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleTcClientConnectResponse(CommandTcClientConnectResponse response) {
-        checkArgument(state == State.Ready);
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received tc client connect response "
-                    + "from server: {}", ctx.channel(), response.getRequestId());
-        }
-        long requestId = response.getRequestId();
-        CompletableFuture<?> requestFuture = pendingRequests.remove(requestId);
-
-        if (requestFuture != null && !requestFuture.isDone()) {
-            if (!response.hasError()) {
-                requestFuture.complete(null);
-            } else {
-                ServerError error = response.getError();
-                log.error("Got tc client connect response for request: {}, error: {}, errorMessage: {}",
-                        response.getRequestId(), response.getError(), response.getMessage());
-                requestFuture.completeExceptionally(getExceptionByServerError(error, response.getMessage()));
-            }
-        } else {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("Tc client connect command has been completed and get response for request: {}",
-                    response.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionMetaStoreHandler checkAndGetTransactionMetaStoreHandler(long tcId) {
@@ -1214,68 +604,26 @@ public class ClientCnx extends PulsarHandler {
         return transactionBufferHandler;
     }
 
-    public CompletableFuture<CommandWatchTopicListSuccess> newWatchTopicList(
-            BaseCommand commandWatchTopicList, long requestId) {
-        if (!supportsTopicWatchers) {
-            return FutureUtil.failedFuture(
-                    new PulsarClientException.NotAllowedException(
-                            "Broker does not support topic list watchers."));
-        }
-        return sendRequestAndHandleTimeout(Commands.serializeWithSize(commandWatchTopicList), requestId,
-                RequestType.Command, true);
+    public CompletableFuture<CommandWatchTopicListSuccess> newWatchTopicList(BaseCommand commandWatchTopicList, long requestId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create and send a WatchTopicList request including the topics-hash.
-     * Delegates to the existing BaseCommand-based method after building the command.
-     */
-    public CompletableFuture<CommandWatchTopicListSuccess> newWatchTopicList(
-            long requestId, long watcherId, String namespace, String topicsPattern, String topicsHash) {
-        BaseCommand cmd = Commands.newWatchTopicList(requestId, watcherId, namespace, topicsPattern, topicsHash);
-        return newWatchTopicList(cmd, requestId);
+    public CompletableFuture<CommandWatchTopicListSuccess> newWatchTopicList(long requestId, long watcherId, String namespace, String topicsPattern, String topicsHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<CommandSuccess> newWatchTopicListClose(
-            BaseCommand commandWatchTopicListClose, long requestId) {
-        return sendRequestAndHandleTimeout(
-                Commands.serializeWithSize(commandWatchTopicListClose), requestId, RequestType.Command, true);
+    public CompletableFuture<CommandSuccess> newWatchTopicListClose(BaseCommand commandWatchTopicListClose, long requestId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleCommandWatchTopicListSuccess(CommandWatchTopicListSuccess commandWatchTopicListSuccess) {
-        checkArgument(state == State.Ready);
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received watchTopicListSuccess response from server: {}",
-                    ctx.channel(), commandWatchTopicListSuccess.getRequestId());
-        }
-        long requestId = commandWatchTopicListSuccess.getRequestId();
-        CompletableFuture<CommandWatchTopicListSuccess> requestFuture =
-                (CompletableFuture<CommandWatchTopicListSuccess>) pendingRequests.remove(requestId);
-        if (requestFuture != null) {
-            requestFuture.complete(new CommandWatchTopicListSuccess().copyFrom(commandWatchTopicListSuccess));
-        } else {
-            duplicatedResponseCounter.incrementAndGet();
-            log.warn("{} Received unknown request id from server: {}",
-                    ctx.channel(), commandWatchTopicListSuccess.getRequestId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleCommandWatchTopicUpdate(CommandWatchTopicUpdate commandWatchTopicUpdate) {
-        checkArgument(state == State.Ready);
-
-        if (log.isDebugEnabled()) {
-            log.debug("{} Received watchTopicUpdate command from server: {}",
-                    ctx.channel(), commandWatchTopicUpdate.getWatcherId());
-        }
-        long watcherId = commandWatchTopicUpdate.getWatcherId();
-        TopicListWatcher watcher = topicListWatchers.get(watcherId);
-        if (watcher != null) {
-            watcher.handleCommandWatchTopicUpdate(commandWatchTopicUpdate);
-        } else {
-            log.warn("{} Received topic list update for unknown watcher from server: {}", ctx.channel(), watcherId);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1302,162 +650,71 @@ public class ClientCnx extends PulsarHandler {
         long rejectedRequests = NUMBER_OF_REJECTED_REQUESTS_UPDATER.getAndIncrement(this);
         if (rejectedRequests == 0) {
             // schedule timer
-            eventLoopGroup.schedule(() -> NUMBER_OF_REJECTED_REQUESTS_UPDATER.set(ClientCnx.this, 0),
-                                    rejectedRequestResetTimeSec, TimeUnit.SECONDS);
+            eventLoopGroup.schedule(() -> NUMBER_OF_REJECTED_REQUESTS_UPDATER.set(ClientCnx.this, 0), rejectedRequestResetTimeSec, TimeUnit.SECONDS);
         } else if (rejectedRequests >= maxNumberOfRejectedRequestPerConnection) {
-            log.error("{} Close connection because received {} rejected request in {} seconds ", ctx.channel(),
-                      NUMBER_OF_REJECTED_REQUESTS_UPDATER.get(ClientCnx.this), rejectedRequestResetTimeSec);
+            log.error("{} Close connection because received {} rejected request in {} seconds ", ctx.channel(), NUMBER_OF_REJECTED_REQUESTS_UPDATER.get(ClientCnx.this), rejectedRequestResetTimeSec);
             ctx.close();
         }
     }
 
     void registerConsumer(final long consumerId, final ConsumerImpl<?> consumer) {
-        consumers.put(consumerId, consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void registerProducer(final long producerId, final ProducerImpl<?> producer) {
-        producers.put(producerId, producer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    void registerTransactionMetaStoreHandler(final long transactionMetaStoreId,
-                                             final TransactionMetaStoreHandler handler) {
-        transactionMetaStoreHandlers.put(transactionMetaStoreId, handler);
+    void registerTransactionMetaStoreHandler(final long transactionMetaStoreId, final TransactionMetaStoreHandler handler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void registerTopicListWatcher(final long watcherId, final TopicListWatcher watcher) {
-        topicListWatchers.put(watcherId, watcher);
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void registerTransactionBufferHandler(final TransactionBufferHandler handler) {
-        transactionBufferHandler = handler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void removeProducer(final long producerId) {
-        producers.remove(producerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void removeConsumer(final long consumerId) {
-        consumers.remove(consumerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void removeTopicListWatcher(final long watcherId) {
-        topicListWatchers.remove(watcherId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void setTargetBroker(InetSocketAddress targetBrokerAddress) {
-        this.proxyToTargetBrokerAddress = String.format("%s:%d", targetBrokerAddress.getHostString(),
-                targetBrokerAddress.getPort());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-     void setRemoteHostName(String remoteHostName) {
-        this.remoteHostName = remoteHostName;
+    void setRemoteHostName(String remoteHostName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String buildError(long requestId, String errorMsg) {
-        return new StringBuilder().append("{\"errorMsg\":\"").append(errorMsg)
-            .append("\",\"reqId\":").append(requestId)
-            .append(", \"remote\":\"").append(remoteAddress)
-            .append("\", \"local\":\"").append(localAddress)
-            .append("\"}").toString();
+        return new StringBuilder().append("{\"errorMsg\":\"").append(errorMsg).append("\",\"reqId\":").append(requestId).append(", \"remote\":\"").append(remoteAddress).append("\", \"local\":\"").append(localAddress).append("\"}").toString();
     }
 
     public static PulsarClientException getPulsarClientException(ServerError error, String errorMsg) {
-        switch (error) {
-        case AuthenticationError:
-            return new PulsarClientException.AuthenticationException(errorMsg);
-        case AuthorizationError:
-            return new PulsarClientException.AuthorizationException(errorMsg);
-        case ProducerBusy:
-            return new PulsarClientException.ProducerBusyException(errorMsg);
-        case ConsumerBusy:
-            return new PulsarClientException.ConsumerBusyException(errorMsg);
-        case MetadataError:
-            return new PulsarClientException.BrokerMetadataException(errorMsg);
-        case PersistenceError:
-            return new PulsarClientException.BrokerPersistenceException(errorMsg);
-        case ServiceNotReady:
-            return new PulsarClientException.ServiceNotReadyException(errorMsg);
-        case TooManyRequests:
-            return new PulsarClientException.TooManyRequestsException(errorMsg);
-        case ProducerBlockedQuotaExceededError:
-            return new PulsarClientException.ProducerBlockedQuotaExceededError(errorMsg);
-        case ProducerBlockedQuotaExceededException:
-            return new PulsarClientException.ProducerBlockedQuotaExceededException(errorMsg);
-        case TopicTerminatedError:
-            return new PulsarClientException.TopicTerminatedException(errorMsg);
-        case IncompatibleSchema:
-            return new PulsarClientException.IncompatibleSchemaException(errorMsg);
-        case TopicNotFound:
-            return new PulsarClientException.TopicDoesNotExistException(errorMsg);
-        case SubscriptionNotFound:
-            return new PulsarClientException.SubscriptionNotFoundException(errorMsg);
-        case ConsumerAssignError:
-            return new PulsarClientException.ConsumerAssignException(errorMsg);
-        case NotAllowedError:
-            return new PulsarClientException.NotAllowedException(errorMsg);
-        case TransactionConflict:
-            return new PulsarClientException.TransactionConflictException(errorMsg);
-        case ProducerFenced:
-            return new PulsarClientException.ProducerFencedException(errorMsg);
-        case UnknownError:
-        default:
-            return new PulsarClientException(errorMsg);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ServerError revertClientExToErrorCode(PulsarClientException ex) {
-        if (ex instanceof PulsarClientException.AuthenticationException) {
-            return ServerError.AuthenticationError;
-        } else if (ex instanceof PulsarClientException.AuthorizationException) {
-            return ServerError.AuthorizationError;
-        } else if (ex instanceof PulsarClientException.ProducerBusyException) {
-            return ServerError.ProducerBusy;
-        } else if (ex instanceof PulsarClientException.ConsumerBusyException) {
-            return ServerError.ConsumerBusy;
-        } else if (ex instanceof PulsarClientException.BrokerMetadataException) {
-            return ServerError.MetadataError;
-        } else if (ex instanceof PulsarClientException.BrokerPersistenceException) {
-            return ServerError.PersistenceError;
-        } else if (ex instanceof PulsarClientException.TooManyRequestsException) {
-            return ServerError.TooManyRequests;
-        } else if (ex instanceof PulsarClientException.LookupException) {
-            return ServerError.ServiceNotReady;
-        } else if (ex instanceof PulsarClientException.ProducerBlockedQuotaExceededError) {
-            return ServerError.ProducerBlockedQuotaExceededError;
-        } else if (ex instanceof PulsarClientException.ProducerBlockedQuotaExceededException) {
-            return ServerError.ProducerBlockedQuotaExceededException;
-        } else if (ex instanceof PulsarClientException.TopicTerminatedException) {
-            return ServerError.TopicTerminatedError;
-        } else if (ex instanceof PulsarClientException.IncompatibleSchemaException) {
-            return ServerError.IncompatibleSchema;
-        } else if (ex instanceof PulsarClientException.TopicDoesNotExistException) {
-            return ServerError.TopicNotFound;
-        } else if (ex instanceof PulsarClientException.SubscriptionNotFoundException) {
-            return ServerError.SubscriptionNotFound;
-        } else if (ex instanceof PulsarClientException.ConsumerAssignException) {
-            return ServerError.ConsumerAssignError;
-        } else if (ex instanceof PulsarClientException.NotAllowedException) {
-            return ServerError.NotAllowedError;
-        } else if (ex instanceof PulsarClientException.TransactionConflictException) {
-            return ServerError.TransactionConflict;
-        } else if (ex instanceof PulsarClientException.ProducerFencedException) {
-            return ServerError.ProducerFenced;
-        }
-        return ServerError.UnknownError;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() {
-       if (ctx != null) {
-           ctx.close();
-       }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void closeWithException(Throwable e) {
-       if (ctx != null) {
-           connectionFuture.completeExceptionally(e);
-           ctx.close();
-       }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkRequestTimeout() {
@@ -1472,14 +729,10 @@ public class ClientCnx extends PulsarHandler {
                 continue;
             }
             TimedCompletableFuture<?> requestFuture = pendingRequests.get(request.requestId);
-            if (requestFuture != null
-                    && !requestFuture.hasGotResponse()) {
+            if (requestFuture != null && !requestFuture.hasGotResponse()) {
                 pendingRequests.remove(request.requestId, requestFuture);
                 if (!requestFuture.isDone()) {
-                    String timeoutMessage = String.format(
-                            "%s timeout {'durationMs': '%d', 'reqId':'%d', 'remote':'%s', 'local':'%s'}",
-                            request.requestType.getDescription(), operationTimeoutMs,
-                            request.requestId, remoteAddress, localAddress);
+                    String timeoutMessage = String.format("%s timeout {'durationMs': '%d', 'reqId':'%d', 'remote':'%s', 'local':'%s'}", request.requestType.getDescription(), operationTimeoutMs, request.requestId, remoteAddress, localAddress);
                     if (requestFuture.completeExceptionally(new TimeoutException(timeoutMessage))) {
                         if (request.requestType == RequestType.Lookup) {
                             incrementRejectsAndMaybeClose();
@@ -1493,29 +746,7 @@ public class ClientCnx extends PulsarHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ClientCnx.class);
 
-    /**
-     * Check client connection is now free. This method will not change the state to idle.
-     * @return true if the connection is eligible.
-     */
     public boolean idleCheck() {
-        if (pendingRequests != null && !pendingRequests.isEmpty()) {
-            return false;
-        }
-        if (waitingLookupRequests != null  && !waitingLookupRequests.isEmpty()) {
-            return false;
-        }
-        if (!consumers.isEmpty()) {
-            return false;
-        }
-        if (!producers.isEmpty()) {
-            return false;
-        }
-        if (!transactionMetaStoreHandlers.isEmpty()) {
-            return false;
-        }
-        if (!topicListWatchers.isEmpty()) {
-            return false;
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

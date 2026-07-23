@@ -25,52 +25,12 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class RelativeTimeUtil {
+
     public static long parseRelativeTimeInSeconds(String relativeTime) {
-        if (relativeTime.isEmpty()) {
-            throw new IllegalArgumentException("time cannot be empty");
-        }
-
-        int lastIndex = relativeTime.length() - 1;
-        char lastChar = relativeTime.charAt(lastIndex);
-        final char timeUnit;
-
-        if (!Character.isAlphabetic(lastChar)) {
-            // No unit specified, assume seconds
-            timeUnit = 's';
-            lastIndex = relativeTime.length();
-        } else {
-            timeUnit = Character.toLowerCase(lastChar);
-        }
-
-        long duration = Long.parseLong(relativeTime.substring(0, lastIndex));
-
-        switch (timeUnit) {
-        case 's':
-            return duration;
-        case 'm':
-            return TimeUnit.MINUTES.toSeconds(duration);
-        case 'h':
-            return TimeUnit.HOURS.toSeconds(duration);
-        case 'd':
-            return TimeUnit.DAYS.toSeconds(duration);
-        case 'w':
-            return 7 * TimeUnit.DAYS.toSeconds(duration);
-        // No unit for months
-        case 'y':
-            return 365 * TimeUnit.DAYS.toSeconds(duration);
-        default:
-            throw new IllegalArgumentException("Invalid time unit '" + lastChar + "'");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert nanoseconds to seconds and keep three decimal places.
-     * @param ns
-     * @return seconds
-     */
     public static double nsToSeconds(long ns) {
-        double seconds = (double) ns / 1_000_000_000;
-        BigDecimal bd = new BigDecimal(seconds);
-        return bd.setScale(3, RoundingMode.HALF_UP).doubleValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

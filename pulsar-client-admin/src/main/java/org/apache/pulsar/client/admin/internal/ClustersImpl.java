@@ -54,278 +54,229 @@ public class ClustersImpl extends BaseResource implements Clusters {
 
     @Override
     public List<String> getClusters() throws PulsarAdminException {
-        return sync(this::getClustersAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getClustersAsync() {
-        WebTarget path = this.adminClusters;
-        return asyncGetRequest(path, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ClusterData getCluster(String cluster) throws PulsarAdminException {
-        return sync(() -> getClusterAsync(cluster));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ClusterData> getClusterAsync(String cluster) {
-        WebTarget path = adminClusters.path(cluster);
-        return asyncGetRequest(path, new FutureCallback<ClusterDataImpl>(){})
-                .thenApply(clusterData -> clusterData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createCluster(String cluster, ClusterData clusterData) throws PulsarAdminException {
-        sync(() -> createClusterAsync(cluster, clusterData));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createClusterAsync(String cluster, ClusterData clusterData) {
-        WebTarget path = adminClusters.path(cluster);
-        return asyncPutRequest(path, Entity.entity((ClusterDataImpl) clusterData, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateCluster(String cluster, ClusterData clusterData) throws PulsarAdminException {
-        sync(() -> updateClusterAsync(cluster, clusterData));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateClusterAsync(String cluster, ClusterData clusterData) {
-        WebTarget path = adminClusters.path(cluster);
-        return asyncPostRequest(path, Entity.entity((ClusterDataImpl) clusterData, MediaType.APPLICATION_JSON_TYPE));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updatePeerClusterNames(
-            String cluster, LinkedHashSet<String> peerClusterNames) throws PulsarAdminException {
-        sync(() -> updatePeerClusterNamesAsync(cluster, peerClusterNames));
+    public void updatePeerClusterNames(String cluster, LinkedHashSet<String> peerClusterNames) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updatePeerClusterNamesAsync(String cluster, LinkedHashSet<String> peerClusterNames) {
-        WebTarget path = adminClusters.path(cluster).path("peers");
-        return asyncPostRequest(path, Entity.entity(peerClusterNames, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ClusterPolicies getClusterMigration(String cluster) throws PulsarAdminException {
-        return sync(() -> getClusterMigrationAsync(cluster));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ClusterPolicies> getClusterMigrationAsync(String cluster) {
-        WebTarget path = adminClusters.path(cluster).path("migrate");
-        return asyncGetRequest(path, new FutureCallback<ClusterPoliciesImpl>() {
-        }).thenApply(policies -> policies);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateClusterMigration(String cluster, boolean isMigrated, ClusterUrl clusterUrl)
-            throws PulsarAdminException {
-        sync(() -> updateClusterMigrationAsync(cluster, isMigrated, clusterUrl));
+    public void updateClusterMigration(String cluster, boolean isMigrated, ClusterUrl clusterUrl) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateClusterMigrationAsync(String cluster, boolean isMigrated,
-            ClusterUrl clusterUrl) {
-        WebTarget path = adminClusters.path(cluster).path("migrate").queryParam("migrated", isMigrated);
-        return asyncPostRequest(path, Entity.entity(clusterUrl, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> updateClusterMigrationAsync(String cluster, boolean isMigrated, ClusterUrl clusterUrl) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public Set<String> getPeerClusterNames(String cluster) throws PulsarAdminException {
-        return sync(() -> getPeerClusterNamesAsync(cluster));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Set<String>> getPeerClusterNamesAsync(String cluster) {
-        WebTarget path = adminClusters.path(cluster).path("peers");
-        return asyncGetRequest(path, new FutureCallback<Set<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteCluster(String cluster) throws PulsarAdminException {
-        sync(() -> deleteClusterAsync(cluster));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteClusterAsync(String cluster) {
-        WebTarget path = adminClusters.path(cluster);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Map<String, NamespaceIsolationData> getNamespaceIsolationPolicies(String cluster)
-            throws PulsarAdminException {
-        return sync(() -> getNamespaceIsolationPoliciesAsync(cluster));
+    public Map<String, NamespaceIsolationData> getNamespaceIsolationPolicies(String cluster) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Map<String, NamespaceIsolationData>> getNamespaceIsolationPoliciesAsync(
-            String cluster) {
-        WebTarget path = adminClusters.path(cluster).path("namespaceIsolationPolicies");
-
-        return asyncGetRequest(path, new FutureCallback<Map<String, NamespaceIsolationDataImpl>>() {})
-                .thenApply(HashMap::new);
+    public CompletableFuture<Map<String, NamespaceIsolationData>> getNamespaceIsolationPoliciesAsync(String cluster) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public List<BrokerNamespaceIsolationData> getBrokersWithNamespaceIsolationPolicy(String cluster)
-            throws PulsarAdminException {
-        return sync(() -> getBrokersWithNamespaceIsolationPolicyAsync(cluster));
+    public List<BrokerNamespaceIsolationData> getBrokersWithNamespaceIsolationPolicy(String cluster) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<List<BrokerNamespaceIsolationData>> getBrokersWithNamespaceIsolationPolicyAsync(
-            String cluster) {
-        WebTarget path = adminClusters.path(cluster).path("namespaceIsolationPolicies").path("brokers");
-        return asyncGetRequest(path, new FutureCallback<List<BrokerNamespaceIsolationDataImpl>>() {})
-                .thenApply(ArrayList::new);
+    public CompletableFuture<List<BrokerNamespaceIsolationData>> getBrokersWithNamespaceIsolationPolicyAsync(String cluster) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public BrokerNamespaceIsolationData getBrokerWithNamespaceIsolationPolicy(String cluster, String broker)
-            throws PulsarAdminException {
-        return sync(() -> getBrokerWithNamespaceIsolationPolicyAsync(cluster, broker));
+    public BrokerNamespaceIsolationData getBrokerWithNamespaceIsolationPolicy(String cluster, String broker) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<BrokerNamespaceIsolationData> getBrokerWithNamespaceIsolationPolicyAsync(
-            String cluster, String broker) {
-        WebTarget path = adminClusters.path(cluster).path("namespaceIsolationPolicies").path("brokers").path(broker);
-        return asyncGetRequest(path, new FutureCallback<BrokerNamespaceIsolationDataImpl>(){})
-                .thenApply(brokerNamespaceIsolationData -> brokerNamespaceIsolationData);
+    public CompletableFuture<BrokerNamespaceIsolationData> getBrokerWithNamespaceIsolationPolicyAsync(String cluster, String broker) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void createNamespaceIsolationPolicy(String cluster, String policyName,
-            NamespaceIsolationData namespaceIsolationData) throws PulsarAdminException {
-        setNamespaceIsolationPolicy(cluster, policyName, namespaceIsolationData);
+    public void createNamespaceIsolationPolicy(String cluster, String policyName, NamespaceIsolationData namespaceIsolationData) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> createNamespaceIsolationPolicyAsync(
-            String cluster, String policyName, NamespaceIsolationData namespaceIsolationData) {
-        return setNamespaceIsolationPolicyAsync(cluster, policyName, namespaceIsolationData);
+    public CompletableFuture<Void> createNamespaceIsolationPolicyAsync(String cluster, String policyName, NamespaceIsolationData namespaceIsolationData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateNamespaceIsolationPolicy(String cluster, String policyName,
-           NamespaceIsolationData namespaceIsolationData) throws PulsarAdminException {
-        setNamespaceIsolationPolicy(cluster, policyName, namespaceIsolationData);
+    public void updateNamespaceIsolationPolicy(String cluster, String policyName, NamespaceIsolationData namespaceIsolationData) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateNamespaceIsolationPolicyAsync(
-            String cluster, String policyName, NamespaceIsolationData namespaceIsolationData) {
-        return setNamespaceIsolationPolicyAsync(cluster, policyName, namespaceIsolationData);
+    public CompletableFuture<Void> updateNamespaceIsolationPolicyAsync(String cluster, String policyName, NamespaceIsolationData namespaceIsolationData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteNamespaceIsolationPolicy(String cluster, String policyName) throws PulsarAdminException {
-        sync(() -> deleteNamespaceIsolationPolicyAsync(cluster, policyName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteNamespaceIsolationPolicyAsync(String cluster, String policyName) {
-        WebTarget path = adminClusters.path(cluster).path("namespaceIsolationPolicies").path(policyName);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void setNamespaceIsolationPolicy(String cluster, String policyName,
-             NamespaceIsolationData namespaceIsolationData) throws PulsarAdminException {
+    private void setNamespaceIsolationPolicy(String cluster, String policyName, NamespaceIsolationData namespaceIsolationData) throws PulsarAdminException {
         sync(() -> setNamespaceIsolationPolicyAsync(cluster, policyName, namespaceIsolationData));
     }
 
-    private CompletableFuture<Void> setNamespaceIsolationPolicyAsync(String cluster, String policyName,
-             NamespaceIsolationData namespaceIsolationData) {
+    private CompletableFuture<Void> setNamespaceIsolationPolicyAsync(String cluster, String policyName, NamespaceIsolationData namespaceIsolationData) {
         WebTarget path = adminClusters.path(cluster).path("namespaceIsolationPolicies").path(policyName);
         return asyncPostRequest(path, Entity.entity(namespaceIsolationData, MediaType.APPLICATION_JSON));
     }
 
     @Override
-    public NamespaceIsolationData getNamespaceIsolationPolicy(String cluster, String policyName)
-            throws PulsarAdminException {
-        return sync(() -> getNamespaceIsolationPolicyAsync(cluster, policyName));
+    public NamespaceIsolationData getNamespaceIsolationPolicy(String cluster, String policyName) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<NamespaceIsolationData> getNamespaceIsolationPolicyAsync(
-            String cluster, String policyName) {
-        WebTarget path = adminClusters.path(cluster).path("namespaceIsolationPolicies").path(policyName);
-        return asyncGetRequest(path, new FutureCallback<NamespaceIsolationDataImpl>(){})
-                .thenApply(namespaceIsolationData -> namespaceIsolationData);
+    public CompletableFuture<NamespaceIsolationData> getNamespaceIsolationPolicyAsync(String cluster, String policyName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void createFailureDomain(String cluster, String domainName, FailureDomain domain)
-            throws PulsarAdminException {
-        setDomain(cluster, domainName, domain);
+    public void createFailureDomain(String cluster, String domainName, FailureDomain domain) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> createFailureDomainAsync(String cluster, String domainName,
-                                                            FailureDomain domain) {
-        return setDomainAsync(cluster, domainName, domain);
+    public CompletableFuture<Void> createFailureDomainAsync(String cluster, String domainName, FailureDomain domain) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateFailureDomain(String cluster, String domainName, FailureDomain domain)
-            throws PulsarAdminException {
-        setDomain(cluster, domainName, domain);
+    public void updateFailureDomain(String cluster, String domainName, FailureDomain domain) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateFailureDomainAsync(String cluster, String domainName,
-                                                            FailureDomain domain) {
-        return setDomainAsync(cluster, domainName, domain);
+    public CompletableFuture<Void> updateFailureDomainAsync(String cluster, String domainName, FailureDomain domain) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteFailureDomain(String cluster, String domainName) throws PulsarAdminException {
-        sync(() -> deleteFailureDomainAsync(cluster, domainName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteFailureDomainAsync(String cluster, String domainName) {
-        WebTarget path = adminClusters.path(cluster).path("failureDomains").path(domainName);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, FailureDomain> getFailureDomains(String cluster) throws PulsarAdminException {
-        return sync(() -> getFailureDomainsAsync(cluster));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, FailureDomain>> getFailureDomainsAsync(String cluster) {
-        WebTarget path = adminClusters.path(cluster).path("failureDomains");
-        return asyncGetRequest(path, new FutureCallback<Map<String, FailureDomainImpl>>() {})
-                .thenApply(HashMap::new);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FailureDomain getFailureDomain(String cluster, String domainName) throws PulsarAdminException {
-        return sync(() -> getFailureDomainAsync(cluster, domainName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<FailureDomain> getFailureDomainAsync(String cluster, String domainName) {
-        WebTarget path = adminClusters.path(cluster).path("failureDomains").path(domainName);
-        return asyncGetRequest(path, new FutureCallback<FailureDomainImpl>(){})
-                .thenApply(failureDomain -> failureDomain);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void setDomain(String cluster, String domainName,
-                           FailureDomain domain) throws PulsarAdminException {
+    private void setDomain(String cluster, String domainName, FailureDomain domain) throws PulsarAdminException {
         sync(() -> setDomainAsync(cluster, domainName, domain));
     }
 
-    private CompletableFuture<Void> setDomainAsync(String cluster, String domainName,
-                                                   FailureDomain domain) {
+    private CompletableFuture<Void> setDomainAsync(String cluster, String domainName, FailureDomain domain) {
         WebTarget path = adminClusters.path(cluster).path("failureDomains").path(domainName);
         return asyncPostRequest(path, Entity.entity((FailureDomainImpl) domain, MediaType.APPLICATION_JSON));
     }

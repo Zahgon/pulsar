@@ -49,15 +49,14 @@ import org.apache.pulsar.functions.instance.InstanceUtils;
 public class TopicSchema {
 
     private final Map<String, Schema<?>> cachedSchemas = new HashMap<>();
+
     private final PulsarClient client;
 
     private final ClassLoader functionsClassloader;
 
     public TopicSchema(PulsarClient client, ClassLoader functionsClassloader) {
         this.client = client;
-        this.functionsClassloader = AccessController.doPrivileged(
-                (PrivilegedAction<URLClassLoader>) () -> new URLClassLoader(new URL[0], functionsClassloader)
-        );
+        this.functionsClassloader = AccessController.doPrivileged((PrivilegedAction<URLClassLoader>) () -> new URLClassLoader(new URL[0], functionsClassloader));
     }
 
     /**
@@ -68,40 +67,32 @@ public class TopicSchema {
     public static final String DEFAULT_SERDE = "org.apache.pulsar.functions.api.utils.DefaultSerDe";
 
     public Schema<?> getSchema(String topic, Object object, String schemaTypeOrClassName, boolean input) {
-        return getSchema(topic, object.getClass(), schemaTypeOrClassName, input);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<?> getSchema(String topic, Class<?> clazz, String schemaTypeOrClassName, boolean input) {
-        return cachedSchemas.computeIfAbsent(topic, t -> newSchemaInstance(topic, clazz, schemaTypeOrClassName, input));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<?> getSchema(String topic, Class<?> clazz, ConsumerConfig conf, boolean input) {
-        return cachedSchemas.computeIfAbsent(topic, t -> newSchemaInstance(topic, clazz, conf, input));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<?> getSchema(String topic, Class<?> clazz, Optional<SchemaType> schemaType) {
-        return cachedSchemas.computeIfAbsent(topic, key -> {
-            // If schema type was not provided, try to get it from schema registry, or fallback to default types
-            SchemaType type = schemaType.orElseGet(() -> getSchemaTypeOrDefault(topic, clazz));
-            return newSchemaInstance(clazz, type);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<?> getSchema(String topic, Class<?> clazz, SchemaType schemaType) {
-        return cachedSchemas.computeIfAbsent(topic, t -> newSchemaInstance(clazz, schemaType));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Schema<?> getSchema(String topic, Class<?> clazz, String schemaTypeOrClassName, boolean input,
-                               ClassLoader classLoader) {
-        return cachedSchemas.computeIfAbsent(topic,
-                t -> newSchemaInstance(topic, clazz, schemaTypeOrClassName, input, classLoader));
+    public Schema<?> getSchema(String topic, Class<?> clazz, String schemaTypeOrClassName, boolean input, ClassLoader classLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Schema<?> getSchema(String topic, Class<?> clazz, ConsumerConfig conf, boolean input,
-                               ClassLoader classLoader) {
-        return cachedSchemas.computeIfAbsent(topic, t -> newSchemaInstance(topic, clazz, conf, input, classLoader));
+    public Schema<?> getSchema(String topic, Class<?> clazz, ConsumerConfig conf, boolean input, ClassLoader classLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * If the topic is already created, we should be able to fetch the schema type (avro, json, ...).
@@ -109,9 +100,7 @@ public class TopicSchema {
     private SchemaType getSchemaTypeOrDefault(String topic, Class<?> clazz) {
         if (GenericObject.class.isAssignableFrom(clazz)) {
             return SchemaType.AUTO_CONSUME;
-        } else if (byte[].class.equals(clazz)
-                || ByteBuf.class.equals(clazz)
-                || ByteBuffer.class.equals(clazz)) {
+        } else if (byte[].class.equals(clazz) || ByteBuf.class.equals(clazz) || ByteBuffer.class.equals(clazz)) {
             // if function uses bytes, we should ignore
             return SchemaType.NONE;
         } else {
@@ -129,9 +118,7 @@ public class TopicSchema {
     }
 
     private static SchemaType getDefaultSchemaType(Class<?> clazz) {
-        if (byte[].class.equals(clazz)
-            || ByteBuf.class.equals(clazz)
-            || ByteBuffer.class.equals(clazz)) {
+        if (byte[].class.equals(clazz) || ByteBuf.class.equals(clazz) || ByteBuffer.class.equals(clazz)) {
             return SchemaType.NONE;
         } else if (GenericObject.class.isAssignableFrom(clazz)) {
             // the function is taking generic record/object, so we do auto schema detection
@@ -154,43 +141,32 @@ public class TopicSchema {
     }
 
     private static <T> Schema<T> newSchemaInstance(Class<T> clazz, SchemaType type, ConsumerConfig conf) {
-        switch (type) {
-        case NONE:
-            if (ByteBuffer.class.isAssignableFrom(clazz)) {
-                return (Schema<T>) Schema.BYTEBUFFER;
-            } else {
-                return (Schema<T>) Schema.BYTES;
-            }
-
-        case AUTO_CONSUME:
-        case AUTO:
-            return (Schema<T>) Schema.AUTO_CONSUME();
-
-        case STRING:
-            return (Schema<T>) Schema.STRING;
-
-        case AVRO:
-            return AvroSchema.of(SchemaDefinition.<T>builder()
-                    .withProperties(new HashMap<>(conf.getSchemaProperties()))
-                    .withPojo(clazz).build());
-
-        case JSON:
-            return JSONSchema.of(SchemaDefinition.<T>builder().withPojo(clazz).build());
-
-        case KEY_VALUE:
-            return (Schema<T>) Schema.KV_BYTES();
-
-        case PROTOBUF:
-            return ProtobufSchema.ofGenericClass(clazz, new HashMap<>());
-
-        case PROTOBUF_NATIVE:
-            return ProtobufNativeSchema.ofGenericClass(clazz, new HashMap<>());
-
-        case AUTO_PUBLISH:
-            return (Schema<T>) Schema.AUTO_PRODUCE_BYTES();
-
-        default:
-            throw new RuntimeException("Unsupported schema type" + type);
+        switch(type) {
+            case NONE:
+                if (ByteBuffer.class.isAssignableFrom(clazz)) {
+                    return (Schema<T>) Schema.BYTEBUFFER;
+                } else {
+                    return (Schema<T>) Schema.BYTES;
+                }
+            case AUTO_CONSUME:
+            case AUTO:
+                return (Schema<T>) Schema.AUTO_CONSUME();
+            case STRING:
+                return (Schema<T>) Schema.STRING;
+            case AVRO:
+                return AvroSchema.of(SchemaDefinition.<T>builder().withProperties(new HashMap<>(conf.getSchemaProperties())).withPojo(clazz).build());
+            case JSON:
+                return JSONSchema.of(SchemaDefinition.<T>builder().withPojo(clazz).build());
+            case KEY_VALUE:
+                return (Schema<T>) Schema.KV_BYTES();
+            case PROTOBUF:
+                return ProtobufSchema.ofGenericClass(clazz, new HashMap<>());
+            case PROTOBUF_NATIVE:
+                return ProtobufNativeSchema.ofGenericClass(clazz, new HashMap<>());
+            case AUTO_PUBLISH:
+                return (Schema<T>) Schema.AUTO_PRODUCE_BYTES();
+            default:
+                throw new RuntimeException("Unsupported schema type" + type);
         }
     }
 
@@ -205,14 +181,12 @@ public class TopicSchema {
     }
 
     @SuppressWarnings("unchecked")
-    private <T> Schema<T> newSchemaInstance(String topic, Class<T> clazz, String schemaTypeOrClassName, boolean input,
-                                            ClassLoader classLoader) {
+    private <T> Schema<T> newSchemaInstance(String topic, Class<T> clazz, String schemaTypeOrClassName, boolean input, ClassLoader classLoader) {
         return newSchemaInstance(topic, clazz, new ConsumerConfig(schemaTypeOrClassName), input, classLoader);
     }
 
     @SuppressWarnings("unchecked")
-    private <T> Schema<T> newSchemaInstance(String topic, Class<T> clazz, ConsumerConfig conf, boolean input,
-                                            ClassLoader classLoader) {
+    private <T> Schema<T> newSchemaInstance(String topic, Class<T> clazz, ConsumerConfig conf, boolean input, ClassLoader classLoader) {
         // The schemaTypeOrClassName can represent multiple thing, either a schema type, a schema class name or a ser-de
         // class name.
         String schemaTypeOrClassName = conf.getSchemaType();
@@ -220,38 +194,31 @@ public class TopicSchema {
             // No preferred schema was provided, auto-discover schema or fallback to defaults
             return newSchemaInstance(clazz, getSchemaTypeOrDefault(topic, clazz));
         }
-
         SchemaType schemaType = null;
         try {
             schemaType = SchemaType.valueOf(schemaTypeOrClassName.toUpperCase());
         } catch (IllegalArgumentException e) {
             // schemaType is not referring to builtin type
         }
-
         if (schemaType != null) {
             // The parameter passed was indeed a valid builtin schema type
             return newSchemaInstance(clazz, schemaType, conf);
         }
-
         // At this point, the string can represent either a schema or serde class name. Create an instance and
         // check if it complies with either interface
-
         // First try with Schema
         try {
-            return (Schema<T>) InstanceUtils.initializeCustomSchema(schemaTypeOrClassName,
-                    classLoader, clazz, input);
+            return (Schema<T>) InstanceUtils.initializeCustomSchema(schemaTypeOrClassName, classLoader, clazz, input);
         } catch (Throwable t) {
             // Now try with Serde or just fail
-            SerDe<T> serDe = (SerDe<T>) InstanceUtils.initializeSerDe(schemaTypeOrClassName,
-                    classLoader, clazz, input);
+            SerDe<T> serDe = (SerDe<T>) InstanceUtils.initializeSerDe(schemaTypeOrClassName, classLoader, clazz, input);
             return new SerDeSchema<>(serDe);
         }
     }
 
     @SuppressWarnings("unchecked")
     private <T> Schema<T> newSchemaInstance(String topic, Class<T> clazz, String schemaTypeOrClassName, boolean input) {
-        return newSchemaInstance(topic, clazz, new ConsumerConfig(schemaTypeOrClassName), input,
-                functionsClassloader);
+        return newSchemaInstance(topic, clazz, new ConsumerConfig(schemaTypeOrClassName), input, functionsClassloader);
     }
 
     @SuppressWarnings("unchecked")

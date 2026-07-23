@@ -47,38 +47,21 @@ public class MongoSourceConfig extends MongoAbstractConfig {
 
     public static final String DEFAULT_SYNC_TYPE_STR = "INCR_SYNC";
 
-    @FieldDoc(
-            defaultValue = DEFAULT_SYNC_TYPE_STR,
-            help = "The message synchronization type of the source connector. "
-                    + "The field values can be of two types: incr and full. "
-                    + "When it is set to incr, the source connector will only watch for changes made from now on. "
-                    + "When it is set to full, the source connector will synchronize currently existing messages "
-                    + "and watch for future changes."
-    )
+    @FieldDoc(defaultValue = DEFAULT_SYNC_TYPE_STR, help = "The message synchronization type of the source connector. " + "The field values can be of two types: incr and full. " + "When it is set to incr, the source connector will only watch for changes made from now on. " + "When it is set to full, the source connector will synchronize currently existing messages " + "and watch for future changes.")
     private SyncType syncType = DEFAULT_SYNC_TYPE;
 
     @JsonCreator
-    public MongoSourceConfig(
-            @JsonProperty("mongoUri") String mongoUri,
-            @JsonProperty("database") String database,
-            @JsonProperty("collection") String collection,
-            @JsonProperty("batchSize") int batchSize,
-            @JsonProperty("batchTimeMs") long batchTimeMs,
-            @JsonProperty("syncType") String syncType
-    ) {
+    public MongoSourceConfig(@JsonProperty("mongoUri") String mongoUri, @JsonProperty("database") String database, @JsonProperty("collection") String collection, @JsonProperty("batchSize") int batchSize, @JsonProperty("batchTimeMs") long batchTimeMs, @JsonProperty("syncType") String syncType) {
         super(mongoUri, database, collection, batchSize, batchTimeMs);
         setSyncType(syncType);
     }
 
     public static MongoSourceConfig load(String yamlFile) throws IOException {
-        final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        final MongoSourceConfig cfg = mapper.readValue(new File(yamlFile), MongoSourceConfig.class);
-
-        return cfg;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static MongoSourceConfig load(Map<String, Object> map, SourceContext sourceContext) throws IOException {
-        return IOConfigUtils.loadWithSecrets(map, MongoSourceConfig.class, sourceContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -90,7 +73,6 @@ public class MongoSourceConfig extends MongoAbstractConfig {
             this.syncType = DEFAULT_SYNC_TYPE;
             return;
         }
-
         // if syncType is set but not correct, an exception will be thrown
         try {
             this.syncType = SyncType.valueOf(syncTypeStr.toUpperCase());
@@ -101,6 +83,6 @@ public class MongoSourceConfig extends MongoAbstractConfig {
 
     @Override
     public void validate() {
-        super.validate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

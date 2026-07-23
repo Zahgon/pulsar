@@ -29,6 +29,7 @@ import org.slf4j.LoggerFactory;
 /**
  */
 public class ResourceAvailabilityRanker implements LoadRanker, Comparator<ResourceDescription> {
+
     private static final Logger log = LoggerFactory.getLogger(ResourceAvailabilityRanker.class);
 
     /*
@@ -41,46 +42,10 @@ public class ResourceAvailabilityRanker implements LoadRanker, Comparator<Resour
      */
     @Override
     public long getRank(ResourceDescription resourceDescription) {
-        int weight = 1;
-        int availabilityRank = 0;
-        int resourcesWithLowAvailability = 0;
-        // todo: need to re-think these numbers, keep it for now
-        // any resource with only 20% availability of total capacity will broker's probability to be selected
-        int minAvailableRequired = 20;
-        // any resource available only 5% will take this machine out of active
-        int absolutelyMinRequiredToFunction = 5;
-        boolean makeNonFunctional = false;
-        for (Map.Entry<String, ResourceUsage> entry : resourceDescription.getResourceUsage().entrySet()) {
-            int percentAvailable = 0;
-            if (entry.getValue().limit > 0 && entry.getValue().limit > entry.getValue().usage) {
-                Double temp = ((entry.getValue().limit - entry.getValue().usage) / entry.getValue().limit) * 100;
-                percentAvailable = temp.intValue();
-            }
-            log.debug("Resource [{}] in Percentage Available - [{}], Actual Usage is - [{}], Actual Limit is [{}]",
-                    entry.getKey(), percentAvailable, entry.getValue().usage, entry.getValue().limit);
-            // give equal weight to each resource
-            int resourceWeight = weight * percentAvailable;
-            if (percentAvailable < minAvailableRequired) {
-                resourcesWithLowAvailability++;
-            }
-            availabilityRank += resourceWeight;
-            if (percentAvailable < absolutelyMinRequiredToFunction) {
-                makeNonFunctional = true;
-            }
-        }
-        if (resourcesWithLowAvailability > 0) {
-            availabilityRank = availabilityRank / (resourcesWithLowAvailability * 2);
-            log.debug("Total Resource with Low availability - [{}]", resourcesWithLowAvailability);
-        }
-        if (makeNonFunctional) {
-            // this will rarely be selected
-            availabilityRank = 0;
-            log.debug("ResourceUnit set to non-functional due to extremely low resources");
-        }
-        return availabilityRank;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int compare(ResourceDescription rd1, ResourceDescription rd2) {
-        return ((Long) getRank(rd1)).compareTo(getRank(rd2));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

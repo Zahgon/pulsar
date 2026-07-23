@@ -35,11 +35,17 @@ import org.slf4j.LoggerFactory;
  * This is not thread-safe, but that aspect is ignored.
  */
 public final class FastThreadLocalStateCleaner {
+
     private static final Logger LOG = LoggerFactory.getLogger(FastThreadLocalStateCleaner.class);
+
     private static final ThreadLocal<?> SLOW_THREAD_LOCAL_MAP = lookupSlowThreadLocalMap();
+
     private static final Class<?> FAST_THREAD_LOCAL_CLASS;
+
     private static final Field THREAD_LOCAL_MAP_FIELD;
+
     private static final Field INDEXED_VARIABLES_FIELD;
+
     private static final Object UNSET_OBJECT;
 
     static {
@@ -50,12 +56,9 @@ public final class FastThreadLocalStateCleaner {
         if (SLOW_THREAD_LOCAL_MAP != null) {
             try {
                 clazz = ClassUtils.getClass("io.netty.util.concurrent.FastThreadLocalThread");
-                Class<?> internalThreadLocalMapClass =
-                        ClassUtils.getClass("io.netty.util.internal.InternalThreadLocalMap");
-                threadLocalMapField = FieldUtils
-                        .getDeclaredField(clazz, "threadLocalMap", true);
-                indexedVariablesField = FieldUtils.getDeclaredField(internalThreadLocalMapClass,
-                        "indexedVariables", true);
+                Class<?> internalThreadLocalMapClass = ClassUtils.getClass("io.netty.util.internal.InternalThreadLocalMap");
+                threadLocalMapField = FieldUtils.getDeclaredField(clazz, "threadLocalMap", true);
+                indexedVariablesField = FieldUtils.getDeclaredField(internalThreadLocalMapClass, "indexedVariables", true);
                 Field unsetField = FieldUtils.getField(internalThreadLocalMapClass, "UNSET");
                 unsetObject = unsetField.get(null);
             } catch (ClassNotFoundException | IllegalAccessException e) {
@@ -77,14 +80,11 @@ public final class FastThreadLocalStateCleaner {
 
     private static ThreadLocal<?> lookupSlowThreadLocalMap() {
         try {
-            Field slowThreadLocalMapField = FieldUtils.getDeclaredField(
-                    ClassUtils.getClass("io.netty.util.internal.InternalThreadLocalMap"),
-                    "slowThreadLocalMap", true);
+            Field slowThreadLocalMapField = FieldUtils.getDeclaredField(ClassUtils.getClass("io.netty.util.internal.InternalThreadLocalMap"), "slowThreadLocalMap", true);
             if (slowThreadLocalMapField != null) {
                 return (ThreadLocal<?>) slowThreadLocalMapField.get(null);
             } else {
-                LOG.warn("Cannot find InternalThreadLocalMap.slowThreadLocalMap field."
-                        + " This might be due to using an unsupported netty-common version.");
+                LOG.warn("Cannot find InternalThreadLocalMap.slowThreadLocalMap field." + " This might be due to using an unsupported netty-common version.");
                 return null;
             }
         } catch (IllegalAccessException | ClassNotFoundException e) {
@@ -98,42 +98,15 @@ public final class FastThreadLocalStateCleaner {
     }
 
     public void cleanupAllFastThreadLocals(Thread thread, BiConsumer<Thread, Object> cleanedValueListener) {
-        Objects.nonNull(thread);
-        try {
-            Object internalThreadLocalMap;
-            if (FAST_THREAD_LOCAL_CLASS.isInstance(thread)) {
-                internalThreadLocalMap = THREAD_LOCAL_MAP_FIELD.get(thread);
-            } else {
-                internalThreadLocalMap = ThreadLocalStateCleaner.INSTANCE
-                        .getThreadLocalValue(SLOW_THREAD_LOCAL_MAP, thread);
-            }
-            if (internalThreadLocalMap != null) {
-                Object[] indexedVariables = (Object[]) INDEXED_VARIABLES_FIELD.get(internalThreadLocalMap);
-                for (int i = 0; i < indexedVariables.length; i++) {
-                    Object threadLocalValue = indexedVariables[i];
-                    if (threadLocalValue != UNSET_OBJECT && threadLocalValue != null) {
-                        if (valueFilter.test(threadLocalValue)) {
-                            indexedVariables[i] = UNSET_OBJECT;
-                            if (cleanedValueListener != null) {
-                                cleanedValueListener.accept(thread, threadLocalValue);
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (IllegalAccessException | InvocationTargetException e) {
-            LOG.warn("Cannot reset state for FastLocalThread {}", thread, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // cleanup all fast thread local state on all active threads
     public void cleanupAllFastThreadLocals(BiConsumer<Thread, Object> cleanedValueListener) {
-        for (Thread thread : ThreadUtils.getAllThreads()) {
-            cleanupAllFastThreadLocals(thread, cleanedValueListener);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isEnabled() {
-        return SLOW_THREAD_LOCAL_MAP != null && FAST_THREAD_LOCAL_CLASS != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

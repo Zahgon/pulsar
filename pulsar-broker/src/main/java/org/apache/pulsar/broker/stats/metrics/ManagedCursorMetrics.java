@@ -32,6 +32,7 @@ import org.apache.pulsar.common.stats.Metrics;
 public class ManagedCursorMetrics extends AbstractMetrics {
 
     private Map<String, String> dimensionMap;
+
     private List<Metrics> metricsCollection;
 
     public ManagedCursorMetrics(PulsarService pulsar) {
@@ -42,9 +43,8 @@ public class ManagedCursorMetrics extends AbstractMetrics {
 
     @Override
     public synchronized List<Metrics> generate() {
-        return aggregate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * Aggregation by namespace, ledger, cursor.
@@ -57,9 +57,7 @@ public class ManagedCursorMetrics extends AbstractMetrics {
             String ledgerName = e.getKey();
             ManagedLedger ledger = e.getValue();
             String namespace = parseNamespaceFromLedgerName(ledgerName);
-
             Iterator<ManagedCursor> cursorIterator = ledger.getCursors().iterator();
-
             while (cursorIterator.hasNext()) {
                 ManagedCursor cursor = cursorIterator.next();
                 ManagedCursorMXBean cStats = cursor.getStats();
@@ -68,8 +66,7 @@ public class ManagedCursorMetrics extends AbstractMetrics {
                 dimensionMap.put("ledger_name", ledgerName);
                 dimensionMap.put("cursor_name", cursor.getName());
                 Metrics metrics = createMetrics(dimensionMap);
-                metrics.put("brk_ml_cursor_nonContiguousDeletedMessagesRange",
-                        (long) cursor.getTotalNonContiguousDeletedMessagesRange());
+                metrics.put("brk_ml_cursor_nonContiguousDeletedMessagesRange", (long) cursor.getTotalNonContiguousDeletedMessagesRange());
                 metrics.put("brk_ml_cursor_persistLedgerSucceed", cStats.getPersistLedgerSucceed());
                 metrics.put("brk_ml_cursor_persistLedgerErrors", cStats.getPersistLedgerErrors());
                 metrics.put("brk_ml_cursor_persistZookeeperSucceed", cStats.getPersistZookeeperSucceed());

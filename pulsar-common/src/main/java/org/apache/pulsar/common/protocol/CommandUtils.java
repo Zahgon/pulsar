@@ -31,22 +31,21 @@ import org.apache.pulsar.common.api.proto.KeyValue;
  */
 public final class CommandUtils {
 
-    private CommandUtils() {}
+    private CommandUtils() {
+    }
 
     public static Map<String, String> metadataFromCommand(CommandProducer commandProducer) {
-        return toMap(commandProducer.getMetadatasList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Map<String, String> metadataFromCommand(CommandSubscribe commandSubscribe) {
-        return toMap(commandSubscribe.getMetadatasList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Map<String, String> toMap(List<KeyValue> keyValues) {
         if (keyValues == null || keyValues.isEmpty()) {
             return Collections.emptyMap();
         }
-
-        return keyValues.stream()
-                .collect(Collectors.toMap(KeyValue::getKey, KeyValue::getValue));
+        return keyValues.stream().collect(Collectors.toMap(KeyValue::getKey, KeyValue::getValue));
     }
 }

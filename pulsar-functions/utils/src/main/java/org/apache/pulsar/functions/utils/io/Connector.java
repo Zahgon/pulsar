@@ -27,19 +27,29 @@ import org.apache.pulsar.functions.utils.FunctionFilePackage;
 import org.apache.pulsar.functions.utils.ValidatableFunctionPackage;
 
 public class Connector implements AutoCloseable {
+
     private final Path archivePath;
-    /** MD5 hex of archive file contents; empty when {@link #archivePath} is null (test doubles). */
+
+    /**
+     * MD5 hex of archive file contents; empty when {@link #archivePath} is null (test doubles).
+     */
     private final String archiveMd5Hex;
+
     private final String narExtractionDirectory;
+
     private final boolean enableClassloading;
+
     private ValidatableFunctionPackage connectorFunctionPackage;
+
     private List<ConfigFieldDefinition> sourceConfigFieldDefinitions;
+
     private List<ConfigFieldDefinition> sinkConfigFieldDefinitions;
+
     private ConnectorDefinition connectorDefinition;
+
     private boolean closed;
 
-    public Connector(Path archivePath, ConnectorDefinition connectorDefinition, String narExtractionDirectory,
-                     boolean enableClassloading) {
+    public Connector(Path archivePath, ConnectorDefinition connectorDefinition, String narExtractionDirectory, boolean enableClassloading) {
         this(archivePath, connectorDefinition, narExtractionDirectory, enableClassloading, null);
     }
 
@@ -47,17 +57,14 @@ public class Connector implements AutoCloseable {
      * @param precomputedArchiveMd5Hex MD5 hex of {@code archivePath} contents; if null and path is non-null,
      *                                   the hash is computed once at construction time.
      */
-    public Connector(Path archivePath, ConnectorDefinition connectorDefinition, String narExtractionDirectory,
-                     boolean enableClassloading, String precomputedArchiveMd5Hex) {
+    public Connector(Path archivePath, ConnectorDefinition connectorDefinition, String narExtractionDirectory, boolean enableClassloading, String precomputedArchiveMd5Hex) {
         this.archivePath = archivePath;
         this.connectorDefinition = connectorDefinition;
         this.narExtractionDirectory = narExtractionDirectory;
         this.enableClassloading = enableClassloading;
         if (archivePath != null) {
             try {
-                this.archiveMd5Hex = precomputedArchiveMd5Hex != null
-                        ? precomputedArchiveMd5Hex
-                        : ConnectorUtils.computeArchiveMd5Hex(archivePath);
+                this.archiveMd5Hex = precomputedArchiveMd5Hex != null ? precomputedArchiveMd5Hex : ConnectorUtils.computeArchiveMd5Hex(archivePath);
             } catch (java.io.IOException e) {
                 throw new java.io.UncheckedIOException(e);
             }
@@ -67,21 +74,15 @@ public class Connector implements AutoCloseable {
     }
 
     public Path getArchivePath() {
-        return archivePath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getArchiveMd5Hex() {
-        return archiveMd5Hex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized ValidatableFunctionPackage getConnectorFunctionPackage() {
-        checkState();
-        if (connectorFunctionPackage == null) {
-            connectorFunctionPackage =
-                    new FunctionFilePackage(archivePath.toFile(), narExtractionDirectory, enableClassloading,
-                            ConnectorDefinition.class);
-        }
-        return connectorFunctionPackage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkState() {
@@ -91,34 +92,19 @@ public class Connector implements AutoCloseable {
     }
 
     public synchronized List<ConfigFieldDefinition> getSourceConfigFieldDefinitions() {
-        checkState();
-        if (sourceConfigFieldDefinitions == null && !StringUtils.isEmpty(connectorDefinition.getSourceClass())
-                && !StringUtils.isEmpty(connectorDefinition.getSourceConfigClass())) {
-            sourceConfigFieldDefinitions = ConnectorUtils.getConnectorConfigDefinition(getConnectorFunctionPackage(),
-                    connectorDefinition.getSourceConfigClass());
-        }
-        return sourceConfigFieldDefinitions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized List<ConfigFieldDefinition> getSinkConfigFieldDefinitions() {
-        checkState();
-        if (sinkConfigFieldDefinitions == null && !StringUtils.isEmpty(connectorDefinition.getSinkClass())
-                && !StringUtils.isEmpty(connectorDefinition.getSinkConfigClass())) {
-            sinkConfigFieldDefinitions = ConnectorUtils.getConnectorConfigDefinition(getConnectorFunctionPackage(),
-                    connectorDefinition.getSinkConfigClass());
-        }
-        return sinkConfigFieldDefinitions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ConnectorDefinition getConnectorDefinition() {
-        return connectorDefinition;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() throws Exception {
-        closed = true;
-        if (connectorFunctionPackage instanceof AutoCloseable) {
-            ((AutoCloseable) connectorFunctionPackage).close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

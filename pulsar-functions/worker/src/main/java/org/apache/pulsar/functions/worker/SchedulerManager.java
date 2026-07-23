@@ -85,9 +85,13 @@ import org.apache.pulsar.functions.worker.scheduler.IScheduler;
 public class SchedulerManager implements AutoCloseable {
 
     private final WorkerConfig workerConfig;
+
     private final ErrorNotifier errorNotifier;
+
     private final WorkerStatsManager workerStatsManager;
+
     private ThreadPoolExecutor executorService;
+
     private final PulsarClient pulsarClient;
 
     @Setter
@@ -116,8 +120,11 @@ public class SchedulerManager implements AutoCloseable {
     private volatile boolean isRunning = false;
 
     AtomicBoolean isCompactionNeeded = new AtomicBoolean(false);
+
     private static final long DEFAULT_ADMIN_API_BACKOFF_SEC = 60;
+
     public static final String HEARTBEAT_TENANT = "pulsar-function";
+
     public static final String HEARTBEAT_NAMESPACE = "heartbeat";
 
     @Getter
@@ -128,14 +135,14 @@ public class SchedulerManager implements AutoCloseable {
     private final AtomicBoolean rebalanceInProgress = new AtomicBoolean(false);
 
     private final AtomicBoolean drainInProgressFlag = new AtomicBoolean(false);
+
     // The list of assignments moved due to the last drain op on a leader. Used in UTs, and debugging.
     private List<Assignment> assignmentsMovedInLastDrain;
 
     // Possible status of a drain operation.
     enum DrainOpStatus {
-        DrainNotInProgress,
-        DrainInProgress,
-        DrainCompleted
+
+        DrainNotInProgress, DrainInProgress, DrainCompleted
     }
 
     // A map to hold the status of recent drain operations.
@@ -144,63 +151,27 @@ public class SchedulerManager implements AutoCloseable {
     // on a poll).
     private final ConcurrentHashMap<String, DrainOpStatus> drainOpStatusMap = new ConcurrentHashMap<>();
 
-    public SchedulerManager(WorkerConfig workerConfig,
-                            PulsarClient pulsarClient,
-                            PulsarAdmin admin,
-                            WorkerStatsManager workerStatsManager,
-                            ErrorNotifier errorNotifier) {
+    public SchedulerManager(WorkerConfig workerConfig, PulsarClient pulsarClient, PulsarAdmin admin, WorkerStatsManager workerStatsManager, ErrorNotifier errorNotifier) {
         this.workerConfig = workerConfig;
         this.pulsarClient = pulsarClient;
         this.admin = admin;
-        this.scheduler = Reflections.createInstance(workerConfig.getSchedulerClassName(), IScheduler.class,
-                Thread.currentThread().getContextClassLoader());
+        this.scheduler = Reflections.createInstance(workerConfig.getSchedulerClassName(), IScheduler.class, Thread.currentThread().getContextClassLoader());
         this.workerStatsManager = workerStatsManager;
         this.errorNotifier = errorNotifier;
     }
 
-    /**
-     * Acquires a exclusive producer.  This method cannot return null.  It can only return a valid exclusive producer
-     * or throw NotLeaderAnymore exception.
-     *
-     * @param isLeader if the worker is still the leader
-     * @return A valid exclusive producer
-     * @throws WorkerUtils.NotLeaderAnymore if the worker is no longer the leader.
-     */
     public Producer<byte[]> acquireExclusiveWrite(Supplier<Boolean> isLeader) throws WorkerUtils.NotLeaderAnymore {
-        // creates exclusive producer for assignment topic
-        return WorkerUtils.createExclusiveProducerWithRetry(
-                pulsarClient,
-                workerConfig.getFunctionAssignmentTopic(),
-                workerConfig.getWorkerId() + "-scheduler-manager",
-                isLeader, 10000);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void initialize(Producer<byte[]> exclusiveProducer) {
-        if (!isRunning) {
-            log.info("Initializing scheduler manager");
-            this.exclusiveProducer = exclusiveProducer;
-            executorService = new ThreadPoolExecutor(1, 5, 0L, TimeUnit.MILLISECONDS,
-                    new LinkedBlockingQueue<>(5));
-            executorService.setThreadFactory(new ThreadFactoryBuilder().setNameFormat("worker-scheduler-%d").build());
-            scheduledExecutorService = Executors
-                    .newSingleThreadScheduledExecutor(new DefaultThreadFactory("worker-assignment-topic-compactor"));
-            if (workerConfig.getTopicCompactionFrequencySec() > 0) {
-                scheduleCompaction(this.scheduledExecutorService, workerConfig.getTopicCompactionFrequencySec());
-            }
-
-            isRunning = true;
-            lastMessageProduced = null;
-        } else {
-            log.error("Scheduler Manager entered invalid state");
-            errorNotifier.triggerError(new IllegalStateException());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Future<?> scheduleInternal(Runnable runnable, String errMsg) {
         if (!leaderService.isLeader()) {
             return CompletableFuture.completedFuture(null);
         }
-
         try {
             return executorService.submit(() -> {
                 schedulerLock.lock();
@@ -226,11 +197,7 @@ public class SchedulerManager implements AutoCloseable {
     }
 
     public Future<?> schedule() {
-        return scheduleInternal(() -> {
-            workerStatsManager.scheduleTotalExecTimeStart();
-            invokeScheduler();
-            workerStatsManager.scheduleTotalExecTimeEnd();
-        }, "Encountered error when invoking scheduler");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Future<?> rebalance() {
@@ -242,16 +209,7 @@ public class SchedulerManager implements AutoCloseable {
     }
 
     public Future<?> rebalanceIfNotInprogress() {
-        if (rebalanceInProgress.compareAndSet(false, true)) {
-            val numWorkers = getCurrentAvailableNumWorkers();
-            if (numWorkers <= 1) {
-                rebalanceInProgress.set(false);
-                throw new TooFewWorkersException();
-            }
-            return rebalance();
-        } else {
-            throw new RebalanceInProgressException();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Future<?> drain(String workerId) {
@@ -263,81 +221,29 @@ public class SchedulerManager implements AutoCloseable {
     }
 
     public Future<?> drainIfNotInProgress(String workerId) {
-        if (drainInProgressFlag.compareAndSet(false, true)) {
-            try {
-                val availableWorkers = getCurrentAvailableWorkers();
-                if (availableWorkers.size() <= 1) {
-                    throw new TooFewWorkersException();
-                }
-
-                // A worker must be specified at this point. This would be set up by the caller.
-                Objects.requireNonNull(workerId);
-
-                // [We can get stricter, and require that every drain op be followed up with a cleanup of the
-                // corresponding worker before any other drain op, so that the drainOpStatusMap should be empty
-                // at the next drain operation.]
-                if (drainOpStatusMap.containsKey(workerId)) {
-                    String warnString = "Worker " + workerId
-                            + " was not removed yet from SchedulerManager after previous drain op";
-                    log.warn(warnString);
-                    throw new WorkerNotRemovedAfterPriorDrainException();
-                }
-
-                if (!availableWorkers.contains(workerId)) {
-                    log.info("invokeDrain was called for a worker={} which is not currently active", workerId);
-                    throw new UnknownWorkerException();
-                }
-
-                return drain(workerId);
-            } finally {
-                drainInProgressFlag.set(false);
-            }
-        } else {
-            throw new DrainInProgressException();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public LongRunningProcessStatus getDrainStatus(String workerId) {
-        long startTime = System.nanoTime();
-        LongRunningProcessStatus status = Optional.ofNullable(workerId).map(id ->
-                Optional.ofNullable(drainOpStatusMap.get(id)).map(opStatus ->
-                        switch (opStatus) {
-                            case DrainCompleted ->
-                                    LongRunningProcessStatus.forStatus(LongRunningProcessStatus.Status.SUCCESS);
-                            case DrainInProgress ->
-                                    LongRunningProcessStatus.forStatus(LongRunningProcessStatus.Status.RUNNING);
-                            case DrainNotInProgress ->
-                                    LongRunningProcessStatus.forStatus(LongRunningProcessStatus.Status.NOT_RUN);
-                        }).orElse(
-                        LongRunningProcessStatus.forError("Worker " + id + " not found in drain records")
-                )
-        ).orElse(
-                new LongRunningProcessStatus()
-        );
-        log.info("Get drain status for worker {} - execution time: {} sec; returning status={}, error={}",
-                workerId, NANOSECONDS.toSeconds (System.nanoTime() - startTime),
-                status.status, status.lastError);
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // The following method is used only for testing.
     @VisibleForTesting
     void clearDrainOpsStatus() {
-        drainOpStatusMap.clear();
-        log.warn("Cleared drain op status map");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // The following method is used only for testing.
     @VisibleForTesting
     void setDrainOpsStatus(final String workerId, final DrainOpStatus dStatus) {
-        drainOpStatusMap.put(workerId, dStatus);
-        log.warn("setDrainOpsStatus: updated drain status of worker {} to {}", workerId, dStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // The following method is used only for testing.
     @VisibleForTesting
     ConcurrentHashMap<String, DrainOpStatus> getDrainOpsStatusMap() {
-        return new ConcurrentHashMap<>(drainOpStatusMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized int getCurrentAvailableNumWorkers() {
@@ -345,150 +251,32 @@ public class SchedulerManager implements AutoCloseable {
     }
 
     private synchronized Set<String> getCurrentAvailableWorkers() {
-        Set<String> currentMembership = membershipManager.getCurrentMembership()
-                .stream().map(WorkerInfo::getWorkerId).collect(Collectors.toSet());
-
+        Set<String> currentMembership = membershipManager.getCurrentMembership().stream().map(WorkerInfo::getWorkerId).collect(Collectors.toSet());
         // iterate the set, instead of the concurrent hashmap
         currentMembership.removeIf(drainOpStatusMap::containsKey);
         return currentMembership;
     }
 
     void invokeScheduler() {
-        long startTime = System.nanoTime();
-
-        Set<String> availableWorkers = getCurrentAvailableWorkers();
-
-        List<FunctionMetaData> allFunctions = functionMetaDataManager.getAllFunctionMetaData();
-        Map<String, Function.Instance> allInstances =
-                computeAllInstances(allFunctions, functionRuntimeManager.getRuntimeFactory().externallyManaged());
-        Map<String, Map<String, Assignment>> workerIdToAssignments = functionRuntimeManager
-                .getCurrentAssignments();
-
-        // initialize stats collection
-        SchedulerStats schedulerStats = new SchedulerStats(workerIdToAssignments, availableWorkers);
-
-        //delete assignments of functions and instances that don't exist anymore
-        Iterator<Map.Entry<String, Map<String, Assignment>>> it = workerIdToAssignments.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<String, Map<String, Assignment>> workerIdToAssignmentEntry = it.next();
-            Map<String, Assignment> functionMap = workerIdToAssignmentEntry.getValue();
-
-            // remove instances that don't exist anymore
-            functionMap.entrySet().removeIf(entry -> {
-                String fullyQualifiedInstanceId = entry.getKey();
-                boolean deleted = !allInstances.containsKey(fullyQualifiedInstanceId);
-                if (deleted) {
-                    Assignment assignment = entry.getValue();
-                    MessageId messageId = publishNewAssignment(assignment.toBuilder().build(), true);
-
-                    // Directly update in memory assignment cache since I am leader
-                    log.info("Deleting assignment: {}", assignment);
-                    functionRuntimeManager.deleteAssignment(fullyQualifiedInstanceId);
-                    // update message id associated with current view of assignments map
-                    lastMessageProduced = messageId;
-                    // update stats
-                    schedulerStats.removedAssignment(assignment);
-                }
-                return deleted;
-            });
-
-            // update assignment instances in case attributes of a function gets updated
-            for (Map.Entry<String, Assignment> entry : functionMap.entrySet()) {
-                String fullyQualifiedInstanceId = entry.getKey();
-                Assignment assignment = entry.getValue();
-                Function.Instance instance = allInstances.get(fullyQualifiedInstanceId);
-
-                if (!assignment.getInstance().equals(instance)) {
-                    functionMap.put(fullyQualifiedInstanceId, assignment.toBuilder().setInstance(instance).build());
-                    Assignment newAssignment = assignment.toBuilder().setInstance(instance).build().toBuilder().build();
-                    MessageId messageId = publishNewAssignment(newAssignment, false);
-
-                    // Directly update in memory assignment cache since I am leader
-                    log.info("Updating assignment: {}", newAssignment);
-                    functionRuntimeManager.processAssignment(newAssignment);
-                    // update message id associated with current view of assignments map
-                    lastMessageProduced = messageId;
-                    //update stats
-                    schedulerStats.updatedAssignment(newAssignment);
-                }
-                if (functionMap.isEmpty()) {
-                    it.remove();
-                }
-            }
-        }
-
-        List<Assignment> currentAssignments = workerIdToAssignments
-                .entrySet()
-                .stream()
-                .filter(workerIdToAssignmentEntry -> {
-                    String workerId = workerIdToAssignmentEntry.getKey();
-                    // remove assignments to workers that don't exist / died for now.
-                    // wait for failure detector to unassign them in the future for re-scheduling
-                    return availableWorkers.contains(workerId);
-                })
-                .flatMap(stringMapEntry -> stringMapEntry.getValue().values().stream())
-                .collect(Collectors.toList());
-
-        Pair<List<Function.Instance>, List<Assignment>> unassignedInstances =
-                getUnassignedFunctionInstances(workerIdToAssignments, allInstances);
-
-        workerStatsManager.scheduleStrategyExecTimeStartStart();
-        List<Assignment> assignments =
-                scheduler.schedule(unassignedInstances.getLeft(), currentAssignments, availableWorkers);
-        workerStatsManager.scheduleStrategyExecTimeStartEnd();
-
-        assignments.addAll(unassignedInstances.getRight());
-
-        if (log.isDebugEnabled()) {
-            log.debug("New assignments computed: {}", assignments);
-        }
-
-        isCompactionNeeded.set(!assignments.isEmpty());
-
-        for (Assignment assignment : assignments) {
-            MessageId messageId = publishNewAssignment(assignment, false);
-
-            // Directly update in memory assignment cache since I am leader
-            log.info("Adding assignment: {}", assignment);
-            functionRuntimeManager.processAssignment(assignment);
-            // update message id associated with current view of assignments map
-            lastMessageProduced = messageId;
-            // update stats
-            schedulerStats.newAssignment(assignment);
-        }
-
-        log.info("Schedule summary - execution time: {} sec | total unassigned: {} | stats: {}\n{}",
-                (System.nanoTime() - startTime) / Math.pow(10, 9),
-                unassignedInstances.getLeft().size(), schedulerStats.getSummary(), schedulerStats);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void invokeRebalance() {
         long startTime = System.nanoTime();
-
         Set<String> availableWorkers = getCurrentAvailableWorkers();
-
         Map<String, Map<String, Assignment>> workerIdToAssignments = functionRuntimeManager.getCurrentAssignments();
-
         // initialize stats collection
         SchedulerStats schedulerStats = new SchedulerStats(workerIdToAssignments, availableWorkers);
-
         // filter out assignments of workers that are not currently in the active membership
-        List<Assignment> currentAssignments = workerIdToAssignments
-                .entrySet()
-                .stream()
-                .filter(workerIdToAssignmentEntry -> {
-                    String workerId = workerIdToAssignmentEntry.getKey();
-                    // remove assignments to workers that don't exist / died for now.
-                    // wait for failure detector to unassign them in the future for re-scheduling
-                    return availableWorkers.contains(workerId);
-                })
-                .flatMap(stringMapEntry -> stringMapEntry.getValue().values().stream())
-                .collect(Collectors.toList());
-
+        List<Assignment> currentAssignments = workerIdToAssignments.entrySet().stream().filter(workerIdToAssignmentEntry -> {
+            String workerId = workerIdToAssignmentEntry.getKey();
+            // remove assignments to workers that don't exist / died for now.
+            // wait for failure detector to unassign them in the future for re-scheduling
+            return availableWorkers.contains(workerId);
+        }).flatMap(stringMapEntry -> stringMapEntry.getValue().values().stream()).collect(Collectors.toList());
         workerStatsManager.rebalanceStrategyExecTimeStart();
         List<Assignment> rebalancedAssignments = scheduler.rebalance(currentAssignments, availableWorkers);
         workerStatsManager.rebalanceStrategyExecTimeEnd();
-
         for (Assignment assignment : rebalancedAssignments) {
             MessageId messageId = publishNewAssignment(assignment, false);
             // Directly update in memory assignment cache since I am leader
@@ -499,10 +287,7 @@ public class SchedulerManager implements AutoCloseable {
             // update stats
             schedulerStats.newAssignment(assignment);
         }
-
-        log.info("Rebalance summary - execution time: {} sec | stats: {}\n{}",
-                (System.nanoTime() - startTime) / Math.pow(10, 9), schedulerStats.getSummary(), schedulerStats);
-
+        log.info("Rebalance summary - execution time: {} sec | stats: {}\n{}", (System.nanoTime() - startTime) / Math.pow(10, 9), schedulerStats.getSummary(), schedulerStats);
         rebalanceInProgress.set(false);
     }
 
@@ -514,10 +299,8 @@ public class SchedulerManager implements AutoCloseable {
                     isCompactionNeeded.set(false);
                 }
             }), scheduleFrequencySec, scheduleFrequencySec, TimeUnit.SECONDS);
-
             executor.scheduleWithFixedDelay(catchingAndLoggingThrowables(() -> {
-                if (leaderService.isLeader()
-                        && metadataTopicLastMessage.compareTo(functionMetaDataManager.getLastMessageSeen()) != 0) {
+                if (leaderService.isLeader() && metadataTopicLastMessage.compareTo(functionMetaDataManager.getLastMessageSeen()) != 0) {
                     metadataTopicLastMessage = functionMetaDataManager.getLastMessageSeen();
                     compactFunctionMetadataTopic();
                 }
@@ -528,89 +311,17 @@ public class SchedulerManager implements AutoCloseable {
     // The following method is used only for testing.
     @VisibleForTesting
     List<Assignment> getAssignmentsMovedInLastDrain() {
-        return assignmentsMovedInLastDrain;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // The following method is used only for testing.
     @VisibleForTesting
     void clearAssignmentsMovedInLastDrain() {
-        assignmentsMovedInLastDrain = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     List<Assignment> invokeDrain(String workerId) {
-
-        long startTime = System.nanoTime();
-
-        Set<String> availableWorkers = getCurrentAvailableWorkers();
-
-        // workerIdToAssignments is a map of the form {workerId : {FullyQualifiedInstanceId : Assignment}}
-        Map<String, Map<String, Assignment>> workerIdToAssignments = functionRuntimeManager.getCurrentAssignments();
-
-        // initialize stats collection
-        SchedulerStats schedulerStats = new SchedulerStats(workerIdToAssignments, availableWorkers);
-
-        boolean drainSuccessful = false;
-        List<Assignment> postDrainAssignments = null;
-
-        try {
-            drainOpStatusMap.put(workerId, DrainOpStatus.DrainInProgress);
-
-            availableWorkers.remove(workerId);
-
-            List<FunctionMetaData> allFunctions = functionMetaDataManager.getAllFunctionMetaData();
-            Map<String, Function.Instance> allInstances =
-                    computeAllInstances(allFunctions, functionRuntimeManager.getRuntimeFactory().externallyManaged());
-
-            // The assignments that were not on the worker being drained don't need to change.
-            val activeWorkersAssignmentsMap = new HashMap<String, Map<String, Assignment>>();
-            List<Assignment> assignmentsOnActiveWorkers = workerIdToAssignments
-                    .entrySet()
-                    .stream()
-                    .filter(workerIdToAssignmentEntry -> {
-                        if (workerIdToAssignmentEntry.getKey().compareTo(workerId) != 0) {
-                            activeWorkersAssignmentsMap.put(workerIdToAssignmentEntry.getKey(),
-                                    workerIdToAssignmentEntry.getValue());
-                            return true;
-                        }
-
-                        return false;
-                    })
-                    .flatMap(stringMapEntry -> stringMapEntry.getValue().values().stream())
-                    .collect(Collectors.toList());
-
-            Pair<List<Function.Instance>, List<Assignment>> instancesToAssign =
-                    getUnassignedFunctionInstances(activeWorkersAssignmentsMap, allInstances);
-
-            workerStatsManager.drainTotalExecTimeStart();
-            // Try to schedule the instances on the workers remaining available after "workerId" is removed.
-            try {
-                postDrainAssignments =
-                        scheduler.schedule(instancesToAssign.getLeft(), assignmentsOnActiveWorkers, availableWorkers);
-            } catch (Exception e) {
-                log.info("invokeDrain: Got exception from schedule: ", e);
-            }
-            workerStatsManager.drainTotalExecTimeEnd();
-
-            if (postDrainAssignments != null) {
-                for (Assignment assignment : postDrainAssignments) {
-                    MessageId messageId = publishNewAssignment(assignment, false);
-                    // Directly update in memory assignment cache since I am leader
-                    functionRuntimeManager.processAssignment(assignment);
-                    // update message id associated with current view of assignments map
-                    lastMessageProduced = messageId;
-                    // update stats
-                    schedulerStats.newAssignment(assignment);
-                }
-            }
-            drainOpStatusMap.put(workerId, DrainOpStatus.DrainCompleted);
-            drainSuccessful = true;
-        } finally {
-            log.info("Draining worker {} was {}successful; summary [] - execution time: {} sec | stats: {}\n{}",
-                    workerId, drainSuccessful ? "" : "un",
-                    (System.nanoTime() - startTime) / Math.pow(10, 9),
-                    schedulerStats.getSummary(), schedulerStats);
-        }
-        return postDrainAssignments;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void compactAssignmentTopic() {
@@ -619,38 +330,13 @@ public class SchedulerManager implements AutoCloseable {
                 this.admin.topics().triggerCompaction(workerConfig.getFunctionAssignmentTopic());
             } catch (PulsarAdminException e) {
                 log.error("Failed to trigger compaction", e);
-                scheduledExecutorService.schedule(this::compactAssignmentTopic, DEFAULT_ADMIN_API_BACKOFF_SEC,
-                        TimeUnit.SECONDS);
+                scheduledExecutorService.schedule(this::compactAssignmentTopic, DEFAULT_ADMIN_API_BACKOFF_SEC, TimeUnit.SECONDS);
             }
         }
     }
 
     protected synchronized int updateWorkerDrainMap() {
-        long startTime = System.nanoTime();
-        int numRemovedWorkerIds = 0;
-
-        if (drainOpStatusMap.size() > 0) {
-            val currentMembership = membershipManager.getCurrentMembership()
-                    .stream().map(WorkerInfo::getWorkerId).collect(Collectors.toSet());
-            val removeWorkerIds = new ArrayList<String>();
-
-            for (String workerId : drainOpStatusMap.keySet()) {
-                if (!currentMembership.contains(workerId)) {
-                    removeWorkerIds.add(workerId);
-                }
-            }
-            for (String workerId : removeWorkerIds) {
-                drainOpStatusMap.remove(workerId);
-            }
-            numRemovedWorkerIds = removeWorkerIds.size();
-        }
-
-        if (numRemovedWorkerIds > 0) {
-            log.info("cleanupWorkerDrainMap removed {} stale workerIds in {} sec",
-                    numRemovedWorkerIds, (System.nanoTime() - startTime) / Math.pow(10, 9));
-        }
-
-        return numRemovedWorkerIds;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void compactFunctionMetadataTopic() {
@@ -659,8 +345,7 @@ public class SchedulerManager implements AutoCloseable {
                 this.admin.topics().triggerCompaction(workerConfig.getFunctionMetadataTopic());
             } catch (PulsarAdminException e) {
                 log.error("Failed to trigger compaction", e);
-                scheduledExecutorService.schedule(this::compactFunctionMetadataTopic, DEFAULT_ADMIN_API_BACKOFF_SEC,
-                        TimeUnit.SECONDS);
+                scheduledExecutorService.schedule(this::compactFunctionMetadataTopic, DEFAULT_ADMIN_API_BACKOFF_SEC, TimeUnit.SECONDS);
             }
         }
     }
@@ -670,16 +355,14 @@ public class SchedulerManager implements AutoCloseable {
             String fullyQualifiedInstanceId = FunctionCommon.getFullyQualifiedInstanceId(assignment.getInstance());
             // publish empty message with instance-id key so, compactor can delete and skip delivery of this instance-id
             // message
-            return exclusiveProducer.newMessage().key(fullyQualifiedInstanceId)
-                    .value(deleted ? "".getBytes() : assignment.toByteArray()).send();
+            return exclusiveProducer.newMessage().key(fullyQualifiedInstanceId).value(deleted ? "".getBytes() : assignment.toByteArray()).send();
         } catch (Exception e) {
             log.error("Failed to {} assignment update {}", assignment, deleted ? "send" : "deleted", e);
             throw new RuntimeException(e);
         }
     }
 
-    private static Map<String, Function.Instance> computeAllInstances(List<FunctionMetaData> allFunctions,
-                                                                      boolean externallyManagedRuntime) {
+    private static Map<String, Function.Instance> computeAllInstances(List<FunctionMetaData> allFunctions, boolean externallyManagedRuntime) {
         Map<String, Function.Instance> functionInstances = new HashMap<>();
         for (FunctionMetaData functionMetaData : allFunctions) {
             for (Function.Instance instance : computeInstances(functionMetaData, externallyManagedRuntime)) {
@@ -689,29 +372,11 @@ public class SchedulerManager implements AutoCloseable {
         return functionInstances;
     }
 
-    static List<Function.Instance> computeInstances(FunctionMetaData functionMetaData,
-                                                    boolean externallyManagedRuntime) {
-        List<Function.Instance> functionInstances = new LinkedList<>();
-        if (!externallyManagedRuntime) {
-            int instances = functionMetaData.getFunctionDetails().getParallelism();
-            for (int i = 0; i < instances; i++) {
-                functionInstances.add(Function.Instance.newBuilder()
-                        .setFunctionMetaData(functionMetaData)
-                        .setInstanceId(i)
-                        .build());
-            }
-        } else {
-            functionInstances.add(Function.Instance.newBuilder()
-                    .setFunctionMetaData(functionMetaData)
-                    .setInstanceId(-1)
-                    .build());
-        }
-        return functionInstances;
+    static List<Function.Instance> computeInstances(FunctionMetaData functionMetaData, boolean externallyManagedRuntime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private Pair<List<Function.Instance>, List<Assignment>> getUnassignedFunctionInstances(
-            Map<String, Map<String, Assignment>> currentAssignments, Map<String, Function.Instance> functionInstances) {
-
+    private Pair<List<Function.Instance>, List<Assignment>> getUnassignedFunctionInstances(Map<String, Map<String, Assignment>> currentAssignments, Map<String, Function.Instance> functionInstances) {
         List<Function.Instance> unassignedFunctionInstances = new LinkedList<>();
         List<Assignment> heartBeatAssignments = new ArrayList<>();
         Map<String, Assignment> assignmentMap = new HashMap<>();
@@ -720,14 +385,12 @@ public class SchedulerManager implements AutoCloseable {
                 assignmentMap.putAll(entry);
             }
         }
-
         for (Map.Entry<String, Function.Instance> instanceEntry : functionInstances.entrySet()) {
             String fullyQualifiedInstanceId = instanceEntry.getKey();
             Function.Instance instance = instanceEntry.getValue();
             String heartBeatWorkerId = checkHeartBeatFunction(instance);
             if (heartBeatWorkerId != null) {
-                heartBeatAssignments
-                        .add(Assignment.newBuilder().setInstance(instance).setWorkerId(heartBeatWorkerId).build());
+                heartBeatAssignments.add(Assignment.newBuilder().setInstance(instance).setWorkerId(heartBeatWorkerId).build());
                 continue;
             }
             if (!assignmentMap.containsKey(fullyQualifiedInstanceId)) {
@@ -739,40 +402,11 @@ public class SchedulerManager implements AutoCloseable {
 
     @Override
     public synchronized void close() {
-        log.info("Closing scheduler manager");
-        // make sure we are not closing while a scheduling is being calculated
-        schedulerLock.lock();
-        try {
-            isRunning = false;
-
-            if (scheduledExecutorService != null) {
-                scheduledExecutorService.shutdown();
-            }
-
-            if (executorService != null) {
-                executorService.shutdown();
-            }
-
-            if (exclusiveProducer != null) {
-                try {
-                    exclusiveProducer.close();
-                } catch (PulsarClientException e) {
-                    log.warn("Failed to shutdown scheduler manager assignment producer", e);
-                }
-            }
-        } finally {
-            schedulerLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String checkHeartBeatFunction(Instance funInstance) {
-        if (funInstance.getFunctionMetaData() != null
-                && funInstance.getFunctionMetaData().getFunctionDetails() != null) {
-            FunctionDetails funDetails = funInstance.getFunctionMetaData().getFunctionDetails();
-            return HEARTBEAT_TENANT.equals(funDetails.getTenant())
-                    && HEARTBEAT_NAMESPACE.equals(funDetails.getNamespace()) ? funDetails.getName() : null;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class RebalanceInProgressException extends RuntimeException {
@@ -791,14 +425,21 @@ public class SchedulerManager implements AutoCloseable {
     }
 
     private static class SchedulerStats {
+
         @Builder
         @Data
         private static class WorkerStats {
+
             private int originalNumAssignments;
+
             private int finalNumAssignments;
+
             private int instancesAdded;
+
             private int instancesRemoved;
+
             private int instancesUpdated;
+
             private boolean alive;
         }
 
@@ -807,14 +448,12 @@ public class SchedulerManager implements AutoCloseable {
         private final Map<String, String> instanceToWorkerId = new HashMap<>();
 
         public SchedulerStats(Map<String, Map<String, Assignment>> workerIdToAssignments, Set<String> workers) {
-
             for (String workerId : workers) {
                 WorkerStats.WorkerStatsBuilder workerStats = WorkerStats.builder().alive(true);
                 Map<String, Assignment> assignmentMap = workerIdToAssignments.get(workerId);
                 if (assignmentMap != null) {
                     workerStats.originalNumAssignments(assignmentMap.size());
                     workerStats.finalNumAssignments(assignmentMap.size());
-
                     for (String fullyQualifiedInstanceId : assignmentMap.keySet()) {
                         instanceToWorkerId.put(fullyQualifiedInstanceId, workerId);
                     }
@@ -822,85 +461,38 @@ public class SchedulerManager implements AutoCloseable {
                     workerStats.originalNumAssignments(0);
                     workerStats.finalNumAssignments(0);
                 }
-
                 workerStatsMap.put(workerId, workerStats.build());
             }
-
             // workers with assignments that are dead
             for (Map.Entry<String, Map<String, Assignment>> entry : workerIdToAssignments.entrySet()) {
                 String workerId = entry.getKey();
                 Map<String, Assignment> assignmentMap = entry.getValue();
                 if (!workers.contains(workerId)) {
-                    WorkerStats workerStats = WorkerStats.builder()
-                            .alive(false)
-                            .originalNumAssignments(assignmentMap.size())
-                            .finalNumAssignments(assignmentMap.size())
-                            .build();
+                    WorkerStats workerStats = WorkerStats.builder().alive(false).originalNumAssignments(assignmentMap.size()).finalNumAssignments(assignmentMap.size()).build();
                     workerStatsMap.put(workerId, workerStats);
                 }
             }
         }
 
         public void removedAssignment(Assignment assignment) {
-            String workerId = assignment.getWorkerId();
-            WorkerStats stats = workerStatsMap.get(workerId);
-            Objects.requireNonNull(stats);
-
-            stats.instancesRemoved++;
-            stats.finalNumAssignments--;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void newAssignment(Assignment assignment) {
-            String fullyQualifiedInstanceId = FunctionCommon.getFullyQualifiedInstanceId(assignment.getInstance());
-            String newWorkerId = assignment.getWorkerId();
-            String oldWorkerId = instanceToWorkerId.get(fullyQualifiedInstanceId);
-            if (oldWorkerId != null) {
-                WorkerStats oldWorkerStats = workerStatsMap.get(oldWorkerId);
-                Objects.requireNonNull(oldWorkerStats);
-
-                oldWorkerStats.instancesRemoved++;
-                oldWorkerStats.finalNumAssignments--;
-            }
-
-            WorkerStats newWorkerStats = workerStatsMap.get(newWorkerId);
-            Objects.requireNonNull(newWorkerStats);
-
-            newWorkerStats.instancesAdded++;
-            newWorkerStats.finalNumAssignments++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void updatedAssignment(Assignment assignment) {
-            String workerId = assignment.getWorkerId();
-            WorkerStats stats = workerStatsMap.get(workerId);
-            Objects.requireNonNull(stats);
-
-            stats.instancesUpdated++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String getSummary() {
-            int totalAdded = 0;
-            int totalUpdated = 0;
-            int totalRemoved = 0;
-
-            for (Map.Entry<String, WorkerStats> entry : workerStatsMap.entrySet()) {
-                WorkerStats workerStats = entry.getValue();
-                totalAdded += workerStats.instancesAdded;
-                totalUpdated += workerStats.instancesUpdated;
-                totalRemoved += workerStats.instancesRemoved;
-            }
-
-            return String.format("{\"Added\": %d, \"Updated\": %d, \"removed\": %d}", totalAdded, totalUpdated,
-                    totalRemoved);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            try {
-                return ObjectMapperFactory.getMapper().writer().withDefaultPrettyPrinter()
-                        .writeValueAsString(workerStatsMap);
-            } catch (JsonProcessingException e) {
-                throw new RuntimeException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -49,13 +49,21 @@ import org.apache.commons.lang3.tuple.Pair;
  */
 @Slf4j
 public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorContainer {
+
     private static class Node {
+
         final ManagedCursor cursor;
+
         Position position;
+
         Position pendingPosition;
+
         boolean pendingRemove = false;
+
         MutableInt numberOfCursorsAtSamePositionOrBefore;
+
         Node prev;
+
         Node next;
 
         Node(ManagedCursor cursor, Position pendingPosition) {
@@ -63,10 +71,14 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             this.pendingPosition = pendingPosition;
         }
     }
+
     // number of nodes in the double-linked list
     int trackedNodeCount = 0;
+
     private final long continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis;
+
     private volatile long cursorRemovedTimestampMillis;
+
     private volatile int cursorCount;
 
     public ActiveManagedCursorContainerImpl() {
@@ -74,28 +86,25 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
     }
 
     public ActiveManagedCursorContainerImpl(long continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis) {
-        this.continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis =
-                continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis;
+        this.continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis = continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis;
         this.cursorRemovedTimestampMillis = System.currentTimeMillis();
     }
 
     // Head of the double-linked list (sorted by position)
     private Node head = null;
+
     private Node tail = null;
 
     // Maps a cursor to the node
     private final ConcurrentMap<String, Node> cursors = new ConcurrentHashMap<>();
+
     private final Map<String, Node> pendingRemovedCursors = new HashMap<>();
+
     private final PriorityQueue<Node> pendingPositionUpdates = new PriorityQueue<>(new Comparator<Node>() {
+
         @Override
         public int compare(Node o1, Node o2) {
-            if (o1.position == null) {
-                return 1; // o1 is null, should be after o2
-            }
-            if (o2.position == null) {
-                return -1; // o2 is null, should be after o1
-            }
-            return o2.position.compareTo(o1.position);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     });
 
@@ -103,43 +112,7 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
 
     @Override
     public void add(ManagedCursor cursor, Position position) {
-        long stamp = rwLock.writeLock();
-        try {
-            Node node = cursors.get(cursor.getName());
-            if (node != null) {
-                if (position == null) {
-                    if (node.position != null) {
-                        pendingRemovedCursors.put(cursor.getName(), node);
-                        node.pendingRemove = true;
-                    }
-                    node.pendingPosition = null;
-                } else {
-                    if (node.pendingPosition == null) {
-                        pendingPositionUpdates.add(node);
-                    }
-                    node.pendingPosition = position;
-                }
-            } else {
-                if (position != null) {
-                    node = pendingRemovedCursors.remove(cursor.getName());
-                    if (node != null) {
-                        node.pendingRemove = false;
-                    }
-                }
-                if (node == null) {
-                    node = new Node(cursor, position);
-                }
-                if (position != null) {
-                    node.pendingPosition = position;
-                    pendingPositionUpdates.add(node);
-                }
-                if (cursors.put(cursor.getName(), node) == null) {
-                    cursorCount++;
-                }
-            }
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -148,20 +121,16 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
      */
     private void insertNodeIntoList(Node node) {
         trackedNodeCount++;
-
         if (head == null) {
             // First node in the list
             head = tail = node;
             node.numberOfCursorsAtSamePositionOrBefore = new MutableInt(1);
             return;
         }
-
         // Find the correct position using insertion sort
         Node current = head;
         int countBefore = 0;
-
         Node firstNodeWithSamePosition = null;
-
         // Count all nodes with position less than or equal to the new node's position
         // We insert after all nodes with the same position to maintain insertion order
         while (current != null) {
@@ -178,12 +147,8 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
                 break;
             }
         }
-
         // Set the counter for the new node
-        node.numberOfCursorsAtSamePositionOrBefore =
-                firstNodeWithSamePosition != null ? firstNodeWithSamePosition.numberOfCursorsAtSamePositionOrBefore :
-                        new MutableInt(countBefore + 1);
-
+        node.numberOfCursorsAtSamePositionOrBefore = firstNodeWithSamePosition != null ? firstNodeWithSamePosition.numberOfCursorsAtSamePositionOrBefore : new MutableInt(countBefore + 1);
         // Insert the node at the correct position
         if (current == null) {
             // Insert at the end
@@ -202,7 +167,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             current.prev.next = node;
             current.prev = node;
         }
-
         Node counterUpdateStartNode;
         if (firstNodeWithSamePosition != null) {
             // If we found a node with the same position, we start updating counters from it
@@ -240,35 +204,12 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
 
     @Override
     public ManagedCursor get(String name) {
-        long stamp = rwLock.readLock();
-        try {
-            Node node = cursors.get(name);
-            return node != null ? node.cursor : null;
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean removeCursor(String name) {
-        long stamp = rwLock.writeLock();
-        try {
-            Node node = cursors.remove(name);
-            if (node != null) {
-                if (node.position != null) {
-                    pendingRemovedCursors.put(name, node);
-                    node.pendingRemove = true;
-                }
-                node.pendingPosition = null;
-                cursorRemovedTimestampMillis = System.currentTimeMillis();
-                cursorCount--;
-                return true;
-            } else {
-                return false;
-            }
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -276,7 +217,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
      */
     private void removeNodeFromList(Node node) {
         Node firstNodeWithSamePositionBeforeNode = findFirstNodeWithSamePositionBeforeNode(node);
-
         // Remove the node from the list
         if (node.prev != null) {
             node.prev.next = node.next;
@@ -284,18 +224,14 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             // Node was the head
             head = node.next;
         }
-
         if (node.next != null) {
             node.next.prev = node.prev;
         } else {
             // Node was the tail
             tail = node.prev;
         }
-
         // Update counters
-        updateCounters(
-                firstNodeWithSamePositionBeforeNode != null ? firstNodeWithSamePositionBeforeNode : node.next, false);
-
+        updateCounters(firstNodeWithSamePositionBeforeNode != null ? firstNodeWithSamePositionBeforeNode : node.next, false);
         // Clear the node's links
         node.prev = null;
         node.next = null;
@@ -316,32 +252,7 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
 
     @Override
     public void updateCursor(ManagedCursor cursor, Position newPosition) {
-        requireNonNull(cursor);
-
-        long stamp = rwLock.writeLock();
-        try {
-            Node node = cursors.get(cursor.getName());
-            if (node == null) {
-                return;
-            }
-            if (newPosition == null) {
-                pendingRemovedCursors.put(cursor.getName(), node);
-                node.pendingRemove = true;
-                node.pendingPosition = null;
-            } else {
-                if (node.pendingRemove) {
-                    node.pendingRemove = false;
-                    pendingRemovedCursors.remove(cursor.getName());
-                }
-                // position changed, mark the node as pending
-                if (node.pendingPosition == null) {
-                    pendingPositionUpdates.add(node);
-                }
-                node.pendingPosition = newPosition;
-            }
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void processPendingPositions() {
@@ -368,7 +279,8 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
         while (true) {
             Node node = pendingPositionUpdates.poll();
             if (node == null) {
-                break; // No more pending updates
+                // No more pending updates
+                break;
             }
             if (node.pendingPosition != null) {
                 if (node.position == null) {
@@ -389,7 +301,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
         head = null;
         tail = null;
         trackedNodeCount = 0;
-
         // Collect all nodes that should be in the list and update their positions
         List<Node> activeNodes = new ArrayList<>();
         for (Node node : cursors.values()) {
@@ -403,9 +314,7 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             }
             node.pendingRemove = false;
         }
-
         pendingRemovedCursors.clear();
-
         // Sort nodes by position (maintaining insertion order for equal positions)
         activeNodes.sort((n1, n2) -> {
             int cmp = n1.position.compareTo(n2.position);
@@ -415,13 +324,11 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             // For equal positions, maintain the original order if possible
             return 0;
         });
-
         // Rebuild the linked list and counters
         Node prev = null;
         MutableInt currentCounter = null;
         Position lastPosition = null;
         int runningCount = 0;
-
         for (Node node : activeNodes) {
             // Link the node
             node.prev = prev;
@@ -431,7 +338,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             } else {
                 head = node;
             }
-
             // Update counters
             if (lastPosition == null || !node.position.equals(lastPosition)) {
                 runningCount++;
@@ -442,7 +348,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
                 runningCount++;
             }
             node.numberOfCursorsAtSamePositionOrBefore = currentCounter;
-
             prev = node;
         }
         tail = prev;
@@ -450,7 +355,7 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
 
     @Override
     public Pair<Position, Position> cursorUpdated(ManagedCursor cursor, Position newPosition) {
-        throw new UnsupportedOperationException("cursorUpdated method is not supported by this implementation");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -463,21 +368,19 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
      */
     private void moveNodeToNewPosition(Node node, Position oldPosition, Position newPosition) {
         if (oldPosition.compareTo(newPosition) == 0) {
-            return; // No change in position, nothing to do
+            // No change in position, nothing to do
+            return;
         }
         boolean movingForward = oldPosition.compareTo(newPosition) < 0;
-
         // Check if the node is already in the correct position
         if (isAlreadyInCorrectPosition(node, newPosition)) {
             // Node is already in the correct position, no need to move the node
-
             // update the position
             node.position = newPosition;
             if (node == tail) {
                 // Node is at the tail, no need to update counters
                 return;
             }
-
             // update the counters
             if (movingForward) {
                 // first decrement the counter for the old position
@@ -496,7 +399,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             }
             return;
         }
-
         // ------------------------------------------------------------------
         // 1. Unlink the node from the list (but keep its prev/next for later
         //    traversal where needed).
@@ -511,9 +413,7 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
         } else {
             tail = node.prev;
         }
-
         Position lastProcessedPosition = null;
-
         if (movingForward) {
             // decrement the counter for the old position group
             node.numberOfCursorsAtSamePositionOrBefore.decrement();
@@ -530,7 +430,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
                 }
                 current = current.next;
             }
-
             // current is the first node with position >= newPosition (or null)
             insertNodeAtNewPositionForward(node, current, newPosition);
         } else {
@@ -550,11 +449,9 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
                 }
                 current = current.prev;
             }
-
             // current is the **last** node with position <= newPosition (or null)
             insertNodeAtNewPositionBackward(node, current, newPosition);
         }
-
         // finally update the node's stored position
         node.position = newPosition;
     }
@@ -574,14 +471,13 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             if (tail != null) {
                 tail.next = node;
             } else {
-                head = node;   // list was empty
+                // list was empty
+                head = node;
             }
             tail = node;
-            node.numberOfCursorsAtSamePositionOrBefore =
-                    new MutableInt(node.prev.numberOfCursorsAtSamePositionOrBefore.intValue() + 1);
+            node.numberOfCursorsAtSamePositionOrBefore = new MutableInt(node.prev.numberOfCursorsAtSamePositionOrBefore.intValue() + 1);
             return;
         }
-
         if (current.position.compareTo(newPosition) == 0) {
             // Join an existing position-group (keep insertion order before
             // the first element having that position)
@@ -596,7 +492,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             node.numberOfCursorsAtSamePositionOrBefore = current.numberOfCursorsAtSamePositionOrBefore;
             return;
         }
-
         // Create a new position-group *before* 'current'
         node.prev = current.prev;
         node.next = current;
@@ -606,8 +501,7 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             head = node;
         }
         current.prev = node;
-        node.numberOfCursorsAtSamePositionOrBefore =
-                new MutableInt(node.prev != null ? node.prev.numberOfCursorsAtSamePositionOrBefore.intValue() + 1 : 1);
+        node.numberOfCursorsAtSamePositionOrBefore = new MutableInt(node.prev != null ? node.prev.numberOfCursorsAtSamePositionOrBefore.intValue() + 1 : 1);
     }
 
     /**
@@ -632,7 +526,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             node.numberOfCursorsAtSamePositionOrBefore = new MutableInt(1);
             return;
         }
-
         if (current.position.compareTo(newPosition) == 0) {
             // Append into an existing position-group (keep insertion order)
             node.prev = current;
@@ -647,7 +540,6 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             node.numberOfCursorsAtSamePositionOrBefore.increment();
             return;
         }
-
         // Insert *after* 'current', creating a brand-new group
         node.prev = current;
         node.next = current.next;
@@ -657,9 +549,7 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
             tail = node;
         }
         current.next = node;
-
-        node.numberOfCursorsAtSamePositionOrBefore =
-                new MutableInt(current.numberOfCursorsAtSamePositionOrBefore.intValue() + 1);
+        node.numberOfCursorsAtSamePositionOrBefore = new MutableInt(current.numberOfCursorsAtSamePositionOrBefore.intValue() + 1);
     }
 
     /**
@@ -684,153 +574,41 @@ public class ActiveManagedCursorContainerImpl implements ActiveManagedCursorCont
 
     @Override
     public Position getSlowestCursorPosition() {
-        long stamp = rwLock.readLock();
-        try {
-            return internalSlowestReaderPosition();
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return size() < 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        long stamp = rwLock.readLock();
-        try {
-            StringBuilder sb = new StringBuilder();
-            sb.append('[');
-
-            boolean first = true;
-            for (Node node : cursors.values()) {
-                if (!first) {
-                    sb.append(", ");
-                }
-
-                first = false;
-                sb.append(node.cursor);
-            }
-
-            sb.append(']');
-            return sb.toString();
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Iterator<ManagedCursor> iterator() {
-        final Iterator<Map.Entry<String, Node>> it = cursors.entrySet().iterator();
-        return new Iterator<ManagedCursor>() {
-            @Override
-            public boolean hasNext() {
-                return it.hasNext();
-            }
-
-            @Override
-            public ManagedCursor next() {
-                return it.next().getValue().cursor;
-            }
-
-            @Override
-            public void remove() {
-                throw new IllegalArgumentException("Cannot remove ManagedCursor from container");
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumberOfCursorsAtSamePositionOrBefore(ManagedCursor cursor) {
-        long stamp = rwLock.writeLock();
-        try {
-            processPendingPositions();
-            Node node = cursors.get(cursor.getName());
-            if (node == null || node.position == null) {
-                return 0;
-            }
-            return node.numberOfCursorsAtSamePositionOrBefore.intValue();
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return cursorCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldCacheAddedEntry() {
-        if (!isEmpty()) {
-            return true;
-        }
-        // keep on adding entries to cache for the configured amount of time since the last cursor was removed
-        // this will avoid cache misses when a cursor gets disconnected and immediately reconnects
-        if (continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis > 0) {
-            long sinceLastCursorLeftMillis = System.currentTimeMillis() - cursorRemovedTimestampMillis;
-            if (sinceLastCursorLeftMillis < continueCachingAddedEntriesAfterLastActiveCursorLeavesMillis) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check the ordering and number of cursors count for each cursor.
-     * This method is used for testing purposes to ensure that the internal state is consistent.
-     */
     @VisibleForTesting
     void checkOrderingAndNumberOfCursorsState() {
-        long stamp = rwLock.readLock();
-        try {
-            processPendingPositions();
-            Node current = head;
-            int currentCount = 0;
-            Position lastPosition = null;
-            List<String> lastPositionCursorNames = new ArrayList<>();
-            while (current != null) {
-                if (current.prev != null && current.position.compareTo(current.prev.position) < 0) {
-                    throw new IllegalStateException("Cursors are not ordered: " + current.cursor.getName()
-                            + " with position " + current.position + " is after cursor " + current.prev.cursor.getName()
-                            + " with position " + current.prev.position);
-                }
-                currentCount++;
-                if (lastPosition == null) {
-                    lastPosition = current.position;
-                    lastPositionCursorNames.add(current.cursor.getName());
-                } else if (current.position.compareTo(lastPosition) > 0 || current.next == null) {
-                    int expectedCount;
-                    if (current.position.compareTo(lastPosition) <= 0) {
-                        lastPositionCursorNames.add(current.cursor.getName());
-                        lastPosition = current.position;
-                        expectedCount = currentCount;
-                    } else {
-                        expectedCount = currentCount - 1;
-                    }
-                    if (current.prev.numberOfCursorsAtSamePositionOrBefore.intValue() != expectedCount) {
-                        throw new IllegalStateException(
-                                "Number of cursors at same position is not correct for position "
-                                        + current.prev.position + ": expected " + expectedCount
-                                        + ", but got " + current.prev.numberOfCursorsAtSamePositionOrBefore
-                                        + " for cursors "
-                                        + lastPositionCursorNames + " current.next: " + current.next);
-                    }
-                    if (current.next != null) {
-                        lastPositionCursorNames.clear();
-                        lastPositionCursorNames.add(current.cursor.getName());
-                        lastPosition = current.position;
-                    }
-                } else {
-                    lastPositionCursorNames.add(current.cursor.getName());
-                }
-                current = current.next;
-
-            }
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

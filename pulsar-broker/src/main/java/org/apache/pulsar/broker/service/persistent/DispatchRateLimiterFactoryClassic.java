@@ -21,23 +21,24 @@ package org.apache.pulsar.broker.service.persistent;
 import org.apache.pulsar.broker.service.BrokerService;
 
 public class DispatchRateLimiterFactoryClassic implements DispatchRateLimiterFactory {
+
     @Override
     public DispatchRateLimiter createBrokerDispatchRateLimiter(BrokerService brokerService) {
-        return new DispatchRateLimiterClassicImpl(brokerService);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRateLimiter createTopicDispatchRateLimiter(PersistentTopic topic) {
-        return new DispatchRateLimiterClassicImpl(topic, DispatchRateLimiter.Type.TOPIC);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRateLimiter createSubscriptionDispatchRateLimiter(PersistentTopic topic, String subscriptionName) {
-        return new DispatchRateLimiterClassicImpl(topic, subscriptionName, DispatchRateLimiter.Type.SUBSCRIPTION);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRateLimiter createReplicatorDispatchRateLimiter(PersistentTopic topic, String subscriptionName) {
-        return new DispatchRateLimiterClassicImpl(topic, subscriptionName, DispatchRateLimiter.Type.REPLICATOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

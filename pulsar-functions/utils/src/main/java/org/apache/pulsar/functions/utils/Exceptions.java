@@ -27,36 +27,15 @@ import java.io.StringWriter;
  */
 public class Exceptions {
 
-    public static void rethrowIOException(Throwable cause)
-            throws IOException {
-        if (cause instanceof IOException) {
-            throw (IOException) cause;
-        } else if (cause instanceof RuntimeException) {
-            throw (RuntimeException) cause;
-        } else if (cause instanceof Error) {
-            throw (Error) cause;
-        } else {
-            throw new IOException(cause.getMessage(), cause);
-        }
+    public static void rethrowIOException(Throwable cause) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String toString(Exception ex) {
-        StringWriter sw = new StringWriter();
-        PrintWriter pw = new PrintWriter(sw);
-        ex.printStackTrace(pw);
-        return sw.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static boolean areExceptionsPresentInChain(Throwable error, Class ... types) {
-        while (error != null) {
-            for (Class type : types) {
-                if (type.isInstance(error)) {
-                    return true;
-                }
-            }
-            error = error.getCause();
-        }
-        return false;
+    public static boolean areExceptionsPresentInChain(Throwable error, Class... types) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

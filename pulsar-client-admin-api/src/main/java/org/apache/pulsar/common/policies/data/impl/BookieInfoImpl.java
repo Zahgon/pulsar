@@ -31,38 +31,37 @@ import org.apache.pulsar.common.policies.data.BookieInfo;
 @AllArgsConstructor
 @NoArgsConstructor
 public final class BookieInfoImpl implements BookieInfo {
+
     private String rack;
+
     private String hostname;
 
     public static BookieInfoImplBuilder builder() {
-        return new BookieInfoImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class BookieInfoImplBuilder implements BookieInfo.Builder {
+
         private String rack;
+
         private String hostname;
+
         private static final String PATH_SEPARATOR = "/";
 
         public BookieInfoImplBuilder rack(String rack) {
-            this.rack = rack;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BookieInfoImplBuilder hostname(String hostname) {
-            this.hostname = hostname;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BookieInfoImpl build() {
-            checkArgument(rack != null && !rack.isEmpty() && !rack.equals(PATH_SEPARATOR),
-                    "rack name is invalid, it should not be null, empty or '/'");
-            return new BookieInfoImpl(rack, hostname);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static void checkArgument(boolean expression, @NonNull Object errorMessage) {
-            if (!expression) {
-                throw new IllegalArgumentException(String.valueOf(errorMessage));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

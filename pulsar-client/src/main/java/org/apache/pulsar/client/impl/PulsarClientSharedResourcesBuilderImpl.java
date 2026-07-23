@@ -37,49 +37,53 @@ import org.apache.pulsar.client.api.TimerConfig;
 import org.apache.pulsar.common.util.netty.DnsResolverUtil;
 
 public class PulsarClientSharedResourcesBuilderImpl implements PulsarClientSharedResourcesBuilder {
+
     Set<PulsarClientSharedResources.SharedResource> sharedResources = new HashSet<>();
+
     Map<PulsarClientSharedResources.SharedResource, ResourceConfig> resourceConfigs = new HashMap<>();
+
     private boolean shareConfigured;
 
     interface ResourceConfig {
-
     }
 
     abstract static class NamedResourceConfig<T> implements ResourceConfig {
+
         String name;
 
         public T name(String name) {
-            this.name = name;
-            return self();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         T self() {
-            return (T) this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class ThreadPoolResourceConfig extends NamedResourceConfig<ThreadPoolConfig> implements ThreadPoolConfig {
+
         int numberOfThreads = Runtime.getRuntime().availableProcessors();
+
         boolean daemon = Thread.currentThread().isDaemon();
 
         @Override
         public ThreadPoolConfig numberOfThreads(int numberOfThreads) {
-            this.numberOfThreads = numberOfThreads;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ThreadPoolConfig daemon(boolean daemon) {
-            this.daemon = daemon;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static class EventLoopResourceConfig extends NamedResourceConfig<EventLoopGroupConfig>
-            implements EventLoopGroupConfig {
+    static class EventLoopResourceConfig extends NamedResourceConfig<EventLoopGroupConfig> implements EventLoopGroupConfig {
+
         int numberOfThreads = Runtime.getRuntime().availableProcessors();
+
         boolean daemon = Thread.currentThread().isDaemon();
+
         boolean enableBusyWait;
 
         EventLoopResourceConfig() {
@@ -88,25 +92,24 @@ public class PulsarClientSharedResourcesBuilderImpl implements PulsarClientShare
 
         @Override
         public EventLoopGroupConfig numberOfThreads(int numberOfThreads) {
-            this.numberOfThreads = numberOfThreads;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public EventLoopGroupConfig daemon(boolean daemon) {
-            this.daemon = daemon;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public EventLoopGroupConfig enableBusyWait(boolean enableBusyWait) {
-            this.enableBusyWait = enableBusyWait;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class TimerResourceConfig extends NamedResourceConfig<TimerConfig> implements TimerConfig {
+
         long tickDuration = 1L;
+
         TimeUnit tickDurationTimeUnit = TimeUnit.MILLISECONDS;
 
         TimerResourceConfig() {
@@ -115,124 +118,109 @@ public class PulsarClientSharedResourcesBuilderImpl implements PulsarClientShare
 
         @Override
         public TimerConfig tickDuration(long tickDuration, TimeUnit timeUnit) {
-            this.tickDuration = tickDuration;
-            this.tickDurationTimeUnit = timeUnit;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class DnsResolverResourceConfig implements ResourceConfig, DnsResolverConfig {
+
         InetSocketAddress localAddress;
+
         Collection<InetSocketAddress> serverAddresses;
+
         int minTtl = DnsResolverUtil.getDefaultMinTTL();
+
         int maxTtl = DnsResolverUtil.getDefaultTTL();
+
         int negativeTtl = DnsResolverUtil.getDefaultNegativeTTL();
+
         long queryTimeoutMillis = -1L;
+
         boolean traceEnabled = true;
+
         boolean tcpFallbackEnabled = true;
+
         boolean tcpFallbackOnTimeoutEnabled = true;
+
         int ndots = -1;
+
         Collection<String> searchDomains;
 
         @Override
         public DnsResolverConfig localAddress(InetSocketAddress localAddress) {
-            this.localAddress = localAddress;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig serverAddresses(Iterable<InetSocketAddress> addresses) {
-            this.serverAddresses = Lists.newArrayList(addresses);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig minTtl(int minTtl) {
-            this.minTtl = minTtl;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig maxTtl(int maxTtl) {
-            this.maxTtl = maxTtl;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig negativeTtl(int negativeTtl) {
-            this.negativeTtl = negativeTtl;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig queryTimeoutMillis(long queryTimeoutMillis) {
-            this.queryTimeoutMillis = queryTimeoutMillis;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig traceEnabled(boolean traceEnabled) {
-            this.traceEnabled = traceEnabled;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig tcpFallbackEnabled(boolean tcpFallbackEnabled) {
-            this.tcpFallbackEnabled = tcpFallbackEnabled;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig tcpFallbackOnTimeoutEnabled(boolean tcpFallbackOnTimeoutEnabled) {
-            this.tcpFallbackOnTimeoutEnabled = tcpFallbackOnTimeoutEnabled;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig ndots(int ndots) {
-            this.ndots = ndots;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public DnsResolverConfig searchDomains(Iterable<String> searchDomains) {
-            this.searchDomains = Lists.newArrayList(searchDomains);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
-    public PulsarClientSharedResourcesBuilder resourceTypes(
-            PulsarClientSharedResources.SharedResource... sharedResource) {
-        if (shareConfigured) {
-            throw new IllegalStateException("Cannot set resourceTypes when shareConfigured() has already been called");
-        }
-        return resourceTypes(List.of(sharedResource));
+    public PulsarClientSharedResourcesBuilder resourceTypes(PulsarClientSharedResources.SharedResource... sharedResource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public PulsarClientSharedResourcesBuilder resourceTypes(
-            Collection<PulsarClientSharedResources.SharedResource> sharedResource) {
-        if (shareConfigured) {
-            throw new IllegalStateException("Cannot set resourceTypes when shareConfigured() has already been called");
-        }
-        sharedResources.addAll(sharedResource);
-        return this;
+    public PulsarClientSharedResourcesBuilder resourceTypes(Collection<PulsarClientSharedResources.SharedResource> sharedResource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarClientSharedResourcesBuilder shareConfigured() {
-        if (!sharedResources.isEmpty()) {
-            throw new IllegalStateException("Cannot use shareConfigured() when resourceTypes has already been set");
-        }
-        shareConfigured = true;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     private <T extends ResourceConfig> T getOrCreateConfig(PulsarClientSharedResources.SharedResource sharedResource) {
         return (T) resourceConfigs.computeIfAbsent(sharedResource, k -> {
-            switch (sharedResource.getType()) {
+            switch(sharedResource.getType()) {
                 case EventLoopGroup:
                     return new EventLoopResourceConfig();
                 case DnsResolver:
@@ -248,36 +236,27 @@ public class PulsarClientSharedResourcesBuilderImpl implements PulsarClientShare
     }
 
     @Override
-    public PulsarClientSharedResourcesBuilder configureThreadPool(
-            PulsarClientSharedResources.SharedResource sharedResource, Consumer<ThreadPoolConfig<?>> configurer) {
-        if (sharedResource.getType() != PulsarClientSharedResources.SharedResourceType.ThreadPool) {
-            throw new IllegalArgumentException("The shared resource " + sharedResource + " doesn't support thread pool"
-                    + " configuration");
-        }
-        configurer.accept(getOrCreateConfig(sharedResource));
-        return this;
+    public PulsarClientSharedResourcesBuilder configureThreadPool(PulsarClientSharedResources.SharedResource sharedResource, Consumer<ThreadPoolConfig<?>> configurer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarClientSharedResourcesBuilder configureEventLoop(Consumer<EventLoopGroupConfig> configurer) {
-        configurer.accept(getOrCreateConfig(PulsarClientSharedResources.SharedResource.EventLoopGroup));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarClientSharedResourcesBuilder configureDnsResolver(Consumer<DnsResolverConfig> configurer) {
-        configurer.accept(getOrCreateConfig(PulsarClientSharedResources.SharedResource.DnsResolver));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarClientSharedResourcesBuilder configureTimer(Consumer<TimerConfig> configurer) {
-        configurer.accept(getOrCreateConfig(PulsarClientSharedResources.SharedResource.Timer));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarClientSharedResources build() {
-        return new PulsarClientSharedResourcesImpl(sharedResources, resourceConfigs, shareConfigured);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

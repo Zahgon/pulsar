@@ -43,86 +43,28 @@ import org.apache.pulsar.io.core.SinkContext;
 public abstract class KafkaAbstractSink<K, V> implements Sink<byte[]> {
 
     private Producer<K, V> producer;
+
     private final Properties props = new Properties();
+
     private KafkaSinkConfig kafkaSinkConfig;
 
     @Override
     public void write(Record<byte[]> sourceRecord) {
-        KeyValue<K, V> keyValue = extractKeyValue(sourceRecord);
-        ProducerRecord<K, V> record = new ProducerRecord<>(kafkaSinkConfig.getTopic(), keyValue.getKey(),
-                keyValue.getValue());
-        if (log.isDebugEnabled()) {
-            log.debug("Record sending to kafka, record={}.", record);
-        }
-
-        producer.send(record, (metadata, exception) -> {
-            if (exception == null) {
-                sourceRecord.ack();
-            } else {
-                sourceRecord.fail();
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        if (producer != null) {
-            producer.close();
-            log.info("Kafka sink stopped.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Properties beforeCreateProducer(Properties props) {
-        return props;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        kafkaSinkConfig = KafkaSinkConfig.load(config, sinkContext);
-        if (kafkaSinkConfig.getBatchSize() <= 0) {
-            throw new IllegalArgumentException("Invalid Kafka Producer batchSize : "
-                    + kafkaSinkConfig.getBatchSize());
-        }
-        if (kafkaSinkConfig.getMaxRequestSize() <= 0) {
-            throw new IllegalArgumentException("Invalid Kafka Producer maxRequestSize : "
-                    + kafkaSinkConfig.getMaxRequestSize());
-        }
-        if (kafkaSinkConfig.getProducerConfigProperties() != null) {
-            props.putAll(kafkaSinkConfig.getProducerConfigProperties());
-        }
-
-        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaSinkConfig.getBootstrapServers());
-        if (StringUtils.isNotEmpty(kafkaSinkConfig.getSecurityProtocol())) {
-            props.put(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG, kafkaSinkConfig.getSecurityProtocol());
-        }
-        if (StringUtils.isNotEmpty(kafkaSinkConfig.getSaslMechanism())) {
-            props.put(SaslConfigs.SASL_MECHANISM, kafkaSinkConfig.getSaslMechanism());
-        }
-        if (StringUtils.isNotEmpty(kafkaSinkConfig.getSaslJaasConfig())) {
-            props.put(SaslConfigs.SASL_JAAS_CONFIG, kafkaSinkConfig.getSaslJaasConfig());
-        }
-        if (StringUtils.isNotEmpty(kafkaSinkConfig.getSslEnabledProtocols())) {
-            props.put(SslConfigs.SSL_ENABLED_PROTOCOLS_CONFIG, kafkaSinkConfig.getSslEnabledProtocols());
-        }
-        if (StringUtils.isNotEmpty(kafkaSinkConfig.getSslEndpointIdentificationAlgorithm())) {
-            props.put(SslConfigs.SSL_ENDPOINT_IDENTIFICATION_ALGORITHM_CONFIG,
-                    kafkaSinkConfig.getSslEndpointIdentificationAlgorithm());
-        }
-        if (StringUtils.isNotEmpty(kafkaSinkConfig.getSslTruststoreLocation())) {
-            props.put(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG, kafkaSinkConfig.getSslTruststoreLocation());
-        }
-        if (StringUtils.isNotEmpty(kafkaSinkConfig.getSslTruststorePassword())) {
-            props.put(SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG, kafkaSinkConfig.getSslTruststorePassword());
-        }
-        props.put(ProducerConfig.ACKS_CONFIG, kafkaSinkConfig.getAcks());
-        props.put(ProducerConfig.BATCH_SIZE_CONFIG, String.valueOf(kafkaSinkConfig.getBatchSize()));
-        props.put(ProducerConfig.MAX_REQUEST_SIZE_CONFIG, String.valueOf(kafkaSinkConfig.getMaxRequestSize()));
-        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, kafkaSinkConfig.getKeySerializerClass());
-        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, kafkaSinkConfig.getValueSerializerClass());
-
-        producer = new KafkaProducer<>(beforeCreateProducer(props));
-
-        log.info("Kafka sink started : {}.", props.getOrDefault(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, ""));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public abstract KeyValue<K, V> extractKeyValue(Record<byte[]> message);

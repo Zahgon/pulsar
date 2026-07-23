@@ -27,23 +27,12 @@ import org.apache.pulsar.metadata.impl.MetadataStoreFactoryImpl;
  */
 @UtilityClass
 public class MetadataStoreFactory {
-    /**
-     * Create a new {@link MetadataStore} instance based on the given configuration.
-     *
-     * @param metadataURL
-     *            the metadataStore URL
-     * @param metadataStoreConfig
-     *            the configuration object
-     * @return a new {@link MetadataStore} instance
-     * @throws IOException
-     *             if the metadata store initialization fails
-     */
-    public static MetadataStore create(String metadataURL, MetadataStoreConfig metadataStoreConfig)
-            throws MetadataStoreException {
-        return MetadataStoreFactoryImpl.create(metadataURL, metadataStoreConfig);
+
+    public static MetadataStore create(String metadataURL, MetadataStoreConfig metadataStoreConfig) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isBasedOnZookeeper(String metadataURL) {
-        return MetadataStoreFactoryImpl.isBasedOnZookeeper(metadataURL);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

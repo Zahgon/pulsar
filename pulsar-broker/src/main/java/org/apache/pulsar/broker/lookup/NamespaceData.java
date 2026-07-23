@@ -19,6 +19,7 @@
 package org.apache.pulsar.broker.lookup;
 
 public class NamespaceData {
+
     private final String brokerUrl;
 
     public NamespaceData(String brokerUrl) {
@@ -26,6 +27,6 @@ public class NamespaceData {
     }
 
     public String getBrokerUrl() {
-        return brokerUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

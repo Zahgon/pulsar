@@ -37,8 +37,7 @@ abstract class AbstractMetrics {
 
     protected static final Pattern V2_LEDGER_NAME_PATTERN = Pattern.compile("^(([^/]+)/([^/]+)/([^/]+))/(.*)$");
 
-    protected static final double[] ENTRY_LATENCY_BUCKETS_MS =
-            new double[ManagedLedgerMBeanImpl.ENTRY_LATENCY_BUCKETS_USEC.length];
+    protected static final double[] ENTRY_LATENCY_BUCKETS_MS = new double[ManagedLedgerMBeanImpl.ENTRY_LATENCY_BUCKETS_USEC.length];
 
     static {
         // Convert buckets boundaries from usec to millis
@@ -47,8 +46,7 @@ abstract class AbstractMetrics {
         }
     }
 
-    protected static final double[] ENTRY_SIZE_BUCKETS_BYTES =
-            new double[ManagedLedgerMBeanImpl.ENTRY_SIZE_BUCKETS_BYTES.length];
+    protected static final double[] ENTRY_SIZE_BUCKETS_BYTES = new double[ManagedLedgerMBeanImpl.ENTRY_SIZE_BUCKETS_BYTES.length];
 
     static {
         // Convert buckets boundaries from usec to millis
@@ -60,7 +58,9 @@ abstract class AbstractMetrics {
     // simple abstract for the buckets, their boundaries and pre-calculated keys
     // pre-calculating the keys avoids a lot of object allocations during metric collection
     static class Buckets {
+
         private final double[] boundaries;
+
         private final String[] bucketKeys;
 
         Buckets(String metricKey, double[] boundaries) {
@@ -73,7 +73,6 @@ abstract class AbstractMetrics {
             for (int i = 0; i < boundaries.length + 1; i++) {
                 String bucketKey;
                 double value;
-
                 // example of key : "<metric_key>_0.0_0.5"
                 if (i == 0 && boundaries.length > 0) {
                     bucketKey = String.format("%s_0.0_%1.1f", mkey, boundaries[i]);
@@ -88,18 +87,9 @@ abstract class AbstractMetrics {
         }
 
         public void populateBucketEntries(Map<String, Double> map, long[] bucketValues, int period) {
-            // bucket values should be one more that the boundaries to have the last element as OVERFLOW
-            if (bucketValues != null && bucketValues.length != boundaries.length + 1) {
-                throw new RuntimeException("Bucket boundary and value array length mismatch");
-            }
-
-            for (int i = 0; i < boundaries.length + 1; i++) {
-                double value = (bucketValues == null) ? 0.0D : ((double) bucketValues[i] / (period > 0 ? period : 1));
-                map.compute(bucketKeys[i], (key, currentValue) -> (currentValue == null ? 0.0d : currentValue) + value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     protected final PulsarService pulsar;
 
@@ -109,138 +99,63 @@ abstract class AbstractMetrics {
         this.pulsar = pulsar;
     }
 
-    /**
-     * Creates a metrics with empty immutable dimension.
-     * <p>
-     * Use this for metrics that doesn't need any dimension - i.e global metrics
-     *
-     * @return
-     */
     protected Metrics createMetrics() {
-        return createMetrics(new HashMap<String, String>());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Metrics createMetrics(Map<String, String> dimensionMap) {
-        // create with current version
-        return Metrics.create(dimensionMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the managed ledger cache statistics from ML factory.
-     *
-     * @return
-     */
     protected ManagedLedgerFactoryMXBean getManagedLedgerCacheStats() {
-        return pulsar.getDefaultManagedLedgerFactory().getCacheStats();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns managed ledgers map from ML factory.
-     *
-     * @return
-     */
     protected Map<String, ManagedLedger> getManagedLedgers() {
-        return pulsar.getDefaultManagedLedgerFactory().getManagedLedgers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String getLocalClusterName() {
-        return pulsar.getConfiguration().getClusterName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected double average(List<Double> values) {
-        double average = 0;
-        if (values.size() > 0) {
-            double sum = 0;
-            for (Double value : values) {
-                sum += value;
-            }
-            average = sum / values.size();
-        }
-        return average;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected double sum(List<Double> values) {
-        double sum = 0;
-        if (values.size() > 0) {
-            for (Double value : values) {
-                sum += value;
-            }
-        }
-        return sum;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String parseNamespaceFromLedgerName(String ledgerName) {
-        Matcher m = V2_LEDGER_NAME_PATTERN.matcher(ledgerName);
-
-        if (m.matches()) {
-            return m.group(1);
-        } else {
-            throw new RuntimeException("Failed to parse the namespace from ledger name : " + ledgerName);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a dimension key for metrics.
-     *
-     * @param namespace Namespace of metric
-     * @return
-     */
     protected Metrics createMetricsByDimension(String namespace) {
-        Map<String, String> dimensionMap = new HashMap<>();
-
-        dimensionMap.put("namespace", namespace);
-
-        return createMetrics(dimensionMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a dimension key for replication metrics.
-     *
-     * @param namespace
-     * @param fromClusterName
-     * @param toClusterName
-     * @return
-     */
     protected Metrics createMetricsByDimension(String namespace, String fromClusterName, String toClusterName) {
-        Map<String, String> dimensionMap = new HashMap<>();
-
-        dimensionMap.put("namespace", namespace);
-        dimensionMap.put("from_cluster", fromClusterName);
-        dimensionMap.put("to_cluster", toClusterName);
-
-        return createMetrics(dimensionMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void populateAggregationMap(Map<String, List<Double>> map, String mkey, double value) {
-        map.computeIfAbsent(mkey, __ -> new ArrayList<>()).add(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void populateAggregationMapWithSum(Map<String, Double> map, String mkey, double value) {
-        Double val = map.getOrDefault(mkey, 0.0);
-        map.put(mkey, val + value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void populateMaxMap(Map<String, Long> map, String mkey, long value) {
-        Long existingValue = map.get(mkey);
-        if (existingValue == null || value > existingValue) {
-            map.put(mkey, value);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Helper to manage populating topics map.
-     *
-     * @param ledgersByDimensionMap
-     * @param metrics
-     * @param ledger
-     */
-    protected void populateDimensionMap(Map<Metrics, List<ManagedLedger>> ledgersByDimensionMap, Metrics metrics,
-            ManagedLedger ledger) {
-        ledgersByDimensionMap.computeIfAbsent(metrics, __ -> new ArrayList<>()).add(ledger);
+    protected void populateDimensionMap(Map<Metrics, List<ManagedLedger>> ledgersByDimensionMap, Metrics metrics, ManagedLedger ledger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected void populateDimensionMap(Map<Metrics, List<TopicStats>> topicsStatsByDimensionMap,
-            Metrics metrics, TopicStats destStats) {
-        topicsStatsByDimensionMap.computeIfAbsent(metrics, __ -> new ArrayList<>()).add(destStats);
+    protected void populateDimensionMap(Map<Metrics, List<TopicStats>> topicsStatsByDimensionMap, Metrics metrics, TopicStats destStats) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -25,9 +25,11 @@ import java.util.Set;
 import org.apache.pulsar.client.api.AuthenticationDataProvider;
 
 public class AuthenticationDataAthenz implements AuthenticationDataProvider {
+
     private static final long serialVersionUID = 1L;
 
     protected String roleToken;
+
     protected String httpHeaderName;
 
     /**
@@ -40,24 +42,21 @@ public class AuthenticationDataAthenz implements AuthenticationDataProvider {
 
     @Override
     public boolean hasDataForHttp() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<Entry<String, String>> getHttpHeaders() {
-        Map<String, String> headers = new HashMap<>();
-        headers.put(httpHeaderName, roleToken);
-        return headers.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasDataFromCommand() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getCommandData() {
-        return roleToken;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

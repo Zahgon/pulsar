@@ -57,6 +57,7 @@ import org.apache.pulsar.common.stats.AnalyzeSubscriptionBacklogResult;
 public interface Topics {
 
     enum QueryParam {
+
         Bundle("bundle");
 
         public final String value;
@@ -65,6 +66,7 @@ public interface Topics {
             this.value = value;
         }
     }
+
     /**
      * Get the both persistent and non-persistent topics under a namespace.
      * <p/>
@@ -121,8 +123,7 @@ public interface Topics {
      * @deprecated use {@link #getList(String, TopicDomain, ListTopicsOptions)} instead.
      */
     @Deprecated
-    List<String> getList(String namespace, TopicDomain topicDomain, Map<QueryParam, Object> params)
-            throws PulsarAdminException;
+    List<String> getList(String namespace, TopicDomain topicDomain, Map<QueryParam, Object> params) throws PulsarAdminException;
 
     /**
      * Get the list of topics under a namespace.
@@ -154,8 +155,7 @@ public interface Topics {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    List<String> getList(String namespace, TopicDomain topicDomain, ListTopicsOptions options)
-            throws PulsarAdminException;
+    List<String> getList(String namespace, TopicDomain topicDomain, ListTopicsOptions options) throws PulsarAdminException;
 
     /**
      * Get both persistent and non-persistent topics under a namespace asynchronously.
@@ -199,8 +199,8 @@ public interface Topics {
      * @deprecated use {@link #getListAsync(String, TopicDomain, ListTopicsOptions)} instead.
      */
     @Deprecated
-    CompletableFuture<List<String>> getListAsync(String namespace, TopicDomain topicDomain,
-                                                 Map<QueryParam, Object> params);
+    CompletableFuture<List<String>> getListAsync(String namespace, TopicDomain topicDomain, Map<QueryParam, Object> params);
+
     /**
      * Get the list of topics under a namespace asynchronously.
      * <p/>
@@ -316,8 +316,7 @@ public interface Topics {
      * @return
      * @throws PulsarAdminException
      */
-    List<String> getListInBundle(String namespace, String bundleRange)
-            throws PulsarAdminException;
+    List<String> getListInBundle(String namespace, String bundleRange) throws PulsarAdminException;
 
     /**
      * Get list of topics exist into given bundle asynchronously.
@@ -460,20 +459,8 @@ public interface Topics {
      */
     CompletableFuture<Void> revokePermissionsAsync(String topic, String role);
 
-    /**
-     * Create a partitioned topic.
-     * <p/>
-     * Create a partitioned topic. It needs to be called before creating a producer for a partitioned topic.
-     * <p/>
-     *
-     * @param topic
-     *            Topic name
-     * @param numPartitions
-     *            Number of partitions to create of the topic
-     * @throws PulsarAdminException
-     */
     default void createPartitionedTopic(String topic, int numPartitions) throws PulsarAdminException {
-        createPartitionedTopic(topic, numPartitions, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -490,24 +477,10 @@ public interface Topics {
      *            topic properties
      * @throws PulsarAdminException
      */
-    void createPartitionedTopic(String topic, int numPartitions, Map<String, String> properties)
-            throws PulsarAdminException;
+    void createPartitionedTopic(String topic, int numPartitions, Map<String, String> properties) throws PulsarAdminException;
 
-    /**
-     * Create a partitioned topic asynchronously.
-     * <p/>
-     * Create a partitioned topic asynchronously. It needs to be called before creating a producer for a partitioned
-     * topic.
-     * <p/>
-     *
-     * @param topic
-     *            Topic name
-     * @param numPartitions
-     *            Number of partitions to create of the topic
-     * @return a future that can be used to track when the partitioned topic is created
-     */
     default CompletableFuture<Void> createPartitionedTopicAsync(String topic, int numPartitions) {
-        return createPartitionedTopicAsync(topic, numPartitions, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -525,20 +498,10 @@ public interface Topics {
      *            Topic properties
      * @return a future that can be used to track when the partitioned topic is created
      */
-    CompletableFuture<Void> createPartitionedTopicAsync(String topic, int numPartitions,
-                                                        Map<String, String> properties);
+    CompletableFuture<Void> createPartitionedTopicAsync(String topic, int numPartitions, Map<String, String> properties);
 
-    /**
-     * Create a non-partitioned topic.
-     * <p/>
-     * Create a non-partitioned topic.
-     * <p/>
-     *
-     * @param topic Topic name
-     * @throws PulsarAdminException
-     */
     default void createNonPartitionedTopic(String topic) throws PulsarAdminException {
-        createNonPartitionedTopic(topic, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -553,13 +516,8 @@ public interface Topics {
      */
     void createNonPartitionedTopic(String topic, Map<String, String> properties) throws PulsarAdminException;
 
-    /**
-     * Create a non-partitioned topic asynchronously.
-     *
-     * @param topic Topic name
-     */
     default CompletableFuture<Void> createNonPartitionedTopicAsync(String topic) {
-        return createNonPartitionedTopicAsync(topic, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -639,8 +597,7 @@ public interface Topics {
      *            Update forcefully without validating existing partitioned topic
      * @returns a future that can be used to track when the partitioned topic is updated
      */
-    void updatePartitionedTopic(String topic, int numPartitions, boolean updateLocalTopicOnly, boolean force)
-            throws PulsarAdminException;
+    void updatePartitionedTopic(String topic, int numPartitions, boolean updateLocalTopicOnly, boolean force) throws PulsarAdminException;
 
     /**
      * Update number of partitions of a partitioned topic asynchronously.
@@ -659,8 +616,7 @@ public interface Topics {
      *            Update forcefully without validating existing partitioned topic
      * @return a future that can be used to track when the partitioned topic is updated
      */
-    CompletableFuture<Void> updatePartitionedTopicAsync(String topic, int numPartitions, boolean updateLocalTopicOnly,
-            boolean force);
+    CompletableFuture<Void> updatePartitionedTopicAsync(String topic, int numPartitions, boolean updateLocalTopicOnly, boolean force);
 
     /**
      * Update number of partitions of a partitioned topic.
@@ -677,8 +633,7 @@ public interface Topics {
      *            Used by broker for global topic with multiple replicated clusters
      * @returns a future that can be used to track when the partitioned topic is updated
      */
-    void updatePartitionedTopic(String topic, int numPartitions, boolean updateLocalTopicOnly)
-            throws PulsarAdminException;
+    void updatePartitionedTopic(String topic, int numPartitions, boolean updateLocalTopicOnly) throws PulsarAdminException;
 
     /**
      * Update number of partitions of a partitioned topic asynchronously.
@@ -794,14 +749,8 @@ public interface Topics {
     @Deprecated
     void deletePartitionedTopic(String topic, boolean force, boolean deleteSchema) throws PulsarAdminException;
 
-    /**
-     * @see Topics#deletePartitionedTopic(String, boolean, boolean)
-     * IMPORTANT NOTICE: the application is not able to connect to the topic(delete then re-create with same name) again
-     * if the schema auto uploading is disabled. Besides, users should to use the truncate method to clean up
-     * data of the topic instead of delete method if users continue to use this topic later.
-     */
     default void deletePartitionedTopic(String topic, boolean force) throws PulsarAdminException {
-        deletePartitionedTopic(topic, force, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -824,11 +773,8 @@ public interface Topics {
     @Deprecated
     CompletableFuture<Void> deletePartitionedTopicAsync(String topic, boolean force, boolean deleteSchema);
 
-    /**
-     * @see Topics#deletePartitionedTopic(String, boolean, boolean)
-     */
     default CompletableFuture<Void> deletePartitionedTopicAsync(String topic, boolean force) {
-        return deletePartitionedTopicAsync(topic, force, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -884,14 +830,8 @@ public interface Topics {
     @Deprecated
     void delete(String topic, boolean force, boolean deleteSchema) throws PulsarAdminException;
 
-    /**
-     * @see Topics#delete(String, boolean, boolean)
-     * IMPORTANT NOTICE: the application is not able to connect to the topic(delete then re-create with same name) again
-     * if the schema auto uploading is disabled. Besides, users should to use the truncate method to clean up
-     * data of the topic instead of delete method if users continue to use this topic later.
-     */
     default void delete(String topic, boolean force) throws PulsarAdminException {
-        delete(topic, force, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -916,11 +856,8 @@ public interface Topics {
     @Deprecated
     CompletableFuture<Void> deleteAsync(String topic, boolean force, boolean deleteSchema);
 
-    /**
-     * @see Topics#deleteAsync(String, boolean, boolean)
-     */
     default CompletableFuture<Void> deleteAsync(String topic, boolean force) {
-        return deleteAsync(topic, force, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1137,30 +1074,20 @@ public interface Topics {
      */
     TopicStats getStats(String topic, GetStatsOptions getStatsOptions) throws PulsarAdminException;
 
-
-    default TopicStats getStats(String topic, boolean getPreciseBacklog, boolean subscriptionBacklogSize,
-                        boolean getEarliestTimeInBacklog) throws PulsarAdminException {
-        GetStatsOptions getStatsOptions =
-                new GetStatsOptions(getPreciseBacklog, subscriptionBacklogSize, getEarliestTimeInBacklog, false, false);
-        return getStats(topic, getStatsOptions);
+    default TopicStats getStats(String topic, boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    default TopicStats getStats(String topic, boolean getPreciseBacklog,
-                        boolean subscriptionBacklogSize) throws PulsarAdminException {
-        GetStatsOptions getStatsOptions = new GetStatsOptions(getPreciseBacklog, subscriptionBacklogSize, false,
-                false, false);
-        return getStats(topic, getStatsOptions);
+    default TopicStats getStats(String topic, boolean getPreciseBacklog, boolean subscriptionBacklogSize) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default TopicStats getStats(String topic, boolean getPreciseBacklog) throws PulsarAdminException {
-        GetStatsOptions getStatsOptions = new GetStatsOptions(getPreciseBacklog, false, false,
-                false, false);
-        return getStats(topic, getStatsOptions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default TopicStats getStats(String topic) throws PulsarAdminException {
-        return getStats(topic, new GetStatsOptions(false, false, false,
-                false, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1176,15 +1103,13 @@ public interface Topics {
      * @param getEarliestTimeInBacklog
      *            Whether to get the earliest time in backlog.
      * @return a future that can be used to track when the topic statistics are returned
-     *
      */
-    CompletableFuture<TopicStats> getStatsAsync(String topic, boolean getPreciseBacklog,
-                                                boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog);
+    CompletableFuture<TopicStats> getStatsAsync(String topic, boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog);
 
     CompletableFuture<TopicStats> getStatsAsync(String topic, GetStatsOptions getStatsOptions);
 
     default CompletableFuture<TopicStats> getStatsAsync(String topic) {
-        return getStatsAsync(topic, false, false, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1347,17 +1272,13 @@ public interface Topics {
      *             Topic does not exist
      * @throws PulsarAdminException
      *             Unexpected error
-     *
      */
-    PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition, boolean getPreciseBacklog,
-                                              boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog)
-            throws PulsarAdminException;
+    PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition, boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog) throws PulsarAdminException;
 
-    PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition, GetStatsOptions getStatsOptions)
-            throws PulsarAdminException;
+    PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition, GetStatsOptions getStatsOptions) throws PulsarAdminException;
 
     default PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition) throws PulsarAdminException {
-        return getPartitionedStats(topic, perPartition, false, false, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1375,15 +1296,12 @@ public interface Topics {
      *            Whether to get the earliest time in backlog.
      * @return a future that can be used to track when the partitioned topic statistics are returned
      */
-    CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(
-            String topic, boolean perPartition, boolean getPreciseBacklog, boolean subscriptionBacklogSize,
-            boolean getEarliestTimeInBacklog);
+    CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(String topic, boolean perPartition, boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog);
 
-    CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(
-            String topic, boolean perPartition, GetStatsOptions getStatsOptions);
+    CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(String topic, boolean perPartition, GetStatsOptions getStatsOptions);
 
     default CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(String topic, boolean perPartition) {
-        return getPartitionedStatsAsync(topic, perPartition, false, false, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1394,8 +1312,7 @@ public interface Topics {
      * @return
      * @throws PulsarAdminException
      */
-    PartitionedTopicInternalStats getPartitionedInternalStats(String topic)
-            throws PulsarAdminException;
+    PartitionedTopicInternalStats getPartitionedInternalStats(String topic) throws PulsarAdminException;
 
     /**
      * Get the stats-internal for the partitioned topic asynchronously.
@@ -1564,8 +1481,7 @@ public interface Topics {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void expireMessages(String topic, String subscriptionName, long expireTimeInSeconds)
-            throws PulsarAdminException;
+    void expireMessages(String topic, String subscriptionName, long expireTimeInSeconds) throws PulsarAdminException;
 
     /**
      * Expire all messages older than given N (expireTimeInSeconds) seconds for a given subscription asynchronously.
@@ -1578,8 +1494,7 @@ public interface Topics {
      *            Expire messages older than time in seconds
      * @return
      */
-    CompletableFuture<Void> expireMessagesAsync(String topic, String subscriptionName,
-            long expireTimeInSeconds);
+    CompletableFuture<Void> expireMessagesAsync(String topic, String subscriptionName, long expireTimeInSeconds);
 
     /**
      * Expire all messages older than given N (expireTimeInSeconds) seconds for a given subscription.
@@ -1595,8 +1510,7 @@ public interface Topics {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void expireMessages(String topic, String subscriptionName, MessageId messageId, boolean isExcluded)
-            throws PulsarAdminException;
+    void expireMessages(String topic, String subscriptionName, MessageId messageId, boolean isExcluded) throws PulsarAdminException;
 
     /**
      * Expire all messages older than given N (expireTimeInSeconds) seconds for a given subscription asynchronously.
@@ -1612,8 +1526,7 @@ public interface Topics {
      * @return
      *            A {@link CompletableFuture} that'll be completed when expire message is done.
      */
-    CompletableFuture<Void> expireMessagesAsync(String topic, String subscriptionName,
-                                                MessageId messageId, boolean isExcluded);
+    CompletableFuture<Void> expireMessagesAsync(String topic, String subscriptionName, MessageId messageId, boolean isExcluded);
 
     /**
      * Expire all messages older than given N seconds for all subscriptions of the persistent-topic.
@@ -1625,8 +1538,7 @@ public interface Topics {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void expireMessagesForAllSubscriptions(String topic, long expireTimeInSeconds)
-            throws PulsarAdminException;
+    void expireMessagesForAllSubscriptions(String topic, long expireTimeInSeconds) throws PulsarAdminException;
 
     /**
      * Expire all messages older than given N seconds for all subscriptions of the persistent-topic asynchronously.
@@ -1638,26 +1550,8 @@ public interface Topics {
      */
     CompletableFuture<Void> expireMessagesForAllSubscriptionsAsync(String topic, long expireTimeInSeconds);
 
-    /**
-     * Peek messages from a topic subscription.
-     *
-     * @param topic
-     *            topic name
-     * @param subName
-     *            Subscription name
-     * @param numMessages
-     *            Number of messages
-     * @return
-     * @throws NotAuthorizedException
-     *             Don't have admin permission
-     * @throws NotFoundException
-     *             Topic or subscription does not exist
-     * @throws PulsarAdminException
-     *             Unexpected error
-     */
-    default List<Message<byte[]>> peekMessages(String topic, String subName, int numMessages)
-            throws PulsarAdminException {
-        return peekMessages(topic, subName, numMessages, false, TransactionIsolationLevel.READ_COMMITTED);
+    default List<Message<byte[]>> peekMessages(String topic, String subName, int numMessages) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1684,23 +1578,10 @@ public interface Topics {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    List<Message<byte[]>> peekMessages(String topic, String subName, int numMessages,
-                                       boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel)
-            throws PulsarAdminException;
+    List<Message<byte[]>> peekMessages(String topic, String subName, int numMessages, boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel) throws PulsarAdminException;
 
-    /**
-     * Peek messages from a topic subscription asynchronously.
-     *
-     * @param topic
-     *            topic name
-     * @param subName
-     *            Subscription name
-     * @param numMessages
-     *            Number of messages
-     * @return a future that can be used to track when the messages are returned
-     */
     default CompletableFuture<List<Message<byte[]>>> peekMessagesAsync(String topic, String subName, int numMessages) {
-        return peekMessagesAsync(topic, subName, numMessages, false, TransactionIsolationLevel.READ_COMMITTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1714,16 +1595,14 @@ public interface Topics {
      *            Number of messages
      * @param showServerMarker
      *            Enables the display of internal server write markers
-      @param transactionIsolationLevel
+     *      @param transactionIsolationLevel
      *            Sets the isolation level for peeking messages within transactions.
      *            - 'READ_COMMITTED' allows peeking only committed transactional messages.
      *            - 'READ_UNCOMMITTED' allows peeking all messages,
      *                                 even transactional messages which have been aborted.
      * @return a future that can be used to track when the messages are returned
      */
-    CompletableFuture<List<Message<byte[]>>> peekMessagesAsync(
-            String topic, String subName, int numMessages,
-            boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel);
+    CompletableFuture<List<Message<byte[]>>> peekMessagesAsync(String topic, String subName, int numMessages, boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel);
 
     /**
      * Get a message by its messageId via a topic subscription.
@@ -1798,71 +1677,16 @@ public interface Topics {
      */
     CompletableFuture<MessageId> getMessageIdByTimestampAsync(String topic, long timestamp);
 
-    /**
-     * Create a new subscription on a topic.
-     *
-     * @param topic
-     *            topic name
-     * @param subscriptionName
-     *            Subscription name
-     * @param messageId
-     *            The {@link MessageId} on where to initialize the subscription. It could be {@link MessageId#latest},
-     *            {@link MessageId#earliest} or a specific message id.
-     *
-     * @throws NotAuthorizedException
-     *             Don't have admin permission
-     * @throws ConflictException
-     *             Subscription already exists
-     * @throws NotAllowedException
-     *             Command disallowed for requested resource
-     * @throws PulsarAdminException
-     *             Unexpected error
-     */
-    default void createSubscription(String topic, String subscriptionName, MessageId messageId)
-            throws PulsarAdminException {
-        createSubscription(topic, subscriptionName, messageId, false);
-    };
-
-    /**
-     * Create a new subscription on a topic.
-     *
-     * @param topic
-     *            topic name
-     * @param subscriptionName
-     *            Subscription name
-     * @param messageId
-     *            The {@link MessageId} on where to initialize the subscription. It could be {@link MessageId#latest},
-     *            {@link MessageId#earliest} or a specific message id.
-     */
-    default CompletableFuture<Void> createSubscriptionAsync(String topic, String subscriptionName,
-                                                            MessageId messageId) {
-        return createSubscriptionAsync(topic, subscriptionName, messageId, false);
+    default void createSubscription(String topic, String subscriptionName, MessageId messageId) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new subscription on a topic.
-     *
-     * @param topic
-     *            topic name
-     * @param subscriptionName
-     *            Subscription name
-     * @param messageId
-     *            The {@link MessageId} on where to initialize the subscription. It could be {@link MessageId#latest},
-     *            {@link MessageId#earliest} or a specific message id.
-     * @param replicated
-     *            replicated subscriptions.
-     * @throws NotAuthorizedException
-     *             Don't have admin permission
-     * @throws ConflictException
-     *             Subscription already exists
-     * @throws NotAllowedException
-     *             Command disallowed for requested resource
-     * @throws PulsarAdminException
-     *             Unexpected error
-     */
-    default void createSubscription(String topic, String subscriptionName, MessageId messageId, boolean replicated)
-            throws PulsarAdminException {
-        createSubscription(topic, subscriptionName, messageId, replicated, null);
+    default CompletableFuture<Void> createSubscriptionAsync(String topic, String subscriptionName, MessageId messageId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void createSubscription(String topic, String subscriptionName, MessageId messageId, boolean replicated) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1888,27 +1712,10 @@ public interface Topics {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void createSubscription(String topic, String subscriptionName, MessageId messageId, boolean replicated,
-                            Map<String, String> properties)
-            throws PulsarAdminException;
+    void createSubscription(String topic, String subscriptionName, MessageId messageId, boolean replicated, Map<String, String> properties) throws PulsarAdminException;
 
-    /**
-     * Create a new subscription on a topic.
-     *
-     * @param topic
-     *            topic name
-     * @param subscriptionName
-     *            Subscription name
-     * @param messageId
-     *            The {@link MessageId} on where to initialize the subscription. It could be {@link MessageId#latest},
-     *            {@link MessageId#earliest} or a specific message id.
-     *
-     * @param replicated
-     *           replicated subscriptions.
-     */
-    default CompletableFuture<Void> createSubscriptionAsync(String topic, String subscriptionName, MessageId messageId,
-                                                    boolean replicated) {
-        return createSubscriptionAsync(topic, subscriptionName, messageId, replicated, null);
+    default CompletableFuture<Void> createSubscriptionAsync(String topic, String subscriptionName, MessageId messageId, boolean replicated) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1927,8 +1734,7 @@ public interface Topics {
      * @param properties
      *            subscription properties.
      */
-    CompletableFuture<Void> createSubscriptionAsync(String topic, String subscriptionName, MessageId messageId,
-                                                    boolean replicated, Map<String, String> properties);
+    CompletableFuture<Void> createSubscriptionAsync(String topic, String subscriptionName, MessageId messageId, boolean replicated, Map<String, String> properties);
 
     /**
      * Reset cursor position on a topic subscription.
@@ -1971,8 +1777,7 @@ public interface Topics {
      * @param subscriptionProperties
      * @throws PulsarAdminException
      */
-    void updateSubscriptionProperties(String topic, String subName, Map<String, String> subscriptionProperties)
-            throws PulsarAdminException;
+    void updateSubscriptionProperties(String topic, String subName, Map<String, String> subscriptionProperties) throws PulsarAdminException;
 
     /**
      * Get Subscription Properties on a topic subscription.
@@ -1980,8 +1785,7 @@ public interface Topics {
      * @param subName
      * @throws PulsarAdminException
      */
-    Map<String, String> getSubscriptionProperties(String topic, String subName)
-            throws PulsarAdminException;
+    Map<String, String> getSubscriptionProperties(String topic, String subName) throws PulsarAdminException;
 
     /**
      * Reset cursor position on a topic subscription.
@@ -2014,8 +1818,7 @@ public interface Topics {
      * @param subName
      * @param subscriptionProperties
      */
-    CompletableFuture<Void>  updateSubscriptionPropertiesAsync(String topic, String subName,
-                                                               Map<String, String> subscriptionProperties);
+    CompletableFuture<Void> updateSubscriptionPropertiesAsync(String topic, String subName, Map<String, String> subscriptionProperties);
 
     /**
      * Get Subscription Properties on a topic subscription.
@@ -2181,8 +1984,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#getBacklogQuotaMap(String)} instead.
      */
     @Deprecated
-    Map<BacklogQuota.BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic)
-            throws PulsarAdminException;
+    Map<BacklogQuota.BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic) throws PulsarAdminException;
 
     /**
      * Get applied backlog quota map for a topic.
@@ -2193,8 +1995,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#getBacklogQuotaMap(String, boolean)} instead.
      */
     @Deprecated
-    Map<BacklogQuota.BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic, boolean applied)
-            throws PulsarAdminException;
+    Map<BacklogQuota.BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic, boolean applied) throws PulsarAdminException;
 
     /**
      * Analyze subscription backlog.
@@ -2212,9 +2013,7 @@ public interface Topics {
      * @throws PulsarAdminException
      *            Unexpected error
      */
-    AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName,
-                                                                Optional<MessageId> startPosition)
-            throws PulsarAdminException;
+    AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName, Optional<MessageId> startPosition) throws PulsarAdminException;
 
     /**
      * Analyze subscription backlog.
@@ -2235,9 +2034,7 @@ public interface Topics {
      * @throws PulsarAdminException
      *            Unexpected error
      */
-    AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName,
-                                                                Optional<MessageId> startPosition,
-                                                                long backlogScanMaxEntries) throws PulsarAdminException;
+    AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName, Optional<MessageId> startPosition, long backlogScanMaxEntries) throws PulsarAdminException;
 
     /**
      * Analyze subscription backlog.
@@ -2257,10 +2054,7 @@ public interface Topics {
      *           the predicate to determine whether to terminate the loop
      * @return an accurate analysis of the backlog
      */
-    AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName,
-                                                        Optional<MessageId> startPosition,
-                                                        Predicate<AnalyzeSubscriptionBacklogResult> terminatePredicate)
-            throws PulsarAdminException;
+    AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName, Optional<MessageId> startPosition, Predicate<AnalyzeSubscriptionBacklogResult> terminatePredicate) throws PulsarAdminException;
 
     /**
      * Analyze subscription backlog.
@@ -2276,55 +2070,50 @@ public interface Topics {
      *           the position to start the scan from (empty means the last processed message)
      * @return an accurate analysis of the backlog
      */
-    CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic,
-                                                                           String subscriptionName,
-                                                                           Optional<MessageId> startPosition);
+    CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic, String subscriptionName, Optional<MessageId> startPosition);
 
     /**
-     * Analyze subscription backlog.
-     * This is a potentially expensive operation, as it requires
-     * to read the messages from storage.
-     * This function takes into consideration batch messages
-     * and also Subscription filters.
+     *  Analyze subscription backlog.
+     *  This is a potentially expensive operation, as it requires
+     *  to read the messages from storage.
+     *  This function takes into consideration batch messages
+     *  and also Subscription filters.
      *
-     *<p>
-     * What's the purpose of this overloaded method? <br/>
-     * There are broker side configurable maximum limits how many entries will be read and how long the scanning can
-     * take. The subscriptionBacklogScanMaxTimeMs (default 2 minutes) and subscriptionBacklogScanMaxEntries
-     * (default 10000) control this behavior. <br/>
-     * Increasing these settings is possible. However, it's possible that the HTTP request times out (also idle timeout
-     * in NAT/firewall etc.) before the command completes so increasing the limits might not be useful beyond a few
-     * minutes.
-     *</p>
+     * <p>
+     *  What's the purpose of this overloaded method? <br/>
+     *  There are broker side configurable maximum limits how many entries will be read and how long the scanning can
+     *  take. The subscriptionBacklogScanMaxTimeMs (default 2 minutes) and subscriptionBacklogScanMaxEntries
+     *  (default 10000) control this behavior. <br/>
+     *  Increasing these settings is possible. However, it's possible that the HTTP request times out (also idle timeout
+     *  in NAT/firewall etc.) before the command completes so increasing the limits might not be useful beyond a few
+     *  minutes.
+     * </p>
      *
-     *<p>
-     * How does this method work? <br/>
-     * 1. Add a new parameter backlogScanMaxEntries in client side method to control the client-side loop termination
-     *    condition. <br/>
-     * 2. If subscriptionBacklogScanMaxEntries(server side) >= backlogScanMaxEntries(client side), then
-     *    backlogScanMaxEntries parameter will take no effect. <br/>
-     * 3. If subscriptionBacklogScanMaxEntries < backlogScanMaxEntries, the client will call analyze-backlog method in
-     *    a loop until server return ScanOutcome.COMPLETED or the total entries exceeds backlogScanMaxEntries. <br/>
-     * 4. This means that backlogScanMaxEntries cannot be used to precisely control the number of entries scanned by
-     *    the server, it only serves to determine when the loop should terminate. <br/>
-     * 5. With this method, the server can reduce the values of the two parameters subscriptionBacklogScanMaxTimeMs and
-     *    subscriptionBacklogScanMaxEntries, so user can retrieve the desired number of backlog entries through
-     *    client-side looping.
-     *</p>
-     * @param topic
-     *            Topic name
-     * @param subscriptionName
-     *            the subscription
-     * @param startPosition
-     *           the position to start the scan from (empty means the last processed message)
-     * @param backlogScanMaxEntries
-     *           the maximum number of backlog entries the client will scan before terminating its loop
-     * @return an accurate analysis of the backlog
+     * <p>
+     *  How does this method work? <br/>
+     *  1. Add a new parameter backlogScanMaxEntries in client side method to control the client-side loop termination
+     *     condition. <br/>
+     *  2. If subscriptionBacklogScanMaxEntries(server side) >= backlogScanMaxEntries(client side), then
+     *     backlogScanMaxEntries parameter will take no effect. <br/>
+     *  3. If subscriptionBacklogScanMaxEntries < backlogScanMaxEntries, the client will call analyze-backlog method in
+     *     a loop until server return ScanOutcome.COMPLETED or the total entries exceeds backlogScanMaxEntries. <br/>
+     *  4. This means that backlogScanMaxEntries cannot be used to precisely control the number of entries scanned by
+     *     the server, it only serves to determine when the loop should terminate. <br/>
+     *  5. With this method, the server can reduce the values of the two parameters subscriptionBacklogScanMaxTimeMs and
+     *     subscriptionBacklogScanMaxEntries, so user can retrieve the desired number of backlog entries through
+     *     client-side looping.
+     * </p>
+     *  @param topic
+     *             Topic name
+     *  @param subscriptionName
+     *             the subscription
+     *  @param startPosition
+     *            the position to start the scan from (empty means the last processed message)
+     *  @param backlogScanMaxEntries
+     *            the maximum number of backlog entries the client will scan before terminating its loop
+     *  @return an accurate analysis of the backlog
      */
-    CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic,
-                                                                            String subscriptionName,
-                                                                            Optional<MessageId> startPosition,
-                                                                            long backlogScanMaxEntries);
+    CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic, String subscriptionName, Optional<MessageId> startPosition, long backlogScanMaxEntries);
 
     /**
      * Analyze subscription backlog.
@@ -2345,9 +2134,7 @@ public interface Topics {
      *           the predicate to determine whether to terminate the loop
      * @return an accurate analysis of the backlog
      */
-    CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic,
-                                                        String subscriptionName, Optional<MessageId> startPosition,
-                                                        Predicate<AnalyzeSubscriptionBacklogResult> terminatePredicate);
+    CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic, String subscriptionName, Optional<MessageId> startPosition, Predicate<AnalyzeSubscriptionBacklogResult> terminatePredicate);
 
     /**
      * Get backlog size by a message ID.
@@ -2372,40 +2159,39 @@ public interface Topics {
     CompletableFuture<Long> getBacklogSizeByMessageIdAsync(String topic, MessageId messageId);
 
     /**
-     * Set a backlog quota for a topic.
-     * The backlog quota can be set on this resource:
+     *  Set a backlog quota for a topic.
+     *  The backlog quota can be set on this resource:
      *
-     * <p>
-     * Request parameter example:
-     *</p>
+     *  <p>
+     *  Request parameter example:
+     * </p>
      *
-     * <pre>
-     * <code>
-     * {
-     *     "limit" : "134217728",
-     *     "policy" : "consumer_backlog_eviction"
-     * }
-     * </code>
-     * </pre>
+     *  <pre>
+     *  <code>
+     *  {
+     *      "limit" : "134217728",
+     *      "policy" : "consumer_backlog_eviction"
+     *  }
+     *  </code>
+     *  </pre>
      *
-     * @param topic
-     *            Topic name
-     * @param backlogQuota
-     *            the new BacklogQuota
-     * @param backlogQuotaType
+     *  @param topic
+     *             Topic name
+     *  @param backlogQuota
+     *             the new BacklogQuota
+     *  @param backlogQuotaType
      *
-     * @throws NotAuthorizedException
-     *             Don't have admin permission
-     * @throws NotFoundException
-     *             Topic does not exist
-     * @throws PulsarAdminException
-     *             Unexpected error
-     * @deprecated Use {@link TopicPolicies#setBacklogQuota(String, BacklogQuota, BacklogQuota.BacklogQuotaType)}
-     * instead.
+     *  @throws NotAuthorizedException
+     *              Don't have admin permission
+     *  @throws NotFoundException
+     *              Topic does not exist
+     *  @throws PulsarAdminException
+     *              Unexpected error
+     *  @deprecated Use {@link TopicPolicies#setBacklogQuota(String, BacklogQuota, BacklogQuota.BacklogQuotaType)}
+     *  instead.
      */
     @Deprecated
-    void setBacklogQuota(String topic, BacklogQuota backlogQuota,
-                         BacklogQuota.BacklogQuotaType backlogQuotaType) throws PulsarAdminException;
+    void setBacklogQuota(String topic, BacklogQuota backlogQuota, BacklogQuota.BacklogQuotaType backlogQuotaType) throws PulsarAdminException;
 
     /**
      * @deprecated Use {@link TopicPolicies#setBacklogQuota(String, BacklogQuota)} instead.
@@ -2438,8 +2224,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#removeBacklogQuota(String)} instead.
      */
     @Deprecated
-    default void removeBacklogQuota(String topic)
-            throws PulsarAdminException {
+    default void removeBacklogQuota(String topic) throws PulsarAdminException {
         removeBacklogQuota(topic, BacklogQuota.BacklogQuotaType.destination_storage);
     }
 
@@ -2452,8 +2237,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#getDelayedDeliveryPolicy(String, boolean)} instead.
      */
     @Deprecated
-    DelayedDeliveryPolicies getDelayedDeliveryPolicy(String topic
-            , boolean applied) throws PulsarAdminException;
+    DelayedDeliveryPolicies getDelayedDeliveryPolicy(String topic, boolean applied) throws PulsarAdminException;
 
     /**
      * Get the delayed delivery policy applied for a specified topic asynchronously.
@@ -2463,8 +2247,8 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#getDelayedDeliveryPolicyAsync(String, boolean)} instead.
      */
     @Deprecated
-    CompletableFuture<DelayedDeliveryPolicies> getDelayedDeliveryPolicyAsync(String topic
-            , boolean applied);
+    CompletableFuture<DelayedDeliveryPolicies> getDelayedDeliveryPolicyAsync(String topic, boolean applied);
+
     /**
      * Get the delayed delivery policy for a specified topic.
      * @param topic
@@ -2492,8 +2276,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#setDelayedDeliveryPolicy(String, DelayedDeliveryPolicies)} instead.
      */
     @Deprecated
-    void setDelayedDeliveryPolicy(String topic
-            , DelayedDeliveryPolicies delayedDeliveryPolicies) throws PulsarAdminException;
+    void setDelayedDeliveryPolicy(String topic, DelayedDeliveryPolicies delayedDeliveryPolicies) throws PulsarAdminException;
 
     /**
      * Set the delayed delivery policy for a specified topic asynchronously.
@@ -2503,8 +2286,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#setDelayedDeliveryPolicyAsync(String, DelayedDeliveryPolicies)} instead.
      */
     @Deprecated
-    CompletableFuture<Void> setDelayedDeliveryPolicyAsync(String topic
-            , DelayedDeliveryPolicies delayedDeliveryPolicies);
+    CompletableFuture<Void> setDelayedDeliveryPolicyAsync(String topic, DelayedDeliveryPolicies delayedDeliveryPolicies);
 
     /**
      * Remove the delayed delivery policy for a specified topic asynchronously.
@@ -2851,6 +2633,7 @@ public interface Topics {
      */
     @Deprecated
     CompletableFuture<InactiveTopicPolicies> getInactiveTopicPoliciesAsync(String topic, boolean applied);
+
     /**
      * get inactive topic policies of a topic.
      * @param topic
@@ -2878,8 +2661,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#setInactiveTopicPolicies(String, InactiveTopicPolicies)} instead.
      */
     @Deprecated
-    void setInactiveTopicPolicies(String topic
-            , InactiveTopicPolicies inactiveTopicPolicies) throws PulsarAdminException;
+    void setInactiveTopicPolicies(String topic, InactiveTopicPolicies inactiveTopicPolicies) throws PulsarAdminException;
 
     /**
      * set inactive topic policies of a topic asynchronously.
@@ -3178,6 +2960,7 @@ public interface Topics {
      */
     @Deprecated
     CompletableFuture<Boolean> getDeduplicationStatusAsync(String topic);
+
     /**
      * get applied deduplication enabled of a topic.
      * @param topic
@@ -3921,7 +3704,6 @@ public interface Topics {
     @Deprecated
     CompletableFuture<Integer> getMaxProducersAsync(String topic, boolean applied);
 
-
     /**
      * Set the max number of producer for specified topic.
      *
@@ -3985,7 +3767,6 @@ public interface Topics {
     @Deprecated
     CompletableFuture<Integer> getMaxSubscriptionsPerTopicAsync(String topic);
 
-
     /**
      * Set the max number of subscriptions for specified topic.
      *
@@ -4048,7 +3829,6 @@ public interface Topics {
      */
     @Deprecated
     CompletableFuture<Integer> getMaxMessageSizeAsync(String topic);
-
 
     /**
      * Set the max message size for specified topic.
@@ -4243,8 +4023,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#setSubscriptionTypesEnabled(String, Set)} instead.
      */
     @Deprecated
-    void setSubscriptionTypesEnabled(String topic,
-                                     Set<SubscriptionType> subscriptionTypesEnabled) throws PulsarAdminException;
+    void setSubscriptionTypesEnabled(String topic, Set<SubscriptionType> subscriptionTypesEnabled) throws PulsarAdminException;
 
     /**
      * Set is enable sub types asynchronously.
@@ -4255,8 +4034,7 @@ public interface Topics {
      * @deprecated Use {@link TopicPolicies#setSubscriptionTypesEnabledAsync(String, Set)} instead.
      */
     @Deprecated
-    CompletableFuture<Void> setSubscriptionTypesEnabledAsync(String topic,
-                                                             Set<SubscriptionType> subscriptionTypesEnabled);
+    CompletableFuture<Void> setSubscriptionTypesEnabledAsync(String topic, Set<SubscriptionType> subscriptionTypesEnabled);
 
     /**
      * Get is enable sub types.
@@ -4403,8 +4181,7 @@ public interface Topics {
      * @param initialPosition Relative start position to examine message. It can be 'latest' or 'earliest'
      * @param messagePosition The position of messages (default 1)
      */
-    Message<byte[]> examineMessage(String topic, String initialPosition, long messagePosition)
-            throws PulsarAdminException;
+    Message<byte[]> examineMessage(String topic, String initialPosition, long messagePosition) throws PulsarAdminException;
 
     /**
      * Examine a specific message on a topic by position relative to the earliest or the latest message.
@@ -4413,8 +4190,7 @@ public interface Topics {
      * @param initialPosition Relative start position to examine message. It can be 'latest' or 'earliest'
      * @param messagePosition The position of messages (default 1)
      */
-    CompletableFuture<Message<byte[]>> examineMessageAsync(String topic, String initialPosition, long messagePosition)
-            throws PulsarAdminException;
+    CompletableFuture<Message<byte[]>> examineMessageAsync(String topic, String initialPosition, long messagePosition) throws PulsarAdminException;
 
     /**
      * Truncate a topic.
@@ -4668,27 +4444,19 @@ public interface Topics {
      * @param properties properties to be created with in the shadow topic.
      * @throws PulsarAdminException
      */
-    void createShadowTopic(String shadowTopic, String sourceTopic, Map<String, String> properties)
-            throws PulsarAdminException;
+    void createShadowTopic(String shadowTopic, String sourceTopic, Map<String, String> properties) throws PulsarAdminException;
 
     /**
      * Create a new shadow topic, see #{@link #createShadowTopic(String, String, Map)} for details.
      */
-    CompletableFuture<Void> createShadowTopicAsync(String shadowTopic, String sourceTopic,
-                                                   Map<String, String> properties);
+    CompletableFuture<Void> createShadowTopicAsync(String shadowTopic, String sourceTopic, Map<String, String> properties);
 
-    /**
-     * Create a new shadow topic, see #{@link #createShadowTopic(String, String, Map)} for details.
-     */
     default void createShadowTopic(String shadowTopic, String sourceTopic) throws PulsarAdminException {
-        createShadowTopic(shadowTopic, sourceTopic, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new shadow topic, see #{@link #createShadowTopic(String, String, Map)} for details.
-     */
     default CompletableFuture<Void> createShadowTopicAsync(String shadowTopic, String sourceTopic) {
-        return createShadowTopicAsync(shadowTopic, sourceTopic, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -4716,7 +4484,6 @@ public interface Topics {
      * @throws PulsarAdminException        For other errors (e.g., HTTP 500 Internal Server Error).
      */
     MessageId getMessageIdByIndex(String topicName, long index) throws PulsarAdminException;
-
 
     /**
      * Get the message id by index asynchronously. If the index points to a system message, return the first user

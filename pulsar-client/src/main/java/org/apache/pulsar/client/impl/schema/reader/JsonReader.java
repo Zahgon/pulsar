@@ -35,7 +35,9 @@ import org.slf4j.LoggerFactory;
  */
 @Deprecated
 public class JsonReader<T> implements SchemaReader<T> {
+
     private final Class<T> pojo;
+
     private final ObjectReader objectReader;
 
     public JsonReader(ObjectMapper objectMapper, Class<T> pojo) {
@@ -45,26 +47,12 @@ public class JsonReader<T> implements SchemaReader<T> {
 
     @Override
     public T read(byte[] bytes, int offset, int length) {
-        try {
-            return objectReader.readValue(bytes, offset, length);
-        } catch (IOException e) {
-            throw new SchemaSerializationException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T read(InputStream inputStream) {
-        try {
-            return objectReader.readValue(inputStream);
-        } catch (IOException e) {
-            throw new SchemaSerializationException(e);
-        } finally {
-            try {
-                inputStream.close();
-            } catch (IOException e) {
-                log.error("JsonReader close inputStream close error", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(JsonReader.class);

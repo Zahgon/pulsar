@@ -27,50 +27,40 @@ import org.apache.pulsar.common.policies.data.ResourceQuota;
 public abstract class ResourceQuotasBase extends NamespacesBase {
 
     public ResourceQuota getDefaultResourceQuota() {
-        return sync(() -> getDefaultResourceQuotaAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<ResourceQuota> getDefaultResourceQuotaAsync() {
-        return validateSuperUserAccessAsync()
-                .thenCompose(__ -> pulsar().getBrokerService().getBundlesQuotas().getDefaultResourceQuota());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> setDefaultResourceQuotaAsync(ResourceQuota quota) {
-        return validateSuperUserAccessAsync()
-                .thenCompose(__ -> validatePoliciesReadOnlyAccessAsync())
-                .thenCompose(__ -> pulsar().getBrokerService().getBundlesQuotas().setDefaultResourceQuota(quota));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("deprecation")
     protected CompletableFuture<ResourceQuota> internalGetNamespaceBundleResourceQuota(String bundleRange) {
-        return getNamespaceBundleRangeAsync(bundleRange, false)
-                .thenCompose(nsBundle -> pulsar().getBrokerService().getBundlesQuotas().getResourceQuota(nsBundle));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("deprecation")
     protected CompletableFuture<Void> internalSetNamespaceBundleResourceQuota(String bundleRange, ResourceQuota quota) {
-        return getNamespaceBundleRangeAsync(bundleRange, true)
-                .thenCompose(nsBundle ->
-                        pulsar().getBrokerService().getBundlesQuotas().setResourceQuota(nsBundle, quota));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("deprecation")
     protected CompletableFuture<Void> internalRemoveNamespaceBundleResourceQuota(String bundleRange) {
-        return getNamespaceBundleRangeAsync(bundleRange, true)
-                .thenCompose(nsBundle ->
-                        pulsar().getBrokerService().getBundlesQuotas().resetResourceQuota(nsBundle));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<NamespaceBundle> getNamespaceBundleRangeAsync(String bundleRange, boolean checkReadOnly) {
-        CompletableFuture<Void> ret =
-                validateSuperUserAccessAsync().thenCompose(__ -> {
-                    if (checkReadOnly) {
-                        return validatePoliciesReadOnlyAccessAsync();
-                    } else {
-                        return CompletableFuture.completedFuture(null);
-                    }
-                });
-        return ret
-                .thenCompose(__ -> validateNamespaceBundleRangeAsync(namespaceName, bundleRange));
+        CompletableFuture<Void> ret = validateSuperUserAccessAsync().thenCompose(__ -> {
+            if (checkReadOnly) {
+                return validatePoliciesReadOnlyAccessAsync();
+            } else {
+                return CompletableFuture.completedFuture(null);
+            }
+        });
+        return ret.thenCompose(__ -> validateNamespaceBundleRangeAsync(namespaceName, bundleRange));
     }
 }

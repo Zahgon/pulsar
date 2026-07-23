@@ -27,13 +27,18 @@ public class SystemResourceUsage {
      * Definition of possible resource types.
      */
     public enum ResourceType {
+
         CPU, Memory, BandwidthIn, BandwidthOut
     }
 
     public ResourceUsage bandwidthIn;
+
     public ResourceUsage bandwidthOut;
+
     public ResourceUsage cpu;
+
     public ResourceUsage memory;
+
     public ResourceUsage directMemory;
 
     public SystemResourceUsage() {
@@ -45,42 +50,42 @@ public class SystemResourceUsage {
     }
 
     public ResourceUsage getBandwidthIn() {
-        return bandwidthIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBandwidthIn(ResourceUsage bandwidthIn) {
-        this.bandwidthIn = bandwidthIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ResourceUsage getBandwidthOut() {
-        return bandwidthOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBandwidthOut(ResourceUsage bandwidthOut) {
-        this.bandwidthOut = bandwidthOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ResourceUsage getCpu() {
-        return cpu;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCpu(ResourceUsage cpu) {
-        this.cpu = cpu;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ResourceUsage getMemory() {
-        return memory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMemory(ResourceUsage memory) {
-        this.memory = memory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ResourceUsage getDirectMemory() {
-        return this.directMemory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDirectMemory(ResourceUsage directMemory) {
-        this.directMemory = directMemory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

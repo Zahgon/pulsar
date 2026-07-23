@@ -30,7 +30,9 @@ import lombok.SneakyThrows;
  * Infinite retention can be achieved by setting both time and size limits to `-1`.
  */
 public class RetentionPolicies implements Cloneable {
+
     private int retentionTimeInMinutes;
+
     private long retentionSizeInMB;
 
     public RetentionPolicies() {
@@ -43,46 +45,31 @@ public class RetentionPolicies implements Cloneable {
     }
 
     public int getRetentionTimeInMinutes() {
-        return retentionTimeInMinutes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getRetentionSizeInMB() {
-        return retentionSizeInMB;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
     @Override
     protected RetentionPolicies clone() {
-        return RetentionPolicies.class.cast(super.clone());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        RetentionPolicies that = (RetentionPolicies) o;
-
-        if (retentionTimeInMinutes != that.retentionTimeInMinutes) {
-            return false;
-        }
-
-        return retentionSizeInMB == that.retentionSizeInMB;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        long result = retentionTimeInMinutes;
-        result = 31 * result + retentionSizeInMB;
-        return Long.hashCode(result);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "RetentionPolicies{" + "retentionTimeInMinutes=" + retentionTimeInMinutes + ", retentionSizeInMB="
-                + retentionSizeInMB + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

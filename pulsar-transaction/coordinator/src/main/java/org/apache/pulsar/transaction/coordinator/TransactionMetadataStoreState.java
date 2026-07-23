@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 /**
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -48,47 +47,40 @@ public abstract class TransactionMetadataStoreState {
      * The state of the transactionMetadataStore {@link TransactionMetadataStore}.
      */
     public enum State {
-        None,
-        Initializing,
-        Ready,
-        Closing,
-        Close
+
+        None, Initializing, Ready, Closing, Close
     }
 
-    private static final AtomicReferenceFieldUpdater<TransactionMetadataStoreState, State> STATE_UPDATER =
-            AtomicReferenceFieldUpdater.newUpdater(TransactionMetadataStoreState.class, State.class, "state");
+    private static final AtomicReferenceFieldUpdater<TransactionMetadataStoreState, State> STATE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(TransactionMetadataStoreState.class, State.class, "state");
 
     @SuppressWarnings("unused")
     private volatile State state = null;
 
     public TransactionMetadataStoreState(State state) {
         STATE_UPDATER.set(this, state);
-
     }
 
     protected boolean changeToReadyState() {
-        return (STATE_UPDATER.compareAndSet(this, State.Initializing, State.Ready));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToInitializingState() {
-        return STATE_UPDATER.compareAndSet(this, State.None, State.Initializing);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToClosingState() {
-        return (STATE_UPDATER.compareAndSet(this, State.Ready, State.Closing)
-                || STATE_UPDATER.compareAndSet(this, State.None, State.Closing)
-                || STATE_UPDATER.compareAndSet(this, State.Initializing, State.Closing));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToCloseState() {
-        return STATE_UPDATER.compareAndSet(this, State.Closing, State.Close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean checkIfReady() {
-        return STATE_UPDATER.get(this) == State.Ready;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public State getState() {
-        return STATE_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

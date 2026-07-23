@@ -53,47 +53,42 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- *
  * WebSocket end-point url handler to handle incoming receive.
  * <p>
  * <b>receive:</b> socket-proxy keeps pushing messages to client by writing into session.<br/>
  * </P>
- *
  */
 public class ReaderHandler extends AbstractWebSocketHandler {
 
     private static final int DEFAULT_RECEIVER_QUEUE_SIZE = 1000;
 
     private String subscription = "";
+
     private Reader<byte[]> reader;
 
     private final int maxPendingMessages;
+
     private final AtomicInteger pendingMessages = new AtomicInteger();
 
     private final LongAdder numMsgsDelivered;
+
     private final LongAdder numBytesDelivered;
+
     private volatile long msgDeliveredCounter = 0;
-    private static final AtomicLongFieldUpdater<ReaderHandler> MSG_DELIVERED_COUNTER_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(ReaderHandler.class, "msgDeliveredCounter");
+
+    private static final AtomicLongFieldUpdater<ReaderHandler> MSG_DELIVERED_COUNTER_UPDATER = AtomicLongFieldUpdater.newUpdater(ReaderHandler.class, "msgDeliveredCounter");
 
     public ReaderHandler(WebSocketService service, HttpServletRequest request, JettyServerUpgradeResponse response) {
         super(service, request, response);
-
         final int receiverQueueSize = getReceiverQueueSize();
-
         this.maxPendingMessages = (receiverQueueSize == 0) ? 1 : receiverQueueSize;
         this.numMsgsDelivered = new LongAdder();
         this.numBytesDelivered = new LongAdder();
-
         if (!checkAuth(response)) {
             return;
         }
-
         try {
-            ReaderBuilder<byte[]> builder = service.getPulsarClient().newReader()
-                    .topic(topic.toString())
-                    .startMessageId(getMessageId())
-                    .receiverQueueSize(receiverQueueSize);
+            ReaderBuilder<byte[]> builder = service.getPulsarClient().newReader().topic(topic.toString()).startMessageId(getMessageId()).receiverQueueSize(receiverQueueSize);
             if (queryParams.containsKey("readerName")) {
                 builder.readerName(queryParams.get("readerName"));
             }
@@ -108,7 +103,6 @@ public class ReaderHandler extends AbstractWebSocketHandler {
             if (service.getCryptoKeyReader().isPresent()) {
                 builder.cryptoKeyReader(service.getCryptoKeyReader().get());
             }
-
             this.reader = builder.create();
             Consumer<?> consumer = getConsumer();
             if (consumer == null) {
@@ -116,41 +110,33 @@ public class ReaderHandler extends AbstractWebSocketHandler {
             }
             this.subscription = consumer.getSubscription();
             if (!this.service.addReader(this)) {
-                log.warn("[{}:{}] Failed to add reader handler for topic {}", request.getRemoteAddr(),
-                        request.getRemotePort(), topic);
+                log.warn("[{}:{}] Failed to add reader handler for topic {}", request.getRemoteAddr(), request.getRemotePort(), topic);
             }
             allowConnect = true;
         } catch (Exception e) {
             int errorCode = getErrorCode(e);
             boolean isKnownError = errorCode != HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
             if (isKnownError) {
-                log.warn("[{}:{}] Failed in creating reader {} on topic {}: {}", request.getRemoteAddr(),
-                        request.getRemotePort(), subscription, topic, e.getMessage());
+                log.warn("[{}:{}] Failed in creating reader {} on topic {}: {}", request.getRemoteAddr(), request.getRemotePort(), subscription, topic, e.getMessage());
             } else {
-                log.error("[{}:{}] Failed in creating reader {} on topic {}", request.getRemoteAddr(),
-                        request.getRemotePort(), subscription, topic, e);
+                log.error("[{}:{}] Failed in creating reader {} on topic {}", request.getRemoteAddr(), request.getRemotePort(), subscription, topic, e);
             }
             try {
                 response.sendError(errorCode, getErrorMessage(e));
             } catch (IOException e1) {
-                log.warn("[{}:{}] Failed to send error: {}", request.getRemoteAddr(), request.getRemotePort(),
-                        e1.getMessage(), e1);
+                log.warn("[{}:{}] Failed to send error: {}", request.getRemoteAddr(), request.getRemotePort(), e1.getMessage(), e1);
             }
         }
     }
 
     private void receiveMessage() {
         if (log.isDebugEnabled()) {
-            log.debug("[{}:{}] [{}] [{}] Receive next message",
-                    request.getRemoteAddr(), request.getRemotePort(), topic, subscription);
+            log.debug("[{}:{}] [{}] [{}] Receive next message", request.getRemoteAddr(), request.getRemotePort(), topic, subscription);
         }
-
         reader.readNextAsync().thenAccept(msg -> {
             if (log.isDebugEnabled()) {
-                log.debug("[{}] [{}] [{}] Got message {}", getSession().getRemoteAddress(), topic, subscription,
-                        msg.getMessageId());
+                log.debug("[{}] [{}] [{}] Got message {}", getSession().getRemoteAddress(), topic, subscription, msg.getMessageId());
             }
-
             ConsumerMessage dm = new ConsumerMessage();
             dm.messageId = Base64.getEncoder().encodeToString(msg.getMessageId().toByteArray());
             dm.payload = Base64.getEncoder().encodeToString(msg.getData());
@@ -164,33 +150,22 @@ public class ReaderHandler extends AbstractWebSocketHandler {
                 dm.key = msg.getKey();
             }
             final long msgSize = msg.getData().length;
-
             try {
-                getSession().getRemote()
-                        .sendString(objectWriter().writeValueAsString(dm),
-                                new WriteCallback() {
-                            @Override
-                            public void writeFailed(Throwable th) {
-                                log.warn("[{}/{}] Failed to deliver msg to {} {}", reader.getTopic(), subscription,
-                                        getRemote().getRemoteAddress().toString(), th.getMessage());
-                                pendingMessages.decrementAndGet();
-                                // schedule receive as one of the delivery failed
-                                service.getExecutor().execute(() -> receiveMessage());
-                            }
+                getSession().getRemote().sendString(objectWriter().writeValueAsString(dm), new WriteCallback() {
 
-                            @Override
-                            public void writeSuccess() {
-                                if (log.isDebugEnabled()) {
-                                    log.debug("[{}/{}] message is delivered successfully to {} ", reader.getTopic(),
-                                            subscription, getRemote().getRemoteAddress().toString());
-                                }
-                                updateDeliverMsgStat(msgSize);
-                            }
-                        });
+                    @Override
+                    public void writeFailed(Throwable th) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
+
+                    @Override
+                    public void writeSuccess() {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
+                });
             } catch (JsonProcessingException e) {
                 close(WebSocketError.FailedToSerializeToJSON);
             }
-
             int pending = pendingMessages.incrementAndGet();
             if (pending < maxPendingMessages) {
                 // Start next read in a separate thread to avoid recursion
@@ -200,8 +175,7 @@ public class ReaderHandler extends AbstractWebSocketHandler {
             if (exception.getCause() instanceof AlreadyClosedException) {
                 log.info("[{}/{}] Reader was closed while receiving msg from broker", reader.getTopic(), subscription);
             } else {
-                log.warn("[{}/{}] Error occurred while reader handler was delivering msg to {}: {}", reader.getTopic(),
-                        subscription, getRemote().getRemoteAddress().toString(), exception.getMessage());
+                log.warn("[{}/{}] Error occurred while reader handler was delivering msg to {}: {}", reader.getTopic(), subscription, getRemote().getRemoteAddress().toString(), exception.getMessage());
             }
             return null;
         });
@@ -209,56 +183,30 @@ public class ReaderHandler extends AbstractWebSocketHandler {
 
     @Override
     public void onWebSocketConnect(Session session) {
-        super.onWebSocketConnect(session);
-        receiveMessage();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onWebSocketText(String message) {
-        super.onWebSocketText(message);
-
-        try {
-            ConsumerCommand command = consumerCommandReader.readValue(message);
-            if ("isEndOfTopic".equals(command.type)) {
-                handleEndOfTopic();
-                return;
-            }
-        } catch (IOException e) {
-            log.warn("Failed to deserialize message id: {}", message, e);
-            close(WebSocketError.FailedToDeserializeFromJSON);
-        }
-
-        // We should have received an ack
-        // but reader doesn't send an ack to broker here because already reader did
-
-        int pending = pendingMessages.getAndDecrement();
-        if (pending >= maxPendingMessages) {
-            // Resume delivery
-            receiveMessage();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Check and notify reader if reached end of topic.
     private void handleEndOfTopic() {
         try {
-            String msg = objectWriter().writeValueAsString(
-                    new EndOfTopicResponse(reader.hasReachedEndOfTopic()));
-            getSession().getRemote()
-                    .sendString(msg, new WriteCallback() {
-                        @Override
-                        public void writeFailed(Throwable th) {
-                            log.warn("[{}/{}] Failed to send end of topic msg to {} due to {}", reader.getTopic(),
-                                    subscription, getRemote().getRemoteAddress().toString(), th.getMessage());
-                        }
+            String msg = objectWriter().writeValueAsString(new EndOfTopicResponse(reader.hasReachedEndOfTopic()));
+            getSession().getRemote().sendString(msg, new WriteCallback() {
 
-                        @Override
-                        public void writeSuccess() {
-                            if (log.isDebugEnabled()) {
-                                log.debug("[{}/{}] End of topic message is delivered successfully to {} ",
-                                        reader.getTopic(), subscription, getRemote().getRemoteAddress().toString());
-                            }
-                        }
-                    });
+                @Override
+                public void writeFailed(Throwable th) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+
+                @Override
+                public void writeSuccess() {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+            });
         } catch (JsonProcessingException e) {
             log.warn("[{}] Failed to generate end of topic response: {}", reader.getTopic(), e.getMessage());
         } catch (Exception e) {
@@ -268,80 +216,46 @@ public class ReaderHandler extends AbstractWebSocketHandler {
 
     @Override
     public void close() throws IOException {
-        if (reader != null) {
-            if (!this.service.removeReader(this)) {
-                log.warn("[{}] Failed to remove reader handler", reader.getTopic());
-            }
-            reader.closeAsync().thenAccept(x -> {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Closed reader asynchronously", reader.getTopic());
-                }
-            }).exceptionally(exception -> {
-                log.warn("[{}] Failed to close reader", reader.getTopic(), exception);
-                return null;
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Consumer<?> getConsumer() {
-        if (reader instanceof MultiTopicsReaderImpl) {
-            return ((MultiTopicsReaderImpl<?>) reader).getMultiTopicsConsumer();
-        } else if (reader instanceof ReaderImpl) {
-            return ((ReaderImpl<?>) reader).getConsumer();
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getSubscription() {
-        return subscription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SubscriptionType getSubscriptionType() {
-        return SubscriptionType.Exclusive;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndResetNumMsgsDelivered() {
-        return numMsgsDelivered.sumThenReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndResetNumBytesDelivered() {
-        return numBytesDelivered.sumThenReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgDeliveredCounter() {
-        return msgDeliveredCounter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void updateDeliverMsgStat(long msgSize) {
-        numMsgsDelivered.increment();
-        MSG_DELIVERED_COUNTER_UPDATER.incrementAndGet(this);
-        numBytesDelivered.add(msgSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Boolean isAuthorized(String authRole, AuthenticationDataSource authenticationData) throws Exception {
-        try {
-            AuthenticationDataSubscription subscription = new AuthenticationDataSubscription(authenticationData,
-                    this.subscription);
-            return service.getAuthorizationService()
-                    .allowTopicOperationAsync(topic, TopicOperation.CONSUME, authRole, subscription)
-                    .get(service.getConfig().getMetadataStoreOperationTimeoutSeconds(), SECONDS);
-        } catch (TimeoutException e) {
-            log.warn("Time-out {} sec while checking authorization on {} ",
-                    service.getConfig().getMetadataStoreOperationTimeoutSeconds(), topic);
-            throw e;
-        } catch (Exception e) {
-            log.warn("Consumer-client  with Role - {} failed to get permissions for topic - {}. {}", authRole, topic,
-                    e.getMessage());
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int getReceiverQueueSize() {
         int size = DEFAULT_RECEIVER_QUEUE_SIZE;
         if (queryParams.containsKey("receiverQueueSize")) {
-            size =  Math.min(Integer.parseInt(queryParams.get("receiverQueueSize")), DEFAULT_RECEIVER_QUEUE_SIZE);
+            size = Math.min(Integer.parseInt(queryParams.get("receiverQueueSize")), DEFAULT_RECEIVER_QUEUE_SIZE);
         }
         return size;
     }
@@ -359,7 +273,6 @@ public class ReaderHandler extends AbstractWebSocketHandler {
                 } catch (IllegalArgumentException e) {
                     throw new IllegalArgumentException("Invalid messageId base64 value", e);
                 }
-
                 try {
                     messageId = MessageIdImpl.fromByteArray(decoded);
                 } catch (IOException | RuntimeException e) {
@@ -371,5 +284,4 @@ public class ReaderHandler extends AbstractWebSocketHandler {
     }
 
     private static final Logger log = LoggerFactory.getLogger(ReaderHandler.class);
-
 }

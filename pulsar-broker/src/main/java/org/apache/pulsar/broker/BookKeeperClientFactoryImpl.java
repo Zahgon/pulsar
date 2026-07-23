@@ -54,196 +54,35 @@ import org.apache.pulsar.metadata.bookkeeper.PulsarMetadataClientDriver;
 public class BookKeeperClientFactoryImpl implements BookKeeperClientFactory {
 
     @Override
-    public CompletableFuture<BookKeeper> create(ServiceConfiguration conf, MetadataStoreExtended store,
-                                                EventLoopGroup eventLoopGroup,
-                                                Optional<Class<? extends EnsemblePlacementPolicy>> policyClass,
-                                                Map<String, Object> properties) {
-        return create(conf, store, eventLoopGroup, policyClass, properties,
-                NullStatsLogger.INSTANCE);
+    public CompletableFuture<BookKeeper> create(ServiceConfiguration conf, MetadataStoreExtended store, EventLoopGroup eventLoopGroup, Optional<Class<? extends EnsemblePlacementPolicy>> policyClass, Map<String, Object> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<BookKeeper> create(ServiceConfiguration conf, MetadataStoreExtended store,
-                             EventLoopGroup eventLoopGroup,
-                             Optional<Class<? extends EnsemblePlacementPolicy>> ensemblePlacementPolicyClass,
-                             Map<String, Object> properties, StatsLogger statsLogger) {
-        PulsarMetadataClientDriver.init();
-
-        ClientConfiguration bkConf = createBkClientConfiguration(store, conf);
-        if (properties != null) {
-            properties.forEach(bkConf::setProperty);
-        }
-        if (ensemblePlacementPolicyClass.isPresent()) {
-            setEnsemblePlacementPolicy(bkConf, conf, store, ensemblePlacementPolicyClass.get());
-        } else {
-            setDefaultEnsemblePlacementPolicy(bkConf, conf, store);
-        }
-
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                return getBookKeeperBuilder(conf, eventLoopGroup, statsLogger, bkConf).build();
-            } catch (InterruptedException | BKException | IOException e) {
-                throw new RuntimeException(e);
-            }
-        });
+    public CompletableFuture<BookKeeper> create(ServiceConfiguration conf, MetadataStoreExtended store, EventLoopGroup eventLoopGroup, Optional<Class<? extends EnsemblePlacementPolicy>> ensemblePlacementPolicyClass, Map<String, Object> properties, StatsLogger statsLogger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
-    BookKeeper.Builder getBookKeeperBuilder(ServiceConfiguration conf, EventLoopGroup eventLoopGroup,
-                                            StatsLogger statsLogger, ClientConfiguration bkConf) {
-        BookKeeper.Builder builder = BookKeeper.forConfig(bkConf)
-                .allocator(PulsarByteBufAllocator.DEFAULT)
-                .statsLogger(statsLogger);
-        if (!conf.isBookkeeperClientSeparatedIoThreadsEnabled()) {
-            builder.eventLoopGroup(eventLoopGroup);
-        }
-        return builder;
+    BookKeeper.Builder getBookKeeperBuilder(ServiceConfiguration conf, EventLoopGroup eventLoopGroup, StatsLogger statsLogger, ClientConfiguration bkConf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     ClientConfiguration createBkClientConfiguration(MetadataStoreExtended store, ServiceConfiguration conf) {
-        ClientConfiguration bkConf = new ClientConfiguration();
-        if (conf.getBookkeeperClientAuthenticationPlugin() != null
-                && conf.getBookkeeperClientAuthenticationPlugin().trim().length() > 0) {
-            bkConf.setClientAuthProviderFactoryClass(conf.getBookkeeperClientAuthenticationPlugin());
-            bkConf.setProperty(conf.getBookkeeperClientAuthenticationParametersName(),
-                    conf.getBookkeeperClientAuthenticationParameters());
-        }
-
-        if (conf.isBookkeeperTLSClientAuthentication()) {
-            bkConf.setTLSClientAuthentication(true);
-            bkConf.setTLSCertificatePath(conf.getBookkeeperTLSCertificateFilePath());
-            bkConf.setTLSKeyStore(conf.getBookkeeperTLSKeyFilePath());
-            bkConf.setTLSKeyStoreType(conf.getBookkeeperTLSKeyFileType());
-            bkConf.setTLSKeyStorePasswordPath(conf.getBookkeeperTLSKeyStorePasswordPath());
-            bkConf.setTLSProviderFactoryClass(conf.getBookkeeperTLSProviderFactoryClass());
-            bkConf.setTLSTrustStore(conf.getBookkeeperTLSTrustCertsFilePath());
-            bkConf.setTLSTrustStoreType(conf.getBookkeeperTLSTrustCertTypes());
-            bkConf.setTLSTrustStorePasswordPath(conf.getBookkeeperTLSTrustStorePasswordPath());
-            bkConf.setTLSCertFilesRefreshDurationSeconds(conf.getBookkeeperTlsCertFilesRefreshDurationSeconds());
-        }
-
-        bkConf.setBusyWaitEnabled(conf.isEnableBusyWait());
-        bkConf.setNumWorkerThreads(conf.getBookkeeperClientNumWorkerThreads());
-        bkConf.setThrottleValue(conf.getBookkeeperClientThrottleValue());
-        bkConf.setZkTimeout((int) conf.getMetadataStoreSessionTimeoutMillis());
-        bkConf.setAddEntryTimeout((int) conf.getBookkeeperClientTimeoutInSeconds());
-        bkConf.setReadEntryTimeout((int) conf.getBookkeeperClientTimeoutInSeconds());
-        bkConf.setSpeculativeReadTimeout(conf.getBookkeeperClientSpeculativeReadTimeoutInMillis());
-        bkConf.setNumChannelsPerBookie(conf.getBookkeeperNumberOfChannelsPerBookie());
-        bkConf.setUseV2WireProtocol(conf.isBookkeeperUseV2WireProtocol());
-        bkConf.setEnableDigestTypeAutodetection(true);
-        bkConf.setStickyReadsEnabled(conf.isBookkeeperEnableStickyReads());
-        bkConf.setNettyMaxFrameSizeBytes(conf.getMaxMessageSize() + Commands.MESSAGE_SIZE_FRAME_PADDING);
-        bkConf.setDiskWeightBasedPlacementEnabled(conf.isBookkeeperDiskWeightBasedPlacementEnabled());
-        bkConf.setMetadataServiceUri(conf.getBookkeeperMetadataStoreUrl());
-        bkConf.setLimitStatsLogging(conf.isBookkeeperClientLimitStatsLogging());
-
-        if (!conf.isBookkeeperMetadataStoreSeparated()) {
-            // If we're connecting to the same metadata service, with same config, then
-            // let's share the MetadataStore instance
-            bkConf.setProperty(AbstractMetadataDriver.METADATA_STORE_INSTANCE, store);
-        }
-
-        if (conf.isBookkeeperClientHealthCheckEnabled()) {
-            bkConf.enableBookieHealthCheck();
-            bkConf.setBookieHealthCheckInterval((int) conf.getBookkeeperClientHealthCheckIntervalSeconds(),
-                    TimeUnit.SECONDS);
-            bkConf.setBookieErrorThresholdPerInterval(conf.getBookkeeperClientHealthCheckErrorThresholdPerInterval());
-            bkConf.setBookieQuarantineTime((int) conf.getBookkeeperClientHealthCheckQuarantineTimeInSeconds(),
-                    TimeUnit.SECONDS);
-            bkConf.setBookieQuarantineRatio(conf.getBookkeeperClientQuarantineRatio());
-        }
-
-        bkConf.setReorderReadSequenceEnabled(conf.isBookkeeperClientReorderReadSequenceEnabled());
-        bkConf.setExplictLacInterval(conf.getBookkeeperExplicitLacIntervalInMills());
-        bkConf.setGetBookieInfoIntervalSeconds(
-                conf.getBookkeeperClientGetBookieInfoIntervalSeconds(), TimeUnit.SECONDS);
-        bkConf.setGetBookieInfoRetryIntervalSeconds(
-                conf.getBookkeeperClientGetBookieInfoRetryIntervalSeconds(), TimeUnit.SECONDS);
-        bkConf.setNumIOThreads(conf.getBookkeeperClientNumIoThreads());
-        PropertiesUtils.filterAndMapProperties(conf.getProperties(), "bookkeeper_")
-                .forEach((key, value) -> {
-                    log.info("Applying BookKeeper client configuration setting {}={}", key, value);
-                    bkConf.setProperty(key, value);
-                });
-        return bkConf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static void setDefaultEnsemblePlacementPolicy(
-            ClientConfiguration bkConf,
-            ServiceConfiguration conf,
-            MetadataStore store
-    ) {
-        bkConf.setProperty(BookieRackAffinityMapping.METADATA_STORE_INSTANCE, store);
-
-        if (conf.isBookkeeperClientRackawarePolicyEnabled() || conf.isBookkeeperClientRegionawarePolicyEnabled()) {
-            if (conf.isBookkeeperClientRegionawarePolicyEnabled()) {
-                bkConf.setEnsemblePlacementPolicy(RegionAwareEnsemblePlacementPolicy.class);
-
-                bkConf.setProperty(
-                        REPP_ENABLE_VALIDATION,
-                        conf.getProperties().getProperty(REPP_ENABLE_VALIDATION, "true")
-                );
-                bkConf.setProperty(
-                        REPP_REGIONS_TO_WRITE,
-                        conf.getProperties().getProperty(REPP_REGIONS_TO_WRITE, null)
-                );
-                bkConf.setProperty(
-                        REPP_MINIMUM_REGIONS_FOR_DURABILITY,
-                        conf.getProperties().getProperty(REPP_MINIMUM_REGIONS_FOR_DURABILITY, "2")
-                );
-                bkConf.setProperty(
-                        REPP_ENABLE_DURABILITY_ENFORCEMENT_IN_REPLACE,
-                        conf.getProperties().getProperty(REPP_ENABLE_DURABILITY_ENFORCEMENT_IN_REPLACE, "true")
-                );
-            } else {
-                bkConf.setEnsemblePlacementPolicy(RackawareEnsemblePlacementPolicy.class);
-            }
-
-            bkConf.setMinNumRacksPerWriteQuorum(conf.getBookkeeperClientMinNumRacksPerWriteQuorum());
-            bkConf.setEnforceMinNumRacksPerWriteQuorum(conf.isBookkeeperClientEnforceMinNumRacksPerWriteQuorum());
-
-            bkConf.setProperty(REPP_DNS_RESOLVER_CLASS,
-                    conf.getProperties().getProperty(
-                            REPP_DNS_RESOLVER_CLASS,
-                            BookieRackAffinityMapping.class.getName()));
-
-            bkConf.setProperty(NET_TOPOLOGY_SCRIPT_FILE_NAME_KEY,
-                conf.getProperties().getProperty(
-                    NET_TOPOLOGY_SCRIPT_FILE_NAME_KEY,
-                    ""));
-        }
-
-        if (conf.getBookkeeperClientIsolationGroups() != null && !conf.getBookkeeperClientIsolationGroups().isEmpty()) {
-            bkConf.setEnsemblePlacementPolicy(IsolatedBookieEnsemblePlacementPolicy.class);
-            bkConf.setProperty(IsolatedBookieEnsemblePlacementPolicy.ISOLATION_BOOKIE_GROUPS,
-                    conf.getBookkeeperClientIsolationGroups());
-            bkConf.setProperty(IsolatedBookieEnsemblePlacementPolicy.SECONDARY_ISOLATION_BOOKIE_GROUPS,
-                    conf.getBookkeeperClientSecondaryIsolationGroups());
-        }
+    static void setDefaultEnsemblePlacementPolicy(ClientConfiguration bkConf, ServiceConfiguration conf, MetadataStore store) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static void setEnsemblePlacementPolicy(ClientConfiguration bkConf, ServiceConfiguration conf, MetadataStore store,
-                                            Class<? extends EnsemblePlacementPolicy> policyClass) {
-        bkConf.setEnsemblePlacementPolicy(policyClass);
-        bkConf.setProperty(BookieRackAffinityMapping.METADATA_STORE_INSTANCE, store);
-        if (conf.isBookkeeperClientRackawarePolicyEnabled() || conf.isBookkeeperClientRegionawarePolicyEnabled()) {
-            bkConf.setProperty(REPP_DNS_RESOLVER_CLASS, conf.getProperties().getProperty(REPP_DNS_RESOLVER_CLASS,
-                    BookieRackAffinityMapping.class.getName()));
-
-            bkConf.setMinNumRacksPerWriteQuorum(conf.getBookkeeperClientMinNumRacksPerWriteQuorum());
-            bkConf.setEnforceMinNumRacksPerWriteQuorum(conf.isBookkeeperClientEnforceMinNumRacksPerWriteQuorum());
-
-            bkConf.setProperty(NET_TOPOLOGY_SCRIPT_FILE_NAME_KEY,
-                conf.getProperties().getProperty(
-                    NET_TOPOLOGY_SCRIPT_FILE_NAME_KEY,
-                    ""));
-        }
+    static void setEnsemblePlacementPolicy(ClientConfiguration bkConf, ServiceConfiguration conf, MetadataStore store, Class<? extends EnsemblePlacementPolicy> policyClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        // Nothing to do
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

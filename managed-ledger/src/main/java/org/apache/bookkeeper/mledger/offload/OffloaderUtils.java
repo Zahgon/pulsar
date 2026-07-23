@@ -41,64 +41,11 @@ public class OffloaderUtils {
 
     private static final String PULSAR_OFFLOADER_SERVICE_NAME = "pulsar-offloader.yaml";
 
-    /**
-     * Extract the Pulsar offloader class from a offloader archive.
-     *
-     * @param narPath nar package path
-     * @return the offloader class name
-     * @throws IOException when fail to retrieve the pulsar offloader class
-     */
-    static Pair<NarClassLoader, LedgerOffloaderFactory> getOffloaderFactory(String narPath,
-                                                                            String narExtractionDirectory)
-            throws IOException {
-        // need to load offloader NAR to the classloader that also loaded LedgerOffloaderFactory in case
-        // LedgerOffloaderFactory is loaded by a classloader that is not the default classloader
-        NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(new File(narPath))
-                .parentClassLoader(LedgerOffloaderFactory.class.getClassLoader())
-                .extractionDirectory(narExtractionDirectory)
-                .build();
-        String configStr = ncl.getServiceDefinition(PULSAR_OFFLOADER_SERVICE_NAME);
-
-        OffloaderDefinition conf = ObjectMapperFactory.getYamlMapper().getObjectMapper()
-            .readValue(configStr, OffloaderDefinition.class);
-        if (StringUtils.isEmpty(conf.getOffloaderFactoryClass())) {
-            throw new IOException(
-                String.format("The '%s' offloader does not provide an offloader factory implementation",
-                    conf.getName()));
-        }
-
-        try {
-            // Try to load offloader factory class and check it implements Offloader interface
-            Class factoryClass = ncl.loadClass(conf.getOffloaderFactoryClass());
-            CompletableFuture<LedgerOffloaderFactory> loadFuture = new CompletableFuture<>();
-            Thread loadingThread = new Thread(() -> {
-                Thread.currentThread().setContextClassLoader(ncl);
-                try {
-                    Object offloader = factoryClass.getDeclaredConstructor().newInstance();
-                    if (!(offloader instanceof LedgerOffloaderFactory)) {
-                        throw new IOException("Class " + conf.getOffloaderFactoryClass() + " does not implement "
-                                + "interface " + LedgerOffloaderFactory.class.getName());
-                    }
-                    loadFuture.complete((LedgerOffloaderFactory) offloader);
-                } catch (Throwable t) {
-                    loadFuture.completeExceptionally(t);
-                }
-            }, "load-factory-" + factoryClass);
-            try {
-                loadingThread.start();
-                return Pair.of(ncl, loadFuture.get());
-            } finally {
-                loadingThread.join();
-            }
-        } catch (Throwable t) {
-            rethrowIOException(t);
-        }
-        return null;
+    static Pair<NarClassLoader, LedgerOffloaderFactory> getOffloaderFactory(String narPath, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void rethrowIOException(Throwable cause)
-            throws IOException {
+    private static void rethrowIOException(Throwable cause) throws IOException {
         if (cause instanceof IOException) {
             throw (IOException) cause;
         } else if (cause instanceof RuntimeException) {
@@ -110,53 +57,11 @@ public class OffloaderUtils {
         }
     }
 
-    public static OffloaderDefinition getOffloaderDefinition(String narPath, String narExtractionDirectory)
-            throws IOException {
-        try (NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(new File(narPath))
-                .parentClassLoader(LedgerOffloaderFactory.class.getClassLoader())
-                .extractionDirectory(narExtractionDirectory)
-                .build()) {
-            String configStr = ncl.getServiceDefinition(PULSAR_OFFLOADER_SERVICE_NAME);
-
-            return ObjectMapperFactory.getYamlMapper().reader().readValue(configStr, OffloaderDefinition.class);
-        }
+    public static OffloaderDefinition getOffloaderDefinition(String narPath, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Offloaders searchForOffloaders(String offloadersPath, String narExtractionDirectory)
-            throws IOException {
-        Path path = Paths.get(offloadersPath).toAbsolutePath().normalize();
-        log.info("Searching for offloaders in {}", path);
-
-        Offloaders offloaders = new Offloaders();
-
-        if (!path.toFile().exists()) {
-            log.warn("Offloaders archive directory not found");
-            return offloaders;
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
-            stream.forEach(archive -> {
-                try {
-                    OffloaderDefinition definition = getOffloaderDefinition(archive.toString(), narExtractionDirectory);
-                    log.info("Found offloader {} from {}", definition, archive);
-
-                    if (!StringUtils.isEmpty(definition.getOffloaderFactoryClass())) {
-                        // Validate offloader factory class to be present and of the right type
-                        Pair<NarClassLoader,  LedgerOffloaderFactory> offloaderFactoryPair =
-                            getOffloaderFactory(archive.toString(), narExtractionDirectory);
-                        if (null != offloaderFactoryPair) {
-                            offloaders.getOffloaders().add(offloaderFactoryPair);
-                        }
-                    }
-                } catch (Throwable t) {
-                    log.warn("Failed to load offloader from {}", archive, t);
-                }
-            });
-        }
-        log.info("Found and loaded {} offloaders", offloaders.getOffloaders().size());
-        return offloaders;
+    public static Offloaders searchForOffloaders(String offloadersPath, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-
 }

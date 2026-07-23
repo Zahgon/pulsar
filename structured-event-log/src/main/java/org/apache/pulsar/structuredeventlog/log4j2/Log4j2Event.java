@@ -33,15 +33,23 @@ import org.apache.pulsar.structuredeventlog.EventResources;
 import org.apache.pulsar.structuredeventlog.EventResourcesImpl;
 
 class Log4j2Event implements Event {
+
     private static final Logger stringLogger = LogManager.getLogger();
 
     private final Clock clock;
+
     private String traceId = null;
+
     private String parentId = null;
+
     private List<Object> attributes = null;
+
     private Level level = Level.INFO;
+
     private Throwable throwable = null;
+
     private Instant startTime = null;
+
     private final EventResourcesImpl resources;
 
     Log4j2Event(Clock clock, EventResourcesImpl parentResources) {
@@ -51,97 +59,82 @@ class Log4j2Event implements Event {
 
     @Override
     public Event newChildEvent() {
-        return new Log4j2Event(clock, resources).traceId(traceId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event traceId(String traceId) {
-        this.traceId = traceId;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event parentId(String parentId) {
-        this.parentId = parentId;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event timed() {
-        startTime = clock.instant();
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event sampled(Object samplingKey, int duration, TimeUnit unit) {
-        throw new UnsupportedOperationException("TODO");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event resources(EventResources other) {
-        if (other instanceof EventResourcesImpl) {
-            this.resources.copyFrom((EventResourcesImpl) other);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event resource(String key, Object value) {
-        resources.resource(key, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event resource(String key, Supplier<String> value) {
-        resources.resource(key, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event attr(String key, Object value) {
-        getAttributes().add(key);
-        getAttributes().add(value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event attr(String key, Supplier<String> value) {
-        this.attr(key, (Object) value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event exception(Throwable t) {
-        this.throwable = t;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event atError() {
-        this.level = Level.ERROR;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event atInfo() {
-        this.level = Level.INFO;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Event atWarn() {
-        this.level = Level.WARN;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(Enum<?> event) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(String event) {
-        logInternal(stringLogger, event);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void logInternal(Logger logger, String msg) {
@@ -161,10 +154,9 @@ class Log4j2Event implements Event {
             event.with("startTimestamp", startTime.toString());
             event.with("durationMs", String.valueOf(Duration.between(startTime, clock.instant()).toMillis()));
         }
-        switch (level) {
+        switch(level) {
             case ERROR:
                 if (throwable != null) {
-
                     logger.error(event, throwable);
                 } else {
                     logger.error(event);
@@ -190,7 +182,7 @@ class Log4j2Event implements Event {
 
     @Override
     public void stash() {
-        throw new UnsupportedOperationException("TODO");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<Object> getAttributes() {
@@ -201,8 +193,7 @@ class Log4j2Event implements Event {
     }
 
     enum Level {
-        INFO,
-        WARN,
-        ERROR
+
+        INFO, WARN, ERROR
     }
 }

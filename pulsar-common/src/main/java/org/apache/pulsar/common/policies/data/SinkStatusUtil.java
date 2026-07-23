@@ -24,7 +24,6 @@ import org.apache.pulsar.common.util.ObjectMapperFactory;
 public class SinkStatusUtil {
 
     public static SinkStatus decode(String json) throws IOException {
-        return ObjectMapperFactory.getMapper().reader().readValue(json, SinkStatus.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

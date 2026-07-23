@@ -36,15 +36,13 @@ public class TransactionTimeoutTrackerFactoryImpl implements TransactionTimeoutT
 
     private final TransactionMetadataStoreService transactionMetadataStoreService;
 
-    public TransactionTimeoutTrackerFactoryImpl(TransactionMetadataStoreService transactionMetadataStoreService,
-                                                HashedWheelTimer timer) {
+    public TransactionTimeoutTrackerFactoryImpl(TransactionMetadataStoreService transactionMetadataStoreService, HashedWheelTimer timer) {
         this.transactionMetadataStoreService = transactionMetadataStoreService;
         this.timer = timer;
     }
 
     @Override
     public TransactionTimeoutTracker newTracker(TransactionCoordinatorID tcID) {
-        return new TransactionTimeoutTrackerImpl(tcID.getId(), timer, tickTimeMillis, transactionMetadataStoreService);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

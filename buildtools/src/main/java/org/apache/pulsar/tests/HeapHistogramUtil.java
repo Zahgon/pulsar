@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.tests;
 
 import java.lang.management.ManagementFactory;
@@ -26,37 +25,12 @@ import javax.management.JMException;
 import javax.management.ObjectName;
 
 public class HeapHistogramUtil {
+
     public static String buildHeapHistogram() {
-        StringBuilder dump = new StringBuilder();
-        dump.append(String.format("Timestamp: %s", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(ZonedDateTime.now())));
-        dump.append("\n\n");
-        try {
-            dump.append(callDiagnosticCommand("gcHeapInfo"));
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-        dump.append("\n");
-        try {
-            dump.append(callDiagnosticCommand("gcClassHistogram"));
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-        return dump.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calls a diagnostic commands.
-     * The available operations are similar to what the jcmd commandline tool has,
-     * however the naming of the operations are different. The "help" operation can be used
-     * to find out the available operations. For example, the jcmd command "Thread.print" maps
-     * to "threadPrint" operation name.
-     */
-    static String callDiagnosticCommand(String operationName, String... args)
-            throws JMException {
-        return (String) ManagementFactory.getPlatformMBeanServer()
-                .invoke(new ObjectName("com.sun.management:type=DiagnosticCommand"),
-                        operationName, new Object[] {args}, new String[] {String[].class.getName()});
+    static String callDiagnosticCommand(String operationName, String... args) throws JMException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.loadbalance.extensions.channel;
 
 import static org.apache.pulsar.broker.loadbalance.extensions.channel.ServiceUnitState.Owned;
@@ -39,54 +38,31 @@ import org.apache.pulsar.metadata.api.MetadataStoreException;
  */
 @Slf4j
 abstract class ServiceUnitStateTableViewBase implements ServiceUnitStateTableView {
+
     protected static final String INVALID_STATE_ERROR_MSG = "The tableview has not been started.";
+
     private final Map<NamespaceBundle, Boolean> ownedServiceUnitsMap = new ConcurrentHashMap<>();
+
     private final Set<NamespaceBundle> ownedServiceUnits = Collections.unmodifiableSet(ownedServiceUnitsMap.keySet());
+
     private String brokerId;
+
     protected PulsarService pulsar;
+
     protected void init(PulsarService pulsar) throws MetadataStoreException {
-        this.pulsar = pulsar;
-        this.brokerId = pulsar.getBrokerId();
-        // Add heartbeat and SLA monitor namespace bundle.
-        NamespaceName heartbeatNamespace =
-                NamespaceService.getHeartbeatNamespace(brokerId, pulsar.getConfiguration());
-        NamespaceName slaMonitorNamespace = NamespaceService
-                .getSLAMonitorNamespace(brokerId, pulsar.getConfiguration());
-        try {
-            pulsar.getNamespaceService().getNamespaceBundleFactory()
-                    .getFullBundleAsync(heartbeatNamespace)
-                    .thenAccept(fullBundle -> ownedServiceUnitsMap.put(fullBundle, true))
-                    .thenCompose(__ -> pulsar.getNamespaceService().getNamespaceBundleFactory()
-                            .getFullBundleAsync(slaMonitorNamespace))
-                    .thenAccept(fullBundle -> ownedServiceUnitsMap.put(fullBundle, true))
-                    .thenApply(__ -> null).get(pulsar.getConfiguration().getMetadataStoreOperationTimeoutSeconds(),
-                            TimeUnit.SECONDS);
-        } catch (Exception e) {
-            throw new MetadataStoreException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<NamespaceBundle> ownedServiceUnits() {
-        return ownedServiceUnits;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void updateOwnedServiceUnits(String key, ServiceUnitStateData val) {
-        NamespaceBundle namespaceBundle = LoadManagerShared.getNamespaceBundle(pulsar, key);
-        var state = ServiceUnitStateData.state(val);
-        ownedServiceUnitsMap.compute(namespaceBundle, (k, v) -> {
-            if (state == Owned && brokerId.equals(val.dstBroker())) {
-                return true;
-            } else if (state == Splitting && brokerId.equals(val.sourceBroker())) {
-                return true;
-            } else {
-                return null;
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void invalidateOwnedServiceUnits(String key, ServiceUnitStateData outdatedVal) {
-        NamespaceBundle namespaceBundle = LoadManagerShared.getNamespaceBundle(pulsar, key);
-        ownedServiceUnitsMap.compute(namespaceBundle, (k, v) -> false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

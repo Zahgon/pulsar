@@ -50,11 +50,10 @@ public class TopBundleLoadDataReporter implements LoadDataReporter<TopBundlesLoa
     private long lastBundleStatsUpdatedAt;
 
     private volatile long lastTombstonedAt;
+
     private long tombstoneDelayInMillis;
 
-    public TopBundleLoadDataReporter(PulsarService pulsar,
-                                     String brokerId,
-                                     LoadDataStore<TopBundlesLoadData> bundleLoadDataStore) {
+    public TopBundleLoadDataReporter(PulsarService pulsar, String brokerId, LoadDataStore<TopBundlesLoadData> bundleLoadDataStore) {
         this.pulsar = pulsar;
         this.brokerId = brokerId;
         this.bundleLoadDataStore = bundleLoadDataStore;
@@ -65,79 +64,21 @@ public class TopBundleLoadDataReporter implements LoadDataReporter<TopBundlesLoa
 
     @Override
     public TopBundlesLoadData generateLoadData() {
-
-        var pulsarStats = pulsar.getBrokerService().getPulsarStats();
-        TopBundlesLoadData result = null;
-        synchronized (pulsarStats) {
-            var pulsarStatsUpdatedAt = pulsarStats.getUpdatedAt();
-            if (pulsarStatsUpdatedAt > lastBundleStatsUpdatedAt) {
-                var bundleStats = pulsar.getBrokerService().getBundleStats();
-                int topk = pulsar.getConfiguration().getLoadBalancerMaxNumberOfBundlesInBundleLoadReport();
-                topKBundles.update(bundleStats, topk);
-                lastBundleStatsUpdatedAt = pulsarStatsUpdatedAt;
-                result = topKBundles.getLoadData();
-            }
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> reportAsync(boolean force) {
-        var topBundlesLoadData = generateLoadData();
-        if (topBundlesLoadData != null || force) {
-            if (ExtensibleLoadManagerImpl.debug(pulsar.getConfiguration(), log)) {
-                log.info("Reporting TopBundlesLoadData:{}", topKBundles.getLoadData());
-            }
-            return this.bundleLoadDataStore.pushAsync(brokerId, topKBundles.getLoadData())
-                    .exceptionally(e -> {
-                        log.error("Failed to report top-bundles load data.", e);
-                        return null;
-                    });
-        } else {
-            return CompletableFuture.completedFuture(null);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected void tombstone() {
-        var now = System.currentTimeMillis();
-        if (now - lastTombstonedAt < tombstoneDelayInMillis) {
-            return;
-        }
-        var lastSuccessfulTombstonedAt = lastTombstonedAt;
-        lastTombstonedAt = now; // dedup first
-        bundleLoadDataStore.removeAsync(brokerId)
-                .whenComplete((__, e) -> {
-                            if (e != null) {
-                                log.error("Failed to clean broker load data.", e);
-                                lastTombstonedAt = lastSuccessfulTombstonedAt;
-                            } else {
-                                boolean debug = ExtensibleLoadManagerImpl.debug(pulsar.getConfiguration(), log);
-                                if (debug) {
-                                    log.info("Cleaned broker load data.");
-                                }
-                            }
-                        }
-                );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handleEvent(String serviceUnit, ServiceUnitStateData data, Throwable t) {
-        if (t != null) {
-            return;
-        }
-        ServiceUnitState state = ServiceUnitStateData.state(data);
-        switch (state) {
-            case Releasing, Splitting -> {
-                if (StringUtils.equals(data.sourceBroker(), brokerId)) {
-                    tombstone();
-                }
-            }
-            case Owned -> {
-                if (StringUtils.equals(data.dstBroker(), brokerId)) {
-                    tombstone();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

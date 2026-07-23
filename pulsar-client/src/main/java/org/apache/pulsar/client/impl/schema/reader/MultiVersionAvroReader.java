@@ -42,22 +42,7 @@ public class MultiVersionAvroReader<T> extends AbstractMultiVersionAvroBaseReade
 
     @Override
     protected SchemaReader<T> loadReader(BytesSchemaVersion schemaVersion) {
-        SchemaInfo schemaInfo = getSchemaInfoByVersion(schemaVersion.get());
-        if (schemaInfo != null) {
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("Load schema reader for version({}), schema is : {}, schemaInfo: {}",
-                        SchemaUtils.getStringSchemaVersion(schemaVersion.get()),
-                        schemaInfo.getSchemaDefinition(), schemaInfo);
-            }
-            boolean jsr310ConversionEnabled = getJsr310ConversionEnabled(schemaInfo);
-            return new AvroReader<>(parseAvroSchema(schemaInfo.getSchemaDefinition()),
-                    readerSchema, pojoClassLoader, jsr310ConversionEnabled);
-        } else {
-            LOG.warn("No schema found for version({}), use latest schema : {}",
-                    SchemaUtils.getStringSchemaVersion(schemaVersion.get()),
-                    this.readerSchema);
-            return providerSchemaReader;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static final Logger LOG = LoggerFactory.getLogger(MultiVersionAvroReader.class);

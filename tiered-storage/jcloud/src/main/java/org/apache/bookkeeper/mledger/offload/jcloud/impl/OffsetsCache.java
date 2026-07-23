@@ -26,30 +26,24 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public class OffsetsCache implements AutoCloseable {
-    private static final int CACHE_TTL_SECONDS =
-            Integer.getInteger("pulsar.jclouds.readhandleimpl.offsetsscache.ttl.seconds", 5 * 60);
+
+    private static final int CACHE_TTL_SECONDS = Integer.getInteger("pulsar.jclouds.readhandleimpl.offsetsscache.ttl.seconds", 5 * 60);
+
     // limit the cache size to avoid OOM
     // 1 million entries consumes about 60MB of heap space
-    private static final int CACHE_MAX_SIZE =
-            Integer.getInteger("pulsar.jclouds.readhandleimpl.offsetsscache.max.size", 1_000_000);
+    private static final int CACHE_MAX_SIZE = Integer.getInteger("pulsar.jclouds.readhandleimpl.offsetsscache.max.size", 1_000_000);
+
     private final ScheduledExecutorService cacheEvictionExecutor;
 
     record Key(long ledgerId, long entryId) {
-
     }
 
     private final Cache<OffsetsCache.Key, Long> entryOffsetsCache;
 
     public OffsetsCache() {
         if (CACHE_MAX_SIZE > 0) {
-            entryOffsetsCache = CacheBuilder
-                    .newBuilder()
-                    .expireAfterAccess(CACHE_TTL_SECONDS, TimeUnit.SECONDS)
-                    .maximumSize(CACHE_MAX_SIZE)
-                    .build();
-            cacheEvictionExecutor =
-                    Executors.newSingleThreadScheduledExecutor(
-                            new ThreadFactoryBuilder().setNameFormat("jcloud-offsets-cache-eviction").build());
+            entryOffsetsCache = CacheBuilder.newBuilder().expireAfterAccess(CACHE_TTL_SECONDS, TimeUnit.SECONDS).maximumSize(CACHE_MAX_SIZE).build();
+            cacheEvictionExecutor = Executors.newSingleThreadScheduledExecutor(new ThreadFactoryBuilder().setNameFormat("jcloud-offsets-cache-eviction").build());
             int period = Math.max(CACHE_TTL_SECONDS / 2, 1);
             cacheEvictionExecutor.scheduleAtFixedRate(() -> {
                 entryOffsetsCache.cleanUp();
@@ -61,25 +55,19 @@ public class OffsetsCache implements AutoCloseable {
     }
 
     public void put(long ledgerId, long entryId, long currentPosition) {
-        if (entryOffsetsCache != null) {
-            entryOffsetsCache.put(new Key(ledgerId, entryId), currentPosition);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Long getIfPresent(long ledgerId, long entryId) {
-        return entryOffsetsCache != null ? entryOffsetsCache.getIfPresent(new Key(ledgerId, entryId)) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void clear() {
-        if (entryOffsetsCache != null) {
-            entryOffsetsCache.invalidateAll();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (cacheEvictionExecutor != null) {
-            cacheEvictionExecutor.shutdownNow();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

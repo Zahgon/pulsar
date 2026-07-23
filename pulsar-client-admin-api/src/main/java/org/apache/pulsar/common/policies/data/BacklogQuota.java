@@ -54,6 +54,7 @@ public interface BacklogQuota {
     RetentionPolicy getPolicy();
 
     interface Builder {
+
         Builder limitSize(long limitSize);
 
         Builder limitTime(int limitTime);
@@ -64,34 +65,37 @@ public interface BacklogQuota {
     }
 
     static Builder builder() {
-        return BacklogQuotaImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Identifier to a backlog quota configuration (an instance of {@link BacklogQuota}).
      */
     enum BacklogQuotaType {
-        destination_storage,
-        message_age,
+
+        destination_storage, message_age
     }
 
     /**
      * Enumeration type determines how to retain backlog against the resource shortages.
      */
     enum RetentionPolicy {
-        /** Policy which holds producer's send request until the resource becomes available (or holding times out). */
+
+        /**
+         * Policy which holds producer's send request until the resource becomes available (or holding times out).
+         */
         producer_request_hold,
-
-        /** Policy which throws javax.jms.ResourceAllocationException to the producer. */
+        /**
+         * Policy which throws javax.jms.ResourceAllocationException to the producer.
+         */
         producer_exception,
-
-        /** Policy which evicts the oldest message from the slowest consumer's backlog. */
-        consumer_backlog_eviction,
+        /**
+         * Policy which evicts the oldest message from the slowest consumer's backlog.
+         */
+        consumer_backlog_eviction
     }
 
     default void validate() {
-        if (getPolicy() == null) {
-            throw new IllegalArgumentException("the attribute policy cannot be null");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

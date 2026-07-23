@@ -28,44 +28,35 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class BytesSchema extends AbstractSchema<byte[]> {
 
     private static final BytesSchema INSTANCE;
+
     private static final SchemaInfo SCHEMA_INFO;
 
     static {
-        SCHEMA_INFO = SchemaInfoImpl.builder()
-            .name("Bytes")
-            .type(SchemaType.BYTES)
-            .schema(new byte[0]).build();
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("Bytes").type(SchemaType.BYTES).schema(new byte[0]).build();
         INSTANCE = new BytesSchema();
     }
 
     public static BytesSchema of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] encode(byte[] message) {
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] decode(byte[] bytes) {
-        return bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] decode(ByteBuf byteBuf) {
-        if (byteBuf == null) {
-            return null;
-        }
-        int size = byteBuf.readableBytes();
-        byte[] bytes = new byte[size];
-
-        byteBuf.getBytes(byteBuf.readerIndex(), bytes);
-        return bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return SCHEMA_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -34,54 +34,42 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @ApiModel(value = "TenantInfo", description = "Information of adminRoles and allowedClusters for tenant")
 public class TenantInfoImpl implements TenantInfo {
+
     /**
      * List of role enabled as admin for this tenant.
      */
-    @ApiModelProperty(
-            value = "Comma separated list of auth principal allowed to administrate the tenant.",
-            name = "adminRoles"
-    )
+    @ApiModelProperty(value = "Comma separated list of auth principal allowed to administrate the tenant.", name = "adminRoles")
     private Set<String> adminRoles;
 
     /**
      * List of clusters this tenant is restricted on.
      */
-    @ApiModelProperty(
-            value = "Comma separated allowed clusters.",
-            name = "allowedClusters"
-    )
+    @ApiModelProperty(value = "Comma separated allowed clusters.", name = "allowedClusters")
     private Set<String> allowedClusters;
 
-
     public static TenantInfoImplBuilder builder() {
-        return new TenantInfoImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class TenantInfoImplBuilder implements TenantInfo.Builder {
+
         private Set<String> adminRoles;
+
         private Set<String> allowedClusters;
 
         TenantInfoImplBuilder() {
         }
 
         public TenantInfoImplBuilder adminRoles(Set<String> adminRoles) {
-            this.adminRoles = adminRoles;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public TenantInfoImplBuilder allowedClusters(Set<String> allowedClusters) {
-            this.allowedClusters = allowedClusters;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public TenantInfoImpl build() {
-            if (adminRoles == null) {
-                adminRoles = new HashSet<>();
-            }
-            if (allowedClusters == null) {
-                allowedClusters = new HashSet<>();
-            }
-            return new TenantInfoImpl(adminRoles, allowedClusters);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -46,6 +46,7 @@ import org.apache.pulsar.common.stats.Metrics;
 public class UnloadCounter {
 
     long unloadBrokerCount = 0;
+
     long unloadBundleCount = 0;
 
     @Getter
@@ -55,6 +56,7 @@ public class UnloadCounter {
     @Getter
     @VisibleForTesting
     double loadAvg;
+
     @Getter
     @VisibleForTesting
     double loadStd;
@@ -62,100 +64,30 @@ public class UnloadCounter {
     private volatile long updatedAt = 0;
 
     public UnloadCounter() {
-        breakdownCounters = Map.of(
-                Success, Map.of(
-                        Overloaded, new AtomicLong(),
-                        Underloaded, new AtomicLong(),
-                        Admin, new AtomicLong()),
-                Skip, Map.of(
-                        HitCount, new AtomicLong(),
-                        NoBundles, new AtomicLong(),
-                        CoolDown, new AtomicLong(),
-                        OutDatedData, new AtomicLong(),
-                        NoLoadData, new AtomicLong(),
-                        NoBrokers, new AtomicLong(),
-                        Unknown, new AtomicLong()),
-                Failure, Map.of(
-                        Unknown, new AtomicLong())
-        );
+        breakdownCounters = Map.of(Success, Map.of(Overloaded, new AtomicLong(), Underloaded, new AtomicLong(), Admin, new AtomicLong()), Skip, Map.of(HitCount, new AtomicLong(), NoBundles, new AtomicLong(), CoolDown, new AtomicLong(), OutDatedData, new AtomicLong(), NoLoadData, new AtomicLong(), NoBrokers, new AtomicLong(), Unknown, new AtomicLong()), Failure, Map.of(Unknown, new AtomicLong()));
     }
 
     public void update(UnloadDecision decision) {
-        if (decision.getLabel() == Success) {
-            unloadBundleCount++;
-        }
-        breakdownCounters.get(decision.getLabel()).get(decision.getReason()).incrementAndGet();
-        updatedAt = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(UnloadDecision.Label label, UnloadDecision.Reason reason) {
-        if (label == Success) {
-            unloadBundleCount++;
-        }
-        breakdownCounters.get(label).get(reason).incrementAndGet();
-        updatedAt = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateLoadData(double loadAvg, double loadStd) {
-        this.loadAvg = loadAvg;
-        this.loadStd = loadStd;
-        updatedAt = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateUnloadBrokerCount(int unloadBrokerCount) {
-        this.unloadBrokerCount += unloadBrokerCount;
-        updatedAt = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Metrics> toMetrics(String advertisedBrokerAddress) {
-        var metrics = new ArrayList<Metrics>();
-        var dimensions = new HashMap<String, String>();
-
-        dimensions.put("metric", "bundleUnloading");
-        dimensions.put("broker", advertisedBrokerAddress);
-        var m = Metrics.create(dimensions);
-        m.put("brk_lb_unload_broker_total", unloadBrokerCount);
-        m.put("brk_lb_unload_bundle_total", unloadBundleCount);
-        metrics.add(m);
-
-        for (var etr : breakdownCounters.entrySet()) {
-            var result = etr.getKey();
-            for (var counter : etr.getValue().entrySet()) {
-                var reason = counter.getKey();
-                var count = counter.getValue().longValue();
-                var dim = new HashMap<>(dimensions);
-                dim.put("result", result.toString());
-                dim.put("reason", reason.toString());
-                var metric = Metrics.create(dim);
-                metric.put("brk_lb_unload_broker_breakdown_total", count);
-                metrics.add(metric);
-            }
-        }
-
-
-        if (loadAvg > 0 && loadStd > 0) {
-            {
-                var dim = new HashMap<>(dimensions);
-                dim.put("feature", "max_ema");
-                dim.put("stat", "avg");
-                var metric = Metrics.create(dim);
-                metric.put("brk_lb_resource_usage_stats", loadAvg);
-                metrics.add(metric);
-            }
-            {
-                var dim = new HashMap<>(dimensions);
-                dim.put("feature", "max_ema");
-                dim.put("stat", "std");
-                var metric = Metrics.create(dim);
-                metric.put("brk_lb_resource_usage_stats", loadStd);
-                metrics.add(metric);
-            }
-        }
-
-        return metrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long updatedAt() {
-        return updatedAt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

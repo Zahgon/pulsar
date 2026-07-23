@@ -31,7 +31,7 @@ import org.apache.pulsar.common.naming.TopicName;
 import org.apache.pulsar.common.topics.TopicList;
 import org.apache.pulsar.common.topics.TopicsPattern;
 
-/***
+/**
  * A value object.
  * - The response of HTTP API "admin/v2/namespaces/{domain}/topics" is a topic(non-partitioned topic or partitions)
  *   array. It will be wrapped to "topics: {topic array}, topicsHash: null, filtered: false, changed: true".
@@ -87,8 +87,7 @@ public class GetTopicsResult {
     /**
      * This constructor is used for binary API.
      */
-    public GetTopicsResult(List<String> nonPartitionedOrPartitionTopics, String topicsHash, boolean filtered,
-                           boolean changed) {
+    public GetTopicsResult(List<String> nonPartitionedOrPartitionTopics, String topicsHash, boolean filtered, boolean changed) {
         this.nonPartitionedOrPartitionTopics = nonPartitionedOrPartitionTopics;
         this.topicsHash = topicsHash;
         this.filtered = filtered;
@@ -103,44 +102,10 @@ public class GetTopicsResult {
     }
 
     public List<String> getTopics() {
-        if (topics != null) {
-            return topics;
-        }
-        synchronized (this) {
-            if (topics != null) {
-                return topics;
-            }
-            // Group partitioned topics.
-            List<String> grouped = new ArrayList<>();
-            for (String topic : nonPartitionedOrPartitionTopics) {
-                String partitionedTopic = TopicName.get(topic).getPartitionedTopicName();
-                if (!grouped.contains(partitionedTopic)) {
-                    grouped.add(partitionedTopic);
-                }
-            }
-            topics = grouped;
-            return topics;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public GetTopicsResult filterTopics(TopicsPattern topicsPattern) {
-        List<String> topicsFiltered = TopicList.filterTopics(getTopics(), topicsPattern);
-        // If nothing changed.
-        if (topicsFiltered.equals(getTopics())) {
-            GetTopicsResult newObj = new GetTopicsResult(nonPartitionedOrPartitionTopics, null, true, true);
-            newObj.topics = topics;
-            return newObj;
-        }
-        // Filtered some topics.
-        Set<String> topicsFilteredSet = new HashSet<>(topicsFiltered);
-        List<String> newTps = new ArrayList<>();
-        for (String tp: nonPartitionedOrPartitionTopics) {
-            if (topicsFilteredSet.contains(TopicName.get(tp).getPartitionedTopicName())) {
-                newTps.add(tp);
-            }
-        }
-        GetTopicsResult newObj = new GetTopicsResult(newTps, null, true, true);
-        newObj.topics = topicsFiltered;
-        return newObj;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

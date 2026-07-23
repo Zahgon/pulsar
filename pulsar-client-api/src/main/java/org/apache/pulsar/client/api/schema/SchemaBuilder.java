@@ -29,14 +29,7 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceStability.Stable
 public interface SchemaBuilder {
 
-    /**
-     * Build the schema for a record.
-     *
-     * @param name name of the record.
-     * @return builder to build the schema for a record.
-     */
     static RecordSchemaBuilder record(String name) {
-        return DefaultImplementation.getDefaultImplementation().newRecordSchemaBuilder(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

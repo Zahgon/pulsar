@@ -27,14 +27,8 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceStability.Stable
 public interface PulsarAdmin extends Closeable {
 
-    /**
-     * Get a new builder instance that can used to configure and build a {@link PulsarAdmin} instance.
-     *
-     * @return the {@link PulsarAdminBuilder}
-     *
-     */
     static PulsarAdminBuilder builder() {
-        return DefaultImplementation.newAdminClientBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -102,7 +96,6 @@ public interface PulsarAdmin extends Closeable {
     Lookup lookups();
 
     /**
-     *
      * @return the functions management object
      */
     Functions functions();
@@ -162,7 +155,6 @@ public interface PulsarAdmin extends Closeable {
     Packages packages();
 
     /**
-     *
      * @return the transactions management object
      */
     Transactions transactions();
@@ -171,7 +163,6 @@ public interface PulsarAdmin extends Closeable {
 
     /**
      * Close the PulsarAdminClient and release all the resources.
-     *
      */
     @Override
     void close();

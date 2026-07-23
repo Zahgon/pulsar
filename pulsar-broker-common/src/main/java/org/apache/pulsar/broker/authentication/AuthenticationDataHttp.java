@@ -25,6 +25,7 @@ import javax.servlet.http.HttpServletRequest;
 public class AuthenticationDataHttp implements AuthenticationDataSource {
 
     protected final HttpServletRequest request;
+
     protected final SocketAddress remoteAddress;
 
     protected String subscription;
@@ -40,34 +41,32 @@ public class AuthenticationDataHttp implements AuthenticationDataSource {
     /*
      * HTTP
      */
-
     @Override
     public boolean hasDataFromHttp() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getHttpAuthType() {
-        return request.getAuthType();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getHttpHeader(String name) {
-        return request.getHeader(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * Peer
      */
-
     @Override
     public boolean hasDataFromPeer() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SocketAddress getPeerAddress() {
-        return remoteAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
@@ -75,17 +74,16 @@ public class AuthenticationDataHttp implements AuthenticationDataSource {
      */
     @Override
     public boolean hasSubscription() {
-        return this.subscription != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setSubscription(String subscription) {
-        this.subscription = subscription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSubscription() {
-        return subscription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

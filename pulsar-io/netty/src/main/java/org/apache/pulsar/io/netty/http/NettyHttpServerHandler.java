@@ -62,51 +62,20 @@ public class NettyHttpServerHandler extends SimpleChannelInboundHandler<Object> 
 
     @Override
     public void channelReadComplete(ChannelHandlerContext ctx) {
-        ctx.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
-
-        if (msg instanceof HttpRequest) {
-            HttpRequest request = this.request = (HttpRequest) msg;
-
-            if (HttpUtil.is100ContinueExpected(request)) {
-                send100Continue(ctx);
-            }
-        }
-
-        if (msg instanceof HttpContent) {
-            HttpContent httpContent = (HttpContent) msg;
-
-            ByteBuf content = httpContent.content();
-            if (content.isReadable()) {
-                nettySource.consume(new NettyHttpRecord(Optional.ofNullable(""),
-                        content.toString(CharsetUtil.UTF_8).getBytes(CharsetUtil.UTF_8)));
-            }
-
-            if (msg instanceof LastHttpContent) {
-                LastHttpContent trailer = (LastHttpContent) msg;
-
-                if (!writeResponse(trailer, ctx)) {
-                    // If keep-alive is off, close the connection once the content is fully written.
-                    ctx.writeAndFlush(Unpooled.EMPTY_BUFFER).addListener(ChannelFutureListener.CLOSE);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean writeResponse(HttpObject currentObj, ChannelHandlerContext ctx) {
         // Decide whether to close the connection or not.
         boolean keepAlive = HttpUtil.isKeepAlive(request);
         // Build the response object.
-        FullHttpResponse response = new DefaultFullHttpResponse(
-                HttpVersion.HTTP_1_1,
-                currentObj.decoderResult().isSuccess() ? HttpResponseStatus.OK : HttpResponseStatus.BAD_REQUEST,
-                Unpooled.EMPTY_BUFFER);
-
+        FullHttpResponse response = new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, currentObj.decoderResult().isSuccess() ? HttpResponseStatus.OK : HttpResponseStatus.BAD_REQUEST, Unpooled.EMPTY_BUFFER);
         response.headers().set(HttpHeaderNames.CONTENT_TYPE, "text/plain; charset=UTF-8");
-
         if (keepAlive) {
             // Add 'Content-Length' header only for a keep-alive connection.
             response.headers().setInt(HttpHeaderNames.CONTENT_LENGTH, response.content().readableBytes());
@@ -114,10 +83,8 @@ public class NettyHttpServerHandler extends SimpleChannelInboundHandler<Object> 
             // - http://www.w3.org/Protocols/HTTP/1.1/draft-ietf-http-v11-spec-01.html#Connection
             response.headers().set(HttpHeaderNames.CONNECTION, HttpHeaderValues.KEEP_ALIVE);
         }
-
         // Write the response.
         ctx.write(response);
-
         return keepAlive;
     }
 
@@ -128,13 +95,14 @@ public class NettyHttpServerHandler extends SimpleChannelInboundHandler<Object> 
 
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
-        logger.error("Error when processing incoming data", cause);
-        ctx.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     private static class NettyHttpRecord implements Record<byte[]>, Serializable {
+
         private final Optional<String> key;
+
         private final byte[] value;
     }
 }

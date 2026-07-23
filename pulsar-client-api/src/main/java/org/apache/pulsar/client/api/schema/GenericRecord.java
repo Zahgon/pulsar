@@ -44,14 +44,8 @@ public interface GenericRecord extends GenericObject {
      */
     List<Field> getFields();
 
-    /**
-     * Retrieve the value of the provided <tt>field</tt>.
-     *
-     * @param field the field to retrieve the value
-     * @return the value object
-     */
     default Object getField(Field field) {
-        return getField(field.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -62,30 +56,13 @@ public interface GenericRecord extends GenericObject {
      */
     Object getField(String fieldName);
 
-    /**
-     * Return the schema tyoe.
-     *
-     * @return the schema type
-     * @throws UnsupportedOperationException if this feature is not implemented
-     * @see SchemaType#AVRO
-     * @see SchemaType#PROTOBUF_NATIVE
-     * @see SchemaType#JSON
-     */
     @Override
     default SchemaType getSchemaType() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the internal native representation of the Record,
-     * like a AVRO GenericRecord.
-     *
-     * @return the internal representation of the record
-     * @throws UnsupportedOperationException if the operation is not supported
-     */
     @Override
     default Object getNativeObject() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

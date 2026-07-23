@@ -37,175 +37,141 @@ import org.roaringbitmap.RoaringBitSet;
 public class RangeSetWrapper<T extends Comparable<T>> implements LongPairRangeSet<T> {
 
     private final LongPairRangeSet<T> rangeSet;
+
     private final LongPairConsumer<T> rangeConverter;
+
     private final boolean enableMultiEntry;
 
     /**
      * Record which Ledger is dirty.
      */
-    private final DefaultRangeSet<Long> dirtyLedgers = new LongPairRangeSet.DefaultRangeSet<>(
-            (LongPairConsumer<Long>) (key, value) -> key,
-            (RangeBoundConsumer<Long>) key -> new LongPair(key, 0));
+    private final DefaultRangeSet<Long> dirtyLedgers = new LongPairRangeSet.DefaultRangeSet<>((LongPairConsumer<Long>) (key, value) -> key, (RangeBoundConsumer<Long>) key -> new LongPair(key, 0));
 
-    public RangeSetWrapper(LongPairConsumer<T> rangeConverter,
-                           RangeBoundConsumer<T> rangeBoundConsumer,
-                           ManagedCursorImpl managedCursor) {
-        this(rangeConverter, rangeBoundConsumer, managedCursor.getConfig().isUnackedRangesOpenCacheSetEnabled(),
-                managedCursor.getConfig().isPersistentUnackedRangesWithMultipleEntriesEnabled());
+    public RangeSetWrapper(LongPairConsumer<T> rangeConverter, RangeBoundConsumer<T> rangeBoundConsumer, ManagedCursorImpl managedCursor) {
+        this(rangeConverter, rangeBoundConsumer, managedCursor.getConfig().isUnackedRangesOpenCacheSetEnabled(), managedCursor.getConfig().isPersistentUnackedRangesWithMultipleEntriesEnabled());
     }
 
-    public RangeSetWrapper(LongPairConsumer<T> rangeConverter,
-                           RangeBoundConsumer<T> rangeBoundConsumer,
-                           boolean unackedRangesOpenCacheSetEnabled,
-                           boolean persistentUnackedRangesWithMultipleEntriesEnabled) {
+    public RangeSetWrapper(LongPairConsumer<T> rangeConverter, RangeBoundConsumer<T> rangeBoundConsumer, boolean unackedRangesOpenCacheSetEnabled, boolean persistentUnackedRangesWithMultipleEntriesEnabled) {
         this.rangeConverter = rangeConverter;
-        this.rangeSet = unackedRangesOpenCacheSetEnabled
-                ? new OpenLongPairRangeSet<>(rangeConverter, RoaringBitSet::new)
-                : new LongPairRangeSet.DefaultRangeSet<>(rangeConverter, rangeBoundConsumer);
+        this.rangeSet = unackedRangesOpenCacheSetEnabled ? new OpenLongPairRangeSet<>(rangeConverter, RoaringBitSet::new) : new LongPairRangeSet.DefaultRangeSet<>(rangeConverter, rangeBoundConsumer);
         this.enableMultiEntry = persistentUnackedRangesWithMultipleEntriesEnabled;
     }
 
     @Override
     public void addOpenClosed(long lowerKey, long lowerValue, long upperKey, long upperValue) {
-        if (enableMultiEntry) {
-            dirtyLedgers.addOpenClosed(lowerKey, 0, upperKey, 0);
-        }
-        rangeSet.addOpenClosed(lowerKey, lowerValue, upperKey, upperValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean contains(long key, long value) {
-        return rangeSet.contains(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Range<T> rangeContaining(long key, long value) {
-        return rangeSet.rangeContaining(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeAtMost(long key, long value) {
-        if (enableMultiEntry) {
-            dirtyLedgers.removeAtMost(key, 0);
-        }
-        rangeSet.removeAtMost(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return rangeSet.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        rangeSet.clear();
-        dirtyLedgers.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Range<T> span() {
-        return rangeSet.span();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Collection<Range<T>> asRanges() {
-        Collection<Range<T>> collection = rangeSet.asRanges();
-        if (collection instanceof List) {
-            return collection;
-        }
-        return new ArrayList<>(collection);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void forEach(RangeProcessor<T> action) {
-        rangeSet.forEach(action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void forEach(RangeProcessor<T> action, LongPairConsumer<? extends T> consumer) {
-        rangeSet.forEach(action, consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void forEachRawRange(RawRangeProcessor action) {
-        rangeSet.forEachRawRange(action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return rangeSet.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Range<T> firstRange() {
-        return rangeSet.firstRange();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Range<T> lastRange() {
-        return rangeSet.lastRange();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<Long, long[]> toRanges(int maxRanges) {
-        return rangeSet.toRanges(maxRanges);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void build(Map<Long, long[]> internalRange) {
-        rangeSet.build(internalRange);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int cardinality(long lowerKey, long lowerValue, long upperKey, long upperValue) {
-        return rangeSet.cardinality(lowerKey, lowerValue, upperKey, upperValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void add(Range<LongPair> range) {
-        if (!(rangeSet instanceof OpenLongPairRangeSet)) {
-            throw new UnsupportedOperationException("Only ConcurrentOpenLongPairRangeSet support this method");
-        }
-        ((OpenLongPairRangeSet<T>) rangeSet).add(range);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void remove(Range<T> range) {
-        if (rangeSet instanceof OpenLongPairRangeSet) {
-            ((OpenLongPairRangeSet<T>) rangeSet).remove((Range<LongPair>) range);
-        } else {
-            ((DefaultRangeSet<T>) rangeSet).remove(range);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void resetDirtyKeys() {
-        dirtyLedgers.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isDirtyLedgers(long ledgerId) {
-        return dirtyLedgers.contains(ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return rangeSet.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return rangeSet.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof RangeSetWrapper)) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        @SuppressWarnings("rawtypes")
-        RangeSetWrapper set = (RangeSetWrapper) obj;
-        return this.rangeSet.equals(set.rangeSet);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

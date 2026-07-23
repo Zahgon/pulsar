@@ -27,11 +27,13 @@ import org.testng.ITestClass;
  * Cleanup Thread Local state attach to Netty's FastThreadLocal.
  */
 public class FastThreadLocalCleanupListener extends BetweenTestClassesListenerAdapter {
+
     private static final Logger LOG = LoggerFactory.getLogger(FastThreadLocalCleanupListener.class);
-    private static final boolean FAST_THREAD_LOCAL_CLEANUP_ENABLED =
-            Boolean.parseBoolean(System.getProperty("testFastThreadLocalCleanup", "true"));
-    private static final String FAST_THREAD_LOCAL_CLEANUP_PACKAGE =
-            System.getProperty("testFastThreadLocalCleanupPackage", "org.apache.pulsar");
+
+    private static final boolean FAST_THREAD_LOCAL_CLEANUP_ENABLED = Boolean.parseBoolean(System.getProperty("testFastThreadLocalCleanup", "true"));
+
+    private static final String FAST_THREAD_LOCAL_CLEANUP_PACKAGE = System.getProperty("testFastThreadLocalCleanupPackage", "org.apache.pulsar");
+
     private static final FastThreadLocalStateCleaner CLEANER = new FastThreadLocalStateCleaner(object -> {
         if ("*".equals(FAST_THREAD_LOCAL_CLEANUP_PACKAGE)) {
             return true;
@@ -42,8 +44,7 @@ public class FastThreadLocalCleanupListener extends BetweenTestClassesListenerAd
         }
         Package pkg = clazz.getPackage();
         if (pkg != null && pkg.getName() != null) {
-            return pkg.getName()
-                    .startsWith(FAST_THREAD_LOCAL_CLEANUP_PACKAGE);
+            return pkg.getName().startsWith(FAST_THREAD_LOCAL_CLEANUP_PACKAGE);
         } else {
             return false;
         }
@@ -51,13 +52,6 @@ public class FastThreadLocalCleanupListener extends BetweenTestClassesListenerAd
 
     @Override
     protected void onBetweenTestClasses(List<ITestClass> testClasses) {
-        if (FAST_THREAD_LOCAL_CLEANUP_ENABLED && FastThreadLocalStateCleaner.isEnabled()) {
-            LOG.info("Cleaning up FastThreadLocal thread local state.");
-            CLEANER.cleanupAllFastThreadLocals((thread, value) -> {
-                LOG.info("Cleaning FastThreadLocal state for thread {}, instance of class {}, value is {}", thread,
-                        value.getClass().getName(), value);
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

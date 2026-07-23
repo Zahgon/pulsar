@@ -70,150 +70,153 @@ public class PulsarStandalone implements AutoCloseable {
 
     // This is used from Pulsar 2.11 on, with new default settings
     BKCluster bkCluster;
+
     MetadataStoreExtended metadataStore;
 
     ServiceConfiguration config;
+
     WorkerService fnWorkerService;
+
     WorkerConfig workerConfig;
 
     public void setBroker(PulsarService broker) {
-        this.broker = broker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBkEnsemble(LocalBookkeeperEnsemble bkEnsemble) {
-        this.bkEnsemble = bkEnsemble;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBkPort(int bkPort) {
-        this.bkPort = bkPort;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBkDir(String bkDir) {
-        this.bkDir = bkDir;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAdvertisedAddress(String advertisedAddress) {
-        this.advertisedAddress = advertisedAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setConfig(ServiceConfiguration config) {
-        this.config = config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFnWorkerService(WorkerService fnWorkerService) {
-        this.fnWorkerService = fnWorkerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setConfigFile(String configFile) {
-        this.configFile = configFile;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setWipeData(boolean wipeData) {
-        this.wipeData = wipeData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNumOfBk(int numOfBk) {
-        this.numOfBk = numOfBk;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setZkPort(int zkPort) {
-        this.zkPort = zkPort;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setZkDir(String zkDir) {
-        this.zkDir = zkDir;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNoBroker(boolean noBroker) {
-        this.noBroker = noBroker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOnlyBroker(boolean onlyBroker) {
-        this.onlyBroker = onlyBroker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNoFunctionsWorker(boolean noFunctionsWorker) {
-        this.noFunctionsWorker = noFunctionsWorker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFnWorkerConfigFile(String fnWorkerConfigFile) {
-        this.fnWorkerConfigFile = fnWorkerConfigFile;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNoStreamStorage(boolean noStreamStorage) {
-        this.noStreamStorage = noStreamStorage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setStreamStoragePort(int streamStoragePort) {
-        this.streamStoragePort = streamStoragePort;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setHelp(boolean help) {
-        this.help = help;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ServiceConfiguration getConfig() {
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getConfigFile() {
-        return configFile;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isWipeData() {
-        return wipeData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumOfBk() {
-        return numOfBk;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getZkPort() {
-        return zkPort;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getBkPort() {
-        return bkPort;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getZkDir() {
-        return zkDir;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBkDir() {
-        return bkDir;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isNoBroker() {
-        return noBroker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isOnlyBroker() {
-        return onlyBroker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isNoFunctionsWorker() {
-        return noFunctionsWorker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getFnWorkerConfigFile() {
-        return fnWorkerConfigFile;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isNoStreamStorage() {
-        return noStreamStorage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getStreamStoragePort() {
-        return streamStoragePort;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getAdvertisedAddress() {
-        return advertisedAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isHelp() {
-        return help;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Option(names = { "-c", "--config" }, description = "Configuration file path")
@@ -225,24 +228,19 @@ public class PulsarStandalone implements AutoCloseable {
     @Option(names = { "--num-bookies" }, description = "Number of local Bookies")
     private int numOfBk = 1;
 
-    @Option(names = { "--metadata-dir" },
-            description = "Directory for storing metadata")
+    @Option(names = { "--metadata-dir" }, description = "Directory for storing metadata")
     private String metadataDir = "data/metadata";
 
-    @Option(names = { "--metadata-url" },
-            description = "Metadata store url")
+    @Option(names = { "--metadata-url" }, description = "Metadata store url")
     private String metadataStoreUrl = "";
 
-    @Option(names = {"--zookeeper-port"}, description = "Local zookeeper's port",
-            hidden = true)
+    @Option(names = { "--zookeeper-port" }, description = "Local zookeeper's port", hidden = true)
     private int zkPort = 2181;
 
     @Option(names = { "--bookkeeper-port" }, description = "Local bookies base port")
     private int bkPort = 3181;
 
-    @Option(names = { "--zookeeper-dir" },
-            description = "Local zooKeeper's data directory",
-            hidden = true)
+    @Option(names = { "--zookeeper-dir" }, description = "Local zooKeeper's data directory", hidden = true)
     private String zkDir = "data/standalone/zookeeper";
 
     @Option(names = { "--bookkeeper-dir" }, description = "Local bookies base data directory")
@@ -254,13 +252,13 @@ public class PulsarStandalone implements AutoCloseable {
     @Option(names = { "--only-broker" }, description = "Only start Pulsar broker service (no ZK, BK)")
     private boolean onlyBroker = false;
 
-    @Option(names = {"-nfw", "--no-functions-worker"}, description = "Run functions worker with Broker")
+    @Option(names = { "-nfw", "--no-functions-worker" }, description = "Run functions worker with Broker")
     private boolean noFunctionsWorker = false;
 
-    @Option(names = {"-fwc", "--functions-worker-conf"}, description = "Configuration file for Functions Worker")
+    @Option(names = { "-fwc", "--functions-worker-conf" }, description = "Configuration file for Functions Worker")
     private String fnWorkerConfigFile = "conf/functions_worker.yml";
 
-    @Option(names = {"-nss", "--no-stream-storage"}, description = "Disable stream storage")
+    @Option(names = { "-nss", "--no-stream-storage" }, description = "Disable stream storage")
     private boolean noStreamStorage = false;
 
     @Option(names = { "--stream-storage-port" }, description = "Local bookies stream storage port")
@@ -275,103 +273,7 @@ public class PulsarStandalone implements AutoCloseable {
     private boolean usingNewDefaultsPIP117;
 
     public void start() throws Exception {
-        if (config == null) {
-            log.error("Failed to load configuration");
-            System.exit(1);
-        }
-
-        String forceUseZookeeperEnv = System.getenv(PULSAR_STANDALONE_USE_ZOOKEEPER);
-
-        // Allow forcing to use ZK mode via an env variable. eg:
-        // PULSAR_STANDALONE_USE_ZOOKEEPER=1
-        if (StringUtils.equalsAnyIgnoreCase(forceUseZookeeperEnv, "1", "true")) {
-            usingNewDefaultsPIP117 = false;
-            log.info("Forcing to chose ZooKeeper metadata through environment variable");
-        } else if (Paths.get(zkDir).toFile().exists()) {
-            log.info("Found existing ZooKeeper metadata. Continuing with ZooKeeper");
-            usingNewDefaultsPIP117 = false;
-        } else {
-            // There's no existing ZK data directory, or we're already using RocksDB for metadata
-            usingNewDefaultsPIP117 = true;
-        }
-
-        log.debug("--- setup PulsarStandaloneStarter ---");
-
-        if (!this.isOnlyBroker()) {
-            if (usingNewDefaultsPIP117) {
-                startBookieWithMetadataStore();
-            } else {
-                startBookieWithZookeeper();
-            }
-        }
-
-        if (this.isNoBroker()) {
-            return;
-        }
-
-        // initialize the functions worker
-        if (!this.isNoFunctionsWorker()) {
-            final String filepath = Path.of(getFnWorkerConfigFile()).toAbsolutePath().normalize().toString();
-            workerConfig = PulsarService.initializeWorkerConfigFromBrokerConfig(config, filepath);
-            if (usingNewDefaultsPIP117) {
-                workerConfig.setStateStorageProviderImplementation(
-                        PulsarMetadataStateStoreProviderImpl.class.getName());
-
-                config.setEnablePackagesManagement(true);
-                config.setFunctionsWorkerEnablePackageManagement(true);
-                workerConfig.setFunctionsWorkerEnablePackageManagement(true);
-                config.setPackagesManagementStorageProvider(FileSystemPackagesStorageProvider.class.getName());
-            } else {
-                // worker talks to local broker
-                if (this.isNoStreamStorage()) {
-                    // only set the state storage service url when state is enabled.
-                    workerConfig.setStateStorageServiceUrl(null);
-                } else if (workerConfig.getStateStorageServiceUrl() == null) {
-                    workerConfig.setStateStorageServiceUrl("bk://127.0.0.1:" + this.getStreamStoragePort());
-                }
-            }
-            fnWorkerService = WorkerServiceLoader.load(workerConfig);
-        } else {
-            workerConfig = new WorkerConfig();
-        }
-
-        config.setRunningStandalone(true);
-
-        if (!usingNewDefaultsPIP117) {
-            final String metadataStoreUrl =
-                    ZKMetadataStore.ZK_SCHEME_IDENTIFIER + "localhost:" + this.getZkPort();
-            config.setMetadataStoreUrl(metadataStoreUrl);
-            config.setConfigurationMetadataStoreUrl(metadataStoreUrl);
-            config.getProperties().setProperty("metadataStoreUrl", metadataStoreUrl);
-            config.getProperties().setProperty("configurationMetadataStoreUrl", metadataStoreUrl);
-        }
-
-        // Start Broker
-        broker = new PulsarService(config,
-                workerConfig,
-                Optional.ofNullable(fnWorkerService),
-                PulsarStandalone::processTerminator);
-        broker.start();
-
-        final String cluster = config.getClusterName();
-
-        //create default namespace
-        createNameSpace(cluster, TopicName.PUBLIC_TENANT,
-                NamespaceName.get(TopicName.PUBLIC_TENANT, TopicName.DEFAULT_NAMESPACE));
-        //create pulsar system namespace
-        createNameSpace(cluster, SYSTEM_NAMESPACE.getTenant(), SYSTEM_NAMESPACE);
-        if (config.isTransactionCoordinatorEnabled()) {
-            NamespaceResources.PartitionedTopicResources partitionedTopicResources =
-                    broker.getPulsarResources().getNamespaceResources().getPartitionedTopicResources();
-            Optional<PartitionedTopicMetadata> getResult =
-                    partitionedTopicResources.getPartitionedTopicMetadataAsync(TRANSACTION_COORDINATOR_ASSIGN).get();
-            if (!getResult.isPresent()) {
-                partitionedTopicResources.createPartitionedTopic(TRANSACTION_COORDINATOR_ASSIGN,
-                        new PartitionedTopicMetadata(1));
-            }
-        }
-
-        log.debug("--- setup completed ---");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void createNameSpace(String cluster, String publicTenant, NamespaceName ns) throws Exception {
@@ -379,19 +281,11 @@ public class PulsarStandalone implements AutoCloseable {
         try {
             final List<String> clusters = admin.clusters().getClusters();
             if (!clusters.contains(cluster)) {
-                admin.clusters().createCluster(cluster, ClusterData.builder()
-                        .serviceUrl(broker.getWebServiceAddress())
-                        .serviceUrlTls(broker.getWebServiceAddressTls())
-                        .brokerServiceUrl(broker.getBrokerServiceUrl())
-                        .brokerServiceUrlTls(broker.getBrokerServiceUrlTls())
-                        .build());
+                admin.clusters().createCluster(cluster, ClusterData.builder().serviceUrl(broker.getWebServiceAddress()).serviceUrlTls(broker.getWebServiceAddressTls()).brokerServiceUrl(broker.getBrokerServiceUrl()).brokerServiceUrlTls(broker.getBrokerServiceUrlTls()).build());
             }
             final List<String> tenants = admin.tenants().getTenants();
             if (!tenants.contains(publicTenant)) {
-                admin.tenants().createTenant(publicTenant, TenantInfo.builder()
-                        .adminRoles(Sets.newHashSet(config.getSuperUserRoles()))
-                        .allowedClusters(Sets.newHashSet(cluster))
-                        .build());
+                admin.tenants().createTenant(publicTenant, TenantInfo.builder().adminRoles(Sets.newHashSet(config.getSuperUserRoles())).allowedClusters(Sets.newHashSet(cluster)).build());
             }
             final List<String> namespaces = admin.namespaces().getNamespaces(publicTenant);
             if (!namespaces.contains(ns.toString())) {
@@ -402,75 +296,18 @@ public class PulsarStandalone implements AutoCloseable {
         }
     }
 
-    /** This method gets a builder to build an embedded pulsar instance
-     * i.e.
-     * <pre>
-     * <code>
-     * PulsarStandalone pulsarStandalone = PulsarStandalone.builder().build();
-     * pulsarStandalone.start();
-     * pulsarStandalone.stop();
-     * </code>
-     * </pre>
-     * @return PulsarStandaloneBuilder instance
-     */
-    public static PulsarStandaloneBuilder builder(){
-        return PulsarStandaloneBuilder.instance();
+    public static PulsarStandaloneBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        try {
-            if (fnWorkerService != null) {
-                fnWorkerService.stop();
-                fnWorkerService = null;
-            }
-
-            if (broker != null) {
-                broker.close();
-                broker = null;
-            }
-
-            if (bkCluster != null) {
-                bkCluster.close();
-                bkCluster = null;
-            }
-
-            if (bkEnsemble != null) {
-                bkEnsemble.stop();
-                bkEnsemble = null;
-            }
-        } catch (Exception e) {
-            log.error("Shutdown failed: {}", e.getMessage(), e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void startBookieWithMetadataStore() throws Exception {
-        if (StringUtils.isBlank(metadataStoreUrl)){
-            log.info("Starting BK with RocksDb metadata store");
-            Path metadataDirPath = Paths.get(metadataDir);
-            metadataStoreUrl = "rocksdb://" + metadataDirPath.toAbsolutePath();
-            if (wipeData && Files.exists(metadataDirPath)) {
-                log.info("Wiping RocksDb metadata store at {}", metadataStoreUrl);
-                cleanDirectory(metadataDirPath.toFile());
-            }
-        } else {
-            log.info("Starting BK with metadata store: {}", metadataStoreUrl);
-        }
-
-        ServerConfiguration bkServerConf = new ServerConfiguration();
-        bkServerConf.loadConf(new File(configFile).toURI().toURL());
-        calculateCacheSize(bkServerConf);
-        bkCluster = BKCluster.builder()
-                .baseServerConfiguration(bkServerConf)
-                .metadataServiceUri(metadataStoreUrl)
-                .bkPort(bkPort)
-                .numBookies(numOfBk)
-                .dataDir(bkDir)
-                .clearOldData(wipeData)
-                .build();
-        config.setBookkeeperNumberOfChannelsPerBookie(1);
-        config.setMetadataStoreUrl(metadataStoreUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void startBookieWithZookeeper() throws Exception {
@@ -479,9 +316,7 @@ public class PulsarStandalone implements AutoCloseable {
         bkServerConf.loadConf(new File(configFile).toURI().toURL());
         calculateCacheSize(bkServerConf);
         // Start LocalBookKeeper
-        bkEnsemble = new LocalBookkeeperEnsemble(
-                this.getNumOfBk(), this.getZkPort(), this.getBkPort(), this.getStreamStoragePort(), this.getZkDir(),
-                this.getBkDir(), this.isWipeData(), "127.0.0.1");
+        bkEnsemble = new LocalBookkeeperEnsemble(this.getNumOfBk(), this.getZkPort(), this.getBkPort(), this.getStreamStoragePort(), this.getZkDir(), this.getBkDir(), this.isWipeData(), "127.0.0.1");
         bkEnsemble.startStandalone(bkServerConf, !this.isNoStreamStorage());
         config.setMetadataStoreUrl("zk:127.0.0.1:" + zkPort);
     }
@@ -508,10 +343,10 @@ public class PulsarStandalone implements AutoCloseable {
     }
 
     public String getBrokerServiceUrl() {
-        return broker.getBrokerServiceUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getWebServiceUrl() {
-        return broker.getWebServiceAddress();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -33,21 +33,16 @@ import org.apache.pulsar.common.policies.data.impl.DispatchRateImpl;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SubscriptionPolicies implements Cloneable {
+
     private DispatchRateImpl dispatchRate;
 
-    /**
-     * Check if this SubscriptionPolicies is empty. Empty SubscriptionPolicies can be auto removed from TopicPolicies.
-     * @return true if this SubscriptionPolicies is empty.
-     */
     public boolean checkEmpty() {
-        return dispatchRate == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
     @Override
     protected SubscriptionPolicies clone() {
-        SubscriptionPolicies cloned = SubscriptionPolicies.class.cast(super.clone());
-        cloned.dispatchRate = dispatchRate != null ? dispatchRate.clone() : null;
-        return cloned;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -27,48 +27,16 @@ import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.util.IncludeExclude;
 
 public class GzipHandlerUtil {
+
     public static Handler wrapWithGzipHandler(Handler innerHandler, List<String> gzipCompressionExcludedPaths) {
-        Handler wrappedHandler;
-        if (isGzipCompressionCompletelyDisabled(gzipCompressionExcludedPaths)) {
-            // no need to add GZIP handler if it's disabled by setting the excluded path to "^.*" or "^.*$"
-            wrappedHandler = innerHandler;
-        } else {
-            // add GZIP handler which is active when the request contains "Accept-Encoding: gzip" header
-            CompressionHandler gzipHandler = new CompressionHandler();
-            gzipHandler.putCompression(new GzipCompression());
-            gzipHandler.setHandler(innerHandler);
-            if (gzipCompressionExcludedPaths != null && gzipCompressionExcludedPaths.size() > 0) {
-                CompressionConfig.Builder compressConfigBuilder = CompressionConfig.builder().defaults();
-                gzipCompressionExcludedPaths.forEach(compressConfigBuilder::compressExcludePath);
-                gzipHandler.putConfiguration("/", compressConfigBuilder.build());
-            }
-            wrappedHandler = gzipHandler;
-        }
-        return wrappedHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isGzipCompressionCompletelyDisabled(List<String> gzipCompressionExcludedPaths) {
-        return gzipCompressionExcludedPaths != null && gzipCompressionExcludedPaths.size() == 1
-                && (gzipCompressionExcludedPaths.get(0).equals("^.*")
-                || gzipCompressionExcludedPaths.get(0).equals("^.*$"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if GZIP compression is enabled for the given endpoint.
-     * @param gzipCompressionExcludedPaths list of paths that should not be compressed
-     * @param endpoint the endpoint to check
-     * @return true if GZIP compression is enabled for the endpoint, false otherwise
-     */
-    public static boolean isGzipCompressionEnabledForEndpoint(List<String> gzipCompressionExcludedPaths,
-                                                              String endpoint) {
-        if (gzipCompressionExcludedPaths == null || gzipCompressionExcludedPaths.isEmpty()) {
-            return true;
-        }
-        if (isGzipCompressionCompletelyDisabled(gzipCompressionExcludedPaths)) {
-            return false;
-        }
-        IncludeExclude<String> paths = new IncludeExclude<>(PathSpecSet.class);
-        paths.exclude(gzipCompressionExcludedPaths.toArray(new String[0]));
-        return paths.test(endpoint);
+    public static boolean isGzipCompressionEnabledForEndpoint(List<String> gzipCompressionExcludedPaths, String endpoint) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

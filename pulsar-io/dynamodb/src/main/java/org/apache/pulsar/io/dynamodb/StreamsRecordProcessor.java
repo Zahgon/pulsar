@@ -32,16 +32,21 @@ import java.util.concurrent.LinkedBlockingQueue;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-// This is a direct adaptation of the kinesis record processor for kcl v1; no dynamo-specific logic
-public class StreamsRecordProcessor implements IRecordProcessor {
+public class // This is a direct adaptation of the kinesis record processor for kcl v1; no dynamo-specific logic
+StreamsRecordProcessor implements IRecordProcessor {
 
     private final int numRetries;
+
     private final long checkpointInterval;
+
     private final long backoffTime;
 
     private final LinkedBlockingQueue<StreamsRecord> queue;
+
     private long nextCheckpointTimeInNanos;
+
     private String kinesisShardId;
+
     public StreamsRecordProcessor(LinkedBlockingQueue<StreamsRecord> queue, DynamoDBSourceConfig config) {
         this.queue = queue;
         this.checkpointInterval = config.getCheckpointInterval();
@@ -69,7 +74,6 @@ public class StreamsRecordProcessor implements IRecordProcessor {
                     break;
                 }
             }
-
             try {
                 Thread.sleep(backoffTime);
             } catch (InterruptedException e) {
@@ -80,32 +84,16 @@ public class StreamsRecordProcessor implements IRecordProcessor {
 
     @Override
     public void initialize(InitializationInput initializationInput) {
-        kinesisShardId = initializationInput.getShardId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void processRecords(ProcessRecordsInput processRecordsInput) {
-
-        log.debug("Processing {} records from {}", processRecordsInput.getRecords().size(), kinesisShardId);
-
-        for (Record record : processRecordsInput.getRecords()) {
-            try {
-                queue.put(new StreamsRecord(record));
-            } catch (InterruptedException e) {
-                log.warn("unable to create KinesisRecord ", e);
-            }
-        }
-
-        // Checkpoint once every checkpoint interval.
-        if (System.nanoTime() > nextCheckpointTimeInNanos) {
-            checkpoint(processRecordsInput.getCheckpointer());
-            nextCheckpointTimeInNanos = System.nanoTime() + checkpointInterval;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown(ShutdownInput shutdownInput) {
-        log.info("Shutting down record processor for shard: {}", kinesisShardId);
-        checkpoint(shutdownInput.getCheckpointer());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

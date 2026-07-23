@@ -33,61 +33,57 @@ import org.apache.pulsar.common.policies.data.DispatchRate;
 public final class DispatchRateImpl implements DispatchRate, Cloneable {
 
     private int dispatchThrottlingRateInMsg;
+
     private long dispatchThrottlingRateInByte;
+
     private boolean relativeToPublishRate;
+
     private int ratePeriodInSecond;
 
     @SneakyThrows
     @Override
     public DispatchRateImpl clone() {
-        return DispatchRateImpl.class.cast(super.clone());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DispatchRateImplBuilder builder() {
-        return new DispatchRateImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DispatchRateImpl normalize(DispatchRateImpl dispatchRate) {
-        if (dispatchRate != null
-            && (dispatchRate.getDispatchThrottlingRateInMsg() > 0
-            || dispatchRate.getDispatchThrottlingRateInByte() > 0)) {
-            return dispatchRate;
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class DispatchRateImplBuilder implements DispatchRate.Builder {
 
         private int dispatchThrottlingRateInMsg = -1;
+
         private long dispatchThrottlingRateInByte = -1;
-        private boolean relativeToPublishRate = false; /* throttles dispatch relatively publish-rate */
-        private int ratePeriodInSecond = 1; /* by default dispatch-rate will be calculate per 1 second */
 
+        private boolean relativeToPublishRate = false;
 
+        /* throttles dispatch relatively publish-rate */
+        private int ratePeriodInSecond = 1;
+
+        /* by default dispatch-rate will be calculate per 1 second */
         public DispatchRateImplBuilder dispatchThrottlingRateInMsg(int dispatchThrottlingRateInMsg) {
-            this.dispatchThrottlingRateInMsg = dispatchThrottlingRateInMsg;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public DispatchRateImplBuilder dispatchThrottlingRateInByte(long dispatchThrottlingRateInByte) {
-            this.dispatchThrottlingRateInByte = dispatchThrottlingRateInByte;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public DispatchRateImplBuilder relativeToPublishRate(boolean relativeToPublishRate) {
-            this.relativeToPublishRate = relativeToPublishRate;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public DispatchRateImplBuilder ratePeriodInSecond(int ratePeriodInSecond) {
-            this.ratePeriodInSecond = ratePeriodInSecond;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public DispatchRateImpl build() {
-            return new DispatchRateImpl(dispatchThrottlingRateInMsg, dispatchThrottlingRateInByte,
-                    relativeToPublishRate, ratePeriodInSecond);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

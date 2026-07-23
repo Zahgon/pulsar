@@ -52,6 +52,7 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 public interface TopicCompactionStrategy<T> {
 
     String TABLE_VIEW_TAG = "table-view";
+
     Map<String, TopicCompactionStrategy> INSTANCES = new ConcurrentHashMap<>();
 
     /**
@@ -59,6 +60,7 @@ public interface TopicCompactionStrategy<T> {
      * @return
      */
     Schema<T> getSchema();
+
     /**
      * Tests if the compaction needs to keep the left(previous message)
      * compared to the right(current message) for the same key.
@@ -70,26 +72,14 @@ public interface TopicCompactionStrategy<T> {
     boolean shouldKeepLeft(T prev, T cur);
 
     default void handleSkippedMessage(String key, T cur) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     static TopicCompactionStrategy load(String tag, String topicCompactionStrategyClassName) {
-        if (topicCompactionStrategyClassName == null) {
-            return null;
-        }
-
-        try {
-            Class<?> clazz = Class.forName(topicCompactionStrategyClassName);
-            TopicCompactionStrategy instance = (TopicCompactionStrategy) clazz.getDeclaredConstructor().newInstance();
-            INSTANCES.put(tag, instance);
-            return instance;
-        } catch (Exception e) {
-            throw new IllegalArgumentException(
-                    "Error when loading topic compaction strategy: " + topicCompactionStrategyClassName, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static TopicCompactionStrategy getInstance(String tag) {
-        return INSTANCES.get(tag);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

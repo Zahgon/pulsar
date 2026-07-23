@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.client.impl.metrics;
 
 import com.google.common.collect.Lists;
@@ -32,28 +31,13 @@ import org.apache.pulsar.common.naming.TopicName;
 public class MetricsUtil {
 
     // By default, advice to use namespace level aggregation only
-    private static final List<AttributeKey<String>> DEFAULT_AGGREGATION_LABELS = Lists.newArrayList(
-            AttributeKey.stringKey("pulsar.tenant"),
-            AttributeKey.stringKey("pulsar.namespace")
-    );
+    private static final List<AttributeKey<String>> DEFAULT_AGGREGATION_LABELS = Lists.newArrayList(AttributeKey.stringKey("pulsar.tenant"), AttributeKey.stringKey("pulsar.namespace"));
 
     static List<AttributeKey<?>> getDefaultAggregationLabels(Attributes attrs) {
-        List<AttributeKey<?>> res = new ArrayList<>();
-        res.addAll(DEFAULT_AGGREGATION_LABELS);
-        res.addAll(attrs.asMap().keySet());
-        return res;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static Attributes getTopicAttributes(String topic, Attributes baseAttributes) {
-        TopicName tn = TopicName.get(topic);
-
-        AttributesBuilder ab = baseAttributes.toBuilder();
-        if (tn.isPartitioned()) {
-            ab.put("pulsar.partition", tn.getPartitionIndex());
-        }
-        ab.put("pulsar.topic", tn.getPartitionedTopicName());
-        ab.put("pulsar.namespace", tn.getNamespace());
-        ab.put("pulsar.tenant", tn.getTenant());
-        return ab.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

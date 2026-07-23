@@ -47,24 +47,33 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class FileStoreBackedReadHandleImpl implements ReadHandle {
+
     private static final Logger log = LoggerFactory.getLogger(FileStoreBackedReadHandleImpl.class);
+
     private final ExecutorService executor;
+
     private final MapFile.Reader reader;
+
     private final long ledgerId;
+
     private final LedgerMetadata ledgerMetadata;
+
     private final LedgerOffloaderStats offloaderStats;
+
     private final String managedLedgerName;
+
     private final String topicName;
+
     enum State {
-        Opened,
-        Closed
+
+        Opened, Closed
     }
+
     private volatile State state;
+
     private final AtomicReference<CompletableFuture<Void>> closeFuture = new AtomicReference<>();
 
-    private FileStoreBackedReadHandleImpl(ExecutorService executor, MapFile.Reader reader, long ledgerId,
-                                          LedgerOffloaderStats offloaderStats,
-                                          String managedLedgerName) throws IOException {
+    private FileStoreBackedReadHandleImpl(ExecutorService executor, MapFile.Reader reader, long ledgerId, LedgerOffloaderStats offloaderStats, String managedLedgerName) throws IOException {
         this.ledgerId = ledgerId;
         this.executor = executor;
         this.reader = reader;
@@ -77,145 +86,71 @@ public class FileStoreBackedReadHandleImpl implements ReadHandle {
             key.set(FileSystemManagedLedgerOffloader.METADATA_KEY_INDEX);
             long startReadIndexTime = System.nanoTime();
             reader.get(key, value);
-            offloaderStats.recordReadOffloadIndexLatency(topicName,
-                    System.nanoTime() - startReadIndexTime, TimeUnit.NANOSECONDS);
+            offloaderStats.recordReadOffloadIndexLatency(topicName, System.nanoTime() - startReadIndexTime, TimeUnit.NANOSECONDS);
             this.ledgerMetadata = parseLedgerMetadata(ledgerId, value.copyBytes());
             state = State.Opened;
         } catch (IOException e) {
-            log.error("Fail to read LedgerMetadata for ledgerId {}",
-                    ledgerId);
+            log.error("Fail to read LedgerMetadata for ledgerId {}", ledgerId);
             throw new IOException("Fail to read LedgerMetadata for ledgerId " + key.get());
         }
     }
 
     @Override
     public long getId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerMetadata getLedgerMetadata() {
-        return ledgerMetadata;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        if (closeFuture.get() != null || !closeFuture.compareAndSet(null, new CompletableFuture<>())) {
-            return closeFuture.get();
-        }
-
-        CompletableFuture<Void> promise = closeFuture.get();
-        executor.execute(() -> {
-            try {
-                reader.close();
-                state = State.Closed;
-                promise.complete(null);
-            } catch (IOException t) {
-                promise.completeExceptionally(t);
-            }
-        });
-        return promise;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<LedgerEntries> readAsync(long firstEntry, long lastEntry) {
-        if (log.isDebugEnabled()) {
-            log.debug("Ledger {}: reading {} - {}", getId(), firstEntry, lastEntry);
-        }
-        CompletableFuture<LedgerEntries> promise = new CompletableFuture<>();
-        executor.execute(() -> {
-            if (state == State.Closed) {
-                log.warn("Reading a closed read handler. Ledger ID: {}, Read range: {}-{}",
-                        ledgerId, firstEntry, lastEntry);
-                promise.completeExceptionally(new ManagedLedgerException.OffloadReadHandleClosedException());
-                return;
-            }
-            if (firstEntry > lastEntry
-                    || firstEntry < 0
-                    || lastEntry > getLastAddConfirmed()) {
-                promise.completeExceptionally(new BKException.BKIncorrectParameterException());
-                return;
-            }
-            long entriesToRead = (lastEntry - firstEntry) + 1;
-            List<LedgerEntry> entries = new ArrayList<LedgerEntry>();
-            long nextExpectedId = firstEntry;
-            LongWritable key = new LongWritable();
-            BytesWritable value = new BytesWritable();
-            try {
-                key.set(nextExpectedId - 1);
-                reader.seek(key);
-                while (entriesToRead > 0) {
-                    long startReadTime = System.nanoTime();
-                    reader.next(key, value);
-                    this.offloaderStats.recordReadOffloadDataLatency(topicName,
-                            System.nanoTime() - startReadTime, TimeUnit.NANOSECONDS);
-                    int length = value.getLength();
-                    long entryId = key.get();
-                    if (entryId == nextExpectedId) {
-                        ByteBuf buf = PulsarByteBufAllocator.DEFAULT.buffer(length, length);
-                        entries.add(LedgerEntryImpl.create(ledgerId, entryId, length, buf));
-                        buf.writeBytes(value.copyBytes());
-                        entriesToRead--;
-                        nextExpectedId++;
-                        this.offloaderStats.recordReadOffloadBytes(topicName, length);
-                    } else if (entryId > lastEntry) {
-                        log.info("Expected to read {}, but read {}, which is greater than last entry {}",
-                                nextExpectedId, entryId, lastEntry);
-                        throw new BKException.BKUnexpectedConditionException();
-                    }
-                }
-                promise.complete(LedgerEntriesImpl.create(entries));
-            } catch (Throwable t) {
-                this.offloaderStats.recordReadOffloadError(topicName);
-                promise.completeExceptionally(t);
-                entries.forEach(LedgerEntry::close);
-            }
-        });
-        return promise;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<LedgerEntries> readUnconfirmedAsync(long firstEntry, long lastEntry) {
-        return readAsync(firstEntry, lastEntry);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> readLastAddConfirmedAsync() {
-        return CompletableFuture.completedFuture(getLastAddConfirmed());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> tryReadLastAddConfirmedAsync() {
-        return CompletableFuture.completedFuture(getLastAddConfirmed());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLastAddConfirmed() {
-        return getLedgerMetadata().getLastEntryId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLength() {
-        return getLedgerMetadata().getLength();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isClosed() {
-        return getLedgerMetadata().isClosed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<LastConfirmedAndEntry> readLastAddConfirmedAndEntryAsync(long entryId,
-                                                                                      long timeOutInMillis,
-                                                                                      boolean parallel) {
-        CompletableFuture<LastConfirmedAndEntry> promise = new CompletableFuture<>();
-        promise.completeExceptionally(new UnsupportedOperationException());
-        return promise;
+    public CompletableFuture<LastConfirmedAndEntry> readLastAddConfirmedAndEntryAsync(long entryId, long timeOutInMillis, boolean parallel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static ReadHandle open(ScheduledExecutorService executor, MapFile.Reader reader, long ledgerId,
-                                  LedgerOffloaderStats offloaderStats, String managedLedgerName) throws IOException {
-        return new FileStoreBackedReadHandleImpl(executor, reader, ledgerId, offloaderStats, managedLedgerName);
+    public static ReadHandle open(ScheduledExecutorService executor, MapFile.Reader reader, long ledgerId, LedgerOffloaderStats offloaderStats, String managedLedgerName) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

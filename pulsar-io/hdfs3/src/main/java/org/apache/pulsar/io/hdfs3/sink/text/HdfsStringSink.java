@@ -26,9 +26,9 @@ import org.apache.pulsar.io.core.Sink;
  * A Simple Sink class for Hdfs Text File.
  */
 public class HdfsStringSink extends HdfsAbstractTextFileSink<String, String> implements Sink<String> {
+
     @Override
     public KeyValue<String, String> extractKeyValue(Record<String> record) {
-       String key = record.getKey().orElseGet(() -> record.getValue());
-       return new KeyValue<>(key, record.getValue());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

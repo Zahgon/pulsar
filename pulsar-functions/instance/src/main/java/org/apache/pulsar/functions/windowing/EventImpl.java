@@ -25,8 +25,11 @@ import org.apache.pulsar.functions.api.Record;
 @ToString
 @EqualsAndHashCode
 public class EventImpl<T> implements Event<T> {
+
     private final Record<?> record;
+
     private final T event;
+
     private final long ts;
 
     EventImpl(T event, long ts, Record<?> record) {
@@ -37,21 +40,21 @@ public class EventImpl<T> implements Event<T> {
 
     @Override
     public long getTimestamp() {
-        return ts;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() {
-        return event;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isWatermark() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Record<?> getRecord() {
-        return record;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

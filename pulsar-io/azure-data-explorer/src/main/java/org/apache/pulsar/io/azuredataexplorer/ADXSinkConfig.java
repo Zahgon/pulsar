@@ -31,7 +31,6 @@ import org.apache.pulsar.io.common.IOConfigUtils;
 import org.apache.pulsar.io.core.SinkContext;
 import org.apache.pulsar.io.core.annotations.FieldDoc;
 
-
 @Data
 @Accessors(chain = true)
 public class ADXSinkConfig implements Serializable {
@@ -54,9 +53,7 @@ public class ADXSinkConfig implements Serializable {
     @FieldDoc(defaultValue = "", help = "The tenant Id for authentication")
     private String tenantId;
 
-    @FieldDoc(defaultValue = "", help = "The Managed Identity credential for authentication."
-            + " Set this with clientId in case of User assigned MI."
-            + " and 'system' in case of System assigned managed identity")
+    @FieldDoc(defaultValue = "", help = "The Managed Identity credential for authentication." + " Set this with clientId in case of User assigned MI." + " and 'system' in case of System assigned managed identity")
     private String managedIdentityId;
 
     @FieldDoc(defaultValue = "", help = "The mapping reference for ingestion")
@@ -65,41 +62,30 @@ public class ADXSinkConfig implements Serializable {
     @FieldDoc(defaultValue = "", help = "The type of mapping reference provided")
     private String mappingRefType;
 
-    @FieldDoc(defaultValue = "false", help = "Denotes if flush should happen immediately without aggregation. "
-            + "Not recommended to enable flushImmediately for production workloads")
+    @FieldDoc(defaultValue = "false", help = "Denotes if flush should happen immediately without aggregation. " + "Not recommended to enable flushImmediately for production workloads")
     private boolean flushImmediately = false;
 
-    @FieldDoc(defaultValue = "100", help = "For batching, this defines the number of "
-            + "records to hold for batching, to sink data to adx")
+    @FieldDoc(defaultValue = "100", help = "For batching, this defines the number of " + "records to hold for batching, to sink data to adx")
     private int batchSize = 100;
 
-    @FieldDoc(defaultValue = "10000", help = "For batching, this defines the time to hold"
-            + " records before sink to adx")
+    @FieldDoc(defaultValue = "10000", help = "For batching, this defines the time to hold" + " records before sink to adx")
     private long batchTimeMs = 10000;
 
     @FieldDoc(defaultValue = "1", help = "Max retry attempts, In case of transient ingestion errors")
     private int maxRetryAttempts = 1;
 
-    @FieldDoc(defaultValue = "10", help = "Period of time in milliseconds to backoff"
-            + " before retry for transient errors")
+    @FieldDoc(defaultValue = "10", help = "Period of time in milliseconds to backoff" + " before retry for transient errors")
     private long retryBackOffTime = 10;
 
-
     public static ADXSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), ADXSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static ADXSinkConfig load(Map<String, Object> config, SinkContext sinkContext) {
-        return IOConfigUtils.loadWithSecrets(config, ADXSinkConfig.class, sinkContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void validate() throws Exception {
-        Objects.requireNonNull(clusterUrl, "clusterUrl property not set.");
-        Objects.requireNonNull(database, "database property not set.");
-        Objects.requireNonNull(table, "table property not set.");
-        if (managedIdentityId == null && (appId == null || appKey == null || tenantId == null)) {
-            throw new Exception("Auth credentials not valid");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -26,147 +26,148 @@ import org.apache.pulsar.client.api.Message;
 import org.apache.pulsar.client.api.ProducerStats;
 
 public class ConsumerStatsDisabled implements ConsumerStatsRecorder {
+
     private static final long serialVersionUID = 1L;
 
     static final ConsumerStatsRecorder INSTANCE = new ConsumerStatsDisabled();
 
     @Override
     public void updateNumMsgsReceived(Message<?> message) {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementNumReceiveFailed() {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementNumBatchReceiveFailed() {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementNumAcksSent(long numAcks) {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementNumAcksFailed() {
-        // Do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumMsgsReceived() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumBytesReceived() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumAcksSent() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumAcksFailed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumReceiveFailed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumBatchReceiveFailed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalMsgsReceived() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalBytesReceived() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalReceivedFailed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotaBatchReceivedFailed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalAcksSent() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTotalAcksFailed() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMsgNumInReceiverQueue() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<Long, Integer> getMsgNumInSubReceiverQueue() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerStats getDeadLetterProducerStats() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerStats getRetryLetterProducerStats() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getRateMsgsReceived() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getRateBytesReceived() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Timeout> getStatTimeout() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateCumulativeStats(ConsumerStats stats) {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setDeadLetterProducerStats(ProducerStats producerStats) {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setRetryLetterProducerStats(ProducerStats producerStats) {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

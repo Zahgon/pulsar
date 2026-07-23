@@ -41,30 +41,21 @@ public class HdfsSequentialTextSink extends HdfsAbstractSequenceFileSink<Long, S
 
     @Override
     public Writer getWriter() throws IOException {
-       counter = new AtomicLong(0);
-
-       return SequenceFile
-                .createWriter(
-                   getConfiguration(),
-                   getOptions().toArray(new Option[getOptions().size()]));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected List<Option> getOptions() throws IllegalArgumentException, IOException {
-        List<Option> opts = super.getOptions();
-        opts.add(Writer.keyClass(LongWritable.class));
-        opts.add(Writer.valueClass(Text.class));
-        return opts;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public KeyValue<Long, String> extractKeyValue(Record<String> record) {
-       Long sequence = record.getRecordSequence().orElseGet(() -> counter.incrementAndGet());
-       return new KeyValue<>(sequence, record.getValue());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public KeyValue<LongWritable, Text> convert(KeyValue<Long, String> kv) {
-       return new KeyValue<>(new LongWritable(kv.getKey()), new Text(kv.getValue()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

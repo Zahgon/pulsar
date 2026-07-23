@@ -29,20 +29,24 @@ import org.jspecify.annotations.NonNull;
 @Data
 @NoArgsConstructor
 public class NamespaceEphemeralData {
+
     private String nativeUrl;
+
     private String nativeUrlTls;
+
     private String httpUrl;
+
     private String httpUrlTls;
+
     private boolean disabled;
+
     private Map<String, AdvertisedListener> advertisedListeners;
 
-    public NamespaceEphemeralData(String brokerUrl, String brokerUrlTls, String httpUrl, String httpUrlTls,
-            boolean disabled) {
+    public NamespaceEphemeralData(String brokerUrl, String brokerUrlTls, String httpUrl, String httpUrlTls, boolean disabled) {
         this(brokerUrl, brokerUrlTls, httpUrl, httpUrlTls, disabled, null);
     }
 
-    public NamespaceEphemeralData(String brokerUrl, String brokerUrlTls, String httpUrl, String httpUrlTls,
-                                  boolean disabled, Map<String, AdvertisedListener> advertisedListeners) {
+    public NamespaceEphemeralData(String brokerUrl, String brokerUrlTls, String httpUrl, String httpUrlTls, boolean disabled, Map<String, AdvertisedListener> advertisedListeners) {
         this.nativeUrl = brokerUrl;
         this.nativeUrlTls = brokerUrlTls;
         this.httpUrl = httpUrl;
@@ -57,9 +61,6 @@ public class NamespaceEphemeralData {
 
     @NonNull
     public Map<String, AdvertisedListener> getAdvertisedListeners() {
-        if (this.advertisedListeners == null) {
-            return Collections.emptyMap();
-        }
-        return Collections.unmodifiableMap(this.advertisedListeners);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

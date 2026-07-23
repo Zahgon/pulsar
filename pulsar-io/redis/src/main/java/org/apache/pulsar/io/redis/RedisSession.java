@@ -43,84 +43,35 @@ import org.apache.pulsar.io.redis.sink.RedisSinkConfig;
 public class RedisSession {
 
     private final AbstractRedisClient client;
+
     private final StatefulConnection connection;
+
     private final RedisClusterAsyncCommands<byte[], byte[]> asyncCommands;
 
-    public RedisSession(AbstractRedisClient client, StatefulConnection connection,
-                        RedisClusterAsyncCommands<byte[], byte[]> asyncCommands) {
+    public RedisSession(AbstractRedisClient client, StatefulConnection connection, RedisClusterAsyncCommands<byte[], byte[]> asyncCommands) {
         this.client = client;
         this.connection = connection;
         this.asyncCommands = asyncCommands;
     }
 
     public AbstractRedisClient client() {
-        return this.client;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatefulConnection connection() {
-        return this.connection;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RedisClusterAsyncCommands<byte[], byte[]> asyncCommands() {
-        return this.asyncCommands;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() throws Exception {
-        if (null != this.connection) {
-            this.connection.close();
-        }
-        if (null != this.client) {
-            this.client.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static RedisSession create(RedisSinkConfig config) {
-        RedisSession redisSession;
-        final RedisCodec<byte[], byte[]> codec = new ByteArrayCodec();
-
-        final SocketOptions socketOptions = SocketOptions.builder()
-            .tcpNoDelay(config.isTcpNoDelay())
-            .connectTimeout(Duration.ofMillis(config.getConnectTimeout()))
-            .keepAlive(config.isKeepAlive())
-            .build();
-
-        final ClientMode clientMode;
-        try {
-            clientMode = ClientMode.valueOf(config.getClientMode().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Illegal Redis client mode, valid values are: "
-                + Arrays.asList(ClientMode.values()));
-        }
-
-        List<RedisURI> redisURIs = redisURIs(config.getHostAndPorts(), config);
-
-        if (clientMode == ClientMode.STANDALONE) {
-            ClientOptions.Builder clientOptions = ClientOptions.builder()
-                .socketOptions(socketOptions)
-                .requestQueueSize(config.getRequestQueue())
-                .autoReconnect(config.isAutoReconnect());
-
-            final RedisClient client = RedisClient.create(redisURIs.get(0));
-            client.setOptions(clientOptions.build());
-            final StatefulRedisConnection<byte[], byte[]> connection = client.connect(codec);
-            redisSession = new RedisSession(client, connection, connection.async());
-        } else if (clientMode == ClientMode.CLUSTER) {
-            ClusterClientOptions.Builder clientOptions = ClusterClientOptions.builder()
-                .requestQueueSize(config.getRequestQueue())
-                .autoReconnect(config.isAutoReconnect());
-
-            final RedisClusterClient client = RedisClusterClient.create(redisURIs);
-            client.setOptions(clientOptions.build());
-
-            final StatefulRedisClusterConnection<byte[], byte[]> connection = client.connect(codec);
-            redisSession = new RedisSession(client, connection, connection.async());
-        } else {
-            throw new UnsupportedOperationException(
-                String.format("%s is not supported", config.getClientMode())
-            );
-        }
-
-        return redisSession;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static List<RedisURI> redisURIs(List<HostAndPort> hostAndPorts, RedisSinkConfig config) {

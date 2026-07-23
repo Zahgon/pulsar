@@ -29,16 +29,23 @@ import org.apache.pulsar.client.util.ScheduledExecutorProvider;
 import org.apache.pulsar.common.util.netty.EventLoopUtil;
 
 class PulsarClientResourcesConfigurer {
+
     static final String NAME_TIMER = "pulsar-timer";
+
     static final String POOL_NAME_LOOKUP_EXECUTOR = "pulsar-client-lookup";
+
     static final String POOL_NAME_INTERNAL_EXECUTOR = "pulsar-client-internal";
+
     static final String POOL_NAME_LISTENER_EXECUTOR = "pulsar-external-listener";
+
     static final String POOL_NAME_SCHEDULED_EXECUTOR = "pulsar-client-scheduled";
+
     static final String POOL_NAME_EVENT_LOOP_GROUP = "pulsar-client-io";
+
     static final int LOOKUP_EXECUTOR_NUM_THREADS = 1;
 
     static HashedWheelTimer createTimer() {
-        return createTimerInternal(NAME_TIMER, 1L, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static HashedWheelTimer createTimerInternal(String poolName, long tickDuration, TimeUnit timeUnit) {
@@ -46,20 +53,15 @@ class PulsarClientResourcesConfigurer {
     }
 
     static HashedWheelTimer createTimer(PulsarClientSharedResourcesBuilderImpl.TimerResourceConfig resourceConfig) {
-        if (resourceConfig == null) {
-            resourceConfig = new PulsarClientSharedResourcesBuilderImpl.TimerResourceConfig();
-        }
-        return createTimerInternal(resourceConfig.name, resourceConfig.tickDuration,
-                resourceConfig.tickDurationTimeUnit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static ExecutorProvider createLookupExecutorProvider() {
-        return createExecutorProviderInternal(LOOKUP_EXECUTOR_NUM_THREADS, POOL_NAME_LOOKUP_EXECUTOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static ExecutorProvider createLookupExecutorProviderWithResourceConfig(
-            PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig) {
-        return createExecutorProviderInternal(resourceConfig, POOL_NAME_LOOKUP_EXECUTOR);
+    static ExecutorProvider createLookupExecutorProviderWithResourceConfig(PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static ExecutorProvider createExecutorProviderInternal(int numThreads, String poolName) {
@@ -71,25 +73,22 @@ class PulsarClientResourcesConfigurer {
     }
 
     static ExecutorProvider createInternalExecutorProvider(ClientConfigurationData conf) {
-        return createExecutorProviderInternal(conf.getNumIoThreads(), POOL_NAME_INTERNAL_EXECUTOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static ExecutorProvider createInternalExecutorProviderWithResourceConfig(
-            PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig) {
-        return createExecutorProviderInternal(resourceConfig, POOL_NAME_INTERNAL_EXECUTOR);
+    static ExecutorProvider createInternalExecutorProviderWithResourceConfig(PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static ExecutorProvider createExternalExecutorProvider(ClientConfigurationData conf) {
-        return createExecutorProviderInternal(conf.getNumListenerThreads(), POOL_NAME_LISTENER_EXECUTOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static ExecutorProvider createExternalExecutorProviderWithResourceConfig(
-            PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig) {
-        return createExecutorProviderInternal(resourceConfig, POOL_NAME_LISTENER_EXECUTOR);
+    static ExecutorProvider createExternalExecutorProviderWithResourceConfig(PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static ExecutorProvider createExecutorProviderInternal(
-            PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig, String defaultPoolName) {
+    private static ExecutorProvider createExecutorProviderInternal(PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig, String defaultPoolName) {
         if (resourceConfig == null) {
             resourceConfig = new PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig();
         }
@@ -98,52 +97,34 @@ class PulsarClientResourcesConfigurer {
     }
 
     static ScheduledExecutorProvider createScheduledExecutorProvider(ClientConfigurationData conf) {
-        return new ScheduledExecutorProvider(conf.getNumIoThreads(), POOL_NAME_SCHEDULED_EXECUTOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static ScheduledExecutorProvider createScheduledExecutorProviderWithResourceConfig(
-            PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig) {
-        if (resourceConfig == null) {
-            resourceConfig = new PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig();
-        }
-        String poolName =
-                StringUtils.isNotBlank(resourceConfig.name) ? resourceConfig.name : POOL_NAME_SCHEDULED_EXECUTOR;
-        return new ScheduledExecutorProvider(resourceConfig.numberOfThreads, poolName,  resourceConfig.daemon);
+    static ScheduledExecutorProvider createScheduledExecutorProviderWithResourceConfig(PulsarClientSharedResourcesBuilderImpl.ThreadPoolResourceConfig resourceConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static EventLoopGroup createEventLoopGroup(ClientConfigurationData conf) {
-        ThreadFactory threadFactory = createThreadFactory(POOL_NAME_EVENT_LOOP_GROUP);
-        return EventLoopUtil.newEventLoopGroup(conf.getNumIoThreads(), conf.isEnableBusyWait(), threadFactory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static EventLoopGroup createEventLoopGroupWithResourceConfig(
-            PulsarClientSharedResourcesBuilderImpl.EventLoopResourceConfig
-                    eventLoopResourceConfig) {
-        if (eventLoopResourceConfig == null) {
-            eventLoopResourceConfig = new PulsarClientSharedResourcesBuilderImpl.EventLoopResourceConfig();
-        }
-        ThreadFactory threadFactory = createThreadFactory(eventLoopResourceConfig.name, eventLoopResourceConfig.daemon);
-        return EventLoopUtil.newEventLoopGroup(eventLoopResourceConfig.numberOfThreads,
-                eventLoopResourceConfig.enableBusyWait, threadFactory);
+    static EventLoopGroup createEventLoopGroupWithResourceConfig(PulsarClientSharedResourcesBuilderImpl.EventLoopResourceConfig eventLoopResourceConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static ThreadFactory createThreadFactory(String poolName) {
-        return createThreadFactory(poolName, Thread.currentThread().isDaemon());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static ThreadFactory createThreadFactory(String poolName, boolean daemon) {
-        return new ExecutorProvider.ExtendedThreadFactory(poolName, daemon);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static DnsResolverGroupImpl createDnsResolverGroup(ClientConfigurationData conf) {
-        return new DnsResolverGroupImpl(conf);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static DnsResolverGroupImpl createDnsResolverGroupWithResourceConfig(
-            PulsarClientSharedResourcesBuilderImpl.DnsResolverResourceConfig resourceConfig) {
-        if (resourceConfig == null) {
-            resourceConfig = new PulsarClientSharedResourcesBuilderImpl.DnsResolverResourceConfig();
-        }
-        return new DnsResolverGroupImpl(resourceConfig);
+    static DnsResolverGroupImpl createDnsResolverGroupWithResourceConfig(PulsarClientSharedResourcesBuilderImpl.DnsResolverResourceConfig resourceConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -24,18 +24,18 @@ import lombok.Data;
 
 @Data
 public class JsonRecord {
+
     String topicName;
+
     String key;
+
     Object payload;
+
     Map<String, String> properties;
+
     Long eventTime;
 
     public JsonRecord addProperty(String key, String value) {
-        if (properties == null) {
-            properties = new HashMap<>();
-        }
-        properties.put(key, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

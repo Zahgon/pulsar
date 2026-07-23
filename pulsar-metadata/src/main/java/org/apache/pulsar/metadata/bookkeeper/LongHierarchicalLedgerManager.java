@@ -28,48 +28,41 @@ import org.apache.zookeeper.AsyncCallback;
 
 @Slf4j
 class LongHierarchicalLedgerManager extends AbstractHierarchicalLedgerManager {
-    public LongHierarchicalLedgerManager(MetadataStore store, ScheduledExecutorService scheduler,
-                                         String ledgerRootPath) {
+
+    public LongHierarchicalLedgerManager(MetadataStore store, ScheduledExecutorService scheduler, String ledgerRootPath) {
         super(store, scheduler, ledgerRootPath);
     }
 
     public long getLedgerId(String pathName) throws IOException {
-        if (!pathName.startsWith(ledgerRootPath)) {
-            throw new IOException("it is not a valid hashed path name : " + pathName);
-        }
-        String hierarchicalPath = pathName.substring(ledgerRootPath.length() + 1);
-        return StringUtils.stringToLongHierarchicalLedgerId(hierarchicalPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getLedgerPath(long ledgerId) {
-        return ledgerRootPath + StringUtils.getLongHierarchicalLedgerPath(ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //
     // Active Ledger Manager
     //
-
-    public void asyncProcessLedgers(final BookkeeperInternalCallbacks.Processor<Long> processor,
-                                    final AsyncCallback.VoidCallback finalCb,
-                                    final Object context, final int successRc, final int failureRc) {
-
-        // If it succeeds, proceed with our own recursive ledger processing for the 63-bit id ledgers
-        asyncProcessLevelNodes(ledgerRootPath,
-                new RecursiveProcessor(0, ledgerRootPath, processor, context, successRc, failureRc), finalCb, context,
-                successRc, failureRc);
+    public void asyncProcessLedgers(final BookkeeperInternalCallbacks.Processor<Long> processor, final AsyncCallback.VoidCallback finalCb, final Object context, final int successRc, final int failureRc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class RecursiveProcessor implements BookkeeperInternalCallbacks.Processor<String> {
+
         private final int level;
+
         private final String path;
+
         private final BookkeeperInternalCallbacks.Processor<Long> processor;
+
         private final Object context;
+
         private final int successRc;
+
         private final int failureRc;
 
-        private RecursiveProcessor(int level, String path, BookkeeperInternalCallbacks.Processor<Long> processor,
-                                   Object context, int successRc,
-                                   int failureRc) {
+        private RecursiveProcessor(int level, String path, BookkeeperInternalCallbacks.Processor<Long> processor, Object context, int successRc, int failureRc) {
             this.level = level;
             this.path = path;
             this.processor = processor;
@@ -80,25 +73,12 @@ class LongHierarchicalLedgerManager extends AbstractHierarchicalLedgerManager {
 
         @Override
         public void process(String lNode, AsyncCallback.VoidCallback cb) {
-            String nodePath = path + "/" + lNode;
-            if ((level == 0) && !isLedgerParentNode(lNode)) {
-                cb.processResult(successRc, null, context);
-                return;
-            } else if (level < 3) {
-                asyncProcessLevelNodes(nodePath,
-                        new RecursiveProcessor(level + 1, nodePath, processor, context, successRc, failureRc), cb,
-                        context, successRc, failureRc);
-            } else {
-                // process each ledger after all ledger are processed, cb will be call to continue processing next
-                // level4 node
-                asyncProcessLedgersInSingleNode(nodePath, processor, cb, context, successRc, failureRc);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     protected String getLedgerParentNodeRegex() {
-        return StringUtils.LONGHIERARCHICAL_LEDGER_PARENT_NODE_REGEX;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

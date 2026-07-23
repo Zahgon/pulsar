@@ -25,10 +25,6 @@ import org.apache.pulsar.client.api.MessagePayload;
 public class MessagePayloadUtils {
 
     public static ByteBuf convertToByteBuf(final MessagePayload payload) {
-        if (payload instanceof MessagePayloadImpl) {
-            return ((MessagePayloadImpl) payload).getByteBuf().retain();
-        } else {
-            return Unpooled.wrappedBuffer(payload.copiedBuffer());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

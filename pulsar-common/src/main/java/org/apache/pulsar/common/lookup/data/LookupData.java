@@ -24,10 +24,17 @@ import com.google.common.base.MoreObjects;
  * This class encapsulates lookup data.
  */
 public class LookupData {
+
     private String brokerUrl;
+
     private String brokerUrlTls;
-    private String httpUrl; // Web service HTTP address
-    private String httpUrlTls; // Web service HTTPS address
+
+    // Web service HTTP address
+    private String httpUrl;
+
+    // Web service HTTPS address
+    private String httpUrlTls;
+
     private String nativeUrl;
 
     public LookupData() {
@@ -42,23 +49,23 @@ public class LookupData {
     }
 
     public String getBrokerUrl() {
-        return brokerUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBrokerUrlTls() {
-        return brokerUrlTls;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getHttpUrl() {
-        return httpUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getHttpUrlTls() {
-        return httpUrlTls;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setHttpUrlTls(String httpUrlTls) {
-        this.httpUrlTls = httpUrlTls;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -82,7 +89,6 @@ public class LookupData {
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("brokerUrl", brokerUrl).add("brokerUrlTls", brokerUrlTls)
-                .add("httpUrl", httpUrl).add("httpUrlTls", httpUrlTls).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

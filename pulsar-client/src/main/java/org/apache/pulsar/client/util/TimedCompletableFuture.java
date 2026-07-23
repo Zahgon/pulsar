@@ -25,10 +25,10 @@ public class TimedCompletableFuture<T> extends CompletableFuture<T> {
     private volatile boolean hasGotResponse = false;
 
     public void markAsResponded() {
-        this.hasGotResponse = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasGotResponse() {
-        return this.hasGotResponse;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

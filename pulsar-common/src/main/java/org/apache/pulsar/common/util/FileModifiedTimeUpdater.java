@@ -33,8 +33,10 @@ import org.slf4j.LoggerFactory;
  */
 @ToString
 public class FileModifiedTimeUpdater {
+
     @Getter
     String fileName;
+
     @Getter
     FileTime lastModifiedTime;
 
@@ -56,12 +58,7 @@ public class FileModifiedTimeUpdater {
     }
 
     public boolean checkAndRefresh() {
-        FileTime newLastModifiedTime = updateLastModifiedTime();
-        if (newLastModifiedTime != null && !newLastModifiedTime.equals(lastModifiedTime)) {
-            this.lastModifiedTime = newLastModifiedTime;
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(FileModifiedTimeUpdater.class);

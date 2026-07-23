@@ -44,242 +44,93 @@ public class TopicListWatcher extends HandlerState implements ConnectionHandler.
 
     private static final Logger log = LoggerFactory.getLogger(TopicListWatcher.class);
 
-    private static final AtomicLongFieldUpdater<TopicListWatcher> CREATE_WATCHER_DEADLINE_UPDATER =
-            AtomicLongFieldUpdater
-                    .newUpdater(TopicListWatcher.class, "createWatcherDeadline");
+    private static final AtomicLongFieldUpdater<TopicListWatcher> CREATE_WATCHER_DEADLINE_UPDATER = AtomicLongFieldUpdater.newUpdater(TopicListWatcher.class, "createWatcherDeadline");
 
     private final PatternConsumerUpdateQueue patternConsumerUpdateQueue;
+
     private final String name;
+
     private final ConnectionHandler connectionHandler;
+
     private final TopicsPattern topicsPattern;
+
     @Getter(value = AccessLevel.PROTECTED, onMethod_ = @VisibleForTesting)
     private final long watcherId;
+
     private volatile long createWatcherDeadline = 0;
+
     private final NamespaceName namespace;
+
     // maintain the value based on updates from broker and allow external components to query it
     private final Supplier<String> localStateTopicsHashSupplier;
+
     private final CompletableFuture<TopicListWatcher> watcherFuture;
+
     private final IntSupplier nextRecheckPatternEpochSupplier;
 
     private final AtomicInteger previousExceptionCount = new AtomicInteger();
+
     private final AtomicReference<ClientCnx> clientCnxUsedForWatcherRegistration = new AtomicReference<>();
 
-
-    /***
+    /**
      * @param topicsPattern The regexp for the topic name(not contains partition suffix).
      */
-    public TopicListWatcher(PatternConsumerUpdateQueue patternConsumerUpdateQueue,
-                            PulsarClientImpl client, TopicsPattern topicsPattern, long watcherId,
-                            NamespaceName namespace, Supplier<String> localStateTopicsHashSupplier,
-                            CompletableFuture<TopicListWatcher> watcherFuture,
-                            IntSupplier nextRecheckPatternEpochSupplier) {
+    public TopicListWatcher(PatternConsumerUpdateQueue patternConsumerUpdateQueue, PulsarClientImpl client, TopicsPattern topicsPattern, long watcherId, NamespaceName namespace, Supplier<String> localStateTopicsHashSupplier, CompletableFuture<TopicListWatcher> watcherFuture, IntSupplier nextRecheckPatternEpochSupplier) {
         super(client, topicsPattern.topicLookupNameForTopicListWatcherPlacement());
         this.patternConsumerUpdateQueue = patternConsumerUpdateQueue;
         this.name = "Watcher(" + topicsPattern + ")";
-        this.connectionHandler = new ConnectionHandler(this,
-                Backoff.builder()
-                        .initialDelay(Duration.ofNanos(client.getConfiguration()
-                                .getInitialBackoffIntervalNanos()))
-                        .maxBackoff(Duration.ofNanos(client.getConfiguration().getMaxBackoffIntervalNanos()))
-                        .build(),
-                this);
+        this.connectionHandler = new ConnectionHandler(this, Backoff.builder().initialDelay(Duration.ofNanos(client.getConfiguration().getInitialBackoffIntervalNanos())).maxBackoff(Duration.ofNanos(client.getConfiguration().getMaxBackoffIntervalNanos())).build(), this);
         this.topicsPattern = topicsPattern;
         this.watcherId = watcherId;
         this.namespace = namespace;
         this.localStateTopicsHashSupplier = localStateTopicsHashSupplier;
         this.watcherFuture = watcherFuture;
         this.nextRecheckPatternEpochSupplier = nextRecheckPatternEpochSupplier;
-
         connectionHandler.grabCnx();
     }
 
     @Override
     public boolean connectionFailed(PulsarClientException exception) {
-        boolean nonRetriableError = !PulsarClientException.isRetriableError(exception);
-        if (nonRetriableError) {
-            exception.setPreviousExceptionCount(previousExceptionCount);
-            if (watcherFuture.completeExceptionally(exception)) {
-                setState(State.Failed);
-                log.info("[{}] Watcher creation failed for {} with non-retriable error {}",
-                        topic, name, exception.getMessage());
-                deregisterFromClientCnx();
-                return false;
-            }
-        } else {
-            previousExceptionCount.incrementAndGet();
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> connectionOpened(ClientCnx cnx) {
-        if (!cnx.isSupportsTopicWatchers()) {
-            watcherFuture.completeExceptionally(new PulsarClientException.NotAllowedException(
-                    "Broker does not allow broker side pattern evaluation."));
-            setState(State.Closed);
-            deregisterFromClientCnx();
-            connectionClosed(cnx);
-            return CompletableFuture.completedFuture(null);
-        }
-
-        previousExceptionCount.set(0);
-
-        State state = getState();
-        if (state == State.Closing || state == State.Closed) {
-            setState(State.Closed);
-            deregisterFromClientCnx();
-            return CompletableFuture.completedFuture(null);
-        }
-
-        log.info("[{}][{}] Creating topic list watcher on cnx {}, watcherId {}",
-                topic, getHandlerName(), cnx.ctx().channel(), watcherId);
-
-        long requestId = client.newRequestId();
-
-        CREATE_WATCHER_DEADLINE_UPDATER
-                .compareAndSet(this, 0L, System.currentTimeMillis()
-                        + client.getConfiguration().getOperationTimeoutMs());
-
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        // synchronized this, because redeliverUnAckMessage eliminate the epoch inconsistency between them
-        synchronized (this) {
-            setClientCnx(cnx);
-            String localStateTopicsHash = localStateTopicsHashSupplier.get();
-            int epoch = nextRecheckPatternEpochSupplier.getAsInt();
-            cnx.newWatchTopicList(requestId, watcherId, namespace.toString(), topicsPattern.inputPattern(),
-                            localStateTopicsHash)
-                    .thenAccept(response -> {
-                        synchronized (TopicListWatcher.this) {
-                            if (!changeToReadyState()) {
-                                // Watcher was closed while reconnecting, close the connection to make sure the broker
-                                // drops the watcher on its side
-                                setState(State.Closed);
-                                deregisterFromClientCnx();
-                                log.warn("[{}] Watcher was closed while reconnecting, closing the connection to {}.",
-                                        topic, cnx.channel().remoteAddress());
-                                cnx.channel().close();
-                                future.complete(null);
-                                return;
-                            }
-                        }
-                        this.connectionHandler.resetBackoff();
-                        patternConsumerUpdateQueue.appendWatchTopicListSuccessOp(response, localStateTopicsHash, epoch);
-                        watcherFuture.complete(this);
-                        future.complete(null);
-                    }).exceptionally((e) -> {
-                        deregisterFromClientCnx();
-                        if (getState() == State.Closing || getState() == State.Closed) {
-                            // Watcher was closed while reconnecting, close the connection to make sure the broker
-                            // drops the watcher on its side
-                            cnx.channel().close();
-                            future.complete(null);
-                            return null;
-                        }
-                        log.warn("[{}][{}] Failed to create topic list watcher on {}",
-                                topic, getHandlerName(), cnx.channel().remoteAddress());
-
-                        if (e.getCause() instanceof PulsarClientException
-                                && PulsarClientException.isRetriableError(e.getCause())
-                                && System.currentTimeMillis()
-                                    < CREATE_WATCHER_DEADLINE_UPDATER.get(TopicListWatcher.this)) {
-                            future.completeExceptionally(e.getCause());
-                        } else if (!watcherFuture.isDone()) {
-                            // unable to create new watcher, fail operation
-                            setState(State.Failed);
-                            watcherFuture.completeExceptionally(
-                                    PulsarClientException.wrap(e, String.format("Failed to create topic list watcher %s"
-                                                    + "when connecting to the broker", getHandlerName())));
-                        } else {
-                            // watcher was subscribed and connected, but we got some error, keep trying
-                            future.completeExceptionally(e.getCause());
-                        }
-                        if (!future.isDone()) {
-                            future.complete(null);
-                        }
-                        return null;
-                    });
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     String getHandlerName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isConnected() {
-        return getClientCnx() != null && (getState() == State.Ready);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ClientCnx getClientCnx() {
-        return this.connectionHandler.cnx();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> closeAsync() {
-        CompletableFuture<Void> closeFuture = new CompletableFuture<>();
-        // since we set closed flag in PatternMultiTopicsConsumerImpl, it is ok to directly cancel watcherFuture whether
-        // it's completed or not to make sure watcherFuture is completed
-        watcherFuture.cancel(false);
-
-        if (getState() == State.Closing || getState() == State.Closed) {
-            closeFuture.complete(null);
-            return closeFuture;
-        }
-
-        if (!isConnected()) {
-            log.info("[{}] [{}] Closed watcher (not connected)", topic, getHandlerName());
-            setState(State.Closed);
-            deregisterFromClientCnx();
-            closeFuture.complete(null);
-            return closeFuture;
-        }
-
-        setState(State.Closing);
-
-
-        long requestId = client.newRequestId();
-
-        ClientCnx cnx = cnx();
-        if (null == cnx) {
-            cleanupAtClose(closeFuture, null);
-        } else {
-            BaseCommand cmd = Commands.newWatchTopicListClose(watcherId, requestId);
-            cnx.newWatchTopicListClose(cmd, requestId).handle((v, exception) -> {
-                final ChannelHandlerContext ctx = cnx.ctx();
-                boolean ignoreException = ctx == null || !ctx.channel().isActive();
-                if (ignoreException && exception != null) {
-                    log.debug("Exception ignored in closing watcher", exception);
-                }
-                cleanupAtClose(closeFuture, ignoreException ? null : exception);
-                return null;
-            });
-        }
-
-        return closeFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // wrapper for connection methods
     ClientCnx cnx() {
-        return this.connectionHandler.cnx();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void connectionClosed(ClientCnx clientCnx) {
-        this.connectionHandler.connectionClosed(clientCnx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void setClientCnx(ClientCnx clientCnx) {
-        if (clientCnx != null) {
-            this.connectionHandler.setClientCnx(clientCnx);
-            clientCnx.registerTopicListWatcher(watcherId, this);
-        }
-        ClientCnx previousClientCnx = clientCnxUsedForWatcherRegistration.getAndSet(clientCnx);
-        if (previousClientCnx != null && previousClientCnx != clientCnx) {
-            previousClientCnx.removeTopicListWatcher(watcherId);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void deregisterFromClientCnx() {
-        setClientCnx(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void cleanupAtClose(CompletableFuture<Void> closeFuture, Throwable exception) {
@@ -294,33 +145,14 @@ public class TopicListWatcher extends HandlerState implements ConnectionHandler.
     }
 
     public void handleCommandWatchTopicUpdate(CommandWatchTopicUpdate update) {
-        if (update == null) {
-            return;
-        }
-        patternConsumerUpdateQueue.appendTopicsChangedOp(update.getNewTopicsList(), update.getDeletedTopicsList(),
-                update.hasTopicsHash() ? update.getTopicsHash() : "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Perform a single reconciliation request using the existing watcher id and the watcher's last-known topics hash.
-     * This will send a WatchTopicList request including the topics-hash to the broker. If the watcher is not connected,
-     * the returned future will be completed exceptionally.
-     */
     public CompletableFuture<CommandWatchTopicListSuccess> reconcile(String localStateTopicsHash) {
-        ClientCnx c = cnx();
-        if (c == null || !isConnected()) {
-            CompletableFuture<CommandWatchTopicListSuccess> f = new CompletableFuture<>();
-            f.completeExceptionally(new IllegalStateException("Watcher is not connected"));
-            return f;
-        }
-        long requestId = client.newRequestId();
-        // Use the convenience ClientCnx overload that accepts a topicsHash
-        return c.newWatchTopicList(requestId, watcherId, namespace.toString(),
-                topicsPattern.inputPattern(), localStateTopicsHash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean supportsReconcile() {
-        ClientCnx cnx = cnx();
-        return cnx != null && cnx.isSupportsTopicWatcherReconcile();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

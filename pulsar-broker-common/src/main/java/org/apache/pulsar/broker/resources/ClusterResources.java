@@ -40,212 +40,159 @@ public class ClusterResources extends BaseResources<ClusterData> {
 
     @Getter
     private FailureDomainResources failureDomainResources;
+
     @Getter
     private ClusterPoliciesResources clusterPoliciesResources;
 
     public ClusterResources(MetadataStore localStore, MetadataStore configurationStore, int operationTimeoutSec) {
         super(configurationStore, ClusterData.class, operationTimeoutSec);
-        this.failureDomainResources = new FailureDomainResources(configurationStore, FailureDomainImpl.class,
-                operationTimeoutSec);
+        this.failureDomainResources = new FailureDomainResources(configurationStore, FailureDomainImpl.class, operationTimeoutSec);
         if (localStore != null) {
-            this.clusterPoliciesResources = new ClusterPoliciesResources(localStore, ClusterPoliciesImpl.class,
-                    operationTimeoutSec);
+            this.clusterPoliciesResources = new ClusterPoliciesResources(localStore, ClusterPoliciesImpl.class, operationTimeoutSec);
         } else {
             this.clusterPoliciesResources = null;
         }
     }
 
     public CompletableFuture<Set<String>> listAsync() {
-        return getChildrenAsync(BASE_CLUSTERS_PATH).thenApply(HashSet::new);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<String> list() throws MetadataStoreException {
-        return new HashSet<>(super.getChildren(BASE_CLUSTERS_PATH));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<ClusterData> getCluster(String clusterName) throws MetadataStoreException {
-        return get(joinPath(BASE_CLUSTERS_PATH, clusterName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<ClusterData>> getClusterAsync(String clusterName) {
-        return getAsync(joinPath(BASE_CLUSTERS_PATH, clusterName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<String> getNamespacesForCluster(String tenant, String clusterName) throws MetadataStoreException {
-        return getChildren(joinPath(BASE_POLICIES_PATH, tenant, clusterName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void createCluster(String clusterName, ClusterData clusterData) throws MetadataStoreException {
-        create(joinPath(BASE_CLUSTERS_PATH, clusterName), clusterData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> createClusterAsync(String clusterName, ClusterData clusterData) {
-        return createAsync(joinPath(BASE_CLUSTERS_PATH, clusterName), clusterData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> updateClusterAsync(String clusterName,
-                                                      Function<ClusterData, ClusterData> modifyFunction) {
-        return setAsync(joinPath(BASE_CLUSTERS_PATH, clusterName), modifyFunction);
+    public CompletableFuture<Void> updateClusterAsync(String clusterName, Function<ClusterData, ClusterData> modifyFunction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void updateCluster(String clusterName, Function<ClusterData, ClusterData> modifyFunction)
-            throws MetadataStoreException {
-        set(joinPath(BASE_CLUSTERS_PATH, clusterName), modifyFunction);
+    public void updateCluster(String clusterName, Function<ClusterData, ClusterData> modifyFunction) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void deleteCluster(String clusterName) throws MetadataStoreException {
-        delete(joinPath(BASE_CLUSTERS_PATH, clusterName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> deleteClusterAsync(String clusterName) {
-        return deleteAsync(joinPath(BASE_CLUSTERS_PATH, clusterName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Boolean> isClusterUsedAsync(String clusterName) {
-        return getCache().getChildren(BASE_POLICIES_PATH)
-                .thenCompose(tenants -> {
-                    List<CompletableFuture<List<String>>> futures = tenants.stream()
-                            .map(tenant -> getCache().getChildren(joinPath(BASE_POLICIES_PATH, tenant, clusterName)))
-                            .collect(Collectors.toList());
-                    return FutureUtil.waitForAll(futures)
-                            .thenApply(__ -> {
-                                // We found a tenant that has at least a namespace in this cluster
-                                return futures.stream().map(CompletableFuture::join)
-                                        .anyMatch(CollectionUtils::isNotEmpty);
-                            });
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isClusterUsed(String clusterName) throws MetadataStoreException {
-        for (String tenant : getCache().getChildren(BASE_POLICIES_PATH).join()) {
-            if (!getCache().getChildren(joinPath(BASE_POLICIES_PATH, tenant, clusterName)).join().isEmpty()) {
-                // We found a tenant that has at least a namespace in this cluster
-                return true;
-            }
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean clusterExists(String clusterName) throws MetadataStoreException {
-        return exists(joinPath(BASE_CLUSTERS_PATH, clusterName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Boolean> clusterExistsAsync(String clusterName) {
-        return getCache().exists(joinPath(BASE_CLUSTERS_PATH, clusterName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean pathRepresentsClusterName(String path) {
-        return path.startsWith(BASE_CLUSTERS_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String clusterNameFromPath(String path) {
-        return path.substring(BASE_CLUSTERS_PATH.length() + 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class FailureDomainResources extends BaseResources<FailureDomainImpl> {
+
         public static final String FAILURE_DOMAIN = "failureDomain";
 
-        public FailureDomainResources(MetadataStore store, Class<FailureDomainImpl> clazz,
-                int operationTimeoutSec) {
+        public FailureDomainResources(MetadataStore store, Class<FailureDomainImpl> clazz, int operationTimeoutSec) {
             super(store, clazz, operationTimeoutSec);
         }
 
         public CompletableFuture<List<String>> listFailureDomainsAsync(String clusterName) {
-            return getChildrenAsync(joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN));
-        }
-        public List<String> listFailureDomains(String clusterName) throws MetadataStoreException {
-            return getChildren(joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public CompletableFuture<Optional<FailureDomainImpl>> getFailureDomainAsync(String clusterName,
-                                                                                    String domainName) {
-            return getAsync(joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN, domainName));
+        public List<String> listFailureDomains(String clusterName) throws MetadataStoreException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        public Optional<FailureDomainImpl> getFailureDomain(String clusterName, String domainName)
-                throws MetadataStoreException {
-            return get(joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN, domainName));
+
+        public CompletableFuture<Optional<FailureDomainImpl>> getFailureDomainAsync(String clusterName, String domainName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Optional<FailureDomainImpl> getFailureDomain(String clusterName, String domainName) throws MetadataStoreException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void deleteFailureDomain(String clusterName, String domainName) throws MetadataStoreException {
-            String path = joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN, domainName);
-            delete(path);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> deleteFailureDomainAsync(String clusterName, String domainName) {
-            String path = joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN, domainName);
-            return deleteAsync(path);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> deleteFailureDomainsAsync(String clusterName) {
-            String failureDomainPath = joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN);
-            return existsAsync(failureDomainPath)
-                    .thenCompose(exists -> {
-                        if (!exists) {
-                            return CompletableFuture.completedFuture(null);
-                        }
-                        return getChildrenAsync(failureDomainPath)
-                                .thenCompose(children -> FutureUtil.waitForAll(children.stream()
-                                        .map(domain -> deleteAsync(joinPath(failureDomainPath, domain)))
-                                        .collect(Collectors.toList())))
-                                .thenCompose(__ -> deleteAsync(failureDomainPath));
-                    });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void deleteFailureDomains(String clusterName) throws MetadataStoreException {
-            String failureDomainPath = joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN);
-            if (!exists(failureDomainPath)) {
-                return;
-            }
-
-            for (String domain : getChildren(failureDomainPath)) {
-                delete(joinPath(failureDomainPath, domain));
-            }
-
-            delete(failureDomainPath);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public CompletableFuture<Void> setFailureDomainWithCreateAsync(String clusterName, String domainName,
-                                           Function<Optional<FailureDomainImpl>, FailureDomainImpl> createFunction) {
-            return setWithCreateAsync(
-                    joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN, domainName), createFunction);
+        public CompletableFuture<Void> setFailureDomainWithCreateAsync(String clusterName, String domainName, Function<Optional<FailureDomainImpl>, FailureDomainImpl> createFunction) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        public void setFailureDomainWithCreate(String clusterName, String domainName,
-                                               Function<Optional<FailureDomainImpl>, FailureDomainImpl> createFunction)
-                throws MetadataStoreException {
-            setWithCreate(joinPath(BASE_CLUSTERS_PATH, clusterName, FAILURE_DOMAIN, domainName), createFunction);
+
+        public void setFailureDomainWithCreate(String clusterName, String domainName, Function<Optional<FailureDomainImpl>, FailureDomainImpl> createFunction) throws MetadataStoreException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void registerListener(Consumer<Notification> listener) {
-            getStore().registerListener(n -> {
-                // Prefilter the notification just for failure domains
-                if (n.getPath().startsWith(BASE_CLUSTERS_PATH)
-                        && n.getPath().contains("/" + FAILURE_DOMAIN)) {
-                    listener.accept(n);
-                }
-            });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static class ClusterPoliciesResources extends BaseResources<ClusterPoliciesImpl> {
+
         public static final String LOCAL_POLICIES_PATH = "policies";
 
-        public ClusterPoliciesResources(MetadataStore store, Class<ClusterPoliciesImpl> clazz,
-                int operationTimeoutSec) {
+        public ClusterPoliciesResources(MetadataStore store, Class<ClusterPoliciesImpl> clazz, int operationTimeoutSec) {
             super(store, clazz, operationTimeoutSec);
         }
 
         public Optional<ClusterPoliciesImpl> getClusterPolicies(String clusterName) throws MetadataStoreException {
-            return get(joinPath(BASE_CLUSTERS_PATH, clusterName, LOCAL_POLICIES_PATH));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Optional<ClusterPoliciesImpl>> getClusterPoliciesAsync(String clusterName) {
-            return getAsync(joinPath(BASE_CLUSTERS_PATH, clusterName, LOCAL_POLICIES_PATH));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public CompletableFuture<Void> setPoliciesWithCreateAsync(String clusterName,
-                Function<Optional<ClusterPoliciesImpl>, ClusterPoliciesImpl> createFunction) {
-            return setWithCreateAsync(joinPath(BASE_CLUSTERS_PATH, clusterName, LOCAL_POLICIES_PATH), createFunction);
+        public CompletableFuture<Void> setPoliciesWithCreateAsync(String clusterName, Function<Optional<ClusterPoliciesImpl>, ClusterPoliciesImpl> createFunction) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

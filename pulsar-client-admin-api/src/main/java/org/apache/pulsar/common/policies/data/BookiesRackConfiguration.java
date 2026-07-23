@@ -31,34 +31,14 @@ public class BookiesRackConfiguration extends TreeMap<String, Map<String, Bookie
     private static final long serialVersionUID = 0L;
 
     public synchronized boolean removeBookie(String address) {
-        for (Map.Entry<String, Map<String, BookieInfo>> entry : entrySet()) {
-            if (entry.getValue().remove(address) != null) {
-                if (entry.getValue().isEmpty()) {
-                    remove(entry.getKey());
-                }
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized Optional<BookieInfo> getBookie(String address) {
-        for (Map<String, BookieInfo> m : values()) {
-            BookieInfo bi = m.get(address);
-            if (bi != null) {
-                return Optional.of(bi);
-            }
-        }
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void updateBookie(String group, String address, BookieInfo bookieInfo) {
-        Objects.requireNonNull(group);
-        Objects.requireNonNull(address);
-        Objects.requireNonNull(bookieInfo);
-
-        // Remove from any group first
-        removeBookie(address);
-        computeIfAbsent(group, key -> new TreeMap<>()).put(address, bookieInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

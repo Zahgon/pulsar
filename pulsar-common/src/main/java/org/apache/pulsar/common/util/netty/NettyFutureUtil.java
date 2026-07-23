@@ -26,64 +26,12 @@ import org.apache.pulsar.common.util.FutureUtil;
  * Contains utility methods for working with Netty Futures.
  */
 public class NettyFutureUtil {
-    /**
-     * Converts a Netty {@link Future} to {@link CompletableFuture}.
-     *
-     * @param future Netty future
-     * @param <V>    value type
-     * @return converted future instance
-     */
-    public static <V> CompletableFuture<V> toCompletableFuture(Future<V> future) {
-        if (future == null) {
-            return FutureUtil.failedFuture(new NullPointerException("future cannot be null"));
-        }
 
-        CompletableFuture<V> adapter = new CompletableFuture<>();
-        if (future.isDone()) {
-            if (future.isSuccess()) {
-                adapter.complete(future.getNow());
-            } else {
-                adapter.completeExceptionally(future.cause());
-            }
-        } else {
-            future.addListener((Future<V> f) -> {
-                if (f.isSuccess()) {
-                    adapter.complete(f.getNow());
-                } else {
-                    adapter.completeExceptionally(f.cause());
-                }
-            });
-        }
-        return adapter;
+    public static <V> CompletableFuture<V> toCompletableFuture(Future<V> future) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts a Netty {@link Future} to {@link CompletableFuture} with Void type.
-     *
-     * @param future Netty future
-     * @return converted future instance
-     */
     public static CompletableFuture<Void> toCompletableFutureVoid(Future<?> future) {
-        if (future == null) {
-            return FutureUtil.failedFuture(new NullPointerException("future cannot be null"));
-        }
-
-        CompletableFuture<Void> adapter = new CompletableFuture<>();
-        if (future.isDone()) {
-            if (future.isSuccess()) {
-                adapter.complete(null);
-            } else {
-                adapter.completeExceptionally(future.cause());
-            }
-        } else {
-            future.addListener(f -> {
-                if (f.isSuccess()) {
-                    adapter.complete(null);
-                } else {
-                    adapter.completeExceptionally(f.cause());
-                }
-            });
-        }
-        return adapter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

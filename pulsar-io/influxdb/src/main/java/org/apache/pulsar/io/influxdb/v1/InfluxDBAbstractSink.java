@@ -35,55 +35,27 @@ import org.influxdb.dto.Point;
 public abstract class InfluxDBAbstractSink<T> extends BatchSink<Point, T> {
 
     private InfluxDB influxDB;
+
     private InfluxDB.ConsistencyLevel consistencyLevel;
+
     private String influxDatabase;
+
     private String retentionPolicy;
 
     protected InfluxDBBuilder influxDBBuilder = new InfluxDBBuilderImpl();
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        InfluxDBSinkConfig influxDBSinkConfig = InfluxDBSinkConfig.load(config, sinkContext);
-        influxDBSinkConfig.validate();
-
-        super.init(influxDBSinkConfig.getBatchTimeMs(), influxDBSinkConfig.getBatchSize());
-
-        try {
-            consistencyLevel = InfluxDB.ConsistencyLevel.valueOf(
-                    influxDBSinkConfig.getConsistencyLevel().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Illegal Consistency Level, valid values are: "
-                + Arrays.asList(InfluxDB.ConsistencyLevel.values()));
-        }
-
-        influxDatabase = influxDBSinkConfig.getDatabase();
-        retentionPolicy = influxDBSinkConfig.getRetentionPolicy();
-
-        influxDB = influxDBBuilder.build(influxDBSinkConfig);
-
-        // create the database if not exists
-        List<String> databases = influxDB.describeDatabases();
-        if (!databases.contains(influxDatabase)) {
-            influxDB.createDatabase(influxDatabase);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        super.close();
-        if (null != influxDB) {
-            influxDB.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void writePoints(List<Point> points) throws Exception {
-        BatchPoints.Builder batchBuilder = BatchPoints
-                .database(influxDatabase)
-                .retentionPolicy(retentionPolicy)
-                .consistency(consistencyLevel);
-
-        points.forEach((batchBuilder::point));
-        influxDB.write(batchBuilder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

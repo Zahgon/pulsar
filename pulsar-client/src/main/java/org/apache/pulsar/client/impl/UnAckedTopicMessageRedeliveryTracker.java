@@ -27,43 +27,11 @@ import org.apache.pulsar.client.impl.conf.ConsumerConfigurationData;
 
 public class UnAckedTopicMessageRedeliveryTracker extends UnAckedMessageRedeliveryTracker {
 
-    public UnAckedTopicMessageRedeliveryTracker(PulsarClientImpl client, ConsumerBase<?> consumerBase,
-                                                ConsumerConfigurationData<?> conf) {
+    public UnAckedTopicMessageRedeliveryTracker(PulsarClientImpl client, ConsumerBase<?> consumerBase, ConsumerConfigurationData<?> conf) {
         super(client, consumerBase, conf);
     }
 
     public int removeTopicMessages(String topicName) {
-        writeLock.lock();
-        try {
-            int removed = 0;
-            Iterator<Entry<UnackMessageIdWrapper, HashSet<UnackMessageIdWrapper>>> iterator =
-                    redeliveryMessageIdPartitionMap.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Entry<UnackMessageIdWrapper, HashSet<UnackMessageIdWrapper>> entry = iterator.next();
-                UnackMessageIdWrapper messageIdWrapper = entry.getKey();
-                MessageId messageId = messageIdWrapper.getMessageId();
-                if (messageId instanceof TopicMessageId topicMessageId
-                        && topicMessageId.hasSameBasePartitionedTopic(topicName)) {
-                    entry.getValue().remove(messageIdWrapper);
-                    iterator.remove();
-                    messageIdWrapper.recycle();
-                    removed++;
-                }
-            }
-
-            Iterator<MessageId> iteratorAckTimeOut = ackTimeoutMessages.keySet().iterator();
-            while (iteratorAckTimeOut.hasNext()) {
-                MessageId messageId = iteratorAckTimeOut.next();
-                if (messageId instanceof TopicMessageId topicMessageId
-                        && topicMessageId.hasSameBasePartitionedTopic(topicName)) {
-                    iteratorAckTimeOut.remove();
-                    removed++;
-                }
-            }
-            return removed;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

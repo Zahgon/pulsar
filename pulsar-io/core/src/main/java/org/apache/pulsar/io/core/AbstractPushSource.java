@@ -27,29 +27,35 @@ import org.apache.pulsar.functions.api.Record;
 public abstract class AbstractPushSource<T> {
 
     private static class NullRecord implements Record {
+
         @Override
         public Object getValue() {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static class ErrorNotifierRecord implements Record {
+
         private final Exception e;
+
         public ErrorNotifierRecord(Exception e) {
             this.e = e;
         }
+
         @Override
         public Object getValue() {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Exception getException() {
-            return e;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private LinkedBlockingQueue<Record<T>> queue;
+
     private static final int DEFAULT_QUEUE_LENGTH = 1000;
+
     private final NullRecord nullRecord = new NullRecord();
 
     public AbstractPushSource() {
@@ -57,48 +63,18 @@ public abstract class AbstractPushSource<T> {
     }
 
     protected Record<T> readNext() throws Exception {
-        Record<T> record = queue.take();
-        if (record instanceof ErrorNotifierRecord) {
-            throw ((ErrorNotifierRecord) record).getException();
-        }
-        if (record instanceof NullRecord) {
-            return null;
-        } else {
-            return record;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Send this message to be written to Pulsar.
-     * Pass null if you you are done with this task
-     * @param record next message from source which should be sent to a Pulsar topic
-     */
     public void consume(Record<T> record) {
-        try {
-            if (record != null) {
-                queue.put(record);
-            } else {
-                queue.put(nullRecord);
-            }
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get length of the queue that records are push onto.
-     * Users can override this method to customize the queue length
-     * @return queue length
-     */
     public int getQueueLength() {
-        return DEFAULT_QUEUE_LENGTH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Allows the source to notify errors asynchronously.
-     * @param ex
-     */
     public void notifyError(Exception ex) {
-        consume(new ErrorNotifierRecord(ex));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

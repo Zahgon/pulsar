@@ -31,33 +31,17 @@ public class TransactionBufferSnapshotServiceFactory {
 
     private SystemTopicTxnBufferSnapshotService<TransactionBufferSnapshot> txnBufferSnapshotService;
 
-    private SystemTopicTxnBufferSnapshotService<TransactionBufferSnapshotSegment>
-            txnBufferSnapshotSegmentService;
+    private SystemTopicTxnBufferSnapshotService<TransactionBufferSnapshotSegment> txnBufferSnapshotSegmentService;
 
     private SystemTopicTxnBufferSnapshotService<TransactionBufferSnapshotIndexes> txnBufferSnapshotIndexService;
 
     public TransactionBufferSnapshotServiceFactory(PulsarService pulsar) throws PulsarServerException {
-        this.txnBufferSnapshotSegmentService = new SystemTopicTxnBufferSnapshotService<>(pulsar,
-                EventType.TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS,
-                TransactionBufferSnapshotSegment.class);
-        this.txnBufferSnapshotIndexService = new SystemTopicTxnBufferSnapshotService<>(pulsar,
-                EventType.TRANSACTION_BUFFER_SNAPSHOT_INDEXES, TransactionBufferSnapshotIndexes.class);
-        this.txnBufferSnapshotService = new SystemTopicTxnBufferSnapshotService<>(pulsar,
-                EventType.TRANSACTION_BUFFER_SNAPSHOT, TransactionBufferSnapshot.class);
+        this.txnBufferSnapshotSegmentService = new SystemTopicTxnBufferSnapshotService<>(pulsar, EventType.TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS, TransactionBufferSnapshotSegment.class);
+        this.txnBufferSnapshotIndexService = new SystemTopicTxnBufferSnapshotService<>(pulsar, EventType.TRANSACTION_BUFFER_SNAPSHOT_INDEXES, TransactionBufferSnapshotIndexes.class);
+        this.txnBufferSnapshotService = new SystemTopicTxnBufferSnapshotService<>(pulsar, EventType.TRANSACTION_BUFFER_SNAPSHOT, TransactionBufferSnapshot.class);
     }
 
     public void close() throws Exception {
-        if (this.txnBufferSnapshotIndexService != null) {
-            this.txnBufferSnapshotIndexService.close();
-            this.txnBufferSnapshotIndexService = null;
-        }
-        if (this.txnBufferSnapshotSegmentService != null) {
-            this.txnBufferSnapshotSegmentService.close();
-            this.txnBufferSnapshotSegmentService = null;
-        }
-        if (this.txnBufferSnapshotService != null) {
-            this.txnBufferSnapshotService.close();
-            this.txnBufferSnapshotService = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

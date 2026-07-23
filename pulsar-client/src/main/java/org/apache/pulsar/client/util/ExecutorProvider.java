@@ -36,29 +36,33 @@ import org.apache.pulsar.common.util.Murmur3_32Hash;
 
 @Slf4j
 public class ExecutorProvider {
+
     private final int numThreads;
+
     private final List<Pair<ExecutorService, ExtendedThreadFactory>> executors;
+
     private final AtomicInteger currentThread = new AtomicInteger(0);
+
     private final String poolName;
+
     private volatile boolean isShutdown;
 
     public static class ExtendedThreadFactory extends DefaultThreadFactory {
+
         @Getter
         private volatile Thread thread;
+
         public ExtendedThreadFactory(String poolName) {
             super(poolName, false);
         }
+
         public ExtendedThreadFactory(String poolName, boolean daemon) {
             super(poolName, daemon);
         }
 
         @Override
         public Thread newThread(Runnable r) {
-            Thread thread = super.newThread(r);
-            thread.setUncaughtExceptionHandler((t, e) ->
-                    log.error("Thread {} got uncaught Exception", t.getName(), e));
-            this.thread = thread;
-            return thread;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -71,9 +75,9 @@ public class ExecutorProvider {
     }
 
     @VisibleForTesting
-    public ExecutorProvider(
-            int numThreads, String poolName, boolean daemon,
-            BiFunction<String/* poolName */, Boolean/* daemon */, ExtendedThreadFactory> threadFactoryCreator) {
+    public ExecutorProvider(int numThreads, String poolName, boolean daemon, BiFunction<String, /* poolName */
+    Boolean, /* daemon */
+    ExtendedThreadFactory> threadFactoryCreator) {
         checkArgument(numThreads > 0);
         this.numThreads = numThreads;
         Objects.requireNonNull(poolName);
@@ -88,20 +92,19 @@ public class ExecutorProvider {
     }
 
     protected ExecutorService createExecutor(ExtendedThreadFactory threadFactory) {
-       return Executors.newSingleThreadExecutor(threadFactory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ExecutorService getExecutor() {
-        return executors.get((currentThread.getAndIncrement() & Integer.MAX_VALUE) % numThreads).getKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ExecutorService getExecutor(Object object) {
-        return getExecutorInternal(object == null ? -1 : object.hashCode() & Integer.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ExecutorService getExecutor(byte[] bytes) {
-        int keyHash = Murmur3_32Hash.getInstance().makeHash(bytes);
-        return getExecutorInternal(keyHash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ExecutorService getExecutorInternal(int hash) {
@@ -109,35 +112,17 @@ public class ExecutorProvider {
     }
 
     public void shutdownNow() {
-        executors.forEach(entry -> {
-            ExecutorService executor = entry.getKey();
-            ExtendedThreadFactory threadFactory = entry.getValue();
-            executor.shutdownNow();
-            try {
-                if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
-                    log.warn("Failed to terminate executor with pool name {} within timeout. The following are stack"
-                            + " traces of still running threads.\n{}",
-                            poolName, getThreadDump(threadFactory.getThread()));
-                }
-            } catch (InterruptedException e) {
-                log.warn("Shutdown of thread pool was interrupted");
-            }
-        });
-        isShutdown = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isShutdown() {
-        return isShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String getThreadDump(Thread thread) {
         StringBuilder dump = new StringBuilder();
         dump.append('\n');
-        dump.append(String.format("\"%s\" %s prio=%d tid=%d %s%njava.lang.Thread.State: %s", thread.getName(),
-                (thread.isDaemon() ? "daemon" : ""), thread.getPriority(), thread.getId(),
-                Thread.State.WAITING.equals(thread.getState()) ? "in Object.wait()" : thread.getState().name(),
-                Thread.State.WAITING.equals(thread.getState()) ? "WAITING (on object monitor)"
-                        : thread.getState()));
+        dump.append(String.format("\"%s\" %s prio=%d tid=%d %s%njava.lang.Thread.State: %s", thread.getName(), (thread.isDaemon() ? "daemon" : ""), thread.getPriority(), thread.getId(), Thread.State.WAITING.equals(thread.getState()) ? "in Object.wait()" : thread.getState().name(), Thread.State.WAITING.equals(thread.getState()) ? "WAITING (on object monitor)" : thread.getState()));
         for (StackTraceElement stackTraceElement : thread.getStackTrace()) {
             dump.append("\n        at ");
             dump.append(stackTraceElement);

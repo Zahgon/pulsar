@@ -22,8 +22,9 @@ import org.apache.pulsar.structuredeventlog.log4j2.Log4j2StructuredEventLog;
 import org.apache.pulsar.structuredeventlog.slf4j.Slf4jStructuredEventLog;
 
 class Initializer {
+
     static StructuredEventLog get() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final StructuredEventLog INSTANCE;
@@ -38,7 +39,6 @@ class Initializer {
             // Fallback to Slf4j otherwise
             log = Slf4jStructuredEventLog.INSTANCE;
         }
-
         INSTANCE = log;
     }
 }

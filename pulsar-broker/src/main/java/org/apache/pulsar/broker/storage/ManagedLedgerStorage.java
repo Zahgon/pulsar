@@ -50,11 +50,7 @@ public interface ManagedLedgerStorage extends AutoCloseable {
      * @param bookkeeperProvider bookkeeper provider
      * @throws Exception
      */
-    void initialize(ServiceConfiguration conf,
-                    MetadataStoreExtended metadataStore,
-                    BookKeeperClientFactory bookkeeperProvider,
-                    EventLoopGroup eventLoopGroup,
-                    OpenTelemetry openTelemetry) throws Exception;
+    void initialize(ServiceConfiguration conf, MetadataStoreExtended metadataStore, BookKeeperClientFactory bookkeeperProvider, EventLoopGroup eventLoopGroup, OpenTelemetry openTelemetry) throws Exception;
 
     /**
      * Get all configured storage class instances.
@@ -62,12 +58,8 @@ public interface ManagedLedgerStorage extends AutoCloseable {
      */
     Collection<ManagedLedgerStorageClass> getStorageClasses();
 
-    /**
-     * Get the default storage class.
-     * @return default storage class
-     */
     default ManagedLedgerStorageClass getDefaultStorageClass() {
-        return getStorageClasses().stream().findFirst().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -84,22 +76,7 @@ public interface ManagedLedgerStorage extends AutoCloseable {
      */
     void close() throws IOException;
 
-    /**
-     * Initialize the {@link ManagedLedgerStorage} from the provided resources.
-     *
-     * @param conf service config
-     * @param bkProvider bookkeeper client provider
-     * @return the initialized managed ledger storage.
-     */
-    static ManagedLedgerStorage create(ServiceConfiguration conf,
-                                       MetadataStoreExtended metadataStore,
-                                       BookKeeperClientFactory bkProvider,
-                                       EventLoopGroup eventLoopGroup,
-                                       OpenTelemetry openTelemetry) throws Exception {
-        ManagedLedgerStorage storage =
-                Reflections.createInstance(conf.getManagedLedgerStorageClassName(), ManagedLedgerStorage.class,
-                        Thread.currentThread().getContextClassLoader());
-        storage.initialize(conf, metadataStore, bkProvider, eventLoopGroup, openTelemetry);
-        return storage;
+    static ManagedLedgerStorage create(ServiceConfiguration conf, MetadataStoreExtended metadataStore, BookKeeperClientFactory bkProvider, EventLoopGroup eventLoopGroup, OpenTelemetry openTelemetry) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

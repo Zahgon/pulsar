@@ -34,6 +34,7 @@ import org.slf4j.LoggerFactory;
 @EqualsAndHashCode
 @ToString
 public class OwnedBundle {
+
     private static final Logger LOG = LoggerFactory.getLogger(OwnedBundle.class);
 
     private final NamespaceBundle bundle;
@@ -45,10 +46,13 @@ public class OwnedBundle {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private final ReentrantReadWriteLock nsLock = new ReentrantReadWriteLock();
+
     private static final int FALSE = 0;
+
     private static final int TRUE = 1;
-    private static final AtomicIntegerFieldUpdater<OwnedBundle> IS_ACTIVE_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(OwnedBundle.class, "isActive");
+
+    private static final AtomicIntegerFieldUpdater<OwnedBundle> IS_ACTIVE_UPDATER = AtomicIntegerFieldUpdater.newUpdater(OwnedBundle.class, "isActive");
+
     private volatile int isActive = TRUE;
 
     /**
@@ -59,7 +63,7 @@ public class OwnedBundle {
     public OwnedBundle(NamespaceBundle suName) {
         this.bundle = suName;
         IS_ACTIVE_UPDATER.set(this, TRUE);
-    };
+    }
 
     /**
      * Constructor to allow set initial active flag.
@@ -72,103 +76,23 @@ public class OwnedBundle {
         IS_ACTIVE_UPDATER.set(this, active ? TRUE : FALSE);
     }
 
-    /**
-     * Access to the namespace name.
-     *
-     * @return NamespaceName
-     */
     public NamespaceBundle getNamespaceBundle() {
-        return this.bundle;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It unloads the bundle by closing all topics concurrently under this bundle.
-     *
-     * <pre>
-     * a. disable bundle ownership in memory and not in zk
-     * b. close all the topics concurrently
-     * c. delete ownership znode from zookeeper.
-     * </pre>
-     *
-     * @param pulsar
-     * @param timeout
-     *            timeout for unloading bundle. It doesn't throw exception if it times out while waiting on closing all
-     *            topics
-     * @param timeoutUnit
-     * @throws Exception
-     */
     public CompletableFuture<Void> handleUnloadRequest(PulsarService pulsar, long timeout, TimeUnit timeoutUnit) {
-        return handleUnloadRequest(pulsar, timeout, timeoutUnit, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> handleUnloadRequest(PulsarService pulsar, long timeout, TimeUnit timeoutUnit,
-                                                       boolean closeWithoutWaitingClientDisconnect) {
-        long unloadBundleStartTime = System.nanoTime();
-        // Need a per namespace ReentrantReadWriteLock
-        // Here to do a writeLock to set the flag and proceed to check and close connections
-        try {
-            while (!this.nsLock.writeLock().tryLock(1, TimeUnit.SECONDS)) {
-                // Using tryLock to avoid deadlocks caused by 2 threads trying to acquire 2 readlocks (eg: replicators)
-                // while a handleUnloadRequest happens in the middle
-                LOG.warn("Contention on OwnedBundle rw lock. Retrying to acquire lock write lock");
-            }
-
-            try {
-                // set the flag locally s.t. no more producer/consumer to this namespace is allowed
-                if (!IS_ACTIVE_UPDATER.compareAndSet(this, TRUE, FALSE)) {
-                    // An exception is thrown when the namespace is not in active state (i.e. another thread is
-                    // removing/have removed it)
-                    return FutureUtil.failedFuture(new IllegalStateException(
-                            "Namespace is not active. ns:" + this.bundle + "; state:" + IS_ACTIVE_UPDATER.get(this)));
-                }
-            } finally {
-                // no matter success or not, unlock
-                this.nsLock.writeLock().unlock();
-            }
-        } catch (InterruptedException e) {
-            return FutureUtil.failedFuture(e);
-        }
-
-        AtomicInteger unloadedTopics = new AtomicInteger();
-        LOG.info("Disabling ownership: {}", this.bundle);
-
-        // close topics forcefully
-        return pulsar.getNamespaceService().getOwnershipCache()
-                .updateBundleState(this.bundle, false)
-                .thenCompose(v -> pulsar.getBrokerService().unloadServiceUnit(
-                        bundle, true, closeWithoutWaitingClientDisconnect, timeout, timeoutUnit))
-                .handle((numUnloadedTopics, ex) -> {
-                    if (ex != null) {
-                        // ignore topic-close failure to unload bundle
-                        LOG.error("Failed to close topics under namespace {}", bundle.toString(), ex);
-                    } else {
-                        unloadedTopics.set(numUnloadedTopics);
-                    }
-                    // clean up topics that failed to unload from the broker ownership cache
-                    pulsar.getBrokerService().cleanUnloadedTopicFromCache(bundle);
-                    return null;
-                })
-                .thenCompose(v -> {
-                    // delete ownership node on zk
-                    return pulsar.getNamespaceService().getOwnershipCache().removeOwnership(bundle);
-                }).whenComplete((ignored, ex) -> {
-                    double unloadBundleTime = TimeUnit.NANOSECONDS
-                            .toMillis((System.nanoTime() - unloadBundleStartTime));
-                    LOG.info("Unloading {} namespace-bundle with {} topics completed in {} ms", this.bundle,
-                            unloadedTopics, unloadBundleTime, ex);
-                });
+    public CompletableFuture<Void> handleUnloadRequest(PulsarService pulsar, long timeout, TimeUnit timeoutUnit, boolean closeWithoutWaitingClientDisconnect) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Access method to the namespace state to check whether the namespace is active or not.
-     *
-     * @return boolean value indicate that the namespace is active or not.
-     */
     public boolean isActive() {
-        return IS_ACTIVE_UPDATER.get(this) == TRUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setActive(boolean active) {
-        IS_ACTIVE_UPDATER.set(this, active ? TRUE : FALSE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

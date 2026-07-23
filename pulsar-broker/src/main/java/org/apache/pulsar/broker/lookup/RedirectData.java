@@ -19,6 +19,7 @@
 package org.apache.pulsar.broker.lookup;
 
 public class RedirectData {
+
     private final String redirectLookupAddress;
 
     public RedirectData(String redirectLookupAddress) {
@@ -26,6 +27,6 @@ public class RedirectData {
     }
 
     public String getRedirectLookupAddress() {
-        return redirectLookupAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

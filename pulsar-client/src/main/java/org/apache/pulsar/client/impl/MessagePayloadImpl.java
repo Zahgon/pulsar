@@ -31,20 +31,20 @@ import org.apache.pulsar.client.api.MessagePayload;
 public class MessagePayloadImpl implements MessagePayload {
 
     private static final Recycler<MessagePayloadImpl> RECYCLER = new Recycler<MessagePayloadImpl>() {
+
         @Override
         protected MessagePayloadImpl newObject(Handle<MessagePayloadImpl> handle) {
-            return new MessagePayloadImpl(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     private final Recycler.Handle<MessagePayloadImpl> recyclerHandle;
+
     @Getter
     private ByteBuf byteBuf;
 
     public static MessagePayloadImpl create(@NonNull final ByteBuf byteBuf) {
-        final MessagePayloadImpl payload = RECYCLER.get();
-        payload.byteBuf = byteBuf;
-        return payload;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private MessagePayloadImpl(final Recycler.Handle<MessagePayloadImpl> handle) {
@@ -53,20 +53,11 @@ public class MessagePayloadImpl implements MessagePayload {
 
     @Override
     public void release() {
-        ReferenceCountUtil.release(byteBuf);
-        byteBuf = null;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] copiedBuffer() {
-        final int readable = byteBuf.readableBytes();
-        if (readable > 0) {
-            final byte[] bytes = new byte[readable];
-            byteBuf.getBytes(byteBuf.readerIndex(), bytes);
-            return bytes;
-        } else {
-            return new byte[0];
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

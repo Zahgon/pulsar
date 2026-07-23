@@ -28,10 +28,11 @@ public interface AutoSubscriptionCreationOverride {
     boolean isAllowAutoSubscriptionCreation();
 
     static Builder builder() {
-        return AutoSubscriptionCreationOverrideImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     interface Builder {
+
         Builder allowAutoSubscriptionCreation(boolean allowAutoSubscriptionCreation);
 
         AutoSubscriptionCreationOverride build();

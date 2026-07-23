@@ -39,60 +39,12 @@ public class BookieServiceInfoSerde implements MetadataSerde<BookieServiceInfo> 
 
     @Override
     public byte[] serialize(String path, BookieServiceInfo bookieServiceInfo) throws IOException {
-        if (log.isDebugEnabled()) {
-            log.debug("serialize BookieServiceInfo {}", bookieServiceInfo);
-        }
-        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
-            BookieServiceInfoFormat.Builder builder = BookieServiceInfoFormat.newBuilder();
-            List<BookieServiceInfoFormat.Endpoint> bsiEndpoints = bookieServiceInfo.getEndpoints().stream()
-                    .map(e -> BookieServiceInfoFormat.Endpoint.newBuilder()
-                                .setId(e.getId())
-                                .setPort(e.getPort())
-                                .setHost(e.getHost())
-                                .setProtocol(e.getProtocol())
-                                .addAllAuth(e.getAuth())
-                                .addAllExtensions(e.getExtensions())
-                                .build())
-                    .collect(Collectors.toList());
-
-            builder.addAllEndpoints(bsiEndpoints);
-            builder.putAllProperties(bookieServiceInfo.getProperties());
-
-            builder.build().writeTo(os);
-            return os.toByteArray();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BookieServiceInfo deserialize(String path, byte[] bookieServiceInfo, Stat stat) throws IOException {
-        // see https://github.com/apache/bookkeeper/blob/
-        // 034ef8566ad037937a4d58a28f70631175744f53/bookkeeper-server/
-        // src/main/java/org/apache/bookkeeper/discover/ZKRegistrationClient.java#L311
-        String bookieId = extractBookiedIdFromPath(path);
-        if (bookieServiceInfo == null || bookieServiceInfo.length == 0) {
-            return BookieServiceInfoUtils.buildLegacyBookieServiceInfo(bookieId);
-        }
-
-        BookieServiceInfoFormat builder = BookieServiceInfoFormat.parseFrom(bookieServiceInfo);
-        BookieServiceInfo bsi = new BookieServiceInfo();
-        List<BookieServiceInfo.Endpoint> endpoints = builder.getEndpointsList().stream()
-                .map(e -> {
-                    BookieServiceInfo.Endpoint endpoint = new BookieServiceInfo.Endpoint();
-                    endpoint.setId(e.getId());
-                    endpoint.setPort(e.getPort());
-                    endpoint.setHost(e.getHost());
-                    endpoint.setProtocol(e.getProtocol());
-                    endpoint.setAuth(e.getAuthList());
-                    endpoint.setExtensions(e.getExtensionsList());
-                    return endpoint;
-                })
-                .collect(Collectors.toList());
-
-        bsi.setEndpoints(endpoints);
-        bsi.setProperties(builder.getPropertiesMap());
-
-        return bsi;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

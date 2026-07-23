@@ -37,56 +37,41 @@ import org.slf4j.LoggerFactory;
  * The files will be named netty_leak_YYYYMMDD-HHMMSS.SSS.txt.
  */
 public class ExtendedNettyLeakDetector<T> extends ResourceLeakDetector<T> {
+
     private static final Logger LOG = LoggerFactory.getLogger(ExtendedNettyLeakDetector.class);
+
     public static final String NETTY_CUSTOM_LEAK_DETECTOR_SYSTEM_PROPERTY_NAME = "io.netty.customResourceLeakDetector";
 
-    private static final File DUMP_DIR =
-            new File(System.getenv().getOrDefault("NETTY_LEAK_DUMP_DIR", System.getProperty("java.io.tmpdir")));
-    public static final String EXIT_JVM_ON_LEAK_SYSTEM_PROPERTY_NAME =
-            ExtendedNettyLeakDetector.class.getName() + ".exitJvmOnLeak";
-    public static final String SLEEP_AFTER_GC_AND_FINALIZATION_MILLIS_SYSTEM_PROPERTY_NAME =
-            ExtendedNettyLeakDetector.class.getName() + ".sleepAfterGCAndFinalizationMillis";
-    private static final long SLEEP_AFTER_GC_AND_FINALIZATION_MILLIS = Long.parseLong(System.getProperty(
-            SLEEP_AFTER_GC_AND_FINALIZATION_MILLIS_SYSTEM_PROPERTY_NAME, "10"));
-    private static boolean exitJvmOnLeak = Boolean.valueOf(
-            System.getProperty(EXIT_JVM_ON_LEAK_SYSTEM_PROPERTY_NAME, "false"));
+    private static final File DUMP_DIR = new File(System.getenv().getOrDefault("NETTY_LEAK_DUMP_DIR", System.getProperty("java.io.tmpdir")));
+
+    public static final String EXIT_JVM_ON_LEAK_SYSTEM_PROPERTY_NAME = ExtendedNettyLeakDetector.class.getName() + ".exitJvmOnLeak";
+
+    public static final String SLEEP_AFTER_GC_AND_FINALIZATION_MILLIS_SYSTEM_PROPERTY_NAME = ExtendedNettyLeakDetector.class.getName() + ".sleepAfterGCAndFinalizationMillis";
+
+    private static final long SLEEP_AFTER_GC_AND_FINALIZATION_MILLIS = Long.parseLong(System.getProperty(SLEEP_AFTER_GC_AND_FINALIZATION_MILLIS_SYSTEM_PROPERTY_NAME, "10"));
+
+    private static boolean exitJvmOnLeak = Boolean.valueOf(System.getProperty(EXIT_JVM_ON_LEAK_SYSTEM_PROPERTY_NAME, "false"));
+
     private static final boolean DEFAULT_EXIT_JVM_ON_LEAK = exitJvmOnLeak;
-    public static final String EXIT_JVM_DELAY_MILLIS_SYSTEM_PROPERTY_NAME =
-            ExtendedNettyLeakDetector.class.getName() + ".exitJvmDelayMillis";
-    private static final long EXIT_JVM_DELAY_MILLIS =
-            Long.parseLong(System.getProperty(EXIT_JVM_DELAY_MILLIS_SYSTEM_PROPERTY_NAME, "1000"));
-    public static final String USE_SHUTDOWN_HOOK_SYSTEM_PROPERTY_NAME =
-            ExtendedNettyLeakDetector.class.getName() + ".useShutdownHook";
-    private static boolean useShutdownHook = Boolean.valueOf(
-            System.getProperty(USE_SHUTDOWN_HOOK_SYSTEM_PROPERTY_NAME, "false"));
+
+    public static final String EXIT_JVM_DELAY_MILLIS_SYSTEM_PROPERTY_NAME = ExtendedNettyLeakDetector.class.getName() + ".exitJvmDelayMillis";
+
+    private static final long EXIT_JVM_DELAY_MILLIS = Long.parseLong(System.getProperty(EXIT_JVM_DELAY_MILLIS_SYSTEM_PROPERTY_NAME, "1000"));
+
+    public static final String USE_SHUTDOWN_HOOK_SYSTEM_PROPERTY_NAME = ExtendedNettyLeakDetector.class.getName() + ".useShutdownHook";
+
+    private static boolean useShutdownHook = Boolean.valueOf(System.getProperty(USE_SHUTDOWN_HOOK_SYSTEM_PROPERTY_NAME, "false"));
+
     static {
         maybeRegisterShutdownHook();
     }
 
     private boolean exitThreadStarted;
+
     private static volatile String initialHint;
 
-    /**
-     * Triggers Netty leak detection.
-     * Passing "-XX:+UnlockExperimentalVMOptions -XX:ReferencesPerThread=0" to the JVM will help to detect leaks
-     * with a shorter latency. When ReferencesPerThread is set to 0, the JVM will use maximum parallelism for processing
-     * reference objects. Netty's leak detection relies on WeakReferences and this setting will help to process them
-     * faster.
-     */
     public static void triggerLeakDetection() {
-        if (!isEnabled()) {
-            return;
-        }
-        // run System.gc() to trigger finalization of objects and detection of possible Netty leaks
-        System.gc();
-        System.runFinalization();
-        try {
-            // wait for WeakReference collection to complete
-            Thread.sleep(SLEEP_AFTER_GC_AND_FINALIZATION_MILLIS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        triggerLeakReporting();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void triggerLeakReporting() {
@@ -114,44 +99,28 @@ public class ExtendedNettyLeakDetector<T> extends ResourceLeakDetector<T> {
         super(resourceType, samplingInterval, maxActive);
     }
 
-    /**
-     * Set the initial hint to be used when reporting leaks.
-     * This hint will be printed alongside the stack trace of the creation of the resource in the Netty leak report.
-     *
-     * @see ResourceLeakDetector#getInitialHint(String)
-     * @param initialHint the initial hint
-     */
     public static void setInitialHint(String initialHint) {
-        ExtendedNettyLeakDetector.initialHint = initialHint;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected boolean needReport() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Object getInitialHint(String resourceType) {
-        String currentInitialHint = ExtendedNettyLeakDetector.initialHint;
-        if (currentInitialHint != null) {
-            return currentInitialHint;
-        } else {
-            return super.getInitialHint(resourceType);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reportTracedLeak(String resourceType, String records) {
-        super.reportTracedLeak(resourceType, records);
-        dumpToFile(resourceType, records);
-        maybeExitJVM();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reportUntracedLeak(String resourceType) {
-        super.reportUntracedLeak(resourceType);
-        dumpToFile(resourceType, null);
-        maybeExitJVM();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void maybeExitJVM() {
@@ -160,10 +129,8 @@ public class ExtendedNettyLeakDetector<T> extends ResourceLeakDetector<T> {
         }
         if (exitJvmOnLeak) {
             new Thread(() -> {
-                LOG.error("Exiting JVM due to Netty resource leak. Check logs for more details. Dumped to {}",
-                        DUMP_DIR.getAbsolutePath());
-                System.err.println("Exiting JVM due to Netty resource leak. Check logs for more details. Dumped to "
-                        + DUMP_DIR.getAbsolutePath());
+                LOG.error("Exiting JVM due to Netty resource leak. Check logs for more details. Dumped to {}", DUMP_DIR.getAbsolutePath());
+                System.err.println("Exiting JVM due to Netty resource leak. Check logs for more details. Dumped to " + DUMP_DIR.getAbsolutePath());
                 triggerLeakDetectionBeforeJVMExit();
                 // shutdown log4j2 logging to prevent log truncation
                 LogManager.shutdown();
@@ -182,10 +149,8 @@ public class ExtendedNettyLeakDetector<T> extends ResourceLeakDetector<T> {
             if (!DUMP_DIR.exists()) {
                 DUMP_DIR.mkdirs();
             }
-            String datetimePart =
-                    DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss.SSS").format(ZonedDateTime.now());
-            File nettyLeakDumpFile =
-                    new File(DUMP_DIR, "netty_leak_" + datetimePart + ".txt");
+            String datetimePart = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss.SSS").format(ZonedDateTime.now());
+            File nettyLeakDumpFile = new File(DUMP_DIR, "netty_leak_" + datetimePart + ".txt");
             // Prefix the line to make it easier to show the errors in GitHub Actions as annotations
             String linePrefix = exitJvmOnLeak ? "::error::" : "::warning::";
             try (PrintWriter out = new PrintWriter(new FileWriter(nettyLeakDumpFile, true))) {
@@ -205,26 +170,15 @@ public class ExtendedNettyLeakDetector<T> extends ResourceLeakDetector<T> {
     }
 
     public static boolean isExtendedNettyLeakDetectorEnabled() {
-        return ExtendedNettyLeakDetector.class.getName()
-                .equals(System.getProperty(NETTY_CUSTOM_LEAK_DETECTOR_SYSTEM_PROPERTY_NAME));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Disable exit on leak. This is useful when exitJvmOnLeak is enabled and there's a test that is expected
-     * to leak resources. This method can be called before the test execution begins.
-     * This will not disable the leak detection itself, only the exit on leak behavior.
-     */
     public static void disableExitJVMOnLeak() {
-        exitJvmOnLeak = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Restore exit on leak to original value. This is used to re-enable exitJvmOnLeak feature after it was
-     * disabled for the duration of a specific test using disableExitJVMOnLeak.
-     */
     public static void restoreExitJVMOnLeak() {
-        triggerLeakDetection();
-        exitJvmOnLeak = DEFAULT_EXIT_JVM_ON_LEAK;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -33,26 +33,37 @@ public class PulsarResources {
 
     @Getter
     private final TenantResources tenantResources;
+
     @Getter
     private final ClusterResources clusterResources;
+
     @Getter
     private final ResourceGroupResources resourcegroupResources;
+
     @Getter
     private final NamespaceResources namespaceResources;
+
     @Getter
     private final DynamicConfigurationResources dynamicConfigResources;
+
     @Getter
     private final LocalPoliciesResources localPolicies;
+
     @Getter
     private final LoadManagerReportResources loadReportResources;
+
     @Getter
     private final BookieResources bookieResources;
+
     @Getter
     private final TopicResources topicResources;
+
     @Getter
     private final LoadBalanceResources loadBalanceResources;
+
     @Getter
     private final Optional<MetadataStoreExtended> localMetadataStore;
+
     @Getter
     private final Optional<MetadataStore> configurationMetadataStore;
 
@@ -60,26 +71,22 @@ public class PulsarResources {
         this(localMetadataStore, configurationMetadataStore, DEFAULT_OPERATION_TIMEOUT_SEC);
     }
 
-    public PulsarResources(MetadataStoreExtended localMetadataStore, MetadataStore configurationMetadataStore,
-                           int operationTimeoutSec) {
+    public PulsarResources(MetadataStoreExtended localMetadataStore, MetadataStore configurationMetadataStore, int operationTimeoutSec) {
         this(localMetadataStore, configurationMetadataStore, operationTimeoutSec, ForkJoinPool.commonPool());
     }
 
-    public PulsarResources(MetadataStoreExtended localMetadataStore, MetadataStore configurationMetadataStore,
-            int operationTimeoutSec, Executor executor) {
+    public PulsarResources(MetadataStoreExtended localMetadataStore, MetadataStore configurationMetadataStore, int operationTimeoutSec, Executor executor) {
         if (configurationMetadataStore != null) {
             tenantResources = new TenantResources(configurationMetadataStore, operationTimeoutSec);
-            clusterResources = new ClusterResources(localMetadataStore, configurationMetadataStore,
-                    operationTimeoutSec);
+            clusterResources = new ClusterResources(localMetadataStore, configurationMetadataStore, operationTimeoutSec);
             namespaceResources = new NamespaceResources(configurationMetadataStore, operationTimeoutSec, executor);
             resourcegroupResources = new ResourceGroupResources(configurationMetadataStore, operationTimeoutSec);
         } else {
             tenantResources = null;
             clusterResources = null;
-            namespaceResources  = null;
+            namespaceResources = null;
             resourcegroupResources = null;
         }
-
         if (localMetadataStore != null) {
             dynamicConfigResources = new DynamicConfigurationResources(localMetadataStore, operationTimeoutSec);
             localPolicies = new LocalPoliciesResources(localMetadataStore, operationTimeoutSec);
@@ -95,24 +102,15 @@ public class PulsarResources {
             topicResources = null;
             loadBalanceResources = null;
         }
-
         this.localMetadataStore = Optional.ofNullable(localMetadataStore);
         this.configurationMetadataStore = Optional.ofNullable(configurationMetadataStore);
     }
 
-    public static MetadataStoreExtended createLocalMetadataStore(String serverUrls, int sessionTimeoutMs,
-                                                                 boolean allowReadOnlyOperations)
-            throws MetadataStoreException {
-        return MetadataStoreExtended.create(serverUrls, MetadataStoreConfig.builder()
-                .sessionTimeoutMillis(sessionTimeoutMs).allowReadOnlyOperations(allowReadOnlyOperations)
-                .metadataStoreName(MetadataStoreConfig.METADATA_STORE).build());
+    public static MetadataStoreExtended createLocalMetadataStore(String serverUrls, int sessionTimeoutMs, boolean allowReadOnlyOperations) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static MetadataStoreExtended createConfigMetadataStore(String serverUrls, int sessionTimeoutMs,
-                                                                  boolean allowReadOnlyOperations)
-            throws MetadataStoreException {
-        return MetadataStoreExtended.create(serverUrls, MetadataStoreConfig.builder()
-                .sessionTimeoutMillis(sessionTimeoutMs).allowReadOnlyOperations(allowReadOnlyOperations)
-                .metadataStoreName(MetadataStoreConfig.CONFIGURATION_METADATA_STORE).build());
+    public static MetadataStoreExtended createConfigMetadataStore(String serverUrls, int sessionTimeoutMs, boolean allowReadOnlyOperations) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

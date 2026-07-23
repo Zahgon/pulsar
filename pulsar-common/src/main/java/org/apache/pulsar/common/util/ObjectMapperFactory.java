@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.common.util;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -115,9 +114,13 @@ import org.apache.pulsar.policies.data.loadbalancer.LoadReportDeserializer;
 @SuppressWarnings("checkstyle:JavadocType")
 @Slf4j
 public class ObjectMapperFactory {
+
     public static class MapperReference {
+
         private final ObjectMapper objectMapper;
+
         private final ObjectWriter objectWriter;
+
         private final ObjectReader objectReader;
 
         MapperReference(ObjectMapper objectMapper) {
@@ -127,39 +130,34 @@ public class ObjectMapperFactory {
         }
 
         public ObjectMapper getObjectMapper() {
-            return objectMapper;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ObjectWriter writer() {
-            return objectWriter;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ObjectReader reader() {
-            return objectReader;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    private static final AtomicReference<MapperReference> MAPPER_REFERENCE =
-            new AtomicReference<>(new MapperReference(createObjectMapperInstance()));
+    private static final AtomicReference<MapperReference> MAPPER_REFERENCE = new AtomicReference<>(new MapperReference(createObjectMapperInstance()));
 
-    private static final AtomicReference<MapperReference> INSTANCE_WITH_INCLUDE_ALWAYS =
-            new AtomicReference<>(new MapperReference(createObjectMapperWithIncludeAlways()));
+    private static final AtomicReference<MapperReference> INSTANCE_WITH_INCLUDE_ALWAYS = new AtomicReference<>(new MapperReference(createObjectMapperWithIncludeAlways()));
 
-    private static final AtomicReference<MapperReference> YAML_MAPPER_REFERENCE =
-            new AtomicReference<>(new MapperReference(createYamlInstance()));
+    private static final AtomicReference<MapperReference> YAML_MAPPER_REFERENCE = new AtomicReference<>(new MapperReference(createYamlInstance()));
 
     private static ObjectMapper createObjectMapperInstance() {
         return ProtectedObjectMapper.protectedCopyOf(configureObjectMapper(new ObjectMapper()));
     }
 
     private static ObjectMapper createObjectMapperWithIncludeAlways() {
-        return MAPPER_REFERENCE
-                .get().getObjectMapper().copy()
-                .setSerializationInclusion(Include.ALWAYS);
+        return MAPPER_REFERENCE.get().getObjectMapper().copy().setSerializationInclusion(Include.ALWAYS);
     }
 
     public static ObjectMapper create() {
-        return getMapper().getObjectMapper().copy();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static ObjectMapper createYamlInstance() {
@@ -171,28 +169,23 @@ public class ObjectMapperFactory {
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         mapper.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true);
         mapper.setSerializationInclusion(Include.NON_NULL);
-
         // enable Jackson Java 8 support modules
         // https://github.com/FasterXML/jackson-modules-java8
-        mapper.registerModule(new ParameterNamesModule())
-            .registerModule(new Jdk8Module())
-            .registerModule(new JavaTimeModule());
-
+        mapper.registerModule(new ParameterNamesModule()).registerModule(new Jdk8Module()).registerModule(new JavaTimeModule());
         setAnnotationsModule(mapper);
         return mapper;
     }
 
     public static ObjectMapper createYaml() {
-        return getYamlMapper().getObjectMapper().copy();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static MapperReference getMapper() {
-        return MAPPER_REFERENCE.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public static MapperReference getMapperWithIncludeAlways() {
-        return INSTANCE_WITH_INCLUDE_ALWAYS.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -204,7 +197,7 @@ public class ObjectMapperFactory {
     }
 
     public static MapperReference getYamlMapper() {
-        return YAML_MAPPER_REFERENCE.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -217,7 +210,6 @@ public class ObjectMapperFactory {
 
     private static void setAnnotationsModule(ObjectMapper mapper) {
         SimpleModule module = new SimpleModule("AnnotationsModule");
-
         // we use customized deserializer to replace jackson annotations in some POJOs
         SimpleAbstractTypeResolver resolver = new SimpleAbstractTypeResolver();
         resolver.addMapping(AutoFailoverPolicyData.class, AutoFailoverPolicyDataImpl.class);
@@ -255,30 +247,18 @@ public class ObjectMapperFactory {
         resolver.addMapping(ReplicatorStats.class, ReplicatorStatsImpl.class);
         resolver.addMapping(SubscriptionStats.class, SubscriptionStatsImpl.class);
         resolver.addMapping(AutoSubscriptionCreationOverride.class, AutoSubscriptionCreationOverrideImpl.class);
-
         // we use MixIn class to add jackson annotations
         mapper.addMixIn(ResourceQuota.class, ResourceQuotaMixIn.class);
         mapper.addMixIn(FunctionConfig.class, JsonIgnorePropertiesMixIn.class);
         mapper.addMixIn(FunctionState.class, JsonIgnorePropertiesMixIn.class);
         mapper.addMixIn(Metrics.class, MetricsMixIn.class);
-
         module.addDeserializer(LoadManagerReport.class, new LoadReportDeserializer());
-
         module.setAbstractTypes(resolver);
-
         mapper.registerModule(module);
     }
 
-    /**
-     * Clears the caches tied to the ObjectMapper instances and replaces the singleton ObjectMapper instance.
-     *
-     * This can be used in tests to ensure that classloaders and class references don't leak across tests.
-     */
     public static void clearCaches() {
-        clearTypeFactoryCache(getMapper().getObjectMapper());
-        clearTypeFactoryCache(getYamlMapper().getObjectMapper());
-        clearTypeFactoryCache(getMapperWithIncludeAlways().getObjectMapper());
-        replaceSingletonInstances();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void clearTypeFactoryCache(ObjectMapper objectMapper) {

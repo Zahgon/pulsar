@@ -83,29 +83,38 @@ import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
 
 @Slf4j
 public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMetadata> {
+
     public static final String ECDSA = "ECDSA";
+
     public static final String RSA = "RSA";
+
     public static final String ECIES = "ECIES";
 
     // Ideally the transformation should also be part of the message property. This will prevent client
     // from assuming hardcoded value. However, it will increase the size of the message even further.
     public static final String RSA_TRANS = "RSA/NONE/OAEPWithSHA1AndMGF1Padding";
+
     public static final String AESGCM = "AES/GCM/NoPadding";
+
     private static final String AESGCM_PROVIDER_NAME;
 
     private static final int tagLen = 16 * 8;
+
     private final String logCtx;
 
     // Data key which is used to encrypt message
     @Getter
     private volatile SecretKey encryptionKey;
+
     private final Cache<SecretKeyCacheKey, SecretKeySpec> decryptionKeyCache;
+
     private final Cache<String, SecretKey> lastDecryptionKeyCache;
 
     // Map of key name and encrypted gcm key, metadata pair which is sent with encrypted message
     private final ConcurrentHashMap<String, EncryptionKeyInfo> encryptedDataKeyMap;
 
     private static final SecureRandom secureRandom;
+
     static {
         SecureRandom rand;
         try {
@@ -114,10 +123,8 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
             rand = new SecureRandom();
         }
         secureRandom = rand;
-
         // Initial seed
         secureRandom.nextBytes(new byte[IV_LEN]);
-
         // Prefer SunJCE provider for AES-GCM for performance reason.
         // For cases where SunJCE is not available (e.g. non-hotspot JVM), use BouncyCastle as fallback.
         String sunJceProviderName = "SunJCE";
@@ -126,7 +133,6 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
         } else {
             AESGCM_PROVIDER_NAME = BouncyCastleProvider.PROVIDER_NAME;
         }
-
         // Add provider only if it's not in the JVM
         if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
             Security.addProvider(new BouncyCastleProvider());
@@ -135,27 +141,18 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
 
     // Thread-local instances for non-thread-safe JCA classes
     private static final FastThreadLocal<Cipher> THREAD_LOCAL_CIPHER = new FastThreadLocal<Cipher>() {
+
         @Override
         protected Cipher initialValue() throws Exception {
-            return Cipher.getInstance(AESGCM, AESGCM_PROVIDER_NAME);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
-    private static final FastThreadLocal<KeyGenerator> THREAD_LOCAL_KEY_GENERATOR =
-            new FastThreadLocal<KeyGenerator>() {
+    private static final FastThreadLocal<KeyGenerator> THREAD_LOCAL_KEY_GENERATOR = new FastThreadLocal<KeyGenerator>() {
+
         @Override
         protected KeyGenerator initialValue() throws Exception {
-            KeyGenerator kg = KeyGenerator.getInstance("AES");
-            int aesKeyLength = Cipher.getMaxAllowedKeyLength("AES");
-            if (aesKeyLength <= 128) {
-                log.warn("AES Cryptographic strength is limited to {} bits. "
-                        + "Consider installing JCE Unlimited Strength Jurisdiction Policy Files.",
-                        aesKeyLength);
-                kg.init(aesKeyLength, secureRandom);
-            } else {
-                kg.init(256, secureRandom);
-            }
-            return kg;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -184,17 +181,10 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
     public MessageCryptoBc(String logCtx, boolean keyGenNeeded) {
         this.logCtx = logCtx;
         encryptedDataKeyMap = new ConcurrentHashMap<String, EncryptionKeyInfo>();
-        decryptionKeyCache = Caffeine.newBuilder()
-                .expireAfterAccess(4, TimeUnit.HOURS)
-                .weigher((SecretKeyCacheKey key, SecretKeySpec value) -> key.encryptedKeyBytes.length
-                        + value.getEncoded().length)
-                .maximumWeight(10 * 1024 * 1024) // 10MB upperbound
-                .build();
-        lastDecryptionKeyCache = Caffeine.newBuilder()
-                .expireAfterAccess(4, TimeUnit.HOURS)
-                .maximumWeight(10 * 1024 * 1024) // 10MB upperbound
-                .weigher((String key, SecretKey value) -> key.length() + value.getEncoded().length)
-                .build();
+        decryptionKeyCache = Caffeine.newBuilder().expireAfterAccess(4, TimeUnit.HOURS).weigher((SecretKeyCacheKey key, SecretKeySpec value) -> key.encryptedKeyBytes.length + value.getEncoded().length).maximumWeight(// 10MB upperbound
+        10 * 1024 * 1024).build();
+        lastDecryptionKeyCache = Caffeine.newBuilder().expireAfterAccess(4, TimeUnit.HOURS).maximumWeight(// 10MB upperbound
+        10 * 1024 * 1024).weigher((String key, SecretKey value) -> key.length() + value.getEncoded().length).build();
         if (keyGenNeeded) {
             // Generate data key to encrypt messages
             try {
@@ -211,47 +201,7 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
     }
 
     public static PublicKey loadPublicKey(byte[] keyBytes) throws Exception {
-        Reader keyReader = new StringReader(new String(keyBytes));
-        PublicKey publicKey;
-        try (PEMParser pemReader = new PEMParser(keyReader)) {
-            Object pemObj = pemReader.readObject();
-            JcaPEMKeyConverter pemConverter = new JcaPEMKeyConverter();
-            SubjectPublicKeyInfo keyInfo;
-            X9ECParameters ecParam = null;
-
-            if (pemObj instanceof ASN1ObjectIdentifier) {
-                // make sure this is EC Parameter we're handling. In which case
-                // we'll store it and read the next object which should be our
-                // EC Public Key
-                ASN1ObjectIdentifier ecOID = (ASN1ObjectIdentifier) pemObj;
-                ecParam = ECNamedCurveTable.getByOID(ecOID);
-                if (ecParam == null) {
-                    throw new PEMException("Unable to find EC Parameter for the given curve oid: " + ecOID.getId());
-                }
-                pemObj = pemReader.readObject();
-            } else if (pemObj instanceof X9ECParameters) {
-                ecParam = (X9ECParameters) pemObj;
-                pemObj = pemReader.readObject();
-            }
-
-            if (pemObj instanceof X509CertificateHolder) {
-                keyInfo = ((X509CertificateHolder) pemObj).getSubjectPublicKeyInfo();
-            } else {
-                keyInfo = (SubjectPublicKeyInfo) pemObj;
-            }
-            publicKey = pemConverter.getPublicKey(keyInfo);
-
-            if (ecParam != null && ECDSA.equals(publicKey.getAlgorithm())) {
-                ECParameterSpec ecSpec = new ECParameterSpec(ecParam.getCurve(), ecParam.getG(), ecParam.getN(),
-                        ecParam.getH(), ecParam.getSeed());
-                KeyFactory keyFactory = KeyFactory.getInstance(ECDSA, BouncyCastleProvider.PROVIDER_NAME);
-                ECPublicKeySpec keySpec = new ECPublicKeySpec(((ECPublicKey) publicKey).getQ(), ecSpec);
-                publicKey = keyFactory.generatePublic(keySpec);
-            }
-        } catch (IOException | NoSuchAlgorithmException | NoSuchProviderException | InvalidKeySpecException e) {
-            throw new Exception(e);
-        }
-        return publicKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static PrivateKey loadPrivateKey(byte[] keyBytes) throws Exception {
@@ -259,9 +209,7 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
         PrivateKey privateKey = null;
         try (PEMParser pemReader = new PEMParser(keyReader)) {
             X9ECParameters ecParam = null;
-
             Object pemObj = pemReader.readObject();
-
             if (pemObj instanceof ASN1ObjectIdentifier) {
                 // make sure this is EC Parameter we're handling. In which case
                 // we'll store it and read the next object which should be our
@@ -276,7 +224,6 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
                 ecParam = (X9ECParameters) pemObj;
                 pemObj = pemReader.readObject();
             }
-
             if (pemObj instanceof PEMKeyPair) {
                 PrivateKeyInfo pKeyInfo = ((PEMKeyPair) pemObj).getPrivateKeyInfo();
                 JcaPEMKeyConverter pemConverter = new JcaPEMKeyConverter();
@@ -285,17 +232,14 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
                 JcaPEMKeyConverter pemConverter = new JcaPEMKeyConverter();
                 privateKey = pemConverter.getPrivateKey((PrivateKeyInfo) pemObj);
             }
-
             // if our private key is EC type and we have parameters specified
             // then we need to set it accordingly
             if (ecParam != null && ECDSA.equals(privateKey.getAlgorithm())) {
-                ECParameterSpec ecSpec = new ECParameterSpec(ecParam.getCurve(), ecParam.getG(), ecParam.getN(),
-                        ecParam.getH(), ecParam.getSeed());
+                ECParameterSpec ecSpec = new ECParameterSpec(ecParam.getCurve(), ecParam.getG(), ecParam.getN(), ecParam.getH(), ecParam.getSeed());
                 KeyFactory keyFactory = KeyFactory.getInstance(ECDSA, BouncyCastleProvider.PROVIDER_NAME);
                 ECPrivateKeySpec keySpec = new ECPrivateKeySpec(((ECPrivateKey) privateKey).getS(), ecSpec);
                 privateKey = keyFactory.generatePrivate(keySpec);
             }
-
         } catch (IOException e) {
             throw new Exception(e);
         }
@@ -314,24 +258,16 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
      */
     @Override
     public void addPublicKeyCipher(Set<String> keyNames, CryptoKeyReader keyReader) throws CryptoException {
-        // Rotate the encryption key each time this method is called
-        encryptionKey = generateEncryptionKey();
-
-        for (String key : keyNames) {
-            addPublicKeyCipher(key, keyReader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void addPublicKeyCipher(String keyName, CryptoKeyReader keyReader) throws CryptoException {
         if (keyName == null || keyReader == null) {
             throw new PulsarClientException.CryptoException("Keyname or KeyReader is null");
         }
-
         // Read the public key and its info using callback
         EncryptionKeyInfo keyInfo = keyReader.getPublicKey(keyName, null);
-
         PublicKey pubKey;
-
         try {
             pubKey = loadPublicKey(keyInfo.getKey());
         } catch (Exception e) {
@@ -339,7 +275,6 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
             log.error(msg);
             throw new PulsarClientException.CryptoException(msg);
         }
-
         Cipher dataKeyCipher;
         byte[] encryptedKey;
         try {
@@ -361,8 +296,7 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
                 dataKeyCipher.init(Cipher.ENCRYPT_MODE, pubKey);
             }
             encryptedKey = dataKeyCipher.doFinal(encryptionKey.getEncoded());
-        } catch (IllegalBlockSizeException | BadPaddingException | NoSuchAlgorithmException | NoSuchProviderException
-                 | NoSuchPaddingException | InvalidKeyException | InvalidAlgorithmParameterException e) {
+        } catch (IllegalBlockSizeException | BadPaddingException | NoSuchAlgorithmException | NoSuchProviderException | NoSuchPaddingException | InvalidKeyException | InvalidAlgorithmParameterException e) {
             log.error("{} Failed to encrypt data key {}. {}", logCtx, keyName, e.getMessage());
             throw new PulsarClientException.CryptoException(e.getMessage());
         }
@@ -372,9 +306,7 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
 
     // required since Bouncycastle 1.72 when using ECIES, it is required to pass in an IESParameterSpec
     public static IESParameterSpec createIESParameterSpec() {
-        // the IESParameterSpec to use was discovered by debugging BouncyCastle 1.69 and running the
-        // test org.apache.pulsar.client.api.SimpleProducerConsumerTest#testCryptoWithChunking
-        return new IESParameterSpec(null, null, 128);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
@@ -386,11 +318,7 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
      */
     @Override
     public boolean removeKeyCipher(String keyName) {
-        if (keyName == null) {
-            return false;
-        }
-        encryptedDataKeyMap.remove(keyName);
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
@@ -405,86 +333,17 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
      * @return encryptedData if success
      */
     @Override
-    public void encrypt(Set<String> encKeys, CryptoKeyReader keyReader,
-                        Supplier<MessageMetadata> messageMetadataBuilderSupplier,
-                        ByteBuffer payload, ByteBuffer outBuffer) throws PulsarClientException {
-        MessageMetadata msgMetadata = messageMetadataBuilderSupplier.get();
-
-        if (encKeys.isEmpty()) {
-            outBuffer.put(payload);
-            outBuffer.flip();
-            return;
-        }
-
-        msgMetadata.clearEncryptionKeys();
-        // Update message metadata with encrypted data key
-        for (String keyName : encKeys) {
-            if (encryptedDataKeyMap.get(keyName) == null) {
-                // Attempt to load the key. This will allow us to load keys as soon as
-                // a new key is added to producer config
-                addPublicKeyCipher(keyName, keyReader);
-            }
-            EncryptionKeyInfo keyInfo = encryptedDataKeyMap.get(keyName);
-            if (keyInfo != null) {
-                if (keyInfo.getMetadata() != null && !keyInfo.getMetadata().isEmpty()) {
-                    EncryptionKeys encKey = msgMetadata.addEncryptionKey()
-                            .setKey(keyName)
-                            .setValue(keyInfo.getKey());
-                    keyInfo.getMetadata().forEach((key, value) -> {
-                        encKey.addMetadata()
-                                .setKey(key)
-                                .setValue(value);
-                    });
-                } else {
-                    msgMetadata.addEncryptionKey()
-                            .setKey(keyName)
-                            .setValue(keyInfo.getKey());
-                }
-            } else {
-                // We should never reach here.
-                log.error("{} Failed to find encrypted Data key for key {}.", logCtx, keyName);
-            }
-        }
-
-        // Create gcm param
-        // TODO: Replace random with counter and periodic refreshing based on timer/counter value
-        byte[] iv = new byte[IV_LEN];
-        secureRandom.nextBytes(iv);
-        GCMParameterSpec gcmParam = new GCMParameterSpec(tagLen, iv);
-
-        // Update message metadata with encryption param
-        msgMetadata.setEncryptionParam(iv);
-
-        try {
-            // Encrypt the data
-            Cipher cipher = getAesGcmCipher();
-            cipher.init(Cipher.ENCRYPT_MODE, encryptionKey, gcmParam);
-
-            int maxLength = cipher.getOutputSize(payload.remaining());
-            if (outBuffer.remaining() < maxLength) {
-                throw new IllegalArgumentException("Outbuffer has not enough space available");
-            }
-
-            int bytesStored = cipher.doFinal(payload, outBuffer);
-            outBuffer.flip();
-            outBuffer.limit(bytesStored);
-        } catch (IllegalBlockSizeException | BadPaddingException | InvalidKeyException
-                | InvalidAlgorithmParameterException | ShortBufferException e) {
-            log.error("{} Failed to encrypt message. {}", logCtx, e);
-            throw new PulsarClientException.CryptoException(e.getMessage());
-        }
+    public void encrypt(Set<String> encKeys, CryptoKeyReader keyReader, Supplier<MessageMetadata> messageMetadataBuilderSupplier, ByteBuffer payload, ByteBuffer outBuffer) throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private SecretKeySpec tryDecryptDataKey(String keyName, byte[] encryptedDataKey, List<KeyValue> encKeyMeta,
-            CryptoKeyReader keyReader) {
+    private SecretKeySpec tryDecryptDataKey(String keyName, byte[] encryptedDataKey, List<KeyValue> encKeyMeta, CryptoKeyReader keyReader) {
         Map<String, String> keyMeta = new HashMap<String, String>();
         encKeyMeta.forEach(kv -> {
             keyMeta.put(kv.getKey(), kv.getValue());
         });
-
         // Read the private key info using callback
         EncryptionKeyInfo keyInfo = keyReader.getPrivateKey(keyName, keyMeta);
-
         // Convert key from byte to PrivateKey
         PrivateKey privateKey;
         try {
@@ -497,7 +356,6 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
             log.error("{} Failed to decrypt data key {} to decrypt messages {}", logCtx, keyName, e.getMessage());
             return null;
         }
-
         // Decrypt data key to decrypt messages
         try {
             AlgorithmParameterSpec params = null;
@@ -519,24 +377,20 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
             }
             byte[] dataKeyValue = dataKeyCipher.doFinal(encryptedDataKey);
             return new SecretKeySpec(dataKeyValue, "AES");
-
         } catch (Exception e) {
             log.error("{} Failed to decrypt data key {} to decrypt messages {}", logCtx, keyName, e.getMessage());
             return null;
         }
     }
 
-    private boolean decryptData(SecretKey dataKeySecret, MessageMetadata msgMetadata,
-                                ByteBuffer payload, ByteBuffer targetBuffer) {
+    private boolean decryptData(SecretKey dataKeySecret, MessageMetadata msgMetadata, ByteBuffer payload, ByteBuffer targetBuffer) {
         // unpack iv and encrypted data
         byte[] iv = msgMetadata.getEncryptionParam();
-
         GCMParameterSpec gcmParams = new GCMParameterSpec(tagLen, iv);
         try {
             // mark the buffers to allow resetting them in case of decryption failure
             payload.mark();
             targetBuffer.mark();
-
             Cipher cipher = getAesGcmCipher();
             cipher.init(Cipher.DECRYPT_MODE, dataKeySecret, gcmParams);
             int maxLength = cipher.getOutputSize(payload.remaining());
@@ -551,7 +405,6 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
             // reset the buffers so that decryption can be retried with the same buffers
             payload.reset();
             targetBuffer.reset();
-
             log.error("{} Failed to decrypt message {}", logCtx, e.getMessage());
             return false;
         }
@@ -559,7 +412,7 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
 
     @Override
     public int getMaxOutputSize(int inputLen) {
-        return inputLen + Math.max(inputLen, 512);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
@@ -574,54 +427,15 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
      * @return true if success, false otherwise
      */
     @Override
-    public boolean decrypt(Supplier<MessageMetadata> messageMetadataSupplier,
-                        ByteBuffer payload, ByteBuffer outBuffer, CryptoKeyReader keyReader) {
-        MessageMetadata msgMetadata = messageMetadataSupplier.get();
-        String producerName = msgMetadata.hasProducerName() ? msgMetadata.getProducerName() : "__not_set__";
-
-        // Pass 1: Try last used decryption key for this producer
-        SecretKey lastKey = lastDecryptionKeyCache.getIfPresent(producerName);
-        if (lastKey != null) {
-            if (decryptData(lastKey, msgMetadata, payload, outBuffer)) {
-                return true;
-            } else {
-                lastDecryptionKeyCache.invalidate(producerName);
-            }
-        }
-
-        List<EncryptionKeys> encKeys = msgMetadata.getEncryptionKeysList();
-        // Pass 2: Try cached keys (fast path — no CryptoKeyReader calls)
-        for (EncryptionKeys encKey : encKeys) {
-            SecretKeyCacheKey cacheKey = new SecretKeyCacheKey(encKey.getValue());
-            SecretKey cachedKey = decryptionKeyCache.getIfPresent(cacheKey);
-            if (cachedKey != null) {
-                if (decryptData(cachedKey, msgMetadata, payload, outBuffer)) {
-                    lastDecryptionKeyCache.put(producerName, cachedKey);
-                    return true;
-                }
-            }
-        }
-
-        // Pass 3: Decrypt data keys via CryptoKeyReader (slow path)
-        for (EncryptionKeys encKey : encKeys) {
-            SecretKeySpec decryptedKey = tryDecryptDataKey(
-                    encKey.getKey(), encKey.getValue(), encKey.getMetadatasList(), keyReader);
-            if (decryptedKey != null) {
-                SecretKeyCacheKey cacheKey = new SecretKeyCacheKey(encKey.getValue());
-                decryptionKeyCache.put(cacheKey, decryptedKey);
-                if (decryptData(decryptedKey, msgMetadata, payload, outBuffer)) {
-                    lastDecryptionKeyCache.put(producerName, decryptedKey);
-                    return true;
-                }
-            }
-        }
-
-        return false;
+    public boolean decrypt(Supplier<MessageMetadata> messageMetadataSupplier, ByteBuffer payload, ByteBuffer outBuffer, CryptoKeyReader keyReader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // key to be used in the cache
     private static final class SecretKeyCacheKey {
+
         private final byte[] encryptedKeyBytes;
+
         private final int hashCode;
 
         SecretKeyCacheKey(byte[] encryptedKeyBytes) {
@@ -631,18 +445,12 @@ public class MessageCryptoBc implements MessageCrypto<MessageMetadata, MessageMe
 
         @Override
         public int hashCode() {
-            return hashCode;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (!(o instanceof SecretKeyCacheKey)) {
-                return false;
-            }
-            return Arrays.equals(encryptedKeyBytes, ((SecretKeyCacheKey) o).encryptedKeyBytes);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

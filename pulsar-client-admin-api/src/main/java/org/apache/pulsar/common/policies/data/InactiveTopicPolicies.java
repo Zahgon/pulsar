@@ -30,13 +30,16 @@ import lombok.SneakyThrows;
 @AllArgsConstructor
 @NoArgsConstructor
 public class InactiveTopicPolicies implements Cloneable {
+
     private InactiveTopicDeleteMode inactiveTopicDeleteMode;
+
     private int maxInactiveDurationSeconds;
+
     private boolean deleteWhileInactive;
 
     @SneakyThrows
     @Override
     protected InactiveTopicPolicies clone() {
-        return InactiveTopicPolicies.class.cast(super.clone());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

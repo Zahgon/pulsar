@@ -34,33 +34,31 @@ public class InMemoryPendingAckStore implements PendingAckStore {
 
     @Override
     public void replayAsync(PendingAckHandleImpl pendingAckHandle, ExecutorService scheduledExecutorService) {
-        pendingAckHandle.changeToReadyState();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> appendIndividualAck(TxnID txnID,
-                                                       List<MutablePair<Position, Integer>> positions) {
-        return CompletableFuture.completedFuture(null);
+    public CompletableFuture<Void> appendIndividualAck(TxnID txnID, List<MutablePair<Position, Integer>> positions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> appendCumulativeAck(TxnID txnID, Position position) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> appendCommitMark(TxnID txnID, AckType ackType) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> appendAbortMark(TxnID txnID, AckType ackType) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

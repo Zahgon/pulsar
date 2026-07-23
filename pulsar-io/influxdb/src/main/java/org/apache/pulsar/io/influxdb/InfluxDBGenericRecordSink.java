@@ -33,42 +33,24 @@ import org.apache.pulsar.io.influxdb.v2.InfluxDBSinkConfig;
 /**
  * Delegate for InfluxDB sinks, one for InfluxDB v1, the other for InfluxDB v2.
  */
-@Connector(
-        name = "influxdb",
-        type = IOType.SINK,
-        help = "The InfluxDBGenericRecordSink is used for moving messages from Pulsar to InfluxDB.",
-        configClass = InfluxDBSinkConfig.class
-)
+@Connector(name = "influxdb", type = IOType.SINK, help = "The InfluxDBGenericRecordSink is used for moving messages from Pulsar to InfluxDB.", configClass = InfluxDBSinkConfig.class)
 @Slf4j
 public class InfluxDBGenericRecordSink implements Sink<GenericRecord> {
+
     protected Sink<GenericRecord> sink;
 
     @Override
     public void open(Map<String, Object> map, SinkContext sinkContext) throws Exception {
-        try {
-            val configV2 = InfluxDBSinkConfig.load(map, sinkContext);
-            configV2.validate();
-            sink = new InfluxDBSink();
-        } catch (Exception e) {
-            try {
-                val configV1 = org.apache.pulsar.io.influxdb.v1.InfluxDBSinkConfig.load(map, sinkContext);
-                configV1.validate();
-                sink = new org.apache.pulsar.io.influxdb.v1.InfluxDBGenericRecordSink();
-            } catch (Exception e1) {
-                throw new Exception("For InfluxDB V2: \n" + e.toString() + "\n"
-                + "For InfluxDB V1: \n" + e1.toString());
-            }
-        }
-       sink.open(map, sinkContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<GenericRecord> record) throws Exception {
-        sink.write(record);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        sink.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

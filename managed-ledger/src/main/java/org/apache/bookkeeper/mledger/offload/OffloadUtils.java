@@ -46,166 +46,34 @@ import org.apache.bookkeeper.proto.DataFormats;
 @Slf4j
 public final class OffloadUtils {
 
-    private OffloadUtils() {}
-
-    public static Map<String, String> getOffloadDriverMetadata(LedgerInfo ledgerInfo) {
-        Map<String, String> metadata = new HashMap();
-        if (ledgerInfo.hasOffloadContext()) {
-            OffloadContext ctx = ledgerInfo.getOffloadContext();
-            if (ctx.hasDriverMetadata()) {
-                OffloadDriverMetadata driverMetadata = ctx.getDriverMetadata();
-                if (driverMetadata.getPropertiesCount() > 0) {
-                    for (int i = 0; i < driverMetadata.getPropertiesCount(); i++) {
-                        KeyValue kv = driverMetadata.getPropertyAt(i);
-                        metadata.put(kv.getKey(), kv.getValue());
-                    }
-                }
-            }
-        }
-        return metadata;
+    private OffloadUtils() {
     }
 
-    public static Map<String, String> getOffloadDriverMetadata(LedgerInfo ledgerInfo,
-                                                               Map<String, String> defaultOffloadDriverMetadata) {
-        if (ledgerInfo.hasOffloadContext()) {
-            OffloadContext ctx = ledgerInfo.getOffloadContext();
-            if (ctx.hasDriverMetadata()) {
-                OffloadDriverMetadata driverMetadata = ctx.getDriverMetadata();
-                if (driverMetadata.getPropertiesCount() > 0) {
-                    Map<String, String> metadata = new HashMap();
-                    for (int i = 0; i < driverMetadata.getPropertiesCount(); i++) {
-                        KeyValue kv = driverMetadata.getPropertyAt(i);
-                        metadata.put(kv.getKey(), kv.getValue());
-                    }
-                    return metadata;
-                }
-            }
-        }
-        return defaultOffloadDriverMetadata;
+    public static Map<String, String> getOffloadDriverMetadata(LedgerInfo ledgerInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Map<String, String> getOffloadDriverMetadata(LedgerInfo ledgerInfo, Map<String, String> defaultOffloadDriverMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getOffloadDriverName(LedgerInfo ledgerInfo, String defaultDriverName) {
-        if (ledgerInfo.hasOffloadContext()) {
-            OffloadContext ctx = ledgerInfo.getOffloadContext();
-            if (ctx.hasDriverMetadata()) {
-                OffloadDriverMetadata driverMetadata = ctx.getDriverMetadata();
-                if (driverMetadata.hasName()) {
-                    return driverMetadata.getName();
-                }
-            }
-        }
-        return defaultDriverName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static void setOffloadDriverMetadata(LedgerInfo infoBuilder,
-                                                String driverName,
-                                                Map<String, String> offloadDriverMetadata) {
-        OffloadDriverMetadata driverMeta = infoBuilder.setOffloadContext().setDriverMetadata();
-        driverMeta.setName(driverName);
-        driverMeta.clearProperties();
-        offloadDriverMetadata.forEach((k, v) -> driverMeta.addProperty().setKey(k).setValue(v));
+    public static void setOffloadDriverMetadata(LedgerInfo infoBuilder, String driverName, Map<String, String> offloadDriverMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static byte[] buildLedgerMetadataFormat(LedgerMetadata metadata) {
-        DataFormats.LedgerMetadataFormat.Builder builder = DataFormats.LedgerMetadataFormat.newBuilder();
-        builder.setQuorumSize(metadata.getWriteQuorumSize())
-                .setAckQuorumSize(metadata.getAckQuorumSize())
-                .setEnsembleSize(metadata.getEnsembleSize())
-                .setLength(metadata.getLength())
-                .setState(metadata.isClosed() ? DataFormats.LedgerMetadataFormat.State.CLOSED :
-                        DataFormats.LedgerMetadataFormat.State.OPEN)
-                .setLastEntryId(metadata.getLastEntryId())
-                .setCtime(metadata.getCtime())
-                .setDigestType(BookKeeper.DigestType.toProtoDigestType(
-                        BookKeeper.DigestType.fromApiDigestType(metadata.getDigestType())));
-
-        for (Map.Entry<String, byte[]> e : metadata.getCustomMetadata().entrySet()) {
-            builder.addCustomMetadataBuilder()
-                    .setKey(e.getKey()).setValue(ByteString.copyFrom(e.getValue()));
-        }
-
-        for (Map.Entry<Long, ? extends List<BookieId>> e : metadata.getAllEnsembles().entrySet()) {
-            builder.addSegmentBuilder()
-                    .setFirstEntryId(e.getKey())
-                    .addAllEnsembleMember(e.getValue().stream().map(BookieId::toString).collect(Collectors.toList()));
-        }
-
-        return builder.build().toByteArray();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static LedgerMetadata parseLedgerMetadata(long id, byte[] bytes) throws IOException {
-        DataFormats.LedgerMetadataFormat ledgerMetadataFormat = DataFormats.LedgerMetadataFormat.newBuilder()
-                .mergeFrom(bytes).build();
-        LedgerMetadataBuilder builder = LedgerMetadataBuilder.create()
-                .withLastEntryId(ledgerMetadataFormat.getLastEntryId())
-                .withPassword(ledgerMetadataFormat.getPassword().toByteArray())
-                .withClosedState()
-                .withId(id)
-                .withMetadataFormatVersion(2)
-                .withLength(ledgerMetadataFormat.getLength())
-                .withAckQuorumSize(ledgerMetadataFormat.getAckQuorumSize())
-                .withCreationTime(ledgerMetadataFormat.getCtime())
-                .withWriteQuorumSize(ledgerMetadataFormat.getQuorumSize())
-                .withEnsembleSize(ledgerMetadataFormat.getEnsembleSize());
-        ledgerMetadataFormat.getSegmentList().forEach(segment -> {
-            ArrayList<BookieId> addressArrayList = new ArrayList<>();
-            segment.getEnsembleMemberList().forEach(address -> {
-                try {
-                    addressArrayList.add(BookieId.parse(address));
-                } catch (IllegalArgumentException e) {
-                    log.error("Exception when create BookieId {}. ", address, e);
-                }
-            });
-            builder.newEnsembleEntry(segment.getFirstEntryId(), addressArrayList);
-        });
-
-        if (ledgerMetadataFormat.getCustomMetadataCount() > 0) {
-            Map<String, byte[]> customMetadata = new HashMap();
-            ledgerMetadataFormat.getCustomMetadataList().forEach(
-                    entry -> customMetadata.put(entry.getKey(), entry.getValue().toByteArray()));
-            builder.withCustomMetadata(customMetadata);
-        }
-
-        switch (ledgerMetadataFormat.getDigestType()) {
-            case HMAC:
-                builder.withDigestType(DigestType.MAC);
-                break;
-            case CRC32:
-                builder.withDigestType(DigestType.CRC32);
-                break;
-            case CRC32C:
-                builder.withDigestType(DigestType.CRC32C);
-                break;
-            case DUMMY:
-                builder.withDigestType(DigestType.DUMMY);
-                break;
-            default:
-                throw new IllegalArgumentException("Unable to convert digest type "
-                        + ledgerMetadataFormat.getDigestType());
-        }
-
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<Void> cleanupOffloaded(long ledgerId, UUID uuid, ManagedLedgerConfig mlConfig,
-                                     Map<String, String> offloadDriverMetadata, String cleanupReason,
-                                     String name, org.apache.bookkeeper.common.util.OrderedScheduler executor) {
-        log.info("[{}] Cleanup offload for ledgerId {} uuid {} because of the reason {}.",
-                name, ledgerId, uuid.toString(), cleanupReason);
-        Map<String, String> metadataMap = new HashMap();
-        metadataMap.putAll(offloadDriverMetadata);
-        metadataMap.put("ManagedLedgerName", name);
-
-        return Retries.run(Backoff.exponentialJittered(TimeUnit.SECONDS.toMillis(1),
-                        TimeUnit.HOURS.toMillis(1)).limit(10),
-                Retries.NonFatalPredicate,
-                () -> mlConfig.getLedgerOffloader().deleteOffloaded(ledgerId, uuid, metadataMap),
-                executor, name).whenComplete((ignored, exception) -> {
-            if (exception != null) {
-                log.warn("[{}] Error cleaning up offload for {}, (cleanup reason: {})",
-                        name, ledgerId, cleanupReason, exception);
-            }
-        });
+    public static CompletableFuture<Void> cleanupOffloaded(long ledgerId, UUID uuid, ManagedLedgerConfig mlConfig, Map<String, String> offloadDriverMetadata, String cleanupReason, String name, org.apache.bookkeeper.common.util.OrderedScheduler executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

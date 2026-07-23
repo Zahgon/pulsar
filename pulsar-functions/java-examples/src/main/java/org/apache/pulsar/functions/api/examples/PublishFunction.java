@@ -28,15 +28,9 @@ import org.apache.pulsar.functions.api.Function;
  * to publish to a desired topic based on config.
  */
 public class PublishFunction implements Function<String, Void> {
+
     @Override
     public Void process(String input, Context context) {
-        String publishTopic = (String) context.getUserConfigValueOrDefault("publish-topic", "publishtopic");
-        String output = String.format("%s!", input);
-        try {
-            context.newOutputMessage(publishTopic, Schema.STRING).value(output).sendAsync();
-        } catch (PulsarClientException e) {
-            context.getLogger().error(e.toString());
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

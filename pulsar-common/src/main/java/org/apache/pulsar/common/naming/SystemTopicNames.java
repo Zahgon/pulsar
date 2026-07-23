@@ -59,56 +59,35 @@ public class SystemTopicNames {
     /**
      * The set of all local topic names declared above.
      */
-    public static final Set<String> EVENTS_TOPIC_NAMES =
-            Collections.unmodifiableSet(Sets.newHashSet(NAMESPACE_EVENTS_LOCAL_NAME, TRANSACTION_BUFFER_SNAPSHOT,
-                    TRANSACTION_BUFFER_SNAPSHOT_INDEXES, TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS));
+    public static final Set<String> EVENTS_TOPIC_NAMES = Collections.unmodifiableSet(Sets.newHashSet(NAMESPACE_EVENTS_LOCAL_NAME, TRANSACTION_BUFFER_SNAPSHOT, TRANSACTION_BUFFER_SNAPSHOT_INDEXES, TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS));
 
+    public static final TopicName TRANSACTION_COORDINATOR_ASSIGN = TopicName.get(TopicDomain.persistent.value(), NamespaceName.SYSTEM_NAMESPACE, "transaction_coordinator_assign");
 
-    public static final TopicName TRANSACTION_COORDINATOR_ASSIGN = TopicName.get(TopicDomain.persistent.value(),
-            NamespaceName.SYSTEM_NAMESPACE, "transaction_coordinator_assign");
+    public static final TopicName TRANSACTION_COORDINATOR_LOG = TopicName.get(TopicDomain.persistent.value(), NamespaceName.SYSTEM_NAMESPACE, "__transaction_log_");
 
-    public static final TopicName TRANSACTION_COORDINATOR_LOG = TopicName.get(TopicDomain.persistent.value(),
-            NamespaceName.SYSTEM_NAMESPACE, "__transaction_log_");
-
-    public static final TopicName RESOURCE_USAGE_TOPIC = TopicName.get(TopicDomain.non_persistent.value(),
-            NamespaceName.SYSTEM_NAMESPACE, "resource-usage");
+    public static final TopicName RESOURCE_USAGE_TOPIC = TopicName.get(TopicDomain.non_persistent.value(), NamespaceName.SYSTEM_NAMESPACE, "resource-usage");
 
     public static boolean isEventSystemTopic(TopicName topicName) {
-        return EVENTS_TOPIC_NAMES.contains(TopicName.get(topicName.getPartitionedTopicName()).getLocalName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isTransactionCoordinatorAssign(TopicName topicName) {
-        return topicName != null && topicName.toString()
-                .startsWith(TRANSACTION_COORDINATOR_ASSIGN.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isTopicPoliciesSystemTopic(String topic) {
-        if (topic == null) {
-            return false;
-        }
-        return TopicName.getPartitionedTopicName(topic).getLocalName().equals(NAMESPACE_EVENTS_LOCAL_NAME);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * These topics can not be created manually by users.
-     */
     public static boolean isTransactionInternalName(TopicName topicName) {
-        String topic = topicName.toString();
-        return topic.startsWith(TRANSACTION_COORDINATOR_ASSIGN.toString())
-                || topic.startsWith(TRANSACTION_COORDINATOR_LOG.toString())
-                || topic.endsWith(PENDING_ACK_STORE_SUFFIX);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isTransactionBufferOrPendingAckSystemTopicName(TopicName topicName) {
-        String topic = topicName.getPartitionedTopicName();
-        return topic.endsWith(TRANSACTION_BUFFER_SNAPSHOT.toString())
-                || topic.endsWith(TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS.toString())
-                || topic.endsWith(TRANSACTION_BUFFER_SNAPSHOT_INDEXES)
-                || topic.endsWith(PENDING_ACK_STORE_SUFFIX);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isSystemTopic(TopicName topicName) {
-        TopicName nonPartitionedTopicName = TopicName.get(topicName.getPartitionedTopicName());
-        return isEventSystemTopic(nonPartitionedTopicName) || isTransactionInternalName(nonPartitionedTopicName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

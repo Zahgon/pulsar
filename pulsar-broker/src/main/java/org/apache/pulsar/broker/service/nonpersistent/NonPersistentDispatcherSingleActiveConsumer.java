@@ -33,20 +33,21 @@ import org.apache.pulsar.common.api.proto.CommandSubscribe.SubType;
 import org.apache.pulsar.common.stats.Rate;
 
 @Slf4j
-public final class NonPersistentDispatcherSingleActiveConsumer extends AbstractDispatcherSingleActiveConsumer
-        implements NonPersistentDispatcher {
+public final class NonPersistentDispatcherSingleActiveConsumer extends AbstractDispatcherSingleActiveConsumer implements NonPersistentDispatcher {
 
     private final NonPersistentTopic topic;
+
     private final Rate msgDrop;
+
     @Getter
     protected final String name;
+
     private final Subscription subscription;
+
     private final RedeliveryTracker redeliveryTracker;
 
-    public NonPersistentDispatcherSingleActiveConsumer(SubType subscriptionType, int partitionIndex,
-                                                       NonPersistentTopic topic, Subscription subscription) {
-        super(subscriptionType, partitionIndex, topic.getName(), subscription,
-                topic.getBrokerService().pulsar().getConfiguration(), null);
+    public NonPersistentDispatcherSingleActiveConsumer(SubType subscriptionType, int partitionIndex, NonPersistentTopic topic, Subscription subscription) {
+        super(subscriptionType, partitionIndex, topic.getName(), subscription, topic.getBrokerService().pulsar().getConfiguration(), null);
         this.topic = topic;
         this.subscription = subscription;
         this.name = topic.getName() + " / " + subscription.getName();
@@ -56,61 +57,46 @@ public final class NonPersistentDispatcherSingleActiveConsumer extends AbstractD
 
     @Override
     public synchronized void sendMessages(List<Entry> entries) {
-        Consumer currentConsumer = getActiveConsumer();
-        if (currentConsumer != null && currentConsumer.getAvailablePermits() > 0 && currentConsumer.isWritable()) {
-            SendMessageInfo sendMessageInfo = SendMessageInfo.getThreadLocal();
-            EntryBatchSizes batchSizes = EntryBatchSizes.get(entries.size());
-            filterEntriesForConsumer(entries, batchSizes, sendMessageInfo, null, null, false, currentConsumer);
-            currentConsumer.sendMessages(entries, batchSizes, null, sendMessageInfo.getTotalMessages(),
-                    sendMessageInfo.getTotalBytes(), sendMessageInfo.getTotalChunkedMessages(), getRedeliveryTracker());
-        } else {
-            entries.forEach(entry -> {
-                int totalMsgs = getNumberOfMessagesInBatch(entry);
-                if (totalMsgs > 0) {
-                    msgDrop.recordEvent(totalMsgs);
-                }
-                entry.release();
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected boolean isConsumersExceededOnSubscription() {
-        return isConsumersExceededOnSubscription(topic, consumers.size());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Rate getMessageDropRate() {
-        return msgDrop;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasPermits() {
-        return getActiveConsumer() != null && getActiveConsumer().getAvailablePermits() > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void consumerFlow(Consumer consumer, int additionalNumberOfMessages) {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RedeliveryTracker getRedeliveryTracker() {
-        return redeliveryTracker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void scheduleReadOnActiveConsumer() {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void cancelPendingRead() {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reScheduleRead() {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

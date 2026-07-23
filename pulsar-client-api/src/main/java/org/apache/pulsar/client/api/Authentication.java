@@ -41,7 +41,6 @@ public interface Authentication extends Closeable, Serializable {
     String getAuthMethodName();
 
     /**
-     *
      * @return The authentication data identifying this client that will be sent to the broker
      * @throws PulsarClientException.GettingAuthenticationDataException
      *             if there was error getting the authentication data to use
@@ -53,17 +52,8 @@ public interface Authentication extends Closeable, Serializable {
         throw new UnsupportedAuthenticationException("Method not implemented!");
     }
 
-    /**
-     * Get/Create an authentication data provider which provides the data that this client will be sent to the broker.
-     * Some authentication method need to auth between each client channel. So it need the broker, who it will talk to.
-     *
-     * @param brokerHostName
-     *          target broker host name
-     *
-     * @return The authentication data provider
-     */
     default AuthenticationDataProvider getAuthData(String brokerHostName) throws PulsarClientException {
-        return this.getAuthData();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -82,24 +72,11 @@ public interface Authentication extends Closeable, Serializable {
      */
     void start() throws PulsarClientException;
 
-    /**
-     * An authentication Stage.
-     * when authentication complete, passed-in authFuture will contains authentication related http request headers.
-     */
-    default void authenticationStage(String requestUrl,
-                                     AuthenticationDataProvider authData,
-                                     Map<String, String> previousResHeaders,
-                                     CompletableFuture<Map<String, String>> authFuture) {
-        authFuture.complete(null);
+    default void authenticationStage(String requestUrl, AuthenticationDataProvider authData, Map<String, String> previousResHeaders, CompletableFuture<Map<String, String>> authFuture) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add an authenticationStage that will complete along with authFuture.
-     */
-    default Set<Entry<String, String>> newRequestHeader(String hostName,
-                                                        AuthenticationDataProvider authData,
-                                                        Map<String, String> previousResHeaders) throws Exception {
-        return authData.getHttpHeaders();
+    default Set<Entry<String, String>> newRequestHeader(String hostName, AuthenticationDataProvider authData, Map<String, String> previousResHeaders) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

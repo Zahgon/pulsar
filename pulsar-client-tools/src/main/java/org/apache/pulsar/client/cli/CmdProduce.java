@@ -89,94 +89,81 @@ import picocli.CommandLine.Spec;
 public class CmdProduce extends AbstractCmd {
 
     private static final Logger LOG = LoggerFactory.getLogger(PulsarClientTool.class);
+
     private static final int MAX_MESSAGES = 1000;
+
     static final String KEY_VALUE_ENCODING_TYPE_NOT_SET = "";
+
     private static final String KEY_VALUE_ENCODING_TYPE_SEPARATED = "separated";
+
     private static final String KEY_VALUE_ENCODING_TYPE_INLINE = "inline";
 
     @Parameters(description = "TopicName", arity = "1")
     private String topic;
 
-    @Option(names = { "-m", "--messages" },
-            description = "Messages to send, either -m or -f must be specified. Specify -m for each message.")
+    @Option(names = { "-m", "--messages" }, description = "Messages to send, either -m or -f must be specified. Specify -m for each message.")
     private List<String> messages = new ArrayList<>();
 
-    @Option(names = { "-f", "--files" },
-               description = "Comma separated file paths to send, either -m or -f must be specified.")
+    @Option(names = { "-f", "--files" }, description = "Comma separated file paths to send, either -m or -f must be specified.")
     private List<String> messageFileNames = new ArrayList<>();
 
-    @Option(names = { "-n", "--num-produce" },
-               description = "Number of times to send message(s), the count of messages/files * num-produce "
-                       + "should below than " + MAX_MESSAGES + ".")
+    @Option(names = { "-n", "--num-produce" }, description = "Number of times to send message(s), the count of messages/files * num-produce " + "should below than " + MAX_MESSAGES + ".")
     private int numTimesProduce = 1;
 
-    @Option(names = { "-r", "--rate" },
-               description = "Rate (in msg/sec) at which to produce,"
-                       + " value 0 means to produce messages as fast as possible.")
+    @Option(names = { "-r", "--rate" }, description = "Rate (in msg/sec) at which to produce," + " value 0 means to produce messages as fast as possible.")
     private double publishRate = 0;
 
     @Option(names = { "-db", "--disable-batching" }, description = "Disable batch sending of messages")
     private boolean disableBatching = false;
 
-    @Option(names = { "-c",
-            "--chunking" }, description = "Should split the message and publish in chunks if message size is "
-            + "larger than allowed max size")
+    @Option(names = { "-c", "--chunking" }, description = "Should split the message and publish in chunks if message size is " + "larger than allowed max size")
     private boolean chunkingAllowed = false;
 
-    @Option(names = { "-s", "--separator" },
-               description = "Character to split messages string on default is comma")
+    @Option(names = { "-s", "--separator" }, description = "Character to split messages string on default is comma")
     private String separator = ",";
 
-    @Option(names = { "-p", "--properties"}, description = "Properties to add, Comma separated "
-            + "key=value string, like k1=v1,k2=v2.")
+    @Option(names = { "-p", "--properties" }, description = "Properties to add, Comma separated " + "key=value string, like k1=v1,k2=v2.")
     private List<String> properties = new ArrayList<>();
 
-    @Option(names = { "-k", "--key"}, description = "Partitioning key to add to each message")
+    @Option(names = { "-k", "--key" }, description = "Partitioning key to add to each message")
     private String key;
-    @Option(names = { "-kvk", "--key-value-key"}, description = "Value to add as message key in KeyValue schema")
+
+    @Option(names = { "-kvk", "--key-value-key" }, description = "Value to add as message key in KeyValue schema")
     private String keyValueKey;
-    @Option(names = {"-kvkf", "--key-value-key-file"},
-            description = "Path to file containing the value to add as message key in KeyValue schema. "
-            + "JSON and AVRO files are supported.")
+
+    @Option(names = { "-kvkf", "--key-value-key-file" }, description = "Path to file containing the value to add as message key in KeyValue schema. " + "JSON and AVRO files are supported.")
     private String keyValueKeyFile;
 
-    @Option(names = { "-vs", "--value-schema"}, description = "Schema type (can be bytes,avro,json,string...)")
+    @Option(names = { "-vs", "--value-schema" }, description = "Schema type (can be bytes,avro,json,string...)")
     private String valueSchema = "bytes";
 
-    @Option(names = { "-ks", "--key-schema"}, description = "Schema type (can be bytes,avro,json,string...)")
+    @Option(names = { "-ks", "--key-schema" }, description = "Schema type (can be bytes,avro,json,string...)")
     private String keySchema = "string";
 
-    @Option(names = { "-kvet", "--key-value-encoding-type"},
-            description = "Key Value Encoding Type (it can be separated or inline)")
+    @Option(names = { "-kvet", "--key-value-encoding-type" }, description = "Key Value Encoding Type (it can be separated or inline)")
     private String keyValueEncodingType = null;
 
     @Option(names = { "-ekn", "--encryption-key-name" }, description = "The public key name to encrypt payload")
     private String encKeyName = null;
 
-    @Option(names = { "-ekv",
-            "--encryption-key-value" }, description = "The URI of public key to encrypt payload, for example "
-                    + "file:///path/to/public.key or data:application/x-pem-file;base64,*****")
+    @Option(names = { "-ekv", "--encryption-key-value" }, description = "The URI of public key to encrypt payload, for example " + "file:///path/to/public.key or data:application/x-pem-file;base64,*****")
     private String encKeyValue = null;
 
-    @Option(names = { "-dr",
-            "--disable-replication" }, description = "Disable geo-replication for messages.")
+    @Option(names = { "-dr", "--disable-replication" }, description = "Disable geo-replication for messages.")
     private boolean disableReplication = false;
 
     private ClientBuilder clientBuilder;
+
     private Authentication authentication;
+
     private String serviceURL;
 
     public CmdProduce() {
         // Do nothing
     }
 
-    /**
-     * Set Pulsar client configuration.
-     */
     public void updateConfig(ClientBuilder newBuilder, Authentication authentication, String serviceURL) {
-        this.clientBuilder = newBuilder;
-        this.authentication = authentication;
-        this.serviceURL = serviceURL;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
@@ -188,31 +175,8 @@ public class CmdProduce extends AbstractCmd {
      *
      * @return list of message bodies
      */
-    static List<byte[]> generateMessageBodies(List<String> stringMessages, List<String> messageFileNames,
-                                              Schema schema) {
-        List<byte[]> messageBodies = new ArrayList<>();
-
-        for (String m : stringMessages) {
-            if (schema.getSchemaInfo().getType() == SchemaType.AVRO) {
-                // JSON TO AVRO
-                org.apache.avro.Schema avroSchema = ((Optional<org.apache.avro.Schema>) schema.getNativeSchema()).get();
-                byte[] encoded = jsonToAvro(m, avroSchema);
-                messageBodies.add(encoded);
-            } else {
-                messageBodies.add(m.getBytes());
-            }
-        }
-
-        try {
-            for (String filename : messageFileNames) {
-                byte[] fileBytes = Files.readAllBytes(Paths.get(filename));
-                messageBodies.add(fileBytes);
-            }
-        } catch (Exception e) {
-            LOG.error(e.getMessage(), e);
-        }
-
-        return messageBodies;
+    static List<byte[]> generateMessageBodies(List<String> stringMessages, List<String> messageFileNames, Schema schema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static byte[] jsonToAvro(String m, org.apache.avro.Schema avroSchema) {
@@ -241,59 +205,14 @@ public class CmdProduce extends AbstractCmd {
     @Spec
     private CommandSpec commandSpec;
 
-    /**
-     * Run the producer.
-     *
-     * @return 0 for success, < 0 otherwise
-     * @throws Exception
-     */
     public int run() throws PulsarClientException {
-        if (this.numTimesProduce <= 0) {
-            throw new CommandLine.ParameterException(commandSpec.commandLine(),
-                    "Number of times need to be positive number.");
-        }
-
-        if (messages.size() > 0) {
-            messages = messages.stream().map(str -> str.split(separator)).flatMap(Stream::of).toList();
-        }
-
-        if (messages.size() == 0 && messageFileNames.size() == 0) {
-            throw new CommandLine.ParameterException(commandSpec.commandLine(),
-                    "Please supply message content with either --messages or --files");
-        }
-
-        if (keyValueEncodingType == null) {
-            keyValueEncodingType = KEY_VALUE_ENCODING_TYPE_NOT_SET;
-        } else {
-            switch (keyValueEncodingType) {
-                case KEY_VALUE_ENCODING_TYPE_SEPARATED:
-                case KEY_VALUE_ENCODING_TYPE_INLINE:
-                    break;
-                default:
-                    throw (new IllegalArgumentException("--key-value-encoding-type "
-                            + keyValueEncodingType + " is not valid, only 'separated' or 'inline'"));
-            }
-        }
-
-        int totalMessages = (messages.size() + messageFileNames.size()) * numTimesProduce;
-        if (totalMessages > MAX_MESSAGES) {
-            String msg = "Attempting to send " + totalMessages + " messages. Please do not send more than "
-                    + MAX_MESSAGES + " messages";
-            throw new IllegalArgumentException(msg);
-        }
-
-        if (this.serviceURL.startsWith("ws")) {
-            return publishToWebSocket(topic);
-        } else {
-            return publish(topic);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int publish(String topic) {
         int numMessagesSent = 0;
         int returnCode = 0;
-
-        try (PulsarClient client = clientBuilder.build()){
+        try (PulsarClient client = clientBuilder.build()) {
             Schema<?> schema = buildSchema(this.keySchema, this.valueSchema, this.keyValueEncodingType);
             ProducerBuilder<?> producerBuilder = client.newProducer(schema).topic(topic);
             if (this.chunkingAllowed) {
@@ -306,30 +225,24 @@ public class CmdProduce extends AbstractCmd {
                 producerBuilder.addEncryptionKey(this.encKeyName);
                 producerBuilder.defaultCryptoKeyReader(this.encKeyValue);
             }
-            try (Producer<?> producer = producerBuilder.create();) {
-                Schema<?> schemaForPayload = schema.getSchemaInfo().getType() == SchemaType.KEY_VALUE
-                        ? ((KeyValueSchema) schema).getValueSchema() : schema;
-                List<byte[]> messageBodies = generateMessageBodies(this.messages, this.messageFileNames,
-                        schemaForPayload);
+            try (Producer<?> producer = producerBuilder.create()) {
+                Schema<?> schemaForPayload = schema.getSchemaInfo().getType() == SchemaType.KEY_VALUE ? ((KeyValueSchema) schema).getValueSchema() : schema;
+                List<byte[]> messageBodies = generateMessageBodies(this.messages, this.messageFileNames, schemaForPayload);
                 RateLimiter limiter = (this.publishRate > 0) ? RateLimiter.create(this.publishRate) : null;
-
                 Map<String, String> kvMap = new HashMap<>();
                 for (String property : properties) {
                     String[] kv = property.split("=");
                     kvMap.put(kv[0], kv[1]);
                 }
-
                 final byte[] keyValueKeyBytes;
                 if (this.keyValueKey != null) {
                     if (keyValueEncodingType == KEY_VALUE_ENCODING_TYPE_NOT_SET) {
-                        throw new IllegalArgumentException(
-                            "Key value encoding type must be set when using --key-value-key");
+                        throw new IllegalArgumentException("Key value encoding type must be set when using --key-value-key");
                     }
                     keyValueKeyBytes = this.keyValueKey.getBytes(StandardCharsets.UTF_8);
                 } else if (this.keyValueKeyFile != null) {
                     if (keyValueEncodingType == KEY_VALUE_ENCODING_TYPE_NOT_SET) {
-                        throw new IllegalArgumentException(
-                            "Key value encoding type must be set when using --key-value-key-file");
+                        throw new IllegalArgumentException("Key value encoding type must be set when using --key-value-key-file");
                     }
                     keyValueKeyBytes = Files.readAllBytes(Paths.get(this.keyValueKeyFile));
                 } else if (this.key != null) {
@@ -337,20 +250,16 @@ public class CmdProduce extends AbstractCmd {
                 } else {
                     keyValueKeyBytes = null;
                 }
-
                 for (int i = 0; i < this.numTimesProduce; i++) {
                     for (byte[] content : messageBodies) {
                         if (limiter != null) {
                             limiter.acquire();
                         }
-
                         TypedMessageBuilder message = producer.newMessage();
-
                         if (!kvMap.isEmpty()) {
                             message.properties(kvMap);
                         }
-
-                        switch (keyValueEncodingType) {
+                        switch(keyValueEncodingType) {
                             case KEY_VALUE_ENCODING_TYPE_NOT_SET:
                                 if (key != null && !key.isEmpty()) {
                                     message.key(key);
@@ -359,22 +268,16 @@ public class CmdProduce extends AbstractCmd {
                                 break;
                             case KEY_VALUE_ENCODING_TYPE_SEPARATED:
                             case KEY_VALUE_ENCODING_TYPE_INLINE:
-                                KeyValue kv = new KeyValue<>(
-                                        keyValueKeyBytes,
-                                        content);
+                                KeyValue kv = new KeyValue<>(keyValueKeyBytes, content);
                                 message.value(kv);
                                 break;
                             default:
                                 throw new IllegalStateException();
                         }
-
                         if (disableReplication) {
                             message.disableReplication();
                         }
-
                         message.send();
-
-
                         numMessagesSent++;
                     }
                 }
@@ -386,29 +289,16 @@ public class CmdProduce extends AbstractCmd {
         } finally {
             LOG.info("{} messages successfully produced", numMessagesSent);
         }
-
         return returnCode;
     }
 
     static Schema<?> buildSchema(String keySchema, String schema, String keyValueEncodingType) {
-        switch (keyValueEncodingType) {
-            case KEY_VALUE_ENCODING_TYPE_NOT_SET:
-                return buildComponentSchema(schema);
-            case KEY_VALUE_ENCODING_TYPE_SEPARATED:
-                return Schema.KeyValue(buildComponentSchema(keySchema), buildComponentSchema(schema),
-                        KeyValueEncodingType.SEPARATED);
-            case KEY_VALUE_ENCODING_TYPE_INLINE:
-                return Schema.KeyValue(buildComponentSchema(keySchema), buildComponentSchema(schema),
-                        KeyValueEncodingType.INLINE);
-            default:
-                throw new IllegalArgumentException("Invalid KeyValueEncodingType "
-                        + keyValueEncodingType + ", only: 'none','separated' and 'inline");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Schema<?> buildComponentSchema(String schema) {
         Schema<?> base;
-        switch (schema) {
+        switch(schema) {
             case "string":
                 base = Schema.STRING;
                 break;
@@ -428,40 +318,23 @@ public class CmdProduce extends AbstractCmd {
     }
 
     private static Schema<?> buildGenericSchema(SchemaType type, String definition) {
-        return Schema.generic(SchemaInfoImpl
-                .builder()
-                .schema(definition.getBytes(StandardCharsets.UTF_8))
-                .name("client")
-                .properties(new HashMap<>())
-                .type(type)
-                .build());
-
+        return Schema.generic(SchemaInfoImpl.builder().schema(definition.getBytes(StandardCharsets.UTF_8)).name("client").properties(new HashMap<>()).type(type).build());
     }
 
     @VisibleForTesting
     public String getWebSocketProduceUri(String topic) {
-        String serviceURLWithoutTrailingSlash = serviceURL.substring(0,
-                serviceURL.endsWith("/") ? serviceURL.length() - 1 : serviceURL.length());
-
-        TopicName topicName = TopicName.get(topic);
-        String wsTopic = String.format("%s/%s/%s/%s", topicName.getDomain(), topicName.getTenant(),
-                topicName.getNamespacePortion(), topicName.getLocalName());
-
-        return String.format("%s/ws/v2/producer/%s", serviceURLWithoutTrailingSlash, wsTopic);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("deprecation")
     private int publishToWebSocket(String topic) {
         int numMessagesSent = 0;
         int returnCode = 0;
-
         URI produceUri = URI.create(getWebSocketProduceUri(topic));
-
         HttpClient httpClient = new HttpClient();
         httpClient.setSslContextFactory(new SslContextFactory.Client(true));
         WebSocketClient produceClient = new WebSocketClient(httpClient);
         produceClient.setMaxTextMessageSize(64 * 1024);
-
         ClientUpgradeRequest produceRequest = new ClientUpgradeRequest(produceUri);
         try {
             if (authentication != null) {
@@ -477,7 +350,6 @@ public class CmdProduce extends AbstractCmd {
             LOG.error("Authentication plugin error: " + e.getMessage());
             return -1;
         }
-
         CompletableFuture<Void> connected = new CompletableFuture<>();
         ProducerSocket produceSocket = new ProducerSocket(connected);
         try {
@@ -486,7 +358,6 @@ public class CmdProduce extends AbstractCmd {
             LOG.error("Failed to start websocket-client", e);
             return -1;
         }
-
         try {
             LOG.info("Trying to create websocket session.. on {},{}", produceUri, produceRequest);
             produceClient.connect(produceSocket, produceRequest);
@@ -495,7 +366,6 @@ public class CmdProduce extends AbstractCmd {
             LOG.error("Failed to create web-socket session", e);
             return -1;
         }
-
         try {
             List<byte[]> messageBodies = generateMessageBodies(this.messages, this.messageFileNames, Schema.BYTES);
             RateLimiter limiter = (this.publishRate > 0) ? RateLimiter.create(this.publishRate) : null;
@@ -517,7 +387,6 @@ public class CmdProduce extends AbstractCmd {
         } finally {
             LOG.info("{} messages successfully produced", numMessagesSent);
         }
-
         try {
             produceClient.stop();
         } catch (Exception e) {
@@ -528,7 +397,6 @@ public class CmdProduce extends AbstractCmd {
         } catch (Exception e) {
             LOG.error("Failed to stop http-client", e);
         }
-
         return returnCode;
     }
 
@@ -536,8 +404,11 @@ public class CmdProduce extends AbstractCmd {
     public static class ProducerSocket {
 
         private final CountDownLatch closeLatch;
+
         private Session session;
+
         private CompletableFuture<Void> connected;
+
         private volatile CompletableFuture<Void> result;
 
         public ProducerSocket(CompletableFuture<Void> connected) {
@@ -546,9 +417,7 @@ public class CmdProduce extends AbstractCmd {
         }
 
         public CompletableFuture<Void> send(int index, byte[] content) throws Exception {
-            this.session.sendText(getTestJsonPayload(index, content), Callback.NOOP);
-            this.result = new CompletableFuture<>();
-            return result;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private static String getTestJsonPayload(int index, byte[] content) throws JsonProcessingException {
@@ -559,38 +428,30 @@ public class CmdProduce extends AbstractCmd {
         }
 
         public boolean awaitClose(int duration, TimeUnit unit) throws InterruptedException {
-            return this.closeLatch.await(duration, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @OnWebSocketClose
         public void onClose(int statusCode, String reason) {
-            LOG.info("Connection closed: {} - {}", statusCode, reason);
-            this.session = null;
-            this.closeLatch.countDown();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @OnWebSocketOpen
         public void onConnect(Session session) {
-            LOG.info("Got connect: {}", session);
-            this.session = session;
-            this.connected.complete(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @OnWebSocketMessage
         public synchronized void onMessage(String msg) throws JsonParseException {
-            LOG.info("ack= {}", msg);
-            if (this.result != null) {
-                this.result.complete(null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Session getSession() {
-            return this.session;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void close() {
-            this.session.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

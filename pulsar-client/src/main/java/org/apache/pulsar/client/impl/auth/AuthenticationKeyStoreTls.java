@@ -36,14 +36,18 @@ import org.apache.pulsar.client.impl.AuthenticationUtil;
  */
 @Slf4j
 public class AuthenticationKeyStoreTls implements Authentication, EncodedAuthenticationParameterSupport {
+
     private static final long serialVersionUID = 1L;
 
     private static final String AUTH_NAME = "tls";
 
     // parameter name
     public static final String KEYSTORE_TYPE = "keyStoreType";
+
     public static final String KEYSTORE_PATH = "keyStorePath";
+
     public static final String KEYSTORE_PW = "keyStorePassword";
+
     private static final String DEFAULT_KEYSTORE_TYPE = "JKS";
 
     private transient KeyStoreParams keyStoreParams;
@@ -52,30 +56,22 @@ public class AuthenticationKeyStoreTls implements Authentication, EncodedAuthent
     }
 
     public AuthenticationKeyStoreTls(String keyStoreType, String keyStorePath, String keyStorePassword) {
-        this.keyStoreParams = KeyStoreParams.builder()
-                .keyStoreType(keyStoreType)
-                .keyStorePath(keyStorePath)
-                .keyStorePassword(keyStorePassword)
-                .build();
+        this.keyStoreParams = KeyStoreParams.builder().keyStoreType(keyStoreType).keyStorePath(keyStorePath).keyStorePassword(keyStorePassword).build();
     }
 
     @Override
     public void close() throws IOException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAuthMethodName() {
-        return AUTH_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataProvider getAuthData() throws PulsarClientException {
-        try {
-            return new AuthenticationDataKeyStoreTls(this.keyStoreParams);
-        } catch (Exception e) {
-            throw new PulsarClientException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // passed in KEYSTORE_TYPE/KEYSTORE_PATH/KEYSTORE_PW to construct parameters.
@@ -83,53 +79,21 @@ public class AuthenticationKeyStoreTls implements Authentication, EncodedAuthent
     //  or: "keyStoreType":"JKS","keyStorePath":"/path/to/keystorefile","keyStorePassword":"keystorepw"
     @Override
     public void configure(String paramsString) {
-        Map<String, String> params = null;
-        try {
-            params = AuthenticationUtil.configureFromJsonString(paramsString);
-        } catch (Exception e) {
-            // auth-param is not in json format
-            log.info("parameter not in Json format: {}", paramsString);
-        }
-
-        // in ":" "," format.
-        params = (params == null || params.isEmpty())
-                ? AuthenticationUtil.configureFromPulsar1AuthParamString(paramsString)
-                : params;
-
-        configure(params);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(Map<String, String> params) {
-        String keyStoreType = params.get(KEYSTORE_TYPE);
-        String keyStorePath = params.get(KEYSTORE_PATH);
-        String keyStorePassword = params.get(KEYSTORE_PW);
-
-        if (Strings.isNullOrEmpty(keyStorePath)
-            || Strings.isNullOrEmpty(keyStorePassword)) {
-            throw new IllegalArgumentException("Passed in parameter empty. "
-                                               + KEYSTORE_PATH + ": " + keyStorePath
-                                               + " " + KEYSTORE_PW + ": " + keyStorePassword);
-        }
-
-        if (Strings.isNullOrEmpty(keyStoreType)) {
-            keyStoreType = DEFAULT_KEYSTORE_TYPE;
-        }
-
-        this.keyStoreParams = KeyStoreParams.builder()
-                .keyStoreType(keyStoreType)
-                .keyStorePath(keyStorePath)
-                .keyStorePassword(keyStorePassword)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() throws PulsarClientException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // return strings like : "key1":"value1", "key2":"value2", ...
     public static String mapToString(Map<String, String> map) {
-        return Joiner.on(',').withKeyValueSeparator(':').join(map);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

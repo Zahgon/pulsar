@@ -40,13 +40,17 @@ import org.apache.commons.lang3.tuple.Pair;
  * performance of different cursor containers.
  */
 public class ActiveManagedCursorContainerNavigableSetImpl implements ActiveManagedCursorContainer {
+
     // Counter to keep track of the order in which cursors are added.
     // This is used to maintain a stable order of cursors that have the same position.
     private final AtomicInteger addOrderCounter = new AtomicInteger(0);
 
     private static class Item implements Comparable<Item> {
+
         final ManagedCursor cursor;
+
         final int addOrder;
+
         Position position;
 
         Item(ManagedCursor cursor, Position position, int addOrder) {
@@ -57,17 +61,12 @@ public class ActiveManagedCursorContainerNavigableSetImpl implements ActiveManag
 
         @Override
         public int compareTo(Item o) {
-            int positionComparison = this.position.compareTo(o.position);
-            if (positionComparison != 0) {
-                return positionComparison;
-            }
-            // If positions are equal, compare by add order to maintain a stable order
-            // for cursors that have the same position.
-            return Integer.compare(this.addOrder, o.addOrder);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public ActiveManagedCursorContainerNavigableSetImpl() {}
+    public ActiveManagedCursorContainerNavigableSetImpl() {
+    }
 
     // Used to keep track of slowest cursor and the cursors before a given position.
     private final NavigableSet<Item> sortedByPosition = new TreeSet<>();
@@ -79,79 +78,27 @@ public class ActiveManagedCursorContainerNavigableSetImpl implements ActiveManag
 
     @Override
     public void add(ManagedCursor cursor, Position position) {
-        long stamp = rwLock.writeLock();
-        try {
-            Item item = new Item(cursor, position, addOrderCounter.getAndIncrement());
-            cursors.put(cursor.getName(), item);
-            if (position != null) {
-                sortedByPosition.add(item);
-            }
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedCursor get(String name) {
-        long stamp = rwLock.readLock();
-        try {
-            Item item = cursors.get(name);
-            return item != null ? item.cursor : null;
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean removeCursor(String name) {
-        long stamp = rwLock.writeLock();
-        try {
-            Item item = cursors.remove(name);
-            if (item != null) {
-                if (item.position != null) {
-                    sortedByPosition.remove(item);
-                }
-                return true;
-            } else {
-                return false;
-            }
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Pair<Position, Position> cursorUpdated(ManagedCursor cursor, Position newPosition) {
-        requireNonNull(cursor);
-
-        long stamp = rwLock.writeLock();
-        try {
-            Item item = cursors.get(cursor.getName());
-            if (item == null) {
-                return null;
-            }
-            Position previousSlowestConsumer = internalSlowestReaderPosition();
-            // it is necessary to remove the item from the sorted set
-            // before updating the position, since otherwise sorting would not work correctly
-            if (item.position != null) {
-                sortedByPosition.remove(item);
-            }
-            item.position = newPosition;
-            // if the new position is not null, we add it back to the sorted set
-            // to maintain the order of cursors by position
-            if (newPosition != null) {
-                sortedByPosition.add(item);
-            }
-            Position newSlowestConsumer = internalSlowestReaderPosition();
-            return Pair.of(previousSlowestConsumer, newSlowestConsumer);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateCursor(ManagedCursor cursor, Position newPosition) {
-        cursorUpdated(cursor, newPosition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Position internalSlowestReaderPosition() {
@@ -160,151 +107,36 @@ public class ActiveManagedCursorContainerNavigableSetImpl implements ActiveManag
 
     @Override
     public Position getSlowestCursorPosition() {
-        long stamp = rwLock.readLock();
-        try {
-            return internalSlowestReaderPosition();
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        long stamp = rwLock.tryOptimisticRead();
-        boolean isEmpty = cursors.isEmpty();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                isEmpty = cursors.isEmpty();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-
-        return isEmpty;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        long stamp = rwLock.readLock();
-        try {
-            StringBuilder sb = new StringBuilder();
-            sb.append('[');
-
-            boolean first = true;
-            for (Item item : cursors.values()) {
-                if (!first) {
-                    sb.append(", ");
-                }
-
-                first = false;
-                sb.append(item.cursor);
-            }
-
-            sb.append(']');
-            return sb.toString();
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Iterator<ManagedCursor> iterator() {
-        final Iterator<Map.Entry<String, Item>> it = cursors.entrySet().iterator();
-        return new Iterator<ManagedCursor>() {
-            @Override
-            public boolean hasNext() {
-                return it.hasNext();
-            }
-
-            @Override
-            public ManagedCursor next() {
-                return it.next().getValue().cursor;
-            }
-
-            @Override
-            public void remove() {
-                throw new IllegalArgumentException("Cannot remove ManagedCursor from container");
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumberOfCursorsAtSamePositionOrBefore(ManagedCursor cursor) {
-        long stamp = rwLock.readLock();
-        try {
-            Item item = cursors.get(cursor.getName());
-            if (item == null || item.position == null) {
-                return 0;
-            } else {
-                int count = 0;
-                for (Item o : sortedByPosition) {
-                    if (o.position.compareTo(item.position) > 0) {
-                        break;
-                    }
-                    count++;
-                }
-                return count;
-            }
-        } finally {
-            rwLock.unlockRead(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        long stamp = rwLock.tryOptimisticRead();
-        int size = cursors.size();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                size = cursors.size();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check the ordering and number of cursors count for each cursor.
-     * This method is used for testing purposes to ensure that the internal state is consistent.
-     */
     @VisibleForTesting
     void checkOrderingAndNumberOfCursorsState() {
-        int currentCount = 0;
-        Position lastPosition = null;
-        List<String> lastPositionCursorNames = new ArrayList<>();
-        Item previousItem = null;
-        for (Item o : sortedByPosition) {
-            currentCount++;
-            if (lastPosition != null && o.position.compareTo(lastPosition) > 0) {
-                int expectedCount = currentCount - 1;
-                int numberOfCursorsAtSamePositionOrBefore =
-                        getNumberOfCursorsAtSamePositionOrBefore(previousItem.cursor);
-                if (numberOfCursorsAtSamePositionOrBefore != expectedCount) {
-                    throw new IllegalStateException("Number of cursors at same position is not correct for position "
-                            + previousItem.position + ": expected " + expectedCount
-                            + ", but got " + numberOfCursorsAtSamePositionOrBefore + " for cursors "
-                            + lastPositionCursorNames);
-                }
-                lastPositionCursorNames.clear();
-            }
-            lastPosition = o.position;
-            lastPositionCursorNames.add(o.cursor.getName());
-            previousItem = o;
-        }
-        if (lastPosition != null) {
-            int expectedCount = currentCount;
-            int numberOfCursorsAtSamePositionOrBefore = getNumberOfCursorsAtSamePositionOrBefore(previousItem.cursor);
-            if (numberOfCursorsAtSamePositionOrBefore != expectedCount) {
-                throw new IllegalStateException("Number of cursors at same position is not correct for position "
-                        + previousItem.position + ": expected " + expectedCount
-                        + ", but got " + numberOfCursorsAtSamePositionOrBefore + " for cursors "
-                        + lastPositionCursorNames);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

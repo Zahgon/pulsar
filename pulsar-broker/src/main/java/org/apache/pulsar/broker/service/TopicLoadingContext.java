@@ -34,32 +34,32 @@ public class TopicLoadingContext {
     private static final String EXAMPLE_LATENCY_OUTPUTS = "1234 ms (queued: 567)";
 
     private final long startNs = System.nanoTime();
+
     @Getter
     private final TopicName topicName;
+
     @Getter
     private final boolean createIfMissing;
+
     @Getter
     private final CompletableFuture<Optional<Topic>> topicFuture;
+
     @Getter
     @Setter
-    @Nullable private Map<String, String> properties;
+    @Nullable
+    private Map<String, String> properties;
+
     private long polledFromQueueNs = -1L;
 
     public void polledFromQueue() {
-        polledFromQueueNs = System.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long latencyMs(long nowInNanos) {
-        return TimeUnit.NANOSECONDS.toMillis(nowInNanos - startNs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String latencyString(long nowInNanos) {
-        final var builder = new StringBuilder(EXAMPLE_LATENCY_OUTPUTS.length());
-        builder.append(latencyMs(nowInNanos));
-        builder.append(" ms");
-        if (polledFromQueueNs >= 0) {
-            builder.append(" (queued: ").append(latencyMs(polledFromQueueNs)).append(")");
-        }
-        return builder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

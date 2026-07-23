@@ -23,15 +23,15 @@ import java.util.Map;
 /**
  * {@link JvmUsage} represents set of resources that are specific to JVM and are used by broker, load balancing need to
  * know this detail.
- *
  */
 public class JvmUsage {
+
     public long getThreadCount() {
-        return threadCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setThreadCount(long threadCount) {
-        this.threadCount = threadCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Long threadCount;
@@ -42,11 +42,6 @@ public class JvmUsage {
      *
      */
     public static JvmUsage populateFrom(Map<String, Object> metrics) {
-        JvmUsage jvmUsage = null;
-        if (metrics.containsKey("jvm_thread_cnt")) {
-            jvmUsage = new JvmUsage();
-            jvmUsage.threadCount = Long.valueOf(metrics.get("jvm_thread_cnt").toString());
-        }
-        return jvmUsage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

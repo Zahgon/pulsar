@@ -23,28 +23,32 @@ import org.apache.pulsar.client.api.DeadLetterProducerBuilderContext;
 
 @AllArgsConstructor
 class DeadLetterProducerBuilderContextImpl implements DeadLetterProducerBuilderContext {
+
     private final String defaultTopicName;
+
     private final String inputTopicName;
+
     private final String inputTopicSubscriptionName;
+
     private final String inputTopicConsumerName;
 
     @Override
     public String getDefaultTopicName() {
-        return defaultTopicName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getInputTopicName() {
-        return inputTopicName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getInputTopicSubscriptionName() {
-        return inputTopicSubscriptionName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getInputTopicConsumerName() {
-        return inputTopicConsumerName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

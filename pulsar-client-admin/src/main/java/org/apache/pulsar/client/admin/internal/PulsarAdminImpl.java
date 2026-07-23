@@ -74,98 +74,102 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("deprecation")
 public class PulsarAdminImpl implements PulsarAdmin {
+
     private static final Logger LOG = LoggerFactory.getLogger(PulsarAdmin.class);
 
     public static final int DEFAULT_REQUEST_TIMEOUT_SECONDS = 300;
 
     private final Clusters clusters;
+
     private final Brokers brokers;
+
     private final BrokerStats brokerStats;
+
     private final ProxyStats proxyStats;
+
     private final Tenants tenants;
+
     private final ResourceGroups resourcegroups;
+
     private final Namespaces namespaces;
+
     private final Bookies bookies;
+
     private final TopicsImpl topics;
+
     private final TopicPolicies localTopicPolicies;
+
     private final TopicPolicies globalTopicPolicies;
+
     private final NonPersistentTopics nonPersistentTopics;
+
     private final ResourceQuotas resourceQuotas;
+
     private final ClientConfigurationData clientConfigData;
+
     private final Client client;
+
     @Getter
     private final AsyncHttpConnector asyncHttpConnector;
+
     private final String serviceUrl;
+
     private final Lookup lookups;
+
     private final Functions functions;
+
     private final Sources sources;
+
     private final Sinks sinks;
+
     private final Worker worker;
+
     private final Schemas schemas;
+
     private final Packages packages;
+
     private final Transactions transactions;
+
     private final MetadataMigration metadataMigration;
+
     protected final WebTarget root;
+
     protected final Authentication auth;
+
     @Getter
     private AsyncHttpConnectorProvider asyncConnectorProvider;
 
-    public PulsarAdminImpl(String serviceUrl, ClientConfigurationData clientConfigData,
-                           ClassLoader clientBuilderClassLoader) throws PulsarClientException {
+    public PulsarAdminImpl(String serviceUrl, ClientConfigurationData clientConfigData, ClassLoader clientBuilderClassLoader) throws PulsarClientException {
         this(serviceUrl, clientConfigData, clientBuilderClassLoader, true, null);
     }
 
-    public PulsarAdminImpl(String serviceUrl, ClientConfigurationData clientConfigData,
-                           ClassLoader clientBuilderClassLoader, boolean acceptGzipCompression,
-                           PulsarClientSharedResourcesImpl sharedResources)
-            throws PulsarClientException {
+    public PulsarAdminImpl(String serviceUrl, ClientConfigurationData clientConfigData, ClassLoader clientBuilderClassLoader, boolean acceptGzipCompression, PulsarClientSharedResourcesImpl sharedResources) throws PulsarClientException {
         checkArgument(StringUtils.isNotBlank(serviceUrl), "Service URL needs to be specified");
-
         this.clientConfigData = clientConfigData;
         this.auth = clientConfigData != null ? clientConfigData.getAuthentication() : new AuthenticationDisabled();
         LOG.debug("created: serviceUrl={}, authMethodName={}", serviceUrl, auth.getAuthMethodName());
-
         this.auth.start();
-
         if (clientConfigData != null && StringUtils.isBlank(clientConfigData.getServiceUrl())) {
             clientConfigData.setServiceUrl(serviceUrl);
         }
-
-        asyncConnectorProvider = new AsyncHttpConnectorProvider(clientConfigData,
-                clientConfigData.getAutoCertRefreshSeconds(), acceptGzipCompression);
-
+        asyncConnectorProvider = new AsyncHttpConnectorProvider(clientConfigData, clientConfigData.getAutoCertRefreshSeconds(), acceptGzipCompression);
         ClientConfig httpConfig = new ClientConfig();
         httpConfig.property(ClientProperties.FOLLOW_REDIRECTS, true);
         httpConfig.property(ClientProperties.ASYNC_THREADPOOL_SIZE, 8);
         httpConfig.register(MultiPartFeature.class);
         httpConfig.connectorProvider(asyncConnectorProvider);
-
         ClassLoader originalCtxLoader = null;
         if (clientBuilderClassLoader != null) {
             originalCtxLoader = Thread.currentThread().getContextClassLoader();
             Thread.currentThread().setContextClassLoader(clientBuilderClassLoader);
         }
-
-        ClientBuilder clientBuilder = ClientBuilder.newBuilder()
-                .withConfig(httpConfig)
-                .connectTimeout(this.clientConfigData.getConnectionTimeoutMs(), TimeUnit.MILLISECONDS)
-                .readTimeout(this.clientConfigData.getReadTimeoutMs(), TimeUnit.MILLISECONDS)
-                .register(JacksonConfigurator.class).register(JacksonFeature.class);
-
+        ClientBuilder clientBuilder = ClientBuilder.newBuilder().withConfig(httpConfig).connectTimeout(this.clientConfigData.getConnectionTimeoutMs(), TimeUnit.MILLISECONDS).readTimeout(this.clientConfigData.getReadTimeoutMs(), TimeUnit.MILLISECONDS).register(JacksonConfigurator.class).register(JacksonFeature.class);
         boolean useTls = clientConfigData.getServiceUrl().startsWith("https://");
-
         this.client = clientBuilder.build();
-
         this.serviceUrl = serviceUrl;
         ServiceURI serviceUri = ServiceURI.create(serviceUrl);
         root = client.target(serviceUri.selectOne());
-
-        this.asyncHttpConnector = asyncConnectorProvider.getConnector(
-                Math.toIntExact(clientConfigData.getConnectionTimeoutMs()),
-                Math.toIntExact(clientConfigData.getReadTimeoutMs()),
-                Math.toIntExact(clientConfigData.getRequestTimeoutMs()),
-                clientConfigData.getAutoCertRefreshSeconds(), sharedResources);
-
+        this.asyncHttpConnector = asyncConnectorProvider.getConnector(Math.toIntExact(clientConfigData.getConnectionTimeoutMs()), Math.toIntExact(clientConfigData.getReadTimeoutMs()), Math.toIntExact(clientConfigData.getRequestTimeoutMs()), clientConfigData.getAutoCertRefreshSeconds(), sharedResources);
         long requestTimeoutMs = clientConfigData.getRequestTimeoutMs();
         this.clusters = new ClustersImpl(root, auth, requestTimeoutMs);
         this.brokers = new BrokersImpl(root, auth, requestTimeoutMs);
@@ -189,7 +193,6 @@ public class PulsarAdminImpl implements PulsarAdmin {
         this.packages = new PackagesImpl(root, auth, asyncHttpConnector, requestTimeoutMs);
         this.transactions = new TransactionsImpl(root, auth, requestTimeoutMs);
         this.metadataMigration = new MetadataMigrationImpl(root, auth, requestTimeoutMs);
-
         if (originalCtxLoader != null) {
             Thread.currentThread().setContextClassLoader(originalCtxLoader);
         }
@@ -231,8 +234,7 @@ public class PulsarAdminImpl implements PulsarAdmin {
      * @deprecated Since 2.0. Use {@link #builder()} to construct a new {@link PulsarAdmin} instance.
      */
     @Deprecated
-    public PulsarAdminImpl(URL serviceUrl, String authPluginClassName, String authParamsString)
-            throws PulsarClientException {
+    public PulsarAdminImpl(URL serviceUrl, String authPluginClassName, String authParamsString) throws PulsarClientException {
         this(serviceUrl, AuthenticationFactory.create(authPluginClassName, authParamsString));
     }
 
@@ -250,65 +252,46 @@ public class PulsarAdminImpl implements PulsarAdmin {
      * @deprecated Since 2.0. Use {@link #builder()} to construct a new {@link PulsarAdmin} instance.
      */
     @Deprecated
-    public PulsarAdminImpl(URL serviceUrl, String authPluginClassName, Map<String, String> authParams)
-            throws PulsarClientException {
+    public PulsarAdminImpl(URL serviceUrl, String authPluginClassName, Map<String, String> authParams) throws PulsarClientException {
         this(serviceUrl, AuthenticationFactory.create(authPluginClassName, authParams));
     }
 
-    /**
-     * @return the clusters management object
-     */
     public Clusters clusters() {
-        return clusters;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the brokers management object
-     */
     public Brokers brokers() {
-        return brokers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the tenants management object
-     */
     public Tenants tenants() {
-        return tenants;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the resourcegroups management object
-     */
     public ResourceGroups resourcegroups() {
-        return resourcegroups;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the namespaces management object
-     */
     public Namespaces namespaces() {
-        return namespaces;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Topics topics() {
-        return topics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TopicPolicies topicPolicies() {
-        return localTopicPolicies;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TopicPolicies topicPolicies(boolean isGlobal) {
-        return isGlobal ? globalTopicPolicies : localTopicPolicies;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the bookies management object
-     */
     public Bookies bookies() {
-        return bookies;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -320,26 +303,16 @@ public class PulsarAdminImpl implements PulsarAdmin {
         return nonPersistentTopics;
     }
 
-    /**
-     * @return the resource quota management object
-     */
     public ResourceQuotas resourceQuotas() {
-        return resourceQuotas;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return does a looks up for the broker serving the topic
-     */
     public Lookup lookups() {
-        return lookups;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return the functions management object
-     */
     public Functions functions() {
-        return functions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -352,7 +325,7 @@ public class PulsarAdminImpl implements PulsarAdmin {
     }
 
     public Sources sources() {
-        return sources;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -364,89 +337,55 @@ public class PulsarAdminImpl implements PulsarAdmin {
         return (Sink) sinks;
     }
 
-    /**
-     * @return the sinks management object
-     */
     public Sinks sinks() {
-        return sinks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the Worker stats
-     */
     public Worker worker() {
-        return worker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the broker statics
-     */
     public BrokerStats brokerStats() {
-        return brokerStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the proxy statics
-     */
     public ProxyStats proxyStats() {
-        return proxyStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the service HTTP URL that is being used
-     */
     public String getServiceUrl() {
-        return serviceUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the client Configuration Data that is being used
-     */
     public ClientConfigurationData getClientConfigData() {
-        return clientConfigData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the schemas
-     */
     public Schemas schemas() {
-        return schemas;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the packages management object
-     */
     public Packages packages() {
-        return packages;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Transactions transactions() {
-        return transactions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public MetadataMigration metadataMigration() {
-        return metadataMigration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Close the Pulsar admin client to release all the resources.
-     */
     @Override
     public void close() {
-        try {
-            auth.close();
-        } catch (IOException e) {
-            LOG.error("Failed to close the authentication service", e);
-        }
-        client.close();
-
-        asyncHttpConnector.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
-     WebTarget getRoot() {
-        return root;
+    WebTarget getRoot() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

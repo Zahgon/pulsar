@@ -31,36 +31,15 @@ public class PulsarVersionStarter {
 
     @Command(name = "version", showDefaultValues = true, scope = ScopeType.INHERIT)
     private static class Arguments {
-        @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message")
+
+        @Option(names = { "-h", "--help" }, usageHelp = true, description = "Show this help message")
         private boolean help = false;
 
-        @Option(names = {"-g", "--generate-docs"}, description = "Generate docs")
+        @Option(names = { "-g", "--generate-docs" }, description = "Generate docs")
         private boolean generateDocs = false;
     }
 
     public static void main(String[] args) {
-        Arguments arguments = new Arguments();
-        CommandLine commander = new CommandLine(arguments);
-        try {
-            commander.parseArgs(args);
-            if (arguments.help) {
-                commander.usage(commander.getOut());
-                return;
-            }
-            if (arguments.generateDocs) {
-                CmdGenerateDocs cmd = new CmdGenerateDocs("pulsar");
-                cmd.addCommand("version", commander);
-                cmd.run(null);
-                return;
-            }
-        } catch (Exception e) {
-            commander.getErr().println(e);
-            return;
-        }
-        System.out.println("Current version of pulsar is: " + PulsarVersion.getVersion());
-        System.out.println("Git Revision " + PulsarVersion.getGitSha());
-        System.out.println("Git Branch " + PulsarVersion.getGitBranch());
-        System.out.println("Built by " + PulsarVersion.getBuildUser() + " on " + PulsarVersion.getBuildHost() + " at "
-                + PulsarVersion.getBuildTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

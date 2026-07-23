@@ -31,6 +31,7 @@ import org.apache.pulsar.client.api.MessageId;
  */
 @Deprecated
 public class MultiMessageIdImpl implements MessageId {
+
     @Getter
     private Map<String, MessageId> map;
 
@@ -42,68 +43,22 @@ public class MultiMessageIdImpl implements MessageId {
     //  https://github.com/apache/pulsar/issues/4940
     @Override
     public byte[] toByteArray() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(map);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // If all messageId in map are same size, and all bigger/smaller than the other, return valid value.
     @Override
     public int compareTo(MessageId o) {
-        if (!(o instanceof MultiMessageIdImpl)) {
-            throw new IllegalArgumentException(
-                "expected MultiMessageIdImpl object. Got instance of " + o.getClass().getName());
-        }
-
-        MultiMessageIdImpl other = (MultiMessageIdImpl) o;
-        Map<String, MessageId> otherMap = other.getMap();
-
-        if ((map == null || map.isEmpty()) && (otherMap == null || otherMap.isEmpty())) {
-            return 0;
-        }
-
-        if (otherMap == null || map == null || otherMap.size() != map.size()) {
-            throw new IllegalArgumentException("Current size and other size not equals");
-        }
-
-        int result = 0;
-        for (Entry<String, MessageId> entry : map.entrySet()) {
-            MessageId otherMessage = otherMap.get(entry.getKey());
-            if (otherMessage == null) {
-                throw new IllegalArgumentException(
-                    "Other MessageId not have topic " + entry.getKey());
-            }
-
-            int currentResult = entry.getValue().compareTo(otherMessage);
-            if (result == 0) {
-                result = currentResult;
-            } else if (currentResult == 0) {
-                continue;
-            } else if (result != currentResult) {
-                throw new IllegalArgumentException(
-                    "Different MessageId in Map get different compare result");
-            } else {
-                continue;
-            }
-        }
-
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof MultiMessageIdImpl) {
-            MultiMessageIdImpl other = (MultiMessageIdImpl) obj;
-
-            try {
-                return compareTo(other) == 0;
-            } catch (IllegalArgumentException e) {
-                return false;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

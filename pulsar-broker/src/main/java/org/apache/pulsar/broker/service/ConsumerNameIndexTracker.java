@@ -46,8 +46,10 @@ import org.roaringbitmap.RoaringBitmap;
  */
 @NotThreadSafe
 class ConsumerNameIndexTracker {
+
     // tracks the used index slots for each consumer name
     private final Map<String, ConsumerNameIndexSlots> consumerNameIndexSlotsMap = new HashMap<>();
+
     // tracks the active consumer entries
     private final Map<ConsumerIdentityWrapper, ConsumerEntry> consumerEntries = new HashMap<>();
 
@@ -61,21 +63,15 @@ class ConsumerNameIndexTracker {
      * When all bits are cleared, the customer name can be removed from tracking.
      */
     static class ConsumerNameIndexSlots {
+
         private RoaringBitmap indexSlots = new RoaringBitmap();
 
         public int allocateIndexSlot() {
-            // find the first index that is not set, if there is no such index, add a new one
-            int index = (int) indexSlots.nextAbsentValue(0);
-            if (index == -1) {
-                index = indexSlots.getCardinality();
-            }
-            indexSlots.add(index);
-            return index;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean deallocateIndexSlot(int index) {
-            indexSlots.remove(index);
-            return indexSlots.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -83,12 +79,7 @@ class ConsumerNameIndexTracker {
      * Adds a reference to the consumer and returns the index assigned to this consumer.
      */
     public int increaseConsumerRefCountAndReturnIndex(ConsumerIdentityWrapper wrapper) {
-        ConsumerEntry entry = consumerEntries.computeIfAbsent(wrapper, k -> {
-            String consumerName = wrapper.consumer.consumerName();
-            return new ConsumerEntry(consumerName, allocateConsumerNameIndex(consumerName), new MutableInt(0));
-        });
-        entry.refCount.increment();
-        return entry.nameIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int allocateConsumerNameIndex(String consumerName) {
@@ -104,12 +95,7 @@ class ConsumerNameIndexTracker {
      * zero.
      */
     public void decreaseConsumerRefCount(ConsumerIdentityWrapper removed) {
-        ConsumerEntry consumerEntry = consumerEntries.get(removed);
-        int refCount = consumerEntry.refCount.decrementAndGet();
-        if (refCount == 0) {
-            deallocateConsumerNameIndex(consumerEntry.consumerName, consumerEntry.nameIndex);
-            consumerEntries.remove(removed, consumerEntry);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void deallocateConsumerNameIndex(String consumerName, int index) {
@@ -122,15 +108,14 @@ class ConsumerNameIndexTracker {
      * Returns the currently tracked index for the consumer.
      */
     public int getTrackedIndex(ConsumerIdentityWrapper wrapper) {
-        ConsumerEntry consumerEntry = consumerEntries.get(wrapper);
-        return consumerEntry != null ? consumerEntry.nameIndex : -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     int getTrackedConsumerNamesCount() {
-        return consumerNameIndexSlotsMap.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     int getTrackedConsumersCount() {
-        return consumerEntries.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

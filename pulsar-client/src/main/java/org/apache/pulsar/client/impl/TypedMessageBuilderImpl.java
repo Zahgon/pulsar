@@ -51,19 +51,22 @@ public class TypedMessageBuilderImpl<T> implements TypedMessageBuilder<T> {
     private static final ByteBuffer EMPTY_CONTENT = ByteBuffer.allocate(0);
 
     private final transient ProducerBase<?> producer;
+
     private final transient MessageMetadata msgMetadata = new MessageMetadata();
+
     private final transient Schema<T> schema;
+
     private transient ByteBuffer content;
+
     private final transient TransactionImpl txn;
+
     private transient T value;
 
     public TypedMessageBuilderImpl(ProducerBase<?> producer, Schema<T> schema) {
         this(producer, schema, null);
     }
 
-    public TypedMessageBuilderImpl(ProducerBase<?> producer,
-                                   Schema<T> schema,
-                                   TransactionImpl txn) {
+    public TypedMessageBuilderImpl(ProducerBase<?> producer, Schema<T> schema, TransactionImpl txn) {
         this.producer = producer;
         this.schema = schema;
         this.content = EMPTY_CONTENT;
@@ -92,7 +95,6 @@ public class TypedMessageBuilderImpl<T> implements TypedMessageBuilder<T> {
                 return this;
             });
         }
-
         if (txn == null) {
             return -1L;
         }
@@ -103,206 +105,107 @@ public class TypedMessageBuilderImpl<T> implements TypedMessageBuilder<T> {
 
     @Override
     public MessageId send() throws PulsarClientException {
-        try {
-            // enqueue the message to the buffer
-            CompletableFuture<MessageId> sendFuture = sendAsync();
-
-            if (!sendFuture.isDone()) {
-                // the send request wasn't completed yet (e.g. not failing at enqueuing), then attempt to triggerFlush
-                // it out
-                producer.triggerFlush();
-            }
-
-            return sendFuture.get();
-        } catch (Exception e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<MessageId> sendAsync() {
-        Message<T> message = getMessage();
-        CompletableFuture<MessageId> sendFuture;
-        if (txn != null) {
-            sendFuture = producer.internalSendWithTxnAsync(message, txn);
-            txn.registerSendOp(sendFuture);
-        } else {
-            sendFuture = producer.internalSendAsync(message);
-        }
-        return sendFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> key(String key) {
-        getKeyValueSchema().ifPresent(keyValueSchema -> checkArgument(
-                keyValueSchema.getKeyValueEncodingType() != KeyValueEncodingType.SEPARATED,
-                "This method is not allowed to set keys when in encoding type is SEPARATED"));
-        if (key == null) {
-            msgMetadata.setNullPartitionKey(true);
-            return this;
-        }
-        msgMetadata.setPartitionKey(key);
-        msgMetadata.setPartitionKeyB64Encoded(false);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> keyBytes(byte[] key) {
-        getKeyValueSchema().ifPresent(keyValueSchema -> checkArgument(
-                keyValueSchema.getKeyValueEncodingType() != KeyValueEncodingType.SEPARATED,
-                "This method is not allowed to set keys when in encoding type is SEPARATED"));
-        if (key == null) {
-            msgMetadata.setNullPartitionKey(true);
-            return this;
-        }
-        msgMetadata.setPartitionKey(Base64.getEncoder().encodeToString(key));
-        msgMetadata.setPartitionKeyB64Encoded(true);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> orderingKey(byte[] orderingKey) {
-        msgMetadata.setOrderingKey(orderingKey);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> value(T value) {
-        this.value = value;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> property(String name, String value) {
-        checkArgument(name != null, "Need Non-Null name");
-        checkArgument(value != null, "Need Non-Null value for name: " + name);
-        msgMetadata.addProperty()
-                    .setKey(name)
-                    .setValue(value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> properties(Map<String, String> properties) {
-        for (Map.Entry<String, String> entry : properties.entrySet()) {
-            checkArgument(entry.getKey() != null, "Need Non-Null key");
-            checkArgument(entry.getValue() != null, "Need Non-Null value for key: " + entry.getKey());
-            msgMetadata.addProperty()
-                    .setKey(entry.getKey())
-                    .setValue(entry.getValue());
-        }
-
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> eventTime(long timestamp) {
-        msgMetadata.setEventTime(timestamp);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> sequenceId(long sequenceId) {
-        checkArgument(sequenceId >= 0);
-        msgMetadata.setSequenceId(sequenceId);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> replicationClusters(List<String> clusters) {
-        Objects.requireNonNull(clusters);
-        msgMetadata.clearReplicateTo();
-        msgMetadata.addAllReplicateTos(clusters);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> disableReplication() {
-        msgMetadata.clearReplicateTo();
-        msgMetadata.addReplicateTo("__local__");
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> deliverAfter(long delay, TimeUnit unit) {
-        return deliverAt(System.currentTimeMillis() + unit.toMillis(delay));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypedMessageBuilder<T> deliverAt(long timestamp) {
-        msgMetadata.setDeliverAtTime(timestamp);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public TypedMessageBuilder<T> loadConf(Map<String, Object> config) {
-        config.forEach((key, value) -> {
-            switch (key) {
-                case CONF_KEY:
-                    this.key(checkType(value, String.class));
-                    break;
-                case CONF_PROPERTIES:
-                    this.properties(checkType(value, Map.class));
-                    break;
-                case CONF_EVENT_TIME:
-                    this.eventTime(checkType(value, Long.class));
-                    break;
-                case CONF_SEQUENCE_ID:
-                    this.sequenceId(checkType(value, Long.class));
-                    break;
-                case CONF_REPLICATION_CLUSTERS:
-                    this.replicationClusters(checkType(value, List.class));
-                    break;
-                case CONF_DISABLE_REPLICATION:
-                    boolean disableReplication = checkType(value, Boolean.class);
-                    if (disableReplication) {
-                        this.disableReplication();
-                    }
-                    break;
-                case CONF_DELIVERY_AFTER_SECONDS:
-                    this.deliverAfter(checkType(value, Long.class), TimeUnit.SECONDS);
-                    break;
-                case CONF_DELIVERY_AT:
-                    this.deliverAt(checkType(value, Long.class));
-                    break;
-                default:
-                    throw new RuntimeException("Invalid message config key '" + key + "'");
-            }
-        });
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessageMetadata getMetadataBuilder() {
-        return msgMetadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Message<T> getMessage() {
-        beforeSend();
-        return MessageImpl.create(msgMetadata, content, schema, getTopic());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getPublishTime() {
-        return msgMetadata.getPublishTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasKey() {
-        return msgMetadata.hasPartitionKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getKey() {
-        return msgMetadata.getPartitionKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ByteBuffer getContent() {
-        return content;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Optional<KeyValueSchema<?, ?>> getKeyValueSchema() {
-        if (schema.getSchemaInfo() != null
-                && schema.getSchemaInfo().getType() == SchemaType.KEY_VALUE
-                // The schema's class could also be AutoProduceBytesSchema when its type is KEY_VALUE
-                && schema instanceof KeyValueSchema) {
+        if (schema.getSchemaInfo() != null && schema.getSchemaInfo().getType() == SchemaType.KEY_VALUE && // The schema's class could also be AutoProduceBytesSchema when its type is KEY_VALUE
+        schema instanceof KeyValueSchema) {
             return Optional.of((KeyValueSchema<?, ?>) schema);
         } else {
             return Optional.empty();
@@ -312,9 +215,7 @@ public class TypedMessageBuilderImpl<T> implements TypedMessageBuilder<T> {
     @SuppressWarnings("unchecked")
     private <K, V> void setSeparateKeyValue(T value, KeyValueSchema<K, V> keyValueSchema) {
         checkArgument(value instanceof org.apache.pulsar.common.schema.KeyValue);
-        org.apache.pulsar.common.schema.KeyValue<K, V> keyValue =
-                (org.apache.pulsar.common.schema.KeyValue<K, V>) value;
-
+        org.apache.pulsar.common.schema.KeyValue<K, V> keyValue = (org.apache.pulsar.common.schema.KeyValue<K, V>) value;
         EncodeData keyEncoded = null;
         // set key as the message key
         if (keyValue.getKey() != null) {
@@ -324,7 +225,6 @@ public class TypedMessageBuilderImpl<T> implements TypedMessageBuilder<T> {
         } else {
             msgMetadata.setNullPartitionKey(true);
         }
-
         EncodeData valueEncoded = null;
         // set value as the payload
         if (keyValue.getValue() != null) {
@@ -333,10 +233,7 @@ public class TypedMessageBuilderImpl<T> implements TypedMessageBuilder<T> {
         } else {
             msgMetadata.setNullValue(true);
         }
-
-        byte[] schemaId = KeyValue.generateKVSchemaId(
-                keyEncoded != null && keyEncoded.hasSchemaId() ? keyEncoded.schemaId() : null,
-                valueEncoded != null && valueEncoded.hasSchemaId() ? valueEncoded.schemaId() : null);
+        byte[] schemaId = KeyValue.generateKVSchemaId(keyEncoded != null && keyEncoded.hasSchemaId() ? keyEncoded.schemaId() : null, valueEncoded != null && valueEncoded.hasSchemaId() ? valueEncoded.schemaId() : null);
         if (isValidSchemaId(schemaId)) {
             msgMetadata.setSchemaId(SchemaIdUtil.addMagicHeader(schemaId, true));
         }
@@ -345,5 +242,4 @@ public class TypedMessageBuilderImpl<T> implements TypedMessageBuilder<T> {
     private String getTopic() {
         return producer != null ? producer.getTopic() : null;
     }
-
 }

@@ -22,121 +22,50 @@ import org.apache.pulsar.client.api.schema.Field;
 import org.apache.pulsar.client.api.schema.GenericRecord;
 import org.apache.pulsar.client.api.schema.GenericRecordBuilder;
 
-
 /**
  * Builder to build {@link org.apache.pulsar.client.api.schema.GenericRecord}.
  */
 class AvroRecordBuilderImpl implements GenericRecordBuilder {
 
     private final GenericSchemaImpl genericSchema;
+
     private final org.apache.avro.generic.GenericRecordBuilder avroRecordBuilder;
 
     AvroRecordBuilderImpl(GenericSchemaImpl genericSchema) {
         this.genericSchema = genericSchema;
-        this.avroRecordBuilder =
-            new org.apache.avro.generic.GenericRecordBuilder(genericSchema.getAvroSchema());
+        this.avroRecordBuilder = new org.apache.avro.generic.GenericRecordBuilder(genericSchema.getAvroSchema());
     }
 
-    /**
-     * Sets the value of a field.
-     *
-     * @param fieldName the name of the field to set.
-     * @param value the value to set.
-     * @return a reference to the RecordBuilder.
-     */
     @Override
     public GenericRecordBuilder set(String fieldName, Object value) {
-        if (value instanceof GenericRecord) {
-            if (value instanceof GenericAvroRecord) {
-                avroRecordBuilder.set(fieldName, ((GenericAvroRecord) value).getAvroRecord());
-            } else {
-                throw new IllegalArgumentException("Avro Record Builder doesn't support non-avro record as a field");
-            }
-        } else {
-            avroRecordBuilder.set(fieldName, value);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the value of a field.
-     *
-     * @param field the field to set.
-     * @param value the value to set.
-     * @return a reference to the RecordBuilder.
-     */
     @Override
     public GenericRecordBuilder set(Field field, Object value) {
-        set(field.getIndex(), value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the value of a field.
-     *
-     * @param index the field to set.
-     * @param value the value to set.
-     * @return a reference to the RecordBuilder.
-     */
     protected GenericRecordBuilder set(int index, Object value) {
-        if (value instanceof GenericRecord) {
-            if (value instanceof GenericAvroRecord) {
-                avroRecordBuilder.set(genericSchema.getAvroSchema().getFields().get(index),
-                        ((GenericAvroRecord) value).getAvroRecord());
-            } else {
-                throw new IllegalArgumentException("Avro Record Builder doesn't support non-avro record as a field");
-            }
-        } else {
-            avroRecordBuilder.set(
-                    genericSchema.getAvroSchema().getFields().get(index),
-                    value
-            );
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the value of the given field.
-     *
-     * @param fieldName the name of the field to clear.
-     * @return a reference to the RecordBuilder.
-     */
     @Override
     public GenericRecordBuilder clear(String fieldName) {
-        avroRecordBuilder.clear(fieldName);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the value of the given field.
-     *
-     * @param field the field to clear.
-     * @return a reference to the RecordBuilder.
-     */
     @Override
     public GenericRecordBuilder clear(Field field) {
-        return clear(field.getIndex());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the value of the given field.
-     *
-     * @param index the index of the field to clear.
-     * @return a reference to the RecordBuilder.
-     */
     protected GenericRecordBuilder clear(int index) {
-        avroRecordBuilder.clear(
-            genericSchema.getAvroSchema().getFields().get(index));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericRecord build() {
-        return new GenericAvroRecord(
-            null,
-            genericSchema.getAvroSchema(),
-            genericSchema.getFields(),
-            avroRecordBuilder.build()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

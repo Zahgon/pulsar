@@ -28,7 +28,6 @@ public class UserConfigFunction implements Function<String, String> {
 
     @Override
     public String process(String input, Context context) {
-        return (String) context.getUserConfigValue("WhatToWrite").orElse("Not a nice way");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

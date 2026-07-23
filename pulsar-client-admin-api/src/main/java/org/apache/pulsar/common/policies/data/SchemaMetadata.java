@@ -30,19 +30,23 @@ import lombok.NoArgsConstructor;
 public class SchemaMetadata {
 
     public Entry info;
+
     public List<Entry> index;
 
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
     public static class Entry {
+
         private long ledgerId;
+
         private long entryId;
+
         private long version;
 
         @Override
         public String toString() {
-            return String.format("ledgerId=[%d], entryId=[%d], version=[%d]", ledgerId, entryId, version);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

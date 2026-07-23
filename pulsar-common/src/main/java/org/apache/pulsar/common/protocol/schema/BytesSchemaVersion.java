@@ -27,11 +27,10 @@ import java.util.Comparator;
  */
 public class BytesSchemaVersion implements SchemaVersion, Comparable<BytesSchemaVersion> {
 
-    private static final char[] HEX_CHARS_UPPER = {
-        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
-    };
+    private static final char[] HEX_CHARS_UPPER = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
 
     private final byte[] bytes;
+
     // cache the hash code for the string, default to 0
     private int hashCode;
 
@@ -41,64 +40,35 @@ public class BytesSchemaVersion implements SchemaVersion, Comparable<BytesSchema
 
     @Override
     public byte[] bytes() {
-        return bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static BytesSchemaVersion of(byte[] bytes) {
-        return bytes != null ? new BytesSchemaVersion(bytes) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the data from the Bytes.
-     * @return The underlying byte array
-     */
     public byte[] get() {
-        return this.bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The hashcode is cached except for the case where it is computed as 0, in which
-     * case we compute the hashcode on every call.
-     *
-     * @return the hashcode
-     */
     @Override
     public int hashCode() {
-        if (hashCode == 0) {
-            hashCode = Arrays.hashCode(bytes);
-        }
-        return hashCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        }
-        if (other == null) {
-            return false;
-        }
-
-        // we intentionally use the function to compute hashcode here
-        if (this.hashCode() != other.hashCode()) {
-            return false;
-        }
-
-        if (other instanceof BytesSchemaVersion) {
-            return Arrays.equals(this.bytes, ((BytesSchemaVersion) other).get());
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(BytesSchemaVersion that) {
-        return BYTES_LEXICO_COMPARATOR.compare(this.bytes, that.bytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return BytesSchemaVersion.toString(bytes, 0, bytes.length);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -115,20 +85,16 @@ public class BytesSchemaVersion implements SchemaVersion, Comparable<BytesSchema
      */
     private static String toString(final byte[] b, int off, int len) {
         StringBuilder result = new StringBuilder();
-
         if (b == null) {
             return result.toString();
         }
-
         // just in case we are passed a 'len' that is > buffer length...
         if (off >= b.length) {
             return result.toString();
         }
-
         if (off + len > b.length) {
             len = b.length - off;
         }
-
         for (int i = off; i < off + len; ++i) {
             int ch = b[i] & 0xFF;
             if (ch >= ' ' && ch <= '~' && ch != '\\') {
@@ -152,8 +118,7 @@ public class BytesSchemaVersion implements SchemaVersion, Comparable<BytesSchema
      */
     public interface ByteArrayComparator extends Comparator<byte[]>, Serializable {
 
-        int compare(byte[] buffer1, int offset1, int length1,
-                    byte[] buffer2, int offset2, int length2);
+        int compare(byte[] buffer1, int offset1, int length1, byte[] buffer2, int offset2, int length2);
     }
 
     private static class LexicographicByteArrayComparator implements ByteArrayComparator {
@@ -162,30 +127,11 @@ public class BytesSchemaVersion implements SchemaVersion, Comparable<BytesSchema
 
         @Override
         public int compare(byte[] buffer1, byte[] buffer2) {
-            return compare(buffer1, 0, buffer1.length, buffer2, 0, buffer2.length);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public int compare(final byte[] buffer1, int offset1, int length1,
-                           final byte[] buffer2, int offset2, int length2) {
-
-            // short circuit equal case
-            if (buffer1 == buffer2
-                && offset1 == offset2
-                && length1 == length2) {
-                return 0;
-            }
-
-            // similar to Arrays.compare() but considers offset and length
-            int end1 = offset1 + length1;
-            int end2 = offset2 + length2;
-            for (int i = offset1, j = offset2; i < end1 && j < end2; i++, j++) {
-                int a = buffer1[i] & 0xff;
-                int b = buffer2[j] & 0xff;
-                if (a != b) {
-                    return a - b;
-                }
-            }
-            return length1 - length2;
+        public int compare(final byte[] buffer1, int offset1, int length1, final byte[] buffer2, int offset2, int length2) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

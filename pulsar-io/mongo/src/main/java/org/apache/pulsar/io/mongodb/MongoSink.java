@@ -53,12 +53,7 @@ import org.reactivestreams.Subscription;
  * Users need to implement extractKeyValue function to use this sink.
  * This class assumes that the input will be JSON documents.
  */
-@Connector(
-    name = "mongo",
-    type = IOType.SINK,
-    help = "A sink connector that sends pulsar messages to mongodb",
-    configClass = MongoSinkConfig.class
-)
+@Connector(name = "mongo", type = IOType.SINK, help = "A sink connector that sends pulsar messages to mongodb", configClass = MongoSinkConfig.class)
 @Slf4j
 public class MongoSink implements Sink<byte[]> {
 
@@ -84,64 +79,27 @@ public class MongoSink implements Sink<byte[]> {
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        log.info("Open MongoDB Sink");
-
-        mongoSinkConfig = MongoSinkConfig.load(config, sinkContext);
-        mongoSinkConfig.validate();
-
-        if (clientProvider != null) {
-            mongoClient = clientProvider.get();
-        } else {
-            mongoClient = MongoClients.create(mongoSinkConfig.getMongoUri());
-        }
-
-        final MongoDatabase db = mongoClient.getDatabase(mongoSinkConfig.getDatabase());
-        collection = db.getCollection(mongoSinkConfig.getCollection());
-
-        incomingList = Lists.newArrayList();
-        flushExecutor = Executors.newScheduledThreadPool(1);
-        flushExecutor.scheduleAtFixedRate(() -> flush(),
-                mongoSinkConfig.getBatchTimeMs(), mongoSinkConfig.getBatchTimeMs(), TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<byte[]> record) {
-        final String recordValue = new String(record.getValue(), StandardCharsets.UTF_8);
-
-        if (log.isDebugEnabled()) {
-            log.debug("Received record: " + recordValue);
-        }
-
-        int currentSize;
-
-        synchronized (this) {
-            incomingList.add(record);
-            currentSize = incomingList.size();
-        }
-
-        if (currentSize == mongoSinkConfig.getBatchSize()) {
-            flushExecutor.execute(() -> flush());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void flush() {
         final List<Document> docsToInsert = new ArrayList<>();
         final List<Record<byte[]>> recordsToInsert;
-
         synchronized (this) {
             if (incomingList.isEmpty()) {
                 return;
             }
-
             recordsToInsert = incomingList;
             incomingList = Lists.newArrayList();
         }
-
         final Iterator<Record<byte[]>> iter = recordsToInsert.iterator();
-
         while (iter.hasNext()) {
             final Record<byte[]> record = iter.next();
-
             try {
                 final byte[] docAsBytes = record.getValue();
                 final Document doc = Document.parse(new String(docAsBytes, StandardCharsets.UTF_8));
@@ -152,16 +110,19 @@ public class MongoSink implements Sink<byte[]> {
                 iter.remove();
             }
         }
-
         if (docsToInsert.size() > 0) {
             collection.insertMany(docsToInsert).subscribe(new DocsToInsertSubscriber(docsToInsert, recordsToInsert));
         }
     }
 
     private class DocsToInsertSubscriber implements Subscriber<InsertManyResult> {
+
         final List<Document> docsToInsert;
+
         final List<Record<byte[]>> recordsToInsert;
+
         final List<Integer> idxToAck;
+
         final List<Integer> idxToFail = Lists.newArrayList();
 
         public DocsToInsertSubscriber(List<Document> docsToInsert, List<Record<byte[]>> recordsToInsert) {
@@ -169,53 +130,30 @@ public class MongoSink implements Sink<byte[]> {
             this.recordsToInsert = recordsToInsert;
             idxToAck = IntStream.range(0, this.docsToInsert.size()).boxed().collect(toList());
         }
+
         @Override
         public void onSubscribe(Subscription subscription) {
-            subscription.request(Integer.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(InsertManyResult success) {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (t != null) {
-                log.error("MongoDB insertion error", t);
-
-                if (t instanceof MongoBulkWriteException) {
-                    // With this exception, we are aware of the items that have not been inserted.
-                    ((MongoBulkWriteException) t).getWriteErrors().forEach(err -> {
-                        idxToFail.add(err.getIndex());
-                    });
-                    idxToAck.removeAll(idxToFail);
-                } else {
-                    idxToFail.addAll(idxToAck);
-                    idxToAck.clear();
-                }
-            }
-            this.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (log.isDebugEnabled()) {
-                log.debug("Nb ack={}, nb fail={}", idxToAck.size(), idxToFail.size());
-            }
-            idxToAck.forEach(idx -> recordsToInsert.get(idx).ack());
-            idxToFail.forEach(idx -> recordsToInsert.get(idx).fail());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public void close() throws Exception {
-        if (flushExecutor != null) {
-            flushExecutor.shutdown();
-        }
-
-        if (mongoClient != null) {
-            mongoClient.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

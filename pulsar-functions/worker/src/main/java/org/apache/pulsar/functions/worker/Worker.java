@@ -36,13 +36,17 @@ import org.apache.pulsar.metadata.api.extended.MetadataStoreExtended;
 public class Worker {
 
     private final WorkerConfig workerConfig;
+
     private final WorkerService workerService;
+
     private WorkerServer server;
 
-    private final OrderedExecutor orderedExecutor =
-            OrderedExecutor.newBuilder().numThreads(8).name("zk-cache-ordered").build();
+    private final OrderedExecutor orderedExecutor = OrderedExecutor.newBuilder().numThreads(8).name("zk-cache-ordered").build();
+
     private PulsarResources pulsarResources;
+
     private MetadataStoreExtended configMetadataStore;
+
     private final ErrorNotifier errorNotifier;
 
     public Worker(WorkerConfig workerConfig) {
@@ -52,38 +56,20 @@ public class Worker {
     }
 
     protected void start() throws Exception {
-        workerService.initAsStandalone(workerConfig);
-        workerService.start(getAuthenticationService(), getAuthorizationService(), errorNotifier);
-        server = new WorkerServer(workerService, getAuthenticationService());
-        server.start();
-        log.info("/** Started worker server **/");
-
-        try {
-            errorNotifier.waitForError();
-        } catch (Throwable th) {
-            log.error("!-- Fatal error encountered. Worker will exit now. --!", th);
-            throw th;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-
     private AuthorizationService getAuthorizationService() throws PulsarServerException {
-
         if (this.workerConfig.isAuthorizationEnabled()) {
-
             log.info("starting configuration cache service");
             try {
-                configMetadataStore = PulsarResources.createConfigMetadataStore(
-                        workerConfig.getConfigurationMetadataStoreUrl(),
-                        (int) workerConfig.getMetadataStoreSessionTimeoutMillis(),
-                        workerConfig.isMetadataStoreAllowReadOnlyOperations());
+                configMetadataStore = PulsarResources.createConfigMetadataStore(workerConfig.getConfigurationMetadataStoreUrl(), (int) workerConfig.getMetadataStoreSessionTimeoutMillis(), workerConfig.isMetadataStoreAllowReadOnlyOperations());
             } catch (IOException e) {
                 throw new PulsarServerException(e);
             }
             pulsarResources = new PulsarResources(null, configMetadataStore);
             return new AuthorizationService(getServiceConfiguration(), this.pulsarResources);
-            }
+        }
         return null;
     }
 
@@ -92,35 +78,15 @@ public class Worker {
     }
 
     protected void stop() {
-        try {
-            if (null != this.server) {
-                this.server.stop();
-            }
-            workerService.stop();
-        } catch (Exception e) {
-            log.warn("Failed to gracefully stop worker service ", e);
-        }
-
-        if (this.configMetadataStore != null) {
-            try {
-                this.configMetadataStore.close();
-            } catch (Exception e) {
-                log.warn("Failed to close global zk cache ", e);
-            }
-        }
-
-        if (orderedExecutor != null) {
-            orderedExecutor.shutdownNow();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public Optional<Integer> getListenPortHTTP() {
-        return this.server.getListenPortHTTP();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<Integer> getListenPortHTTPS() {
-        return this.server.getListenPortHTTPS();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ServiceConfiguration getServiceConfiguration() {

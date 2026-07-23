@@ -35,42 +35,30 @@ import org.apache.pulsar.io.core.annotations.IOType;
 /**
  * A Simple class for mysql binlog sync to pulsar.
  */
-@Connector(
-        name = "canal",
-        type = IOType.SOURCE,
-        help = "The CanalStringSource is used for syncing mysql binlog to Pulsar, easy to use presto sql search.",
-        configClass = CanalSourceConfig.class)
+@Connector(name = "canal", type = IOType.SOURCE, help = "The CanalStringSource is used for syncing mysql binlog to Pulsar, easy to use presto sql search.", configClass = CanalSourceConfig.class)
 public class CanalStringSource extends CanalAbstractSource<CanalMessage> {
 
     private Long messageId;
 
     @Override
     public Long getMessageId(Message message) {
-        this.messageId = message.getId();
-        return this.messageId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CanalMessage extractValue(List<FlatMessage> flatMessages) {
-        String messages = JSON.toJSONString(flatMessages, SerializerFeature.WriteMapNullValue);
-        CanalMessage canalMessage = new CanalMessage();
-        Date date = new Date();
-        SimpleDateFormat dateFormat = new SimpleDateFormat(
-            FixedDateFormat.FixedFormat.ISO8601_OFFSET_DATE_TIME_HHMM.getPattern());
-        canalMessage.setTimestamp(dateFormat.format(date));
-        canalMessage.setId(this.messageId);
-        canalMessage.setMessage(messages);
-        return canalMessage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }
-
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 class CanalMessage {
+
     private Long id;
+
     private String message;
+
     private String timestamp;
 }

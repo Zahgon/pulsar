@@ -22,14 +22,10 @@ package org.apache.pulsar.common.policies.data;
  * The policy type of auto failover.
  */
 public enum AutoFailoverPolicyType {
+
     min_available;
 
     public static AutoFailoverPolicyType fromString(String autoFailoverPolicyTypeName) {
-        for (AutoFailoverPolicyType autoFailoverPolicyType : AutoFailoverPolicyType.values()) {
-            if (autoFailoverPolicyType.toString().equalsIgnoreCase(autoFailoverPolicyTypeName)) {
-                return autoFailoverPolicyType;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

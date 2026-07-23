@@ -40,78 +40,42 @@ public class InfluxDBSinkConfig implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "",
-            help = "The url of the InfluxDB instance to connect to"
-    )
+    @FieldDoc(required = true, defaultValue = "", help = "The url of the InfluxDB instance to connect to")
     private String influxdbUrl;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "",
-            sensitive = true,
-            help = "The authentication token used to authenticate to InfluxDB"
-    )
+    @FieldDoc(required = true, defaultValue = "", sensitive = true, help = "The authentication token used to authenticate to InfluxDB")
     private String token;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "",
-            help = "The InfluxDB organization to write to"
-    )
+    @FieldDoc(required = true, defaultValue = "", help = "The InfluxDB organization to write to")
     private String organization;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "",
-            help = "The InfluxDB bucket to write to"
-    )
+    @FieldDoc(required = true, defaultValue = "", help = "The InfluxDB bucket to write to")
     private String bucket;
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "ONE",
-            help = "The timestamp precision for writing data to InfluxDB. Possible values [ns, us, ms, s]")
+    @FieldDoc(required = false, defaultValue = "ONE", help = "The timestamp precision for writing data to InfluxDB. Possible values [ns, us, ms, s]")
     private String precision = "ns";
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "NONE",
-            help = "The log level for InfluxDB request and response. Possible values [NONE, BASIC, HEADERS, FULL]")
+    @FieldDoc(required = false, defaultValue = "NONE", help = "The log level for InfluxDB request and response. Possible values [NONE, BASIC, HEADERS, FULL]")
     private String logLevel = "NONE";
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "false",
-            help = "Flag to determine if gzip should be enabled")
+    @FieldDoc(required = false, defaultValue = "false", help = "Flag to determine if gzip should be enabled")
     private boolean gzipEnable = false;
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "1000",
-            help = "The InfluxDB operation time in milliseconds")
+    @FieldDoc(required = false, defaultValue = "1000", help = "The InfluxDB operation time in milliseconds")
     private long batchTimeMs = 1000;
 
-    @FieldDoc(
-            required = false,
-            defaultValue = "200",
-            help = "The batch size of write to InfluxDB database"
-    )
+    @FieldDoc(required = false, defaultValue = "200", help = "The batch size of write to InfluxDB database")
     private int batchSize = 200;
 
     public static InfluxDBSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), InfluxDBSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static InfluxDBSinkConfig load(Map<String, Object> map, SinkContext sinkContext) throws IOException {
-        return IOConfigUtils.loadWithSecrets(map, InfluxDBSinkConfig.class, sinkContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void validate() {
-        Preconditions.checkArgument(batchSize > 0, "batchSize must be a positive integer.");
-        Preconditions.checkArgument(batchTimeMs > 0, "batchTimeMs must be a positive long.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

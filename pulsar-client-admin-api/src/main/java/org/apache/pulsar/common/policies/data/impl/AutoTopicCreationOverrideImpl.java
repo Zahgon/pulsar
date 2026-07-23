@@ -32,61 +32,43 @@ import org.apache.pulsar.common.policies.data.ValidateResult;
 @AllArgsConstructor
 @NoArgsConstructor
 public final class AutoTopicCreationOverrideImpl implements AutoTopicCreationOverride {
+
     private boolean allowAutoTopicCreation;
+
     private String topicType;
+
     private Integer defaultNumPartitions;
 
     public static ValidateResult validateOverride(AutoTopicCreationOverride override) {
-        if (override == null) {
-            return ValidateResult.fail("[AutoTopicCreationOverride] can not be null");
-        }
-        if (override.isAllowAutoTopicCreation()) {
-            if (!TopicType.isValidTopicType(override.getTopicType())) {
-                return ValidateResult.fail(String.format("Unknown topic type [%s]", override.getTopicType()));
-            }
-            if (TopicType.PARTITIONED.toString().equals(override.getTopicType())) {
-                if (override.getDefaultNumPartitions() == null) {
-                    return ValidateResult.fail("[defaultNumPartitions] cannot be null when the type is partitioned.");
-                }
-                if (override.getDefaultNumPartitions() <= 0) {
-                    return ValidateResult.fail("[defaultNumPartitions] cannot be less than 1 for partition type.");
-                }
-            } else if (TopicType.NON_PARTITIONED.toString().equals(override.getTopicType())) {
-                if (override.getDefaultNumPartitions() != null) {
-                    return ValidateResult.fail("[defaultNumPartitions] is not allowed to be"
-                            + " set when the type is non-partition.");
-                }
-            }
-        }
-        return ValidateResult.success();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static AutoTopicCreationOverrideImplBuilder builder() {
-        return new AutoTopicCreationOverrideImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class AutoTopicCreationOverrideImplBuilder implements AutoTopicCreationOverride.Builder {
+
         private boolean allowAutoTopicCreation;
+
         private String topicType;
+
         private Integer defaultNumPartitions;
 
         public AutoTopicCreationOverrideImplBuilder allowAutoTopicCreation(boolean allowAutoTopicCreation) {
-            this.allowAutoTopicCreation = allowAutoTopicCreation;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public AutoTopicCreationOverrideImplBuilder topicType(String topicType) {
-            this.topicType = topicType;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public AutoTopicCreationOverrideImplBuilder defaultNumPartitions(Integer defaultNumPartitions) {
-            this.defaultNumPartitions = defaultNumPartitions;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public AutoTopicCreationOverrideImpl build() {
-            return new AutoTopicCreationOverrideImpl(allowAutoTopicCreation, topicType, defaultNumPartitions);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

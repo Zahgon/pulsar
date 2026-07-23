@@ -31,6 +31,7 @@ import org.apache.bookkeeper.stats.StatsLogger;
 public class PrometheusStatsLogger implements StatsLogger {
 
     private final PrometheusMetricsProvider provider;
+
     private final String scope;
 
     public PrometheusStatsLogger(PrometheusMetricsProvider provider, String scope) {
@@ -40,42 +41,42 @@ public class PrometheusStatsLogger implements StatsLogger {
 
     @Override
     public OpStatsLogger getOpStatsLogger(String name) {
-        return provider.opStats.computeIfAbsent(completeName(name), x -> new DataSketchesOpStatsLogger());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OpStatsLogger getThreadScopedOpStatsLogger(String name) {
-        throw new RuntimeException("not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Counter getCounter(String name) {
-        return provider.counters.computeIfAbsent(completeName(name), x -> new LongAdderCounter());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Counter getThreadScopedCounter(String name) {
-        throw new RuntimeException("not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T extends Number> void registerGauge(String name, Gauge<T> gauge) {
-        provider.gauges.computeIfAbsent(completeName(name), x -> new SimpleGauge<T>(gauge));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T extends Number> void unregisterGauge(String name, Gauge<T> gauge) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeScope(String name, StatsLogger statsLogger) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StatsLogger scope(String name) {
-        return new PrometheusStatsLogger(provider, completeName(name));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String completeName(String name) {

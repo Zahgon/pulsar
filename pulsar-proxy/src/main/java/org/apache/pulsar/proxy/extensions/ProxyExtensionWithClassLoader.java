@@ -39,54 +39,37 @@ import org.apache.pulsar.proxy.server.ProxyService;
 class ProxyExtensionWithClassLoader implements ProxyExtension {
 
     private final ProxyExtension extension;
+
     private final NarClassLoader classLoader;
 
     @Override
     public String extensionName() {
-        try (ClassLoaderSwitcher ignored = new ClassLoaderSwitcher(classLoader)) {
-            return extension.extensionName();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean accept(String extensionName) {
-        try (ClassLoaderSwitcher ignored = new ClassLoaderSwitcher(classLoader)) {
-            return extension.accept(extensionName);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(ProxyConfiguration conf) throws Exception {
-        try (ClassLoaderSwitcher ignored = new ClassLoaderSwitcher(classLoader)) {
-            extension.initialize(conf);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start(ProxyService service) {
-        try (ClassLoaderSwitcher ignored = new ClassLoaderSwitcher(classLoader)) {
-            extension.start(service);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<InetSocketAddress, ChannelInitializer<SocketChannel>> newChannelInitializers() {
-        try (ClassLoaderSwitcher ignored = new ClassLoaderSwitcher(classLoader)) {
-            return extension.newChannelInitializers();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        try (ClassLoaderSwitcher ignored = new ClassLoaderSwitcher(classLoader)) {
-            extension.close();
-        }
-
-        try {
-            classLoader.close();
-        } catch (IOException e) {
-            log.warn("Failed to close the extension class loader", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -94,6 +77,7 @@ class ProxyExtensionWithClassLoader implements ProxyExtension {
      * With the help of try-with-resources statement, the code would be cleaner than using try finally every time.
      */
     private static class ClassLoaderSwitcher implements AutoCloseable {
+
         private final ClassLoader prevClassLoader;
 
         ClassLoaderSwitcher(ClassLoader classLoader) {
@@ -103,7 +87,7 @@ class ProxyExtensionWithClassLoader implements ProxyExtension {
 
         @Override
         public void close() {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

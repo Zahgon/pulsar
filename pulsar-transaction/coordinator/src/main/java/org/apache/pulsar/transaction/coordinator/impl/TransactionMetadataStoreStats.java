@@ -27,35 +27,49 @@ import org.apache.bookkeeper.mledger.util.StatsBuckets;
 @Data
 public class TransactionMetadataStoreStats {
 
-    private static final long[] TRANSACTION_EXECUTION_BUCKETS = { 10, 20, 50, 100, 500, 1_000, 5_000,
-            15_000, 30_000, 60_000, 300_000, 1_500_000, 3_000_000 };
+    private static final long[] TRANSACTION_EXECUTION_BUCKETS = { 10, 20, 50, 100, 500, 1_000, 5_000, 15_000, 30_000, 60_000, 300_000, 1_500_000, 3_000_000 };
 
-    /** The transaction coordinatorId. */
+    /**
+     * The transaction coordinatorId.
+     */
     private long coordinatorId;
 
-    /** The active transactions. */
+    /**
+     * The active transactions.
+     */
     private int actives;
 
-    /** The committed transaction count of this transaction coordinator. */
+    /**
+     * The committed transaction count of this transaction coordinator.
+     */
     public long committedCount;
 
-    /** The aborted transaction count of this transaction coordinator. */
+    /**
+     * The aborted transaction count of this transaction coordinator.
+     */
     public long abortedCount;
 
-    /** The created transaction count of this transaction coordinator. */
+    /**
+     * The created transaction count of this transaction coordinator.
+     */
     public long createdCount;
 
-    /** The append transaction op log count of this transaction coordinator. */
+    /**
+     * The append transaction op log count of this transaction coordinator.
+     */
     public long appendLogCount;
 
-    /** The timeout out transaction count of this transaction coordinator. */
+    /**
+     * The timeout out transaction count of this transaction coordinator.
+     */
     public long timeoutCount;
 
-    /** The transaction execution latency. */
+    /**
+     * The transaction execution latency.
+     */
     public StatsBuckets executionLatencyBuckets = new StatsBuckets(TRANSACTION_EXECUTION_BUCKETS);
 
     public void addTransactionExecutionLatencySample(long latency) {
-        executionLatencyBuckets.addValue(latency);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

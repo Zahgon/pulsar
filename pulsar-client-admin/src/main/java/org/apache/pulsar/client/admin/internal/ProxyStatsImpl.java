@@ -25,8 +25,6 @@ import org.apache.pulsar.client.api.Authentication;
 
 /**
  * Pulsar Admin API client.
- *
- *
  */
 public class ProxyStatsImpl extends BaseResource implements ProxyStats {
 
@@ -39,21 +37,11 @@ public class ProxyStatsImpl extends BaseResource implements ProxyStats {
 
     @Override
     public String getConnections() throws PulsarAdminException {
-        try {
-            String json = request(adminProxyStats.path("/connections")).get(String.class);
-            return json;
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getTopics() throws PulsarAdminException {
-        try {
-            String json = request(adminProxyStats.path("/topics")).get(String.class);
-            return json;
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -50,60 +50,30 @@ public abstract class AerospikeAbstractSink<K, V> implements Sink<byte[]> {
 
     // ----- Runtime fields
     private AerospikeSinkConfig aerospikeSinkConfig;
+
     private AerospikeClient client;
+
     private WritePolicy writePolicy;
+
     private BlockingQueue<AWriteListener> queue;
+
     private NioEventLoops eventLoops;
+
     private EventLoop eventLoop;
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        aerospikeSinkConfig = AerospikeSinkConfig.load(config);
-        if (aerospikeSinkConfig.getSeedHosts() == null
-                || aerospikeSinkConfig.getKeyspace() == null
-                || aerospikeSinkConfig.getColumnName() == null) {
-            throw new IllegalArgumentException("Required property not set.");
-        }
-
-        writePolicy = new WritePolicy();
-        writePolicy.maxRetries = aerospikeSinkConfig.getRetries();
-        writePolicy.setTimeout(aerospikeSinkConfig.getTimeoutMs());
-        eventLoops = new NioEventLoops(new EventPolicy(), 1);
-        eventLoop = eventLoops.next();
-        createClient(eventLoops);
-        queue = new LinkedBlockingDeque<>(aerospikeSinkConfig.getMaxConcurrentRequests());
-        for (int i = 0; i < aerospikeSinkConfig.getMaxConcurrentRequests(); ++i) {
-            queue.put(new AWriteListener(queue));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (client != null) {
-            client.close();
-        }
-
-        if (eventLoops != null) {
-            eventLoops.close();
-        }
-        LOG.info("Connection Closed");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<byte[]> record) {
-        KeyValue<K, V> keyValue = extractKeyValue(record);
-        Key key = new Key(aerospikeSinkConfig.getKeyspace(), aerospikeSinkConfig.getKeySet(),
-                keyValue.getKey().toString());
-        Bin bin = new Bin(aerospikeSinkConfig.getColumnName(), Value.getAsBlob(keyValue.getValue()));
-        AWriteListener listener = null;
-        try {
-            listener = queue.take();
-        } catch (InterruptedException ex) {
-            record.fail();
-            return;
-        }
-        listener.setContext(record);
-        client.put(eventLoop, listener, writePolicy, key, bin);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void createClient(NioEventLoops eventLoops) {
@@ -117,8 +87,7 @@ public abstract class AerospikeAbstractSink<K, V> implements Sink<byte[]> {
             aeroSpikeHosts[i] = new Host(hostPort[0], Integer.parseInt(hostPort[1]));
         }
         ClientPolicy policy = new ClientPolicy();
-        if (aerospikeSinkConfig.getUserName() != null && !aerospikeSinkConfig.getUserName().isEmpty()
-            && aerospikeSinkConfig.getPassword() != null && !aerospikeSinkConfig.getPassword().isEmpty()) {
+        if (aerospikeSinkConfig.getUserName() != null && !aerospikeSinkConfig.getUserName().isEmpty() && aerospikeSinkConfig.getPassword() != null && !aerospikeSinkConfig.getPassword().isEmpty()) {
             policy.user = aerospikeSinkConfig.getUserName();
             policy.password = aerospikeSinkConfig.getPassword();
         }
@@ -127,7 +96,9 @@ public abstract class AerospikeAbstractSink<K, V> implements Sink<byte[]> {
     }
 
     private class AWriteListener implements WriteListener {
+
         private Record<byte[]> context;
+
         private BlockingQueue<AWriteListener> queue;
 
         public AWriteListener(BlockingQueue<AWriteListener> queue) {
@@ -135,31 +106,17 @@ public abstract class AerospikeAbstractSink<K, V> implements Sink<byte[]> {
         }
 
         public void setContext(Record<byte[]> record) {
-            this.context = record;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(Key key) {
-            if (context != null) {
-                context.ack();
-            }
-            try {
-                queue.put(this);
-            } catch (InterruptedException ex) {
-                throw new RuntimeException("Interrupted while being added to the queue", ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onFailure(AerospikeException e) {
-            if (context != null) {
-                context.fail();
-            }
-            try {
-                queue.put(this);
-            } catch (InterruptedException ex) {
-                throw new RuntimeException("Interrupted while being added to the queue", ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

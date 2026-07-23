@@ -46,15 +46,19 @@ import org.slf4j.LoggerFactory;
  * DataBlockHeader + entries(each with format[[entry_size -- int][entry_id -- long][entry_data]]) + padding
  */
 public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStream {
+
     private static final Logger log = LoggerFactory.getLogger(BlockAwareSegmentInputStreamImpl.class);
 
-    static final int[] BLOCK_END_PADDING = new int[]{ 0xFE, 0xDC, 0xDE, 0xAD };
-    static final byte[] BLOCK_END_PADDING_BYTES =  Ints.toByteArray(0xFEDCDEAD);
+    static final int[] BLOCK_END_PADDING = new int[] { 0xFE, 0xDC, 0xDE, 0xAD };
+
+    static final byte[] BLOCK_END_PADDING_BYTES = Ints.toByteArray(0xFEDCDEAD);
 
     private final ByteBuf paddingBuf = PulsarByteBufAllocator.DEFAULT.buffer(128, 128);
 
     private final ReadHandle ledger;
+
     private final long startEntryId;
+
     private final int blockSize;
 
     // Number of Message entries that read from ledger and been readout from this InputStream.
@@ -63,20 +67,30 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
     // tracking read status for both header and entries.
     // Bytes that already been read from this InputStream
     private int bytesReadOffset = 0;
+
     // Byte from this index is all padding byte
     private int dataBlockFullOffset;
+
     private final InputStream dataBlockHeaderStream;
 
     // how many entries want to read from ReadHandle each time.
     private static final int ENTRIES_PER_READ = 100;
+
     // buf the entry size and entry id.
-    static final int ENTRY_HEADER_SIZE = 4 /* entry size */ + 8 /* entry id */;
+    static final int ENTRY_HEADER_SIZE = 4 + /* entry size */
+    8;
+
     // Keep a list of all entries ByteBuf, each ByteBuf contains 2 buf: entry header and entry content.
     private List<ByteBuf> entriesByteBuf = null;
+
     private LedgerOffloaderStats offloaderStats;
+
     private String managedLedgerName;
+
     private String topicName;
+
     private int currentOffset = 0;
+
     private final AtomicBoolean close = new AtomicBoolean(false);
 
     public BlockAwareSegmentInputStreamImpl(ReadHandle ledger, long startEntryId, int blockSize) {
@@ -89,8 +103,7 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
         this.entriesByteBuf = Lists.newLinkedList();
     }
 
-    public BlockAwareSegmentInputStreamImpl(ReadHandle ledger, long startEntryId, int blockSize,
-                                            LedgerOffloaderStats offloaderStats, String ledgerName) {
+    public BlockAwareSegmentInputStreamImpl(ReadHandle ledger, long startEntryId, int blockSize, LedgerOffloaderStats offloaderStats, String ledgerName) {
         this(ledger, startEntryId, blockSize);
         this.offloaderStats = offloaderStats;
         this.managedLedgerName = ledgerName;
@@ -100,16 +113,11 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
     private ByteBuf readEntries(int len) throws IOException {
         checkState(bytesReadOffset >= DataBlockHeaderImpl.getDataStartOffset());
         checkState(bytesReadOffset < blockSize);
-
         // once reach the end of entry buffer, read more, if there is more
-        if (bytesReadOffset < dataBlockFullOffset
-            && entriesByteBuf.isEmpty()
-            && startEntryId + blockEntryCount <= ledger.getLastAddConfirmed()) {
+        if (bytesReadOffset < dataBlockFullOffset && entriesByteBuf.isEmpty() && startEntryId + blockEntryCount <= ledger.getLastAddConfirmed()) {
             entriesByteBuf = readNextEntriesFromLedger(startEntryId + blockEntryCount, ENTRIES_PER_READ);
         }
-
-        if (!entriesByteBuf.isEmpty()
-            && bytesReadOffset + entriesByteBuf.get(0).readableBytes() <= blockSize) {
+        if (!entriesByteBuf.isEmpty() && bytesReadOffset + entriesByteBuf.get(0).readableBytes() <= blockSize) {
             // always read from the first ByteBuf in the list, once read all of its content remove it.
             ByteBuf entryByteBuf = entriesByteBuf.get(0);
             int readableBytes = entryByteBuf.readableBytes();
@@ -119,14 +127,12 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
             currentOffset += read;
             entryByteBuf.readerIndex(currentOffset);
             bytesReadOffset += read;
-
             if (entryByteBuf.readableBytes() == 0) {
                 entryByteBuf.release();
                 entriesByteBuf.remove(0);
                 blockEntryCount++;
                 currentOffset = 0;
             }
-
             return buf;
         } else {
             // no space for a new entry or there are no more entries
@@ -136,8 +142,7 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
             }
             paddingBuf.clear();
             for (int i = 0; i < Math.min(len, paddingBuf.capacity()); i++) {
-                paddingBuf.writeByte(BLOCK_END_PADDING_BYTES[(bytesReadOffset++ - dataBlockFullOffset)
-                    % BLOCK_END_PADDING_BYTES.length]);
+                paddingBuf.writeByte(BLOCK_END_PADDING_BYTES[(bytesReadOffset++ - dataBlockFullOffset) % BLOCK_END_PADDING_BYTES.length]);
             }
             return paddingBuf.retain();
         }
@@ -147,26 +152,20 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
     private int readEntries() throws IOException {
         checkState(bytesReadOffset >= DataBlockHeaderImpl.getDataStartOffset());
         checkState(bytesReadOffset < blockSize);
-
         // once reach the end of entry buffer, read more, if there is more
-        if (bytesReadOffset < dataBlockFullOffset
-            && entriesByteBuf.isEmpty()
-            && startEntryId + blockEntryCount <= ledger.getLastAddConfirmed()) {
+        if (bytesReadOffset < dataBlockFullOffset && entriesByteBuf.isEmpty() && startEntryId + blockEntryCount <= ledger.getLastAddConfirmed()) {
             entriesByteBuf = readNextEntriesFromLedger(startEntryId + blockEntryCount, ENTRIES_PER_READ);
         }
-
         if (!entriesByteBuf.isEmpty() && bytesReadOffset + entriesByteBuf.get(0).readableBytes() <= blockSize) {
             // always read from the first ByteBuf in the list, once read all of its content remove it.
             ByteBuf entryByteBuf = entriesByteBuf.get(0);
             int ret = entryByteBuf.readUnsignedByte();
             bytesReadOffset++;
-
             if (entryByteBuf.readableBytes() == 0) {
                 entryByteBuf.release();
                 entriesByteBuf.remove(0);
                 blockEntryCount++;
             }
-
             return ret;
         } else {
             // no space for a new entry or there are no more entries
@@ -183,14 +182,11 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
         long startTime = System.nanoTime();
         try (LedgerEntries ledgerEntriesOnce = ledger.readAsync(start, end).get()) {
             if (log.isDebugEnabled()) {
-                log.debug("read ledger entries. start: {}, end: {} cost {}", start, end,
-                        TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - startTime));
+                log.debug("read ledger entries. start: {}, end: {} cost {}", start, end, TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - startTime));
             }
             if (offloaderStats != null && managedLedgerName != null) {
-                offloaderStats.recordReadLedgerLatency(topicName, System.nanoTime() - startTime,
-                        TimeUnit.NANOSECONDS);
+                offloaderStats.recordReadLedgerLatency(topicName, System.nanoTime() - startTime, TimeUnit.NANOSECONDS);
             }
-
             List<ByteBuf> entries = Lists.newLinkedList();
             Iterator<LedgerEntry> iterator = ledgerEntriesOnce.iterator();
             while (iterator.hasNext()) {
@@ -198,13 +194,10 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
                 ByteBuf buf = entry.getEntryBuffer().retain();
                 int entryLength = buf.readableBytes();
                 long entryId = entry.getEntryId();
-
                 CompositeByteBuf entryBuf = PulsarByteBufAllocator.DEFAULT.compositeBuffer(2);
                 ByteBuf entryHeaderBuf = PulsarByteBufAllocator.DEFAULT.buffer(ENTRY_HEADER_SIZE, ENTRY_HEADER_SIZE);
-
                 entryHeaderBuf.writeInt(entryLength).writeLong(entryId);
                 entryBuf.addComponents(true, entryHeaderBuf, buf);
-
                 entries.add(entryBuf);
             }
             return entries;
@@ -219,131 +212,59 @@ public class BlockAwareSegmentInputStreamImpl extends BlockAwareSegmentInputStre
 
     @Override
     public int read(byte[] b, int off, int len) throws IOException {
-        if (b == null) {
-            throw new NullPointerException("The given bytes are null");
-        } else if (off < 0 || len < 0 || len > b.length - off) {
-            throw new IndexOutOfBoundsException("off=" + off + ", len=" + len + ", b.length=" + b.length);
-        } else if (len == 0) {
-            return 0;
-        }
-
-        int offset = off;
-        int readLen = len;
-        int readBytes = 0;
-        // reading header
-        if (dataBlockHeaderStream.available() > 0) {
-            int read = dataBlockHeaderStream.read(b, off, len);
-            offset += read;
-            readLen -= read;
-            readBytes += read;
-            bytesReadOffset += read;
-        }
-        if (readLen == 0) {
-            return readBytes;
-        }
-
-        // reading ledger entries
-        if (bytesReadOffset < blockSize) {
-            readLen = Math.min(readLen, blockSize - bytesReadOffset);
-            ByteBuf readEntries = readEntries(readLen);
-            int read = readEntries.readableBytes();
-            readEntries.readBytes(b, offset, read);
-            readEntries.release();
-            readBytes += read;
-            return readBytes;
-        }
-
-        // reached end
-        return -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int read() throws IOException {
-        // reading header
-        if (dataBlockHeaderStream.available() > 0) {
-            bytesReadOffset++;
-            return dataBlockHeaderStream.read();
-        }
-
-        // reading Ledger entries.
-        if (bytesReadOffset < blockSize) {
-            return readEntries();
-        }
-
-        // reached end
-        return -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        // The close method will be triggered twice in the BlobStoreManagedLedgerOffloader#offload method.
-        // The stream resource used by the try-with block which will called the close
-        // And through debug, writeBlobStore.uploadMultipartPart in the offload method also will trigger
-        // the close method.
-        // So we add the close variable to avoid release paddingBuf twice.
-        if (close.compareAndSet(false, true)) {
-            super.close();
-            dataBlockHeaderStream.close();
-            if (!entriesByteBuf.isEmpty()) {
-                entriesByteBuf.forEach(buf -> buf.release());
-                entriesByteBuf.clear();
-            }
-            paddingBuf.clear();
-            paddingBuf.release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ReadHandle getLedger() {
-        return ledger;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getStartEntryId() {
-        return startEntryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getBlockSize() {
-        return blockSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getDataBlockFullOffset() {
-        return dataBlockFullOffset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getBlockEntryCount() {
-        return blockEntryCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEndEntryId() {
-        // return -1 when no entry contained
-        if (blockEntryCount == 0) {
-            return -1;
-        }
-        return startEntryId + blockEntryCount - 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getBlockEntryBytesCount() {
-        return dataBlockFullOffset - DataBlockHeaderImpl.getDataStartOffset() - ENTRY_HEADER_SIZE * blockEntryCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static long getHeaderSize() {
-        return DataBlockHeaderImpl.getDataStartOffset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Calculate the block size after uploaded `entryBytesAlreadyWritten` bytes
-    public static int calculateBlockSize(int maxBlockSize, ReadHandle readHandle,
-                                         long firstEntryToWrite, long entryBytesAlreadyWritten) {
-        return (int) Math.min(
-            maxBlockSize,
-            (readHandle.getLastAddConfirmed() - firstEntryToWrite + 1) * ENTRY_HEADER_SIZE
-                + (readHandle.getLength() - entryBytesAlreadyWritten)
-                + DataBlockHeaderImpl.getDataStartOffset());
+    public static int calculateBlockSize(int maxBlockSize, ReadHandle readHandle, long firstEntryToWrite, long entryBytesAlreadyWritten) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }
-

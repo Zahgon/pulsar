@@ -28,10 +28,11 @@ import org.apache.pulsar.common.naming.ServiceUnitId;
  * Simple Round Robin Broker Selection Strategy.
  */
 public class RoundRobinBrokerSelectionStrategy implements BrokerSelectionStrategy {
+
     private final RoundRobinBrokerSelector selector = new RoundRobinBrokerSelector();
 
     @Override
     public Optional<String> select(Set<String> brokers, ServiceUnitId bundle, LoadManagerContext context) {
-        return selector.selectBroker(brokers, null, null, context.brokerConfiguration());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

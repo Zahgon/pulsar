@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.qos;
 
 import java.util.concurrent.TimeUnit;
@@ -41,15 +40,15 @@ import org.openjdk.jmh.infra.Blackhole;
 @OutputTimeUnit(TimeUnit.SECONDS)
 @State(Scope.Thread)
 public class DefaultMonotonicClockBenchmark {
-    private DefaultMonotonicClock monotonicSnapshotClock =
-            new DefaultMonotonicClock();
+
+    private DefaultMonotonicClock monotonicSnapshotClock = new DefaultMonotonicClock();
 
     @Threads(1)
     @Benchmark
     @Measurement(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     @Warmup(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     public void getTickNanos001Threads(Blackhole blackhole) {
-        blackhole.consume(monotonicSnapshotClock.getTickNanos());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Threads(10)
@@ -57,7 +56,7 @@ public class DefaultMonotonicClockBenchmark {
     @Measurement(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     @Warmup(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     public void getTickNanos010Threads(Blackhole blackhole) {
-        blackhole.consume(monotonicSnapshotClock.getTickNanos());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Threads(100)
@@ -65,6 +64,6 @@ public class DefaultMonotonicClockBenchmark {
     @Measurement(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     @Warmup(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
     public void getTickNanos100Threads(Blackhole blackhole) {
-        blackhole.consume(monotonicSnapshotClock.getTickNanos());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

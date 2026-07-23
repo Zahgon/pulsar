@@ -32,34 +32,15 @@ import org.apache.pulsar.common.util.ObjectMapperFactory;
 public final class ConfigurationDataUtils {
 
     public static ObjectMapper create() {
-        ObjectMapper mapper = ObjectMapperFactory.create();
-        // forward compatibility for the properties may go away in the future
-        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
-        mapper.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, false);
-        mapper.setSerializationInclusion(Include.NON_NULL);
-        return mapper;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final ObjectMapper MAPPER = create();
 
-    private ConfigurationDataUtils() {}
-
-    public static <T> T loadData(Map<String, Object> config,
-                                 T existingData,
-                                 Class<T> dataCls) {
-        try {
-            String existingConfigJson = MAPPER.writeValueAsString(existingData);
-            Map<String, Object> existingConfig = MAPPER.readValue(existingConfigJson, Map.class);
-            Map<String, Object> newConfig = new HashMap<>();
-            newConfig.putAll(existingConfig);
-            newConfig.putAll(config);
-            String configJson = MAPPER.writeValueAsString(newConfig);
-            return MAPPER.readValue(configJson, dataCls);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to load config into existing configuration data", e);
-        }
-
+    private ConfigurationDataUtils() {
     }
 
+    public static <T> T loadData(Map<String, Object> config, T existingData, Class<T> dataCls) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
-

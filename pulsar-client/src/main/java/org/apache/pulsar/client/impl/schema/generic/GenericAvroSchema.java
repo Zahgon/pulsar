@@ -35,36 +35,27 @@ public class GenericAvroSchema extends GenericSchemaImpl {
         this(schemaInfo, true);
     }
 
-    GenericAvroSchema(SchemaInfo schemaInfo,
-                      boolean useProvidedSchemaAsReaderSchema) {
+    GenericAvroSchema(SchemaInfo schemaInfo, boolean useProvidedSchemaAsReaderSchema) {
         super(schemaInfo);
         setReader(new MultiVersionGenericAvroReader(useProvidedSchemaAsReaderSchema, schema));
         setWriter(new GenericAvroWriter(schema));
-
         if (schemaInfo.getProperties().containsKey(GenericAvroSchema.OFFSET_PROP)) {
-            this.schema.addProp(GenericAvroSchema.OFFSET_PROP,
-                    schemaInfo.getProperties().get(GenericAvroSchema.OFFSET_PROP));
+            this.schema.addProp(GenericAvroSchema.OFFSET_PROP, schemaInfo.getProperties().get(GenericAvroSchema.OFFSET_PROP));
         }
     }
 
     @Override
     public GenericRecordBuilder newRecordBuilder() {
-        return new AvroRecordBuilderImpl(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean supportSchemaVersioning() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public org.apache.pulsar.client.api.Schema<GenericRecord> clone() {
-        org.apache.pulsar.client.api.Schema<GenericRecord> schema =
-                GenericAvroSchema.of(schemaInfo,
-                        ((AbstractMultiVersionGenericReader) reader).useProvidedSchemaAsReaderSchema);
-        if (schemaInfoProvider != null) {
-            schema.setSchemaInfoProvider(schemaInfoProvider);
-        }
-        return schema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

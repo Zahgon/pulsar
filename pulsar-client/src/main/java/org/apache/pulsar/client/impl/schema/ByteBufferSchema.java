@@ -29,69 +29,40 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class ByteBufferSchema extends AbstractSchema<ByteBuffer> {
 
     private static final ByteBufferSchema INSTANCE;
+
     private static final SchemaInfo SCHEMA_INFO;
 
     static {
-        SCHEMA_INFO = SchemaInfoImpl.builder()
-            .name("ByteBuffer")
-            .type(SchemaType.BYTES)
-            .schema(new byte[0]).build();
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("ByteBuffer").type(SchemaType.BYTES).schema(new byte[0]).build();
         INSTANCE = new ByteBufferSchema();
     }
 
     public static ByteBufferSchema of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] encode(ByteBuffer data) {
-        if (data == null) {
-            return null;
-        }
-
-        data.rewind();
-
-        if (data.hasArray()) {
-            byte[] arr = data.array();
-            if (data.arrayOffset() == 0 && arr.length == data.remaining()) {
-                return arr;
-            }
-        }
-
-        byte[] ret = new byte[data.remaining()];
-        data.get(ret, 0, ret.length);
-        data.rewind();
-        return ret;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuffer decode(byte[] data) {
-        if (null == data) {
-            return null;
-        } else {
-            return ByteBuffer.wrap(data);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuffer decode(ByteBuf byteBuffer) {
-        if (null == byteBuffer) {
-            return null;
-        } else {
-            int size = byteBuffer.readableBytes();
-            byte[] bytes = new byte[size];
-            byteBuffer.readBytes(bytes);
-            return ByteBuffer.wrap(bytes);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuffer decode(ByteBuffer byteBuffer, byte[] schemaVersion) {
-        return byteBuffer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return SCHEMA_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

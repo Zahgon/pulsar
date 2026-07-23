@@ -25,7 +25,6 @@ import org.apache.pulsar.broker.service.Consumer;
 import org.apache.pulsar.broker.service.Dispatcher;
 import org.apache.pulsar.common.stats.Rate;
 
-
 public interface NonPersistentDispatcher extends Dispatcher {
 
     void sendMessages(List<Entry> entries);
@@ -36,17 +35,16 @@ public interface NonPersistentDispatcher extends Dispatcher {
 
     @Override
     default void redeliverUnacknowledgedMessages(Consumer consumer, long consumerEpoch) {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default void redeliverUnacknowledgedMessages(Consumer consumer, List<Position> positions) {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default void addUnAckedMessages(int unAckMessages) {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

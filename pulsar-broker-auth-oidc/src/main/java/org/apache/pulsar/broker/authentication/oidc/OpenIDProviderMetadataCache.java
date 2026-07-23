@@ -53,21 +53,24 @@ import org.jspecify.annotations.NonNull;
 class OpenIDProviderMetadataCache {
 
     private final ObjectReader reader = new ObjectMapper().readerFor(OpenIDProviderMetadata.class);
+
     private final AuthenticationProvider authenticationProvider;
+
     private final AsyncHttpClient httpClient;
+
     private final WellKnownApi wellKnownApi;
+
     private final AsyncLoadingCache<Optional<String>, OpenIDProviderMetadata> cache;
+
     private static final String WELL_KNOWN_OPENID_CONFIG = ".well-known/openid-configuration";
+
     private static final String SLASH_WELL_KNOWN_OPENID_CONFIG = "/" + WELL_KNOWN_OPENID_CONFIG;
 
-    OpenIDProviderMetadataCache(AuthenticationProvider authenticationProvider, ServiceConfiguration config,
-                                AsyncHttpClient httpClient, ApiClient apiClient) {
+    OpenIDProviderMetadataCache(AuthenticationProvider authenticationProvider, ServiceConfiguration config, AsyncHttpClient httpClient, ApiClient apiClient) {
         this.authenticationProvider = authenticationProvider;
         int maxSize = getConfigValueAsInt(config, CACHE_SIZE, CACHE_SIZE_DEFAULT);
-        int refreshAfterWriteSeconds = getConfigValueAsInt(config, CACHE_REFRESH_AFTER_WRITE_SECONDS,
-                CACHE_REFRESH_AFTER_WRITE_SECONDS_DEFAULT);
-        int expireAfterSeconds = getConfigValueAsInt(config, CACHE_EXPIRATION_SECONDS,
-                CACHE_EXPIRATION_SECONDS_DEFAULT);
+        int refreshAfterWriteSeconds = getConfigValueAsInt(config, CACHE_REFRESH_AFTER_WRITE_SECONDS, CACHE_REFRESH_AFTER_WRITE_SECONDS_DEFAULT);
+        int expireAfterSeconds = getConfigValueAsInt(config, CACHE_EXPIRATION_SECONDS, CACHE_EXPIRATION_SECONDS_DEFAULT);
         this.httpClient = httpClient;
         this.wellKnownApi = apiClient != null ? new WellKnownApi(apiClient) : null;
         AsyncCacheLoader<Optional<String>, OpenIDProviderMetadata> loader = (issuer, executor) -> {
@@ -77,28 +80,12 @@ class OpenIDProviderMetadataCache {
                 return loadOpenIDProviderMetadataForKubernetesApiServer();
             }
         };
-        this.cache = Caffeine.newBuilder()
-                .recordStats()
-                .maximumSize(maxSize)
-                .refreshAfterWrite(refreshAfterWriteSeconds, TimeUnit.SECONDS)
-                .expireAfterWrite(expireAfterSeconds, TimeUnit.SECONDS)
-                .buildAsync(loader);
+        this.cache = Caffeine.newBuilder().recordStats().maximumSize(maxSize).refreshAfterWrite(refreshAfterWriteSeconds, TimeUnit.SECONDS).expireAfterWrite(expireAfterSeconds, TimeUnit.SECONDS).buildAsync(loader);
         CacheMetricsCollector.CAFFEINE.addCache("open-id-provider-metadata", cache);
     }
 
-    /**
-     * Retrieve the OpenID Provider Metadata for the provided issuer.
-     * <p>
-     * Note: this method does not do any validation on the parameterized issuer. The OpenID Connect discovery
-     * spec requires that the issuer use the HTTPS scheme: https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderMetadata.
-     * The {@link AuthenticationProviderOpenID} class handles this verification.
-     *
-     * @param issuer - authority from which to retrieve the OpenID Provider Metadata
-     * @return the {@link OpenIDProviderMetadata} for the given issuer. Fail the completable future with
-     * AuthenticationException if any exceptions occur while retrieving the metadata.
-     */
     CompletableFuture<OpenIDProviderMetadata> getOpenIDProviderMetadataForIssuer(@NonNull String issuer) {
-        return cache.get(Optional.of(issuer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -116,97 +103,57 @@ class OpenIDProviderMetadataCache {
         } else {
             url = issuer + SLASH_WELL_KNOWN_OPENID_CONFIG;
         }
-
-        return httpClient
-                .prepareGet(url)
-                .execute()
-                .toCompletableFuture()
-                .thenCompose(result -> {
-                    CompletableFuture<OpenIDProviderMetadata> future = new CompletableFuture<>();
-                    try {
-                        OpenIDProviderMetadata openIDProviderMetadata =
-                                reader.readValue(result.getResponseBodyAsBytes());
-                        // We can verify this issuer once and cache the result because the issuer uniquely maps
-                        // to the cached object.
-                        verifyIssuer(issuer, openIDProviderMetadata, false);
-                        future.complete(openIDProviderMetadata);
-                    } catch (AuthenticationException e) {
-                        authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PROVIDER_METADATA);
-                        future.completeExceptionally(e);
-                    } catch (Exception e) {
-                        authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PROVIDER_METADATA);
-                        future.completeExceptionally(new AuthenticationException(
-                                "Error retrieving OpenID Provider Metadata at " + issuer + ": " + e.getMessage()));
-                    }
-                    return future;
-                });
-    }
-
-    /**
-     * Retrieve the OpenID Provider Metadata for the Kubernetes API server. This method is used instead of
-     * {@link #getOpenIDProviderMetadataForIssuer(String)} because different validations are done. The Kubernetes
-     * API server does not technically implement the complete OIDC spec for discovery, but it does implement some of
-     * it, so this method validates what it can. Specifically, it skips validation that the Discovery Document
-     * provider's URI matches the issuer. It verifies that the issuer on the discovery document matches the issuer
-     * claim
-     * @return
-     */
-    CompletableFuture<OpenIDProviderMetadata> getOpenIDProviderMetadataForKubernetesApiServer(String issClaim) {
-        return cache.get(Optional.empty()).thenCompose(openIDProviderMetadata -> {
+        return httpClient.prepareGet(url).execute().toCompletableFuture().thenCompose(result -> {
             CompletableFuture<OpenIDProviderMetadata> future = new CompletableFuture<>();
             try {
-                verifyIssuer(issClaim, openIDProviderMetadata, true);
+                OpenIDProviderMetadata openIDProviderMetadata = reader.readValue(result.getResponseBodyAsBytes());
+                // We can verify this issuer once and cache the result because the issuer uniquely maps
+                // to the cached object.
+                verifyIssuer(issuer, openIDProviderMetadata, false);
                 future.complete(openIDProviderMetadata);
             } catch (AuthenticationException e) {
                 authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PROVIDER_METADATA);
                 future.completeExceptionally(e);
+            } catch (Exception e) {
+                authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PROVIDER_METADATA);
+                future.completeExceptionally(new AuthenticationException("Error retrieving OpenID Provider Metadata at " + issuer + ": " + e.getMessage()));
             }
             return future;
         });
+    }
+
+    CompletableFuture<OpenIDProviderMetadata> getOpenIDProviderMetadataForKubernetesApiServer(String issClaim) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<OpenIDProviderMetadata> loadOpenIDProviderMetadataForKubernetesApiServer() {
         CompletableFuture<OpenIDProviderMetadata> future = new CompletableFuture<>();
         try {
             wellKnownApi.getServiceAccountIssuerOpenIDConfiguration().executeAsync(new ApiCallback<>() {
+
                 @Override
                 public void onFailure(ApiException e, int statusCode, Map<String, List<String>> responseHeaders) {
-                    authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PROVIDER_METADATA);
-                    // We want the message and responseBody here: https://github.com/kubernetes-client/java/issues/2066.
-                    future.completeExceptionally(new AuthenticationException(
-                            "Error retrieving OpenID Provider Metadata from Kubernetes API server. Message: "
-                                    + e.getMessage() + " Response body: " + e.getResponseBody()));
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void onSuccess(String result, int statusCode, Map<String, List<String>> responseHeaders) {
-                    try {
-                        // Validation that the token's issuer matches the issuer returned by the api server must be done
-                        // after the cache load operation to ensure each token's issuer matches the fallback issuer
-                        OpenIDProviderMetadata openIDProviderMetadata = reader.readValue(result);
-                        future.complete(openIDProviderMetadata);
-                    } catch (Exception e) {
-                        authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PROVIDER_METADATA);
-                        future.completeExceptionally(new AuthenticationException(
-                                "Error retrieving OpenID Provider Metadata from Kubernetes API Server: "
-                                        + e.getMessage()));
-                    }
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void onUploadProgress(long bytesWritten, long contentLength, boolean done) {
-
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void onDownloadProgress(long bytesRead, long contentLength, boolean done) {
-
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         } catch (ApiException e) {
             authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PROVIDER_METADATA);
-            future.completeExceptionally(new AuthenticationException(
-                    "Error retrieving OpenID Provider Metadata from Kubernetes API server: " + e.getMessage()));
+            future.completeExceptionally(new AuthenticationException("Error retrieving OpenID Provider Metadata from Kubernetes API server: " + e.getMessage()));
         }
         return future;
     }
@@ -224,16 +171,14 @@ class OpenIDProviderMetadataCache {
      * @param isK8s - whether the issuer is represented by the Kubernetes API server. This affects error reporting.
      * @throws AuthenticationException if the issuer does not exactly match the metadata issuer
      */
-    private void verifyIssuer(@NonNull String issuer, OpenIDProviderMetadata metadata,
-                              boolean isK8s) throws AuthenticationException {
+    private void verifyIssuer(@NonNull String issuer, OpenIDProviderMetadata metadata, boolean isK8s) throws AuthenticationException {
         if (!issuer.equals(metadata.getIssuer())) {
             if (isK8s) {
                 authenticationProvider.incrementFailureMetric(AuthenticationExceptionCode.UNSUPPORTED_ISSUER);
                 throw new AuthenticationException("Issuer not allowed: " + issuer);
             } else {
                 authenticationProvider.incrementFailureMetric(AuthenticationExceptionCode.ISSUER_MISMATCH);
-                throw new AuthenticationException(String.format("Issuer URL mismatch: [%s] should match [%s]",
-                        issuer, metadata.getIssuer()));
+                throw new AuthenticationException(String.format("Issuer URL mismatch: [%s] should match [%s]", issuer, metadata.getIssuer()));
             }
         }
     }

@@ -33,6 +33,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public class OpenIDProviderMetadata {
 
     private final String issuer;
+
     private final String jwksUri;
 
     @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
@@ -43,11 +44,11 @@ public class OpenIDProviderMetadata {
 
     @JsonGetter
     public String getIssuer() {
-        return issuer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonGetter
     public String getJwksUri() {
-        return jwksUri;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -29,11 +29,11 @@ import picocli.CommandLine.Parameters;
 @SuppressWarnings("deprecation")
 @Command(description = "Operations on non-persistent topics", hidden = true)
 public class CmdNonPersistentTopics extends CmdBase {
+
     private NonPersistentTopics nonPersistentTopics;
 
     public CmdNonPersistentTopics(Supplier<PulsarAdmin> admin) {
         super("non-persistent", admin);
-
         addCommand("create-partitioned-topic", new CreatePartitionedCmd());
         addCommand("lookup", new Lookup());
         addCommand("stats", new GetStats());
@@ -52,61 +52,56 @@ public class CmdNonPersistentTopics extends CmdBase {
 
     @Command(description = "Lookup a topic from the current serving broker")
     private class Lookup extends CliCommand {
+
         @Parameters(description = "non-persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String topic = validateTopicName(topicName);
-            print(getAdmin().lookups().lookupTopic(topic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Get the stats for the topic and its connected producers and consumers. "
-            + "All the rates are computed over a 1 minute window and are relative the last completed 1 minute period.")
+    @Command(description = "Get the stats for the topic and its connected producers and consumers. " + "All the rates are computed over a 1 minute window and are relative the last completed 1 minute period.")
     private class GetStats extends CliCommand {
+
         @Parameters(description = "non-persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validateNonPersistentTopic(topicName);
-            print(getNonPersistentTopics().getStats(persistentTopic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the internal stats for the topic")
     private class GetInternalStats extends CliCommand {
+
         @Parameters(description = "non-persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validateNonPersistentTopic(topicName);
-            print(getNonPersistentTopics().getInternalStats(persistentTopic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Create a partitioned topic. "
-            + "The partitioned topic has to be created before creating a producer on it.")
+    @Command(description = "Create a partitioned topic. " + "The partitioned topic has to be created before creating a producer on it.")
     private class CreatePartitionedCmd extends CliCommand {
 
         @Parameters(description = "non-persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-p",
-                "--partitions" }, description = "Number of partitions for the topic", required = true)
+        @Option(names = { "-p", "--partitions" }, description = "Number of partitions for the topic", required = true)
         private int numPartitions;
 
         @Override
         void run() throws Exception {
-            String persistentTopic = validateNonPersistentTopic(topicName);
-            getNonPersistentTopics().createPartitionedTopic(persistentTopic, numPartitions);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Get the partitioned topic metadata. "
-            + "If the topic is not created or is a non-partitioned topic, it returns empty topic with 0 partitions")
+    @Command(description = "Get the partitioned topic metadata. " + "If the topic is not created or is a non-partitioned topic, it returns empty topic with 0 partitions")
     private class GetPartitionedTopicMetadataCmd extends CliCommand {
 
         @Parameters(description = "non-persistent://tenant/namespace/topic", arity = "1")
@@ -114,34 +109,34 @@ public class CmdNonPersistentTopics extends CmdBase {
 
         @Override
         void run() throws Exception {
-            String nonPersistentTopic = validateNonPersistentTopic(topicName);
-            print(getNonPersistentTopics().getPartitionedTopicMetadata(nonPersistentTopic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get list of non-persistent topics present under a namespace")
     private class GetList extends CliCommand {
+
         @Parameters(description = "tenant/namespace", arity = "1")
         private String namespace;
 
         @Override
         void run() throws PulsarAdminException {
-            print(getNonPersistentTopics().getList(namespace));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get list of non-persistent topics present under a namespace bundle")
     private class GetListInBundle extends CliCommand {
+
         @Parameters(description = "tenant/namespace", arity = "1")
         private String namespace;
 
-        @Option(names = { "-b",
-                "--bundle" }, description = "bundle range", required = true)
+        @Option(names = { "-b", "--bundle" }, description = "bundle range", required = true)
         private String bundleRange;
 
         @Override
         void run() throws PulsarAdminException {
-            print(getNonPersistentTopics().getListInBundle(namespace, bundleRange));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -52,13 +52,17 @@ public class TableViewImpl<T> implements TableView<T> {
     private final TableViewConfigurationData conf;
 
     private final ConcurrentMap<String, T> data;
+
     private final Map<String, T> immutableData;
 
     private final CompletableFuture<Reader<T>> reader;
 
     private final List<BiConsumer<String, T>> listeners;
+
     private final ReentrantLock listenersMutex;
+
     private final boolean isPersistentTopic;
+
     private TopicCompactionStrategy<T> compactionStrategy;
 
     /**
@@ -88,119 +92,83 @@ public class TableViewImpl<T> implements TableView<T> {
         this.immutableData = Collections.unmodifiableMap(data);
         this.listeners = new ArrayList<>();
         this.listenersMutex = new ReentrantLock();
-        this.compactionStrategy =
-                TopicCompactionStrategy.load(TABLE_VIEW_TAG, conf.getTopicCompactionStrategyClassName());
+        this.compactionStrategy = TopicCompactionStrategy.load(TABLE_VIEW_TAG, conf.getTopicCompactionStrategyClassName());
         this.pendingRefreshRequests = new ConcurrentHashMap<>();
         this.lastReadPositions = new ConcurrentHashMap<>();
-        ReaderBuilder<T> readerBuilder = client.newReader(schema)
-                .topic(conf.getTopicName())
-                .startMessageId(MessageId.earliest)
-                .autoUpdatePartitions(true)
-                .autoUpdatePartitionsInterval((int) conf.getAutoUpdatePartitionsSeconds(), TimeUnit.SECONDS)
-                .poolMessages(true)
-                .subscriptionName(conf.getSubscriptionName());
+        ReaderBuilder<T> readerBuilder = client.newReader(schema).topic(conf.getTopicName()).startMessageId(MessageId.earliest).autoUpdatePartitions(true).autoUpdatePartitionsInterval((int) conf.getAutoUpdatePartitionsSeconds(), TimeUnit.SECONDS).poolMessages(true).subscriptionName(conf.getSubscriptionName());
         if (isPersistentTopic) {
             readerBuilder.readCompacted(true);
         }
-
         CryptoKeyReader cryptoKeyReader = conf.getCryptoKeyReader();
         if (cryptoKeyReader != null) {
             readerBuilder.cryptoKeyReader(cryptoKeyReader);
         }
-
         readerBuilder.cryptoFailureAction(conf.getCryptoFailureAction());
-
         this.reader = readerBuilder.createAsync();
     }
 
     CompletableFuture<TableView<T>> start() {
-        return reader.thenCompose((reader) -> {
-            if (!isPersistentTopic) {
-                readTailMessages(reader);
-                return CompletableFuture.completedFuture(null);
-            }
-            return this.readAllExistingMessages(reader)
-                    .thenRun(() -> readTailMessages(reader));
-        }).thenApply(__ -> this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return data.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return data.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean containsKey(String key) {
-        return data.containsKey(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get(String key) {
-       return data.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<Map.Entry<String, T>> entrySet() {
-       return immutableData.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<String> keySet() {
-        return immutableData.keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Collection<T> values() {
-        return immutableData.values();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void forEach(BiConsumer<String, T> action) {
-        data.forEach(action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void listen(BiConsumer<String, T> action) {
-        try {
-            listenersMutex.lock();
-            listeners.add(action);
-        } finally {
-            listenersMutex.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void forEachAndListen(BiConsumer<String, T> action) {
-        // Ensure we iterate over all the existing entry _and_ start the listening from the exact next message
-        try {
-            listenersMutex.lock();
-
-            // Execute the action over existing entries
-            forEach(action);
-
-            listeners.add(action);
-        } finally {
-            listenersMutex.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        return reader.thenCompose(Reader::closeAsync);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws PulsarClientException {
-        try {
-            closeAsync().get();
-        } catch (Exception e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleMessage(Message<T> msg) {
@@ -210,26 +178,17 @@ public class TableViewImpl<T> implements TableView<T> {
                 String key = msg.getKey();
                 T cur = msg.size() > 0 ? msg.getValue() : null;
                 if (log.isDebugEnabled()) {
-                    log.debug("Applying message from topic {}. key={} value={}",
-                            conf.getTopicName(),
-                            key,
-                            cur);
+                    log.debug("Applying message from topic {}. key={} value={}", conf.getTopicName(), key, cur);
                 }
-
                 boolean update = true;
                 if (compactionStrategy != null) {
                     T prev = data.get(key);
                     update = !compactionStrategy.shouldKeepLeft(prev, cur);
                     if (!update) {
-                        log.info("Skipped the message from topic {}. key={} value={} prev={}",
-                                conf.getTopicName(),
-                                key,
-                                cur,
-                                prev);
+                        log.info("Skipped the message from topic {}. key={} value={} prev={}", conf.getTopicName(), key, cur, prev);
                         compactionStrategy.handleSkippedMessage(key, cur);
                     }
                 }
-
                 if (update) {
                     try {
                         listenersMutex.lock();
@@ -238,7 +197,6 @@ public class TableViewImpl<T> implements TableView<T> {
                         } else {
                             data.put(key, cur);
                         }
-
                         for (BiConsumer<String, T> listener : listeners) {
                             try {
                                 listener.accept(key, cur);
@@ -259,42 +217,17 @@ public class TableViewImpl<T> implements TableView<T> {
 
     @Override
     public CompletableFuture<Void> refreshAsync() {
-        CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-        reader.thenCompose(reader -> getLastMessageIdOfNonEmptyTopics(reader).thenAccept(lastMessageIds -> {
-            if (lastMessageIds.isEmpty()) {
-                completableFuture.complete(null);
-                return;
-            }
-            // After get the response of lastMessageIds, put the future and result into `refreshMap`
-            // and then filter out partitions that has been read to the lastMessageID.
-            pendingRefreshRequests.put(completableFuture, lastMessageIds);
-            filterReceivedMessages(lastMessageIds);
-            // If there is no new messages, the refresh operation could be completed right now.
-            if (lastMessageIds.isEmpty()) {
-                pendingRefreshRequests.remove(completableFuture);
-                completableFuture.complete(null);
-            }
-        })).exceptionally(throwable -> {
-            completableFuture.completeExceptionally(throwable);
-            pendingRefreshRequests.remove(completableFuture);
-            return null;
-        });
-        return completableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void refresh() throws PulsarClientException {
-        try {
-            refreshAsync().get();
-        } catch (Exception e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> readAllExistingMessages(Reader<T> reader) {
         long startTime = System.nanoTime();
         AtomicLong messagesRead = new AtomicLong();
-
         CompletableFuture<Void> future = new CompletableFuture<>();
         getLastMessageIdOfNonEmptyTopics(reader).thenAccept(lastMessageIds -> {
             if (lastMessageIds.isEmpty()) {
@@ -315,7 +248,8 @@ public class TableViewImpl<T> implements TableView<T> {
             lastMessageIds.forEach(topicMessageId -> {
                 if (((MessageIdAdv) topicMessageId).getEntryId() >= 0) {
                     lastMessageIdMap.put(topicMessageId.getOwnerTopic(), topicMessageId);
-                } // else: a negative entry id represents an empty topic so that we don't have to read messages from it
+                }
+                // else: a negative entry id represents an empty topic so that we don't have to read messages from it
             });
             return lastMessageIdMap;
         });
@@ -331,8 +265,7 @@ public class TableViewImpl<T> implements TableView<T> {
         });
     }
 
-    private boolean checkFreshTask(Map<String, TopicMessageId> maxMessageIds, CompletableFuture<Void> future,
-                                   MessageId messageId, String topicName) {
+    private boolean checkFreshTask(Map<String, TopicMessageId> maxMessageIds, CompletableFuture<Void> future, MessageId messageId, String topicName) {
         // The message received from multi-consumer/multi-reader is processed to TopicMessageImpl.
         TopicMessageId maxMessageId = maxMessageIds.get(topicName);
         // We need remove the partition from the maxMessageIds map
@@ -358,70 +291,59 @@ public class TableViewImpl<T> implements TableView<T> {
         });
     }
 
-    private void readAllExistingMessages(Reader<T> reader, CompletableFuture<Void> future, long startTime,
-                                         AtomicLong messagesRead, Map<String, TopicMessageId> maxMessageIds) {
-        reader.hasMessageAvailableAsync()
-                .thenAccept(hasMessage -> {
-                   if (hasMessage) {
-                       reader.readNextAsync()
-                               .thenAccept(msg -> {
-                                  messagesRead.incrementAndGet();
-                                  String topicName = msg.getTopicName();
-                                  MessageId messageId = msg.getMessageId();
-                                  handleMessage(msg);
-                                  if (!checkFreshTask(maxMessageIds, future, messageId, topicName)) {
-                                      readAllExistingMessages(reader, future, startTime,
-                                              messagesRead, maxMessageIds);
-                                  }
-                               }).exceptionally(ex -> {
-                                   if (ex.getCause() instanceof PulsarClientException.AlreadyClosedException) {
-                                       log.info("Reader {} was closed while reading existing messages.",
-                                               reader.getTopic());
-                                   } else {
-                                       log.warn("Reader {} was interrupted while reading existing messages. ",
-                                               reader.getTopic(), ex);
-                                   }
-                                   future.completeExceptionally(ex);
-                                   return null;
-                               });
-                   } else {
-                       // Reached the end
-                       long endTime = System.nanoTime();
-                       long durationMillis = TimeUnit.NANOSECONDS.toMillis(endTime - startTime);
-                       log.info("Started table view for topic {} - Replayed {} messages in {} seconds",
-                               reader.getTopic(),
-                               messagesRead,
-                               durationMillis / 1000.0);
-                       future.complete(null);
-                   }
+    private void readAllExistingMessages(Reader<T> reader, CompletableFuture<Void> future, long startTime, AtomicLong messagesRead, Map<String, TopicMessageId> maxMessageIds) {
+        reader.hasMessageAvailableAsync().thenAccept(hasMessage -> {
+            if (hasMessage) {
+                reader.readNextAsync().thenAccept(msg -> {
+                    messagesRead.incrementAndGet();
+                    String topicName = msg.getTopicName();
+                    MessageId messageId = msg.getMessageId();
+                    handleMessage(msg);
+                    if (!checkFreshTask(maxMessageIds, future, messageId, topicName)) {
+                        readAllExistingMessages(reader, future, startTime, messagesRead, maxMessageIds);
+                    }
+                }).exceptionally(ex -> {
+                    if (ex.getCause() instanceof PulsarClientException.AlreadyClosedException) {
+                        log.info("Reader {} was closed while reading existing messages.", reader.getTopic());
+                    } else {
+                        log.warn("Reader {} was interrupted while reading existing messages. ", reader.getTopic(), ex);
+                    }
+                    future.completeExceptionally(ex);
+                    return null;
                 });
+            } else {
+                // Reached the end
+                long endTime = System.nanoTime();
+                long durationMillis = TimeUnit.NANOSECONDS.toMillis(endTime - startTime);
+                log.info("Started table view for topic {} - Replayed {} messages in {} seconds", reader.getTopic(), messagesRead, durationMillis / 1000.0);
+                future.complete(null);
+            }
+        });
     }
 
     private void readTailMessages(Reader<T> reader) {
-        reader.readNextAsync()
-                .thenAccept(msg -> {
-                    handleMessage(msg);
-                    readTailMessages(reader);
-                }).exceptionally(ex -> {
-                    if (ex.getCause() instanceof PulsarClientException.AlreadyClosedException) {
-                        log.info("Reader {} was closed while reading tail messages.", reader.getTopic());
-                        // Fail all refresh request when no more messages can be read.
-                        pendingRefreshRequests.keySet().forEach(future -> {
-                            pendingRefreshRequests.remove(future);
-                            future.completeExceptionally(ex);
-                        });
-                    } else {
-                        // Retrying on the other exceptions such as NotConnectedException
-                        try {
-                            Thread.sleep(50);
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                        }
-                        log.warn("Reader {} was interrupted while reading tail messages. "
-                                + "Retrying..", reader.getTopic(), ex);
-                        readTailMessages(reader);
-                    }
-                    return null;
+        reader.readNextAsync().thenAccept(msg -> {
+            handleMessage(msg);
+            readTailMessages(reader);
+        }).exceptionally(ex -> {
+            if (ex.getCause() instanceof PulsarClientException.AlreadyClosedException) {
+                log.info("Reader {} was closed while reading tail messages.", reader.getTopic());
+                // Fail all refresh request when no more messages can be read.
+                pendingRefreshRequests.keySet().forEach(future -> {
+                    pendingRefreshRequests.remove(future);
+                    future.completeExceptionally(ex);
                 });
+            } else {
+                // Retrying on the other exceptions such as NotConnectedException
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                log.warn("Reader {} was interrupted while reading tail messages. " + "Retrying..", reader.getTopic(), ex);
+                readTailMessages(reader);
+            }
+            return null;
+        });
     }
 }

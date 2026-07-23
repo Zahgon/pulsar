@@ -32,6 +32,6 @@ public class SimpleGauge<T extends Number> {
     }
 
     public Number getSample() {
-        return gauge.getSample();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

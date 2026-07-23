@@ -24,7 +24,9 @@ import java.util.Properties;
 import picocli.CommandLine.PropertiesDefaultProvider;
 
 class PulsarAdminPropertiesProvider extends PropertiesDefaultProvider {
+
     private static final String webServiceUrlKey = "webServiceUrl";
+
     private final Properties properties;
 
     private PulsarAdminPropertiesProvider(Properties properties) {
@@ -33,17 +35,10 @@ class PulsarAdminPropertiesProvider extends PropertiesDefaultProvider {
     }
 
     static PulsarAdminPropertiesProvider create(Properties properties) {
-        Properties clone = (Properties) properties.clone();
-        if (isBlank(properties.getProperty(webServiceUrlKey))) {
-            String serviceUrl = properties.getProperty("serviceUrl");
-            if (isNotBlank(serviceUrl)) {
-                properties.put(webServiceUrlKey, serviceUrl);
-            }
-        }
-        return new PulsarAdminPropertiesProvider(clone);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getAdminUrl() {
-        return properties.getProperty(webServiceUrlKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

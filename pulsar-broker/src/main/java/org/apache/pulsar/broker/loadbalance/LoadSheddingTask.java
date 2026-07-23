@@ -32,8 +32,11 @@ import org.slf4j.LoggerFactory;
  * LoadManager load shedding task.
  */
 public class LoadSheddingTask implements Runnable {
+
     private static final Logger LOG = LoggerFactory.getLogger(LoadSheddingTask.class);
+
     private final AtomicReference<LoadManager> loadManager;
+
     private final ScheduledExecutorService loadManagerExecutor;
 
     private final ServiceConfiguration config;
@@ -44,10 +47,7 @@ public class LoadSheddingTask implements Runnable {
 
     private final ManagedLedgerFactory factory;
 
-    public LoadSheddingTask(AtomicReference<LoadManager> loadManager,
-                            ScheduledExecutorService loadManagerExecutor,
-                            ServiceConfiguration config,
-                            ManagedLedgerFactory factory) {
+    public LoadSheddingTask(AtomicReference<LoadManager> loadManager, ScheduledExecutorService loadManagerExecutor, ServiceConfiguration config, ManagedLedgerFactory factory) {
         this.loadManager = loadManager;
         this.loadManagerExecutor = loadManagerExecutor;
         this.config = config;
@@ -56,36 +56,14 @@ public class LoadSheddingTask implements Runnable {
 
     @Override
     public void run() {
-        if (isCancel) {
-            return;
-        }
-        try {
-            if (factory instanceof ManagedLedgerFactoryImpl
-                    && !((ManagedLedgerFactoryImpl) factory).isMetadataServiceAvailable()) {
-                return;
-            }
-            loadManager.get().doLoadShedding();
-        } catch (Exception e) {
-            LOG.warn("Error during the load shedding", e);
-        } finally {
-            start();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void start() {
-        if (!isCancel && loadManagerExecutor != null && config != null) {
-            future = loadManagerExecutor.schedule(
-                    this,
-                    config.getLoadBalancerSheddingIntervalMinutes(),
-                    TimeUnit.MINUTES);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void cancel() {
-        isCancel = true;
-        if (future != null) {
-            future.cancel(false);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

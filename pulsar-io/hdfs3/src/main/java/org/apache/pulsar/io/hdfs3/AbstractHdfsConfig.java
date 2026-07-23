@@ -64,13 +64,6 @@ public abstract class AbstractHdfsConfig implements Serializable {
     private String keytab;
 
     public void validate() {
-        if (StringUtils.isEmpty(hdfsConfigResources) || StringUtils.isEmpty(directory)) {
-           throw new IllegalArgumentException("Required property not set.");
-        }
-
-        if ((StringUtils.isNotEmpty(kerberosUserPrincipal) && StringUtils.isEmpty(keytab))
-            || (StringUtils.isEmpty(kerberosUserPrincipal) && StringUtils.isNotEmpty(keytab))) {
-          throw new IllegalArgumentException("Values for both kerberosUserPrincipal & keytab are required.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

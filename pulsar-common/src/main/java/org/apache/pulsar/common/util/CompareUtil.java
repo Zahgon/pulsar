@@ -26,36 +26,15 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class CompareUtil {
 
-    /**
-     * Compare two double values with a given resolution.
-     * @param v1 first value to compare
-     * @param v2 second value to compare
-     * @param resolution resolution to compare with
-     * @return -1 if v1 < v2, 0 if v1 == v2, 1 if v1 > v2
-     */
     public static int compareDoubleWithResolution(double v1, double v2, double resolution) {
-        return Long.compare((long) (v1 / resolution), (long) (v2 / resolution));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Compare two long values with a given resolution.
-     * @param v1 first value to compare
-     * @param v2 second value to compare
-     * @param resolution resolution to compare with
-     * @return -1 if v1 < v2, 0 if v1 == v2, 1 if v1 > v2
-     */
     public static int compareLongWithResolution(long v1, long v2, long resolution) {
-        return Long.compare(v1 / resolution, v2 / resolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Compare two int values with a given resolution.
-     * @param v1 first value to compare
-     * @param v2 second value to compare
-     * @param resolution resolution to compare with
-     * @return -1 if v1 < v2, 0 if v1 == v2, 1 if v1 > v2
-     */
     public static int compareIntegerWithResolution(int v1, int v2, int resolution) {
-        return Integer.compare(v1 / resolution, v2 / resolution);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

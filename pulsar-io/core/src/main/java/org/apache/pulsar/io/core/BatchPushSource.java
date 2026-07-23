@@ -34,6 +34,6 @@ public abstract class BatchPushSource<T> extends AbstractPushSource<T> implement
 
     @Override
     public Record<T> readNext() throws Exception {
-        return super.readNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

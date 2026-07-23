@@ -23,6 +23,7 @@ import org.eclipse.jetty.ee8.websocket.server.JettyWebSocketServlet;
 import org.eclipse.jetty.ee8.websocket.server.JettyWebSocketServletFactory;
 
 public class WebSocketMultiTopicConsumerServlet extends JettyWebSocketServlet {
+
     private static final long serialVersionUID = 1L;
 
     public static final String SERVLET_PATH = "/ws/v3/consumer";
@@ -36,15 +37,6 @@ public class WebSocketMultiTopicConsumerServlet extends JettyWebSocketServlet {
 
     @Override
     public void configure(JettyWebSocketServletFactory factory) {
-        factory.setMaxTextMessageSize(service.getConfig().getWebSocketMaxTextFrameSize());
-        if (service.getConfig().getWebSocketSessionIdleTimeoutMillis() > 0) {
-            factory.setIdleTimeout(Duration.ofMillis(service.getConfig().getWebSocketSessionIdleTimeoutMillis()));
-        }
-        factory.setCreator((request, response) -> {
-            MultiTopicConsumerHandler multiTopicConsumerHandler =
-                    new MultiTopicConsumerHandler(service, request.getHttpServletRequest(), response);
-            return multiTopicConsumerHandler.isAllowConnect() && response.getStatusCode() < 400
-                    ? multiTopicConsumerHandler : null;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

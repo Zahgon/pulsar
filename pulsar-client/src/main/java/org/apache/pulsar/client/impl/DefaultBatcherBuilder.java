@@ -27,6 +27,6 @@ public class DefaultBatcherBuilder implements BatcherBuilder {
 
     @Override
     public BatchMessageContainer build() {
-        return new BatchMessageContainerImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

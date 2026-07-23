@@ -36,11 +36,13 @@ import org.apache.pulsar.common.schema.SchemaType;
 class GenericObjectWrapper implements GenericRecord {
 
     private final Object nativeObject;
+
     private final SchemaType schemaType;
+
     private final byte[] schemaVersion;
 
     static GenericObjectWrapper of(Object nativeObject, SchemaType schemaType, byte[] schemaVersion) {
-        return new GenericObjectWrapper(nativeObject, schemaType, schemaVersion);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private GenericObjectWrapper(Object nativeObject, SchemaType schemaType, byte[] schemaVersion) {
@@ -51,47 +53,41 @@ class GenericObjectWrapper implements GenericRecord {
 
     @Override
     public byte[] getSchemaVersion() {
-        return schemaVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Field> getFields() {
-        return Collections.emptyList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getField(String fieldName) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaType getSchemaType() {
-        return schemaType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getNativeObject() {
-        return nativeObject;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return Objects.toString(nativeObject);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(nativeObject);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof GenericObjectWrapper)) {
-            return false;
-        }
-        GenericObjectWrapper gw = (GenericObjectWrapper) other;
-        return this.schemaType == gw.schemaType
-                && Objects.equals(nativeObject, gw.nativeObject)
-                && Arrays.equals(schemaVersion, gw.schemaVersion);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

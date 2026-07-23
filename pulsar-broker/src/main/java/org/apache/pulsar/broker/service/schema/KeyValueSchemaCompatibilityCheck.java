@@ -41,62 +41,21 @@ public class KeyValueSchemaCompatibilityCheck implements SchemaCompatibilityChec
     }
 
     public static KeyValue<SchemaData, SchemaData> decodeKeyValueSchemaData(SchemaData schemaData) {
-        KeyValue<SchemaInfo, SchemaInfo> schemaInfoKeyValue =
-            KeyValueSchemaInfo.decodeKeyValueSchemaInfo(schemaData.toSchemaInfo());
-        return new KeyValue<>(
-            SchemaData.fromSchemaInfo(schemaInfoKeyValue.getKey()),
-            SchemaData.fromSchemaInfo(schemaInfoKeyValue.getValue())
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaType getSchemaType() {
-        return SchemaType.KEY_VALUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException {
-        checkCompatible(Collections.singletonList(from), to, strategy);
+    public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException {
-        if (strategy == SchemaCompatibilityStrategy.ALWAYS_COMPATIBLE) {
-            return;
-        }
-        if (to.getType() != SchemaType.KEY_VALUE) {
-            throw new IncompatibleSchemaException("To schema is not a KEY_VALUE schema.");
-        }
-        LinkedList<SchemaData> fromKeyList = new LinkedList<>();
-        LinkedList<SchemaData> fromValueList = new LinkedList<>();
-        KeyValue<SchemaData, SchemaData> fromKeyValue;
-        KeyValue<SchemaData, SchemaData> toKeyValue = decodeKeyValueSchemaData(to);
-        SchemaType toKeyType = toKeyValue.getKey().getType();
-        SchemaType toValueType = toKeyValue.getValue().getType();
-
-        for (SchemaData schemaData : from) {
-            if (schemaData.getType() != SchemaType.KEY_VALUE) {
-                throw new IncompatibleSchemaException("From schema is not a KEY_VALUE schema.");
-            }
-            fromKeyValue = decodeKeyValueSchemaData(schemaData);
-            if (fromKeyValue.getKey().getType() != toKeyType || fromKeyValue.getValue().getType() != toValueType) {
-                throw new IncompatibleSchemaException(
-                        String.format("Key schemas or Value schemas are different schema type, "
-                                        + "from key schema type is %s and to key schema is %s,"
-                                        + " from value schema is %s and to value schema is %s",
-                                fromKeyValue.getKey().getType(),
-                                toKeyType,
-                                fromKeyValue.getValue().getType(),
-                                toValueType));
-            }
-            fromKeyList.addFirst(fromKeyValue.getKey());
-            fromValueList.addFirst(fromKeyValue.getValue());
-        }
-        SchemaCompatibilityCheck keyCheck = checkers.getOrDefault(toKeyType, SchemaCompatibilityCheck.DEFAULT);
-        SchemaCompatibilityCheck valueCheck = checkers.getOrDefault(toValueType, SchemaCompatibilityCheck.DEFAULT);
-        keyCheck.checkCompatible(fromKeyList, toKeyValue.getKey(), strategy);
-        valueCheck.checkCompatible(fromValueList, toKeyValue.getValue(), strategy);
+    public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

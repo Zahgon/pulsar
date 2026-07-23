@@ -37,9 +37,13 @@ import org.testng.ISuiteListener;
  * Each test class runs in its own suite when run with maven-surefire-plugin.
  */
 public class JacocoDumpListener implements ISuiteListener, IExecutionListener {
+
     private final MBeanServer platformMBeanServer = ManagementFactory.getPlatformMBeanServer();
+
     private final ObjectName jacocoObjectName;
+
     private final JacocoProxy jacocoProxy;
+
     private final boolean enabled;
 
     private long lastDumpTime;
@@ -55,8 +59,7 @@ public class JacocoDumpListener implements ISuiteListener, IExecutionListener {
         }
         enabled = checkEnabled();
         if (enabled) {
-            jacocoProxy = MBeanServerInvocationHandler.newProxyInstance(platformMBeanServer, jacocoObjectName,
-                    JacocoProxy.class, false);
+            jacocoProxy = MBeanServerInvocationHandler.newProxyInstance(platformMBeanServer, jacocoObjectName, JacocoProxy.class, false);
         } else {
             jacocoProxy = null;
         }
@@ -74,19 +77,12 @@ public class JacocoDumpListener implements ISuiteListener, IExecutionListener {
     }
 
     public void onFinish(ISuite suite) {
-        // dump jacoco coverage data to file using the Jacoco JMX interface if more than DUMP_INTERVAL_MILLIS has passed
-        // since the last dump
-        if (enabled && System.currentTimeMillis() - lastDumpTime > DUMP_INTERVAL_MILLIS) {
-            // dump jacoco coverage data to file using the Jacoco JMX interface
-            triggerJacocoDump();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     @Override
     public void onExecutionFinish() {
-        if (enabled) {
-            // dump jacoco coverage data to file using the Jacoco JMX interface when all tests have finished
-            triggerJacocoDump();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void triggerJacocoDump() {
@@ -98,6 +94,7 @@ public class JacocoDumpListener implements ISuiteListener, IExecutionListener {
     }
 
     public interface JacocoProxy {
+
         void dump(boolean reset);
     }
 }

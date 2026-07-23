@@ -24,7 +24,9 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 public class EventResourcesImpl implements EventResources {
+
     private final EventResourcesImpl parent;
+
     private List<Object> resources = null;
 
     public EventResourcesImpl(EventResourcesImpl parent) {
@@ -33,36 +35,20 @@ public class EventResourcesImpl implements EventResources {
 
     @Override
     public EventResources resource(String key, Object value) {
-        getResources().add(key);
-        getResources().add(value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EventResources resource(String key, Supplier<String> value) {
-        resource(key, (Object) value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void copyFrom(EventResourcesImpl other) {
-        // can't use forEach because we want to avoid toString at this point
-        List<Object> resources = getResources();
-        if (other.parent != null) {
-            copyFrom(other.parent);
-        }
-
-        if (other.resources != null) {
-            resources.addAll(other.resources);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void forEach(BiConsumer<String, String> process) {
-        if (parent != null) {
-            parent.forEach(process);
-        }
-        if (resources != null) {
-            forEach(resources, process);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<Object> getResources() {
@@ -73,13 +59,6 @@ public class EventResourcesImpl implements EventResources {
     }
 
     public static void forEach(List<Object> list, BiConsumer<String, String> process) {
-        for (int i = 0; i < list.size() - 1; i += 2) {
-            String key = String.valueOf(list.get(i));
-            Object value = list.get(i + 1);
-            if (value instanceof Supplier) {
-                value = ((Supplier<?>) value).get();
-            }
-            process.accept(key, String.valueOf(value));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

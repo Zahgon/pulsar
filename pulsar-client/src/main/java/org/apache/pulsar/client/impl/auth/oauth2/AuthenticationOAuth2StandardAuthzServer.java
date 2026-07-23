@@ -41,10 +41,6 @@ public class AuthenticationOAuth2StandardAuthzServer extends AuthenticationOAuth
 
     @Override
     protected Map<String, String> parseAuthParameters(String encodedAuthParamString) {
-        Map<String, String> params = super.parseAuthParameters(encodedAuthParamString);
-        // Always set the OAuth 2.0 standard metadata path
-        params.put(FlowBase.CONFIG_PARAM_WELL_KNOWN_METADATA_PATH,
-                DefaultMetadataResolver.OAUTH_WELL_KNOWN_METADATA_PATH);
-        return params;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

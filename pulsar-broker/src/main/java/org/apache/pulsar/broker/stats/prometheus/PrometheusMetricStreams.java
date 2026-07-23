@@ -29,44 +29,19 @@ import org.apache.pulsar.common.util.SimpleTextOutputStream;
  * <a href="https://github.com/prometheus/docs/blob/master/content/docs/instrumenting/exposition_formats.md#grouping-and-sorting">Prometheus Exposition Format</a>.
  */
 public class PrometheusMetricStreams {
+
     private final Map<String, SimpleTextOutputStream> metricStreamMap = new HashMap<>();
 
-    /**
-     * Write the given metric and sample value to the stream. Will write #TYPE header if metric not seen before.
-     * @param metricName name of the metric.
-     * @param value value of the sample
-     * @param labelsAndValuesArray varargs of label and label value
-     */
     void writeSample(String metricName, Number value, String... labelsAndValuesArray) {
-        SimpleTextOutputStream stream = initGaugeType(metricName);
-        stream.write(metricName).write('{');
-        for (int i = 0; i < labelsAndValuesArray.length; i += 2) {
-            String labelValue = labelsAndValuesArray[i + 1];
-            if (labelValue != null && labelValue.indexOf('"') > -1) {
-                labelValue = labelValue.replace("\"", "\\\"");
-            }
-            stream.write(labelsAndValuesArray[i]).write("=\"").write(labelValue).write('\"');
-            if (i + 2 != labelsAndValuesArray.length) {
-                stream.write(',');
-            }
-        }
-        stream.write("} ").write(value).write('\n');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Flush all the stored metrics to the supplied stream.
-     * @param stream the stream to write to.
-     */
     void flushAllToStream(SimpleTextOutputStream stream) {
-        metricStreamMap.values().forEach(s -> stream.write(s.getBuffer()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Release all the streams to clean up resources.
-     */
     void releaseAll() {
-        metricStreamMap.values().forEach(s -> s.getBuffer().release());
-        metricStreamMap.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private SimpleTextOutputStream initGaugeType(String metricName) {

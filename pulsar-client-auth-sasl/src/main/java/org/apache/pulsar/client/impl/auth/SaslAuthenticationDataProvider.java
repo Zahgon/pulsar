@@ -31,6 +31,7 @@ import org.apache.pulsar.common.sasl.SaslConstants;
 
 @Slf4j
 public class SaslAuthenticationDataProvider implements AuthenticationDataProvider {
+
     private static final long serialVersionUID = 1L;
 
     private PulsarSaslClient pulsarSaslClient;
@@ -41,33 +42,22 @@ public class SaslAuthenticationDataProvider implements AuthenticationDataProvide
 
     @Override
     public boolean hasDataFromCommand() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // create token that evaluated by client, and will send to server.
     @Override
     public AuthData authenticate(AuthData commandData) throws AuthenticationException {
-        // init
-        if (Arrays.equals(commandData.getBytes(), AuthData.INIT_AUTH_DATA_BYTES)) {
-            if (pulsarSaslClient.hasInitialResponse()) {
-                return pulsarSaslClient.evaluateChallenge(AuthData.of(new byte[0]));
-            }
-            return AuthData.of(new byte[0]);
-        }
-
-        return pulsarSaslClient.evaluateChallenge(commandData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasDataForHttp() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<Entry<String, String>> getHttpHeaders() throws Exception {
-        Map<String, String> headers = new HashMap<>();
-        headers.put(SaslConstants.SASL_HEADER_TYPE, SaslConstants.SASL_TYPE_VALUE);
-        return headers.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

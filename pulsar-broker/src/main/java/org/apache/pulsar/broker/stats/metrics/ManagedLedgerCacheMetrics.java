@@ -29,6 +29,7 @@ import org.apache.pulsar.common.stats.Metrics;
 public class ManagedLedgerCacheMetrics extends AbstractMetrics {
 
     private List<Metrics> metrics;
+
     public ManagedLedgerCacheMetrics(PulsarService pulsar) {
         super(pulsar);
         this.metrics = new ArrayList<>();
@@ -36,36 +37,6 @@ public class ManagedLedgerCacheMetrics extends AbstractMetrics {
 
     @Override
     public synchronized List<Metrics> generate() {
-
-        // get the ML cache stats bean
-
-        ManagedLedgerFactoryMXBean mlCacheStats = getManagedLedgerCacheStats();
-
-        Metrics m = createMetrics();
-
-        m.put("brk_ml_count", mlCacheStats.getNumberOfManagedLedgers());
-        m.put("brk_ml_cache_used_size", mlCacheStats.getCacheUsedSize());
-        m.put("brk_ml_cache_inserted_entries_total", mlCacheStats.getCacheInsertedEntriesCount());
-        m.put("brk_ml_cache_evicted_entries_total", mlCacheStats.getCacheEvictedEntriesCount());
-        m.put("brk_ml_cache_entries", mlCacheStats.getCacheEntriesCount());
-        m.put("brk_ml_cache_evictions", mlCacheStats.getNumberOfCacheEvictions());
-        m.put("brk_ml_cache_hits_rate", mlCacheStats.getCacheHitsRate());
-        m.put("brk_ml_cache_misses_rate", mlCacheStats.getCacheMissesRate());
-        m.put("brk_ml_cache_hits_throughput", mlCacheStats.getCacheHitsThroughput());
-        m.put("brk_ml_cache_misses_throughput", mlCacheStats.getCacheMissesThroughput());
-
-        var allocatorStats = new PooledByteBufAllocatorStats(RangeEntryCacheImpl.ALLOCATOR);
-        m.put("brk_ml_cache_pool_allocated", allocatorStats.totalAllocated);
-        m.put("brk_ml_cache_pool_used", allocatorStats.totalUsed);
-        m.put("brk_ml_cache_pool_active_allocations", allocatorStats.activeAllocations);
-        m.put("brk_ml_cache_pool_active_allocations_small", allocatorStats.activeAllocationsSmall);
-        m.put("brk_ml_cache_pool_active_allocations_normal", allocatorStats.activeAllocationsNormal);
-        m.put("brk_ml_cache_pool_active_allocations_huge", allocatorStats.activeAllocationsHuge);
-
-        metrics.clear();
-        metrics.add(m);
-        return metrics;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

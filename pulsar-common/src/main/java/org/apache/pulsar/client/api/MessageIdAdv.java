@@ -42,83 +42,27 @@ public interface MessageIdAdv extends MessageId {
      */
     long getEntryId();
 
-    /**
-     * Get the partition index.
-     *
-     * @return -1 if the message is from a non-partitioned topic, otherwise the non-negative partition index
-     */
     default int getPartitionIndex() {
-        return -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the batch index.
-     *
-     * @return -1 if the message is not in a batch
-     */
     default int getBatchIndex() {
-        return -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the batch size.
-     *
-     * @return 0 if the message is not in a batch
-     */
     default int getBatchSize() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the BitSet that indicates which messages in the batch.
-     *
-     * @implNote The message IDs of a batch should share a BitSet. For example, given 3 messages in the same batch whose
-     * size is 3, all message IDs of them should return "111" (i.e. a BitSet whose size is 3 and all bits are 1). If the
-     * 1st message has been acknowledged, the returned BitSet should become "011" (i.e. the 1st bit become 0).
-     * If the caller performs any read or write operations on the return value of this method, they should do so with
-     * lock protection.
-     *
-     * @return null if the message is a non-batched message
-     */
     default BitSet getAckSet() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the message ID of the first chunk if the current message ID represents the position of a chunked message.
-     *
-     * @implNote A chunked message is distributed across different BookKeeper entries. The message ID of a chunked
-     * message is composed of two message IDs that represent positions of the first and the last chunk. The message ID
-     * itself represents the position of the last chunk.
-     *
-     * @return null if the message is not a chunked message
-     */
     default MessageIdAdv getFirstChunkMessageId() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The default implementation of {@link Comparable#compareTo(Object)}.
-     */
     default int compareTo(MessageId o) {
-        if (!(o instanceof MessageIdAdv)) {
-            throw new UnsupportedOperationException("Unknown MessageId type: "
-                    + ((o != null) ? o.getClass().getName() : "null"));
-        }
-        final MessageIdAdv other = (MessageIdAdv) o;
-        int result = Long.compare(this.getLedgerId(), other.getLedgerId());
-        if (result != 0) {
-            return result;
-        }
-        result = Long.compare(this.getEntryId(), other.getEntryId());
-        if (result != 0) {
-            return result;
-        }
-        // TODO: Correct the following compare logics, see https://github.com/apache/pulsar/pull/18981
-        result = Integer.compare(this.getPartitionIndex(), other.getPartitionIndex());
-        if (result != 0) {
-            return result;
-        }
-        return Integer.compare(this.getBatchIndex(), other.getBatchIndex());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

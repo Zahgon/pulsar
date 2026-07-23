@@ -21,8 +21,9 @@ package org.apache.pulsar.functions.api.examples;
 import java.util.function.Function;
 
 public class JavaNativeExclamationFunction implements Function<String, String> {
+
     @Override
     public String apply(String input) {
-        return String.format("%s!", input);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

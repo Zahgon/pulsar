@@ -32,40 +32,29 @@ import org.apache.pulsar.functions.secretsprovider.ClearTextSecretsProvider;
  * you use some alternate provider.
  */
 public class DefaultSecretsProviderConfigurator implements SecretsProviderConfigurator {
+
     @Override
     public String getSecretsProviderClassName(Function.FunctionDetails functionDetails) {
-        switch (functionDetails.getRuntime()) {
-            case JAVA:
-                return ClearTextSecretsProvider.class.getName();
-            case PYTHON:
-                return "secretsprovider.ClearTextSecretsProvider";
-            case GO:
-                return "";
-            default:
-                throw new RuntimeException("Unknown runtime " + functionDetails.getRuntime());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getSecretsProviderConfig(Function.FunctionDetails functionDetails) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void configureKubernetesRuntimeSecretsProvider(V1PodSpec podSpec, String functionsContainerName,
-                                                          Function.FunctionDetails functionDetails) {
-        // noop
+    public void configureKubernetesRuntimeSecretsProvider(V1PodSpec podSpec, String functionsContainerName, Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void configureProcessRuntimeSecretsProvider(ProcessBuilder processBuilder,
-                                                       Function.FunctionDetails functionDetails) {
-        // noop
+    public void configureProcessRuntimeSecretsProvider(ProcessBuilder processBuilder, Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Type getSecretObjectType() {
-        return new TypeToken<String>() {
-        }.getType();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

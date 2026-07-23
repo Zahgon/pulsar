@@ -47,12 +47,7 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.ScopeType;
 
-@Command(name = "pulsar-admin",
-        scope = ScopeType.INHERIT,
-        mixinStandardHelpOptions = true,
-        showDefaultValues = true,
-        versionProvider = PulsarVersionProvider.class
-)
+@Command(name = "pulsar-admin", scope = ScopeType.INHERIT, mixinStandardHelpOptions = true, showDefaultValues = true, versionProvider = PulsarVersionProvider.class)
 public class PulsarAdminTool implements CommandHook {
 
     protected static boolean allowSystemExit = true;
@@ -60,32 +55,31 @@ public class PulsarAdminTool implements CommandHook {
     private static int lastExitCode = Integer.MIN_VALUE;
 
     protected List<CustomCommandFactory> customCommandFactories;
+
     protected Map<String, Class<?>> commandMap;
+
     protected final CommandLine commander;
+
     @ArgGroup(heading = "Options:%n", exclusive = false)
     protected RootParams rootParams = new RootParams();
+
     protected PulsarAdminSupplier pulsarAdminSupplier;
+
     private PulsarAdminPropertiesProvider pulsarAdminPropertiesProvider;
 
     @Getter
     public static class RootParams {
 
-        @Option(names = { "--admin-url" }, description = "Admin Service URL to which to connect.",
-                descriptionKey = "webServiceUrl")
+        @Option(names = { "--admin-url" }, description = "Admin Service URL to which to connect.", descriptionKey = "webServiceUrl")
         String serviceUrl = null;
 
-        @Option(names = { "--auth-plugin" }, description = "Authentication plugin class name.",
-                descriptionKey = "authPlugin")
+        @Option(names = { "--auth-plugin" }, description = "Authentication plugin class name.", descriptionKey = "authPlugin")
         String authPluginClassName = null;
 
-        @Option(names = { "--request-timeout" }, description = "Request time out in seconds for "
-                + "the pulsar admin client for any request")
+        @Option(names = { "--request-timeout" }, description = "Request time out in seconds for " + "the pulsar admin client for any request")
         int requestTimeout = PulsarAdminImpl.DEFAULT_REQUEST_TIMEOUT_SECONDS;
 
-        @Option(names = { "--auth-params" }, descriptionKey = "authParams",
-                description = "Authentication parameters, whose format is determined by the implementation "
-                        + "of method `configure` in authentication plugin class, for example \"key1:val1,key2:val2\" "
-                        + "or \"{\"key1\":\"val1\",\"key2\":\"val2\"}\".")
+        @Option(names = { "--auth-params" }, descriptionKey = "authParams", description = "Authentication parameters, whose format is determined by the implementation " + "of method `configure` in authentication plugin class, for example \"key1:val1,key2:val2\" " + "or \"{\"key1\":\"val1\",\"key2\":\"val2\"}\".")
         String authParams = null;
 
         @Option(names = { "--tls-allow-insecure" }, description = "Allow TLS insecure connection")
@@ -94,14 +88,10 @@ public class PulsarAdminTool implements CommandHook {
         @Option(names = { "--tls-trust-cert-path" }, description = "Allow TLS trust cert file path")
         String tlsTrustCertsFilePath;
 
-        @Option(names = { "--tls-enable-hostname-verification" },
-                description = "Enable TLS common name verification")
+        @Option(names = { "--tls-enable-hostname-verification" }, description = "Enable TLS common name verification")
         Boolean tlsEnableHostnameVerification;
 
-        @Option(names = {"--tls-provider"}, description = "Set up TLS provider. "
-                + "When TLS authentication with CACert is used, the valid value is either OPENSSL or JDK. "
-                + "When TLS authentication with KeyStore is used, available options can be SunJSSE, Conscrypt "
-                + "and so on.", descriptionKey = "webserviceTlsProvider")
+        @Option(names = { "--tls-provider" }, description = "Set up TLS provider. " + "When TLS authentication with CACert is used, the valid value is either OPENSSL or JDK. " + "When TLS authentication with KeyStore is used, available options can be SunJSSE, Conscrypt " + "and so on.", descriptionKey = "webserviceTlsProvider")
         String tlsProvider;
     }
 
@@ -114,8 +104,7 @@ public class PulsarAdminTool implements CommandHook {
     }
 
     private static PulsarAdminBuilder createAdminBuilderFromProperties(Properties properties) {
-        boolean useKeyStoreTls = Boolean
-                .parseBoolean(properties.getProperty("useKeyStoreTls", "false"));
+        boolean useKeyStoreTls = Boolean.parseBoolean(properties.getProperty("useKeyStoreTls", "false"));
         String tlsTrustStoreType = properties.getProperty("tlsTrustStoreType", "JKS");
         String tlsTrustStorePath = properties.getProperty("tlsTrustStorePath");
         String tlsTrustStorePassword = properties.getProperty("tlsTrustStorePassword");
@@ -124,31 +113,12 @@ public class PulsarAdminTool implements CommandHook {
         String tlsKeyStorePassword = properties.getProperty("tlsKeyStorePassword");
         String tlsKeyFilePath = properties.getProperty("tlsKeyFilePath");
         String tlsCertificateFilePath = properties.getProperty("tlsCertificateFilePath");
-
-        boolean tlsAllowInsecureConnection = Boolean.parseBoolean(properties
-                .getProperty("tlsAllowInsecureConnection", "false"));
-
-        boolean tlsEnableHostnameVerification = Boolean.parseBoolean(properties
-                .getProperty("tlsEnableHostnameVerification", "false"));
+        boolean tlsAllowInsecureConnection = Boolean.parseBoolean(properties.getProperty("tlsAllowInsecureConnection", "false"));
+        boolean tlsEnableHostnameVerification = Boolean.parseBoolean(properties.getProperty("tlsEnableHostnameVerification", "false"));
         final String tlsTrustCertsFilePath = properties.getProperty("tlsTrustCertsFilePath");
-        final String sslFactoryPlugin = properties.getProperty("sslFactoryPlugin",
-                DefaultPulsarSslFactory.class.getName());
+        final String sslFactoryPlugin = properties.getProperty("sslFactoryPlugin", DefaultPulsarSslFactory.class.getName());
         final String sslFactoryPluginParams = properties.getProperty("sslFactoryPluginParams", "");
-
-        return PulsarAdmin.builder().allowTlsInsecureConnection(tlsAllowInsecureConnection)
-                .enableTlsHostnameVerification(tlsEnableHostnameVerification)
-                .tlsTrustCertsFilePath(tlsTrustCertsFilePath)
-                .useKeyStoreTls(useKeyStoreTls)
-                .tlsTrustStoreType(tlsTrustStoreType)
-                .tlsTrustStorePath(tlsTrustStorePath)
-                .tlsTrustStorePassword(tlsTrustStorePassword)
-                .tlsKeyStoreType(tlsKeyStoreType)
-                .tlsKeyStorePath(tlsKeyStorePath)
-                .tlsKeyStorePassword(tlsKeyStorePassword)
-                .tlsKeyFilePath(tlsKeyFilePath)
-                .tlsCertificateFilePath(tlsCertificateFilePath)
-                .sslFactoryPlugin(sslFactoryPlugin)
-                .sslFactoryPluginParams(sslFactoryPluginParams);
+        return PulsarAdmin.builder().allowTlsInsecureConnection(tlsAllowInsecureConnection).enableTlsHostnameVerification(tlsEnableHostnameVerification).tlsTrustCertsFilePath(tlsTrustCertsFilePath).useKeyStoreTls(useKeyStoreTls).tlsTrustStoreType(tlsTrustStoreType).tlsTrustStorePath(tlsTrustStorePath).tlsTrustStorePassword(tlsTrustStorePassword).tlsKeyStoreType(tlsKeyStoreType).tlsKeyStorePath(tlsKeyStorePath).tlsKeyStorePassword(tlsKeyStorePassword).tlsKeyFilePath(tlsKeyFilePath).tlsCertificateFilePath(tlsCertificateFilePath).sslFactoryPlugin(sslFactoryPlugin).sslFactoryPluginParams(sslFactoryPluginParams);
     }
 
     private void setupCommands(Properties properties) {
@@ -157,19 +127,18 @@ public class PulsarAdminTool implements CommandHook {
                 Object o = c.getValue().getConstructor(Supplier.class).newInstance(pulsarAdminSupplier);
                 addCommand(c.getKey(), o);
             }
-
             CommandExecutionContext context = new CommandExecutionContext() {
+
                 @Override
                 public PulsarAdmin getPulsarAdmin() {
-                    return pulsarAdminSupplier.get();
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public Properties getConfiguration() {
-                    return properties;
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             };
-
             for (CustomCommandFactory factory : customCommandFactories) {
                 List<CustomCommandGroup> customCommandGroups = factory.commandGroups(context);
                 for (CustomCommandGroup group : customCommandGroups) {
@@ -198,38 +167,16 @@ public class PulsarAdminTool implements CommandHook {
     }
 
     protected boolean run(String[] args) {
-        return commander.execute(args) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) throws Exception {
-        execute(args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public static PulsarAdminTool execute(String[] args) throws Exception {
-        lastExitCode = 0;
-        if (args.length == 0) {
-            System.out.println("Usage: pulsar-admin CONF_FILE_PATH [options] [command] [command options]");
-            exit(0);
-            return null;
-        }
-        String configFile = args[0];
-        Properties properties = new Properties();
-
-        if (configFile != null) {
-            try (FileInputStream fis = new FileInputStream(configFile)) {
-                properties.load(fis);
-            }
-        }
-
-        PulsarAdminTool tool = new PulsarAdminTool(properties);
-        args = Arrays.copyOfRange(args, 1, args.length);
-        if (tool.run(args)) {
-            exit(0);
-        } else {
-            exit(1);
-        }
-        return tool;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void exit(int code) {
@@ -244,26 +191,21 @@ public class PulsarAdminTool implements CommandHook {
     }
 
     static void setAllowSystemExit(boolean allowSystemExit) {
-        PulsarAdminTool.allowSystemExit = allowSystemExit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static int getLastExitCode() {
-        return lastExitCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     static void resetLastExitCode() {
-        lastExitCode = Integer.MIN_VALUE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int preRun() {
-        if (isBlank(rootParams.serviceUrl)) {
-            commander.getErr().println("Can't find any admin url to use");
-            return 1;
-        }
-        pulsarAdminSupplier.rootParamsUpdated(rootParams);
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initCommander(Properties properties) throws IOException {
@@ -277,49 +219,43 @@ public class PulsarAdminTool implements CommandHook {
         commandMap.put("broker-stats", CmdBrokerStats.class);
         commandMap.put("tenants", CmdTenants.class);
         commandMap.put("resourcegroups", CmdResourceGroups.class);
-        commandMap.put("properties", CmdTenants.CmdProperties.class); // deprecated, doesn't show in usage()
+        // deprecated, doesn't show in usage()
+        commandMap.put("properties", CmdTenants.CmdProperties.class);
         commandMap.put("namespaces", CmdNamespaces.class);
         commandMap.put("topics", CmdTopics.class);
         commandMap.put("topicPolicies", CmdTopicPolicies.class);
         commandMap.put("schemas", CmdSchemas.class);
         commandMap.put("bookies", CmdBookies.class);
-
         // Hidden deprecated "persistent" and "non-persistent" subcommands
         commandMap.put("persistent", CmdPersistentTopics.class);
         commandMap.put("non-persistent", CmdNonPersistentTopics.class);
-
-
         commandMap.put("resource-quotas", CmdResourceQuotas.class);
         // pulsar-proxy cli
         commandMap.put("proxy-stats", CmdProxyStats.class);
-
         commandMap.put("functions", CmdFunctions.class);
         commandMap.put("functions-worker", CmdFunctionWorker.class);
         commandMap.put("sources", CmdSources.class);
         commandMap.put("sinks", CmdSinks.class);
-
         // Automatically generate documents for pulsar-admin
         commandMap.put("documents", CmdGenerateDocument.class);
         // To remain backwards compatibility for "source" and "sink" commands
         commandMap.put("packages", CmdPackages.class);
         commandMap.put("transactions", CmdTransactions.class);
-
         commandMap.put("migration", CmdMetadataMigration.class);
-
         setupCommands(properties);
     }
 
     @VisibleForTesting
     public PulsarAdminSupplier getPulsarAdminSupplier() {
-        return pulsarAdminSupplier;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // The following methods are used for Pulsar shell.
     protected void setCommandName(String name) {
-        commander.setCommandName(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String getAdminUrl() {
-        return pulsarAdminPropertiesProvider.getAdminUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

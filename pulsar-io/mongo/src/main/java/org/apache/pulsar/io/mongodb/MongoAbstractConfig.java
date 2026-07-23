@@ -39,40 +39,20 @@ public abstract class MongoAbstractConfig implements Serializable {
 
     public static final long DEFAULT_BATCH_TIME_MS = 1000;
 
-    @FieldDoc(
-            required = true,
-            sensitive = true, // it may contain password
-            defaultValue = "",
-            help = "The URI of MongoDB that the connector connects to "
-                    + "(see: https://docs.mongodb.com/manual/reference/connection-string/)"
-    )
+    @FieldDoc(required = true, // it may contain password
+    sensitive = true, defaultValue = "", help = "The URI of MongoDB that the connector connects to " + "(see: https://docs.mongodb.com/manual/reference/connection-string/)")
     private final String mongoUri;
 
-    @FieldDoc(
-            defaultValue = "",
-            help = "The database name to which the collection belongs "
-                    + "and which must be watched for the source connector "
-                    + "(required for the sink connector)"
-    )
+    @FieldDoc(defaultValue = "", help = "The database name to which the collection belongs " + "and which must be watched for the source connector " + "(required for the sink connector)")
     private final String database;
 
-    @FieldDoc(
-            defaultValue = "",
-            help = "The collection name where the messages are written "
-                    + "or which is watched for the source connector "
-                    + "(required for the sink connector)"
-    )
+    @FieldDoc(defaultValue = "", help = "The collection name where the messages are written " + "or which is watched for the source connector " + "(required for the sink connector)")
     private final String collection;
 
-    @FieldDoc(
-            defaultValue = "" + DEFAULT_BATCH_SIZE,
-            help = "The batch size of write to or read from the database"
-    )
+    @FieldDoc(defaultValue = "" + DEFAULT_BATCH_SIZE, help = "The batch size of write to or read from the database")
     private final int batchSize;
 
-    @FieldDoc(
-            defaultValue = "" + DEFAULT_BATCH_TIME_MS,
-            help = "The batch operation interval in milliseconds")
+    @FieldDoc(defaultValue = "" + DEFAULT_BATCH_TIME_MS, help = "The batch operation interval in milliseconds")
     private final long batchTimeMs;
 
     public MongoAbstractConfig() {
@@ -80,13 +60,7 @@ public abstract class MongoAbstractConfig implements Serializable {
     }
 
     @JsonCreator
-    public MongoAbstractConfig(
-            @JsonProperty("mongoUri") String mongoUri,
-            @JsonProperty("database") String database,
-            @JsonProperty("collection") String collection,
-            @JsonProperty("batchSize") int batchSize,
-            @JsonProperty("batchTimeMs") long batchTimeMs
-    ) {
+    public MongoAbstractConfig(@JsonProperty("mongoUri") String mongoUri, @JsonProperty("database") String database, @JsonProperty("collection") String collection, @JsonProperty("batchSize") int batchSize, @JsonProperty("batchTimeMs") long batchTimeMs) {
         this.mongoUri = mongoUri;
         this.database = database;
         this.collection = collection;
@@ -95,7 +69,6 @@ public abstract class MongoAbstractConfig implements Serializable {
     }
 
     public void validate() {
-        checkArgument(getBatchSize() > 0, "batchSize must be a positive integer.");
-        checkArgument(getBatchTimeMs() > 0, "batchTimeMs must be a positive long.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

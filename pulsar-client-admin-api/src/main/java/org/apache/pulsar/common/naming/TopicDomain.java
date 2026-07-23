@@ -22,6 +22,7 @@ package org.apache.pulsar.common.naming;
  * Enumeration showing if a topic is persistent.
  */
 public enum TopicDomain {
+
     persistent("persistent"), non_persistent("non-persistent");
 
     private String value;
@@ -31,20 +32,15 @@ public enum TopicDomain {
     }
 
     public String value() {
-        return this.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TopicDomain getEnum(String value) {
-        for (TopicDomain e : values()) {
-            if (e.value.equalsIgnoreCase(value)) {
-                return e;
-            }
-        }
-        throw new IllegalArgumentException("Invalid topic domain: '" + value + "'");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return this.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

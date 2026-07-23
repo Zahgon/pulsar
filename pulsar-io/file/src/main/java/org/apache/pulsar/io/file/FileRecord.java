@@ -38,12 +38,16 @@ import org.apache.pulsar.functions.api.Record;
 public class FileRecord implements Record<byte[]> {
 
     public static final String FILE_NAME = "file.name";
+
     public static final String FILE_ABSOLUTE_PATH = "file.path";
+
     public static final String FILE_MODIFIED_TIME = "file.modified.time";
 
     private final Optional<String> key;
+
     private final byte[] value;
-    private final HashMap<String, String> userProperties = new HashMap<String, String> ();
+
+    private final HashMap<String, String> userProperties = new HashMap<String, String>();
 
     public FileRecord(File srcFile, int lineNumber, byte[] value) {
         this.key = Optional.of(srcFile.getName() + "_" + lineNumber);
@@ -55,19 +59,19 @@ public class FileRecord implements Record<byte[]> {
 
     @Override
     public Optional<String> getKey() {
-        return key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getValue() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> getProperties() {
-        return userProperties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProperty(String key, String value) {
-        userProperties.put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

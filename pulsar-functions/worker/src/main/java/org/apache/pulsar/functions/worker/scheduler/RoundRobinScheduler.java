@@ -34,31 +34,8 @@ import org.apache.pulsar.functions.proto.Function.Instance;
 public class RoundRobinScheduler implements IScheduler {
 
     @Override
-    public List<Assignment> schedule(List<Instance> unassignedFunctionInstances,
-                                     List<Assignment> currentAssignments, Set<String> workers) {
-
-        Map<String, List<Instance>> workerIdToAssignment = new HashMap<>();
-        List<Assignment> newAssignments = new ArrayList<>();
-
-        for (String workerId : workers) {
-            workerIdToAssignment.put(workerId, new LinkedList<>());
-        }
-
-        if (currentAssignments != null) {
-            for (Assignment existingAssignment : currentAssignments) {
-                workerIdToAssignment.get(existingAssignment.getWorkerId()).add(existingAssignment.getInstance());
-            }
-        }
-
-        for (Instance unassignedFunctionInstance : unassignedFunctionInstances) {
-            String workerId = findNextWorker(workerIdToAssignment);
-            Assignment newAssignment = Assignment.newBuilder().setInstance(unassignedFunctionInstance)
-                    .setWorkerId(workerId).build();
-            workerIdToAssignment.get(workerId).add(newAssignment.getInstance());
-            newAssignments.add(newAssignment);
-        }
-
-        return newAssignments;
+    public List<Assignment> schedule(List<Instance> unassignedFunctionInstances, List<Assignment> currentAssignments, Set<String> workers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String findNextWorker(Map<String, List<Instance>> workerIdToAssignment) {
@@ -77,62 +54,14 @@ public class RoundRobinScheduler implements IScheduler {
 
     @Override
     public List<Assignment> rebalance(List<Assignment> currentAssignments, Set<String> workers) {
-
-        Map<String, List<Instance>> workerToAssignmentMap = new HashMap<>();
-
-        workers.forEach(workerId -> workerToAssignmentMap.put(workerId, new LinkedList<>()));
-
-        currentAssignments.forEach(
-                assignment -> workerToAssignmentMap.computeIfAbsent(assignment.getWorkerId(), s -> new LinkedList<>())
-                        .add(assignment.getInstance()));
-
-        List<Assignment> newAssignments = new LinkedList<>();
-
-        int iterations = 0;
-        while (true) {
-            iterations++;
-
-            Map.Entry<String, List<Instance>> mostAssignmentsWorker =
-                    findWorkerWithMostAssignments(workerToAssignmentMap);
-
-            Map.Entry<String, List<Instance>> leastAssignmentsWorker =
-                    findWorkerWithLeastAssignments(workerToAssignmentMap);
-
-            if (mostAssignmentsWorker.getValue().size() == leastAssignmentsWorker.getValue().size()
-                    || mostAssignmentsWorker.getValue().size() == leastAssignmentsWorker.getValue().size() + 1) {
-                break;
-            }
-
-            String mostAssignmentsWorkerId = mostAssignmentsWorker.getKey();
-            String leastAssignmentsWorkerId = leastAssignmentsWorker.getKey();
-
-            Queue<Instance> src = (Queue) workerToAssignmentMap.get(mostAssignmentsWorkerId);
-            Queue<Instance> dest = (Queue) workerToAssignmentMap.get(leastAssignmentsWorkerId);
-
-            Instance instance = src.poll();
-            Assignment newAssignment = Assignment.newBuilder()
-                    .setInstance(instance)
-                    .setWorkerId(leastAssignmentsWorkerId)
-                    .build();
-            newAssignments.add(newAssignment);
-
-            dest.add(instance);
-        }
-
-        log.info("Rebalance - iterations: {}", iterations);
-
-        return newAssignments;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private Map.Entry<String, List<Instance>> findWorkerWithLeastAssignments(
-            Map<String, List<Instance>> workerToAssignmentMap) {
+    private Map.Entry<String, List<Instance>> findWorkerWithLeastAssignments(Map<String, List<Instance>> workerToAssignmentMap) {
         return workerToAssignmentMap.entrySet().stream().min(Comparator.comparingInt(o -> o.getValue().size())).get();
-
     }
 
-    private Map.Entry<String, List<Instance>> findWorkerWithMostAssignments(
-            Map<String, List<Instance>> workerToAssignmentMap) {
+    private Map.Entry<String, List<Instance>> findWorkerWithMostAssignments(Map<String, List<Instance>> workerToAssignmentMap) {
         return workerToAssignmentMap.entrySet().stream().max(Comparator.comparingInt(o -> o.getValue().size())).get();
     }
-
 }

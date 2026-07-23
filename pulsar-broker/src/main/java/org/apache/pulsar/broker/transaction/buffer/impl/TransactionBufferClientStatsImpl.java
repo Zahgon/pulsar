@@ -39,19 +39,25 @@ import org.apache.pulsar.common.naming.TopicName;
 import org.apache.pulsar.opentelemetry.annotations.PulsarDeprecatedMetric;
 
 public final class TransactionBufferClientStatsImpl implements TransactionBufferClientStats {
-    private static final double[] QUANTILES = {0.50, 0.75, 0.95, 0.99, 0.999, 0.9999, 1};
+
+    private static final double[] QUANTILES = { 0.50, 0.75, 0.95, 0.99, 0.999, 0.9999, 1 };
+
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
     @PulsarDeprecatedMetric(newMetricName = OpenTelemetryTopicStats.TRANSACTION_BUFFER_CLIENT_OPERATION_COUNTER)
     private final Counter abortFailed;
+
     @PulsarDeprecatedMetric(newMetricName = OpenTelemetryTopicStats.TRANSACTION_BUFFER_CLIENT_OPERATION_COUNTER)
     private final Counter commitFailed;
+
     @PulsarDeprecatedMetric(newMetricName = OpenTelemetryTopicStats.TRANSACTION_BUFFER_CLIENT_OPERATION_COUNTER)
     private final Summary abortLatency;
+
     @PulsarDeprecatedMetric(newMetricName = OpenTelemetryTopicStats.TRANSACTION_BUFFER_CLIENT_OPERATION_COUNTER)
     private final Summary commitLatency;
 
     public static final String PENDING_TRANSACTION_COUNTER = "pulsar.broker.transaction.buffer.client.pending.count";
+
     private final ObservableLongUpDownCounter pendingTransactionCounter;
 
     @PulsarDeprecatedMetric(newMetricName = PENDING_TRANSACTION_COUNTER)
@@ -63,117 +69,71 @@ public final class TransactionBufferClientStatsImpl implements TransactionBuffer
 
     private static TransactionBufferClientStats instance;
 
-    private TransactionBufferClientStatsImpl(@NonNull PulsarService pulsarService,
-                                             boolean exposeTopicLevelMetrics,
-                                             @NonNull TransactionBufferHandler handler) {
+    private TransactionBufferClientStatsImpl(@NonNull PulsarService pulsarService, boolean exposeTopicLevelMetrics, @NonNull TransactionBufferHandler handler) {
         this.brokerService = Objects.requireNonNull(pulsarService.getBrokerService());
         this.exposeTopicLevelMetrics = exposeTopicLevelMetrics;
-        String[] labelNames = exposeTopicLevelMetrics
-                ? new String[]{"namespace", "topic"} : new String[]{"namespace"};
+        String[] labelNames = exposeTopicLevelMetrics ? new String[] { "namespace", "topic" } : new String[] { "namespace" };
+        this.abortFailed = Counter.build("pulsar_txn_tb_client_abort_failed", "-").labelNames(labelNames).register();
+        this.commitFailed = Counter.build("pulsar_txn_tb_client_commit_failed", "-").labelNames(labelNames).register();
+        this.abortLatency = this.buildSummary("pulsar_txn_tb_client_abort_latency", "-", labelNames);
+        this.commitLatency = this.buildSummary("pulsar_txn_tb_client_commit_latency", "-", labelNames);
+        this.pendingRequests = Gauge.build("pulsar_txn_tb_client_pending_requests", "-").register().setChild(new Gauge.Child() {
 
-        this.abortFailed = Counter.build("pulsar_txn_tb_client_abort_failed", "-")
-                .labelNames(labelNames)
-                .register();
-        this.commitFailed = Counter.build("pulsar_txn_tb_client_commit_failed", "-")
-                .labelNames(labelNames)
-                .register();
-        this.abortLatency =
-                this.buildSummary("pulsar_txn_tb_client_abort_latency", "-", labelNames);
-        this.commitLatency =
-                this.buildSummary("pulsar_txn_tb_client_commit_latency", "-", labelNames);
-
-        this.pendingRequests = Gauge.build("pulsar_txn_tb_client_pending_requests", "-")
-                .register()
-                .setChild(new Gauge.Child() {
-                    @Override
-                    public double get() {
-                        return handler.getPendingRequestsCount();
-                    }
-                });
-        this.pendingTransactionCounter = pulsarService.getOpenTelemetry().getMeter()
-                .upDownCounterBuilder(PENDING_TRANSACTION_COUNTER)
-                .setDescription("The number of pending transactions in the transaction buffer client.")
-                .setUnit("{transaction}")
-                .buildWithCallback(measurement -> measurement.record(handler.getPendingRequestsCount()));
+            @Override
+            public double get() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
+        this.pendingTransactionCounter = pulsarService.getOpenTelemetry().getMeter().upDownCounterBuilder(PENDING_TRANSACTION_COUNTER).setDescription("The number of pending transactions in the transaction buffer client.").setUnit("{transaction}").buildWithCallback(measurement -> measurement.record(handler.getPendingRequestsCount()));
     }
 
     private Summary buildSummary(String name, String help, String[] labelNames) {
-        Summary.Builder builder = Summary.build(name, help)
-                .labelNames(labelNames);
+        Summary.Builder builder = Summary.build(name, help).labelNames(labelNames);
         for (double quantile : QUANTILES) {
             builder.quantile(quantile, 0.01D);
         }
         return builder.register();
     }
 
-    public static synchronized TransactionBufferClientStats getInstance(PulsarService pulsarService,
-                                                                        boolean exposeTopicLevelMetrics,
-                                                                        TransactionBufferHandler handler) {
-        if (null == instance) {
-            instance = new TransactionBufferClientStatsImpl(pulsarService, exposeTopicLevelMetrics, handler);
-        }
-        return instance;
+    public static synchronized TransactionBufferClientStats getInstance(PulsarService pulsarService, boolean exposeTopicLevelMetrics, TransactionBufferHandler handler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordAbortFailed(String topic) {
-        this.abortFailed.labels(labelValues(topic)).inc();
-        getTransactionBufferClientMetrics(topic)
-                .map(PersistentTopicMetrics.TransactionBufferClientMetrics::getAbortFailedCount)
-                .ifPresent(LongAdder::increment);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordCommitFailed(String topic) {
-        this.commitFailed.labels(labelValues(topic)).inc();
-        getTransactionBufferClientMetrics(topic)
-                .map(PersistentTopicMetrics.TransactionBufferClientMetrics::getCommitFailedCount)
-                .ifPresent(LongAdder::increment);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordAbortLatency(String topic, long nanos) {
-        this.abortLatency.labels(labelValues(topic)).observe(nanos);
-        getTransactionBufferClientMetrics(topic)
-                .map(PersistentTopicMetrics.TransactionBufferClientMetrics::getAbortSucceededCount)
-                .ifPresent(LongAdder::increment);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void recordCommitLatency(String topic, long nanos) {
-        this.commitLatency.labels(labelValues(topic)).observe(nanos);
-        getTransactionBufferClientMetrics(topic)
-                .map(PersistentTopicMetrics.TransactionBufferClientMetrics::getCommitSucceededCount)
-                .ifPresent(LongAdder::increment);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private Optional<PersistentTopicMetrics.TransactionBufferClientMetrics> getTransactionBufferClientMetrics(
-            String topic) {
-        return brokerService.getTopicReference(topic)
-                .filter(t -> t instanceof PersistentTopic)
-                .map(t -> ((PersistentTopic) t).getPersistentTopicMetrics().getTransactionBufferClientMetrics());
+    private Optional<PersistentTopicMetrics.TransactionBufferClientMetrics> getTransactionBufferClientMetrics(String topic) {
+        return brokerService.getTopicReference(topic).filter(t -> t instanceof PersistentTopic).map(t -> ((PersistentTopic) t).getPersistentTopicMetrics().getTransactionBufferClientMetrics());
     }
 
     private String[] labelValues(String topic) {
         try {
             TopicName topicName = TopicName.get(topic);
-            return exposeTopicLevelMetrics
-                    ? new String[]{topicName.getNamespace(), topic} : new String[]{topicName.getNamespace()};
+            return exposeTopicLevelMetrics ? new String[] { topicName.getNamespace(), topic } : new String[] { topicName.getNamespace() };
         } catch (Throwable t) {
-            return exposeTopicLevelMetrics ? new String[]{"unknown", "unknown"} : new String[]{"unknown"};
+            return exposeTopicLevelMetrics ? new String[] { "unknown", "unknown" } : new String[] { "unknown" };
         }
     }
 
     @Override
     public void close() {
-        if (this.closed.compareAndSet(false, true)) {
-            instance = null;
-            CollectorRegistry.defaultRegistry.unregister(this.abortFailed);
-            CollectorRegistry.defaultRegistry.unregister(this.commitFailed);
-            CollectorRegistry.defaultRegistry.unregister(this.abortLatency);
-            CollectorRegistry.defaultRegistry.unregister(this.commitLatency);
-            CollectorRegistry.defaultRegistry.unregister(this.pendingRequests);
-            pendingTransactionCounter.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

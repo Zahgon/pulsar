@@ -40,62 +40,20 @@ import org.apache.pulsar.common.protocol.schema.SchemaData;
 abstract class AvroSchemaBasedCompatibilityCheck implements SchemaCompatibilityCheck {
 
     @Override
-    public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException {
-        checkCompatible(Collections.singletonList(from), to, strategy);
+    public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException {
-        LinkedList<Schema> fromList = new LinkedList<>();
-        checkArgument(from != null, "check compatibility list is null");
-        try {
-            for (SchemaData schemaData : from) {
-                Schema.Parser parser =
-                        new Schema.Parser(StructSchemaDataValidator.COMPATIBLE_NAME_VALIDATOR);
-                parser.setValidateDefaults(false);
-                fromList.addFirst(parser.parse(new String(schemaData.getData(), UTF_8)));
-            }
-            Schema.Parser parser = new Schema.Parser(StructSchemaDataValidator.COMPATIBLE_NAME_VALIDATOR);
-            parser.setValidateDefaults(false);
-            Schema toSchema = parser.parse(new String(to.getData(), UTF_8));
-            SchemaValidator schemaValidator = createSchemaValidator(strategy);
-            schemaValidator.validate(toSchema, fromList);
-        } catch (SchemaParseException e) {
-            log.warn("Error during schema parsing: {}", e.getMessage());
-            throw new IncompatibleSchemaException(e);
-        } catch (SchemaValidationException e) {
-            String msg = String.format("Error during schema compatibility check with strategy %s: %s: %s",
-                    strategy, e.getClass().getName(), e.getMessage());
-            log.warn(msg);
-            throw new IncompatibleSchemaException(msg, e);
-        }
+    public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static SchemaValidator createSchemaValidator(SchemaCompatibilityStrategy compatibilityStrategy) {
-        final SchemaValidatorBuilder validatorBuilder = new SchemaValidatorBuilder();
-        switch (compatibilityStrategy) {
-            case BACKWARD_TRANSITIVE:
-                return createLatestOrAllValidator(validatorBuilder.canReadStrategy(), false);
-            case BACKWARD:
-                return createLatestOrAllValidator(validatorBuilder.canReadStrategy(), true);
-            case FORWARD_TRANSITIVE:
-                return createLatestOrAllValidator(validatorBuilder.canBeReadStrategy(), false);
-            case FORWARD:
-                return createLatestOrAllValidator(validatorBuilder.canBeReadStrategy(), true);
-            case FULL_TRANSITIVE:
-                return createLatestOrAllValidator(validatorBuilder.mutualReadStrategy(), false);
-            case FULL:
-                return createLatestOrAllValidator(validatorBuilder.mutualReadStrategy(), true);
-            case ALWAYS_COMPATIBLE:
-                return AlwaysSchemaValidator.INSTANCE;
-            default:
-                return NeverSchemaValidator.INSTANCE;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static SchemaValidator createLatestOrAllValidator(SchemaValidatorBuilder validatorBuilder, boolean onlyLatest) {
-        return onlyLatest ? validatorBuilder.validateLatest() : validatorBuilder.validateAll();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

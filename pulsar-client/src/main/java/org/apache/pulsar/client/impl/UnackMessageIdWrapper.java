@@ -26,14 +26,17 @@ import org.apache.pulsar.client.api.MessageId;
 public class UnackMessageIdWrapper {
 
     private static final Recycler<UnackMessageIdWrapper> RECYCLER = new Recycler<UnackMessageIdWrapper>() {
+
         @Override
         protected UnackMessageIdWrapper newObject(Handle<UnackMessageIdWrapper> handle) {
-            return new UnackMessageIdWrapper(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     private final Recycler.Handle<UnackMessageIdWrapper> recyclerHandle;
+
     private MessageId messageId;
+
     private int redeliveryCount = 0;
 
     private UnackMessageIdWrapper(Recycler.Handle<UnackMessageIdWrapper> recyclerHandle) {
@@ -47,48 +50,30 @@ public class UnackMessageIdWrapper {
         return unackMessageIdWrapper;
     }
 
-
     public static UnackMessageIdWrapper valueOf(MessageId messageId) {
-        return create(messageId, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static UnackMessageIdWrapper valueOf(MessageId messageId, int redeliveryCount) {
-        return create(messageId, redeliveryCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recycle() {
-        messageId = null;
-        redeliveryCount = 0;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-
-        if (obj == null) {
-            return false;
-        }
-
-        if (obj instanceof UnackMessageIdWrapper) {
-            UnackMessageIdWrapper other = (UnackMessageIdWrapper) obj;
-            if (this.messageId.equals(other.messageId)) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return (messageId == null ? 0 : messageId.hashCode());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "UnackMessageIdWrapper [messageId=" + messageId + ", redeliveryCount=" + redeliveryCount + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

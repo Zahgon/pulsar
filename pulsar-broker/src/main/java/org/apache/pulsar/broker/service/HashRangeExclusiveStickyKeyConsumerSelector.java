@@ -37,8 +37,11 @@ import org.apache.pulsar.common.util.FutureUtil;
  * else there'll be chance that a key fall in a `whole` that not handled by any consumer.
  */
 public class HashRangeExclusiveStickyKeyConsumerSelector implements StickyKeyConsumerSelector {
+
     private final int rangeSize;
+
     private final Range keyHashRange;
+
     private final ConcurrentSkipListMap<Integer, Pair<Range, Consumer>> rangeMap;
 
     public HashRangeExclusiveStickyKeyConsumerSelector() {
@@ -57,21 +60,13 @@ public class HashRangeExclusiveStickyKeyConsumerSelector implements StickyKeyCon
 
     @Override
     public synchronized CompletableFuture<Optional<ImpactedConsumersResult>> addConsumer(Consumer consumer) {
-        return validateKeySharedMeta(consumer).thenApply(__ -> {
-            try {
-                return internalAddConsumer(consumer);
-            } catch (BrokerServiceException.ConsumerAssignException e) {
-                throw FutureUtil.wrapToCompletionException(e);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private synchronized Optional<ImpactedConsumersResult> internalAddConsumer(Consumer consumer)
-            throws BrokerServiceException.ConsumerAssignException {
+    private synchronized Optional<ImpactedConsumersResult> internalAddConsumer(Consumer consumer) throws BrokerServiceException.ConsumerAssignException {
         Consumer conflictingConsumer = findConflictingConsumer(consumer.getKeySharedMeta().getHashRangesList());
         if (conflictingConsumer != null) {
-            throw new BrokerServiceException.ConsumerAssignException("Range conflict with consumer "
-                    + conflictingConsumer);
+            throw new BrokerServiceException.ConsumerAssignException("Range conflict with consumer " + conflictingConsumer);
         }
         for (IntRange intRange : consumer.getKeySharedMeta().getHashRangesList()) {
             rangeMap.put(intRange.getStart(), Pair.of(Range.of(intRange.getStart(), intRange.getEnd()), consumer));
@@ -81,48 +76,26 @@ public class HashRangeExclusiveStickyKeyConsumerSelector implements StickyKeyCon
 
     @Override
     public synchronized Optional<ImpactedConsumersResult> removeConsumer(Consumer consumer) {
-        rangeMap.entrySet().removeIf(entry -> entry.getValue().getRight().equals(consumer));
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized ConsumerHashAssignmentsSnapshot getConsumerHashAssignmentsSnapshot() {
-        List<HashRangeAssignment> result = new ArrayList<>();
-        for (Map.Entry<Integer, Pair<Range, Consumer>> entry : rangeMap.entrySet()) {
-            Range assignedRange = entry.getValue().getLeft();
-            Consumer assignedConsumer = entry.getValue().getRight();
-            result.add(new HashRangeAssignment(assignedRange, assignedConsumer));
-        }
-        return ConsumerHashAssignmentsSnapshot.of(result);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Consumer select(int hash) {
-        if (rangeMap.isEmpty()) {
-            return null;
-        }
-
-        Map.Entry<Integer, Pair<Range, Consumer>> floorEntry = rangeMap.floorEntry(hash);
-        if (floorEntry == null) {
-            return null;
-        }
-        Pair<Range, Consumer> pair = floorEntry.getValue();
-        if (pair.getLeft().contains(hash)) {
-            return pair.getRight();
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized CompletableFuture<Void> validateKeySharedMeta(Consumer consumer) {
         if (consumer.getKeySharedMeta() == null) {
-            return FutureUtil.failedFuture(
-                    new BrokerServiceException.ConsumerAssignException("Must specify key shared meta for consumer."));
+            return FutureUtil.failedFuture(new BrokerServiceException.ConsumerAssignException("Must specify key shared meta for consumer."));
         }
         List<IntRange> ranges = consumer.getKeySharedMeta().getHashRangesList();
         if (ranges.isEmpty()) {
-            return FutureUtil.failedFuture(new BrokerServiceException.ConsumerAssignException(
-                    "Ranges for KeyShared policy must not be empty."));
+            return FutureUtil.failedFuture(new BrokerServiceException.ConsumerAssignException("Ranges for KeyShared policy must not be empty."));
         }
         List<IntRange> sortedRanges = new ArrayList<>(ranges);
         sortedRanges.sort(Comparator.comparingInt(IntRange::getStart));
@@ -130,24 +103,20 @@ public class HashRangeExclusiveStickyKeyConsumerSelector implements StickyKeyCon
             IntRange currentRange = sortedRanges.get(i);
             // 1. Validate: check if start > end for the current range
             if (currentRange.getStart() > currentRange.getEnd()) {
-                return FutureUtil.failedFuture(
-                        new BrokerServiceException.ConsumerAssignException("Fixed hash range start > end for range: "
-                                + "[" + currentRange.getStart() + "," + currentRange.getEnd() + "]"));
+                return FutureUtil.failedFuture(new BrokerServiceException.ConsumerAssignException("Fixed hash range start > end for range: " + "[" + currentRange.getStart() + "," + currentRange.getEnd() + "]"));
             }
             // 2. Validate: check for overlaps with the next range in the sorted list
             if (i < sortedRanges.size() - 1) {
                 IntRange nextRange = sortedRanges.get(i + 1);
                 if (areRangesOverlapping(currentRange, nextRange)) {
-                    return FutureUtil.failedFuture(
-                            new BrokerServiceException.ConsumerAssignException("Consumer's own ranges conflict: "
-                                    + "[" + currentRange.getStart() + "," + currentRange.getEnd() + "] "
-                                    + "overlaps with [" + nextRange.getStart() + "," + nextRange.getEnd() + "]"));
+                    return FutureUtil.failedFuture(new BrokerServiceException.ConsumerAssignException("Consumer's own ranges conflict: " + "[" + currentRange.getStart() + "," + currentRange.getEnd() + "] " + "overlaps with [" + nextRange.getStart() + "," + nextRange.getEnd() + "]"));
                 }
             }
         }
         Consumer conflictingConsumer = findConflictingConsumer(ranges);
         if (conflictingConsumer != null) {
-            return conflictingConsumer.cnx().checkConnectionLiveness().thenRun(() -> {});
+            return conflictingConsumer.cnx().checkConnectionLiveness().thenRun(() -> {
+            });
         } else {
             return CompletableFuture.completedFuture(null);
         }
@@ -175,7 +144,6 @@ public class HashRangeExclusiveStickyKeyConsumerSelector implements StickyKeyCon
         return null;
     }
 
-
     private static boolean areRangesOverlapping(IntRange range1, Range range2) {
         return Math.max(range1.getStart(), range2.getStart()) <= Math.min(range1.getEnd(), range2.getEnd());
     }
@@ -185,11 +153,11 @@ public class HashRangeExclusiveStickyKeyConsumerSelector implements StickyKeyCon
     }
 
     Map<Integer, Pair<Range, Consumer>> getRangeConsumer() {
-        return Collections.unmodifiableMap(rangeMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Range getKeyHashRange() {
-        return keyHashRange;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

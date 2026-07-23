@@ -22,8 +22,9 @@ import org.apache.pulsar.client.api.schema.GenericRecord;
 import org.apache.pulsar.client.api.schema.SchemaWriter;
 
 public class GenericProtobufNativeWriter implements SchemaWriter<GenericRecord> {
+
     @Override
     public byte[] write(GenericRecord message) {
-        return ((GenericProtobufNativeRecord) message).getProtobufRecord().toByteArray();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

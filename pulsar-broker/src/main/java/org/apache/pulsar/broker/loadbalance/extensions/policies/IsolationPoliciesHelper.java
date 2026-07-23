@@ -37,26 +37,11 @@ public class IsolationPoliciesHelper {
         this.policies = policies;
     }
 
-    public CompletableFuture<Set<String>> applyIsolationPoliciesAsync(Map<String, BrokerLookupData> availableBrokers,
-                                                                      ServiceUnitId serviceUnit) {
-        return LoadManagerShared.applyNamespacePoliciesAsync(serviceUnit, policies,
-                availableBrokers.keySet(), new LoadManagerShared.BrokerTopicLoadingPredicate() {
-                    @Override
-                    public boolean isEnablePersistentTopics(String brokerId) {
-                        BrokerLookupData lookupData = availableBrokers.get(brokerId);
-                        return lookupData != null && lookupData.persistentTopicsEnabled();
-                    }
-
-                    @Override
-                    public boolean isEnableNonPersistentTopics(String brokerId) {
-                        BrokerLookupData lookupData = availableBrokers.get(brokerId);
-                        return lookupData != null && lookupData.nonPersistentTopicsEnabled();
-                    }
-                });
+    public CompletableFuture<Set<String>> applyIsolationPoliciesAsync(Map<String, BrokerLookupData> availableBrokers, ServiceUnitId serviceUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasIsolationPolicy(NamespaceName namespaceName) {
-        return policies.areIsolationPoliciesPresent(namespaceName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -28,32 +28,21 @@ import org.apache.pulsar.client.impl.conf.ConsumerConfigurationData;
  * Topic reader which receives raw messages (i.e. as they are stored in the managed ledger).
  */
 public interface RawReader {
+
     /**
      * Create a raw reader for a topic.
      */
-
     static CompletableFuture<RawReader> create(PulsarClient client, String topic, String subscription) {
-        return create(client, topic, subscription, true, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static CompletableFuture<RawReader> create(PulsarClient client, String topic, String subscription,
-                                               boolean createTopicIfDoesNotExist, boolean retryOnRecoverableErrors) {
-        CompletableFuture<Consumer<byte[]>> future = new CompletableFuture<>();
-        RawReader r =
-                new RawReaderImpl((PulsarClientImpl) client, topic, subscription, future, createTopicIfDoesNotExist,
-                        retryOnRecoverableErrors);
-        return future.thenApply(__ -> r);
+    static CompletableFuture<RawReader> create(PulsarClient client, String topic, String subscription, boolean createTopicIfDoesNotExist, boolean retryOnRecoverableErrors) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static CompletableFuture<RawReader> create(PulsarClient client,
-                                               ConsumerConfigurationData<byte[]> consumerConfiguration,
-                                               boolean createTopicIfDoesNotExist, boolean retryOnRecoverableErrors) {
-        CompletableFuture<Consumer<byte[]>> future = new CompletableFuture<>();
-        RawReader r = new RawReaderImpl((PulsarClientImpl) client,
-                consumerConfiguration, future, createTopicIfDoesNotExist, retryOnRecoverableErrors);
-        return future.thenApply(__ -> r);
+    static CompletableFuture<RawReader> create(PulsarClient client, ConsumerConfigurationData<byte[]> consumerConfiguration, boolean createTopicIfDoesNotExist, boolean retryOnRecoverableErrors) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * Get the topic for the reader.
@@ -102,18 +91,11 @@ public interface RawReader {
      */
     CompletableFuture<Void> closeAsync();
 
-    /**
-     * Stop requesting new messages from the broker until {@link #resume()} is called. Note that this might cause
-     * {@link #readNextAsync()} to block until {@link #resume()} is called and new messages are pushed by the broker.
-     */
     default void pause() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resume requesting messages from the broker.
-     */
     default void resume() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

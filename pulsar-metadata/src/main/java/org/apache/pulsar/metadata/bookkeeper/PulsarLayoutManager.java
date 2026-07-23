@@ -33,7 +33,6 @@ import org.apache.bookkeeper.util.BookKeeperConstants;
 import org.apache.pulsar.metadata.api.MetadataStoreException;
 import org.apache.pulsar.metadata.api.extended.MetadataStoreExtended;
 
-
 public class PulsarLayoutManager implements LayoutManager {
 
     @Getter(AccessLevel.PACKAGE)
@@ -52,50 +51,16 @@ public class PulsarLayoutManager implements LayoutManager {
 
     @Override
     public LedgerLayout readLedgerLayout() throws IOException {
-        try {
-            byte[] layoutData = store.get(layoutPath).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS)
-                    .orElseThrow(() -> new BookieException.MetadataStoreException("Layout node not found"))
-                    .getValue();
-            return LedgerLayout.parseLayout(layoutData);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException(e);
-        } catch (BookieException | ExecutionException | TimeoutException e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void storeLedgerLayout(LedgerLayout ledgerLayout) throws IOException {
-        try {
-            byte[] layoutData = ledgerLayout.serialize();
-
-            store.put(layoutPath, layoutData, Optional.of(-1L))
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException(e);
-        } catch (TimeoutException e) {
-            throw new IOException(e);
-        } catch (ExecutionException e) {
-            if (e.getCause() instanceof MetadataStoreException.BadVersionException) {
-                throw new LedgerLayoutExistsException(e);
-            } else {
-                throw new IOException(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteLedgerLayout() throws IOException {
-        try {
-            store.delete(layoutPath, Optional.empty())
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException(e);
-        } catch (ExecutionException | TimeoutException e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

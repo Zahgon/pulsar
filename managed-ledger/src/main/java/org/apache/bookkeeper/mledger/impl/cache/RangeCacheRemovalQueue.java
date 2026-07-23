@@ -53,11 +53,14 @@ import org.jctools.queues.MpscUnboundedArrayQueue;
  * 2. Memory-based: Frees up memory by removing oldest/least accessed entries first
  */
 class RangeCacheRemovalQueue {
+
     // The removal queue is unbounded, but we allocate memory in chunks to avoid frequent memory allocations.
     private static final int REMOVAL_QUEUE_CHUNK_SIZE = 128 * 1024;
-    private final MpscUnboundedArrayQueue<RangeCacheEntryWrapper> removalQueue = new MpscUnboundedArrayQueue<>(
-            REMOVAL_QUEUE_CHUNK_SIZE);
+
+    private final MpscUnboundedArrayQueue<RangeCacheEntryWrapper> removalQueue = new MpscUnboundedArrayQueue<>(REMOVAL_QUEUE_CHUNK_SIZE);
+
     private int maxRequeueCountWhenHasExpectedReads;
+
     private boolean extendTTLOfRecentlyAccessed;
 
     RangeCacheRemovalQueue(int maxRequeueCountWhenHasExpectedReads, boolean extendTTLOfRecentlyAccessed) {
@@ -66,72 +69,50 @@ class RangeCacheRemovalQueue {
     }
 
     public synchronized Pair<Integer, Long> evictLEntriesBeforeTimestamp(long timestampNanos) {
-        return evictEntries((e, c) -> {
-            boolean expired = e.timestampNanos < timestampNanos;
-            if (expired) {
-                if (shouldRequeue(e)) {
-                    return EvictionResult.REQUEUE;
-                } else  {
-                    return EvictionResult.REMOVE;
-                }
-            } else {
-                // if the entry is not expired, we stop eviction
-                return EvictionResult.STOP;
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized Pair<Integer, Long> evictLeastAccessedEntries(long sizeToFree) {
-        checkArgument(sizeToFree > 0);
-        return evictEntries((e, c) -> {
-            // stop eviction if we have already removed enough entries
-            if (c.removedSize >= sizeToFree) {
-                return EvictionResult.STOP;
-            }
-            if (shouldRequeue(e)) {
-                return EvictionResult.REQUEUE;
-            }
-            // remove by default since there's a need to free up more memory
-            return EvictionResult.REMOVE;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean shouldRequeue(RangeCacheEntryWrapper e) {
-        return  // If the entry is recently accessed and the feature is enabled, we requeue it.
-                (extendTTLOfRecentlyAccessed && e.accessed)
-                        // If the entry has expected reads, we requeue it if it has not exceeded the maximum requeue
-                        // count.
-                        || (e.value.hasExpectedReads() && e.requeueCount < maxRequeueCountWhenHasExpectedReads);
+        return // If the entry is recently accessed and the feature is enabled, we requeue it.
+        (extendTTLOfRecentlyAccessed && e.accessed) || // If the entry has expected reads, we requeue it if it has not exceeded the maximum requeue
+        // count.
+        (e.value.hasExpectedReads() && e.requeueCount < maxRequeueCountWhenHasExpectedReads);
     }
 
     public boolean addEntry(RangeCacheEntryWrapper newWrapper) {
-        return removalQueue.offer(newWrapper);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     enum EvictionResult {
+
         REMOVE, REQUEUE, STOP, MISSING;
 
         boolean shouldStop() {
-            return this == STOP;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean shouldRemovePeekedEntry() {
-            return shouldRequeue() || shouldDrop();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean shouldRequeue() {
-            return this == REQUEUE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean shouldDrop() {
-            return this == REMOVE || this == MISSING;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
+
     interface EvictionPredicate {
 
         EvictionResult test(RangeCacheEntryWrapper entry, RangeCacheRemovalCounters counters);
     }
+
     /**
      * Evict entries from the removal queue based on the provided eviction predicate.
      * This method is synchronized to prevent multiple threads from removing entries simultaneously.
@@ -172,8 +153,7 @@ class RangeCacheRemovalQueue {
         }
     }
 
-    private EvictionResult handleEviction(EvictionPredicate evictionPredicate, RangeCacheEntryWrapper entry,
-                                          RangeCacheRemovalCounters counters) {
+    private EvictionResult handleEviction(EvictionPredicate evictionPredicate, RangeCacheEntryWrapper entry, RangeCacheRemovalCounters counters) {
         EvictionResult evictionResult = entry.withWriteLock(e -> {
             EvictionResult result = evaluateEvictionPredicate(evictionPredicate, counters, e);
             if (result == EvictionResult.REMOVE) {
@@ -186,9 +166,7 @@ class RangeCacheRemovalQueue {
         return evictionResult;
     }
 
-    private static EvictionResult evaluateEvictionPredicate(EvictionPredicate evictionPredicate,
-                                                            RangeCacheRemovalCounters counters,
-                                                            RangeCacheEntryWrapper entry) {
+    private static EvictionResult evaluateEvictionPredicate(EvictionPredicate evictionPredicate, RangeCacheRemovalCounters counters, RangeCacheEntryWrapper entry) {
         if (entry.key == null) {
             // entry has been removed by another thread
             return EvictionResult.MISSING;
@@ -202,70 +180,25 @@ class RangeCacheRemovalQueue {
         return result;
     }
 
-    /**
-     * Returns the actual size of the removal queue, excluding entries that don't have expected reads.
-     * This method is used for testing purposes to verify actual size of retained cached entries.
-     * This has a performance impact, so it should not be used in production code.
-     * @return a pair containing the number of entries and their total size in bytes
-     */
     @VisibleForTesting
     public synchronized Pair<Integer, Long> getNonEvictableSize() {
-        final MutableInt entries = new MutableInt(0);
-        final MutableLong bytesSize = new MutableLong(0L);
-        forEachEntry((entryWrapper) -> {
-            // only count entries that haven't met the expected reads condition
-            // or don't have a read count handler
-            if (entryWrapper.value.getReadCountHandler() == null || entryWrapper.value.hasExpectedReads()) {
-                entries.increment();
-                bytesSize.add(entryWrapper.size);
-            }
-        });
-        return Pair.of(entries.getValue(), bytesSize.getValue());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Iterates over all entries in the removal queue.
-     * This is only for testing purposes and should not be used in production code
-     * @param consumer the consumer to apply to each entry
-     */
     @VisibleForTesting
     public synchronized void forEachEntry(Consumer<RangeCacheEntryWrapper> consumer) {
-        RangeCacheEntryWrapper firstEntry = null;
-        while (!Thread.currentThread().isInterrupted()) {
-            RangeCacheEntryWrapper entry = removalQueue.peek();
-            if (entry == null || entry == firstEntry) {
-                // no more entries to process
-                break;
-            }
-            boolean exists = entry.withWriteLock(wrapper -> {
-                if (wrapper.key != null && wrapper.value != null) {
-                    consumer.accept(wrapper);
-                    return true;
-                }
-                return false;
-            });
-            // remove the entry from the queue
-            removalQueue.poll();
-            if (exists) {
-                // add the entry to the end of the queue to retain the order
-                removalQueue.add(entry);
-                if (firstEntry == null) {
-                    // remember the first entry to avoid infinite loop
-                    firstEntry = entry;
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void setMaxRequeueCountWhenHasExpectedReads(int maxRequeueCountWhenHasExpectedReads) {
-        this.maxRequeueCountWhenHasExpectedReads = maxRequeueCountWhenHasExpectedReads;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void setExtendTTLOfRecentlyAccessed(boolean extendTTLOfRecentlyAccessed) {
-        this.extendTTLOfRecentlyAccessed = extendTTLOfRecentlyAccessed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEmpty() {
-        return removalQueue.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -28,21 +28,8 @@ import org.apache.pulsar.common.util.Reflections;
  */
 public interface TransactionPendingAckStoreProvider {
 
-    /**
-     * Construct a provider from the provided class.
-     *
-     * @param providerClassName {@link String} the provider class name
-     * @return an instance of transaction buffer provider.
-     */
     static TransactionPendingAckStoreProvider newProvider(String providerClassName) throws IOException {
-        try {
-            TransactionPendingAckStoreProvider ackStoreProvider = Reflections.createInstance(providerClassName,
-                    TransactionPendingAckStoreProvider.class,
-                    Thread.currentThread().getContextClassLoader());
-            return ackStoreProvider;
-        } catch (Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

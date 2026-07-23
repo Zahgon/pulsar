@@ -29,80 +29,45 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class FloatSchema extends AbstractSchema<Float> {
 
     private static final FloatSchema INSTANCE;
+
     private static final SchemaInfo SCHEMA_INFO;
 
     static {
-        SCHEMA_INFO = SchemaInfoImpl.builder()
-                .name("Float")
-                .type(SchemaType.FLOAT)
-                .schema(new byte[0]).build();
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("Float").type(SchemaType.FLOAT).schema(new byte[0]).build();
         INSTANCE = new FloatSchema();
     }
 
     public static FloatSchema of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(byte[] message) {
-        if (message.length != 4) {
-            throw new SchemaSerializationException("Size of data received by FloatSchema is not 4");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(ByteBuf message) {
-        if (message.readableBytes() != 4) {
-            throw new SchemaSerializationException("Size of data received by FloatSchema is not 4");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] encode(Float message) {
-        if (null == message) {
-            return null;
-        } else {
-            long bits = Float.floatToRawIntBits(message);
-            return new byte[] {
-                (byte) (bits >>> 24),
-                (byte) (bits >>> 16),
-                (byte) (bits >>> 8),
-                (byte) bits
-            };
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Float decode(byte[] bytes) {
-        if (null == bytes) {
-            return null;
-        }
-        validate(bytes);
-        int value = 0;
-        for (byte b : bytes) {
-            value <<= 8;
-            value |= b & 0xFF;
-        }
-        return Float.intBitsToFloat(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Float decode(ByteBuf byteBuf) {
-        if (null == byteBuf) {
-            return null;
-        }
-        validate(byteBuf);
-        int value = 0;
-        for (int i = 0; i < 4; i++) {
-            value <<= 8;
-            value |= byteBuf.getByte(i) & 0xFF;
-        }
-
-        return Float.intBitsToFloat(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return SCHEMA_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

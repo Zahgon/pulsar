@@ -25,17 +25,14 @@ import org.apache.pulsar.functions.api.SerDe;
  * Example of using a byte buffer serialization for Custom object.
  */
 public class CustomBaseSerde implements SerDe<CustomBaseObject> {
+
     @Override
     public CustomBaseObject deserialize(byte[] bytes) {
-        ByteBuffer buffer = ByteBuffer.wrap(bytes);
-        return new CustomBaseObject(buffer.getLong());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] serialize(CustomBaseObject object) {
-        ByteBuffer buffer = ByteBuffer.allocate(8);
-        buffer.putLong(object.getBaseValue());
-        return buffer.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

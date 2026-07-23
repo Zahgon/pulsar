@@ -21,34 +21,12 @@ package org.apache.pulsar.functions.utils;
 import org.apache.pulsar.common.functions.Resources;
 
 public class ResourceConfigUtils {
+
     public static void validate(Resources resources) {
-        Double cpu = resources.getCpu();
-        Long ram = resources.getRam();
-        Long disk = resources.getDisk();
-        com.google.common.base.Preconditions.checkArgument(cpu == null || cpu > 0.0,
-                "The cpu allocation for the function must be positive");
-        com.google.common.base.Preconditions.checkArgument(ram == null || ram > 0L,
-                "The ram allocation for the function must be positive");
-        com.google.common.base.Preconditions.checkArgument(disk == null || disk > 0L,
-                "The disk allocation for the function must be positive");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Resources merge(Resources existingResources, Resources newResources) {
-        Resources mergedResources;
-        if (existingResources != null) {
-            mergedResources = existingResources.toBuilder().build();
-        } else {
-            mergedResources = new Resources();
-        }
-        if (newResources.getCpu() != null) {
-            mergedResources.setCpu(newResources.getCpu());
-        }
-        if (newResources.getRam() != null) {
-            mergedResources.setRam(newResources.getRam());
-        }
-        if (newResources.getDisk() != null) {
-            mergedResources.setDisk(newResources.getDisk());
-        }
-        return mergedResources;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

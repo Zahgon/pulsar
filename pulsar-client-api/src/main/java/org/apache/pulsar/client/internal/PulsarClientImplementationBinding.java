@@ -56,6 +56,7 @@ import org.apache.pulsar.common.schema.SchemaType;
  * The actual implementation of this class is loaded from {@link DefaultImplementation}.
  */
 public interface PulsarClientImplementationBinding {
+
     <T> SchemaDefinitionBuilder<T> newSchemaDefinitionBuilder();
 
     ClientBuilder newClientBuilder();
@@ -72,11 +73,9 @@ public interface PulsarClientImplementationBinding {
 
     Authentication newAuthenticationTLS(String certFilePath, String keyFilePath);
 
-    Authentication createAuthentication(String authPluginClassName, String authParamsString)
-            throws PulsarClientException.UnsupportedAuthenticationException;
+    Authentication createAuthentication(String authPluginClassName, String authParamsString) throws PulsarClientException.UnsupportedAuthenticationException;
 
-    Authentication createAuthentication(String authPluginClassName, Map<String, String> authParams)
-            throws PulsarClientException.UnsupportedAuthenticationException;
+    Authentication createAuthentication(String authPluginClassName, Map<String, String> authParams) throws PulsarClientException.UnsupportedAuthenticationException;
 
     Schema<byte[]> newBytesSchema();
 
@@ -118,8 +117,7 @@ public interface PulsarClientImplementationBinding {
 
     <T extends com.google.protobuf.Message> Schema<T> newProtobufSchema(SchemaDefinition schemaDefinition);
 
-    <T extends com.google.protobuf.Message> Schema<T> newProtobufNativeSchema(
-            SchemaDefinition schemaDefinition);
+    <T extends com.google.protobuf.Message> Schema<T> newProtobufNativeSchema(SchemaDefinition schemaDefinition);
 
     <T> Schema<T> newJSONSchema(SchemaDefinition schemaDefinition);
 
@@ -133,8 +131,7 @@ public interface PulsarClientImplementationBinding {
 
     Schema<KeyValue<byte[], byte[]>> newKeyValueBytesSchema();
 
-    <K, V> Schema<KeyValue<K, V>> newKeyValueSchema(Schema<K> keySchema, Schema<V> valueSchema,
-                                                           KeyValueEncodingType keyValueEncodingType);
+    <K, V> Schema<KeyValue<K, V>> newKeyValueSchema(Schema<K> keySchema, Schema<V> valueSchema, KeyValueEncodingType keyValueEncodingType);
 
     <K, V> Schema<KeyValue<K, V>> newKeyValueSchema(Class<K> key, Class<V> value, SchemaType type);
 
@@ -160,9 +157,7 @@ public interface PulsarClientImplementationBinding {
      * @param keyValueEncodingType the encoding type to encode and decode key value pair
      * @return the final schema info
      */
-    <K, V> SchemaInfo encodeKeyValueSchemaInfo(Schema<K> keySchema,
-                                                      Schema<V> valueSchema,
-                                                      KeyValueEncodingType keyValueEncodingType);
+    <K, V> SchemaInfo encodeKeyValueSchemaInfo(Schema<K> keySchema, Schema<V> valueSchema, KeyValueEncodingType keyValueEncodingType);
 
     /**
      * Encode key & value into schema into a KeyValue schema.
@@ -173,10 +168,7 @@ public interface PulsarClientImplementationBinding {
      * @param keyValueEncodingType the encoding type to encode and decode key value pair
      * @return the final schema info
      */
-    <K, V> SchemaInfo encodeKeyValueSchemaInfo(String schemaName,
-                                                      Schema<K> keySchema,
-                                                      Schema<V> valueSchema,
-                                                      KeyValueEncodingType keyValueEncodingType);
+    <K, V> SchemaInfo encodeKeyValueSchemaInfo(String schemaName, Schema<K> keySchema, Schema<V> valueSchema, KeyValueEncodingType keyValueEncodingType);
 
     /**
      * Decode the key/value schema info to get key schema info and value schema info.
@@ -232,28 +224,11 @@ public interface PulsarClientImplementationBinding {
 
     MessagePayloadFactory newDefaultMessagePayloadFactory();
 
-    /**
-     * Retrieves ByteBuffer data into byte[].
-     *
-     * @param byteBuffer
-     * @return
-     */
     static byte[] getBytes(ByteBuffer byteBuffer) {
-        if (byteBuffer == null) {
-            return null;
-        }
-        if (byteBuffer.hasArray() && byteBuffer.arrayOffset() == 0
-                && byteBuffer.array().length == byteBuffer.remaining()) {
-            return byteBuffer.array();
-        }
-        // Direct buffer is not backed by array and it needs to be read from direct memory
-        byte[] array = new byte[byteBuffer.remaining()];
-        byteBuffer.get(array);
-        return array;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    SchemaInfo newSchemaInfoImpl(String name, byte[] schema, SchemaType type, long timestamp,
-                                 Map<String, String> propertiesValue);
+    SchemaInfo newSchemaInfoImpl(String name, byte[] schema, SchemaType type, long timestamp, Map<String, String> propertiesValue);
 
     TopicMessageId newTopicMessageId(String topic, MessageId messageId);
 

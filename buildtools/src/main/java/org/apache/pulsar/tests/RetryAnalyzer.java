@@ -32,26 +32,21 @@ import org.testng.SkipException;
 import org.testng.util.RetryAnalyzerCount;
 
 public class RetryAnalyzer extends RetryAnalyzerCount {
+
     // Only try again once
     static final int MAX_RETRIES = Integer.parseInt(System.getProperty("testRetryCount", "1"));
 
     // Don't retry test classes that are changed in the current changeset in CI
     private static final Pattern TEST_FILE_PATTERN = Pattern.compile("^.*src/test/java/(.*)\\.java$");
-    private static final Set<String> CHANGED_TEST_CLASSES = Optional.ofNullable(System.getenv("CHANGED_TESTS"))
-            .map(changedTestsCsv ->
-                    Collections.unmodifiableSet(Arrays.stream(StringUtils.split(changedTestsCsv))
-                            .map(path -> {
-                                Matcher matcher = TEST_FILE_PATTERN.matcher(path);
-                                if (matcher.matches()) {
-                                    return matcher.group(1)
-                                            .replace('/', '.');
-                                } else {
-                                    return null;
-                                }
-                            })
-                            .filter(Objects::nonNull)
-                            .collect(Collectors.toSet())))
-            .orElse(Collections.emptySet());
+
+    private static final Set<String> CHANGED_TEST_CLASSES = Optional.ofNullable(System.getenv("CHANGED_TESTS")).map(changedTestsCsv -> Collections.unmodifiableSet(Arrays.stream(StringUtils.split(changedTestsCsv)).map(path -> {
+        Matcher matcher = TEST_FILE_PATTERN.matcher(path);
+        if (matcher.matches()) {
+            return matcher.group(1).replace('/', '.');
+        } else {
+            return null;
+        }
+    }).filter(Objects::nonNull).collect(Collectors.toSet()))).orElse(Collections.emptySet());
 
     public RetryAnalyzer() {
         setCount(MAX_RETRIES);
@@ -59,14 +54,11 @@ public class RetryAnalyzer extends RetryAnalyzerCount {
 
     @Override
     public boolean retry(ITestResult result) {
-        if (CHANGED_TEST_CLASSES.contains((result.getTestClass().getName()))) {
-            return false;
-        }
-        return super.retry(result);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean retryMethod(ITestResult result) {
-        return !(result.getThrowable() instanceof SkipException);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

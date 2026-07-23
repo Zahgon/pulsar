@@ -32,9 +32,11 @@ import org.slf4j.LoggerFactory;
 public abstract class SystemTopicClientBase<T> implements SystemTopicClient<T> {
 
     protected final TopicName topicName;
+
     protected final PulsarClient client;
 
     protected final List<Writer<T>> writers;
+
     protected final List<Reader<T>> readers;
 
     public SystemTopicClientBase(PulsarClient client, TopicName topicName) {
@@ -46,36 +48,22 @@ public abstract class SystemTopicClientBase<T> implements SystemTopicClient<T> {
 
     @Override
     public Reader<T> newReader() throws PulsarClientException {
-        try {
-            return newReaderAsync().get();
-        } catch (Exception e) {
-            throw new PulsarClientException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Reader<T>> newReaderAsync() {
-        return newReaderAsyncInternal().thenApply(reader -> {
-            readers.add(reader);
-            return reader;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Writer<T> newWriter() throws PulsarClientException {
-        try {
-            return newWriterAsync().get();
-        } catch (Exception e) {
-            throw new PulsarClientException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Writer<T>> newWriterAsync() {
-        return newWriterAsyncInternal().thenApply(writer -> {
-            writers.add(writer);
-            return writer;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract CompletableFuture<Writer<T>> newWriterAsyncInternal();
@@ -84,34 +72,27 @@ public abstract class SystemTopicClientBase<T> implements SystemTopicClient<T> {
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        List<CompletableFuture<Void>> futures = new ArrayList<>();
-        List<Writer<T>> tempWriters = new ArrayList<>(writers);
-        tempWriters.forEach(writer -> futures.add(writer.closeAsync()));
-        List<Reader<T>> tempReaders = new ArrayList<>(readers);
-        tempReaders.forEach(reader -> futures.add(reader.closeAsync()));
-        writers.clear();
-        readers.clear();
-        return FutureUtil.waitForAll(futures);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        closeAsync().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TopicName getTopicName() {
-        return topicName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Reader<T>> getReaders() {
-        return readers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Writer<T>> getWriters() {
-        return writers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(SystemTopicClientBase.class);

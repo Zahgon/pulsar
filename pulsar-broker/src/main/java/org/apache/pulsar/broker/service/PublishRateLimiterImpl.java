@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.service;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -35,13 +34,17 @@ import org.jctools.queues.MpscUnboundedArrayQueue;
 
 @Slf4j
 public class PublishRateLimiterImpl implements PublishRateLimiter {
+
     private volatile AsyncTokenBucket tokenBucketOnMessage;
+
     private volatile AsyncTokenBucket tokenBucketOnByte;
+
     private final MonotonicClock monotonicClock;
 
     private final MessagePassingQueue<Producer> unthrottlingQueue = new MpscUnboundedArrayQueue<>(1024);
 
     private final AtomicInteger throttledProducersCount = new AtomicInteger(0);
+
     private final AtomicBoolean processingQueuedProducers = new AtomicBoolean(false);
 
     /**
@@ -49,42 +52,20 @@ public class PublishRateLimiterImpl implements PublishRateLimiter {
      * Used to schedule an immediate follow-up run after publish-rate limits change.
      */
     private volatile ScheduledExecutorService lastUnthrottleExecutor;
+
     private final Consumer<Producer> throttleAction;
+
     private final Consumer<Producer> unthrottleAction;
 
-    public PublishRateLimiterImpl(MonotonicClock monotonicClock, Consumer<Producer> throttleAction,
-                                  Consumer<Producer> unthrottleAction) {
+    public PublishRateLimiterImpl(MonotonicClock monotonicClock, Consumer<Producer> throttleAction, Consumer<Producer> unthrottleAction) {
         this.monotonicClock = monotonicClock;
         this.throttleAction = throttleAction;
         this.unthrottleAction = unthrottleAction;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void handlePublishThrottling(Producer producer, int numOfMessages,
-                                        long msgSizeInBytes) {
-        boolean shouldThrottle = false;
-        AsyncTokenBucket currentTokenBucketOnMessage = tokenBucketOnMessage;
-        if (currentTokenBucketOnMessage != null) {
-            // consume tokens from the token bucket for messages
-            // we should throttle if it returns false since the token bucket is empty in that case
-            shouldThrottle = !currentTokenBucketOnMessage.consumeTokensAndCheckIfContainsTokens(numOfMessages);
-        }
-        AsyncTokenBucket currentTokenBucketOnByte = tokenBucketOnByte;
-        if (currentTokenBucketOnByte != null) {
-            // consume tokens from the token bucket for bytes
-            // we should throttle if it returns false since the token bucket is empty in that case
-            shouldThrottle |= !currentTokenBucketOnByte.consumeTokensAndCheckIfContainsTokens(msgSizeInBytes);
-        }
-        if (shouldThrottle) {
-            // throttle the producer by incrementing the throttle count
-            throttleAction.accept(producer);
-            // schedule decrementing the throttle count to possibly unthrottle the producer after the
-            // throttling period
-            scheduleDecrementThrottleCount(producer);
-        }
+    public void handlePublishThrottling(Producer producer, int numOfMessages, long msgSizeInBytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void scheduleDecrementThrottleCount(Producer producer) {
@@ -119,8 +100,7 @@ public class PublishRateLimiterImpl implements PublishRateLimiter {
      * @param delayNanos
      */
     private void scheduleUnthrottling(ScheduledExecutorService executor, long delayNanos) {
-        executor.schedule(() -> this.unthrottleQueuedProducers(executor), delayNanos,
-                TimeUnit.NANOSECONDS);
+        executor.schedule(() -> this.unthrottleQueuedProducers(executor), delayNanos, TimeUnit.NANOSECONDS);
     }
 
     private long calculateThrottlingDurationNanos() {
@@ -131,8 +111,7 @@ public class PublishRateLimiterImpl implements PublishRateLimiter {
         }
         AsyncTokenBucket currentTokenBucketOnByte = tokenBucketOnByte;
         if (currentTokenBucketOnByte != null) {
-            throttlingDurationNanos = Math.max(throttlingDurationNanos,
-                    currentTokenBucketOnByte.calculateThrottlingDuration());
+            throttlingDurationNanos = Math.max(throttlingDurationNanos, currentTokenBucketOnByte.calculateThrottlingDuration());
         }
         return throttlingDurationNanos;
     }
@@ -146,8 +125,7 @@ public class PublishRateLimiterImpl implements PublishRateLimiter {
             Producer producer;
             long throttlingDuration = 0L;
             // unthrottle as many producers as possible while there are token available
-            while ((throttlingDuration = calculateThrottlingDurationNanos()) == 0L
-                    && (producer = unthrottlingQueue.poll()) != null) {
+            while ((throttlingDuration = calculateThrottlingDurationNanos()) == 0L && (producer = unthrottlingQueue.poll()) != null) {
                 try {
                     final Producer producerFinal = producer;
                     producer.getCnx().execute(() -> unthrottleAction.accept(producerFinal));
@@ -168,10 +146,7 @@ public class PublishRateLimiterImpl implements PublishRateLimiter {
 
     @Override
     public void update(Policies policies, String clusterName) {
-        final PublishRate maxPublishRate = policies.publishMaxMessageRate != null
-                ? policies.publishMaxMessageRate.get(clusterName)
-                : null;
-        update(maxPublishRate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void scheduleImmediateUnthrottling() {
@@ -182,38 +157,20 @@ public class PublishRateLimiterImpl implements PublishRateLimiter {
     }
 
     public void update(PublishRate maxPublishRate) {
-        if (maxPublishRate != null) {
-            updateTokenBuckets(maxPublishRate.publishThrottlingRateInMsg, maxPublishRate.publishThrottlingRateInByte);
-        } else {
-            updateTokenBuckets(0L, 0L);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void updateTokenBuckets(long publishThrottlingRateInMsg, long publishThrottlingRateInByte) {
-        if (publishThrottlingRateInMsg > 0) {
-            tokenBucketOnMessage =
-                    AsyncTokenBucket.builder().rate(publishThrottlingRateInMsg).clock(monotonicClock).build();
-        } else {
-            tokenBucketOnMessage = null;
-        }
-        if (publishThrottlingRateInByte > 0) {
-            tokenBucketOnByte =
-                    AsyncTokenBucket.builder().rate(publishThrottlingRateInByte).clock(monotonicClock).build();
-        } else {
-            tokenBucketOnByte = null;
-        }
-        // After any bucket rebuild, wake unthrottling:
-        // old scheduled delay may be invalid and cause unnecessary wait time for producers to be unthrottled.
-        scheduleImmediateUnthrottling();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public AsyncTokenBucket getTokenBucketOnMessage() {
-        return tokenBucketOnMessage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public AsyncTokenBucket getTokenBucketOnByte() {
-        return tokenBucketOnByte;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

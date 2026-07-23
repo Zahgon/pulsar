@@ -22,16 +22,15 @@ package org.apache.pulsar.common.policies.data;
  * The type of unload to perform while setting the isolation policy.
  */
 public enum NamespaceIsolationPolicyUnloadScope {
-    all_matching, // unloads all matching namespaces as per new regex
-    none,         // unloads no namespaces
-    changed;      // unloads only the namespaces which are newly added or removed from the regex list
+
+    // unloads all matching namespaces as per new regex
+    all_matching,
+    // unloads no namespaces
+    none,
+    // unloads only the namespaces which are newly added or removed from the regex list
+    changed;
 
     public static NamespaceIsolationPolicyUnloadScope fromString(String unloadScopeString) {
-        for (NamespaceIsolationPolicyUnloadScope unloadScope : NamespaceIsolationPolicyUnloadScope.values()) {
-            if (unloadScope.toString().equalsIgnoreCase(unloadScopeString)) {
-                return unloadScope;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

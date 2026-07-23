@@ -32,37 +32,24 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class WebSocketProxyStatsBase extends WebSocketWebResource {
+
     private static final Logger LOG = LoggerFactory.getLogger(WebSocketProxyStatsBase.class);
 
     protected Collection<Metrics> internalGetMetrics() throws Exception {
-        // Ensure super user access only
-        validateSuperUserAccess();
-        try {
-            return service().getProxyStats().getMetrics();
-        } catch (Exception e) {
-            LOG.error("[{}] Failed to generate metrics", clientAppId(), e);
-            throw new RestException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ProxyTopicStat internalGetStats(TopicName topicName) {
-        validateUserAccess(topicName);
-        ProxyTopicStat stats = getStat(topicName);
-        if (stats == null) {
-            throw new RestException(Status.NOT_FOUND, "Topic does not exist");
-        }
-        return stats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Map<String, ProxyTopicStat> internalGetProxyStats() {
-        validateSuperUserAccess();
-        return getStat();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ProxyTopicStat getStat(TopicName topicName) {
         String topicNameStr = topicName.toString();
-        if (!service().getProducers().containsKey(topicNameStr) && !service().getConsumers().containsKey(topicNameStr)
-                && !service().getReaders().containsKey(topicNameStr)) {
+        if (!service().getProducers().containsKey(topicNameStr) && !service().getConsumers().containsKey(topicNameStr) && !service().getReaders().containsKey(topicNameStr)) {
             LOG.warn("topic doesn't exist {}", topicNameStr);
             throw new RestException(Status.NOT_FOUND, "Topic does not exist");
         }
@@ -71,16 +58,13 @@ public class WebSocketProxyStatsBase extends WebSocketWebResource {
             service().getProducers().get(topicNameStr).forEach(handler -> {
                 ProducerStats stat = new ProducerStats(handler);
                 topicStat.producerStats.add(stat);
-
             });
         }
-
         if (service().getConsumers().containsKey(topicNameStr)) {
             service().getConsumers().get(topicNameStr).forEach(handler -> {
                 topicStat.consumerStats.add(new ConsumerStats(handler));
             });
         }
-
         if (service().getReaders().containsKey(topicNameStr)) {
             service().getReaders().get(topicNameStr).forEach(handler -> {
                 topicStat.consumerStats.add(new ConsumerStats(handler));
@@ -90,25 +74,6 @@ public class WebSocketProxyStatsBase extends WebSocketWebResource {
     }
 
     public Map<String, ProxyTopicStat> getStat() {
-
-        Map<String, ProxyTopicStat> statMap = new HashMap<>();
-
-        service().getProducers().forEach((topicName, handlers) -> {
-            ProxyTopicStat topicStat = statMap.computeIfAbsent(topicName, t -> new ProxyTopicStat());
-            handlers.forEach(handler -> topicStat.producerStats.add(new ProducerStats(handler)));
-            statMap.put(topicName, topicStat);
-        });
-        service().getConsumers().forEach((topicName, handlers) -> {
-            ProxyTopicStat topicStat = statMap.computeIfAbsent(topicName, t -> new ProxyTopicStat());
-            handlers.forEach(handler -> topicStat.consumerStats.add(new ConsumerStats(handler)));
-            statMap.put(topicName, topicStat);
-        });
-        service().getReaders().forEach((topicName, handlers) -> {
-            ProxyTopicStat topicStat = statMap.computeIfAbsent(topicName, t -> new ProxyTopicStat());
-            handlers.forEach(handler -> topicStat.consumerStats.add(new ConsumerStats(handler)));
-            statMap.put(topicName, topicStat);
-        });
-
-        return statMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

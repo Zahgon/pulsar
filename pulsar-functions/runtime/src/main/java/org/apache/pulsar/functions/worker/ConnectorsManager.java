@@ -52,62 +52,53 @@ public class ConnectorsManager implements AutoCloseable {
 
     private static Map<String, Connector> createConnectors(WorkerConfig workerConfig) throws IOException {
         boolean enableClassloading = isEnableClassloading(workerConfig);
-        return ConnectorUtils.searchForConnectors(workerConfig.getConnectorsDirectory(),
-                workerConfig.getNarExtractionDirectory(), enableClassloading);
+        return ConnectorUtils.searchForConnectors(workerConfig.getConnectorsDirectory(), workerConfig.getNarExtractionDirectory(), enableClassloading);
     }
 
     private static boolean isEnableClassloading(WorkerConfig workerConfig) {
-        return workerConfig.getEnableClassloadingOfBuiltinFiles()
-                || ThreadRuntimeFactory.class.getName().equals(workerConfig.getFunctionRuntimeFactoryClassName());
+        return workerConfig.getEnableClassloadingOfBuiltinFiles() || ThreadRuntimeFactory.class.getName().equals(workerConfig.getFunctionRuntimeFactoryClassName());
     }
 
     @VisibleForTesting
     public void addConnector(String connectorType, Connector connector) {
-        connectors.put(connectorType, connector);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Connector getConnector(String connectorType) {
-        return connectors.get(connectorType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ConnectorDefinition getConnectorDefinition(String connectorType) {
-        return connectors.get(connectorType).getConnectorDefinition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<ConnectorDefinition> getConnectorDefinitions() {
-        return connectors.values().stream().map(connector -> connector.getConnectorDefinition())
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Path getSourceArchive(String sourceType) {
-        return connectors.get(sourceType).getArchivePath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<ConfigFieldDefinition> getSourceConfigDefinition(String sourceType) {
-        return connectors.get(sourceType).getSourceConfigFieldDefinitions();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<ConfigFieldDefinition> getSinkConfigDefinition(String sinkType) {
-        return connectors.get(sinkType).getSinkConfigFieldDefinitions();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Path getSinkArchive(String sinkType) {
-        return connectors.get(sinkType).getArchivePath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reloadConnectors(WorkerConfig workerConfig) throws IOException {
-        ReloadConnectorsResult reload = ConnectorUtils.reloadConnectors(
-                this.connectors,
-                workerConfig.getConnectorsDirectory(),
-                workerConfig.getNarExtractionDirectory(),
-                isEnableClassloading(workerConfig));
-        this.connectors = reload.connectors();
-        closeConnectors(reload.connectorsToClose());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        closeConnectors(connectors);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void closeConnectors(Collection<Connector> connectors) {
@@ -124,5 +115,4 @@ public class ConnectorsManager implements AutoCloseable {
         closeConnectors(connectorMap.values());
         connectorMap.clear();
     }
-
 }

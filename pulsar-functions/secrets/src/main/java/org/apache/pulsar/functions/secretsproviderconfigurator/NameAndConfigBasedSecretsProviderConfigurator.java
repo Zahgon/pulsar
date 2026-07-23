@@ -29,20 +29,24 @@ import org.apache.pulsar.functions.proto.Function;
  * to the function instances/containers. This does not do any special kubernetes specific wiring.
  */
 public class NameAndConfigBasedSecretsProviderConfigurator implements SecretsProviderConfigurator {
+
     private String className;
+
     private Map<String, String> config;
+
     public NameAndConfigBasedSecretsProviderConfigurator(String className, Map<String, String> config) {
         this.className = className;
         this.config = config;
     }
+
     @Override
     public String getSecretsProviderClassName(Function.FunctionDetails functionDetails) {
-        return className;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getSecretsProviderConfig(Function.FunctionDetails functionDetails) {
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Kubernetes secrets can be exposed as volume mounts or as environment
@@ -51,20 +55,17 @@ public class NameAndConfigBasedSecretsProviderConfigurator implements SecretsPro
     // attached as secretRef to the environment variables
     // of a pod and kubernetes magically makes the secret pointed to by this combination available as a env variable.
     @Override
-    public void configureKubernetesRuntimeSecretsProvider(V1PodSpec podSpec, String functionsContainerName,
-                                                          Function.FunctionDetails functionDetails) {
-        // noop
+    public void configureKubernetesRuntimeSecretsProvider(V1PodSpec podSpec, String functionsContainerName, Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void configureProcessRuntimeSecretsProvider(ProcessBuilder processBuilder,
-                                                       Function.FunctionDetails functionDetails) {
-        // noop
+    public void configureProcessRuntimeSecretsProvider(ProcessBuilder processBuilder, Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Type getSecretObjectType() {
-        return new TypeToken<Map<String, String>>() {
-        }.getType();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

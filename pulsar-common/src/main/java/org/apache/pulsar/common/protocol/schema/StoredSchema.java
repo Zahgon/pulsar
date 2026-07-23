@@ -26,7 +26,9 @@ import java.util.Objects;
  * Stored schema with version.
  */
 public class StoredSchema {
+
     public final byte[] data;
+
     public final SchemaVersion version;
 
     public StoredSchema(byte[] data, SchemaVersion version) {
@@ -36,30 +38,16 @@ public class StoredSchema {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        StoredSchema that = (StoredSchema) o;
-        return Arrays.equals(data, that.data)
-                && Objects.equals(version, that.version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-
-        int result = Objects.hash(version);
-        result = 31 * result + Arrays.hashCode(data);
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-            .add("data", data)
-            .add("version", version)
-            .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

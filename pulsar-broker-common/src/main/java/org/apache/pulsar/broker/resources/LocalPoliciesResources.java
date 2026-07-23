@@ -37,72 +37,51 @@ public class LocalPoliciesResources extends BaseResources<LocalPolicies> {
         super(localStore, LocalPolicies.class, operationTimeoutSec);
     }
 
-    public CompletableFuture<Void> setLocalPoliciesAsync(NamespaceName ns,
-                                                         Function<LocalPolicies, LocalPolicies> modifyFunction) {
-        return setAsync(joinPath(LOCAL_POLICIES_ROOT, ns.toString()), modifyFunction);
+    public CompletableFuture<Void> setLocalPoliciesAsync(NamespaceName ns, Function<LocalPolicies, LocalPolicies> modifyFunction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Optional<LocalPolicies> getLocalPolicies(NamespaceName ns) throws MetadataStoreException{
-        return get(joinPath(LOCAL_POLICIES_ROOT, ns.toString()));
+    public Optional<LocalPolicies> getLocalPolicies(NamespaceName ns) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<LocalPolicies>> getLocalPoliciesAsync(NamespaceName ns) {
-        return getCache().get(joinPath(LOCAL_POLICIES_ROOT, ns.toString()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void setLocalPoliciesWithCreate(NamespaceName ns, Function<Optional<LocalPolicies>,
-            LocalPolicies> createFunction) throws MetadataStoreException {
-        setWithCreate(joinPath(LOCAL_POLICIES_ROOT, ns.toString()), createFunction);
+    public void setLocalPoliciesWithCreate(NamespaceName ns, Function<Optional<LocalPolicies>, LocalPolicies> createFunction) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> setLocalPoliciesWithCreateAsync(NamespaceName ns, Function<Optional<LocalPolicies>,
-            LocalPolicies> createFunction) {
-        return setWithCreateAsync(joinPath(LOCAL_POLICIES_ROOT, ns.toString()), createFunction);
+    public CompletableFuture<Void> setLocalPoliciesWithCreateAsync(NamespaceName ns, Function<Optional<LocalPolicies>, LocalPolicies> createFunction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> createLocalPoliciesAsync(NamespaceName ns, LocalPolicies policies) {
-        return getCache().create(joinPath(LOCAL_POLICIES_ROOT, ns.toString()), policies);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<CacheGetResult<LocalPolicies>>> getLocalPoliciesWithVersion(NamespaceName ns) {
-        return getCache().getWithStats(joinPath(LOCAL_POLICIES_ROOT, ns.toString()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> setLocalPoliciesWithVersion(NamespaceName ns, LocalPolicies policies,
-                                                               Optional<Long> version) {
-        try {
-            byte[] content = ObjectMapperFactory.getMapper().writer().writeValueAsBytes(policies);
-            return getStore().put(joinPath(LOCAL_POLICIES_ROOT, ns.toString()), content, version)
-                    .thenApply(__ -> null);
-        } catch (JsonProcessingException e) {
-            return FutureUtil.failedFuture(e);
-        }
+    public CompletableFuture<Void> setLocalPoliciesWithVersion(NamespaceName ns, LocalPolicies policies, Optional<Long> version) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void deleteLocalPolicies(NamespaceName ns) throws MetadataStoreException {
-        delete(joinPath(LOCAL_POLICIES_ROOT, ns.toString()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> deleteLocalPoliciesAsync(NamespaceName ns) {
-        return deleteIfExistsAsync(joinPath(LOCAL_POLICIES_ROOT, ns.toString()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> deleteLocalPoliciesTenantAsync(String tenant) {
-        final String localPoliciesPath = joinPath(LOCAL_POLICIES_ROOT, tenant);
-        CompletableFuture<Void> future = new CompletableFuture<Void>();
-        deleteIfExistsAsync(localPoliciesPath).whenComplete((ignore, ex) -> {
-            if (ex != null && ex.getCause().getCause() instanceof KeeperException) {
-                future.complete(null);
-            } else if (ex != null) {
-                future.completeExceptionally(ex);
-            } else {
-                future.complete(null);
-            }
-        });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isLocalPoliciesPath(String path) {
-        return path.startsWith(LOCAL_POLICIES_ROOT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

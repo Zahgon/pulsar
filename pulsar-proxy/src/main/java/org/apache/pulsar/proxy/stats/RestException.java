@@ -30,14 +30,9 @@ import org.apache.pulsar.common.policies.data.ErrorData;
  */
 @SuppressWarnings("serial")
 public class RestException extends WebApplicationException {
-    static String getExceptionData(Throwable t) {
-        StringWriter writer = new StringWriter();
-        writer.append("\n --- An unexpected error occurred in the server ---\n\n");
-        writer.append("Message: ").append(t.getMessage()).append("\n\n");
-        writer.append("Stacktrace:\n\n");
 
-        t.printStackTrace(new PrintWriter(writer));
-        return writer.toString();
+    static String getExceptionData(Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RestException(Response.Status status, String message) {
@@ -51,5 +46,4 @@ public class RestException extends WebApplicationException {
     public RestException(Throwable t) {
         super(Response.status(500).entity(getExceptionData(t)).type(MediaType.TEXT_PLAIN).build());
     }
-
 }

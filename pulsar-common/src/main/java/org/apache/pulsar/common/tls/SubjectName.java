@@ -19,7 +19,6 @@
 /**
  * From Apache HTTP client
  */
-
 package org.apache.pulsar.common.tls;
 
 import lombok.Data;
@@ -28,16 +27,18 @@ import lombok.Data;
 final class SubjectName {
 
     static final int DNS = 2;
+
     static final int IP = 7;
 
     private final String value;
+
     private final int type;
 
     static SubjectName newIP(final String value) {
-        return new SubjectName(value, IP);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static SubjectName newDNS(final String value) {
-        return new SubjectName(value, DNS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

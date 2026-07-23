@@ -27,9 +27,13 @@ import org.apache.bookkeeper.mledger.PositionFactory;
  * Use {@link AckSetStateUtil#createPositionWithAckSet(long, long, long[])} to create instances.
  */
 public class AckSetPositionImpl implements Position, AckSetState {
+
     private final Optional<AckSetState> ackSetStateExtension = Optional.of(this);
+
     protected final long ledgerId;
+
     protected final long entryId;
+
     protected volatile long[] ackSet;
 
     public AckSetPositionImpl(long ledgerId, long entryId, long[] ackSet) {
@@ -39,51 +43,43 @@ public class AckSetPositionImpl implements Position, AckSetState {
     }
 
     public long[] getAckSet() {
-        return ackSet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAckSet(long[] ackSet) {
-        this.ackSet = ackSet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getLedgerId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getEntryId() {
-        return entryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getNext() {
-        if (entryId < 0) {
-            return PositionFactory.create(ledgerId, 0);
-        } else {
-            return PositionFactory.create(ledgerId, entryId + 1);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return ledgerId + ":" + entryId + " (ackSet " + (ackSet == null ? "is null" :
-                "with long[] size of " + ackSet.length) + ")";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return hashCodeForPosition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof Position && compareTo((Position) obj) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> Optional<T> getExtension(Class<T> extensionClass) {
-        if (extensionClass == AckSetState.class) {
-            return (Optional<T>) ackSetStateExtension;
-        }
-        return Position.super.getExtension(extensionClass);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

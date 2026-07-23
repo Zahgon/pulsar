@@ -23,11 +23,7 @@ import org.apache.pulsar.functions.proto.Function;
 
 public final class FunctionAuthUtils {
 
-    public static FunctionAuthData getFunctionAuthData(
-            Optional<Function.FunctionAuthenticationSpec> functionAuthenticationSpec) {
-        return functionAuthenticationSpec
-                .map(authenticationSpec -> FunctionAuthData.builder().data(authenticationSpec.getData().toByteArray())
-                        .build())
-                .orElse(null);
+    public static FunctionAuthData getFunctionAuthData(Optional<Function.FunctionAuthenticationSpec> functionAuthenticationSpec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

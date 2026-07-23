@@ -24,14 +24,14 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ShutdownUtil {
+
     private static final Method log4j2ShutdownMethod;
 
     static {
         // use reflection to find org.apache.logging.log4j.LogManager.shutdown method
         Method shutdownMethod = null;
         try {
-            shutdownMethod = Class.forName("org.apache.logging.log4j.LogManager")
-                    .getMethod("shutdown");
+            shutdownMethod = Class.forName("org.apache.logging.log4j.LogManager").getMethod("shutdown");
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             // ignore when Log4j2 isn't found, log at debug level
             log.debug("Cannot find org.apache.logging.log4j.LogManager.shutdown method", e);
@@ -39,26 +39,12 @@ public class ShutdownUtil {
         log4j2ShutdownMethod = shutdownMethod;
     }
 
-
-    /**
-     * Triggers an immediate forceful shutdown of the current process.
-     *
-     * @param status Termination status. By convention, a nonzero status code indicates abnormal termination.
-     * @see Runtime#halt(int)
-     */
     public static void triggerImmediateForcefulShutdown(int status) {
-        triggerImmediateForcefulShutdown(status, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     public static void triggerImmediateForcefulShutdown(int status, boolean logging) {
-        try {
-            if (status != 0 && logging) {
-                log.warn("Triggering immediate shutdown of current process with status {}", status,
-                        new Exception("Stacktrace for immediate shutdown"));
-            }
-            shutdownLogging();
-        } finally {
-            Runtime.getRuntime().halt(status);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void shutdownLogging() {
@@ -73,12 +59,7 @@ public class ShutdownUtil {
         }
     }
 
-    /**
-     * Triggers an immediate forceful shutdown of the current process using 1 as the status code.
-     *
-     * @see Runtime#halt(int)
-     */
     public static void triggerImmediateForcefulShutdown() {
-        triggerImmediateForcefulShutdown(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

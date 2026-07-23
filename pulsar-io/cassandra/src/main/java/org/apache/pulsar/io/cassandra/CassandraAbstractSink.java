@@ -41,48 +41,26 @@ public abstract class CassandraAbstractSink<K, V> implements Sink<byte[]> {
 
     // ----- Runtime fields
     private Cluster cluster;
+
     private Session session;
+
     CassandraSinkConfig cassandraSinkConfig;
+
     private PreparedStatement statement;
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        cassandraSinkConfig = CassandraSinkConfig.load(config);
-        if (cassandraSinkConfig.getRoots() == null
-                || cassandraSinkConfig.getKeyspace() == null
-                || cassandraSinkConfig.getKeyname() == null
-                || cassandraSinkConfig.getColumnFamily() == null
-                || cassandraSinkConfig.getColumnName() == null) {
-            throw new IllegalArgumentException("Required property not set.");
-        }
-        createClient(cassandraSinkConfig.getRoots());
-        statement = session.prepare("INSERT INTO " + cassandraSinkConfig.getColumnFamily() + " ("
-                + cassandraSinkConfig.getKeyname() + ", " + cassandraSinkConfig.getColumnName() + ") VALUES (?, ?)");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        session.close();
-        cluster.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<byte[]> record) {
-        KeyValue<K, V> keyValue = extractKeyValue(record);
-        BoundStatement bound = statement.bind(keyValue.getKey(), keyValue.getValue());
-        ResultSetFuture future = session.executeAsync(bound);
-        Futures.addCallback(future,
-                new FutureCallback<ResultSet>() {
-                    @Override
-                    public void onSuccess(ResultSet result) {
-                        record.ack();
-                    }
-
-                    @Override
-                    public void onFailure(Throwable t) {
-                        record.fail();
-                    }
-                }, MoreExecutors.directExecutor());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void createClient(String roots) {

@@ -66,11 +66,7 @@ public class SchemasResourceBase extends AdminResource {
     }
 
     protected static long getLongSchemaVersion(SchemaVersion schemaVersion) {
-        if (schemaVersion instanceof LongSchemaVersion) {
-            return ((LongSchemaVersion) schemaVersion).getVersion();
-        } else {
-            return -1L;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String getSchemaId() {
@@ -82,172 +78,74 @@ public class SchemasResourceBase extends AdminResource {
     }
 
     public CompletableFuture<SchemaAndMetadata> getSchemaAsync(boolean authoritative) {
-        return validateOwnershipAndOperationAsync(authoritative, TopicOperation.GET_METADATA)
-                .thenApply(__ -> getSchemaId())
-                .thenCompose(schemaId -> pulsar().getSchemaRegistryService().getSchema(schemaId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<SchemaAndMetadata> getSchemaAsync(boolean authoritative, String version) {
-        return validateOwnershipAndOperationAsync(authoritative, TopicOperation.GET_METADATA)
-                .thenApply(__ -> getSchemaId())
-                .thenCompose(schemaId -> {
-                    ByteBuffer bbVersion = ByteBuffer.allocate(Long.BYTES);
-                    bbVersion.putLong(Long.parseLong(version));
-                    SchemaRegistryService schemaRegistryService = pulsar().getSchemaRegistryService();
-                    SchemaVersion schemaVersion = schemaRegistryService.versionFromBytes(bbVersion.array());
-                    return schemaRegistryService.getSchema(schemaId, schemaVersion);
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<List<SchemaAndMetadata>> getAllSchemasAsync(boolean authoritative) {
-        return validateOwnershipAndOperationAsync(authoritative, TopicOperation.GET_METADATA)
-                .thenCompose(__ -> {
-                    String schemaId = getSchemaId();
-                    return pulsar().getSchemaRegistryService().trimDeletedSchemaAndGetList(schemaId);
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<SchemaMetadata> getSchemaMetadataAsync(boolean authoritative) {
-        String schemaId = getSchemaId();
-        BookkeeperSchemaStorage storage = (BookkeeperSchemaStorage) pulsar().getSchemaStorage();
-        return validateOwnershipAndOperationAsync(authoritative, TopicOperation.GET_METADATA)
-                .thenCompose(__ -> storage.getSchemaMetadata(schemaId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<SchemaVersion> deleteSchemaAsync(boolean authoritative, boolean force) {
-        return validateDestinationAndAdminOperationAsync(authoritative)
-                .thenCompose(__ -> {
-                    String schemaId = getSchemaId();
-                    return pulsar().getSchemaRegistryService()
-                            .deleteSchema(schemaId, defaultIfEmpty(clientAppId(), ""), force);
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<SchemaVersion> postSchemaAsync(PostSchemaPayload payload, boolean authoritative) {
-        return validateOwnershipAndOperationAsync(authoritative, TopicOperation.PRODUCE)
-                .thenCompose(__ -> getSchemaCompatibilityStrategyAsyncWithoutAuth())
-                .thenCompose(schemaCompatibilityStrategy -> {
-                    byte[] data;
-                    if (SchemaType.KEY_VALUE.name().equals(payload.getType())) {
-                        try {
-                            data = DefaultImplementation.getDefaultImplementation()
-                                    .convertKeyValueDataStringToSchemaInfoSchema(payload.getSchema()
-                                            .getBytes(StandardCharsets.UTF_8));
-                        } catch (IOException conversionError) {
-                            throw new RestException(conversionError);
-                        }
-                    } else {
-                        data = payload.getSchema().getBytes(StandardCharsets.UTF_8);
-                    }
-                    return pulsar().getSchemaRegistryService()
-                            .putSchemaIfAbsent(getSchemaId(),
-                                    SchemaData.builder().data(data).isDeleted(false).timestamp(clock.millis())
-                                            .type(SchemaType.valueOf(payload.getType()))
-                                            .user(defaultIfEmpty(clientAppId(), ""))
-                                            .props(payload.getProperties())
-                                            .build(),
-                                    schemaCompatibilityStrategy);
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Pair<Boolean, SchemaCompatibilityStrategy>> testCompatibilityAsync(
-            PostSchemaPayload payload, boolean authoritative) {
-        return validateDestinationAndAdminOperationAsync(authoritative)
-                .thenCompose(__ -> getSchemaCompatibilityStrategyAsync())
-                .thenCompose(strategy -> {
-                    String schemaId = getSchemaId();
-                    final SchemaType schemaType = SchemaType.valueOf(payload.getType());
-                    byte[] data = payload.getSchema().getBytes(StandardCharsets.UTF_8);
-                    if (schemaType.getValue() == SchemaType.KEY_VALUE.getValue()) {
-                        data = SchemaUtils.convertKeyValueDataStringToSchemaInfoSchema(data);
-                    }
-                    return pulsar().getSchemaRegistryService().isCompatible(schemaId,
-                            SchemaData.builder().data(data)
-                                    .isDeleted(false)
-                                    .timestamp(clock.millis()).type(SchemaType.valueOf(payload.getType()))
-                                    .user(defaultIfEmpty(clientAppId(), ""))
-                                    .props(payload.getProperties())
-                                    .build(), strategy)
-                            .thenApply(v -> Pair.of(v, strategy));
-                });
+    public CompletableFuture<Pair<Boolean, SchemaCompatibilityStrategy>> testCompatibilityAsync(PostSchemaPayload payload, boolean authoritative) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Long> getVersionBySchemaAsync(PostSchemaPayload payload, boolean authoritative) {
-        return validateOwnershipAndOperationAsync(authoritative, TopicOperation.GET_METADATA)
-                .thenCompose(__ -> {
-                    String schemaId = getSchemaId();
-                    final SchemaType schemaType = SchemaType.valueOf(payload.getType());
-                    byte[] data = payload.getSchema().getBytes(StandardCharsets.UTF_8);
-                    if (schemaType.getValue() == SchemaType.KEY_VALUE.getValue()) {
-                        data = SchemaUtils.convertKeyValueDataStringToSchemaInfoSchema(data);
-                    }
-                    return pulsar().getSchemaRegistryService()
-                            .findSchemaVersion(schemaId,
-                                    SchemaData.builder().data(data).isDeleted(false).timestamp(clock.millis())
-                                            .type(SchemaType.valueOf(payload.getType()))
-                                            .user(defaultIfEmpty(clientAppId(), ""))
-                                            .props(payload.getProperties()).build());
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected String domain() {
-        return "persistent";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static GetSchemaResponse convertSchemaAndMetadataToGetSchemaResponse(SchemaAndMetadata schemaAndMetadata) {
         try {
             String schemaData;
             if (schemaAndMetadata.schema.getType() == SchemaType.KEY_VALUE) {
-                schemaData = DefaultImplementation.getDefaultImplementation().convertKeyValueSchemaInfoDataToString(
-                        DefaultImplementation.getDefaultImplementation()
-                                .decodeKeyValueSchemaInfo(schemaAndMetadata.schema.toSchemaInfo()));
+                schemaData = DefaultImplementation.getDefaultImplementation().convertKeyValueSchemaInfoDataToString(DefaultImplementation.getDefaultImplementation().decodeKeyValueSchemaInfo(schemaAndMetadata.schema.toSchemaInfo()));
             } else {
                 schemaData = new String(schemaAndMetadata.schema.getData(), StandardCharsets.UTF_8);
             }
-            return GetSchemaResponse.builder().version(getLongSchemaVersion(schemaAndMetadata.version))
-                    .type(schemaAndMetadata.schema.getType()).timestamp(schemaAndMetadata.schema.getTimestamp())
-                    .data(schemaData).properties(schemaAndMetadata.schema.getProps()).build();
+            return GetSchemaResponse.builder().version(getLongSchemaVersion(schemaAndMetadata.version)).type(schemaAndMetadata.schema.getType()).timestamp(schemaAndMetadata.schema.getTimestamp()).data(schemaData).properties(schemaAndMetadata.schema.getProps()).build();
         } catch (IOException conversionError) {
             throw new RuntimeException(conversionError);
         }
     }
 
     protected GetSchemaResponse convertToSchemaResponse(SchemaAndMetadata schema) {
-        if (isNull(schema)) {
-            throw new RestException(Response.Status.NOT_FOUND.getStatusCode(), "Schema not found");
-        } else if (schema.schema.isDeleted()) {
-            throw new RestException(Response.Status.NOT_FOUND.getStatusCode(), "Schema is deleted");
-        }
-        return convertSchemaAndMetadataToGetSchemaResponse(schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected GetAllVersionsSchemaResponse convertToAllVersionsSchemaResponse(List<SchemaAndMetadata> schemas) {
-        if (isNull(schemas)) {
-            throw new RestException(Response.Status.NOT_FOUND.getStatusCode(), "Schemas not found");
-        } else {
-            return GetAllVersionsSchemaResponse.builder()
-                    .getSchemaResponses(schemas.stream()
-                            .map(SchemasResourceBase::convertSchemaAndMetadataToGetSchemaResponse)
-                            .collect(Collectors.toList()))
-                    .build();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> validateDestinationAndAdminOperationAsync(boolean authoritative) {
-        return validateTopicOwnershipAsync(topicName, authoritative)
-                .thenCompose(__ -> validateAdminAccessForTenantAsync(topicName.getTenant()));
+        return validateTopicOwnershipAsync(topicName, authoritative).thenCompose(__ -> validateAdminAccessForTenantAsync(topicName.getTenant()));
     }
 
-    private CompletableFuture<Void> validateOwnershipAndOperationAsync(boolean authoritative,
-                                                                       TopicOperation operation) {
-        return validateTopicOwnershipAsync(topicName, authoritative)
-                .thenCompose(__ -> validateTopicOperationAsync(topicName, operation));
+    private CompletableFuture<Void> validateOwnershipAndOperationAsync(boolean authoritative, TopicOperation operation) {
+        return validateTopicOwnershipAsync(topicName, authoritative).thenCompose(__ -> validateTopicOperationAsync(topicName, operation));
     }
-
 
     protected boolean shouldPrintErrorLog(Throwable ex) {
-        return isNot307And404Exception(ex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(SchemasResourceBase.class);

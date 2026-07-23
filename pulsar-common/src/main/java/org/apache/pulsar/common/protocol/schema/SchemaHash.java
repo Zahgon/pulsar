@@ -34,6 +34,7 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class SchemaHash {
 
     private static final HashFunction hashFunction = Hashing.sha256();
+
     private static final SchemaHash EMPTY_SCHEMA_HASH = new SchemaHash(hashFunction.hashBytes(new byte[0]), null);
 
     private final HashCode hash;
@@ -46,33 +47,27 @@ public class SchemaHash {
     }
 
     public static SchemaHash of(Schema schema) {
-        if (schema == null || schema.getSchemaInfo() == null) {
-            return EMPTY_SCHEMA_HASH;
-        }
-        return ((SchemaInfoImpl) schema.getSchemaInfo()).getSchemaHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchemaHash of(SchemaData schemaData) {
-        return of(schemaData.getData(), schemaData.getType());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchemaHash of(SchemaInfo schemaInfo) {
-        if (schemaInfo == null) {
-            return EMPTY_SCHEMA_HASH;
-        }
-        return ((SchemaInfoImpl) schemaInfo).getSchemaHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchemaHash empty() {
-        return EMPTY_SCHEMA_HASH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Shouldn't call this method frequently, otherwise will bring performance regression
     public static SchemaHash of(byte[] schemaBytes, SchemaType schemaType) {
-        return new SchemaHash(hashFunction.hashBytes(schemaBytes == null ? new byte[0] : schemaBytes), schemaType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public byte[] asBytes() {
-        return hash.asBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

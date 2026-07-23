@@ -34,8 +34,12 @@ import org.apache.pulsar.common.util.FutureUtil;
 public class TransactionBuilderImpl implements TransactionBuilder {
 
     private final PulsarClientImpl client;
+
     private final TransactionCoordinatorClientImpl transactionCoordinatorClient;
-    private long txnTimeout = 60000; // 1 minute
+
+    // 1 minute
+    private long txnTimeout = 60000;
+
     private TimeUnit timeUnit = TimeUnit.MILLISECONDS;
 
     public TransactionBuilderImpl(PulsarClientImpl client, TransactionCoordinatorClientImpl tcClient) {
@@ -45,38 +49,11 @@ public class TransactionBuilderImpl implements TransactionBuilder {
 
     @Override
     public TransactionBuilder withTransactionTimeout(long txnTimeout, TimeUnit timeoutUnit) {
-        this.txnTimeout = txnTimeout;
-        this.timeUnit = timeoutUnit;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Transaction> build() {
-        if (!client.getConfiguration().isEnableTransaction()) {
-            return FutureUtil.failedFuture(
-                    new PulsarClientException.InvalidConfigurationException("Transactions are not enabled"));
-        }
-        // talk to TC to begin a transaction
-        //       the builder is responsible for locating the transaction coordinator (TC)
-        //       and start the transaction to get the transaction id.
-        //       After getting the transaction id, all the operations are handled by the
-        //       `TransactionImpl`
-        CompletableFuture<Transaction> future = new CompletableFuture<>();
-        transactionCoordinatorClient
-                .newTransactionAsync(txnTimeout, timeUnit)
-                .whenComplete((txnID, throwable) -> {
-                    if (throwable != null) {
-                        log.error("New transaction error.", throwable);
-                        future.completeExceptionally(throwable);
-                        return;
-                    }
-                    if (log.isDebugEnabled()) {
-                        log.debug("'newTransaction' command completed successfully for transaction: {}", txnID);
-                    }
-                    TransactionImpl transaction = new TransactionImpl(client, timeUnit.toMillis(txnTimeout),
-                            txnID.getLeastSigBits(), txnID.getMostSigBits());
-                    future.complete(transaction);
-                });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

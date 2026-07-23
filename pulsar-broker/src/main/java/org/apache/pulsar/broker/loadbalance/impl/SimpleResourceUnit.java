@@ -27,6 +27,7 @@ import org.apache.pulsar.broker.loadbalance.ResourceUnit;
 public class SimpleResourceUnit implements ResourceUnit {
 
     private final String resourceId;
+
     private final ResourceDescription resourceDescription;
 
     private final Map<String, Object> properties;
@@ -37,58 +38,49 @@ public class SimpleResourceUnit implements ResourceUnit {
         this.properties = Collections.emptyMap();
     }
 
-    public SimpleResourceUnit(String resourceId, ResourceDescription resourceDescription,
-                              Map<String, Object> properties) {
+    public SimpleResourceUnit(String resourceId, ResourceDescription resourceDescription, Map<String, Object> properties) {
         this.resourceId = resourceId;
         this.resourceDescription = resourceDescription;
         this.properties = properties == null ? Collections.emptyMap() : properties;
     }
 
-
     @Override
     public String getResourceId() {
-        // TODO Auto-generated method stub
-        return resourceId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceDescription getAvailableResource() {
-        // TODO Auto-generated method stub
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean canFit(ResourceDescription resourceDescription) {
-        // TODO Auto-generated method stub
-        return this.resourceDescription.compareTo(resourceDescription) > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getProperty(String key) {
-        return properties.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(ResourceUnit o) {
-        return resourceId.compareTo(o.getResourceId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof SimpleResourceUnit)) {
-            return false;
-        }
-        SimpleResourceUnit other = (SimpleResourceUnit) o;
-        return this.resourceId.equals(other.resourceId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return this.resourceId.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("resourceId", resourceId).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

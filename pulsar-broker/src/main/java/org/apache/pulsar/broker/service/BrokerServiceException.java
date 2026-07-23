@@ -31,6 +31,7 @@ import org.apache.pulsar.transaction.coordinator.exceptions.CoordinatorException
  */
 @SuppressWarnings("serial")
 public class BrokerServiceException extends Exception {
+
     public BrokerServiceException(String msg) {
         super(msg);
     }
@@ -44,24 +45,28 @@ public class BrokerServiceException extends Exception {
     }
 
     public static class ConsumerBusyException extends BrokerServiceException {
+
         public ConsumerBusyException(String msg) {
             super(msg);
         }
     }
 
     public static class ProducerBusyException extends BrokerServiceException {
+
         public ProducerBusyException(String msg) {
             super(msg);
         }
     }
 
     public static class ProducerFencedException extends BrokerServiceException {
+
         public ProducerFencedException(String msg) {
             super(msg);
         }
     }
 
     public static class ServiceUnitNotReadyException extends BrokerServiceException {
+
         public ServiceUnitNotReadyException(String msg) {
             super(msg);
         }
@@ -72,6 +77,7 @@ public class BrokerServiceException extends Exception {
     }
 
     public static class TopicClosedException extends BrokerServiceException {
+
         public TopicClosedException(Throwable t) {
             super(t);
         }
@@ -79,12 +85,14 @@ public class BrokerServiceException extends Exception {
 
     @Deprecated
     public static class AddEntryMetadataException extends BrokerServiceException {
+
         public AddEntryMetadataException(Throwable t) {
             super(t);
         }
     }
 
     public static class PersistenceException extends BrokerServiceException {
+
         public PersistenceException(Throwable t) {
             super(t);
         }
@@ -95,6 +103,7 @@ public class BrokerServiceException extends Exception {
     }
 
     public static class TopicTerminatedException extends BrokerServiceException {
+
         public TopicTerminatedException(String msg) {
             super(msg);
         }
@@ -105,6 +114,7 @@ public class BrokerServiceException extends Exception {
     }
 
     public static class TopicMigratedException extends BrokerServiceException {
+
         public TopicMigratedException(String msg) {
             super(msg);
         }
@@ -115,6 +125,7 @@ public class BrokerServiceException extends Exception {
     }
 
     public static class ServerMetadataException extends BrokerServiceException {
+
         public ServerMetadataException(Throwable t) {
             super(t);
         }
@@ -125,24 +136,28 @@ public class BrokerServiceException extends Exception {
     }
 
     public static class NamingException extends BrokerServiceException {
+
         public NamingException(String msg) {
             super(msg);
         }
     }
 
     public static class TopicFencedException extends BrokerServiceException {
+
         public TopicFencedException(String msg) {
             super(msg);
         }
     }
 
     public static class SubscriptionFencedException extends BrokerServiceException {
+
         public SubscriptionFencedException(String msg) {
             super(msg);
         }
     }
 
     public static class TopicBusyException extends BrokerServiceException {
+
         public TopicBusyException(String msg) {
             super(msg);
         }
@@ -153,78 +168,91 @@ public class BrokerServiceException extends Exception {
     }
 
     public static class TopicNotFoundException extends BrokerServiceException {
+
         public TopicNotFoundException(String msg) {
             super(msg);
         }
     }
 
     public static class SubscriptionNotFoundException extends BrokerServiceException {
+
         public SubscriptionNotFoundException(String msg) {
             super(msg);
         }
     }
 
     public static class UnsupportedSubscriptionException extends BrokerServiceException {
+
         public UnsupportedSubscriptionException(String msg) {
             super(msg);
         }
     }
 
     public static class SubscriptionConflictUnloadException extends BrokerServiceException {
+
         public SubscriptionConflictUnloadException(String msg) {
             super(msg);
         }
     }
 
     public static class SubscriptionBusyException extends BrokerServiceException {
+
         public SubscriptionBusyException(String msg) {
             super(msg);
         }
     }
 
     public static class NotAllowedException extends BrokerServiceException {
+
         public NotAllowedException(String msg) {
             super(msg);
         }
     }
 
     public static class SubscriptionInvalidCursorPosition extends BrokerServiceException {
+
         public SubscriptionInvalidCursorPosition(String msg) {
             super(msg);
         }
     }
 
     public static class UnsupportedVersionException extends BrokerServiceException {
+
         public UnsupportedVersionException(String msg) {
             super(msg);
         }
     }
 
     public static class TooManyRequestsException extends BrokerServiceException {
+
         public TooManyRequestsException(String msg) {
             super(msg);
         }
     }
 
     public static class AlreadyRunningException extends BrokerServiceException {
+
         public AlreadyRunningException(String msg) {
             super(msg);
         }
     }
 
     public static class ConsumerAssignException extends BrokerServiceException {
+
         public ConsumerAssignException(String msg) {
             super(msg);
         }
     }
 
     public static class ConnectionClosedException extends BrokerServiceException {
+
         public ConnectionClosedException(String msg) {
             super(msg);
         }
     }
 
     public static class TopicBacklogQuotaExceededException extends BrokerServiceException {
+
         @Getter
         private final BacklogQuota.RetentionPolicy retentionPolicy;
 
@@ -235,7 +263,7 @@ public class BrokerServiceException extends Exception {
     }
 
     public static org.apache.pulsar.common.api.proto.ServerError getClientErrorCode(Throwable t) {
-        return getClientErrorCode(t, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static ServerError getClientErrorCode(Throwable t, boolean checkCauseIfUnknown) {
@@ -257,15 +285,13 @@ public class BrokerServiceException extends Exception {
             return ServerError.TooManyRequests;
         } else if (t instanceof TopicTerminatedException) {
             return ServerError.TopicTerminatedError;
-        } else if (t instanceof ServiceUnitNotReadyException || t instanceof TopicFencedException
-                || t instanceof SubscriptionFencedException) {
+        } else if (t instanceof ServiceUnitNotReadyException || t instanceof TopicFencedException || t instanceof SubscriptionFencedException) {
             return ServerError.ServiceNotReady;
         } else if (t instanceof TopicNotFoundException) {
             return ServerError.TopicNotFound;
         } else if (t instanceof SubscriptionNotFoundException) {
             return ServerError.SubscriptionNotFound;
-        } else if (t instanceof IncompatibleSchemaException
-            || t instanceof InvalidSchemaDataException) {
+        } else if (t instanceof IncompatibleSchemaException || t instanceof InvalidSchemaDataException) {
             // for backward compatible with old clients, invalid schema data
             // is treated as "incompatible schema".
             return ServerError.IncompatibleSchema;

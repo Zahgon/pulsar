@@ -42,15 +42,16 @@ import org.slf4j.LoggerFactory;
 public abstract class AbstractMultiVersionReader<T> implements SchemaReader<T> {
 
     protected final SchemaReader<T> providerSchemaReader;
+
     protected SchemaInfoProvider schemaInfoProvider;
 
-    LoadingCache<BytesSchemaVersion, SchemaReader<T>> readerCache = CacheBuilder.newBuilder().maximumSize(100000)
-            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<BytesSchemaVersion, SchemaReader<T>>() {
-                @Override
-                public SchemaReader<T> load(BytesSchemaVersion schemaVersion) {
-                    return loadReader(schemaVersion);
-                }
-            });
+    LoadingCache<BytesSchemaVersion, SchemaReader<T>> readerCache = CacheBuilder.newBuilder().maximumSize(100000).expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<BytesSchemaVersion, SchemaReader<T>>() {
+
+        @Override
+        public SchemaReader<T> load(BytesSchemaVersion schemaVersion) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    });
 
     public AbstractMultiVersionReader(SchemaReader<T> providerSchemaReader) {
         this.providerSchemaReader = providerSchemaReader;
@@ -58,48 +59,31 @@ public abstract class AbstractMultiVersionReader<T> implements SchemaReader<T> {
 
     @Override
     public T read(byte[] bytes, int offset, int length) {
-        return providerSchemaReader.read(bytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T read(InputStream inputStream) {
-        return providerSchemaReader.read(inputStream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T read(InputStream inputStream, byte[] schemaVersion) {
-        try {
-            return schemaVersion == null ? read(inputStream) :
-                    getSchemaReader(schemaVersion).read(inputStream);
-        } catch (ExecutionException e) {
-            LOG.error("Can't get generic schema for topic {} schema version {}",
-                    schemaInfoProvider.getTopicName(), Hex.encodeHexString(schemaVersion), e);
-            throw new RuntimeException("Can't get generic schema for topic " + schemaInfoProvider.getTopicName());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SchemaReader<T> getSchemaReader(byte[] schemaVersion) throws ExecutionException {
-        return readerCache.get(BytesSchemaVersion.of(schemaVersion));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T read(byte[] bytes, byte[] schemaVersion) {
-        try {
-            return schemaVersion == null ? read(bytes) :
-                    getSchemaReader(schemaVersion).read(bytes);
-        } catch (ExecutionException | AvroTypeException e) {
-            if (e instanceof AvroTypeException) {
-                throw new SchemaSerializationException(e);
-            }
-            LOG.error("Can't get generic schema for topic {} schema version {}",
-                    schemaInfoProvider.getTopicName(), Hex.encodeHexString(schemaVersion), e);
-            throw new RuntimeException("Can't get generic schema for topic " + schemaInfoProvider.getTopicName());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setSchemaInfoProvider(SchemaInfoProvider schemaInfoProvider) {
-        this.schemaInfoProvider = schemaInfoProvider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -110,24 +94,8 @@ public abstract class AbstractMultiVersionReader<T> implements SchemaReader<T> {
      */
     protected abstract SchemaReader<T> loadReader(BytesSchemaVersion schemaVersion);
 
-    /**
-     * TODO: think about how to make this async.
-     */
     protected SchemaInfo getSchemaInfoByVersion(byte[] schemaVersion) {
-        try {
-            return schemaInfoProvider.getSchemaByVersion(schemaVersion).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new SerializationException(
-                    "Interrupted at fetching schema info for " + SchemaUtils.getStringSchemaVersion(schemaVersion),
-                    e
-            );
-        } catch (ExecutionException e) {
-            throw new SerializationException(
-                    "Failed at fetching schema info for " + SchemaUtils.getStringSchemaVersion(schemaVersion),
-                    e.getCause()
-            );
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static final Logger LOG = LoggerFactory.getLogger(AbstractMultiVersionReader.class);

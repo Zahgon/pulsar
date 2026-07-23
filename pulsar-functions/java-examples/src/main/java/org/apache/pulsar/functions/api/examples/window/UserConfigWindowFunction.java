@@ -27,8 +27,9 @@ import org.apache.pulsar.functions.api.WindowFunction;
  * An example demonstrate retrieving user config value from Context.
  */
 public class UserConfigWindowFunction implements WindowFunction<String, String> {
+
     @Override
     public String process(Collection<Record<String>> input, WindowContext context) throws Exception {
-        return (String) context.getUserConfigValue("WhatToWrite").orElse("Not a nice way");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

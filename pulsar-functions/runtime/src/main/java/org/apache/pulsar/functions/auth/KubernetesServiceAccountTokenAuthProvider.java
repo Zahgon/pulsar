@@ -61,148 +61,80 @@ import org.eclipse.jetty.util.StringUtil;
 public class KubernetesServiceAccountTokenAuthProvider implements KubernetesFunctionAuthProvider {
 
     private static final String BROKER_CLIENT_TRUST_CERTS_SECRET_NAME = "brokerClientTrustCertsSecretName";
+
     private static final String SERVICE_ACCOUNT_TOKEN_EXPIRATION_SECONDS = "serviceAccountTokenExpirationSeconds";
+
     private static final String SERVICE_ACCOUNT_TOKEN_AUDIENCE = "serviceAccountTokenAudience";
 
     private static final String SERVICE_ACCOUNT_VOLUME_NAME = "service-account-token";
+
     private static final String TRUST_CERT_VOLUME_NAME = "ca-cert";
+
     private static final String DEFAULT_MOUNT_DIR = "/etc/auth";
+
     private static final String FUNCTION_AUTH_TOKEN = "token";
+
     private static final String FUNCTION_CA_CERT = "ca.crt";
+
     private static final String DEFAULT_CERT_PATH = DEFAULT_MOUNT_DIR + "/" + FUNCTION_CA_CERT;
+
     private String brokerTrustCertsSecretName;
+
     private long serviceAccountTokenExpirationSeconds;
+
     private String serviceAccountTokenAudience;
 
     @Override
-    public void initialize(CoreV1Api coreClient, byte[] caBytes,
-                           java.util.function.Function<Function.FunctionDetails, String> namespaceCustomizerFunc,
-                           Map<String, Object> config) {
-        setNamespaceProviderFunc(namespaceCustomizerFunc);
-        Object certSecretName = config.get(BROKER_CLIENT_TRUST_CERTS_SECRET_NAME);
-        if (certSecretName instanceof String) {
-            brokerTrustCertsSecretName = (String) certSecretName;
-        } else if (certSecretName != null) {
-            // Throw exception because user set this configuration, but it isn't valid.
-            throw new IllegalArgumentException("Invalid value for " + BROKER_CLIENT_TRUST_CERTS_SECRET_NAME
-                    + ". Expected a string.");
-        }
-        Object tokenExpirationSeconds = config.get(SERVICE_ACCOUNT_TOKEN_EXPIRATION_SECONDS);
-        if (tokenExpirationSeconds instanceof Long) {
-            serviceAccountTokenExpirationSeconds = (Long) tokenExpirationSeconds;
-        } else if (tokenExpirationSeconds instanceof String) {
-            try {
-                serviceAccountTokenExpirationSeconds = Long.parseLong((String) tokenExpirationSeconds);
-            } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Invalid value for " + SERVICE_ACCOUNT_TOKEN_EXPIRATION_SECONDS
-                        + ". Expected a long.");
-            }
-        } else if (tokenExpirationSeconds != null) {
-            // Throw exception because user set this configuration, but it isn't valid.
-            throw new IllegalArgumentException("Invalid value for " + SERVICE_ACCOUNT_TOKEN_EXPIRATION_SECONDS
-                    + ". Expected a long.");
-        }
-        Object tokenAudience = config.get(SERVICE_ACCOUNT_TOKEN_AUDIENCE);
-        if (tokenAudience instanceof String) {
-            serviceAccountTokenAudience = (String) tokenAudience;
-        } else if (tokenAudience != null) {
-            throw new IllegalArgumentException("Invalid value for " + SERVICE_ACCOUNT_TOKEN_AUDIENCE
-                    + ". Expected a string.");
-        }
+    public void initialize(CoreV1Api coreClient, byte[] caBytes, java.util.function.Function<Function.FunctionDetails, String> namespaceCustomizerFunc, Map<String, Object> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void configureAuthenticationConfig(AuthenticationConfig authConfig,
-                                              Optional<FunctionAuthData> functionAuthData) {
-        authConfig.setClientAuthenticationPlugin(AuthenticationToken.class.getName());
-        authConfig.setClientAuthenticationParameters(Paths.get(DEFAULT_MOUNT_DIR, FUNCTION_AUTH_TOKEN)
-                .toUri().toString());
-        if (StringUtil.isNotBlank(brokerTrustCertsSecretName)) {
-            authConfig.setTlsTrustCertsFilePath(DEFAULT_CERT_PATH);
-        }
+    public void configureAuthenticationConfig(AuthenticationConfig authConfig, Optional<FunctionAuthData> functionAuthData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * No need to cache anything. Kubernetes generates the token used for authentication.
-     */
     @Override
-    public Optional<FunctionAuthData> cacheAuthData(Function.FunctionDetails funcDetails,
-                                                    AuthenticationDataSource authenticationDataSource)
-            throws Exception {
-        return Optional.empty();
+    public Optional<FunctionAuthData> cacheAuthData(Function.FunctionDetails funcDetails, AuthenticationDataSource authenticationDataSource) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * No need to update anything. Kubernetes updates the token used for authentication.
-     */
     @Override
-    public Optional<FunctionAuthData> updateAuthData(Function.FunctionDetails funcDetails,
-                                                     Optional<FunctionAuthData> existingFunctionAuthData,
-                                                     AuthenticationDataSource authenticationDataSource)
-            throws Exception {
-        return Optional.empty();
+    public Optional<FunctionAuthData> updateAuthData(Function.FunctionDetails funcDetails, Optional<FunctionAuthData> existingFunctionAuthData, AuthenticationDataSource authenticationDataSource) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * No need to clean up anything. Kubernetes cleans up the secret when the pod is deleted.
-     */
     @Override
-    public void cleanUpAuthData(Function.FunctionDetails funcDetails, Optional<FunctionAuthData> functionAuthData)
-            throws Exception {
-
+    public void cleanUpAuthData(Function.FunctionDetails funcDetails, Optional<FunctionAuthData> functionAuthData) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(CoreV1Api coreClient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configureAuthDataStatefulSet(V1StatefulSet statefulSet, Optional<FunctionAuthData> functionAuthData) {
-        V1PodSpec podSpec = statefulSet.getSpec().getTemplate().getSpec();
-        // configure pod mount secret with auth token
-        if (StringUtil.isNotBlank(brokerTrustCertsSecretName)) {
-            podSpec.addVolumesItem(createTrustCertVolume());
-        }
-        podSpec.addVolumesItem(createServiceAccountVolume());
-        podSpec.getContainers().forEach(this::addVolumeMountsToContainer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private V1Volume createServiceAccountVolume() {
         V1ProjectedVolumeSource projectedVolumeSource = new V1ProjectedVolumeSource();
         V1VolumeProjection volumeProjection = new V1VolumeProjection();
-        volumeProjection.serviceAccountToken(
-                new V1ServiceAccountTokenProjection()
-                        .audience(serviceAccountTokenAudience)
-                        .expirationSeconds(serviceAccountTokenExpirationSeconds)
-                        .path(FUNCTION_AUTH_TOKEN));
+        volumeProjection.serviceAccountToken(new V1ServiceAccountTokenProjection().audience(serviceAccountTokenAudience).expirationSeconds(serviceAccountTokenExpirationSeconds).path(FUNCTION_AUTH_TOKEN));
         projectedVolumeSource.addSourcesItem(volumeProjection);
-        return new V1Volume()
-                .name(SERVICE_ACCOUNT_VOLUME_NAME)
-                .projected(projectedVolumeSource);
+        return new V1Volume().name(SERVICE_ACCOUNT_VOLUME_NAME).projected(projectedVolumeSource);
     }
 
     private V1Volume createTrustCertVolume() {
-        return new V1Volume()
-                .name(TRUST_CERT_VOLUME_NAME)
-                .secret(new V1SecretVolumeSource()
-                        .secretName(brokerTrustCertsSecretName)
-                        .addItemsItem(new V1KeyToPath()
-                                .key(FUNCTION_CA_CERT)
-                                .path(FUNCTION_CA_CERT)));
+        return new V1Volume().name(TRUST_CERT_VOLUME_NAME).secret(new V1SecretVolumeSource().secretName(brokerTrustCertsSecretName).addItemsItem(new V1KeyToPath().key(FUNCTION_CA_CERT).path(FUNCTION_CA_CERT)));
     }
 
     private void addVolumeMountsToContainer(V1Container container) {
-        container.addVolumeMountsItem(
-                new V1VolumeMount()
-                        .name(SERVICE_ACCOUNT_VOLUME_NAME)
-                        .mountPath(DEFAULT_MOUNT_DIR)
-                        .readOnly(true));
+        container.addVolumeMountsItem(new V1VolumeMount().name(SERVICE_ACCOUNT_VOLUME_NAME).mountPath(DEFAULT_MOUNT_DIR).readOnly(true));
         if (StringUtil.isNotBlank(brokerTrustCertsSecretName)) {
-            container.addVolumeMountsItem(
-                    new V1VolumeMount()
-                            .name(TRUST_CERT_VOLUME_NAME)
-                            .mountPath(DEFAULT_MOUNT_DIR)
-                            .readOnly(true));
+            container.addVolumeMountsItem(new V1VolumeMount().name(TRUST_CERT_VOLUME_NAME).mountPath(DEFAULT_MOUNT_DIR).readOnly(true));
         }
     }
 }

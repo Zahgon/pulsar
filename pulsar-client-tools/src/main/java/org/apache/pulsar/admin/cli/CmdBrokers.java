@@ -29,12 +29,13 @@ public class CmdBrokers extends CmdBase {
 
     @Command(description = "List active brokers of the cluster")
     private class List extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
         @Override
         void run() throws Exception {
-            print(getAdmin().brokers().getActiveBrokers(cluster));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -43,45 +44,49 @@ public class CmdBrokers extends CmdBase {
 
         @Override
         void run() throws Exception {
-            print(getAdmin().brokers().getLeaderBroker());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "List namespaces owned by the broker")
     private class Namespaces extends CliCommand {
+
         @Parameters(description = "cluster-name", arity = "1")
         private String cluster;
 
-        @Option(names = {"-u", "--url"}, description = "broker-url", required = true)
+        @Option(names = { "-u", "--url" }, description = "broker-url", required = true)
         private String brokerUrl;
 
         @Override
         void run() throws Exception {
-            print(getAdmin().brokers().getOwnedNamespaces(cluster, brokerUrl));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Update dynamic-serviceConfiguration of broker")
     private class UpdateConfigurationCmd extends CliCommand {
-        @Option(names = {"-c", "--config"}, description = "service-configuration name", required = true)
+
+        @Option(names = { "-c", "--config" }, description = "service-configuration name", required = true)
         private String configName;
-        @Option(names = {"-v", "--value"}, description = "service-configuration value", required = true)
+
+        @Option(names = { "-v", "--value" }, description = "service-configuration value", required = true)
         private String configValue;
 
         @Override
         void run() throws Exception {
-            getAdmin().brokers().updateDynamicConfiguration(configName, configValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Delete dynamic-serviceConfiguration of broker")
     private class DeleteConfigurationCmd extends CliCommand {
-        @Option(names = {"-c", "--config"}, description = "service-configuration name", required = true)
+
+        @Option(names = { "-c", "--config" }, description = "service-configuration name", required = true)
         private String configName;
 
         @Override
         void run() throws Exception {
-            getAdmin().brokers().deleteDynamicConfiguration(configName);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -90,7 +95,7 @@ public class CmdBrokers extends CmdBase {
 
         @Override
         void run() throws Exception {
-            print(getAdmin().brokers().getAllDynamicConfigurations());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -99,7 +104,7 @@ public class CmdBrokers extends CmdBase {
 
         @Override
         void run() throws Exception {
-            print(getAdmin().brokers().getDynamicConfigurationNames());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -108,7 +113,7 @@ public class CmdBrokers extends CmdBase {
 
         @Override
         void run() throws Exception {
-            print(getAdmin().brokers().getRuntimeConfigurations());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -117,9 +122,8 @@ public class CmdBrokers extends CmdBase {
 
         @Override
         void run() throws Exception {
-            print(getAdmin().brokers().getInternalConfigurationData());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     @Command(description = "Run a health check against the broker")
@@ -127,29 +131,23 @@ public class CmdBrokers extends CmdBase {
 
         @Override
         void run() throws Exception {
-            getAdmin().brokers().healthcheck();
-            System.out.println("ok");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     @Command(description = "Shutdown broker gracefully.")
     private class ShutDownBrokerGracefully extends CliCommand {
 
-        @Option(names = {"--max-concurrent-unload-per-sec", "-m"},
-                description = "Max concurrent unload per second, "
-                        + "if the value absent(value=0) means no concurrent limitation")
+        @Option(names = { "--max-concurrent-unload-per-sec", "-m" }, description = "Max concurrent unload per second, " + "if the value absent(value=0) means no concurrent limitation")
         private int maxConcurrentUnloadPerSec;
 
-        @Option(names = {"--forced-terminate-topic", "-f"}, description = "Force terminate all topics on Broker")
+        @Option(names = { "--forced-terminate-topic", "-f" }, description = "Force terminate all topics on Broker")
         private boolean forcedTerminateTopic;
 
         @Override
         void run() throws Exception {
-            sync(() -> getAdmin().brokers().shutDownBrokerGracefully(maxConcurrentUnloadPerSec, forcedTerminateTopic));
-            System.out.println("Successfully shutdown broker gracefully");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     @Command(description = "Manually trigger backlogQuotaCheck")
@@ -157,10 +155,8 @@ public class CmdBrokers extends CmdBase {
 
         @Override
         void run() throws Exception {
-            getAdmin().brokers().backlogQuotaCheckAsync();
-            System.out.println("ok");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     @Command(description = "Get the version of the currently connected broker")
@@ -168,7 +164,7 @@ public class CmdBrokers extends CmdBase {
 
         @Override
         void run() throws Exception {
-            System.out.println(getAdmin().brokers().getVersion());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

@@ -44,126 +44,53 @@ public class PulsarLedgerManagerFactory implements LedgerManagerFactory {
     private static final int CUR_VERSION = 1;
 
     private AbstractConfiguration conf;
+
     private MetadataStoreExtended store;
+
     private String ledgerRootPath;
 
     @Override
-    public LedgerManagerFactory initialize(AbstractConfiguration conf, LayoutManager layoutManager,
-                                           int factoryVersion) throws IOException {
-
-        checkArgument(layoutManager instanceof PulsarLayoutManager);
-
-        PulsarLayoutManager pulsarLayoutManager = (PulsarLayoutManager) layoutManager;
-
-        if (CUR_VERSION != factoryVersion) {
-            throw new IOException("Incompatible layout version found : " + factoryVersion);
-        }
-        this.conf = conf;
-        this.store = pulsarLayoutManager.getStore();
-        this.ledgerRootPath = pulsarLayoutManager.getLedgersRootPath();
-        return this;
+    public LedgerManagerFactory initialize(AbstractConfiguration conf, LayoutManager layoutManager, int factoryVersion) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        // since metadata store instance is passed from outside
-        // we don't need to close it here
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getCurrentVersion() {
-        return CUR_VERSION;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public LedgerIdGenerator newLedgerIdGenerator() {
-        return new PulsarLedgerIdGenerator(store, ledgerRootPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerManager newLedgerManager() {
-        return new PulsarLedgerManager(store, ledgerRootPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public LedgerUnderreplicationManager newLedgerUnderreplicationManager()
-            throws ReplicationException.CompatibilityException {
-        return new PulsarLedgerUnderreplicationManager(conf, store, ledgerRootPath);
+    public LedgerUnderreplicationManager newLedgerUnderreplicationManager() throws ReplicationException.CompatibilityException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerAuditorManager newLedgerAuditorManager() throws IOException, InterruptedException {
-        return new PulsarLedgerAuditorManager(store, ledgerRootPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void format(AbstractConfiguration<?> abstractConfiguration, LayoutManager layoutManager)
-            throws InterruptedException, IOException {
-        // TODO: format
+    public void format(AbstractConfiguration<?> abstractConfiguration, LayoutManager layoutManager) throws InterruptedException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean validateAndNukeExistingCluster(AbstractConfiguration<?> conf,
-                                                  LayoutManager layoutManager)
-            throws InterruptedException, IOException {
-        @Cleanup
-        PulsarLedgerManager ledgerManager = new PulsarLedgerManager(store, ledgerRootPath);
-
-        /*
-         * before proceeding with nuking existing cluster, make sure there
-         * are no unexpected nodes under ledgersRootPath
-         */
-        final List<String> ledgersRootPathChildrenList;
-        try {
-            ledgersRootPathChildrenList = store.getChildren(ledgerRootPath)
-                    .get(BLOCKING_CALL_TIMEOUT, TimeUnit.MILLISECONDS);
-        } catch (ExecutionException | TimeoutException e) {
-            throw new IOException(e);
-        }
-        for (String ledgersRootPathChildren : ledgersRootPathChildrenList) {
-            if ((!AbstractZkLedgerManager.isSpecialZnode(ledgersRootPathChildren))
-                    && (!ledgerManager.isLedgerParentNode(ledgersRootPathChildren))) {
-                log.error("Found unexpected node : {} under ledgersRootPath : {} so exiting nuke operation",
-                        ledgersRootPathChildren, ledgerRootPath);
-                return false;
-            }
-        }
-
-        // formatting ledgermanager deletes ledger znodes
-        format(conf, layoutManager);
-
-        // now delete all the special nodes recursively
-        final List<String> ledgersRootPathChildren;
-        try {
-            ledgersRootPathChildren = store.getChildren(ledgerRootPath)
-                    .get(BLOCKING_CALL_TIMEOUT, TimeUnit.MILLISECONDS);
-        } catch (ExecutionException | TimeoutException e) {
-            throw new IOException(e);
-        }
-        for (String ledgersRootPathChild :ledgersRootPathChildren) {
-            if (AbstractZkLedgerManager.isSpecialZnode(ledgersRootPathChild)) {
-                try {
-                    store.deleteRecursive(ledgerRootPath + "/" + ledgersRootPathChild)
-                            .get(BLOCKING_CALL_TIMEOUT, TimeUnit.MILLISECONDS);
-                } catch (ExecutionException | TimeoutException e) {
-                    throw new IOException(e);
-                }
-            } else {
-                log.error("Found unexpected node : {} under ledgersRootPath : {} so exiting nuke operation",
-                        ledgersRootPathChild, ledgerRootPath);
-                return false;
-            }
-        }
-
-        // finally deleting the ledgers rootpath
-        try {
-            store.deleteRecursive(ledgerRootPath).get(BLOCKING_CALL_TIMEOUT, TimeUnit.MILLISECONDS);
-        } catch (ExecutionException | TimeoutException e) {
-            throw new IOException(e);
-        }
-
-        log.info("Successfully nuked existing cluster");
-        return true;
+    public boolean validateAndNukeExistingCluster(AbstractConfiguration<?> conf, LayoutManager layoutManager) throws InterruptedException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

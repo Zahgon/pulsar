@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.qos;
 
 import java.util.function.LongSupplier;
@@ -26,16 +25,16 @@ import java.util.function.LongSupplier;
  * The rate and capacity of the token bucket can change over time based on the rate function and capacity factor.
  */
 public class DynamicRateAsyncTokenBucket extends AsyncTokenBucket {
+
     private final LongSupplier rateFunction;
+
     private final LongSupplier ratePeriodNanosFunction;
+
     private final double capacityFactor;
 
     private final double targetFillFactorAfterThrottling;
 
-    protected DynamicRateAsyncTokenBucket(double capacityFactor, LongSupplier rateFunction,
-                                          MonotonicClock clockSource, long addTokensResolutionNanos,
-                                          LongSupplier ratePeriodNanosFunction, double initialTokensFactor,
-                                          double targetFillFactorAfterThrottling) {
+    protected DynamicRateAsyncTokenBucket(double capacityFactor, LongSupplier rateFunction, MonotonicClock clockSource, long addTokensResolutionNanos, LongSupplier ratePeriodNanosFunction, double initialTokensFactor, double targetFillFactorAfterThrottling) {
         super(clockSource, addTokensResolutionNanos);
         this.capacityFactor = capacityFactor;
         this.rateFunction = rateFunction;
@@ -47,26 +46,26 @@ public class DynamicRateAsyncTokenBucket extends AsyncTokenBucket {
 
     @Override
     protected long getRatePeriodNanos() {
-        return ratePeriodNanosFunction.getAsLong();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected long getTargetAmountOfTokensAfterThrottling() {
-        return (long) (getRate() * targetFillFactorAfterThrottling);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCapacity() {
-        return capacityFactor == 1.0d ? getRate() : (long) (getRate() * capacityFactor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getRate() {
-        return rateFunction.getAsLong();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected long getNanosForOneToken() {
-        return getRatePeriodNanos() / getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -32,6 +32,7 @@ import org.apache.distributedlog.exceptions.EndOfStreamException;
 class DLInputStream {
 
     private final DistributedLogManager distributedLogManager;
+
     private final AsyncLogReader reader;
 
     private DLInputStream(DistributedLogManager distributedLogManager, AsyncLogReader reader) {
@@ -40,20 +41,11 @@ class DLInputStream {
     }
 
     static CompletableFuture<DLInputStream> openReaderAsync(DistributedLogManager distributedLogManager) {
-        return distributedLogManager.openAsyncLogReader(DLSN.InitialDLSN)
-            .thenApply(r -> new DLInputStream(distributedLogManager, r));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read data to output stream.
-     *
-     * @param outputStream the data write to
-     * @return
-     */
     CompletableFuture<DLInputStream> readAsync(OutputStream outputStream) {
-        CompletableFuture<Void> outputFuture = new CompletableFuture<>();
-        read(outputStream, outputFuture, 10);
-        return outputFuture.thenApply(ignore -> this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -65,28 +57,26 @@ class DLInputStream {
      * @param num how many entries read in one time
      */
     private void read(OutputStream outputStream, CompletableFuture<Void> readFuture, int num) {
-        reader.readBulk(num)
-            .whenComplete((logRecordWithDLSNS, throwable) -> {
-                if (null != throwable) {
-                    if (throwable instanceof EndOfStreamException) {
-                        readFuture.complete(null);
-                    } else {
-                        readFuture.completeExceptionally(throwable);
-                    }
-                    return;
+        reader.readBulk(num).whenComplete((logRecordWithDLSNS, throwable) -> {
+            if (null != throwable) {
+                if (throwable instanceof EndOfStreamException) {
+                    readFuture.complete(null);
+                } else {
+                    readFuture.completeExceptionally(throwable);
                 }
-                CompletableFuture.runAsync(() -> logRecordWithDLSNS.forEach(logRecord -> {
-                    try {
-                        outputStream.write(logRecord.getPayload());
-                    } catch (IOException e) {
-                        readFuture.completeExceptionally(e);
-                    }
-                })).thenRun(() -> read(outputStream, readFuture, num));
-            });
+                return;
+            }
+            CompletableFuture.runAsync(() -> logRecordWithDLSNS.forEach(logRecord -> {
+                try {
+                    outputStream.write(logRecord.getPayload());
+                } catch (IOException e) {
+                    readFuture.completeExceptionally(e);
+                }
+            })).thenRun(() -> read(outputStream, readFuture, num));
+        });
     }
 
     CompletableFuture<Void> closeAsync() {
-        return reader.asyncClose().thenCompose(ignore -> distributedLogManager.asyncClose());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

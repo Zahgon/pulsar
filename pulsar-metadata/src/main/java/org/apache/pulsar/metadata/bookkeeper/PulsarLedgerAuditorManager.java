@@ -36,18 +36,19 @@ public class PulsarLedgerAuditorManager implements LedgerAuditorManager {
     public static final String ELECTION_PATH = "leader";
 
     private final CoordinationService coordinationService;
+
     private final LeaderElection<String> leaderElection;
+
     private LeaderElectionState leaderElectionState;
+
     private String bookieId;
+
     private boolean sessionExpired = false;
 
     PulsarLedgerAuditorManager(MetadataStoreExtended store, String ledgersRoot) {
         this.coordinationService = new CoordinationServiceImpl(store);
-        String electionPath = ledgersRoot + "/" + BookKeeperConstants.UNDER_REPLICATION_NODE
-                + "/" + ELECTION_PATH;
-
-        this.leaderElection =
-                coordinationService.getLeaderElection(String.class, electionPath, this::handleStateChanges);
+        String electionPath = ledgersRoot + "/" + BookKeeperConstants.UNDER_REPLICATION_NODE + "/" + ELECTION_PATH;
+        this.leaderElection = coordinationService.getLeaderElection(String.class, electionPath, this::handleStateChanges);
         this.leaderElectionState = LeaderElectionState.NoLeader;
         store.registerSessionListener(event -> {
             if (SessionEvent.SessionLost == event) {
@@ -61,7 +62,6 @@ public class PulsarLedgerAuditorManager implements LedgerAuditorManager {
 
     private void handleStateChanges(LeaderElectionState state) {
         log.info("Auditor leader election state: {} -- BookieId: {}", state, bookieId);
-
         synchronized (this) {
             this.leaderElectionState = state;
             notifyAll();
@@ -70,43 +70,16 @@ public class PulsarLedgerAuditorManager implements LedgerAuditorManager {
 
     @Override
     public void tryToBecomeAuditor(String bookieId, Consumer<AuditorEvent> listener) {
-        this.bookieId = bookieId;
-
-        LeaderElectionState les = leaderElection.elect(bookieId).join();
-
-        synchronized (this) {
-            leaderElectionState = les;
-        }
-
-        while (true) {
-            try {
-                synchronized (this) {
-                    if (sessionExpired) {
-                        throw new IllegalStateException("Zookeeper session expired, give up to become auditor.");
-                    }
-                    if (leaderElectionState == LeaderElectionState.Leading) {
-                        return;
-                    } else {
-                        wait();
-                    }
-                }
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BookieId getCurrentAuditor() {
-        return leaderElection.getLeaderValue()
-                .join()
-                .map(BookieId::parse)
-                .orElse(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        leaderElection.close();
-        coordinationService.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

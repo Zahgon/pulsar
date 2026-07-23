@@ -30,30 +30,28 @@ import lombok.RequiredArgsConstructor;
 public class SimpleCache<K, V> {
 
     private final Map<K, ExpirableValue<V>> cache = new HashMap<>();
+
     private final long timeoutMs;
 
     @RequiredArgsConstructor
     private class ExpirableValue<V> {
 
         private final V value;
+
         private final Consumer<V> expireCallback;
+
         private long deadlineMs;
 
         boolean tryExpire() {
-            if (System.currentTimeMillis() >= deadlineMs) {
-                cancel();
-                return true;
-            } else {
-                return false;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void updateDeadline() {
-            deadlineMs = System.currentTimeMillis() + timeoutMs;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancel() {
-            expireCallback.accept(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -73,25 +71,10 @@ public class SimpleCache<K, V> {
     }
 
     public synchronized V get(final K key, final Supplier<V> valueSupplier, final Consumer<V> expireCallback) {
-        final var value = cache.get(key);
-        if (value != null) {
-            value.updateDeadline();
-            return value.value;
-        }
-
-        final var newValue = new ExpirableValue<>(valueSupplier.get(), expireCallback);
-        newValue.updateDeadline();
-        cache.put(key, newValue);
-        return newValue.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void remove(final K key) {
-        final ExpirableValue<V> value;
-        synchronized (this) {
-            value = cache.remove(key);
-        }
-        if (value != null) {
-            value.cancel();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

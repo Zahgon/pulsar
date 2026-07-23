@@ -26,7 +26,9 @@ import picocli.CommandLine.InitializationException;
 // Copied from https://github.com/remkop/picocli/blob/v4.7.5/src/test/java/picocli/InnerClassFactory.java
 // The default Picocli factory doesn't support create non-static inner class.
 public class InnerClassFactory implements IFactory {
+
     private final Object outer;
+
     private final IFactory defaultFactory = CommandLine.defaultFactory();
 
     public InnerClassFactory(Object outer) {
@@ -34,27 +36,6 @@ public class InnerClassFactory implements IFactory {
     }
 
     public <K> K create(final Class<K> cls) throws Exception {
-        try {
-            return defaultFactory.create(cls);
-        } catch (Exception ex0) {
-            try {
-                Constructor<K> constructor = cls.getDeclaredConstructor(outer.getClass());
-                return constructor.newInstance(outer);
-            } catch (Exception ex) {
-                try {
-                    @SuppressWarnings("deprecation") // Class.newInstance is deprecated in Java 9
-                    K result = cls.newInstance();
-                    return result;
-                } catch (Exception ex2) {
-                    try {
-                        Constructor<K> constructor = cls.getDeclaredConstructor();
-                        return constructor.newInstance();
-                    } catch (Exception ex3) {
-                        throw new InitializationException("Could not instantiate " + cls.getName()
-                                + " either with or without construction parameter " + outer + ": " + ex, ex);
-                    }
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -23,33 +23,30 @@ import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 
 public class NoOpLock implements Lock {
+
     public static final NoOpLock INSTANCE = new NoOpLock();
 
     public void lock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void lockInterruptibly() throws InterruptedException {
-        if (Thread.interrupted()) {
-            throw new InterruptedException();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean tryLock() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean tryLock(long l, TimeUnit tu) throws InterruptedException {
-        if (Thread.interrupted()) {
-            throw new InterruptedException();
-        } else {
-            return true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void unlock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Condition newCondition() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

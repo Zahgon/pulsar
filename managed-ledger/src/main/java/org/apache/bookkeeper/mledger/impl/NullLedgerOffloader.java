@@ -30,44 +30,41 @@ import org.apache.pulsar.common.util.FutureUtil;
  * Null implementation that throws an error on any invokation.
  */
 public class NullLedgerOffloader implements LedgerOffloader {
+
     public static final NullLedgerOffloader INSTANCE = new NullLedgerOffloader();
 
     @Override
     public String getOffloadDriverName() {
-        return "NullLedgerOffloader";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> offload(ReadHandle ledger,
-                                           UUID uid,
-                                           Map<String, String> extraMetadata) {
-        return FutureUtil.failedFuture(new UnsupportedOperationException());
+    public CompletableFuture<Void> offload(ReadHandle ledger, UUID uid, Map<String, String> extraMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<ReadHandle> readOffloaded(long ledgerId, UUID uid,
-                                                       Map<String, String> offloadDriverMetadata) {
-        return FutureUtil.failedFuture(new UnsupportedOperationException());
+    public CompletableFuture<ReadHandle> readOffloaded(long ledgerId, UUID uid, Map<String, String> offloadDriverMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> deleteOffloaded(long ledgerId, UUID uid,
-                                                   Map<String, String> offloadDriverMetadata) {
-        return FutureUtil.failedFuture(new UnsupportedOperationException());
+    public CompletableFuture<Void> deleteOffloaded(long ledgerId, UUID uid, Map<String, String> offloadDriverMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadPolicies getOffloadPolicies() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isAppendable() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

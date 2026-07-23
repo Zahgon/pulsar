@@ -75,26 +75,12 @@ public class UnloadScheduler implements LoadManagerScheduler {
 
     private final Map<String, Long> recentlyUnloadedBrokers;
 
-    public UnloadScheduler(PulsarService pulsar,
-                           ScheduledExecutorService loadManagerExecutor,
-                           UnloadManager unloadManager,
-                           LoadManagerContext context,
-                           ServiceUnitStateChannel channel,
-                           UnloadCounter counter,
-                           AtomicReference<List<Metrics>> unloadMetrics) {
-        this(pulsar, loadManagerExecutor, unloadManager, context, channel,
-                createNamespaceUnloadStrategy(pulsar), counter, unloadMetrics);
+    public UnloadScheduler(PulsarService pulsar, ScheduledExecutorService loadManagerExecutor, UnloadManager unloadManager, LoadManagerContext context, ServiceUnitStateChannel channel, UnloadCounter counter, AtomicReference<List<Metrics>> unloadMetrics) {
+        this(pulsar, loadManagerExecutor, unloadManager, context, channel, createNamespaceUnloadStrategy(pulsar), counter, unloadMetrics);
     }
 
     @VisibleForTesting
-    protected UnloadScheduler(PulsarService pulsar,
-                              ScheduledExecutorService loadManagerExecutor,
-                              UnloadManager unloadManager,
-                              LoadManagerContext context,
-                              ServiceUnitStateChannel channel,
-                              NamespaceUnloadStrategy strategy,
-                              UnloadCounter counter,
-                              AtomicReference<List<Metrics>> unloadMetrics) {
+    protected UnloadScheduler(PulsarService pulsar, ScheduledExecutorService loadManagerExecutor, UnloadManager unloadManager, LoadManagerContext context, ServiceUnitStateChannel channel, NamespaceUnloadStrategy strategy, UnloadCounter counter, AtomicReference<List<Metrics>> unloadMetrics) {
         this.pulsar = pulsar;
         this.namespaceUnloadStrategy = strategy;
         this.recentlyUnloadedBundles = new HashMap<>();
@@ -111,116 +97,27 @@ public class UnloadScheduler implements LoadManagerScheduler {
 
     @Override
     public synchronized void execute() {
-        boolean debugMode = conf.isLoadBalancerDebugModeEnabled() || log.isDebugEnabled();
-        if (debugMode) {
-            log.info("Load balancer enabled: {}, Shedding enabled: {}.",
-                    conf.isLoadBalancerEnabled(), conf.isLoadBalancerSheddingEnabled());
-        }
-        if (!isLoadBalancerSheddingEnabled()) {
-            if (debugMode) {
-                log.info("The load balancer or load balancer shedding already disabled. Skipping.");
-            }
-            return;
-        }
-        // Remove bundles who have been unloaded for longer than the grace period from the recently unloaded map.
-        final long timeout = System.currentTimeMillis()
-                - TimeUnit.MINUTES.toMillis(conf.getLoadBalancerSheddingGracePeriodMinutes());
-        recentlyUnloadedBundles.keySet().removeIf(e -> recentlyUnloadedBundles.get(e) < timeout);
-
-        long asyncOpTimeoutMs = conf.getNamespaceBundleUnloadingTimeoutMs();
-        synchronized (namespaceUnloadStrategy) {
-            try {
-                Boolean isChannelOwner = channel.isChannelOwnerAsync().get(asyncOpTimeoutMs, TimeUnit.MILLISECONDS);
-                if (!isChannelOwner) {
-                    if (debugMode) {
-                        log.info("Current broker is not channel owner. Skipping.");
-                    }
-                    return;
-                }
-                List<String> availableBrokers = context.brokerRegistry().getAvailableBrokersAsync()
-                        .get(asyncOpTimeoutMs, TimeUnit.MILLISECONDS);
-                if (debugMode) {
-                    log.info("Available brokers: {}", availableBrokers);
-                }
-                if (availableBrokers.size() <= 1) {
-                    log.info("Only 1 broker available: no load shedding will be performed. Skipping.");
-                    return;
-                }
-                final Set<UnloadDecision> decisions = namespaceUnloadStrategy
-                        .findBundlesForUnloading(context, recentlyUnloadedBundles, recentlyUnloadedBrokers);
-                if (debugMode) {
-                    log.info("[{}] Unload decision result: {}",
-                            namespaceUnloadStrategy.getClass().getSimpleName(), decisions);
-                }
-                if (decisions.isEmpty()) {
-                    if (debugMode) {
-                        log.info("[{}] Unload decision unloads is empty. Skipping.",
-                                namespaceUnloadStrategy.getClass().getSimpleName());
-                    }
-                    return;
-                }
-                List<CompletableFuture<Void>> futures = new ArrayList<>();
-                unloadBrokers.clear();
-                decisions.forEach(decision -> {
-                    if (decision.getLabel() == Success) {
-                        Unload unload = decision.getUnload();
-                        log.info("[{}] Unloading bundle: {}",
-                                namespaceUnloadStrategy.getClass().getSimpleName(), unload);
-                        futures.add(unloadManager.waitAsync(channel.publishUnloadEventAsync(unload),
-                                        unload.serviceUnit(), decision, asyncOpTimeoutMs, TimeUnit.MILLISECONDS)
-                                .thenAccept(__ -> {
-                                    unloadBrokers.add(unload.sourceBroker());
-                                    recentlyUnloadedBundles.put(unload.serviceUnit(), System.currentTimeMillis());
-                                    recentlyUnloadedBrokers.put(unload.sourceBroker(), System.currentTimeMillis());
-                                }));
-                    }
-                });
-                FutureUtil.waitForAll(futures)
-                        .whenComplete((__, ex) -> counter.updateUnloadBrokerCount(unloadBrokers.size()))
-                        .get(asyncOpTimeoutMs, TimeUnit.MILLISECONDS);
-            } catch (Exception ex) {
-                log.error("[{}] Namespace unload has exception.",
-                        namespaceUnloadStrategy.getClass().getSimpleName(), ex);
-            } finally {
-                if (counter.updatedAt() > counterLastUpdatedAt) {
-                    unloadMetrics.set(counter.toMetrics(pulsar.getAdvertisedAddress()));
-                    counterLastUpdatedAt = counter.updatedAt();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() {
-        if (this.task == null) {
-            long loadSheddingInterval = TimeUnit.MINUTES
-                    .toMillis(conf.getLoadBalancerSheddingIntervalMinutes());
-            this.task = loadManagerExecutor.scheduleAtFixedRate(
-                    this::execute, loadSheddingInterval, loadSheddingInterval, TimeUnit.MILLISECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (this.task != null) {
-            this.task.cancel(false);
-            this.task = null;
-        }
-        this.recentlyUnloadedBundles.clear();
-        this.recentlyUnloadedBrokers.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static NamespaceUnloadStrategy createNamespaceUnloadStrategy(PulsarService pulsar) {
         ServiceConfiguration conf = pulsar.getConfiguration();
         NamespaceUnloadStrategy unloadStrategy;
         try {
-            unloadStrategy = Reflections.createInstance(conf.getLoadBalancerLoadSheddingStrategy(),
-                    NamespaceUnloadStrategy.class,
-                    Thread.currentThread().getContextClassLoader());
+            unloadStrategy = Reflections.createInstance(conf.getLoadBalancerLoadSheddingStrategy(), NamespaceUnloadStrategy.class, Thread.currentThread().getContextClassLoader());
             log.info("Created namespace unload strategy:{}", unloadStrategy.getClass().getCanonicalName());
         } catch (Exception e) {
-            log.error("Error when trying to create namespace unload strategy: {}. Using {} instead.",
-                    conf.getLoadBalancerLoadSheddingStrategy(), TransferShedder.class.getCanonicalName(), e);
+            log.error("Error when trying to create namespace unload strategy: {}. Using {} instead.", conf.getLoadBalancerLoadSheddingStrategy(), TransferShedder.class.getCanonicalName(), e);
             unloadStrategy = new TransferShedder();
         }
         unloadStrategy.initialize(pulsar);

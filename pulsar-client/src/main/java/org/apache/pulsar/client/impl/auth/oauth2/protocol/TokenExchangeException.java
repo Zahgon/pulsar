@@ -22,6 +22,7 @@ package org.apache.pulsar.client.impl.auth.oauth2.protocol;
  * Indicates a token exchange failure.
  */
 public class TokenExchangeException extends Exception {
+
     private TokenError error;
 
     public TokenExchangeException(TokenError error) {
@@ -30,6 +31,6 @@ public class TokenExchangeException extends Exception {
     }
 
     public TokenError getError() {
-        return error;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

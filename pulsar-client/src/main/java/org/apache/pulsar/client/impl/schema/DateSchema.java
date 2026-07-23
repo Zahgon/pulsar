@@ -28,53 +28,36 @@ import org.apache.pulsar.common.schema.SchemaType;
  */
 public class DateSchema extends AbstractSchema<Date> {
 
-   private static final DateSchema INSTANCE;
-   private static final SchemaInfo SCHEMA_INFO;
+    private static final DateSchema INSTANCE;
 
-   static {
-       SCHEMA_INFO = SchemaInfoImpl.builder()
-             .name("Date")
-             .type(SchemaType.DATE)
-             .schema(new byte[0]).build();
-       INSTANCE = new DateSchema();
-   }
+    private static final SchemaInfo SCHEMA_INFO;
 
-   public static DateSchema of() {
-      return INSTANCE;
-   }
+    static {
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("Date").type(SchemaType.DATE).schema(new byte[0]).build();
+        INSTANCE = new DateSchema();
+    }
 
-   @Override
-   public byte[] encode(Date message) {
-      if (null == message) {
-         return null;
-      }
+    public static DateSchema of() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      Long date = message.getTime();
-      return LongSchema.of().encode(date);
-   }
+    @Override
+    public byte[] encode(Date message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-   @Override
-   public Date decode(byte[] bytes) {
-      if (null == bytes) {
-         return null;
-      }
+    @Override
+    public Date decode(byte[] bytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      Long decode = LongSchema.of().decode(bytes);
-      return new Date(decode);
-   }
+    @Override
+    public Date decode(ByteBuf byteBuf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-   @Override
-   public Date decode(ByteBuf byteBuf) {
-      if (null == byteBuf) {
-         return null;
-      }
-
-      Long decode = LongSchema.of().decode(byteBuf);
-      return new Date(decode);
-   }
-
-   @Override
-   public SchemaInfo getSchemaInfo() {
-      return SCHEMA_INFO;
-   }
+    @Override
+    public SchemaInfo getSchemaInfo() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

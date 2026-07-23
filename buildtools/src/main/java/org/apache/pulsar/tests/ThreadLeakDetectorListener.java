@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.tests;
 
 import com.google.common.base.Charsets;
@@ -49,21 +48,23 @@ import org.testng.ITestClass;
  * that any asynchronous operations should have completed before the detector determines that it has found a leak.
  */
 public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapter implements ISuiteListener {
+
     private static final Logger LOG = LoggerFactory.getLogger(ThreadLeakDetectorListener.class);
-    private static final long WAIT_FOR_THREAD_TERMINATION_MILLIS =
-            Long.parseLong(System.getenv().getOrDefault("THREAD_LEAK_DETECTOR_WAIT_MILLIS", "0"));
-    private static final File DUMP_DIR =
-            new File(System.getenv().getOrDefault("THREAD_LEAK_DETECTOR_DIR", "target/thread-leak-dumps"));
-    private static final long THREAD_TERMINATION_POLL_INTERVAL =
-            Long.parseLong(System.getenv().getOrDefault("THREAD_LEAK_DETECTOR_POLL_INTERVAL", "250"));
-    private static final boolean COLLECT_THREADDUMP =
-            Boolean.parseBoolean(System.getenv().getOrDefault("THREAD_LEAK_DETECTOR_COLLECT_THREADDUMP", "true"));
+
+    private static final long WAIT_FOR_THREAD_TERMINATION_MILLIS = Long.parseLong(System.getenv().getOrDefault("THREAD_LEAK_DETECTOR_WAIT_MILLIS", "0"));
+
+    private static final File DUMP_DIR = new File(System.getenv().getOrDefault("THREAD_LEAK_DETECTOR_DIR", "target/thread-leak-dumps"));
+
+    private static final long THREAD_TERMINATION_POLL_INTERVAL = Long.parseLong(System.getenv().getOrDefault("THREAD_LEAK_DETECTOR_POLL_INTERVAL", "250"));
+
+    private static final boolean COLLECT_THREADDUMP = Boolean.parseBoolean(System.getenv().getOrDefault("THREAD_LEAK_DETECTOR_COLLECT_THREADDUMP", "true"));
 
     private static volatile ThreadLeakDetectorListener activeInstance;
 
     private volatile Set<ThreadKey> capturedThreadKeys;
 
     private static final Field THREAD_TARGET_FIELD;
+
     static {
         Field targetField = null;
         try {
@@ -78,64 +79,36 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
 
     @Override
     public void onStart(ISuite suite) {
-        activeInstance = this;
-        // capture the initial set of threads
-        detectLeakedThreads(Collections.emptyList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Re-captures the current set of threads as the baseline. This should be called after
-     * shared infrastructure (e.g., a JVM-wide singleton cluster) has been fully initialized,
-     * so that its threads are not reported as leaks of the first test class that triggers
-     * the initialization.
-     */
     public static void resetCapturedThreads() {
-        ThreadLeakDetectorListener listener = activeInstance;
-        if (listener != null) {
-            listener.capturedThreadKeys = Collections.unmodifiableSet(
-                    ThreadUtils.getAllThreads().stream()
-                            .filter(thread -> !shouldSkipThread(thread))
-                            .map(ThreadKey::of)
-                            .collect(Collectors.<ThreadKey, Set<ThreadKey>>toCollection(
-                                    LinkedHashSet::new)));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void onBetweenTestClasses(List<ITestClass> testClasses) {
-        detectLeakedThreads(testClasses);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String joinTestClassNames(List<ITestClass> testClasses) {
-        return testClasses.stream()
-                .map(ITestClass::getRealClass)
-                .map(Class::getName)
-                .collect(Collectors.joining(", "));
+        return testClasses.stream().map(ITestClass::getRealClass).map(Class::getName).collect(Collectors.joining(", "));
     }
 
     private static String joinSimpleTestClassNames(List<ITestClass> testClasses) {
-        return testClasses.stream()
-                .map(ITestClass::getRealClass)
-                .map(Class::getSimpleName)
-                .collect(Collectors.joining(", "));
+        return testClasses.stream().map(ITestClass::getRealClass).map(Class::getSimpleName).collect(Collectors.joining(", "));
     }
 
     private static String firstTestClassName(List<ITestClass> testClasses) {
-        return testClasses.stream()
-                .findFirst()
-                .get()
-                .getRealClass().getName();
+        return testClasses.stream().findFirst().get().getRealClass().getName();
     }
 
     private void detectLeakedThreads(List<ITestClass> testClasses) {
         LOG.info("Capturing identifiers of running threads.");
         MutableBoolean differenceDetected = new MutableBoolean();
-        Set<ThreadKey> currentThreadKeys =
-                compareThreads(capturedThreadKeys, testClasses, WAIT_FOR_THREAD_TERMINATION_MILLIS <= 0,
-                        differenceDetected, null);
+        Set<ThreadKey> currentThreadKeys = compareThreads(capturedThreadKeys, testClasses, WAIT_FOR_THREAD_TERMINATION_MILLIS <= 0, differenceDetected, null);
         if (WAIT_FOR_THREAD_TERMINATION_MILLIS > 0 && !testClasses.isEmpty() && differenceDetected.booleanValue()) {
-            LOG.info("Difference detected in active threads. Waiting up to {} ms for threads to terminate.",
-                    WAIT_FOR_THREAD_TERMINATION_MILLIS);
+            LOG.info("Difference detected in active threads. Waiting up to {} ms for threads to terminate.", WAIT_FOR_THREAD_TERMINATION_MILLIS);
             long endTime = System.currentTimeMillis() + WAIT_FOR_THREAD_TERMINATION_MILLIS;
             while (System.currentTimeMillis() < endTime) {
                 try {
@@ -150,16 +123,14 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
                 }
             }
             if (differenceDetected.booleanValue()) {
-                String datetimePart =
-                        DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss.SSS").format(ZonedDateTime.now());
+                String datetimePart = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss.SSS").format(ZonedDateTime.now());
                 PrintWriter out = null;
                 String firstTestClassName = firstTestClassName(testClasses);
                 try {
                     if (!DUMP_DIR.exists()) {
                         DUMP_DIR.mkdirs();
                     }
-                    File threadleakdumpFile =
-                            new File(DUMP_DIR, "threadleak" + datetimePart + firstTestClassName + ".txt");
+                    File threadleakdumpFile = new File(DUMP_DIR, "threadleak" + datetimePart + firstTestClassName + ".txt");
                     out = new PrintWriter(threadleakdumpFile);
                 } catch (IOException e) {
                     LOG.error("Cannot write thread leak dump", e);
@@ -169,11 +140,9 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
                     out.close();
                 }
                 if (COLLECT_THREADDUMP) {
-                    File threaddumpFile =
-                            new File(DUMP_DIR, "threaddump" + datetimePart + firstTestClassName + ".txt");
+                    File threaddumpFile = new File(DUMP_DIR, "threaddump" + datetimePart + firstTestClassName + ".txt");
                     try {
-                        Files.asCharSink(threaddumpFile, Charsets.UTF_8)
-                                .write(ThreadDumpUtil.buildThreadDiagnosticString());
+                        Files.asCharSink(threaddumpFile, Charsets.UTF_8).write(ThreadDumpUtil.buildThreadDiagnosticString());
                     } catch (IOException e) {
                         LOG.error("Cannot write thread dump", e);
                     }
@@ -183,14 +152,8 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
         capturedThreadKeys = currentThreadKeys;
     }
 
-    private static Set<ThreadKey> compareThreads(Set<ThreadKey> previousThreadKeys, List<ITestClass> testClasses,
-                                                 boolean logDifference, MutableBoolean differenceDetected,
-                                                 PrintWriter out) {
-        Set<ThreadKey> threadKeys = Collections.unmodifiableSet(ThreadUtils.getAllThreads().stream()
-                .filter(thread -> !shouldSkipThread(thread))
-                .map(ThreadKey::of)
-                .collect(Collectors.<ThreadKey, Set<ThreadKey>>toCollection(LinkedHashSet::new)));
-
+    private static Set<ThreadKey> compareThreads(Set<ThreadKey> previousThreadKeys, List<ITestClass> testClasses, boolean logDifference, MutableBoolean differenceDetected, PrintWriter out) {
+        Set<ThreadKey> threadKeys = Collections.unmodifiableSet(ThreadUtils.getAllThreads().stream().filter(thread -> !shouldSkipThread(thread)).map(ThreadKey::of).collect(Collectors.<ThreadKey, Set<ThreadKey>>toCollection(LinkedHashSet::new)));
         if (!testClasses.isEmpty() && previousThreadKeys != null) {
             int newThreadsCounter = 0;
             for (ThreadKey threadKey : threadKeys) {
@@ -200,9 +163,7 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
                         differenceDetected.setTrue();
                     }
                     if (logDifference || out != null) {
-                        String message = String.format("Tests in class %s created thread id %d with name '%s'",
-                                joinSimpleTestClassNames(testClasses),
-                                threadKey.getThreadId(), threadKey.getThreadName());
+                        String message = String.format("Tests in class %s created thread id %d with name '%s'", joinSimpleTestClassNames(testClasses), threadKey.getThreadId(), threadKey.getThreadName());
                         if (logDifference) {
                             LOG.warn(message);
                         }
@@ -213,9 +174,7 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
                 }
             }
             if (newThreadsCounter > 0 && (logDifference || out != null)) {
-                String message = String.format(
-                        "Summary: Tests in class %s created %d new threads. There are now %d threads in total.",
-                        joinTestClassNames(testClasses), newThreadsCounter, threadKeys.size());
+                String message = String.format("Summary: Tests in class %s created %d new threads. There are now %d threads in total.", joinTestClassNames(testClasses), newThreadsCounter, threadKeys.size());
                 if (logDifference) {
                     LOG.warn(message);
                 }
@@ -224,7 +183,6 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
                 }
             }
         }
-
         return threadKeys;
     }
 
@@ -327,8 +285,11 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
      * so this solution helps mitigate that issue.
      */
     private static class ThreadKey {
+
         private final long threadId;
+
         private final int threadIdentityHashCode;
+
         private final String threadName;
 
         private ThreadKey(long threadId, int threadIdentityHashCode, String threadName) {
@@ -338,32 +299,25 @@ public class ThreadLeakDetectorListener extends BetweenTestClassesListenerAdapte
         }
 
         static ThreadKey of(Thread thread) {
-            return new ThreadKey(thread.getId(), System.identityHashCode(thread), thread.toString());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getThreadId() {
-            return threadId;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String getThreadName() {
-            return threadName;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (o == null || getClass() != o.getClass()) {
-                return false;
-            }
-            ThreadKey threadKey = (ThreadKey) o;
-            return threadId == threadKey.threadId && threadIdentityHashCode == threadKey.threadIdentityHashCode;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(threadId, threadIdentityHashCode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

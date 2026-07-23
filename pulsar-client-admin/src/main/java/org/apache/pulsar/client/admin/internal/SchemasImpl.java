@@ -53,240 +53,133 @@ public class SchemasImpl extends BaseResource implements Schemas {
 
     @Override
     public SchemaInfo getSchemaInfo(String topic) throws PulsarAdminException {
-        return sync(() -> getSchemaInfoAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaInfo> getSchemaInfoAsync(String topic) {
-        TopicName tn = TopicName.get(topic);
-        return asyncGetRequest(schemaPath(tn), new FutureCallback<GetSchemaResponse>(){})
-                .thenApply(response -> convertGetSchemaResponseToSchemaInfo(tn, response));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfoWithVersion getSchemaInfoWithVersion(String topic) throws PulsarAdminException {
-        return sync(() -> getSchemaInfoWithVersionAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaInfoWithVersion> getSchemaInfoWithVersionAsync(String topic) {
-        TopicName tn = TopicName.get(topic);
-        return asyncGetRequest(schemaPath(tn), new FutureCallback<GetSchemaResponse>(){})
-                .thenApply(response -> convertGetSchemaResponseToSchemaInfoWithVersion(tn, response));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo(String topic, long version) throws PulsarAdminException {
-        return sync(() -> getSchemaInfoAsync(topic, version));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaInfo> getSchemaInfoAsync(String topic, long version) {
-        TopicName tn = TopicName.get(topic);
-        WebTarget path = schemaPath(tn).path(Long.toString(version));
-        return asyncGetRequest(path, new FutureCallback<GetSchemaResponse>(){})
-                .thenApply(response -> convertGetSchemaResponseToSchemaInfo(tn, response));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteSchema(String topic) throws PulsarAdminException {
-        deleteSchema(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteSchemaAsync(String topic) {
-        return deleteSchemaAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteSchema(String topic, boolean force) throws PulsarAdminException {
-        sync(() -> deleteSchemaAsync(topic, force));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteSchemaAsync(String topic, boolean force) {
-        WebTarget path = schemaPath(TopicName.get(topic)).queryParam("force", Boolean.toString(force));
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            request(path).async().delete(new InvocationCallback<DeleteSchemaResponse>() {
-                @Override
-                public void completed(DeleteSchemaResponse deleteSchemaResponse) {
-                    future.complete(null);
-                }
-
-                @Override
-                public void failed(Throwable throwable) {
-                    future.completeExceptionally(getApiException(throwable.getCause()));
-                }
-            });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createSchema(String topic, SchemaInfo schemaInfo) throws PulsarAdminException {
-        createSchema(topic, convertSchemaInfoToPostSchemaPayload(schemaInfo));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createSchemaAsync(String topic, SchemaInfo schemaInfo) {
-        return createSchemaAsync(topic, convertSchemaInfoToPostSchemaPayload(schemaInfo));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createSchema(String topic, PostSchemaPayload payload) throws PulsarAdminException {
-        sync(() -> createSchemaAsync(topic, payload));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createSchemaAsync(String topic, PostSchemaPayload payload) {
-        TopicName tn = TopicName.get(topic);
-        return asyncPostRequest(schemaPath(tn), Entity.json(payload));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public IsCompatibilityResponse testCompatibility(String topic, PostSchemaPayload payload)
-            throws PulsarAdminException {
-        return sync(() -> testCompatibilityAsync(topic, payload));
+    public IsCompatibilityResponse testCompatibility(String topic, PostSchemaPayload payload) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<IsCompatibilityResponse> testCompatibilityAsync(String topic, PostSchemaPayload payload) {
-        TopicName tn = TopicName.get(topic);
-        final CompletableFuture<IsCompatibilityResponse> future = new CompletableFuture<>();
-        try {
-            request(compatibilityPath(tn)).async().post(Entity.json(payload),
-                    new InvocationCallback<IsCompatibilityResponse>() {
-                        @Override
-                        public void completed(IsCompatibilityResponse isCompatibilityResponse) {
-                            future.complete(isCompatibilityResponse);
-                        }
-
-                        @Override
-                        public void failed(Throwable throwable) {
-                            future.completeExceptionally(getApiException(throwable.getCause()));
-                        }
-                    });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getVersionBySchema(String topic, PostSchemaPayload payload) throws PulsarAdminException {
-        return sync(() -> getVersionBySchemaAsync(topic, payload));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getVersionBySchemaAsync(String topic, PostSchemaPayload payload) {
-        final CompletableFuture<Long> future = new CompletableFuture<>();
-        try {
-            request(versionPath(TopicName.get(topic))).async().post(Entity.json(payload)
-                    , new InvocationCallback<LongSchemaVersionResponse>() {
-                        @Override
-                        public void completed(LongSchemaVersionResponse longSchemaVersionResponse) {
-                            future.complete(longSchemaVersionResponse.getVersion());
-                        }
-
-                        @Override
-                        public void failed(Throwable throwable) {
-                            future.completeExceptionally(getApiException(throwable.getCause()));
-                        }
-                    });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public IsCompatibilityResponse testCompatibility(String topic, SchemaInfo schemaInfo) throws PulsarAdminException {
-        return sync(() -> testCompatibilityAsync(topic, schemaInfo));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<IsCompatibilityResponse> testCompatibilityAsync(String topic, SchemaInfo schemaInfo) {
-        final CompletableFuture<IsCompatibilityResponse> future = new CompletableFuture<>();
-        try {
-            request(compatibilityPath(TopicName.get(topic))).async()
-                    .post(
-                            Entity.json(convertSchemaInfoToPostSchemaPayload(schemaInfo)),
-                            new InvocationCallback<IsCompatibilityResponse>() {
-                                @Override
-                                public void completed(IsCompatibilityResponse isCompatibilityResponse) {
-                                    future.complete(isCompatibilityResponse);
-                                }
-
-                                @Override
-                                public void failed(Throwable throwable) {
-                                    future.completeExceptionally(getApiException(throwable.getCause()));
-                                }
-                            });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getVersionBySchema(String topic, SchemaInfo schemaInfo) throws PulsarAdminException {
-        return sync(() -> getVersionBySchemaAsync(topic, schemaInfo));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getVersionBySchemaAsync(String topic, SchemaInfo schemaInfo) {
-        final CompletableFuture<Long> future = new CompletableFuture<>();
-        try {
-            request(versionPath(TopicName.get(topic))).async().post(
-                    Entity.json(convertSchemaInfoToPostSchemaPayload(schemaInfo)),
-                    new InvocationCallback<LongSchemaVersionResponse>() {
-                        @Override
-                        public void completed(LongSchemaVersionResponse longSchemaVersionResponse) {
-                            future.complete(longSchemaVersionResponse.getVersion());
-                        }
-
-                        @Override
-                        public void failed(Throwable throwable) {
-                            future.completeExceptionally(getApiException(throwable.getCause()));
-                        }
-                    });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<SchemaInfo> getAllSchemas(String topic) throws PulsarAdminException {
-        return sync(() -> getAllSchemasAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<SchemaInfo>> getAllSchemasAsync(String topic) {
-        WebTarget path = schemasPath(TopicName.get(topic));
-        TopicName topicName = TopicName.get(topic);
-        return asyncGetRequest(path, new FutureCallback<GetAllVersionsSchemaResponse>() {})
-                .thenApply(response -> response.getGetSchemaResponses().stream()
-                        .map(getSchemaResponse ->
-                                convertGetSchemaResponseToSchemaInfo(topicName, getSchemaResponse))
-                        .collect(Collectors.toList()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaMetadata getSchemaMetadata(String topic) throws PulsarAdminException {
-        return sync(() -> getSchemaMetadataAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaMetadata> getSchemaMetadataAsync(String topic) {
-        TopicName tn = TopicName.get(topic);
-        WebTarget path = metadata(tn);
-        return asyncGetRequest(path, new FutureCallback<SchemaMetadata>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     private WebTarget schemaPath(TopicName topicName) {
         return topicPath(topicName, "schema");
@@ -315,69 +208,20 @@ public class SchemasImpl extends BaseResource implements Schemas {
     }
 
     // the util function converts `GetSchemaResponse` to `SchemaInfo`
-    static SchemaInfo convertGetSchemaResponseToSchemaInfo(TopicName tn,
-                                                           GetSchemaResponse response) {
-
-        byte[] schema;
-        if (response.getType() == SchemaType.KEY_VALUE) {
-            try {
-                schema = DefaultImplementation.getDefaultImplementation().convertKeyValueDataStringToSchemaInfoSchema(
-                        response.getData().getBytes(UTF_8));
-            } catch (IOException conversionError) {
-                throw new RuntimeException(conversionError);
-            }
-        } else {
-            schema = response.getData().getBytes(UTF_8);
-        }
-
-        return SchemaInfo.builder()
-                .schema(schema)
-                .type(response.getType())
-                .timestamp(response.getTimestamp())
-                .properties(response.getProperties())
-                .name(tn.getLocalName())
-                .build();
+    static SchemaInfo convertGetSchemaResponseToSchemaInfo(TopicName tn, GetSchemaResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static SchemaInfoWithVersion convertGetSchemaResponseToSchemaInfoWithVersion(TopicName tn,
-                                                           GetSchemaResponse response) {
-
-        return  SchemaInfoWithVersion
-                .builder()
-                .schemaInfo(convertGetSchemaResponseToSchemaInfo(tn, response))
-                .version(response.getVersion())
-                .build();
+    static SchemaInfoWithVersion convertGetSchemaResponseToSchemaInfoWithVersion(TopicName tn, GetSchemaResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-
-
 
     // the util function exists for backward compatibility concern
     static String convertSchemaDataToStringLegacy(SchemaInfo schemaInfo) throws IOException {
-        byte[] schemaData = schemaInfo.getSchema();
-        if (null == schemaInfo.getSchema()) {
-            return "";
-        }
-
-        if (schemaInfo.getType() == SchemaType.KEY_VALUE) {
-           return DefaultImplementation.getDefaultImplementation().convertKeyValueSchemaInfoDataToString(
-                   DefaultImplementation.getDefaultImplementation().decodeKeyValueSchemaInfo(schemaInfo));
-        }
-
-        return new String(schemaData, UTF_8);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static PostSchemaPayload convertSchemaInfoToPostSchemaPayload(SchemaInfo schemaInfo) {
-        try {
-            PostSchemaPayload payload = new PostSchemaPayload();
-            payload.setType(schemaInfo.getType().name());
-            payload.setProperties(schemaInfo.getProperties());
-            // for backward compatibility concern, we convert `bytes` to `string`
-            // we can consider fixing it in a new version of rest endpoint
-            payload.setSchema(convertSchemaDataToStringLegacy(schemaInfo));
-            return payload;
-        } catch (IOException conversionError) {
-            throw new RuntimeException(conversionError);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

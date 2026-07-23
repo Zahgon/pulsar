@@ -35,45 +35,19 @@ public interface FunctionCacheManager extends AutoCloseable {
      */
     ClassLoader getClassLoader(String fid);
 
-    /**
-     * Registers a function with its required jar files and classpaths.
-     *
-     * <p>The jar files are identified by their blob keys and downloaded for
-     * use by a {@link ClassLoader}.
-     *
-     * @param fid function id
-     * @param requiredJarFiles collection of blob keys identifying the required jar files.
-     * @param requiredClasspaths collection of classpaths that are added to the function code class loader.
-     */
-    default void registerFunction(String fid,
-                                  List<String> requiredJarFiles,
-                                  List<URL> requiredClasspaths)
-        throws IOException {
-        registerFunctionInstance(fid, null, requiredJarFiles,
-            requiredClasspaths);
+    default void registerFunction(String fid, List<String> requiredJarFiles, List<URL> requiredClasspaths) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    void registerFunctionInstance(String fid,
-                                  String eid,
-                                  List<String> requiredJarFiles,
-                                  List<URL> requiredClasspaths)
-        throws IOException;
+    void registerFunctionInstance(String fid, String eid, List<String> requiredJarFiles, List<URL> requiredClasspaths) throws IOException;
 
-    void registerFunctionInstanceWithArchive(String fid, String eid,
-                                             String narArchive,
-                                             String narExtractionDirectory) throws IOException;
+    void registerFunctionInstanceWithArchive(String fid, String eid, String narArchive, String narExtractionDirectory) throws IOException;
 
-    /**
-     * Unregisters a job from the function cache manager.
-     *
-     * @param fid function id
-     */
     default void unregisterFunction(String fid) {
-        unregisterFunctionInstance(fid, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    void unregisterFunctionInstance(String fid,
-                                    String eid);
+    void unregisterFunctionInstance(String fid, String eid);
 
     /**
      * Close the cache manager to release created class loaders.

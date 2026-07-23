@@ -105,15 +105,9 @@ import org.slf4j.Logger;
 @Slf4j
 public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerSelectionStrategyFactory {
 
-    public static final String BROKER_LOAD_DATA_STORE_TOPIC = TopicName.get(
-            TopicDomain.non_persistent.value(),
-            NamespaceName.SYSTEM_NAMESPACE,
-            "loadbalancer-broker-load-data").toString();
+    public static final String BROKER_LOAD_DATA_STORE_TOPIC = TopicName.get(TopicDomain.non_persistent.value(), NamespaceName.SYSTEM_NAMESPACE, "loadbalancer-broker-load-data").toString();
 
-    public static final String TOP_BUNDLES_LOAD_DATA_STORE_TOPIC = TopicName.get(
-            TopicDomain.non_persistent.value(),
-            NamespaceName.SYSTEM_NAMESPACE,
-            "loadbalancer-top-bundles-load-data").toString();
+    public static final String TOP_BUNDLES_LOAD_DATA_STORE_TOPIC = TopicName.get(TopicDomain.non_persistent.value(), NamespaceName.SYSTEM_NAMESPACE, "loadbalancer-top-bundles-load-data").toString();
 
     private static final long MAX_ROLE_CHANGE_RETRY_DELAY_IN_MILLIS = 200;
 
@@ -123,8 +117,7 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
 
     private static final String ELECTION_ROOT = "/loadbalance/extension/leader";
 
-    public static final Set<String> INTERNAL_TOPICS =
-            Set.of(BROKER_LOAD_DATA_STORE_TOPIC, TOP_BUNDLES_LOAD_DATA_STORE_TOPIC, TOPIC);
+    public static final Set<String> INTERNAL_TOPICS = Set.of(BROKER_LOAD_DATA_STORE_TOPIC, TOP_BUNDLES_LOAD_DATA_STORE_TOPIC, TOPIC);
 
     @VisibleForTesting
     protected PulsarService pulsar;
@@ -178,9 +171,11 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
     protected ServiceUnitStateTableViewSyncer serviceUnitStateTableViewSyncer;
 
     private volatile ScheduledFuture brokerLoadDataReportTask;
+
     private volatile ScheduledFuture topBundlesLoadDataReportTask;
 
     private volatile ScheduledFuture monitorTask;
+
     private SplitScheduler splitScheduler;
 
     private UnloadManager unloadManager;
@@ -188,34 +183,40 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
     private SplitManager splitManager;
 
     enum State {
+
         INIT,
         RUNNING,
         // It's removing visibility of the current broker from other brokers. In this state, it cannot play as a leader
         // or follower.
-        DISABLED,
+        DISABLED
     }
+
     private final AtomicReference<State> state = new AtomicReference<>(State.INIT);
 
     private boolean configuredSystemTopics = false;
 
     private final AssignCounter assignCounter = new AssignCounter();
+
     @Getter
     private final UnloadCounter unloadCounter = new UnloadCounter();
+
     private final SplitCounter splitCounter = new SplitCounter();
 
     // Record the ignored send msg count during unloading
     @Getter
     private final AtomicLong ignoredSendMsgCount = new AtomicLong();
+
     @Getter
     private final AtomicLong ignoredAckCount = new AtomicLong();
 
     // record unload metrics
     private final AtomicReference<List<Metrics>> unloadMetrics = new AtomicReference<>();
+
     // record split metrics
     private final AtomicReference<List<Metrics>> splitMetrics = new AtomicReference<>();
 
-    private final ConcurrentHashMap<String, CompletableFuture<Optional<BrokerLookupData>>>
-            lookupRequests = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, CompletableFuture<Optional<BrokerLookupData>>> lookupRequests = new ConcurrentHashMap<>();
+
     private final CompletableFuture<Boolean> initWaiter = new CompletableFuture<>();
 
     /**
@@ -227,22 +228,17 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
     }
 
     public Set<NamespaceBundle> getOwnedServiceUnits() {
-        if (state.get() == State.INIT) {
-            log.warn("Failed to get owned service units, load manager is not started.");
-            return Collections.emptySet();
-        }
-
-        return serviceUnitStateChannel.getOwnedServiceUnits();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BrokerSelectionStrategy createBrokerSelectionStrategy() {
-        return new LeastResourceUsageWithWeight();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public enum Role {
-        Leader,
-        Follower
+
+        Leader, Follower
     }
 
     @Getter
@@ -261,40 +257,23 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
     }
 
     public static boolean isLoadManagerExtensionEnabled(PulsarService pulsar) {
-        return pulsar.getLoadManager().get() instanceof ExtensibleLoadManagerWrapper;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ExtensibleLoadManagerImpl get(LoadManager loadManager) {
-        if (!(loadManager instanceof ExtensibleLoadManagerWrapper loadManagerWrapper)) {
-            throw new IllegalArgumentException("The load manager should be 'ExtensibleLoadManagerWrapper'.");
-        }
-        return loadManagerWrapper.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * A static util func to get the ExtensibleLoadManagerImpl instance.
-     * @param pulsar PulsarService
-     * @return the ExtensibleLoadManagerImpl instance
-     */
     public static ExtensibleLoadManagerImpl get(PulsarService pulsar) {
-        return get(pulsar.getLoadManager().get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean debug(ServiceConfiguration config, Logger log) {
-        return config.isLoadBalancerDebugModeEnabled() || log.isDebugEnabled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void createSystemTopic(PulsarService pulsar, String topic) throws PulsarServerException {
-        try {
-            pulsar.getAdminClient().topics().createNonPartitionedTopic(topic);
-            log.info("Created topic {}.", topic);
-        } catch (PulsarAdminException.ConflictException ex) {
-            if (debug(pulsar.getConfiguration(), log)) {
-                log.info("Topic {} already exists.", topic);
-            }
-        } catch (PulsarAdminException e) {
-            throw new PulsarServerException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void createSystemTopics(PulsarService pulsar) throws PulsarServerException {
@@ -303,171 +282,16 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
     }
 
     public static boolean configureSystemTopics(PulsarService pulsar, long target) {
-        try {
-            if (ExtensibleLoadManagerImpl.isLoadManagerExtensionEnabled(pulsar)
-                    && pulsar.getConfiguration().isTopicLevelPoliciesEnabled()) {
-                Long threshold = pulsar.getAdminClient().topicPolicies().getCompactionThreshold(TOPIC);
-                if (threshold == null || target != threshold.longValue()) {
-                    pulsar.getAdminClient().topicPolicies().setCompactionThreshold(TOPIC, target);
-                    log.info("Set compaction threshold: {} bytes for system topic {}.", target, TOPIC);
-                }
-            } else {
-                log.warn("System topic or topic level policies is disabled. "
-                        + "{} compaction threshold follows the broker or namespace policies.", TOPIC);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error("Failed to set compaction threshold for system topic:{}", TOPIC, e);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the assigned broker for the given topic.
-     * @param pulsar PulsarService instance
-     * @param topic Topic Name
-     * @return the assigned broker's BrokerLookupData instance. Empty, if not assigned by Extensible LoadManager or the
-     *         optimized bundle unload process is disabled.
-     */
-    public static CompletableFuture<Optional<BrokerLookupData>> getAssignedBrokerLookupData(PulsarService pulsar,
-                                                                          String topic) {
-        var config = pulsar.getConfig();
-        if (ExtensibleLoadManagerImpl.isLoadManagerExtensionEnabled(pulsar)
-                && config.isLoadBalancerMultiPhaseBundleUnload()) {
-            var topicName = TopicName.get(topic);
-            try {
-                return pulsar.getNamespaceService().getBundleAsync(topicName)
-                        .thenCompose(bundle -> {
-                                    var loadManager = ExtensibleLoadManagerImpl.get(pulsar);
-                                    var assigned = loadManager.getServiceUnitStateChannel()
-                                            .getAssigned(bundle.toString());
-                                    if (assigned.isPresent()) {
-                                        return loadManager.getBrokerRegistry().lookupAsync(assigned.get());
-                                    } else {
-                                        return CompletableFuture.completedFuture(Optional.empty());
-                                    }
-                                }
-                        );
-            } catch (Throwable e) {
-                log.error("Failed to lookup destination broker for topic:{}", topic, e);
-                return CompletableFuture.completedFuture(Optional.empty());
-            }
-        }
-        return CompletableFuture.completedFuture(Optional.empty());
+    public static CompletableFuture<Optional<BrokerLookupData>> getAssignedBrokerLookupData(PulsarService pulsar, String topic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() throws PulsarServerException {
-        if (state.get() != State.INIT) {
-            return;
-        }
-        try {
-            this.brokerRegistry = createBrokerRegistry(pulsar);
-            this.leaderElectionService = new LeaderElectionService(
-                    pulsar.getCoordinationService(), pulsar.getBrokerId(),
-                    pulsar.getSafeWebServiceAddress(), ELECTION_ROOT,
-                    state -> {
-                        pulsar.runWhenReadyForIncomingRequests(() -> {
-                            pulsar.getLoadManagerExecutor().execute(() -> {
-                                if (state == LeaderElectionState.Leading) {
-                                    playLeader();
-                                } else {
-                                    playFollower();
-                                }
-                            });
-                        });
-                    });
-            this.serviceUnitStateChannel = createServiceUnitStateChannel(pulsar);
-            this.brokerRegistry.start();
-            this.splitManager = new SplitManager(splitCounter);
-            this.unloadManager = new UnloadManager(unloadCounter, pulsar.getBrokerId());
-            this.serviceUnitStateChannel.listen(unloadManager);
-            this.serviceUnitStateChannel.listen(splitManager);
-            this.leaderElectionService.start();
-
-            this.antiAffinityGroupPolicyHelper =
-                    new AntiAffinityGroupPolicyHelper(pulsar, serviceUnitStateChannel);
-            antiAffinityGroupPolicyHelper.listenFailureDomainUpdate();
-            this.antiAffinityGroupPolicyFilter = new AntiAffinityGroupPolicyFilter(antiAffinityGroupPolicyHelper);
-            this.brokerFilterPipeline.add(antiAffinityGroupPolicyFilter);
-            SimpleResourceAllocationPolicies policies = new SimpleResourceAllocationPolicies(pulsar);
-            this.isolationPoliciesHelper = new IsolationPoliciesHelper(policies);
-            this.brokerFilterPipeline.add(new BrokerIsolationPoliciesFilter(isolationPoliciesHelper));
-            this.brokerLoadDataStore = LoadDataStoreFactory
-                    .create(pulsar, BROKER_LOAD_DATA_STORE_TOPIC, BrokerLoadData.class);
-            this.topBundlesLoadDataStore = LoadDataStoreFactory
-                    .create(pulsar, TOP_BUNDLES_LOAD_DATA_STORE_TOPIC, TopBundlesLoadData.class);
-
-            this.context = LoadManagerContextImpl.builder()
-                    .configuration(conf)
-                    .brokerRegistry(brokerRegistry)
-                    .brokerLoadDataStore(brokerLoadDataStore)
-                    .topBundleLoadDataStore(topBundlesLoadDataStore).build();
-
-            this.brokerLoadDataReporter =
-                    new BrokerLoadDataReporter(pulsar, brokerRegistry.getBrokerId(), brokerLoadDataStore);
-
-            this.topBundleLoadDataReporter =
-                    new TopBundleLoadDataReporter(pulsar, brokerRegistry.getBrokerId(), topBundlesLoadDataStore);
-            this.serviceUnitStateChannel.listen(brokerLoadDataReporter);
-            this.serviceUnitStateChannel.listen(topBundleLoadDataReporter);
-
-            this.unloadScheduler = new UnloadScheduler(
-                    pulsar, pulsar.getLoadManagerExecutor(), unloadManager, context,
-                    serviceUnitStateChannel, unloadCounter, unloadMetrics);
-            this.splitScheduler = new SplitScheduler(
-                    pulsar, serviceUnitStateChannel, splitManager, splitCounter, splitMetrics, context);
-            this.serviceUnitStateTableViewSyncer = new ServiceUnitStateTableViewSyncer();
-
-            pulsar.runWhenReadyForIncomingRequests(() -> {
-                try {
-                    this.serviceUnitStateChannel.start();
-                    var interval = conf.getLoadBalancerReportUpdateMinIntervalMillis();
-
-                    this.brokerLoadDataReportTask = this.pulsar.getLoadManagerExecutor()
-                            .scheduleAtFixedRate(() -> {
-                                        try {
-                                            brokerLoadDataReporter.reportAsync(false);
-                                            // TODO: update broker load metrics using getLocalData
-                                        } catch (Throwable e) {
-                                            log.error("Failed to run the broker load manager executor job.", e);
-                                        }
-                                    },
-                                    interval,
-                                    interval, TimeUnit.MILLISECONDS);
-
-                    this.topBundlesLoadDataReportTask = this.pulsar.getLoadManagerExecutor()
-                            .scheduleAtFixedRate(() -> {
-                                        try {
-                                            // TODO: consider excluding the bundles that are in the process of split.
-                                            topBundleLoadDataReporter.reportAsync(false);
-                                        } catch (Throwable e) {
-                                            log.error("Failed to run the top bundles load manager executor job.", e);
-                                        }
-                                    },
-                                    interval,
-                                    interval, TimeUnit.MILLISECONDS);
-
-                    this.monitorTask = this.pulsar.getLoadManagerExecutor()
-                            .scheduleAtFixedRate(() -> {
-                                        monitor();
-                                    },
-                                    MONITOR_INTERVAL_IN_MILLIS,
-                                    MONITOR_INTERVAL_IN_MILLIS, TimeUnit.MILLISECONDS);
-
-                    this.splitScheduler.start();
-                    this.initWaiter.complete(true);
-                    if (!state.compareAndSet(State.INIT, State.RUNNING)) {
-                        failForUnexpectedState("start");
-                    }
-                    log.info("Started load manager.");
-                } catch (Throwable e) {
-                    failStarting(e);
-                }
-            });
-        } catch (Throwable ex) {
-            failStarting(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void failStarting(Throwable throwable) {
@@ -480,49 +304,26 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
                 log.warn("Failed to close the broker registry: {}", e.getMessage());
             }
         }
-        initWaiter.complete(false); // exit the background thread gracefully
+        // exit the background thread gracefully
+        initWaiter.complete(false);
         throw PulsarServerException.toUncheckedException(PulsarServerException.from(throwable));
     }
 
-
     @Override
     public void initialize(PulsarService pulsar) {
-        this.pulsar = pulsar;
-        this.conf = pulsar.getConfiguration();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Optional<BrokerLookupData>> assign(Optional<ServiceUnitId> topic,
-                                                                ServiceUnitId serviceUnit,
-                                                                LookupOptions options) {
-
-        final String bundle = serviceUnit.toString();
-
-        return dedupeLookupRequest(bundle, k -> {
-            final CompletableFuture<Optional<String>> owner;
-            // Assign the bundle to channel owner if is internal topic, to avoid circular references.
-            if (topic.isPresent() && isInternalTopic(topic.get().toString())) {
-                owner = serviceUnitStateChannel.getChannelOwnerAsync();
-            } else {
-                owner = getHeartbeatOrSLAMonitorBrokerId(serviceUnit).thenCompose(candidateBrokerId -> {
-                    if (candidateBrokerId != null) {
-                        return CompletableFuture.completedFuture(Optional.of(candidateBrokerId));
-                    }
-                    return getOrSelectOwnerAsync(serviceUnit, bundle, options).thenApply(Optional::ofNullable);
-                });
-            }
-            return getBrokerLookupData(owner, bundle);
-        });
+    public CompletableFuture<Optional<BrokerLookupData>> assign(Optional<ServiceUnitId> topic, ServiceUnitId serviceUnit, LookupOptions options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<String> getHeartbeatOrSLAMonitorBrokerId(ServiceUnitId serviceUnit) {
-        return pulsar.getNamespaceService().getHeartbeatOrSLAMonitorBrokerId(serviceUnit,
-                cb -> brokerRegistry.lookupAsync(cb).thenApply(Optional::isPresent));
+        return pulsar.getNamespaceService().getHeartbeatOrSLAMonitorBrokerId(serviceUnit, cb -> brokerRegistry.lookupAsync(cb).thenApply(Optional::isPresent));
     }
 
-    private CompletableFuture<String> getOrSelectOwnerAsync(ServiceUnitId serviceUnit,
-                                                            String bundle,
-                                                            LookupOptions options) {
+    private CompletableFuture<String> getOrSelectOwnerAsync(ServiceUnitId serviceUnit, String bundle, LookupOptions options) {
         return serviceUnitStateChannel.getOwnerAsync(bundle).thenCompose(broker -> {
             // If the bundle not assign yet, select and publish assign event to channel.
             if (broker.isEmpty()) {
@@ -541,18 +342,14 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
         });
     }
 
-    private CompletableFuture<Optional<BrokerLookupData>> getBrokerLookupData(
-            CompletableFuture<Optional<String>> owner,
-            String bundle) {
+    private CompletableFuture<Optional<BrokerLookupData>> getBrokerLookupData(CompletableFuture<Optional<String>> owner, String bundle) {
         return owner.thenCompose(broker -> {
             if (broker.isEmpty()) {
                 return CompletableFuture.completedFuture(Optional.empty());
             }
             return this.getBrokerRegistry().lookupAsync(broker.get()).thenCompose(brokerLookupData -> {
                 if (brokerLookupData.isEmpty()) {
-                    String errorMsg = String.format(
-                            "Failed to lookup broker:%s for bundle:%s, the broker has not been registered.",
-                            broker, bundle);
+                    String errorMsg = String.format("Failed to lookup broker:%s for bundle:%s, the broker has not been registered.", broker, bundle);
                     log.error(errorMsg);
                     throw new IllegalStateException(errorMsg);
                 }
@@ -561,30 +358,11 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
         });
     }
 
-    /**
-     * Method to get the current owner of the <code>NamespaceBundle</code>
-     * or set the local broker as the owner if absent.
-     *
-     * @param namespaceBundle the <code>NamespaceBundle</code>
-     * @return The ephemeral node data showing the current ownership info in <code>ServiceUnitStateChannel</code>
-     */
     public CompletableFuture<NamespaceEphemeralData> tryAcquiringOwnership(NamespaceBundle namespaceBundle) {
-        log.info("Try acquiring ownership for bundle: {} - {}.", namespaceBundle, brokerRegistry.getBrokerId());
-        final String bundle = namespaceBundle.toString();
-        return assign(Optional.empty(), namespaceBundle, LookupOptions.builder().readOnly(false).build())
-                .thenApply(brokerLookupData -> {
-                    if (brokerLookupData.isEmpty()) {
-                        String errorMsg = String.format(
-                                "Failed to get the broker lookup data for bundle:%s", bundle);
-                        log.error(errorMsg);
-                        throw new IllegalStateException(errorMsg);
-                    }
-                    return brokerLookupData.get().toNamespaceEphemeralData();
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<Optional<BrokerLookupData>> dedupeLookupRequest(
-            String key, Function<String, CompletableFuture<Optional<BrokerLookupData>>> provider) {
+    private CompletableFuture<Optional<BrokerLookupData>> dedupeLookupRequest(String key, Function<String, CompletableFuture<Optional<BrokerLookupData>>> provider) {
         final MutableObject<CompletableFuture<Optional<BrokerLookupData>>> newFutureCreated = new MutableObject<>();
         try {
             return lookupRequests.computeIfAbsent(key, k -> {
@@ -604,45 +382,8 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
         }
     }
 
-    public CompletableFuture<Optional<String>> selectAsync(ServiceUnitId bundle,
-                                                           Set<String> excludeBrokerSet,
-                                                           LookupOptions options) {
-        if (options.isReadOnly()) {
-            return CompletableFuture.completedFuture(Optional.empty());
-        }
-        BrokerRegistry brokerRegistry = getBrokerRegistry();
-        return brokerRegistry.getAvailableBrokerLookupDataAsync()
-                .thenComposeAsync(availableBrokers -> {
-                    LoadManagerContext context = this.getContext();
-
-                    Map<String, BrokerLookupData> availableBrokerCandidates = new ConcurrentHashMap<>(availableBrokers);
-                    if (!excludeBrokerSet.isEmpty()) {
-                        for (String exclude : excludeBrokerSet) {
-                            availableBrokerCandidates.remove(exclude);
-                        }
-                    }
-
-                    // Filter out brokers that do not meet the rules.
-                    List<BrokerFilter> filterPipeline = getBrokerFilterPipeline();
-                    ArrayList<CompletableFuture<Map<String, BrokerLookupData>>> futures =
-                            new ArrayList<>(filterPipeline.size());
-                    for (final BrokerFilter filter : filterPipeline) {
-                        CompletableFuture<Map<String, BrokerLookupData>> future =
-                                filter.filterAsync(availableBrokerCandidates, bundle, context);
-                        futures.add(future);
-                    }
-                    return FutureUtil.waitForAll(futures).exceptionally(e -> {
-                        // TODO: We may need to revisit this error case.
-                        log.error("Failed to filter out brokers when select bundle: {}", bundle, e);
-                        return null;
-                    }).thenApply(__ -> {
-                        if (availableBrokerCandidates.isEmpty()) {
-                            return Optional.empty();
-                        }
-                        Set<String> candidateBrokers = availableBrokerCandidates.keySet();
-                        return getBrokerSelectionStrategy(bundle).select(candidateBrokers, bundle, context);
-                    });
-                });
+    public CompletableFuture<Optional<String>> selectAsync(ServiceUnitId bundle, Set<String> excludeBrokerSet, LookupOptions options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -654,9 +395,7 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
      * @return the broker selection strategy
      */
     private BrokerSelectionStrategy getBrokerSelectionStrategy(ServiceUnitId bundle) {
-
         Set<String> sheddingExcludedNamespaces = conf.getLoadBalancerSheddingExcludedNamespaces();
-
         var namespace = NamespaceBundle.getBundleNamespace(bundle.toString());
         if (sheddingExcludedNamespaces.contains(namespace)) {
             if (debug(conf, log)) {
@@ -669,122 +408,32 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
 
     @Override
     public CompletableFuture<Boolean> checkOwnershipAsync(Optional<ServiceUnitId> topic, ServiceUnitId bundleUnit) {
-        return getOwnershipAsync(topic, bundleUnit)
-                .thenApply(broker -> brokerRegistry.getBrokerId().equals(broker.orElse(null)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Optional<String>> getOwnershipAsync(Optional<ServiceUnitId> topic,
-                                                                 ServiceUnitId serviceUnit) {
-        final String bundle = serviceUnit.toString();
-        if (topic.isPresent() && isInternalTopic(topic.get().toString())) {
-            return serviceUnitStateChannel.getChannelOwnerAsync();
-        }
-        return getHeartbeatOrSLAMonitorBrokerId(serviceUnit).thenCompose(candidateBroker -> {
-            if (candidateBroker != null) {
-                return CompletableFuture.completedFuture(Optional.of(candidateBroker));
-            }
-            return serviceUnitStateChannel.getOwnerAsync(bundle);
-        });
+    public CompletableFuture<Optional<String>> getOwnershipAsync(Optional<ServiceUnitId> topic, ServiceUnitId serviceUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<BrokerLookupData>> getOwnershipWithLookupDataAsync(ServiceUnitId bundleUnit) {
-        return getOwnershipAsync(Optional.empty(), bundleUnit).thenCompose(broker -> {
-            if (broker.isEmpty()) {
-                return CompletableFuture.completedFuture(Optional.empty());
-            }
-            return getBrokerRegistry().lookupAsync(broker.get());
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> unloadNamespaceBundleAsync(ServiceUnitId bundle,
-                                                              Optional<String> destinationBroker,
-                                                              boolean force,
-                                                              long timeout,
-                                                              TimeUnit timeoutUnit) {
-        if (state.get() == State.INIT) {
-            return CompletableFuture.completedFuture(null);
-        }
-        if (NamespaceService.isSLAOrHeartbeatNamespace(bundle.getNamespaceObject().toString())) {
-            log.info("Skip unloading namespace bundle: {}.", bundle);
-            return CompletableFuture.completedFuture(null);
-        }
-        return getOwnershipAsync(Optional.empty(), bundle)
-                .thenCompose(brokerOpt -> {
-                    if (brokerOpt.isEmpty()) {
-                        String msg = String.format("Namespace bundle: %s is not owned by any broker.", bundle);
-                        log.warn(msg);
-                        throw new IllegalStateException(msg);
-                    }
-                    String sourceBroker = brokerOpt.get();
-                    if (destinationBroker.isPresent() && sourceBroker.endsWith(destinationBroker.get())) {
-                        String msg = String.format("Namespace bundle: %s own by %s, cannot be transfer to same broker.",
-                                bundle, sourceBroker);
-                        log.warn(msg);
-                        throw new IllegalArgumentException(msg);
-                    }
-                    Unload unload = new Unload(sourceBroker, bundle.toString(), destinationBroker, force);
-                    UnloadDecision unloadDecision =
-                            new UnloadDecision(unload, UnloadDecision.Label.Success, UnloadDecision.Reason.Admin);
-                    return unloadAsync(unloadDecision,
-                            timeout, timeoutUnit);
-                });
+    public CompletableFuture<Void> unloadNamespaceBundleAsync(ServiceUnitId bundle, Optional<String> destinationBroker, boolean force, long timeout, TimeUnit timeoutUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<Void> unloadAsync(UnloadDecision unloadDecision,
-                                               long timeout,
-                                               TimeUnit timeoutUnit) {
+    private CompletableFuture<Void> unloadAsync(UnloadDecision unloadDecision, long timeout, TimeUnit timeoutUnit) {
         Unload unload = unloadDecision.getUnload();
         CompletableFuture<Void> future = serviceUnitStateChannel.publishUnloadEventAsync(unload);
-        return unloadManager.waitAsync(future, unload.serviceUnit(), unloadDecision, timeout, timeoutUnit)
-                .thenRun(() -> unloadCounter.updateUnloadBrokerCount(1));
+        return unloadManager.waitAsync(future, unload.serviceUnit(), unloadDecision, timeout, timeoutUnit).thenRun(() -> unloadCounter.updateUnloadBrokerCount(1));
     }
 
-    public CompletableFuture<Void> splitNamespaceBundleAsync(ServiceUnitId bundle,
-                                                             NamespaceBundleSplitAlgorithm splitAlgorithm,
-                                                             List<Long> boundaries) {
-        if (NamespaceService.isSLAOrHeartbeatNamespace(bundle.getNamespaceObject().toString())) {
-            log.info("Skip split namespace bundle: {}.", bundle);
-            return CompletableFuture.completedFuture(null);
-        }
-        final String namespaceName = LoadManagerShared.getNamespaceNameFromBundleName(bundle.toString());
-        final String bundleRange = LoadManagerShared.getBundleRangeFromBundleName(bundle.toString());
-        NamespaceBundle namespaceBundle =
-                pulsar.getNamespaceService().getNamespaceBundleFactory().getBundle(namespaceName, bundleRange);
-        return pulsar.getNamespaceService().getSplitBoundary(namespaceBundle, splitAlgorithm, boundaries)
-                .thenCompose(splitBundlesPair -> {
-                    if (splitBundlesPair == null) {
-                        String msg = format("Bundle %s not found under namespace", namespaceBundle);
-                        log.error(msg);
-                        return FutureUtil.failedFuture(new IllegalStateException(msg));
-                    }
-
-                    return getOwnershipAsync(Optional.empty(), bundle)
-                            .thenCompose(brokerOpt -> {
-                                if (brokerOpt.isEmpty()) {
-                                    String msg = String.format("Namespace bundle: %s is not owned by any broker.",
-                                            bundle);
-                                    log.warn(msg);
-                                    throw new IllegalStateException(msg);
-                                }
-                                String sourceBroker = brokerOpt.get();
-                                SplitDecision splitDecision = new SplitDecision();
-                                List<NamespaceBundle> splitBundles = splitBundlesPair.getRight();
-                                Map<String, Optional<String>> splitServiceUnitToDestBroker = new HashMap<>();
-                                splitBundles.forEach(splitBundle -> splitServiceUnitToDestBroker
-                                        .put(splitBundle.getBundleRange(), Optional.empty()));
-                                splitDecision.setSplit(
-                                        new Split(bundle.toString(), sourceBroker, splitServiceUnitToDestBroker));
-                                splitDecision.setLabel(Success);
-                                splitDecision.setReason(Admin);
-                                return splitAsync(splitDecision,
-                                        conf.getNamespaceBundleUnloadingTimeoutMs(), TimeUnit.MILLISECONDS);
-                            });
-                });
+    public CompletableFuture<Void> splitNamespaceBundleAsync(ServiceUnitId bundle, NamespaceBundleSplitAlgorithm splitAlgorithm, List<Long> boundaries) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<Void> splitAsync(SplitDecision decision,
-                                               long timeout,
-                                               TimeUnit timeoutUnit) {
+    private CompletableFuture<Void> splitAsync(SplitDecision decision, long timeout, TimeUnit timeoutUnit) {
         Split split = decision.getSplit();
         CompletableFuture<Void> future = serviceUnitStateChannel.publishSplitEventAsync(split);
         return splitManager.waitAsync(future, decision.getSplit().serviceUnit(), decision, timeout, timeoutUnit);
@@ -792,35 +441,7 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
 
     @Override
     public void close() throws PulsarServerException {
-        if (state.get() == State.INIT) {
-            return;
-        }
-        try {
-            stopLoadDataReportTasks();
-            this.unloadScheduler.close();
-            this.splitScheduler.close();
-            this.serviceUnitStateTableViewSyncer.close();
-        } catch (IOException ex) {
-            throw new PulsarServerException(ex);
-        } finally {
-            try {
-                this.brokerRegistry.close();
-            } finally {
-                try {
-                    this.serviceUnitStateChannel.close();
-                } finally {
-                    this.unloadManager.close();
-                    try {
-                        this.leaderElectionService.close();
-                    } catch (Exception e) {
-                        throw new PulsarServerException(e);
-                    } finally {
-                        state.set(State.INIT);
-                    }
-                }
-
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void stopLoadDataReportTasks() {
@@ -846,10 +467,7 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
     }
 
     public static boolean isInternalTopic(String topic) {
-        return INTERNAL_TOPICS.contains(topic)
-                || topic.startsWith(TOPIC)
-                || topic.startsWith(BROKER_LOAD_DATA_STORE_TOPIC)
-                || topic.startsWith(TOP_BUNDLES_LOAD_DATA_STORE_TOPIC);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean handleNoChannelOwnerError(Throwable e) {
@@ -870,168 +488,16 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
 
     @VisibleForTesting
     synchronized void playLeader() {
-        log.info("This broker:{} is setting the role from {} to {}",
-                pulsar.getBrokerId(), role, Leader);
-        int retry = 0;
-        boolean becameFollower = false;
-        while (!Thread.currentThread().isInterrupted()) {
-            try {
-                if (!initWaiter.get() || disabled()) {
-                    return;
-                }
-                try {
-                    if (!serviceUnitStateChannel.isChannelOwner()) {
-                        becameFollower = true;
-                        break;
-                    }
-                } catch (Throwable e) {
-                    if (handleNoChannelOwnerError(e)) {
-                        continue;
-                    } else {
-                        throw e;
-                    }
-                }
-
-                if (disabled()) {
-                    return;
-                }
-                // Confirm the system topics have been created or create them if they do not exist.
-                // If the leader has changed, the new leader need to reset
-                // the local brokerService.topics (by this topic creations).
-                // Otherwise, the system topic existence check will fail on the leader broker.
-                createSystemTopics(pulsar);
-                brokerLoadDataStore.init();
-                topBundlesLoadDataStore.init();
-                unloadScheduler.start();
-                serviceUnitStateChannel.scheduleOwnershipMonitor();
-                if (pulsar.getConfiguration().isLoadBalancerServiceUnitTableViewSyncerEnabled()) {
-                    serviceUnitStateTableViewSyncer.start(pulsar);
-                }
-                break;
-            } catch (Throwable e) {
-                if (disabled()) {
-                    log.warn("The broker:{} failed to set the role but exit because it's disabled",
-                            pulsar.getBrokerId(), e);
-                    return;
-                }
-                log.warn("The broker:{} failed to set the role. Retrying {} th ...",
-                        pulsar.getBrokerId(), ++retry, e);
-                try {
-                    Thread.sleep(Math.min(retry * 10, MAX_ROLE_CHANGE_RETRY_DELAY_IN_MILLIS));
-                } catch (InterruptedException ex) {
-                    log.warn("Interrupted while sleeping.");
-                    // preserve thread's interrupt status
-                    Thread.currentThread().interrupt();
-                }
-            }
-        }
-        if (disabled()) {
-            return;
-        }
-
-        if (becameFollower) {
-            log.warn("The broker:{} became follower while initializing leader role.", pulsar.getBrokerId());
-            playFollower();
-            return;
-        }
-
-        role = Leader;
-        log.info("This broker:{} plays the leader now.", pulsar.getBrokerId());
-
-        // flush the load data when the leader is elected.
-        brokerLoadDataReporter.reportAsync(true);
-        topBundleLoadDataReporter.reportAsync(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     synchronized void playFollower() {
-        log.info("This broker:{} is setting the role from {} to {}",
-                pulsar.getBrokerId(), role, Follower);
-        int retry = 0;
-        boolean becameLeader = false;
-        while (!Thread.currentThread().isInterrupted()) {
-            try {
-                if (!initWaiter.get() || disabled()) {
-                    return;
-                }
-                try {
-                    if (serviceUnitStateChannel.isChannelOwner()) {
-                        becameLeader = true;
-                        break;
-                    }
-                } catch (Throwable e) {
-                    if (handleNoChannelOwnerError(e)) {
-                        continue;
-                    } else {
-                        throw e;
-                    }
-                }
-
-                if (disabled()) {
-                    return;
-                }
-                unloadScheduler.close();
-                serviceUnitStateChannel.cancelOwnershipMonitor();
-                closeInternalTopics();
-                brokerLoadDataStore.init();
-                topBundlesLoadDataStore.close();
-                topBundlesLoadDataStore.startProducer();
-                serviceUnitStateTableViewSyncer.close();
-                break;
-            } catch (Throwable e) {
-                if (disabled()) {
-                    log.warn("The broker:{} failed to set the role but exit because it's disabled",
-                            pulsar.getBrokerId(), e);
-                    return;
-                }
-                log.warn("The broker:{} failed to set the role. Retrying {} th ...",
-                        pulsar.getBrokerId(), ++retry, e);
-                try {
-                    Thread.sleep(Math.min(retry * 10, MAX_ROLE_CHANGE_RETRY_DELAY_IN_MILLIS));
-                } catch (InterruptedException ex) {
-                    log.warn("Interrupted while sleeping.");
-                    // preserve thread's interrupt status
-                    Thread.currentThread().interrupt();
-                }
-            }
-        }
-        if (disabled()) {
-            return;
-        }
-
-        if (becameLeader) {
-            log.warn("This broker:{} became leader while initializing follower role.", pulsar.getBrokerId());
-            playLeader();
-            return;
-        }
-
-        role = Follower;
-        log.info("This broker:{} plays a follower now.", pulsar.getBrokerId());
-
-        // flush the load data when the leader is elected.
-        brokerLoadDataReporter.reportAsync(true);
-        topBundleLoadDataReporter.reportAsync(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Metrics> getMetrics() {
-        List<Metrics> metricsCollection = new ArrayList<>();
-
-        if (this.brokerLoadDataReporter != null) {
-            metricsCollection.addAll(brokerLoadDataReporter.generateLoadData()
-                    .toMetrics(pulsar.getAdvertisedAddress()));
-        }
-        if (this.unloadMetrics.get() != null) {
-            metricsCollection.addAll(this.unloadMetrics.get());
-        }
-        if (this.splitMetrics.get() != null) {
-            metricsCollection.addAll(this.splitMetrics.get());
-        }
-
-        metricsCollection.addAll(this.assignCounter.toMetrics(pulsar.getAdvertisedAddress()));
-        metricsCollection.addAll(this.serviceUnitStateChannel.getMetrics());
-        metricsCollection.addAll(getIgnoredCommandMetrics(pulsar.getAdvertisedAddress()));
-
-        return metricsCollection;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<Metrics> getIgnoredCommandMetrics(String advertisedBrokerAddress) {
@@ -1044,93 +510,23 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
 
     @VisibleForTesting
     protected void monitor() {
-        try {
-            if (!initWaiter.get()) {
-                return;
-            }
-
-            // Monitor broker registry
-            // Periodically check the broker registry in case metadata store fails.
-            validateBrokerRegistry();
-
-            // Monitor role
-            // Periodically check the role in case metadata store fails.
-
-            boolean isChannelOwner = false;
-            try {
-                isChannelOwner = serviceUnitStateChannel.isChannelOwner();
-            } catch (Throwable e) {
-                if (handleNoChannelOwnerError(e)) {
-                    monitor();
-                } else {
-                    throw e;
-                }
-            }
-            if (isChannelOwner) {
-                // System topic config might fail due to the race condition
-                // with topic policy init(Topic policies cache have not init).
-                if (isPersistentSystemTopicUsed() && !configuredSystemTopics) {
-                    configuredSystemTopics = configureSystemTopics(pulsar, COMPACTION_THRESHOLD);
-                }
-                if (role != Leader) {
-                    log.warn("Current role:{} does not match with the channel ownership:{}. "
-                            + "Playing the leader role.", role, isChannelOwner);
-                    playLeader();
-                }
-
-                if (pulsar.getConfiguration().isLoadBalancerServiceUnitTableViewSyncerEnabled()) {
-                    serviceUnitStateTableViewSyncer.start(pulsar);
-                } else {
-                    serviceUnitStateTableViewSyncer.close();
-                }
-
-            } else {
-                if (role != Follower) {
-                    log.warn("Current role:{} does not match with the channel ownership:{}. "
-                            + "Playing the follower role.", role, isChannelOwner);
-                    playFollower();
-                }
-                serviceUnitStateTableViewSyncer.close();
-            }
-        } catch (Throwable e) {
-            log.error("Failed to monitor load manager state", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void disableBroker() throws Exception {
-        // TopicDoesNotExistException might be thrown and it's not recoverable. Enable this flag to exit playFollower()
-        // or playLeader() quickly.
-        if (!state.compareAndSet(State.RUNNING, State.DISABLED)) {
-            failForUnexpectedState("disableBroker");
-        }
-        stopLoadDataReportTasks();
-        serviceUnitStateChannel.cleanOwnerships();
-        brokerRegistry.unregister();
-        leaderElectionService.close();
-        final var availableBrokers = brokerRegistry.getAvailableBrokersAsync()
-                .get(conf.getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS);
-        if (availableBrokers.isEmpty()) {
-            close();
-        }
-        // Close the internal topics (if owned any) after giving up the possible leader role,
-        // so that the subsequent lookups could hit the next leader.
-        closeInternalTopics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void closeInternalTopics() {
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         for (String name : INTERNAL_TOPICS) {
-            pulsar.getBrokerService()
-                    .getTopicReference(name)
-                    .ifPresent(topic -> futures.add(topic.close(true)
-                            .exceptionally(__ -> {
-                                log.warn("Failed to close internal topic:{}", name);
-                                return null;
-                            })));
+            pulsar.getBrokerService().getTopicReference(name).ifPresent(topic -> futures.add(topic.close(true).exceptionally(__ -> {
+                log.warn("Failed to close internal topic:{}", name);
+                return null;
+            })));
         }
         try {
-            FutureUtil.waitForAll(futures)
-                    .get(pulsar.getConfiguration().getNamespaceBundleUnloadingTimeoutMs(), TimeUnit.MILLISECONDS);
+            FutureUtil.waitForAll(futures).get(pulsar.getConfiguration().getNamespaceBundleUnloadingTimeoutMs(), TimeUnit.MILLISECONDS);
         } catch (Throwable e) {
             log.warn("Failed to wait for closing internal topics", e);
         }
@@ -1138,12 +534,12 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
 
     @VisibleForTesting
     protected BrokerRegistry createBrokerRegistry(PulsarService pulsar) {
-        return new BrokerRegistryImpl(pulsar);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected ServiceUnitStateChannel createServiceUnitStateChannel(PulsarService pulsar) {
-        return new ServiceUnitStateChannelImpl(pulsar);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void failForUnexpectedState(String msg) {
@@ -1151,7 +547,7 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
     }
 
     boolean running() {
-        return state.get() == State.RUNNING;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean disabled() {
@@ -1159,19 +555,15 @@ public class ExtensibleLoadManagerImpl implements ExtensibleLoadManager, BrokerS
     }
 
     private boolean isPersistentSystemTopicUsed() {
-        return ServiceUnitStateTableViewImpl.class.getName()
-                .equals(pulsar.getConfiguration().getLoadManagerServiceUnitStateTableViewClassName());
+        return ServiceUnitStateTableViewImpl.class.getName().equals(pulsar.getConfiguration().getLoadManagerServiceUnitStateTableViewClassName());
     }
 
-    private void validateBrokerRegistry()
-            throws ExecutionException, InterruptedException, TimeoutException {
+    private void validateBrokerRegistry() throws ExecutionException, InterruptedException, TimeoutException {
         var timeout = pulsar.getConfiguration().getMetadataStoreOperationTimeoutSeconds();
         var lookup = brokerRegistry.lookupAsync(brokerRegistry.getBrokerId()).get(timeout, TimeUnit.SECONDS);
         if (lookup.isEmpty()) {
-            log.warn("Found this broker:{} has not registered yet. Trying to register it",
-                    brokerRegistry.getBrokerId());
+            log.warn("Found this broker:{} has not registered yet. Trying to register it", brokerRegistry.getBrokerId());
             brokerRegistry.registerAsync().get(timeout, TimeUnit.SECONDS);
         }
     }
-
 }

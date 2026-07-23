@@ -73,8 +73,7 @@ public class SchemaInfoImpl implements SchemaInfo {
     private transient SchemaHash schemaHash;
 
     @Builder
-    public SchemaInfoImpl(String name, byte[] schema, SchemaType type, long timestamp,
-                          Map<String, String> properties) {
+    public SchemaInfoImpl(String name, byte[] schema, SchemaType type, long timestamp, Map<String, String> properties) {
         this.name = name;
         this.schema = schema;
         this.type = type;
@@ -84,39 +83,15 @@ public class SchemaInfoImpl implements SchemaInfo {
     }
 
     public String getSchemaDefinition() {
-        if (null == schema) {
-            return "";
-        }
-
-        switch (type) {
-            case AVRO:
-            case JSON:
-            case PROTOBUF:
-            case PROTOBUF_NATIVE:
-                return new String(schema, UTF_8);
-            case KEY_VALUE:
-                KeyValue<SchemaInfo, SchemaInfo> schemaInfoKeyValue = KeyValueSchemaInfo.decodeKeyValueSchemaInfo(this);
-                return SchemaUtils.jsonifyKeyValueSchemaInfo(schemaInfoKeyValue);
-            default:
-                return Base64.getEncoder().encodeToString(schema);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calculate the SchemaHash for compatible with `@NoArgsConstructor`.
-     * If SchemaInfoImpl is created by no-args-constructor from users, the schemaHash will be null.
-     * Note: We should remove this method as long as `@NoArgsConstructor` removed at major release to avoid null-check
-     * overhead.
-     */
     public SchemaHash getSchemaHash() {
-        if (schemaHash == null) {
-            schemaHash = SchemaHash.of(this.schema, this.type);
-        }
-        return schemaHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return SchemaUtils.jsonifySchemaInfo(this, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

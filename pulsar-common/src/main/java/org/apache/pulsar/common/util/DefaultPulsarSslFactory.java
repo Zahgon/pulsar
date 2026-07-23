@@ -42,176 +42,73 @@ import org.apache.pulsar.common.util.keystoretls.KeyStoreSSLContext;
 public class DefaultPulsarSslFactory implements PulsarSslFactory {
 
     private PulsarSslConfiguration config;
+
     private final AtomicReference<SSLContext> internalSslContext = new AtomicReference<>();
+
     private final AtomicReference<SslContext> internalNettySslContext = new AtomicReference<>();
 
     protected FileModifiedTimeUpdater tlsKeyStore;
+
     protected FileModifiedTimeUpdater tlsTrustStore;
+
     protected FileModifiedTimeUpdater tlsTrustCertsFilePath;
+
     protected FileModifiedTimeUpdater tlsCertificateFilePath;
+
     protected FileModifiedTimeUpdater tlsKeyFilePath;
+
     protected AuthenticationDataProvider authData;
+
     protected boolean isTlsTrustStoreStreamProvided;
-    protected final String[] defaultSslEnabledProtocols = {"TLSv1.3", "TLSv1.2"};
+
+    protected final String[] defaultSslEnabledProtocols = { "TLSv1.3", "TLSv1.2" };
+
     protected String tlsKeystoreType;
+
     protected String tlsKeystorePath;
+
     protected String tlsKeystorePassword;
 
-    /**
-     * Initializes the DefaultPulsarSslFactory.
-     *
-     * @param config {@link PulsarSslConfiguration} object required for initialization.
-     *
-     */
     @Override
     public void initialize(PulsarSslConfiguration config) {
-        this.config = config;
-        AuthenticationDataProvider authData = this.config.getAuthData();
-        if (this.config.isTlsEnabledWithKeystore()) {
-            if (authData != null && authData.hasDataForTls()) {
-                KeyStoreParams authParams = authData.getTlsKeyStoreParams();
-                if (authParams != null) {
-                    this.tlsKeystoreType = authParams.getKeyStoreType();
-                    this.tlsKeystorePath = authParams.getKeyStorePath();
-                    this.tlsKeystorePassword = authParams.getKeyStorePassword();
-                }
-            }
-            if (this.tlsKeystoreType == null) {
-                this.tlsKeystoreType = this.config.getTlsKeyStoreType();
-            }
-            if (this.tlsKeystorePath == null) {
-                this.tlsKeystorePath = this.config.getTlsKeyStorePath();
-            }
-            if (this.tlsKeystorePassword == null) {
-                this.tlsKeystorePassword = this.config.getTlsKeyStorePassword();
-            }
-            this.tlsKeyStore = new FileModifiedTimeUpdater(this.tlsKeystorePath);
-            this.tlsTrustStore = new FileModifiedTimeUpdater(this.config.getTlsTrustStorePath());
-        } else {
-            if (authData != null && authData.hasDataForTls()) {
-                if (authData.getTlsTrustStoreStream() != null) {
-                    this.isTlsTrustStoreStreamProvided = true;
-                } else {
-                    this.tlsTrustCertsFilePath = new FileModifiedTimeUpdater(this.config.getTlsTrustCertsFilePath());
-                }
-                this.authData = authData;
-            } else {
-                this.tlsCertificateFilePath = new FileModifiedTimeUpdater(this.config.getTlsCertificateFilePath());
-                this.tlsTrustCertsFilePath = new FileModifiedTimeUpdater(this.config.getTlsTrustCertsFilePath());
-                this.tlsKeyFilePath = new FileModifiedTimeUpdater(this.config.getTlsKeyFilePath());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a Client {@link SSLEngine} utilizing the peer hostname, peer port and {@link PulsarSslConfiguration}
-     * object provided during initialization.
-     *
-     * @param peerHost the name of the peer host
-     * @param peerPort the port number of the peer
-     * @return {@link SSLEngine}
-     */
     @Override
     public SSLEngine createClientSslEngine(ByteBufAllocator buf, String peerHost, int peerPort) {
-        return createSSLEngine(buf, peerHost, peerPort, NetworkMode.CLIENT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a Server {@link SSLEngine} utilizing the {@link PulsarSslConfiguration} object provided during
-     * initialization.
-     *
-     * @return {@link SSLEngine}
-     */
     @Override
     public SSLEngine createServerSslEngine(ByteBufAllocator buf) {
-        return createSSLEngine(buf, "", 0, NetworkMode.SERVER);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a boolean value based on if the underlying certificate files have been modified since it was last read.
-     *
-     * @return {@code true} if the underlying certificates have been modified indicating that
-     * the SSL Context should be refreshed.
-     */
     @Override
     public boolean needsUpdate() {
-        if (this.config.isTlsEnabledWithKeystore()) {
-            return  (this.tlsKeyStore != null && this.tlsKeyStore.checkAndRefresh())
-                    || (this.tlsTrustStore != null && this.tlsTrustStore.checkAndRefresh());
-        } else {
-            if (this.authData != null && this.authData.hasDataForTls()) {
-                return true;
-            } else {
-                return this.tlsTrustCertsFilePath.checkAndRefresh() || this.tlsCertificateFilePath.checkAndRefresh()
-                        || this.tlsKeyFilePath.checkAndRefresh();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a {@link SSLContext} object and saves it internally.
-     *
-     * @throws Exception If there were any issues generating the {@link SSLContext}
-     */
     @Override
     public void createInternalSslContext() throws Exception {
-        if (this.config.isTlsEnabledWithKeystore()) {
-            this.internalSslContext.set(buildKeystoreSslContext(this.config.isServerMode()));
-        } else {
-            if (this.config.isHttps()) {
-                this.internalSslContext.set(buildSslContext());
-            } else {
-                this.internalNettySslContext.set(buildNettySslContext());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    /**
-     * Get the internally stored {@link SSLContext}.
-     *
-     * @return {@link SSLContext}
-     * @throws RuntimeException if the {@link SSLContext} object has not yet been initialized.
-     */
     @Override
     public SSLContext getInternalSslContext() {
-        if (this.internalSslContext.get() == null) {
-            throw new RuntimeException("Internal SSL context is not initialized. "
-                    + "Please call createInternalSslContext() first.");
-        }
-        return this.internalSslContext.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the internally stored {@link SslContext}.
-     *
-     * @return {@link SslContext}
-     * @throws RuntimeException if the {@link SslContext} object has not yet been initialized.
-     */
     public SslContext getInternalNettySslContext() {
-        if (this.internalNettySslContext.get() == null) {
-            throw new RuntimeException("Internal SSL context is not initialized. "
-                    + "Please call createInternalSslContext() first.");
-        }
-        return this.internalNettySslContext.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private SSLContext buildKeystoreSslContext(boolean isServerMode) throws GeneralSecurityException, IOException {
         KeyStoreSSLContext keyStoreSSLContext;
         if (isServerMode) {
-            keyStoreSSLContext = KeyStoreSSLContext.createServerKeyStoreSslContext(this.config.getTlsProvider(),
-                    this.tlsKeystoreType, this.tlsKeyStore.getFileName(),
-                    this.tlsKeystorePassword, this.config.isAllowInsecureConnection(),
-                    this.config.getTlsTrustStoreType(), this.tlsTrustStore.getFileName(),
-                    this.config.getTlsTrustStorePassword(), this.config.isRequireTrustedClientCertOnConnect(),
-                    this.config.getTlsCiphers(), this.config.getTlsProtocols());
+            keyStoreSSLContext = KeyStoreSSLContext.createServerKeyStoreSslContext(this.config.getTlsProvider(), this.tlsKeystoreType, this.tlsKeyStore.getFileName(), this.tlsKeystorePassword, this.config.isAllowInsecureConnection(), this.config.getTlsTrustStoreType(), this.tlsTrustStore.getFileName(), this.config.getTlsTrustStorePassword(), this.config.isRequireTrustedClientCertOnConnect(), this.config.getTlsCiphers(), this.config.getTlsProtocols());
         } else {
-            keyStoreSSLContext = KeyStoreSSLContext.createClientKeyStoreSslContext(this.config.getTlsProvider(),
-                    this.tlsKeystoreType, this.tlsKeyStore.getFileName(),
-                    this.tlsKeystorePassword, this.config.isAllowInsecureConnection(),
-                    this.config.getTlsTrustStoreType(), this.tlsTrustStore.getFileName(),
-                    this.config.getTlsTrustStorePassword(), this.config.getTlsCiphers(),
-                    this.config.getTlsProtocols());
+            keyStoreSSLContext = KeyStoreSSLContext.createClientKeyStoreSslContext(this.config.getTlsProvider(), this.tlsKeystoreType, this.tlsKeyStore.getFileName(), this.tlsKeystorePassword, this.config.isAllowInsecureConnection(), this.config.getTlsTrustStoreType(), this.tlsTrustStore.getFileName(), this.config.getTlsTrustStorePassword(), this.config.getTlsCiphers(), this.config.getTlsProtocols());
         }
         return keyStoreSSLContext.createSSLContext();
     }
@@ -219,33 +116,16 @@ public class DefaultPulsarSslFactory implements PulsarSslFactory {
     private SSLContext buildSslContext() throws GeneralSecurityException {
         if (this.authData != null && this.authData.hasDataForTls()) {
             if (this.isTlsTrustStoreStreamProvided) {
-                return SecurityUtility.createSslContext(this.config.isAllowInsecureConnection(),
-                        SecurityUtility.loadCertificatesFromPemStream(this.authData.getTlsTrustStoreStream()),
-                        this.authData.getTlsCertificates(),
-                        this.authData.getTlsPrivateKey(),
-                        this.config.getTlsProvider());
+                return SecurityUtility.createSslContext(this.config.isAllowInsecureConnection(), SecurityUtility.loadCertificatesFromPemStream(this.authData.getTlsTrustStoreStream()), this.authData.getTlsCertificates(), this.authData.getTlsPrivateKey(), this.config.getTlsProvider());
             } else {
                 if (this.authData.getTlsCertificates() != null) {
-                    return SecurityUtility.createSslContext(this.config.isAllowInsecureConnection(),
-                            SecurityUtility.loadCertificatesFromPemFile(this.tlsTrustCertsFilePath.getFileName()),
-                            this.authData.getTlsCertificates(),
-                            this.authData.getTlsPrivateKey(),
-                            this.config.getTlsProvider());
+                    return SecurityUtility.createSslContext(this.config.isAllowInsecureConnection(), SecurityUtility.loadCertificatesFromPemFile(this.tlsTrustCertsFilePath.getFileName()), this.authData.getTlsCertificates(), this.authData.getTlsPrivateKey(), this.config.getTlsProvider());
                 } else {
-                    return SecurityUtility.createSslContext(this.config.isAllowInsecureConnection(),
-                            this.tlsTrustCertsFilePath.getFileName(),
-                            this.authData.getTlsCertificateFilePath(),
-                            this.authData.getTlsPrivateKeyFilePath(),
-                            this.config.getTlsProvider()
-                            );
+                    return SecurityUtility.createSslContext(this.config.isAllowInsecureConnection(), this.tlsTrustCertsFilePath.getFileName(), this.authData.getTlsCertificateFilePath(), this.authData.getTlsPrivateKeyFilePath(), this.config.getTlsProvider());
                 }
             }
         } else {
-            return SecurityUtility.createSslContext(this.config.isAllowInsecureConnection(),
-                    this.tlsTrustCertsFilePath.getFileName(),
-                    this.tlsCertificateFilePath.getFileName(),
-                    this.tlsKeyFilePath.getFileName(),
-                    this.config.getTlsProvider());
+            return SecurityUtility.createSslContext(this.config.isAllowInsecureConnection(), this.tlsTrustCertsFilePath.getFileName(), this.tlsCertificateFilePath.getFileName(), this.tlsKeyFilePath.getFileName(), this.config.getTlsProvider());
         }
     }
 
@@ -256,50 +136,19 @@ public class DefaultPulsarSslFactory implements PulsarSslFactory {
         }
         if (this.authData != null && this.authData.hasDataForTls()) {
             if (this.isTlsTrustStoreStreamProvided) {
-                return SecurityUtility.createNettySslContextForClient(sslProvider,
-                        this.config.isAllowInsecureConnection(),
-                        this.authData.getTlsTrustStoreStream(),
-                        this.authData.getTlsCertificates(),
-                        this.authData.getTlsPrivateKey(),
-                        this.config.getTlsCiphers(),
-                        this.config.getTlsProtocols());
+                return SecurityUtility.createNettySslContextForClient(sslProvider, this.config.isAllowInsecureConnection(), this.authData.getTlsTrustStoreStream(), this.authData.getTlsCertificates(), this.authData.getTlsPrivateKey(), this.config.getTlsCiphers(), this.config.getTlsProtocols());
             } else {
                 if (this.authData.getTlsCertificates() != null) {
-                    return SecurityUtility.createNettySslContextForClient(sslProvider,
-                            this.config.isAllowInsecureConnection(),
-                            this.tlsTrustCertsFilePath.getFileName(),
-                            this.authData.getTlsCertificates(),
-                            this.authData.getTlsPrivateKey(),
-                            this.config.getTlsCiphers(),
-                            this.config.getTlsProtocols());
+                    return SecurityUtility.createNettySslContextForClient(sslProvider, this.config.isAllowInsecureConnection(), this.tlsTrustCertsFilePath.getFileName(), this.authData.getTlsCertificates(), this.authData.getTlsPrivateKey(), this.config.getTlsCiphers(), this.config.getTlsProtocols());
                 } else {
-                    return SecurityUtility.createNettySslContextForClient(sslProvider,
-                            this.config.isAllowInsecureConnection(),
-                            this.tlsTrustCertsFilePath.getFileName(),
-                            this.authData.getTlsCertificateFilePath(),
-                            this.authData.getTlsPrivateKeyFilePath(),
-                            this.config.getTlsCiphers(),
-                            this.config.getTlsProtocols());
+                    return SecurityUtility.createNettySslContextForClient(sslProvider, this.config.isAllowInsecureConnection(), this.tlsTrustCertsFilePath.getFileName(), this.authData.getTlsCertificateFilePath(), this.authData.getTlsPrivateKeyFilePath(), this.config.getTlsCiphers(), this.config.getTlsProtocols());
                 }
             }
         } else {
             if (this.config.isServerMode()) {
-                return SecurityUtility.createNettySslContextForServer(sslProvider,
-                        this.config.isAllowInsecureConnection(),
-                        this.tlsTrustCertsFilePath.getFileName(),
-                        this.tlsCertificateFilePath.getFileName(),
-                        this.tlsKeyFilePath.getFileName(),
-                        this.config.getTlsCiphers(),
-                        this.config.getTlsProtocols(),
-                        this.config.isRequireTrustedClientCertOnConnect());
+                return SecurityUtility.createNettySslContextForServer(sslProvider, this.config.isAllowInsecureConnection(), this.tlsTrustCertsFilePath.getFileName(), this.tlsCertificateFilePath.getFileName(), this.tlsKeyFilePath.getFileName(), this.config.getTlsCiphers(), this.config.getTlsProtocols(), this.config.isRequireTrustedClientCertOnConnect());
             } else {
-                return SecurityUtility.createNettySslContextForClient(sslProvider,
-                        this.config.isAllowInsecureConnection(),
-                        this.tlsTrustCertsFilePath.getFileName(),
-                        this.tlsCertificateFilePath.getFileName(),
-                        this.tlsKeyFilePath.getFileName(),
-                        this.config.getTlsCiphers(),
-                        this.config.getTlsProtocols());
+                return SecurityUtility.createNettySslContextForClient(sslProvider, this.config.isAllowInsecureConnection(), this.tlsTrustCertsFilePath.getFileName(), this.tlsCertificateFilePath.getFileName(), this.tlsKeyFilePath.getFileName(), this.config.getTlsCiphers(), this.config.getTlsProtocols());
             }
         }
     }
@@ -346,21 +195,17 @@ public class DefaultPulsarSslFactory implements PulsarSslFactory {
 
     private void validateSslContext(SSLContext sslContext, SslContext nettySslContext) {
         if (sslContext == null && nettySslContext == null) {
-            throw new RuntimeException("Internal SSL context is not initialized. "
-                    + "Please call createInternalSslContext() first.");
+            throw new RuntimeException("Internal SSL context is not initialized. " + "Please call createInternalSslContext() first.");
         }
     }
 
-    /**
-     * Clean any resources that may have been created.
-     * @throws Exception if any resources failed to be cleaned.
-     */
     @Override
     public void close() throws Exception {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private enum NetworkMode {
+
         CLIENT, SERVER
     }
 }

@@ -21,10 +21,11 @@ package org.apache.pulsar.client.cli;
 import java.util.concurrent.Callable;
 
 public abstract class AbstractCmd implements Callable<Integer> {
+
     // Picocli entrypoint.
     @Override
     public Integer call() throws Exception {
-        return run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract int run() throws Exception;

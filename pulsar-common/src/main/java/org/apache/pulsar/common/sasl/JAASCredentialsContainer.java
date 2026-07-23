@@ -38,38 +38,38 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Getter
 public class JAASCredentialsContainer implements Closeable {
+
     private Subject subject;
+
     private String principal;
+
     private boolean isKrbTicket;
+
     private boolean isUsingTicketCache;
+
     private TGTRefreshThread ticketRefreshThread;
 
     public CallbackHandler callbackHandler;
+
     private String loginContextName;
+
     private LoginContext loginContext;
+
     private Map<String, String> configuration;
 
-    public JAASCredentialsContainer(String loginContextName,
-                                    CallbackHandler callbackHandler,
-                                    Map<String, String> configuration)
-        throws LoginException {
+    public JAASCredentialsContainer(String loginContextName, CallbackHandler callbackHandler, Map<String, String> configuration) throws LoginException {
         this.configuration = configuration;
         this.callbackHandler = callbackHandler;
         this.loginContextName = loginContextName;
-        AppConfigurationEntry[] entries = Configuration.getConfiguration()
-            .getAppConfigurationEntry(loginContextName);
+        AppConfigurationEntry[] entries = Configuration.getConfiguration().getAppConfigurationEntry(loginContextName);
         if (entries == null) {
-            final String errorMessage = "loginContext name (JAAS file section header) was null. "
-                + "Please check your java.security.login.auth.config (="
-                + System.getProperty("java.security.login.auth.config")
-                + ") for section header: " + this.loginContextName;
+            final String errorMessage = "loginContext name (JAAS file section header) was null. " + "Please check your java.security.login.auth.config (=" + System.getProperty("java.security.login.auth.config") + ") for section header: " + this.loginContextName;
             log.error("No JAAS Configuration section header found for Client: {}", errorMessage);
             throw new LoginException(errorMessage);
         }
         LoginContext loginContext = new LoginContext(loginContextName, callbackHandler);
         loginContext.login();
         log.info("successfully logged in.");
-
         this.loginContext = loginContext;
         this.subject = loginContext.getSubject();
         this.isKrbTicket = !this.subject.getPrivateCredentials(KerberosTicket.class).isEmpty();
@@ -80,26 +80,15 @@ public class JAASCredentialsContainer implements Closeable {
         } else {
             throw new LoginException("Kerberos authentication without KerberosTicket provided!");
         }
-
         ticketRefreshThread.start();
     }
 
     void setLoginContext(LoginContext login) {
-        this.loginContext = login;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        if (ticketRefreshThread != null) {
-            ticketRefreshThread.interrupt();
-            try {
-                ticketRefreshThread.join(10000);
-            } catch (InterruptedException exit) {
-                Thread.currentThread().interrupt();
-                if (log.isDebugEnabled()) {
-                    log.debug("interrupted while waiting for TGT refresh thread to stop", exit);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

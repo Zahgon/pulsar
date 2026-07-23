@@ -36,17 +36,14 @@ public class BookieResources extends BaseResources<BookiesRackConfiguration> {
     }
 
     public CompletableFuture<Optional<BookiesRackConfiguration>> get() {
-        return getAsync(BookieRackAffinityMapping.BOOKIE_INFO_ROOT_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> update(Function<Optional<BookiesRackConfiguration>,
-            BookiesRackConfiguration> modifyFunction) {
-        return getCache().readModifyUpdateOrCreate(BookieRackAffinityMapping.BOOKIE_INFO_ROOT_PATH,
-                modifyFunction).thenApply(__ -> null);
+    public CompletableFuture<Void> update(Function<Optional<BookiesRackConfiguration>, BookiesRackConfiguration> modifyFunction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Set<String>> listAvailableBookiesAsync() {
-        return getChildrenAsync(AVAILABLE_BOOKIES_ROOT)
-                .thenApply(list -> new HashSet<>(list));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

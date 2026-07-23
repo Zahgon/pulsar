@@ -33,46 +33,17 @@ import org.apache.pulsar.common.stats.AllocatorStats.PoolChunkStats;
 import org.apache.pulsar.common.stats.AllocatorStats.PoolSubpageStats;
 
 public class AllocatorStatsGenerator {
+
     public static AllocatorStats generate(String allocatorName) {
-        PooledByteBufAllocator allocator;
-        if ("default".equals(allocatorName)) {
-            allocator = PooledByteBufAllocator.DEFAULT;
-        } else if ("ml-cache".equals(allocatorName)) {
-            allocator = RangeEntryCacheImpl.ALLOCATOR;
-        } else {
-            throw new IllegalArgumentException("Invalid allocator name : " + allocatorName);
-        }
-
-        AllocatorStats stats = new AllocatorStats();
-        stats.directArenas = allocator.metric().directArenas().stream()
-            .map(AllocatorStatsGenerator::newPoolArenaStats)
-            .collect(Collectors.toList());
-        stats.heapArenas = allocator.metric().heapArenas().stream()
-            .map(AllocatorStatsGenerator::newPoolArenaStats)
-            .collect(Collectors.toList());
-
-        stats.numDirectArenas = allocator.metric().numDirectArenas();
-        stats.numHeapArenas = allocator.metric().numHeapArenas();
-        stats.numThreadLocalCaches = allocator.metric().numThreadLocalCaches();
-        stats.usedHeapMemory = allocator.metric().usedHeapMemory();
-        stats.usedDirectMemory = allocator.metric().usedDirectMemory();
-        stats.normalCacheSize = allocator.metric().normalCacheSize();
-        stats.smallCacheSize = allocator.metric().smallCacheSize();
-        return stats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static PoolArenaStats newPoolArenaStats(PoolArenaMetric m) {
         PoolArenaStats stats = new PoolArenaStats();
         stats.numSmallSubpages = m.numSmallSubpages();
         stats.numChunkLists = m.numChunkLists();
-
-        stats.smallSubpages = m.smallSubpages().stream()
-            .map(AllocatorStatsGenerator::newPoolSubpageStats)
-            .collect(Collectors.toList());
-        stats.chunkLists = m.chunkLists().stream()
-            .map(AllocatorStatsGenerator::newPoolChunkListStats)
-            .collect(Collectors.toList());
-
+        stats.smallSubpages = m.smallSubpages().stream().map(AllocatorStatsGenerator::newPoolSubpageStats).collect(Collectors.toList());
+        stats.chunkLists = m.chunkLists().stream().map(AllocatorStatsGenerator::newPoolChunkListStats).collect(Collectors.toList());
         stats.numAllocations = m.numAllocations();
         stats.numSmallAllocations = m.numSmallAllocations();
         stats.numNormalAllocations = m.numNormalAllocations();

@@ -23,21 +23,27 @@ import java.util.List;
 public class DummyMetadataNodeSizeStats implements MetadataNodeSizeStats {
 
     @Override
-    public void recordPut(String path, byte[] data) {}
+    public void recordPut(String path, byte[] data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void recordGetRes(String path, GetResult getResult) {}
+    public void recordGetRes(String path, GetResult getResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void recordGetChildrenRes(String path, List<String> list) {}
+    public void recordGetChildrenRes(String path, List<String> list) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
     public int getMaxSizeOfSameResourceType(String path) {
-        return 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getMaxChildrenCountOfSameResourceType(String path) {
-        return 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

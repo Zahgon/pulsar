@@ -82,6 +82,7 @@ import org.apache.pulsar.broker.ServiceConfiguration;
 public final class ServerCnxThrottleTracker {
 
     private final ServerCnx serverCnx;
+
     private final int[] states = new int[ThrottleType.values().length];
 
     /**
@@ -106,7 +107,6 @@ public final class ServerCnxThrottleTracker {
          * <p><b>Configuration:</b> {@link ServiceConfiguration#getMaxPendingPublishRequestsPerConnection()}
          */
         ConnectionMaxPendingPublishRequestsExceeded(false),
-
         /**
          * Throttling due to excessive memory usage by in-flight publish operations on the IO thread.
          *
@@ -118,7 +118,6 @@ public final class ServerCnxThrottleTracker {
          * <p><b>Configuration:</b> {@link ServiceConfiguration#getMaxMessagePublishBufferSizeInMB()}
          */
         IOThreadMaxPendingPublishBytesExceeded(false),
-
         /**
          * Throttling due to topic-level publish rate limiting.
          *
@@ -135,7 +134,6 @@ public final class ServerCnxThrottleTracker {
          * <p><b>Configuration:</b> Topic-level publish rate policies
          */
         TopicPublishRate(true),
-
         /**
          * Throttling due to resource group-level publish rate limiting.
          *
@@ -152,7 +150,6 @@ public final class ServerCnxThrottleTracker {
          * <p><b>Configuration:</b> Resource group publish rate policies
          */
         ResourceGroupPublishRate(true),
-
         /**
          * Throttling due to broker-level publish rate limiting.
          *
@@ -165,7 +162,6 @@ public final class ServerCnxThrottleTracker {
          * and {@link ServiceConfiguration#getBrokerPublisherThrottlingMaxByteRate()}
          */
         BrokerPublishRate(false),
-
         /**
          * Throttling due to channel outbound buffer being full.
          *
@@ -178,7 +174,6 @@ public final class ServerCnxThrottleTracker {
          * <p><b>Reference:</b> PIP-434: Expose Netty channel configuration WRITE_BUFFER_WATER_MARK
          */
         ConnectionOutboundBufferFull(false),
-
         /**
          * Throttling due to connection pause/resume cooldown rate limiting.
          *
@@ -206,6 +201,7 @@ public final class ServerCnxThrottleTracker {
      * operation was ignored.
      */
     enum ThrottleRes {
+
         /**
          * The operation resulted in a change to the overall connection throttling state.
          *
@@ -219,7 +215,6 @@ public final class ServerCnxThrottleTracker {
          * accordingly to pause or resume request processing.
          */
         ConnectionStateChanged,
-
         /**
          * The operation changed the state of the specific throttle type but did not affect
          * the overall connection throttling state.
@@ -232,7 +227,6 @@ public final class ServerCnxThrottleTracker {
          * </ul>
          */
         TypeStateChanged,
-
         /**
          * The operation was dropped because it would violate the throttle type's constraints.
          *
@@ -263,86 +257,17 @@ public final class ServerCnxThrottleTracker {
         return false;
     }
 
-    /**
-     * Returns the total count of active throttling conditions across all types.
-     *
-     * <p>This method sums up all the individual counters for each throttle type,
-     * providing a measure of the overall throttling pressure on the connection.
-     * For reentrant types, this includes the full counter value (not just 0 or 1).
-     *
-     * @return the total number of active throttling conditions
-     */
     @VisibleForTesting
     public int throttledCount() {
-        int i = 0;
-        for (int stat : states) {
-            i += stat;
-        }
-        return i;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Marks the connection as throttled for the specified throttle type.
-     *
-     * <p>This method activates throttling for the given type and may pause the connection's
-     * request processing if this is the first active throttling condition. For reentrant
-     * types ({@link ThrottleType#TopicPublishRate} and {@link ThrottleType#ResourceGroupPublishRate}),
-     * this increments the counter. For non-reentrant types, this sets the state to active.
-     *
-     * <p>If the connection transitions from unthrottled to throttled, this method will
-     * set the Netty channel's auto-read to {@code false}, effectively pausing incoming
-     * request processing.
-     *
-     * <p>Metrics are automatically recorded to track throttling events and connection state changes.
-     *
-     * @param type the type of throttling condition to activate
-     * @throws IllegalArgumentException if type is null
-     *
-     * @see #unmarkThrottled(ThrottleType)
-     * @see ThrottleType
-     */
     public void markThrottled(ThrottleType type) {
-        assert serverCnx.ctx().executor().inEventLoop() : "This method should be called in serverCnx.ctx().executor()";
-        ThrottleRes res = doMarkThrottled(type);
-        recordMetricsAfterThrottling(type, res);
-        if (res == ThrottleRes.ConnectionStateChanged && isChannelActive()) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Setting auto read to false", serverCnx.toString());
-            }
-            serverCnx.ctx().channel().config().setAutoRead(false);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Unmarks the connection as throttled for the specified throttle type.
-     *
-     * <p>This method deactivates throttling for the given type and may resume the connection's
-     * request processing if this was the last active throttling condition. For reentrant
-     * types ({@link ThrottleType#TopicPublishRate} and {@link ThrottleType#ResourceGroupPublishRate}),
-     * this decrements the counter. For non-reentrant types, this clears the active state.
-     *
-     * <p>If the connection transitions from throttled to unthrottled, this method will
-     * set the Netty channel's auto-read to {@code true}, effectively resuming incoming
-     * request processing.
-     *
-     * <p>Metrics are automatically recorded to track unthrottling events and connection state changes.
-     *
-     * @param type the type of throttling condition to deactivate
-     * @throws IllegalArgumentException if type is null
-     *
-     * @see #markThrottled(ThrottleType)
-     * @see ThrottleType
-     */
     public void unmarkThrottled(ThrottleType type) {
-        assert serverCnx.ctx().executor().inEventLoop() : "This method should be called in serverCnx.ctx().executor()";
-        ThrottleRes res = doUnmarkThrottled(type);
-        recordMetricsAfterUnthrottling(type, res);
-        if (res == ThrottleRes.ConnectionStateChanged && isChannelActive()) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Setting auto read to true", serverCnx.toString());
-            }
-            serverCnx.ctx().channel().config().setAutoRead(true);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

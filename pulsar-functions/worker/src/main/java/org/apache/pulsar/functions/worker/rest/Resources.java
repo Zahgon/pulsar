@@ -38,33 +38,14 @@ public final class Resources {
     }
 
     public static Set<Class<?>> getApiV2Resources() {
-        return new HashSet<>(
-                Arrays.asList(
-                        FunctionsApiV2Resource.class,
-                        WorkerApiV2Resource.class,
-                        WorkerStatsApiV2Resource.class,
-                        MultiPartFeature.class
-                ));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Set<Class<?>> getApiV3Resources() {
-        return new HashSet<>(
-                Arrays.asList(
-                        MultiPartFeature.class,
-                        SourcesApiV3Resource.class,
-                        SourceApiV3Resource.class,
-                        SinksApiV3Resource.class,
-                        SinkApiV3Resource.class,
-                        FunctionsApiV3Resource.class
-                ));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Set<Class<?>> getRootResources() {
-        return new HashSet<>(
-                Arrays.asList(
-                        ConfigurationResource.class,
-                        FunctionsMetricsResource.class,
-                        WorkerReadinessResource.class
-                ));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

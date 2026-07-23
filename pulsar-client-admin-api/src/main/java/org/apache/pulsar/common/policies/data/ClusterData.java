@@ -23,6 +23,7 @@ import org.apache.pulsar.client.admin.utils.ReflectionUtils;
 import org.apache.pulsar.client.api.ProxyProtocol;
 
 public interface ClusterData {
+
     String getServiceUrl();
 
     String getServiceUrlTls();
@@ -72,6 +73,7 @@ public interface ClusterData {
     String getListenerName();
 
     interface Builder {
+
         Builder serviceUrl(String serviceUrl);
 
         Builder serviceUrlTls(String serviceUrlTls);
@@ -126,6 +128,6 @@ public interface ClusterData {
     Builder clone();
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder("org.apache.pulsar.common.policies.data.ClusterDataImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

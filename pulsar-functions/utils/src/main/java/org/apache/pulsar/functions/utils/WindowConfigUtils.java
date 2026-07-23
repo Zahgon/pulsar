@@ -22,79 +22,17 @@ import org.apache.pulsar.common.functions.WindowConfig;
 
 public class WindowConfigUtils {
 
-    public static final long DEFAULT_MAX_LAG_MS = 0; // no lag
-    public static final long DEFAULT_WATERMARK_EVENT_INTERVAL_MS = 1000; // 1s
+    // no lag
+    public static final long DEFAULT_MAX_LAG_MS = 0;
+
+    // 1s
+    public static final long DEFAULT_WATERMARK_EVENT_INTERVAL_MS = 1000;
 
     public static void validate(WindowConfig windowConfig) {
-        if (windowConfig.getWindowLengthDurationMs() == null && windowConfig.getWindowLengthCount() == null) {
-            throw new IllegalArgumentException("Window length is not specified");
-        }
-
-        if (windowConfig.getWindowLengthDurationMs() != null && windowConfig.getWindowLengthCount() != null) {
-            throw new IllegalArgumentException(
-                    "Window length for time and count are set! Please set one or the other.");
-        }
-
-        if (windowConfig.getWindowLengthCount() != null) {
-            if (windowConfig.getWindowLengthCount() <= 0) {
-                throw new IllegalArgumentException(
-                        "Window length must be positive [" + windowConfig.getWindowLengthCount() + "]");
-            }
-        }
-
-        if (windowConfig.getWindowLengthDurationMs() != null) {
-            if (windowConfig.getWindowLengthDurationMs() <= 0) {
-                throw new IllegalArgumentException(
-                        "Window length must be positive [" + windowConfig.getWindowLengthDurationMs() + "]");
-            }
-        }
-
-        if (windowConfig.getSlidingIntervalCount() != null) {
-            if (windowConfig.getSlidingIntervalCount() <= 0) {
-                throw new IllegalArgumentException(
-                        "Sliding interval must be positive [" + windowConfig.getSlidingIntervalCount() + "]");
-            }
-        }
-
-        if (windowConfig.getSlidingIntervalDurationMs() != null) {
-            if (windowConfig.getSlidingIntervalDurationMs() <= 0) {
-                throw new IllegalArgumentException(
-                        "Sliding interval must be positive [" + windowConfig.getSlidingIntervalDurationMs() + "]");
-            }
-        }
-
-        if (windowConfig.getTimestampExtractorClassName() != null) {
-            if (windowConfig.getMaxLagMs() != null) {
-                if (windowConfig.getMaxLagMs() < 0) {
-                    throw new IllegalArgumentException(
-                            "Lag duration must be positive [" + windowConfig.getMaxLagMs() + "]");
-                }
-            }
-            if (windowConfig.getWatermarkEmitIntervalMs() != null) {
-                if (windowConfig.getWatermarkEmitIntervalMs() <= 0) {
-                    throw new IllegalArgumentException(
-                            "Watermark interval must be positive [" + windowConfig.getWatermarkEmitIntervalMs() + "]");
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void inferMissingArguments(WindowConfig windowConfig) {
-        if (windowConfig.getWindowLengthDurationMs() != null && windowConfig.getSlidingIntervalDurationMs() == null) {
-            windowConfig.setSlidingIntervalDurationMs(windowConfig.getWindowLengthDurationMs());
-        }
-
-        if (windowConfig.getWindowLengthCount() != null && windowConfig.getSlidingIntervalCount() == null) {
-            windowConfig.setSlidingIntervalCount(windowConfig.getWindowLengthCount());
-        }
-
-        if (windowConfig.getTimestampExtractorClassName() != null) {
-            if (windowConfig.getMaxLagMs() == null) {
-                windowConfig.setMaxLagMs(DEFAULT_MAX_LAG_MS);
-            }
-            if (windowConfig.getWatermarkEmitIntervalMs() == null) {
-                windowConfig.setWatermarkEmitIntervalMs(DEFAULT_WATERMARK_EVENT_INTERVAL_MS);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

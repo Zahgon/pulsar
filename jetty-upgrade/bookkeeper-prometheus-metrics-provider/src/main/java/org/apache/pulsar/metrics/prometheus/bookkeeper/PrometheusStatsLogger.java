@@ -33,7 +33,9 @@ import org.apache.bookkeeper.stats.StatsLogger;
 public class PrometheusStatsLogger implements StatsLogger {
 
     private final PrometheusMetricsProvider provider;
+
     private final String scope;
+
     private final Map<String, String> labels;
 
     PrometheusStatsLogger(PrometheusMetricsProvider provider, String scope, Map<String, String> labels) {
@@ -44,50 +46,46 @@ public class PrometheusStatsLogger implements StatsLogger {
 
     @Override
     public OpStatsLogger getOpStatsLogger(String name) {
-        return provider.opStats.computeIfAbsent(scopeContext(name), x -> new DataSketchesOpStatsLogger(labels));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OpStatsLogger getThreadScopedOpStatsLogger(String name) {
-        return provider.threadScopedOpStats.computeIfAbsent(scopeContext(name),
-                x -> new ThreadScopedDataSketchesStatsLogger(provider, x, labels));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Counter getCounter(String name) {
-        return provider.counters.computeIfAbsent(scopeContext(name), x -> new LongAdderCounter(labels));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Counter getThreadScopedCounter(String name) {
-        return provider.threadScopedCounters.computeIfAbsent(scopeContext(name),
-                x -> new ThreadScopedLongAdderCounter(provider, x, labels));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T extends Number> void registerGauge(String name, Gauge<T> gauge) {
-        provider.gauges.computeIfAbsent(scopeContext(name), x -> new SimpleGauge<T>(gauge, labels));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T extends Number> void unregisterGauge(String name, Gauge<T> gauge) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeScope(String name, StatsLogger statsLogger) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StatsLogger scope(String name) {
-        return new PrometheusStatsLogger(provider, completeName(name), labels);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StatsLogger scopeLabel(String labelName, String labelValue) {
-        Map<String, String> newLabels = new TreeMap<>(labels);
-        newLabels.put(labelName, labelValue);
-        return new PrometheusStatsLogger(provider, scope, newLabels);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ScopeContext scopeContext(String name) {

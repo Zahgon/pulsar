@@ -28,51 +28,37 @@ import org.apache.pulsar.metadata.api.MetadataStoreFactory;
 public class PulsarMetadataStateStoreProviderImpl implements StateStoreProvider {
 
     private static final String METADATA_URL = "METADATA_URL";
+
     private static final String METADATA_STORE_INSTANCE = "METADATA_STORE_INSTANCE";
 
     private static final String METADATA_PREFIX = "METADATA_PREFIX";
+
     private static final String METADATA_DEFAULT_PREFIX = "/state-store";
 
     private MetadataStore store;
+
     private String prefix;
+
     private boolean shouldCloseStore;
 
     @Override
     public void init(Map<String, Object> config) throws Exception {
-
-        prefix = (String) config.getOrDefault(METADATA_PREFIX, METADATA_DEFAULT_PREFIX);
-
-        if (config.containsKey(METADATA_STORE_INSTANCE)) {
-            store = (MetadataStore) config.get(METADATA_STORE_INSTANCE);
-            shouldCloseStore = false;
-        } else {
-            String metadataUrl = (String) config.get(METADATA_URL);
-            if (StringUtils.isEmpty(metadataUrl)) {
-                metadataUrl = (String) config.get(StateStoreProvider.STATE_STORAGE_SERVICE_URL);
-            }
-            store = MetadataStoreFactory.create(metadataUrl, MetadataStoreConfig.builder()
-                    .metadataStoreName(MetadataStoreConfig.STATE_METADATA_STORE).build());
-            shouldCloseStore = true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DefaultStateStore getStateStore(String tenant, String namespace, String name) throws Exception {
-        return new PulsarMetadataStateStoreImpl(store, prefix, tenant, namespace, name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cleanUp(String tenant, String namespace, String name) throws Exception {
-        String fqsn = tenant + '/' + namespace + '/' + name;
-        String prefixPath = prefix + '/' + fqsn + '/';
-        store.deleteRecursive(prefixPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
     @Override
     public void close() {
-        if (shouldCloseStore) {
-            store.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

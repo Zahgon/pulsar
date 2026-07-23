@@ -43,115 +43,92 @@ import org.apache.pulsar.policies.data.loadbalancer.LocalBrokerData;
 public class NoopLoadManager implements LoadManager {
 
     private PulsarService pulsar;
+
     private String brokerId;
+
     private ResourceUnit localResourceUnit;
+
     private LockManager<LocalBrokerData> lockManager;
+
     private Map<String, String> bundleBrokerAffinityMap;
 
     @Override
     public void initialize(PulsarService pulsar) {
-        this.pulsar = pulsar;
-        this.lockManager = pulsar.getCoordinationService().getLockManager(LocalBrokerData.class);
-        this.bundleBrokerAffinityMap = new ConcurrentHashMap<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() throws PulsarServerException {
-        brokerId = pulsar.getBrokerId();
-        localResourceUnit = new SimpleResourceUnit(brokerId, new PulsarResourceDescription());
-
-        LocalBrokerData localData = new LocalBrokerData(pulsar.getWebServiceAddress(),
-                pulsar.getWebServiceAddressTls(),
-                pulsar.getBrokerServiceUrl(), pulsar.getBrokerServiceUrlTls(), pulsar.getAdvertisedListeners());
-        localData.setProtocols(pulsar.getProtocolDataToAdvertise());
-        localData.setLoadManagerClassName(this.pulsar.getConfig().getLoadManagerClassName());
-        String brokerReportPath = LoadManager.LOADBALANCE_BROKERS_ROOT + "/" + brokerId;
-
-        try {
-            log.info("Acquiring broker resource lock on {}", brokerReportPath);
-            lockManager.acquireLock(brokerReportPath, localData).join();
-            log.info("Acquired broker resource lock on {}", brokerReportPath);
-        } catch (CompletionException ce) {
-            throw new PulsarServerException(MetadataStoreException.unwrap(ce));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isCentralized() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<ResourceUnit> getLeastLoaded(ServiceUnitId su) throws Exception {
-        return Optional.of(localResourceUnit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LoadManagerReport generateLoadReport() throws Exception {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLoadReportForceUpdateFlag() {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writeLoadReportOnZookeeper() throws Exception {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writeResourceQuotasToZooKeeper() throws Exception {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Metrics> getLoadBalancingMetrics() {
-        return Collections.emptyList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void doLoadShedding() {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void doNamespaceBundleSplit() throws Exception {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void disableBroker() throws Exception {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<String> getAvailableBrokers() throws Exception {
-        return Collections.singleton(brokerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Set<String>> getAvailableBrokersAsync() {
-        return CompletableFuture.completedFuture(Collections.singleton(brokerId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() throws PulsarServerException {
-        if (lockManager != null) {
-            try {
-                lockManager.close();
-            } catch (Exception e) {
-                throw new PulsarServerException(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String setNamespaceBundleAffinity(String bundle, String broker) {
-        if (StringUtils.isBlank(broker)) {
-            return this.bundleBrokerAffinityMap.remove(bundle);
-        }
-        return this.bundleBrokerAffinityMap.put(bundle, broker);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

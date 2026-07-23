@@ -57,7 +57,7 @@ public interface MessageAcknowledger {
     void acknowledge(MessageId messageId) throws PulsarClientException;
 
     default void acknowledge(Message<?> message) throws PulsarClientException {
-        acknowledge(message.getMessageId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -71,9 +71,7 @@ public interface MessageAcknowledger {
     void acknowledge(List<MessageId> messageIdList) throws PulsarClientException;
 
     default void acknowledge(Messages<?> messages) throws PulsarClientException {
-        for (Message<?> message : messages) {
-            acknowledge(message.getMessageId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -98,7 +96,7 @@ public interface MessageAcknowledger {
     void acknowledgeCumulative(MessageId messageId) throws PulsarClientException;
 
     default void acknowledgeCumulative(Message<?> message) throws PulsarClientException {
-        acknowledgeCumulative(message.getMessageId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -112,16 +110,8 @@ public interface MessageAcknowledger {
      */
     CompletableFuture<Void> acknowledgeAsync(MessageId messageId, Transaction txn);
 
-    /**
-     * The asynchronous version of {@link #acknowledge(MessageId)}.
-     *
-     * @param messageId {@link MessageId} to be individual acknowledged
-     * @return a future that completes when the acknowledge operation is sent.
-     *         The future will complete exceptionally with {@link PulsarClientException.InvalidMessageException}
-     *         if `messageId` is {@code null}.
-     */
     default CompletableFuture<Void> acknowledgeAsync(MessageId messageId) {
-        return acknowledgeAsync(messageId, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -190,20 +180,13 @@ public interface MessageAcknowledger {
      *         The future will complete exceptionally with {@link PulsarClientException.InvalidMessageException}
      *         if `messageId` is {@code null}.
      */
-    CompletableFuture<Void> acknowledgeCumulativeAsync(MessageId messageId,
-                                                       Transaction txn);
+    CompletableFuture<Void> acknowledgeCumulativeAsync(MessageId messageId, Transaction txn);
 
-    /**
-     * The asynchronous version of {@link #acknowledgeCumulative(Message)}.
-     */
     default CompletableFuture<Void> acknowledgeCumulativeAsync(Message<?> message) {
-        return acknowledgeCumulativeAsync(message.getMessageId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The asynchronous version of {@link #acknowledgeCumulative(MessageId)}.
-     */
     default CompletableFuture<Void> acknowledgeCumulativeAsync(MessageId messageId) {
-        return acknowledgeCumulativeAsync(messageId, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -67,25 +67,35 @@ import org.jspecify.annotations.Nullable;
  */
 @Slf4j
 public class ControlledClusterFailover implements ServiceUrlProvider {
+
     private static final int DEFAULT_CONNECT_TIMEOUT_IN_SECONDS = 10;
+
     private static final int DEFAULT_READ_TIMEOUT_IN_SECONDS = 30;
+
     private static final int DEFAULT_MAX_REDIRECTS = 20;
+
     private final Map<String, String> headers;
+
     private final String urlProvider;
 
     private PulsarClientImpl pulsarClient;
+
     private volatile String currentPulsarServiceUrl;
+
     private volatile ControlledConfiguration currentControlledConfiguration;
+
     private final ScheduledExecutorService executor;
+
     private final long interval;
+
     private AsyncHttpClient httpClient;
+
     private BoundRequestBuilder requestBuilder;
 
     private ControlledClusterFailover(ControlledClusterFailoverBuilderImpl builder) throws IOException {
         this.currentPulsarServiceUrl = builder.defaultServiceUrl;
         this.interval = builder.interval;
-        this.executor = Executors.newSingleThreadScheduledExecutor(
-                new ExecutorProvider.ExtendedThreadFactory("pulsar-service-provider"));
+        this.executor = Executors.newSingleThreadScheduledExecutor(new ExecutorProvider.ExtendedThreadFactory("pulsar-service-provider"));
         urlProvider = builder.urlProvider;
         if (builder.header != null && !builder.header.isEmpty()) {
             headers = new LinkedHashMap<>(builder.header);
@@ -104,12 +114,10 @@ public class ControlledClusterFailover implements ServiceUrlProvider {
         confBuilder.setReadTimeout(DEFAULT_READ_TIMEOUT_IN_SECONDS * 1000);
         confBuilder.setUserAgent(String.format("Pulsar-Java-v%s", PulsarVersion.getVersion()));
         confBuilder.setKeepAliveStrategy(new DefaultKeepAliveStrategy() {
+
             @Override
-            public boolean keepAlive(InetSocketAddress remoteAddress, Request ahcRequest,
-                                     HttpRequest request, HttpResponse response) {
-                // Close connection upon a server error or per HTTP spec
-                return (response.status().code() / 100 != 5)
-                    && super.keepAlive(remoteAddress, ahcRequest, request, response);
+            public boolean keepAlive(InetSocketAddress remoteAddress, Request ahcRequest, HttpRequest request, HttpResponse response) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
         confBuilder.setNettyTimer(pulsarClient.timer());
@@ -120,175 +128,89 @@ public class ControlledClusterFailover implements ServiceUrlProvider {
 
     @Override
     public synchronized void initialize(PulsarClient client) {
-        if (this.pulsarClient != null) {
-            throw new IllegalStateException("ServiceUrlProvider has already been initialized");
-        }
-        this.pulsarClient = (PulsarClientImpl) client;
-        this.httpClient = buildHttpClient();
-        this.requestBuilder = httpClient.prepareGet(urlProvider)
-                // share Pulsar client DNS resolver and cache
-                .setNameResolver(pulsarClient.getNameResolver())
-                .addHeader("Accept", "application/json");
-        headers.forEach(requestBuilder::addHeader);
-
-        // Initialize currentControlledConfiguration from client's current configuration
-        // to avoid unnecessary reconnection on first scheduled check when the configuration hasn't changed
-        ClientConfigurationData conf = pulsarClient.getConfiguration();
-        this.currentControlledConfiguration = new ControlledConfiguration();
-        this.currentControlledConfiguration.setServiceUrl(currentPulsarServiceUrl);
-        this.currentControlledConfiguration.setTlsTrustCertsFilePath(conf.getTlsTrustCertsFilePath());
-        this.currentControlledConfiguration.setAuthPluginClassName(conf.getAuthPluginClassName());
-        this.currentControlledConfiguration.setAuthParamsString(conf.getAuthParams());
-
-        // start to check service url every 30 seconds
-        this.executor.scheduleAtFixedRate(catchingAndLoggingThrowables(() -> {
-            ControlledConfiguration controlledConfiguration = null;
-            try {
-                controlledConfiguration = fetchControlledConfiguration();
-                if (controlledConfiguration != null
-                        && !Strings.isNullOrEmpty(controlledConfiguration.getServiceUrl())
-                        && !controlledConfiguration.equals(currentControlledConfiguration)) {
-                    log.info("Switch Pulsar service url from {} to {}",
-                            currentControlledConfiguration, controlledConfiguration.toString());
-
-                    Authentication authentication = null;
-                    if (!Strings.isNullOrEmpty(controlledConfiguration.authPluginClassName)
-                            && !Strings.isNullOrEmpty(controlledConfiguration.getAuthParamsString())) {
-                        authentication = AuthenticationFactory.create(controlledConfiguration.getAuthPluginClassName(),
-                                controlledConfiguration.getAuthParamsString());
-                    }
-
-                    String tlsTrustCertsFilePath = controlledConfiguration.getTlsTrustCertsFilePath();
-                    String serviceUrl = controlledConfiguration.getServiceUrl();
-
-                    if (authentication != null) {
-                        pulsarClient.updateAuthentication(authentication);
-                    }
-
-                    if (!Strings.isNullOrEmpty(tlsTrustCertsFilePath)) {
-                        pulsarClient.updateTlsTrustCertsFilePath(tlsTrustCertsFilePath);
-                    }
-
-                    pulsarClient.updateServiceUrl(serviceUrl);
-                    pulsarClient.reloadLookUp();
-                    currentPulsarServiceUrl = serviceUrl;
-                    currentControlledConfiguration = controlledConfiguration;
-                }
-            } catch (IOException e) {
-                log.error("Failed to switch new Pulsar url, current: {}, new: {}",
-                        currentControlledConfiguration, controlledConfiguration, e);
-            }
-        }), interval, interval, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getCurrentPulsarServiceUrl() {
-        return this.currentPulsarServiceUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected BoundRequestBuilder getRequestBuilder() {
-        return this.requestBuilder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ControlledConfiguration fetchControlledConfiguration() throws IOException {
-        // call the service to get service URL
-        try {
-            Response response = requestBuilder.execute().get();
-            int statusCode = response.getStatusCode();
-            if (statusCode == 200) {
-                String content = response.getResponseBody(StandardCharsets.UTF_8);
-                return ObjectMapperFactory.getMapper().reader().readValue(content, ControlledConfiguration.class);
-            }
-            log.warn("Failed to fetch controlled configuration, status code: {}", statusCode);
-        } catch (InterruptedException | ExecutionException e) {
-            log.error("Failed to fetch controlled configuration ", e);
-        }
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     protected static class ControlledConfiguration {
+
         private String serviceUrl;
+
         private String tlsTrustCertsFilePath;
 
         private String authPluginClassName;
+
         private String authParamsString;
 
         public String toJson() {
-            try {
-                return ObjectMapperFactory.getMapper().writer().writeValueAsString(this);
-            } catch (JsonProcessingException e) {
-                log.warn("Failed to write as json. ", e);
-                return null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public String getServiceUrl() {
-        return this.currentPulsarServiceUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() {
-        this.executor.shutdown();
-        if (httpClient != null) {
-            try {
-                httpClient.close();
-            } catch (IOException e) {
-                log.error("Failed to close http client.");
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class ControlledClusterFailoverBuilderImpl implements ControlledClusterFailoverBuilder {
+
         private String defaultServiceUrl;
+
         private String urlProvider;
+
         private Map<String, String> header = null;
+
         private long interval = 30_000;
 
         @Override
         public ControlledClusterFailoverBuilder defaultServiceUrl(@NonNull String serviceUrl) {
-            this.defaultServiceUrl = serviceUrl;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ControlledClusterFailoverBuilder urlProvider(@NonNull String urlProvider) {
-            this.urlProvider = urlProvider;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ControlledClusterFailoverBuilder urlProviderHeader(Map<String, String> header) {
-            this.header = header;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ControlledClusterFailoverBuilder checkInterval(long interval, @NonNull TimeUnit timeUnit) {
-            this.interval = timeUnit.toMillis(interval);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ServiceUrlProvider build() throws IOException {
-            Objects.requireNonNull(defaultServiceUrl, "default service url shouldn't be null");
-            Objects.requireNonNull(urlProvider, "urlProvider shouldn't be null");
-            checkArgument(interval > 0, "checkInterval should > 0");
-
-            return new ControlledClusterFailover(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static void checkArgument(boolean expression, @Nullable Object errorMessage) {
-            if (!expression) {
-                throw new IllegalArgumentException(String.valueOf(errorMessage));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static ControlledClusterFailoverBuilder builder() {
-        return new ControlledClusterFailoverBuilderImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

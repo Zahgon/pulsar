@@ -27,7 +27,9 @@ import org.apache.pulsar.client.api.schema.GenericRecordBuilder;
 public class ProtobufNativeRecordBuilderImpl implements GenericRecordBuilder {
 
     private GenericProtobufNativeSchema genericSchema;
+
     private DynamicMessage.Builder builder;
+
     private Descriptors.Descriptor msgDesc;
 
     public ProtobufNativeRecordBuilderImpl(GenericProtobufNativeSchema genericSchema) {
@@ -38,35 +40,26 @@ public class ProtobufNativeRecordBuilderImpl implements GenericRecordBuilder {
 
     @Override
     public GenericRecordBuilder set(String fieldName, Object value) {
-        builder.setField(msgDesc.findFieldByName(fieldName), value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericRecordBuilder set(Field field, Object value) {
-        builder.setField(msgDesc.findFieldByName(field.getName()), value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericRecordBuilder clear(String fieldName) {
-        builder.clearField(msgDesc.findFieldByName(fieldName));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericRecordBuilder clear(Field field) {
-        builder.clearField(msgDesc.findFieldByName(field.getName()));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericRecord build() {
-        return new GenericProtobufNativeRecord(
-                null,
-                genericSchema.getProtobufNativeSchema(),
-                genericSchema.getFields(),
-                builder.build()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -39,14 +39,12 @@ import org.apache.pulsar.common.util.netty.EventLoopUtil;
  * when a DNS entry expires while the system is under high load.
  */
 public class DnsResolverGroupImpl implements AutoCloseable {
+
     private final DnsAddressResolverGroup dnsAddressResolverGroup;
 
     public DnsResolverGroupImpl(ClientConfigurationData conf) {
-        Optional<InetSocketAddress> bindAddress = Optional.ofNullable(conf.getDnsLookupBindAddress())
-                .map(addr -> new InetSocketAddress(addr, conf.getDnsLookupBindPort()));
-        Optional<DnsServerAddressStreamProvider> dnsServerAddresses = Optional.ofNullable(conf.getDnsServerAddresses())
-                .filter(Predicate.not(List::isEmpty))
-                .map(SequentialDnsServerAddressStreamProvider::new);
+        Optional<InetSocketAddress> bindAddress = Optional.ofNullable(conf.getDnsLookupBindAddress()).map(addr -> new InetSocketAddress(addr, conf.getDnsLookupBindPort()));
+        Optional<DnsServerAddressStreamProvider> dnsServerAddresses = Optional.ofNullable(conf.getDnsServerAddresses()).filter(Predicate.not(List::isEmpty)).map(SequentialDnsServerAddressStreamProvider::new);
         this.dnsAddressResolverGroup = createAddressResolverGroup(bindAddress, dnsServerAddresses);
     }
 
@@ -54,18 +52,12 @@ public class DnsResolverGroupImpl implements AutoCloseable {
         this.dnsAddressResolverGroup = createAddressResolverGroup(dnsConfig);
     }
 
-    private DnsAddressResolverGroup createAddressResolverGroup(
-            PulsarClientSharedResourcesBuilderImpl.DnsResolverResourceConfig dnsConfig) {
-        DnsNameResolverBuilder dnsNameResolverBuilder = new DnsNameResolverBuilder()
-                .traceEnabled(dnsConfig.traceEnabled)
-                .channelType(EventLoopUtil.getDatagramChannelClass());
+    private DnsAddressResolverGroup createAddressResolverGroup(PulsarClientSharedResourcesBuilderImpl.DnsResolverResourceConfig dnsConfig) {
+        DnsNameResolverBuilder dnsNameResolverBuilder = new DnsNameResolverBuilder().traceEnabled(dnsConfig.traceEnabled).channelType(EventLoopUtil.getDatagramChannelClass());
         if (dnsConfig.tcpFallbackEnabled || dnsConfig.tcpFallbackOnTimeoutEnabled) {
-            dnsNameResolverBuilder.socketChannelType(EventLoopUtil.getClientSocketChannelClass(),
-                    dnsConfig.tcpFallbackOnTimeoutEnabled);
+            dnsNameResolverBuilder.socketChannelType(EventLoopUtil.getClientSocketChannelClass(), dnsConfig.tcpFallbackOnTimeoutEnabled);
         }
-        dnsNameResolverBuilder
-                .ttl(dnsConfig.minTtl, dnsConfig.maxTtl)
-                .negativeTtl(dnsConfig.negativeTtl);
+        dnsNameResolverBuilder.ttl(dnsConfig.minTtl, dnsConfig.maxTtl).negativeTtl(dnsConfig.negativeTtl);
         if (dnsConfig.queryTimeoutMillis > -1L) {
             dnsNameResolverBuilder.queryTimeoutMillis(dnsConfig.queryTimeoutMillis);
         }
@@ -76,11 +68,9 @@ public class DnsResolverGroupImpl implements AutoCloseable {
             dnsNameResolverBuilder.localAddress(dnsConfig.localAddress);
         }
         if (dnsConfig.serverAddresses != null) {
-            Optional.ofNullable(dnsConfig.serverAddresses)
-                    .map(SequentialDnsServerAddressStreamProvider::new)
-                    .ifPresent(dnsServerAddressStreamProvider -> {
-                        dnsNameResolverBuilder.nameServerProvider(dnsServerAddressStreamProvider);
-                    });
+            Optional.ofNullable(dnsConfig.serverAddresses).map(SequentialDnsServerAddressStreamProvider::new).ifPresent(dnsServerAddressStreamProvider -> {
+                dnsNameResolverBuilder.nameServerProvider(dnsServerAddressStreamProvider);
+            });
         }
         if (dnsConfig.searchDomains != null) {
             dnsNameResolverBuilder.searchDomains(dnsConfig.searchDomains);
@@ -88,31 +78,25 @@ public class DnsResolverGroupImpl implements AutoCloseable {
         return new DnsAddressResolverGroup(dnsNameResolverBuilder);
     }
 
-    private static DnsAddressResolverGroup createAddressResolverGroup(Optional<InetSocketAddress> bindAddress,
-                                                                      Optional<DnsServerAddressStreamProvider>
-                                                                              dnsServerAddresses) {
+    private static DnsAddressResolverGroup createAddressResolverGroup(Optional<InetSocketAddress> bindAddress, Optional<DnsServerAddressStreamProvider> dnsServerAddresses) {
         DnsNameResolverBuilder dnsNameResolverBuilder = createDnsNameResolverBuilder();
         bindAddress.ifPresent(dnsNameResolverBuilder::localAddress);
         dnsServerAddresses.ifPresent(dnsNameResolverBuilder::nameServerProvider);
-
         return new DnsAddressResolverGroup(dnsNameResolverBuilder);
     }
 
     private static DnsNameResolverBuilder createDnsNameResolverBuilder() {
-        DnsNameResolverBuilder dnsNameResolverBuilder = new DnsNameResolverBuilder()
-                .traceEnabled(true)
-                .channelType(EventLoopUtil.getDatagramChannelClass())
-                .socketChannelType(EventLoopUtil.getClientSocketChannelClass(), true);
+        DnsNameResolverBuilder dnsNameResolverBuilder = new DnsNameResolverBuilder().traceEnabled(true).channelType(EventLoopUtil.getDatagramChannelClass()).socketChannelType(EventLoopUtil.getClientSocketChannelClass(), true);
         DnsResolverUtil.applyJdkDnsCacheSettings(dnsNameResolverBuilder);
         return dnsNameResolverBuilder;
     }
 
     @Override
     public void close() {
-        this.dnsAddressResolverGroup.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AddressResolver<InetSocketAddress> createAddressResolver(EventLoopGroup eventLoopGroup) {
-        return dnsAddressResolverGroup.getResolver(eventLoopGroup.next());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

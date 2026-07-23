@@ -31,29 +31,31 @@ import org.apache.pulsar.common.policies.data.BundlesData;
 @AllArgsConstructor
 @NoArgsConstructor
 public final class BundlesDataImpl implements BundlesData {
+
     private List<String> boundaries;
+
     private int numBundles;
 
     public static BundlesDataImplBuilder builder() {
-        return new BundlesDataImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class BundlesDataImplBuilder implements BundlesData.Builder {
+
         private List<String> boundaries;
+
         private int numBundles = 0;
 
         public BundlesDataImplBuilder boundaries(List<String> boundaries) {
-            this.boundaries = boundaries;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BundlesDataImplBuilder numBundles(int numBundles) {
-            this.numBundles = numBundles;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BundlesDataImpl build() {
-            return new BundlesDataImpl(boundaries, numBundles);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

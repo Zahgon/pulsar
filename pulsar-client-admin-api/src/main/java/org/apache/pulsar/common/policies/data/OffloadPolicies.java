@@ -21,6 +21,7 @@ package org.apache.pulsar.common.policies.data;
 import org.apache.pulsar.client.admin.utils.ReflectionUtils;
 
 public interface OffloadPolicies {
+
     String getOffloadersDirectory();
 
     String getManagedLedgerOffloadDriver();
@@ -145,6 +146,6 @@ public interface OffloadPolicies {
     }
 
     static Builder builder() {
-        return ReflectionUtils.newBuilder("org.apache.pulsar.common.policies.data.OffloadPoliciesImpl");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

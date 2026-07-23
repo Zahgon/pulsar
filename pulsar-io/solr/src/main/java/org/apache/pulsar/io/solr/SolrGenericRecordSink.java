@@ -30,23 +30,12 @@ import org.apache.solr.common.SolrInputDocument;
 /**
  * A simple Solr sink, which interprets input Record in generic record.
  */
-@Connector(
-    name = "solr",
-    type = IOType.SINK,
-    help = "The SolrGenericRecordSink is used for moving messages from Pulsar to Solr.",
-    configClass = SolrSinkConfig.class
-)
+@Connector(name = "solr", type = IOType.SINK, help = "The SolrGenericRecordSink is used for moving messages from Pulsar to Solr.", configClass = SolrSinkConfig.class)
 @Slf4j
 public class SolrGenericRecordSink extends SolrAbstractSink<GenericRecord> {
+
     @Override
     public SolrInputDocument convert(Record<GenericRecord> message) {
-        SolrInputDocument doc = new SolrInputDocument();
-        GenericRecord record = message.getValue();
-        List<Field> fields = record.getFields();
-        for (Field field : fields) {
-            Object fieldValue = record.getField(field);
-            doc.setField(field.getName(), fieldValue);
-        }
-        return doc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

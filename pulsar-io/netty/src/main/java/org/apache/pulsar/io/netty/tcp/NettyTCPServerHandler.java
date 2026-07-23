@@ -45,19 +45,19 @@ public class NettyTCPServerHandler extends SimpleChannelInboundHandler<byte[]> {
 
     @Override
     protected void channelRead0(ChannelHandlerContext channelHandlerContext, byte[] bytes) throws Exception {
-        nettySource.consume(new NettyTCPRecord(Optional.of(""), bytes));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
-        logger.error("Error when processing incoming data", cause);
-        ctx.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     private static class NettyTCPRecord implements Record<byte[]>, Serializable {
+
         private final Optional<String> key;
+
         private final byte[] value;
     }
-
 }

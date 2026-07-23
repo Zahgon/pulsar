@@ -31,18 +31,9 @@ import org.apache.pulsar.common.policies.data.ErrorData;
  */
 @SuppressWarnings("serial")
 public class RestException extends WebApplicationException {
-    public static String getExceptionData(Throwable t) {
-        StringWriter writer = new StringWriter();
-        writer.append("\n --- An unexpected error occurred in the server ---\n\n");
-        if (t != null) {
-            writer.append("Message: ").append(t.getMessage()).append("\n\n");
-        }
-        writer.append("Stacktrace:\n\n");
 
-        if (t != null) {
-            t.printStackTrace(new PrintWriter(writer));
-        }
-        return writer.toString();
+    public static String getExceptionData(Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RestException(Response.Status status, String message) {
@@ -62,11 +53,7 @@ public class RestException extends WebApplicationException {
             WebApplicationException e = (WebApplicationException) t;
             return e.getResponse();
         } else {
-            return Response
-                .status(Status.INTERNAL_SERVER_ERROR)
-                .entity(getExceptionData(t))
-                .type(MediaType.TEXT_PLAIN)
-                .build();
+            return Response.status(Status.INTERNAL_SERVER_ERROR).entity(getExceptionData(t)).type(MediaType.TEXT_PLAIN).build();
         }
     }
 }

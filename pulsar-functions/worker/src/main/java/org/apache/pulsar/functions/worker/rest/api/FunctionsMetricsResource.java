@@ -39,39 +39,16 @@ import org.apache.pulsar.functions.worker.rest.FunctionApiResource;
 
 @Path("/")
 public class FunctionsMetricsResource extends FunctionApiResource {
+
     @Path("metrics")
     @GET
     @Produces(MediaType.TEXT_PLAIN)
     public Response getMetrics() throws IOException {
-
-        WorkerService workerService = get();
-        ByteBuf buf = PulsarByteBufAllocator.DEFAULT.heapBuffer();
-        // if request, also attach the prometheus metrics
-        if (workerService.getWorkerConfig().isIncludeStandardPrometheusMetrics()) {
-            Writer writer = new BufWriter(buf);
-            TextFormat.write004(writer, CollectorRegistry.defaultRegistry.metricFamilySamples());
-        }
-
-        try {
-            SimpleTextOutputStream stream = new SimpleTextOutputStream(buf);
-            workerService.generateFunctionsStats(stream);
-            byte[] payload = buf.array();
-            int arrayOffset = buf.arrayOffset();
-            int readableBytes = buf.readableBytes();
-            StreamingOutput streamOut = out -> {
-                out.write(payload, arrayOffset, readableBytes);
-                out.flush();
-            };
-            return Response
-                .ok(streamOut)
-                .type(PrometheusMetricsServlet.PROMETHEUS_CONTENT_TYPE_004)
-                .build();
-        } finally {
-            buf.release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class BufWriter extends Writer {
+
         private final ByteBuf buf;
 
         public BufWriter(ByteBuf buf) {
@@ -80,18 +57,17 @@ public class FunctionsMetricsResource extends FunctionApiResource {
 
         @Override
         public void write(char[] cbuf, int off, int len) throws IOException {
-            buf.writeCharSequence(CharBuffer.wrap(cbuf, off, len), StandardCharsets.UTF_8);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void flush() throws IOException {
-            // noop
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() throws IOException {
-            // noop
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

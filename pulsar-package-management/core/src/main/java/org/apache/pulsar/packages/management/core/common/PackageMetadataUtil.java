@@ -22,19 +22,12 @@ import org.apache.commons.lang3.SerializationUtils;
 import org.apache.pulsar.packages.management.core.exceptions.PackagesManagementException;
 
 public class PackageMetadataUtil {
+
     public static PackageMetadata fromBytes(byte[] bytes) throws PackagesManagementException.MetadataFormatException {
-        try {
-            Object o = SerializationUtils.deserialize(bytes);
-            if (!(o instanceof PackageMetadata)) {
-                throw new PackagesManagementException.MetadataFormatException("Unexpected metadata format");
-            }
-            return (PackageMetadata) o;
-        } catch (Exception e) {
-            throw new PackagesManagementException.MetadataFormatException("Unexpected error", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static byte[] toBytes(PackageMetadata packageMetadata) {
-        return SerializationUtils.serialize(packageMetadata);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

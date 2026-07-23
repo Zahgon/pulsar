@@ -29,6 +29,7 @@ public abstract class TopicTransactionBufferState {
      * The state of the topicTransactionBuffer {@link TopicTransactionBuffer}.
      */
     public enum State {
+
         None,
         Initializing,
         Ready,
@@ -38,8 +39,7 @@ public abstract class TopicTransactionBufferState {
         FirstSnapshotting
     }
 
-    private static final AtomicReferenceFieldUpdater<TopicTransactionBufferState, State> STATE_UPDATER =
-            AtomicReferenceFieldUpdater.newUpdater(TopicTransactionBufferState.class, State.class, "state");
+    private static final AtomicReferenceFieldUpdater<TopicTransactionBufferState, State> STATE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(TopicTransactionBufferState.class, State.class, "state");
 
     @SuppressWarnings("unused")
     private volatile State state = null;
@@ -49,58 +49,58 @@ public abstract class TopicTransactionBufferState {
     }
 
     protected boolean changeToReadyState() {
-        return (STATE_UPDATER.compareAndSet(this, State.Initializing, State.Ready));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToNoSnapshotState() {
-        return (STATE_UPDATER.compareAndSet(this, State.Initializing, State.NoSnapshot));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToInitializingState() {
-        return STATE_UPDATER.compareAndSet(this, State.None, State.Initializing);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToReadyStateFromNoSnapshot() {
-        return STATE_UPDATER.compareAndSet(this, State.FirstSnapshotting, State.Ready);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean changeToFirstSnapshotting() {
-        return STATE_UPDATER.compareAndSet(this, State.NoSnapshot, State.FirstSnapshotting);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void changeToCloseState() {
-        STATE_UPDATER.set(this, State.Close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void changeToClosedAndClearedState() {
-        STATE_UPDATER.compareAndSet(this, State.Close, State.ClosedAndCleared);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean checkIfInitializing() {
-        return STATE_UPDATER.get(this) == State.Initializing;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean checkIfFirstSnapshotting() {
-        return STATE_UPDATER.get(this) == State.FirstSnapshotting;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean checkIfReady() {
-        return STATE_UPDATER.get(this) == State.Ready;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean checkIfNoSnapshot() {
-        return STATE_UPDATER.get(this) == State.NoSnapshot;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean checkIfClosed() {
-        return STATE_UPDATER.get(this) == State.Close || STATE_UPDATER.get(this) == State.ClosedAndCleared;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean checkIfClosedAndCleared() {
-        return STATE_UPDATER.get(this) == State.ClosedAndCleared;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public State getState() {
-        return STATE_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

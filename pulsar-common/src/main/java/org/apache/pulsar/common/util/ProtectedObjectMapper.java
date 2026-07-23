@@ -71,7 +71,7 @@ final class ProtectedObjectMapper extends ObjectMapper {
     private final ObjectMapper src;
 
     static ObjectMapper protectedCopyOf(ObjectMapper src) {
-        return new ProtectedObjectMapper(src);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ProtectedObjectMapper(ObjectMapper src) {
@@ -81,374 +81,370 @@ final class ProtectedObjectMapper extends ObjectMapper {
 
     @Override
     public ObjectMapper copy() {
-        return src.copy();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static UnsupportedOperationException createUnsupportedOperationException() {
-        return new UnsupportedOperationException("Modifying configuration isn't supported. "
-                + "Make a copy of this instance with .copy() and configure that instance.");
+        return new UnsupportedOperationException("Modifying configuration isn't supported. " + "Make a copy of this instance with .copy() and configure that instance.");
     }
 
     @Override
     public ObjectMapper configure(MapperFeature f, boolean state) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper configure(SerializationFeature f, boolean state) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper configure(DeserializationFeature f, boolean state) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper configure(JsonParser.Feature f, boolean state) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper configure(JsonGenerator.Feature f, boolean state) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setSerializerFactory(SerializerFactory f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setSerializerProvider(DefaultSerializerProvider p) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setMixIns(Map<Class<?>, Class<?>> sourceMixins) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper addMixIn(Class<?> target, Class<?> mixinSource) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setMixInResolver(ClassIntrospector.MixInResolver resolver) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setVisibility(VisibilityChecker<?> vc) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setVisibility(PropertyAccessor forMethod, JsonAutoDetect.Visibility visibility) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setSubtypeResolver(SubtypeResolver str) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setAnnotationIntrospector(AnnotationIntrospector ai) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ObjectMapper setAnnotationIntrospectors(AnnotationIntrospector serializerAI,
-                                                   AnnotationIntrospector deserializerAI) {
-        throw createUnsupportedOperationException();
+    public ObjectMapper setAnnotationIntrospectors(AnnotationIntrospector serializerAI, AnnotationIntrospector deserializerAI) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setPropertyNamingStrategy(PropertyNamingStrategy s) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setAccessorNaming(AccessorNamingStrategy.Provider s) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultPrettyPrinter(PrettyPrinter pp) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setVisibilityChecker(VisibilityChecker<?> vc) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setPolymorphicTypeValidator(PolymorphicTypeValidator ptv) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setSerializationInclusion(JsonInclude.Include incl) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setPropertyInclusion(JsonInclude.Value incl) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultPropertyInclusion(JsonInclude.Value incl) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultPropertyInclusion(JsonInclude.Include incl) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultSetterInfo(JsonSetter.Value v) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultVisibility(JsonAutoDetect.Value vis) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultMergeable(Boolean b) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultLeniency(Boolean b) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSubtypes(Class<?>... classes) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSubtypes(NamedType... types) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSubtypes(Collection<Class<?>> subtypes) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper activateDefaultTyping(PolymorphicTypeValidator ptv) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper activateDefaultTyping(PolymorphicTypeValidator ptv, DefaultTyping applicability) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ObjectMapper activateDefaultTyping(PolymorphicTypeValidator ptv, DefaultTyping applicability,
-                                              JsonTypeInfo.As includeAs) {
-        throw createUnsupportedOperationException();
+    public ObjectMapper activateDefaultTyping(PolymorphicTypeValidator ptv, DefaultTyping applicability, JsonTypeInfo.As includeAs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ObjectMapper activateDefaultTypingAsProperty(PolymorphicTypeValidator ptv, DefaultTyping applicability,
-                                                        String propertyName) {
-        throw createUnsupportedOperationException();
+    public ObjectMapper activateDefaultTypingAsProperty(PolymorphicTypeValidator ptv, DefaultTyping applicability, String propertyName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper deactivateDefaultTyping() {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultTyping(TypeResolverBuilder<?> typer) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enableDefaultTyping() {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enableDefaultTyping(DefaultTyping dti) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enableDefaultTyping(DefaultTyping applicability, JsonTypeInfo.As includeAs) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enableDefaultTypingAsProperty(DefaultTyping applicability, String propertyName) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper disableDefaultTyping() {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setTypeFactory(TypeFactory f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setNodeFactory(JsonNodeFactory f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setConstructorDetector(ConstructorDetector cd) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper addHandler(DeserializationProblemHandler h) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper clearProblemHandlers() {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setConfig(DeserializationConfig config) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setFilters(FilterProvider filterProvider) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setFilterProvider(FilterProvider filterProvider) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setBase64Variant(Base64Variant v) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setConfig(SerializationConfig config) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDateFormat(DateFormat dateFormat) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object setHandlerInstantiator(HandlerInstantiator hi) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setInjectableValues(InjectableValues injectableValues) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setLocale(Locale l) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setTimeZone(TimeZone tz) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper setDefaultAttributes(ContextAttributes attrs) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enable(MapperFeature... f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper disable(MapperFeature... f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enable(SerializationFeature f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enable(SerializationFeature first, SerializationFeature... f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper disable(SerializationFeature f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper disable(SerializationFeature first, SerializationFeature... f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enable(DeserializationFeature feature) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enable(DeserializationFeature first, DeserializationFeature... f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper disable(DeserializationFeature feature) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper disable(DeserializationFeature first, DeserializationFeature... f) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enable(JsonParser.Feature... features) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper disable(JsonParser.Feature... features) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper enable(JsonGenerator.Feature... features) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObjectMapper disable(JsonGenerator.Feature... features) {
-        throw createUnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

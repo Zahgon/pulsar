@@ -43,8 +43,6 @@ public class PartitionedTopicInternalStats {
     }
 
     public void reset() {
-        partitions.clear();
-        metadata.partitions = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

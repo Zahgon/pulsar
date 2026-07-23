@@ -50,11 +50,7 @@ public interface LedgerOffloaderFactory<T extends LedgerOffloader> extends AutoC
      * @return the offloader instance
      * @throws IOException when fail to create an offloader
      */
-    T create(OffloadPoliciesImpl offloadPolicies,
-             Map<String, String> userMetadata,
-             OrderedScheduler scheduler)
-            throws IOException;
-
+    T create(OffloadPoliciesImpl offloadPolicies, Map<String, String> userMetadata, OrderedScheduler scheduler) throws IOException;
 
     /**
      * Create a ledger offloader with the provided configuration, user-metadata, scheduler and offloaderStats.
@@ -66,99 +62,26 @@ public interface LedgerOffloaderFactory<T extends LedgerOffloader> extends AutoC
      * @return the offloader instance
      * @throws IOException when fail to create an offloader
      */
-    T create(OffloadPoliciesImpl offloadPolicies,
-             Map<String, String> userMetadata,
-             OrderedScheduler scheduler,
-             LedgerOffloaderStats offloaderStats)
-        throws IOException;
+    T create(OffloadPoliciesImpl offloadPolicies, Map<String, String> userMetadata, OrderedScheduler scheduler, LedgerOffloaderStats offloaderStats) throws IOException;
 
-    /**
-     * Create a ledger offloader with the provided configuration, user-metadata,
-     * scheduler, readExecutor and offloaderStats.
-     *
-     * @param offloadPolicies offload policies
-     * @param userMetadata user metadata
-     * @param scheduler scheduler
-     * @param readExecutor read executor
-     * @param offloaderStats offloaderStats
-     * @return the offloader instance
-     * @throws IOException when fail to create an offloader
-     */
-    default T create(OffloadPoliciesImpl offloadPolicies,
-             Map<String, String> userMetadata,
-             OrderedScheduler scheduler,
-             OrderedScheduler readExecutor,
-             LedgerOffloaderStats offloaderStats)
-            throws IOException {
-        return create(offloadPolicies, userMetadata, scheduler, offloaderStats);
+    default T create(OffloadPoliciesImpl offloadPolicies, Map<String, String> userMetadata, OrderedScheduler scheduler, OrderedScheduler readExecutor, LedgerOffloaderStats offloaderStats) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    /**
-     * Create a ledger offloader with the provided configuration, user-metadata, schema storage and scheduler.
-     *
-     * @param offloadPolicies offload policies
-     * @param userMetadata user metadata
-     * @param schemaStorage used for schema lookup in offloader
-     * @param scheduler scheduler
-     * @return the offloader instance
-     * @throws IOException when fail to create an offloader
-     */
-    default T create(OffloadPoliciesImpl offloadPolicies,
-                     Map<String, String> userMetadata,
-                     SchemaStorage schemaStorage,
-                     OrderedScheduler scheduler)
-            throws IOException {
-        return create(offloadPolicies, userMetadata, scheduler);
+    default T create(OffloadPoliciesImpl offloadPolicies, Map<String, String> userMetadata, SchemaStorage schemaStorage, OrderedScheduler scheduler) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a ledger offloader with the provided configuration, user-metadata, schema storage,
-     * scheduler and offloaderStats.
-     *
-     * @param offloadPolicies offload policies
-     * @param userMetadata user metadata
-     * @param schemaStorage used for schema lookup in offloader
-     * @param scheduler scheduler
-     * @param offloaderStats offloaderStats
-     * @return the offloader instance
-     * @throws IOException when fail to create an offloader
-     */
-    default T create(OffloadPoliciesImpl offloadPolicies,
-                     Map<String, String> userMetadata,
-                     SchemaStorage schemaStorage,
-                     OrderedScheduler scheduler,
-                     LedgerOffloaderStats offloaderStats)
-            throws IOException {
-        return create(offloadPolicies, userMetadata, scheduler, offloaderStats);
+    default T create(OffloadPoliciesImpl offloadPolicies, Map<String, String> userMetadata, SchemaStorage schemaStorage, OrderedScheduler scheduler, LedgerOffloaderStats offloaderStats) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    /**
-     * Create a ledger offloader with the provided configuration, user-metadata, schema storage,
-     * scheduler, readExecutor and offloaderStats.
-     *
-     * @param offloadPolicies offload policies
-     * @param userMetadata user metadata
-     * @param schemaStorage used for schema lookup in offloader
-     * @param scheduler scheduler
-     * @param readExecutor read executor
-     * @param offloaderStats offloaderStats
-     * @return the offloader instance
-     * @throws IOException when fail to create an offloader
-     */
-    default T create(OffloadPoliciesImpl offloadPolicies,
-                     Map<String, String> userMetadata,
-                     SchemaStorage schemaStorage,
-                     OrderedScheduler scheduler,
-                     OrderedScheduler readExecutor,
-                     LedgerOffloaderStats offloaderStats)
-            throws IOException {
-        return create(offloadPolicies, userMetadata, scheduler, readExecutor, offloaderStats);
+    default T create(OffloadPoliciesImpl offloadPolicies, Map<String, String> userMetadata, SchemaStorage schemaStorage, OrderedScheduler scheduler, OrderedScheduler readExecutor, LedgerOffloaderStats offloaderStats) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default void close() throws Exception {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -38,11 +38,14 @@ import org.apache.pulsar.common.api.AuthData;
 public class OneStageAuthenticationState implements AuthenticationState {
 
     private AuthenticationDataSource authenticationDataSource;
-    private final SocketAddress remoteAddress;
-    private final SSLSession sslSession;
-    private final AuthenticationProvider provider;
-    private volatile String authRole;
 
+    private final SocketAddress remoteAddress;
+
+    private final SSLSession sslSession;
+
+    private final AuthenticationProvider provider;
+
+    private volatile String authRole;
 
     /**
      * Constructor for a {@link OneStageAuthenticationState} where there is no authentication performed during
@@ -51,10 +54,7 @@ public class OneStageAuthenticationState implements AuthenticationState {
      * @param sslSession - sslSession associated with the {@link AuthenticationState}
      * @param provider - {@link AuthenticationProvider} to use to verify {@link AuthData}
      */
-    public OneStageAuthenticationState(AuthData authData,
-                                       SocketAddress remoteAddress,
-                                       SSLSession sslSession,
-                                       AuthenticationProvider provider) {
+    public OneStageAuthenticationState(AuthData authData, SocketAddress remoteAddress, SSLSession sslSession, AuthenticationProvider provider) {
         this.provider = provider;
         this.remoteAddress = remoteAddress;
         this.sslSession = sslSession;
@@ -71,36 +71,17 @@ public class OneStageAuthenticationState implements AuthenticationState {
 
     @Override
     public String getAuthRole() throws AuthenticationException {
-        if (authRole == null) {
-            throw new AuthenticationException("Must authenticate before calling getAuthRole");
-        }
-        return authRole;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataSource getAuthDataSource() {
-        return authenticationDataSource;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Warning: this method is not intended to be called concurrently.
-     */
     @Override
     public CompletableFuture<AuthData> authenticateAsync(AuthData authData) {
-        if (authRole != null) {
-            // Authentication is already completed
-            return CompletableFuture.completedFuture(null);
-        }
-        this.authenticationDataSource = new AuthenticationDataCommand(
-                new String(authData.getBytes(), UTF_8), remoteAddress, sslSession);
-
-        return provider
-                .authenticateAsync(authenticationDataSource)
-                .thenApply(role -> {
-                    this.authRole = role;
-                    // Single stage authentication always returns null
-                    return null;
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

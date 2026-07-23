@@ -34,15 +34,11 @@ public interface CommandOutputter {
      */
     String getContentType();
 
-    /**
-     * Print out data as output.
-     */
     default void output(CommandResponse response, PrintWriter pw) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stream out data as output.
-     */
     default void output(final CommandResponse response, final OutputStream os) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

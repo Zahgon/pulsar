@@ -33,52 +33,11 @@ public class BrokerEntryMetadataUtils<T> {
 
     private static final Logger log = LoggerFactory.getLogger(BrokerEntryMetadataUtils.class);
 
-    public static Set<BrokerEntryMetadataInterceptor> loadBrokerEntryMetadataInterceptors(
-            Set<String> interceptorNames, ClassLoader classLoader) {
-        Set<BrokerEntryMetadataInterceptor> interceptors = new HashSet<>();
-        if (interceptorNames != null && interceptorNames.size() > 0) {
-            for (String interceptorName : interceptorNames) {
-                try {
-                    Class<BrokerEntryMetadataInterceptor> clz = (Class<BrokerEntryMetadataInterceptor>) ClassLoaderUtils
-                            .loadClass(interceptorName, classLoader);
-                    try {
-                        interceptors.add(clz.getDeclaredConstructor().newInstance());
-                    } catch (InstantiationException | IllegalAccessException
-                            | InvocationTargetException | NoSuchMethodException e) {
-                        log.error("Create new BrokerEntryMetadataInterceptor instance for {} failed.",
-                                interceptorName, e);
-                        throw new RuntimeException(e);
-                    }
-                } catch (ClassNotFoundException e) {
-                    log.error("Load BrokerEntryMetadataInterceptor class for {} failed.", interceptorName, e);
-                    throw new RuntimeException(e);
-                }
-            }
-        }
-        return interceptors;
+    public static Set<BrokerEntryMetadataInterceptor> loadBrokerEntryMetadataInterceptors(Set<String> interceptorNames, ClassLoader classLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    public static <T> Set<T> loadInterceptors(
-            Set<String> interceptorNames, ClassLoader classLoader) {
-        Set<T> interceptors = new LinkedHashSet<>();
-        if (interceptorNames != null && interceptorNames.size() > 0) {
-            for (String interceptorName : interceptorNames) {
-                try {
-                    Class<T> clz = (Class<T>) ClassLoaderUtils
-                        .loadClass(interceptorName, classLoader);
-                    try {
-                        interceptors.add(clz.getDeclaredConstructor().newInstance());
-                    } catch (InstantiationException | IllegalAccessException
-                        | InvocationTargetException | NoSuchMethodException e) {
-                        log.error("Create new instance for {} failed. Exception is {}",
-                            interceptorName, e);
-                        throw new RuntimeException(e);
-                    }
-                } catch (ClassNotFoundException e) {
-                    log.error("Load class for {} failed. Exception is {}", interceptorName, e);
-                    throw new RuntimeException(e);
-                }
-            }
-        }
-        return interceptors;
+
+    public static <T> Set<T> loadInterceptors(Set<String> interceptorNames, ClassLoader classLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

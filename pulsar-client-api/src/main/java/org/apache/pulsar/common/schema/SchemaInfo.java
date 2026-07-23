@@ -56,54 +56,48 @@ public interface SchemaInfo {
     String getSchemaDefinition();
 
     static SchemaInfoBuilder builder() {
-        return new SchemaInfoBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     class SchemaInfoBuilder {
+
         private String name;
+
         private byte[] schema;
+
         private SchemaType type;
+
         private Map<String, String> properties;
+
         private boolean propertiesSet;
+
         private long timestamp;
 
         SchemaInfoBuilder() {
         }
 
         public SchemaInfoBuilder name(String name) {
-            this.name = name;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public SchemaInfoBuilder schema(byte[] schema) {
-            this.schema = schema;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public SchemaInfoBuilder type(SchemaType type) {
-            this.type = type;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public SchemaInfoBuilder properties(Map<String, String> properties) {
-            this.properties = properties;
-            this.propertiesSet = true;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public SchemaInfoBuilder timestamp(long timestamp) {
-            this.timestamp = timestamp;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public SchemaInfo build() {
-            Map<String, String> propertiesValue = this.properties;
-            if (!this.propertiesSet) {
-                propertiesValue = Collections.emptyMap();
-            }
-            return DefaultImplementation
-                    .getDefaultImplementation()
-                    .newSchemaInfoImpl(name, schema, type, timestamp, propertiesValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

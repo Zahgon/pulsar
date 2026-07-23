@@ -26,44 +26,15 @@ public class PortManager {
 
     private static final Set<Integer> PORTS = new HashSet<>();
 
-    /**
-     * Return a locked available port.
-     *
-     * @return locked available port.
-     */
     public static synchronized int nextLockedFreePort() {
-        int exceptionCount = 0;
-        while (true) {
-            try (ServerSocket ss = new ServerSocket(0)) {
-                int port = ss.getLocalPort();
-                if (!checkPortIfLocked(port)) {
-                    PORTS.add(port);
-                    return port;
-                }
-            } catch (Exception e) {
-                exceptionCount++;
-                if (exceptionCount > 100) {
-                    throw new RuntimeException("Unable to allocate socket port", e);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether the port was released successfully.
-     *
-     * @return whether the release is successful.
-     */
     public static synchronized boolean releaseLockedPort(int lockedPort) {
-        return PORTS.remove(lockedPort);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check port if locked.
-     *
-     * @return whether the port is locked.
-     */
     public static synchronized boolean checkPortIfLocked(int lockedPort) {
-        return PORTS.contains(lockedPort);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

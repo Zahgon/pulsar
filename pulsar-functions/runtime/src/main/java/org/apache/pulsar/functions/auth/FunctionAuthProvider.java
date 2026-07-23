@@ -45,12 +45,9 @@ public interface FunctionAuthProvider {
      * @return
      * @throws Exception
      */
-    Optional<FunctionAuthData> cacheAuthData(Function.FunctionDetails funcDetails,
-                                             AuthenticationDataSource authenticationDataSource) throws Exception;
+    Optional<FunctionAuthData> cacheAuthData(Function.FunctionDetails funcDetails, AuthenticationDataSource authenticationDataSource) throws Exception;
 
-    Optional<FunctionAuthData> updateAuthData(Function.FunctionDetails funcDetails,
-                                              Optional<FunctionAuthData> existingFunctionAuthData,
-                                              AuthenticationDataSource authenticationDataSource) throws Exception;
+    Optional<FunctionAuthData> updateAuthData(Function.FunctionDetails funcDetails, Optional<FunctionAuthData> existingFunctionAuthData, AuthenticationDataSource authenticationDataSource) throws Exception;
 
     /**
      * Clean up operation for auth when function is terminated.
@@ -58,11 +55,9 @@ public interface FunctionAuthProvider {
      * @param functionAuthData function auth data
      * @throws Exception
      */
-    void cleanUpAuthData(Function.FunctionDetails funcDetails, Optional<FunctionAuthData> functionAuthData)
-            throws Exception;
+    void cleanUpAuthData(Function.FunctionDetails funcDetails, Optional<FunctionAuthData> functionAuthData) throws Exception;
 
     static FunctionAuthProvider getAuthProvider(String className) {
-        return Reflections
-                .createInstance(className, FunctionAuthProvider.class, Thread.currentThread().getContextClassLoader());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

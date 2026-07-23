@@ -57,27 +57,29 @@ public class JwksCache {
 
     // Map from an issuer's JWKS URI to its JWKS. When the Issuer is not empty, use the fallback client.
     private final AsyncLoadingCache<Optional<String>, List<Jwk>> cache;
+
     private final ConcurrentHashMap<Optional<String>, Long> jwksLastRefreshTime = new ConcurrentHashMap<>();
+
     private final long keyIdCacheMissRefreshNanos;
+
     private final ObjectReader reader = new ObjectMapper().readerFor(HashMap.class);
+
     private final AsyncHttpClient httpClient;
+
     private final OpenidApi openidApi;
+
     private final AuthenticationProvider authenticationProvider;
 
-    JwksCache(AuthenticationProvider authenticationProvider, ServiceConfiguration config,
-              AsyncHttpClient httpClient, ApiClient apiClient) throws IOException {
+    JwksCache(AuthenticationProvider authenticationProvider, ServiceConfiguration config, AsyncHttpClient httpClient, ApiClient apiClient) throws IOException {
         this.authenticationProvider = authenticationProvider;
         // Store the clients
         this.httpClient = httpClient;
         this.openidApi = apiClient != null ? new OpenidApi(apiClient) : null;
-        keyIdCacheMissRefreshNanos = TimeUnit.SECONDS.toNanos(getConfigValueAsInt(config,
-                KEY_ID_CACHE_MISS_REFRESH_SECONDS, KEY_ID_CACHE_MISS_REFRESH_SECONDS_DEFAULT));
+        keyIdCacheMissRefreshNanos = TimeUnit.SECONDS.toNanos(getConfigValueAsInt(config, KEY_ID_CACHE_MISS_REFRESH_SECONDS, KEY_ID_CACHE_MISS_REFRESH_SECONDS_DEFAULT));
         // Configure the cache
         int maxSize = getConfigValueAsInt(config, CACHE_SIZE, CACHE_SIZE_DEFAULT);
-        int refreshAfterWriteSeconds = getConfigValueAsInt(config, CACHE_REFRESH_AFTER_WRITE_SECONDS,
-                CACHE_REFRESH_AFTER_WRITE_SECONDS_DEFAULT);
-        int expireAfterSeconds = getConfigValueAsInt(config, CACHE_EXPIRATION_SECONDS,
-                CACHE_EXPIRATION_SECONDS_DEFAULT);
+        int refreshAfterWriteSeconds = getConfigValueAsInt(config, CACHE_REFRESH_AFTER_WRITE_SECONDS, CACHE_REFRESH_AFTER_WRITE_SECONDS_DEFAULT);
+        int expireAfterSeconds = getConfigValueAsInt(config, CACHE_EXPIRATION_SECONDS, CACHE_EXPIRATION_SECONDS_DEFAULT);
         AsyncCacheLoader<Optional<String>, List<Jwk>> loader = (jwksUri, executor) -> {
             // Store the time of the retrieval, even though it might be a little early or the call might fail.
             jwksLastRefreshTime.put(jwksUri, System.nanoTime());
@@ -87,128 +89,89 @@ public class JwksCache {
                 return getJwksFromKubernetesApiServer();
             }
         };
-        this.cache = Caffeine.newBuilder()
-                .recordStats()
-                .maximumSize(maxSize)
-                .refreshAfterWrite(refreshAfterWriteSeconds, TimeUnit.SECONDS)
-                .expireAfterWrite(expireAfterSeconds, TimeUnit.SECONDS)
-                .buildAsync(loader);
+        this.cache = Caffeine.newBuilder().recordStats().maximumSize(maxSize).refreshAfterWrite(refreshAfterWriteSeconds, TimeUnit.SECONDS).expireAfterWrite(expireAfterSeconds, TimeUnit.SECONDS).buildAsync(loader);
         CacheMetricsCollector.CAFFEINE.addCache("oidc-jwks-cache", cache);
     }
 
     CompletableFuture<Jwk> getJwk(String jwksUri, String keyId) {
-        if (jwksUri == null) {
-            authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
-            return CompletableFuture.failedFuture(new IllegalArgumentException("jwksUri must not be null."));
-        }
-        return getJwkAndMaybeReload(Optional.of(jwksUri), keyId, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Retrieve the JWK for the given key ID from the given JWKS URI. If the key ID is not found, and failOnMissingKeyId
      * is false, then the JWK will be reloaded from the JWKS URI and the key ID will be searched for again.
      */
-    private CompletableFuture<Jwk> getJwkAndMaybeReload(Optional<String> maybeJwksUri,
-                                                        String keyId,
-                                                        boolean failOnMissingKeyId) {
-        return cache
-                .get(maybeJwksUri)
-                .thenCompose(jwks -> {
-                    try {
-                        return CompletableFuture.completedFuture(getJwkForKID(maybeJwksUri, jwks, keyId));
-                    } catch (IllegalArgumentException e) {
-                        if (failOnMissingKeyId) {
-                            throw e;
-                        } else {
-                            Long lastRefresh = jwksLastRefreshTime.get(maybeJwksUri);
-                            if (lastRefresh == null || System.nanoTime() - lastRefresh > keyIdCacheMissRefreshNanos) {
-                                // In this case, the key ID was not found, but we haven't refreshed the JWKS in a while,
-                                // so it is possible the key ID was added. Refresh the JWKS and try again.
-                                cache.synchronous().invalidate(maybeJwksUri);
-                            }
-                            // There is a small race condition where the JWKS could be refreshed by another thread,
-                            // so we retry getting the JWK, even though we might not have invalidated the cache.
-                            return getJwkAndMaybeReload(maybeJwksUri, keyId, true);
-                        }
+    private CompletableFuture<Jwk> getJwkAndMaybeReload(Optional<String> maybeJwksUri, String keyId, boolean failOnMissingKeyId) {
+        return cache.get(maybeJwksUri).thenCompose(jwks -> {
+            try {
+                return CompletableFuture.completedFuture(getJwkForKID(maybeJwksUri, jwks, keyId));
+            } catch (IllegalArgumentException e) {
+                if (failOnMissingKeyId) {
+                    throw e;
+                } else {
+                    Long lastRefresh = jwksLastRefreshTime.get(maybeJwksUri);
+                    if (lastRefresh == null || System.nanoTime() - lastRefresh > keyIdCacheMissRefreshNanos) {
+                        // In this case, the key ID was not found, but we haven't refreshed the JWKS in a while,
+                        // so it is possible the key ID was added. Refresh the JWKS and try again.
+                        cache.synchronous().invalidate(maybeJwksUri);
                     }
-                });
+                    // There is a small race condition where the JWKS could be refreshed by another thread,
+                    // so we retry getting the JWK, even though we might not have invalidated the cache.
+                    return getJwkAndMaybeReload(maybeJwksUri, keyId, true);
+                }
+            }
+        });
     }
 
     private CompletableFuture<List<Jwk>> getJwksFromJwksUri(String jwksUri) {
-        return httpClient
-                .prepareGet(jwksUri)
-                .execute()
-                .toCompletableFuture()
-                .thenCompose(result -> {
-                    CompletableFuture<List<Jwk>> future = new CompletableFuture<>();
-                    try {
-                        HashMap<String, Object> jwks =
-                                reader.readValue(result.getResponseBodyAsBytes());
-                        future.complete(convertToJwks(jwksUri, jwks));
-                    } catch (AuthenticationException e) {
-                        authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
-                        future.completeExceptionally(e);
-                    } catch (Exception e) {
-                        authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
-                        future.completeExceptionally(new AuthenticationException(
-                                "Error retrieving public key at " + jwksUri + ": " + e.getMessage()));
-                    }
-                    return future;
-                });
+        return httpClient.prepareGet(jwksUri).execute().toCompletableFuture().thenCompose(result -> {
+            CompletableFuture<List<Jwk>> future = new CompletableFuture<>();
+            try {
+                HashMap<String, Object> jwks = reader.readValue(result.getResponseBodyAsBytes());
+                future.complete(convertToJwks(jwksUri, jwks));
+            } catch (AuthenticationException e) {
+                authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
+                future.completeExceptionally(e);
+            } catch (Exception e) {
+                authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
+                future.completeExceptionally(new AuthenticationException("Error retrieving public key at " + jwksUri + ": " + e.getMessage()));
+            }
+            return future;
+        });
     }
 
     CompletableFuture<Jwk> getJwkFromKubernetesApiServer(String keyId) {
-        if (openidApi == null) {
-            authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
-            return CompletableFuture.failedFuture(new AuthenticationException(
-                    "Failed to retrieve public key from Kubernetes API server: Kubernetes fallback is not enabled."));
-        }
-        return getJwkAndMaybeReload(Optional.empty(), keyId, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<List<Jwk>> getJwksFromKubernetesApiServer() {
         CompletableFuture<List<Jwk>> future = new CompletableFuture<>();
         try {
             openidApi.getServiceAccountIssuerOpenIDKeyset().executeAsync(new ApiCallback<String>() {
+
                 @Override
                 public void onFailure(ApiException e, int statusCode, Map<String, List<String>> responseHeaders) {
-                    authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
-                    // We want the message and responseBody here: https://github.com/kubernetes-client/java/issues/2066.
-                    future.completeExceptionally(
-                            new AuthenticationException("Failed to retrieve public key from Kubernetes API server. "
-                                    + "Message: " + e.getMessage() + " Response body: " + e.getResponseBody()));
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void onSuccess(String result, int statusCode, Map<String, List<String>> responseHeaders) {
-                    try {
-                        HashMap<String, Object> jwks = reader.readValue(result);
-                        future.complete(convertToJwks("Kubernetes API server", jwks));
-                    } catch (AuthenticationException e) {
-                        authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
-                        future.completeExceptionally(e);
-                    } catch (Exception e) {
-                        authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
-                        future.completeExceptionally(new AuthenticationException(
-                                "Error retrieving public key at Kubernetes API server: " + e.getMessage()));
-                    }
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void onUploadProgress(long bytesWritten, long contentLength, boolean done) {
-
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void onDownloadProgress(long bytesRead, long contentLength, boolean done) {
-
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         } catch (ApiException e) {
             authenticationProvider.incrementFailureMetric(ERROR_RETRIEVING_PUBLIC_KEY);
-            future.completeExceptionally(
-                    new AuthenticationException("Failed to retrieve public key from Kubernetes API server: "
-                            + e.getMessage()));
+            future.completeExceptionally(new AuthenticationException("Failed to retrieve public key from Kubernetes API server: " + e.getMessage()));
         }
         return future;
     }

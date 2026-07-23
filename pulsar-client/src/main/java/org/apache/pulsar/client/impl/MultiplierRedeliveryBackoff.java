@@ -27,8 +27,11 @@ import org.apache.pulsar.client.api.RedeliveryBackoff;
 public class MultiplierRedeliveryBackoff implements RedeliveryBackoff {
 
     private final long minDelayMs;
+
     private final long maxDelayMs;
+
     private final double multiplier;
+
     private final int maxMultiplierPow;
 
     private MultiplierRedeliveryBackoff(long minDelayMs, long maxDelayMs, double multiplier) {
@@ -39,48 +42,39 @@ public class MultiplierRedeliveryBackoff implements RedeliveryBackoff {
     }
 
     public static MultiplierRedeliveryBackoff.MultiplierRedeliveryBackoffBuilder builder() {
-        return new MultiplierRedeliveryBackoff.MultiplierRedeliveryBackoffBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long next(int redeliveryCount) {
-        if (redeliveryCount <= 0 || minDelayMs <= 0) {
-            return this.minDelayMs;
-        }
-        if (redeliveryCount > maxMultiplierPow) {
-            return this.maxDelayMs;
-        }
-        return Math.min((long) (minDelayMs * Math.pow(multiplier, redeliveryCount)), this.maxDelayMs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Builder of MultiplierRedeliveryBackoff.
      */
     public static class MultiplierRedeliveryBackoffBuilder {
+
         private long minDelayMs = 1000 * 10;
+
         private long maxDelayMs = 1000 * 60 * 10;
+
         private double multiplier = 2.0;
 
         public MultiplierRedeliveryBackoffBuilder minDelayMs(long minDelayMs) {
-            this.minDelayMs = minDelayMs;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public MultiplierRedeliveryBackoffBuilder maxDelayMs(long maxDelayMs) {
-            this.maxDelayMs = maxDelayMs;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public MultiplierRedeliveryBackoffBuilder multiplier(double multiplier) {
-            this.multiplier = multiplier;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public MultiplierRedeliveryBackoff build() {
-            checkArgument(minDelayMs >= 0, "min delay time must be >= 0");
-            checkArgument(maxDelayMs >= minDelayMs, "maxDelayMs must be >= minDelayMs");
-            checkArgument(multiplier > 1, "multiplier must be > 1");
-            return new MultiplierRedeliveryBackoff(minDelayMs, maxDelayMs, multiplier);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

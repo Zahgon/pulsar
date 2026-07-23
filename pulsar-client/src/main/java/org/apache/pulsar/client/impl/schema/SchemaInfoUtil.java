@@ -37,39 +37,14 @@ import org.apache.pulsar.common.schema.SchemaInfo;
 public class SchemaInfoUtil {
 
     public static SchemaInfo newSchemaInfo(String name, SchemaData data) {
-        return SchemaInfoImpl.builder()
-                .name(name)
-                .schema(data.getData())
-                .type(data.getType())
-                .properties(data.getProps())
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchemaInfo newSchemaInfo(Schema schema) {
-        SchemaInfoImpl.SchemaInfoImplBuilder si = SchemaInfoImpl.builder()
-                .name(schema.getName())
-                .schema(schema.getSchemaData())
-                .type(Commands.getSchemaType(schema.getType()));
-        if (schema.getPropertiesCount() == 0) {
-            si.properties(Collections.emptyMap());
-        } else {
-            Map<String, String> properties = new TreeMap<>();
-            for (int i = 0; i < schema.getPropertiesCount(); i++) {
-                KeyValue kv = schema.getPropertyAt(i);
-                properties.put(kv.getKey(), kv.getValue());
-            }
-
-            si.properties(properties);
-        }
-        return si.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchemaInfo newSchemaInfo(String name, GetSchemaResponse schema) {
-        return SchemaInfoImpl.builder()
-                .name(name)
-                .schema(schema.getData().getBytes(StandardCharsets.UTF_8))
-                .type(schema.getType())
-                .properties(schema.getProperties())
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

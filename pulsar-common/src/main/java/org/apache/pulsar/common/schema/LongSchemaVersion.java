@@ -27,6 +27,7 @@ import org.apache.pulsar.common.protocol.schema.SchemaVersion;
  * Long schema version.
  */
 public class LongSchemaVersion implements SchemaVersion {
+
     private final long version;
 
     public LongSchemaVersion(long version) {
@@ -34,39 +35,26 @@ public class LongSchemaVersion implements SchemaVersion {
     }
 
     public long getVersion() {
-        return version;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] bytes() {
-        ByteBuffer buffer = ByteBuffer.allocate(Long.BYTES);
-        buffer.putLong(version);
-        buffer.rewind();
-        return buffer.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        LongSchemaVersion that = (LongSchemaVersion) o;
-        return version == that.version;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-
-        return Objects.hash(version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-            .add("version", version)
-            .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

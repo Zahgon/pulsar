@@ -34,32 +34,37 @@ import java.util.regex.Pattern;
  * <p>Copied from Apache ZooKeeper KerberosName.
  */
 public class KerberosName {
-    /** The first component of the name. */
+
+    /**
+     * The first component of the name.
+     */
     private final String serviceName;
-    /** The second component of the name. It may be null. */
+
+    /**
+     * The second component of the name. It may be null.
+     */
     private final String hostName;
-    /** The realm of the name. */
+
+    /**
+     * The realm of the name.
+     */
     private final String realm;
 
     /**
      * A pattern that matches a Kerberos name with at most 2 components.
      */
-    private static final Pattern nameParser =
-        Pattern.compile("([^/@]*)(/([^/@]*))?@([^/@]*)");
+    private static final Pattern nameParser = Pattern.compile("([^/@]*)(/([^/@]*))?@([^/@]*)");
 
     /**
      * A pattern that matches a string with out '$' and then a single
      * parameter with $n.
      */
-    private static Pattern parameterPattern =
-        Pattern.compile("([^$]*)(\\$(\\d*))?");
+    private static Pattern parameterPattern = Pattern.compile("([^$]*)(\\$(\\d*))?");
 
     /**
      * A pattern for parsing a auth_to_local rule.
      */
-    private static final Pattern ruleParser =
-        Pattern.compile("\\s*((DEFAULT)|(RULE:\\[(\\d*):([^\\]]*)](\\(([^)]*)\\))?"
-            + "(s/([^/]*)/([^/]*)/(g)?)?))");
+    private static final Pattern ruleParser = Pattern.compile("\\s*((DEFAULT)|(RULE:\\[(\\d*):([^\\]]*)](\\(([^)]*)\\))?" + "(s/([^/]*)/([^/]*)/(g)?)?))");
 
     /**
      * A pattern that recognizes simple/non-simple names.
@@ -73,32 +78,15 @@ public class KerberosName {
 
     private static String defaultRealm;
 
-    public static String getDefaultRealm2()
-        throws ClassNotFoundException, NoSuchMethodException,
-        IllegalArgumentException, IllegalAccessException,
-        InvocationTargetException {
-        Object kerbConf;
-        Class<?> classRef;
-        Method getInstanceMethod;
-        Method getDefaultRealmMethod;
-        if (System.getProperty("java.vendor").contains("IBM")) {
-            classRef = Class.forName("com.ibm.security.krb5.internal.Config");
-        } else {
-            classRef = Class.forName("sun.security.krb5.Config");
-        }
-        getInstanceMethod = classRef.getMethod("getInstance");
-        kerbConf = getInstanceMethod.invoke(classRef);
-        getDefaultRealmMethod = classRef.getDeclaredMethod("getDefaultRealm"
-        );
-        return (String) getDefaultRealmMethod.invoke(kerbConf, new Object[0]);
+    public static String getDefaultRealm2() throws ClassNotFoundException, NoSuchMethodException, IllegalArgumentException, IllegalAccessException, InvocationTargetException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static {
         try {
             defaultRealm = getDefaultRealm2();
         } catch (Exception ke) {
-            if ((System.getProperty("zookeeper.requireKerberosConfig") != null)
-                && (System.getProperty("zookeeper.requireKerberosConfig").equals("true"))) {
+            if ((System.getProperty("zookeeper.requireKerberosConfig") != null) && (System.getProperty("zookeeper.requireKerberosConfig").equals("true"))) {
                 throw new IllegalArgumentException("Can't get Kerberos configuration", ke);
             } else {
                 defaultRealm = "";
@@ -136,66 +124,44 @@ public class KerberosName {
         }
     }
 
-    /**
-     * Get the configured default realm.
-     * @return the default realm from the krb5.conf
-     */
     public String getDefaultRealm() {
-        return defaultRealm;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Put the name back together from the parts.
-     */
     @Override
     public String toString() {
-        StringBuilder result = new StringBuilder();
-        result.append(serviceName);
-        if (hostName != null) {
-            result.append('/');
-            result.append(hostName);
-        }
-        if (realm != null) {
-            result.append('@');
-            result.append(realm);
-        }
-        return result.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the first component of the name.
-     * @return the first section of the Kerberos principal name
-     */
     public String getServiceName() {
-        return serviceName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the second component of the name.
-     * @return the second section of the Kerberos principal name, and may be null
-     */
     public String getHostName() {
-        return hostName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the realm of the name.
-     * @return the realm of the name, may be null
-     */
     public String getRealm() {
-        return realm;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * An encoding of a rule for translating kerberos names.
      */
     private static class Rule {
+
         private final boolean isDefault;
+
         private final int numOfComponents;
+
         private final String format;
+
         private final Pattern match;
+
         private final Pattern fromPattern;
+
         private final String toPattern;
+
         private final boolean repeat;
 
         Rule() {
@@ -208,222 +174,71 @@ public class KerberosName {
             repeat = false;
         }
 
-        Rule(int numOfComponents, String format, String match, String fromPattern,
-             String toPattern, boolean repeat) {
+        Rule(int numOfComponents, String format, String match, String fromPattern, String toPattern, boolean repeat) {
             isDefault = false;
             this.numOfComponents = numOfComponents;
             this.format = format;
             this.match = match == null ? null : Pattern.compile(match);
-            this.fromPattern =
-                fromPattern == null ? null : Pattern.compile(fromPattern);
+            this.fromPattern = fromPattern == null ? null : Pattern.compile(fromPattern);
             this.toPattern = toPattern;
             this.repeat = repeat;
         }
 
         @Override
         public String toString() {
-            StringBuilder buf = new StringBuilder();
-            if (isDefault) {
-                buf.append("DEFAULT");
-            } else {
-                buf.append("RULE:[");
-                buf.append(numOfComponents);
-                buf.append(':');
-                buf.append(format);
-                buf.append(']');
-                if (match != null) {
-                    buf.append('(');
-                    buf.append(match);
-                    buf.append(')');
-                }
-                if (fromPattern != null) {
-                    buf.append("s/");
-                    buf.append(fromPattern);
-                    buf.append('/');
-                    buf.append(toPattern);
-                    buf.append('/');
-                    if (repeat) {
-                        buf.append('g');
-                    }
-                }
-            }
-            return buf.toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Replace the numbered parameters of the form $n where n is from 1 to
-         * the length of params. Normal text is copied directly and $n is replaced
-         * by the corresponding parameter.
-         * @param format the string to replace parameters again
-         * @param params the list of parameters
-         * @return the generated string with the parameter references replaced.
-         * @throws BadFormatString
-         */
-        static String replaceParameters(String format,
-                                        String[] params) throws BadFormatString {
-            Matcher match = parameterPattern.matcher(format);
-            int start = 0;
-            StringBuilder result = new StringBuilder();
-            while (start < format.length() && match.find(start)) {
-                result.append(match.group(1));
-                String paramNum = match.group(3);
-                if (paramNum != null) {
-                    try {
-                        int num = Integer.parseInt(paramNum);
-                        if (num < 0 || num >= params.length) {
-                            throw new BadFormatString("index " + num + " from " + format
-                                + " is outside of the valid range 0 to " + (params.length - 1));
-                        }
-                        result.append(params[num]);
-                    } catch (NumberFormatException nfe) {
-                        throw new BadFormatString("bad format in username mapping in "
-                            + paramNum, nfe);
-                    }
-
-                }
-                start = match.end();
-            }
-            return result.toString();
+        static String replaceParameters(String format, String[] params) throws BadFormatString {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Replace the matches of the from pattern in the base string with the value
-         * of the to string.
-         * @param base the string to transform
-         * @param from the pattern to look for in the base string
-         * @param to the string to replace matches of the pattern with
-         * @param repeat whether the substitution should be repeated
-         * @return
-         */
-        static String replaceSubstitution(String base, Pattern from, String to,
-                                          boolean repeat) {
-            Matcher match = from.matcher(base);
-            if (repeat) {
-                return match.replaceAll(to);
-            } else {
-                return match.replaceFirst(to);
-            }
+        static String replaceSubstitution(String base, Pattern from, String to, boolean repeat) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Try to apply this rule to the given name represented as a parameter
-         * array.
-         * @param params first element is the realm, second and later elements are
-         *        are the components of the name "a/b@FOO" -> {"FOO", "a", "b"}
-         * @return the short name if this rule applies or null
-         * @throws IOException throws if something is wrong with the rules
-         */
         String apply(String[] params) throws IOException {
-            String result = null;
-            if (isDefault) {
-                if (defaultRealm.equals(params[0])) {
-                    result = params[1];
-                }
-            } else if (params.length - 1 == numOfComponents) {
-                String base = replaceParameters(format, params);
-                if (match == null || match.matcher(base).matches()) {
-                    if (fromPattern == null) {
-                        result = base;
-                    } else {
-                        result = replaceSubstitution(base, fromPattern, toPattern,  repeat);
-                    }
-                }
-            }
-            if (result != null && nonSimplePattern.matcher(result).find()) {
-                throw new NoMatchingRule("Non-simple name " + result
-                    + " after auth_to_local rule " + this);
-            }
-            return result;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static List<Rule> parseRules(String rules) {
-        List<Rule> result = new ArrayList<Rule>();
-        String remaining = rules.trim();
-        while (remaining.length() > 0) {
-            Matcher matcher = ruleParser.matcher(remaining);
-            if (!matcher.lookingAt()) {
-                throw new IllegalArgumentException("Invalid rule: " + remaining);
-            }
-            if (matcher.group(2) != null) {
-                result.add(new Rule());
-            } else {
-                result.add(new Rule(Integer.parseInt(matcher.group(4)),
-                    matcher.group(5),
-                    matcher.group(7),
-                    matcher.group(9),
-                    matcher.group(10),
-                    "g".equals(matcher.group(11))));
-            }
-            remaining = remaining.substring(matcher.end());
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the static configuration to get the rules.
-     *
-     * @throws IOException
-     */
     public static void setConfiguration() throws IOException {
-        String ruleString = System.getProperty("zookeeper.security.auth_to_local", "DEFAULT");
-        rules = parseRules(ruleString);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @SuppressWarnings({"serial", "checkstyle:JavadocType"})
+    @SuppressWarnings({ "serial", "checkstyle:JavadocType" })
     public static class BadFormatString extends IOException {
+
         BadFormatString(String msg) {
             super(msg);
         }
+
         BadFormatString(String msg, Throwable err) {
             super(msg, err);
         }
     }
 
-    @SuppressWarnings({"serial", "checkstyle:JavadocType"})
+    @SuppressWarnings({ "serial", "checkstyle:JavadocType" })
     public static class NoMatchingRule extends IOException {
+
         NoMatchingRule(String msg) {
             super(msg);
         }
     }
 
-    /**
-     * Get the translation of the principal name into an operating system
-     * user name.
-     * @return the short name
-     * @throws IOException
-     */
     public String getShortName() throws IOException {
-        String[] params;
-        if (hostName == null) {
-            // if it is already simple, just return it
-            if (realm == null) {
-                return serviceName;
-            }
-            params = new String[]{realm, serviceName};
-        } else {
-            params = new String[]{realm, serviceName, hostName};
-        }
-        for (Rule r: rules) {
-            String result = r.apply(params);
-            if (result != null) {
-                return result;
-            }
-        }
-        throw new NoMatchingRule("No rules applied to " + toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void printRules() throws IOException {
-        int i = 0;
-        for (Rule r: rules) {
-            System.out.println(++i + " " + r);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) throws Exception {
-        for (String arg: args) {
-            KerberosName name = new KerberosName(arg);
-            System.out.println("Name: " + name + " to " + name.getShortName());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

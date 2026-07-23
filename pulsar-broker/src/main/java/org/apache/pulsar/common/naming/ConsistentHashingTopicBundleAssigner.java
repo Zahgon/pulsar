@@ -23,18 +23,14 @@ import java.nio.charset.StandardCharsets;
 import org.apache.pulsar.broker.PulsarService;
 
 public class ConsistentHashingTopicBundleAssigner implements TopicBundleAssignmentStrategy {
+
     @Override
     public NamespaceBundle findBundle(TopicName topicName, NamespaceBundles namespaceBundles) {
-        long hashCode = Hashing.crc32().hashString(topicName.toString(), StandardCharsets.UTF_8).padToLong();
-        NamespaceBundle bundle = namespaceBundles.getBundle(hashCode);
-        if (topicName.getDomain().equals(TopicDomain.non_persistent)) {
-            bundle.setHasNonPersistentTopic(true);
-        }
-        return bundle;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init(PulsarService pulsarService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

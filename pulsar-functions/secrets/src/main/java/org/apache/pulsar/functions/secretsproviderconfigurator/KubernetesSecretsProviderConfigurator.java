@@ -41,27 +41,19 @@ import org.apache.pulsar.functions.secretsprovider.EnvironmentBasedSecretsProvid
  * EnvironmentBasedSecretsConfig as the secrets provider who knows how to read these environment variables.
  */
 public class KubernetesSecretsProviderConfigurator implements SecretsProviderConfigurator {
+
     private static String idKey = "path";
+
     private static String keyKey = "key";
 
     @Override
     public String getSecretsProviderClassName(Function.FunctionDetails functionDetails) {
-        switch (functionDetails.getRuntime()) {
-            case JAVA:
-                return EnvironmentBasedSecretsProvider.class.getName();
-            case PYTHON:
-                return "secretsprovider.EnvironmentBasedSecretsProvider";
-            case GO:
-                // [TODO] See GH issue #8425, we should finish this part once the issue is resolved.
-                return "";
-            default:
-                throw new RuntimeException("Unknown function runtime " + functionDetails.getRuntime());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getSecretsProviderConfig(Function.FunctionDetails functionDetails) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Kubernetes secrets can be exposed as volume mounts or as
@@ -70,72 +62,23 @@ public class KubernetesSecretsProviderConfigurator implements SecretsProviderCon
     // is attached as secretRef to the environment variables
     // of a pod and kubernetes magically makes the secret pointed to by this combination available as a env variable.
     @Override
-    public void configureKubernetesRuntimeSecretsProvider(V1PodSpec podSpec, String functionsContainerName,
-                                                          Function.FunctionDetails functionDetails) {
-        V1Container container = null;
-        for (V1Container v1Container : podSpec.getContainers()) {
-            if (v1Container.getName().equals(functionsContainerName)) {
-                container = v1Container;
-                break;
-            }
-        }
-        if (container == null) {
-            throw new RuntimeException("No FunctionContainer found");
-        }
-        if (!StringUtils.isEmpty(functionDetails.getSecretsMap())) {
-            Type type = new TypeToken<Map<String, Object>>() {
-            }.getType();
-            Map<String, Object> secretsMap = new Gson().fromJson(functionDetails.getSecretsMap(), type);
-            for (Map.Entry<String, Object> entry : secretsMap.entrySet()) {
-                final V1EnvVar secretEnv = new V1EnvVar();
-                Map<String, String> kv = (Map<String, String>) entry.getValue();
-                secretEnv.name(entry.getKey())
-                        .valueFrom(new V1EnvVarSource()
-                                .secretKeyRef(new V1SecretKeySelector()
-                                        .name(kv.get(idKey))
-                                        .key(kv.get(keyKey))));
-                container.addEnvItem(secretEnv);
-            }
-        }
+    public void configureKubernetesRuntimeSecretsProvider(V1PodSpec podSpec, String functionsContainerName, Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void configureProcessRuntimeSecretsProvider(ProcessBuilder processBuilder,
-                                                       Function.FunctionDetails functionDetails) {
-        throw new RuntimeException("KubernetesSecretsProviderConfigurator should only be setup for Kubernetes Runtime");
+    public void configureProcessRuntimeSecretsProvider(ProcessBuilder processBuilder, Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Type getSecretObjectType() {
-        return new TypeToken<Map<String, String>>() {
-        }.getType();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // The secret object should be of type Map<String, String> and it should contain "id" and "key"
     @Override
-    public void doAdmissionChecks(AppsV1Api appsV1Api, CoreV1Api coreV1Api, String jobNamespace, String jobName,
-                                  Function.FunctionDetails functionDetails) {
-        if (!StringUtils.isEmpty(functionDetails.getSecretsMap())) {
-            Type type = new TypeToken<Map<String, Object>>() {
-            }.getType();
-            Map<String, Object> secretsMap = new Gson().fromJson(functionDetails.getSecretsMap(), type);
-
-            for (Object object : secretsMap.values()) {
-                if (object instanceof Map) {
-                    Map<String, String> kubernetesSecret = (Map<String, String>) object;
-                    if (kubernetesSecret.size() < 2) {
-                        throw new IllegalArgumentException("Kubernetes Secret should contain id and key");
-                    }
-                    if (!kubernetesSecret.containsKey(idKey)) {
-                        throw new IllegalArgumentException("Kubernetes Secret should contain id information");
-                    }
-                    if (!kubernetesSecret.containsKey(keyKey)) {
-                        throw new IllegalArgumentException("Kubernetes Secret should contain key information");
-                    }
-                } else {
-                    throw new IllegalArgumentException("Kubernetes Secret should be a Map containing id/key pairs");
-                }
-            }
-        }
+    public void doAdmissionChecks(AppsV1Api appsV1Api, CoreV1Api coreV1Api, String jobNamespace, String jobName, Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

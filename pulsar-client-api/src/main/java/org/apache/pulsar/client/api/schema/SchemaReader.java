@@ -30,14 +30,8 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceStability.Stable
 public interface SchemaReader<T> {
 
-    /**
-     * Serialize bytes convert pojo.
-     *
-     * @param bytes the data
-     * @return the serialized object
-     */
     default T read(byte[] bytes) {
-        return read(bytes, 0, bytes.length);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -58,41 +52,19 @@ public interface SchemaReader<T> {
      */
     T read(InputStream inputStream);
 
-    /**
-     * Serialize bytes convert pojo.
-     *
-     * @param bytes the data
-     * @param schemaVersion the schema version of message
-     * @return the serialized object
-     */
     default T read(byte[] bytes, byte[] schemaVersion) {
-        return read(bytes, 0, bytes.length);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * serialize bytes convert pojo.
-     *
-     * @param inputStream the stream of message
-     * @param schemaVersion the schema version of message
-     * @return the serialized object
-     */
     default T read(InputStream inputStream, byte[] schemaVersion) {
-        return read(inputStream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set schema info provider, this method support multi version reader.
-     *
-     * @param schemaInfoProvider the stream of message
-     */
     default void setSchemaInfoProvider(SchemaInfoProvider schemaInfoProvider) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the underling Schema if possible.
-     * @return the schema, or an empty Optional if it is not possible to access it
-     */
     default Optional<Object> getNativeSchema() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

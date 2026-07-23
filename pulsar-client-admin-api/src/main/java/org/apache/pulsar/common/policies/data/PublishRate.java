@@ -26,9 +26,10 @@ import lombok.ToString;
  * Publish-rate to manage publish throttling.
  */
 @ToString
-public class PublishRate implements Cloneable{
+public class PublishRate implements Cloneable {
 
     public int publishThrottlingRateInMsg = -1;
+
     public long publishThrottlingRateInByte = -1;
 
     public PublishRate() {
@@ -44,34 +45,22 @@ public class PublishRate implements Cloneable{
     }
 
     public static PublishRate normalize(PublishRate publishRate) {
-        if (publishRate != null
-            && (publishRate.publishThrottlingRateInMsg > 0
-            || publishRate.publishThrottlingRateInByte > 0)) {
-            return publishRate;
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
     @Override
     protected PublishRate clone() {
-        return PublishRate.class.cast(super.clone());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(publishThrottlingRateInMsg, publishThrottlingRateInByte);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof PublishRate) {
-            PublishRate rate = (PublishRate) obj;
-            return Objects.equals(publishThrottlingRateInMsg, rate.publishThrottlingRateInMsg)
-                    && Objects.equals(publishThrottlingRateInByte, rate.publishThrottlingRateInByte);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

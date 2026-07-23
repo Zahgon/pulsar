@@ -88,77 +88,96 @@ import org.slf4j.LoggerFactory;
  * parameter instance lifecycle.
  */
 public class ProxyConnection extends PulsarHandler {
+
     private static final Logger LOG = LoggerFactory.getLogger(ProxyConnection.class);
+
     // ConnectionPool is used by the proxy to issue lookup requests. It is null when doing direct broker proxying.
     private ConnectionPool connectionPool;
-    private final AtomicLong requestIdGenerator =
-            new AtomicLong(ThreadLocalRandom.current().nextLong(0, Long.MAX_VALUE / 2));
+
+    private final AtomicLong requestIdGenerator = new AtomicLong(ThreadLocalRandom.current().nextLong(0, Long.MAX_VALUE / 2));
+
     private final ProxyService service;
+
     private final DnsAddressResolverGroup dnsAddressResolverGroup;
+
     private State state;
 
     private LookupProxyHandler lookupProxyHandler = null;
+
     @Getter
     private DirectProxyHandler directProxyHandler = null;
+
     private ScheduledFuture<?> authRefreshTask;
+
     // When authChallengeSentTime is not Long.MAX_VALUE, it means the proxy is waiting for the client to respond
     // to an auth challenge. When authChallengeSentTime is Long.MAX_VALUE, there are no pending auth challenges.
     private long authChallengeSentTime = Long.MAX_VALUE;
+
     private FeatureFlags features;
+
     private Set<CompletableFuture<AuthData>> pendingBrokerAuthChallenges = null;
+
     private final BrokerProxyValidator brokerProxyValidator;
+
     private final ConnectionController connectionController;
+
     String clientAuthRole;
+
     volatile AuthData clientAuthData;
+
     String clientAuthMethod;
+
     String clientVersion;
 
     private String authMethod = "none";
+
     AuthenticationProvider authenticationProvider;
+
     AuthenticationState authState;
+
     private ClientConfigurationData clientConf;
+
     private boolean hasProxyToBrokerUrl;
+
     private int protocolVersionToAdvertise;
+
     private String proxyToBrokerUrl;
+
     private HAProxyMessage haProxyMessage;
+
     private final DefaultAuthenticationRoleLoggingAnonymizer authenticationRoleLoggingAnonymizer;
 
     protected static final Integer SPLICE_BYTES = 1024 * 1024 * 1024;
+
     private static final byte[] EMPTY_CREDENTIALS = new byte[0];
 
     boolean isTlsInboundChannel = false;
 
     enum State {
-        Init,
 
+        Init,
         // Connecting between user client and proxy server.
         // Mutual authn needs verify between client and proxy server several times.
         Connecting,
-
         // Proxy the lookup requests to a random broker
         // Follow redirects
         ProxyLookupRequests,
-
         // Connecting to the broker
         ProxyConnectingToBroker,
-
         // If we are proxying a connection to a specific broker, we
         // are just forwarding data between the 2 connections, without
         // looking into it
         ProxyConnectionToBroker,
-
         Closing,
-
         Closed;
 
         boolean isAuthenticatedState() {
-            return this == ProxyLookupRequests
-                    || this == ProxyConnectionToBroker;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     ConnectionPool getConnectionPool() {
-        return connectionPool;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ProxyConnection(ProxyService proxyService, DnsAddressResolverGroup dnsAddressResolverGroup) {
@@ -168,253 +187,92 @@ public class ProxyConnection extends PulsarHandler {
         this.state = State.Init;
         this.brokerProxyValidator = service.getBrokerProxyValidator();
         this.connectionController = proxyService.getConnectionController();
-        this.authenticationRoleLoggingAnonymizer = new DefaultAuthenticationRoleLoggingAnonymizer(
-                proxyService.getConfiguration().getAuthenticationRoleLoggingAnonymizer());
+        this.authenticationRoleLoggingAnonymizer = new DefaultAuthenticationRoleLoggingAnonymizer(proxyService.getConfiguration().getAuthenticationRoleLoggingAnonymizer());
     }
 
     @Override
     public void channelRegistered(ChannelHandlerContext ctx) throws Exception {
-        super.channelRegistered(ctx);
-        ProxyService.ACTIVE_CONNECTIONS.inc();
-        SocketAddress rmAddress = ctx.channel().remoteAddress();
-        ConnectionController.State state = connectionController.increaseConnection(rmAddress);
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("Active connection count={} for cnx {} with state {}", ProxyService.ACTIVE_CONNECTIONS.get(),
-                    rmAddress, state);
-        }
-        if (!state.equals(ConnectionController.State.OK)) {
-            ctx.writeAndFlush(Commands.newError(-1, ServerError.NotAllowedError,
-                    state.equals(ConnectionController.State.REACH_MAX_CONNECTION)
-                            ? "Reached the maximum number of connections"
-                            : "Reached the maximum number of connections on address" + rmAddress))
-                            .addListener(result -> ctx.close());
-            ProxyService.REJECTED_CONNECTIONS.inc();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void channelUnregistered(ChannelHandlerContext ctx) throws Exception {
-        super.channelUnregistered(ctx);
-        connectionController.decreaseConnection(ctx.channel().remoteAddress());
-        ProxyService.ACTIVE_CONNECTIONS.dec();
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("Decreasing active connection count={} ", ProxyService.ACTIVE_CONNECTIONS.get());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        super.channelActive(ctx);
-        ProxyService.NEW_CONNECTIONS.inc();
-        service.getClientCnxs().add(this);
-        isTlsInboundChannel = ProxyConnection.isTlsChannel(ctx.channel());
-        LOG.info("[{}] New connection opened", remoteAddress);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void channelInactive(ChannelHandlerContext ctx) throws Exception {
-        super.channelInactive(ctx);
-
-        if (directProxyHandler != null) {
-            directProxyHandler.close();
-            directProxyHandler = null;
-        }
-
-        if (authRefreshTask != null) {
-            authRefreshTask.cancel(false);
-        }
-
-        if (pendingBrokerAuthChallenges != null) {
-            pendingBrokerAuthChallenges.forEach(future -> future.cancel(true));
-            pendingBrokerAuthChallenges = null;
-        }
-
-        service.getClientCnxs().remove(this);
-        LOG.info("[{}] Connection closed", remoteAddress);
-
-        if (connectionPool != null) {
-            try {
-                connectionPool.close();
-                connectionPool = null;
-            } catch (Exception e) {
-                LOG.error("Failed to close connection pool {}", e.getMessage(), e);
-            }
-        }
-
-        state = State.Closed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
-        LOG.warn("[{}] Got exception {} : Message: {} State: {}", remoteAddress, cause.getClass().getSimpleName(),
-                cause.getMessage(), state,
-                ClientCnx.isKnownException(cause) ? null : cause);
-        if (state != State.Closed) {
-            state = State.Closing;
-        }
-        if (ctx.channel().isOpen()) {
-            ctx.close();
-        } else {
-            // close connection to broker if that is present
-            if (directProxyHandler != null) {
-                directProxyHandler.close();
-                directProxyHandler = null;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void channelWritabilityChanged(ChannelHandlerContext ctx) throws Exception {
-        if (directProxyHandler != null && directProxyHandler.outboundChannel != null) {
-            // handle backpressure
-            // stop/resume reading input from connection between the proxy and the broker
-            // when the writability of the connection between the client and the proxy changes
-            directProxyHandler.outboundChannel.config().setAutoRead(ctx.channel().isWritable());
-        }
-        super.channelWritabilityChanged(ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void channelRead(final ChannelHandlerContext ctx, Object msg) throws Exception {
-        if (msg instanceof HAProxyMessage) {
-            haProxyMessage = (HAProxyMessage) msg;
-            return;
-        }
-        switch (state) {
-        case Init:
-        case Connecting:
-        case ProxyLookupRequests:
-            // Do the regular decoding for the Connected message
-            super.channelRead(ctx, msg);
-            break;
-
-        case ProxyConnectionToBroker:
-            if (directProxyHandler != null) {
-                ProxyService.OPS_COUNTER.inc();
-                if (msg instanceof ByteBuf) {
-                    int bytes = ((ByteBuf) msg).readableBytes();
-                    directProxyHandler.getInboundChannelRequestsRate().recordEvent(bytes);
-                    ProxyService.BYTES_COUNTER.inc(bytes);
-                }
-                directProxyHandler.outboundChannel
-                        .writeAndFlush(msg, directProxyHandler.outboundChannel.voidPromise());
-
-                if (service.proxyZeroCopyModeEnabled && service.proxyLogLevel == 0) {
-                    if (!directProxyHandler.isTlsOutboundChannel && !isTlsInboundChannel) {
-                        if (ctx.pipeline().get("readTimeoutHandler") != null) {
-                            ctx.pipeline().remove("readTimeoutHandler");
-                        }
-                        spliceNIC2NIC((EpollSocketChannel) ctx.channel(),
-                                (EpollSocketChannel) directProxyHandler.outboundChannel, SPLICE_BYTES)
-                                .addListener(future -> {
-                                    ProxyService.OPS_COUNTER.inc();
-                                    ProxyService.BYTES_COUNTER.inc(SPLICE_BYTES);
-                                    directProxyHandler.getInboundChannelRequestsRate().recordEvent(SPLICE_BYTES);
-                                });
-                    }
-                }
-            } else {
-                LOG.warn("Received message of type {} while connection to broker is missing in state {}. "
-                                + "Dropping the input message (readable bytes={}).", msg.getClass(), state,
-                        msg instanceof ByteBuf ? ((ByteBuf) msg).readableBytes() : -1);
-            }
-            break;
-        case ProxyConnectingToBroker:
-            LOG.warn("Received message of type {} while connecting to broker. "
-                            + "Dropping the input message (readable bytes={}).", msg.getClass(),
-                    msg instanceof ByteBuf ? ((ByteBuf) msg).readableBytes() : -1);
-            break;
-        default:
-            break;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Use splice to zero-copy of NIC to NIC.
-     * @param inboundChannel input channel
-     * @param outboundChannel output channel
-     */
-    protected static ChannelPromise spliceNIC2NIC(EpollSocketChannel inboundChannel,
-                                                  EpollSocketChannel outboundChannel, int spliceLength) {
-        ChannelPromise promise = inboundChannel.newPromise();
-        inboundChannel.spliceTo(outboundChannel, spliceLength, promise);
-        promise.addListener((ChannelFutureListener) future -> {
-            if (!future.isSuccess() && !(future.cause() instanceof ClosedChannelException)) {
-                future.channel().pipeline().fireExceptionCaught(future.cause());
-            }
-        });
-        return promise;
+    protected static ChannelPromise spliceNIC2NIC(EpollSocketChannel inboundChannel, EpollSocketChannel outboundChannel, int spliceLength) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static boolean isTlsChannel(Channel channel) {
-        return channel.pipeline().get(ServiceChannelInitializer.TLS_HANDLER) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void completeConnect() throws PulsarClientException {
         checkArgument(state == State.Connecting);
         String maybeAnonymizedClientAuthRole = authenticationRoleLoggingAnonymizer.anonymize(clientAuthRole);
-        LOG.info("[{}] complete connection, init proxy handler. authenticated with {} role {}, hasProxyToBrokerUrl: {}",
-                remoteAddress, authMethod, maybeAnonymizedClientAuthRole, hasProxyToBrokerUrl);
+        LOG.info("[{}] complete connection, init proxy handler. authenticated with {} role {}, hasProxyToBrokerUrl: {}", remoteAddress, authMethod, maybeAnonymizedClientAuthRole, hasProxyToBrokerUrl);
         if (hasProxyToBrokerUrl) {
             // Optimize proxy connection to fail-fast if the target broker isn't active
             // Pulsar client will retry connecting after a back off timeout
-            if (service.getConfiguration().isCheckActiveBrokers()
-                    && !isBrokerActive(proxyToBrokerUrl)) {
+            if (service.getConfiguration().isCheckActiveBrokers() && !isBrokerActive(proxyToBrokerUrl)) {
                 state = State.Closing;
-                LOG.warn("[{}] Target broker '{}' isn't available. authenticated with {} role {}.",
-                        remoteAddress, proxyToBrokerUrl, authMethod, maybeAnonymizedClientAuthRole);
-                final ByteBuf msg = Commands.newError(-1,
-                        ServerError.ServiceNotReady, "Target broker isn't available.");
+                LOG.warn("[{}] Target broker '{}' isn't available. authenticated with {} role {}.", remoteAddress, proxyToBrokerUrl, authMethod, maybeAnonymizedClientAuthRole);
+                final ByteBuf msg = Commands.newError(-1, ServerError.ServiceNotReady, "Target broker isn't available.");
                 writeAndFlushAndClose(msg);
                 return;
             }
-
             state = State.ProxyConnectingToBroker;
-            brokerProxyValidator.resolveAndCheckTargetAddress(proxyToBrokerUrl)
-                    .thenAcceptAsync(this::connectToBroker, ctx.executor())
-                    .exceptionally(throwable -> {
-                        if (throwable instanceof TargetAddressDeniedException
-                                || throwable.getCause() instanceof TargetAddressDeniedException) {
-                            TargetAddressDeniedException targetAddressDeniedException =
-                                    (TargetAddressDeniedException) (throwable instanceof TargetAddressDeniedException
-                                            ? throwable : throwable.getCause());
-
-                            LOG.warn("[{}] Target broker '{}' cannot be validated. {}. authenticated with {} role {}.",
-                                    remoteAddress, proxyToBrokerUrl, targetAddressDeniedException.getMessage(),
-                                    authMethod, maybeAnonymizedClientAuthRole);
-                        } else {
-                            LOG.error("[{}] Error validating target broker '{}'. authenticated with {} role {}.",
-                                    remoteAddress, proxyToBrokerUrl, authMethod, maybeAnonymizedClientAuthRole,
-                                    throwable);
-                        }
-                        final ByteBuf msg = Commands.newError(-1, ServerError.ServiceNotReady,
-                                "Target broker cannot be validated.");
-                        writeAndFlushAndClose(msg);
-                        return null;
-                    });
+            brokerProxyValidator.resolveAndCheckTargetAddress(proxyToBrokerUrl).thenAcceptAsync(this::connectToBroker, ctx.executor()).exceptionally(throwable -> {
+                if (throwable instanceof TargetAddressDeniedException || throwable.getCause() instanceof TargetAddressDeniedException) {
+                    TargetAddressDeniedException targetAddressDeniedException = (TargetAddressDeniedException) (throwable instanceof TargetAddressDeniedException ? throwable : throwable.getCause());
+                    LOG.warn("[{}] Target broker '{}' cannot be validated. {}. authenticated with {} role {}.", remoteAddress, proxyToBrokerUrl, targetAddressDeniedException.getMessage(), authMethod, maybeAnonymizedClientAuthRole);
+                } else {
+                    LOG.error("[{}] Error validating target broker '{}'. authenticated with {} role {}.", remoteAddress, proxyToBrokerUrl, authMethod, maybeAnonymizedClientAuthRole, throwable);
+                }
+                final ByteBuf msg = Commands.newError(-1, ServerError.ServiceNotReady, "Target broker cannot be validated.");
+                writeAndFlushAndClose(msg);
+                return null;
+            });
         } else {
             // Client is doing a lookup, we can consider the handshake complete
             // and we'll take care of just topics and partitions metadata lookups
             Supplier<ClientCnx> clientCnxSupplier;
             if (service.getConfiguration().isAuthenticationEnabled()) {
-                clientCnxSupplier = () -> new ProxyClientCnx(clientConf, service.getWorkerGroup(), clientAuthRole,
-                        clientAuthMethod, protocolVersionToAdvertise,
-                        service.getConfiguration().isForwardAuthorizationCredentials(), this);
+                clientCnxSupplier = () -> new ProxyClientCnx(clientConf, service.getWorkerGroup(), clientAuthRole, clientAuthMethod, protocolVersionToAdvertise, service.getConfiguration().isForwardAuthorizationCredentials(), this);
             } else {
-                clientCnxSupplier =
-                        () -> new ClientCnx(InstrumentProvider.NOOP, clientConf, service.getWorkerGroup(),
-                                protocolVersionToAdvertise);
+                clientCnxSupplier = () -> new ClientCnx(InstrumentProvider.NOOP, clientConf, service.getWorkerGroup(), protocolVersionToAdvertise);
             }
-
             if (this.connectionPool == null) {
-                this.connectionPool = new ConnectionPool(InstrumentProvider.NOOP, clientConf, service.getWorkerGroup(),
-                        clientCnxSupplier,
-                        Optional.of(() -> dnsAddressResolverGroup.getResolver(service.getWorkerGroup().next())), null);
+                this.connectionPool = new ConnectionPool(InstrumentProvider.NOOP, clientConf, service.getWorkerGroup(), clientCnxSupplier, Optional.of(() -> dnsAddressResolverGroup.getResolver(service.getWorkerGroup().next())), null);
             } else {
-                LOG.error("BUG! Connection Pool has already been created for proxy connection to {} state {} role {}",
-                        remoteAddress, state, maybeAnonymizedClientAuthRole);
+                LOG.error("BUG! Connection Pool has already been created for proxy connection to {} state {} role {}", remoteAddress, state, maybeAnonymizedClientAuthRole);
             }
-
             state = State.ProxyLookupRequests;
             lookupProxyHandler = service.newLookupProxyHandler(this);
             startAuthRefreshTaskIfNotStarted();
@@ -428,21 +286,15 @@ public class ProxyConnection extends PulsarHandler {
         if (state == State.ProxyConnectingToBroker && ctx.channel().isOpen() && this.directProxyHandler == null) {
             this.directProxyHandler = directProxyHandler;
             state = State.ProxyConnectionToBroker;
-            int maxMessageSize =
-                    connected.hasMaxMessageSize() ? connected.getMaxMessageSize() : Commands.INVALID_MAX_MESSAGE_SIZE;
-            final ByteBuf msg = Commands.newConnected(connected.getProtocolVersion(), maxMessageSize,
-                    connected.hasFeatureFlags() && connected.getFeatureFlags().isSupportsTopicWatchers());
+            int maxMessageSize = connected.hasMaxMessageSize() ? connected.getMaxMessageSize() : Commands.INVALID_MAX_MESSAGE_SIZE;
+            final ByteBuf msg = Commands.newConnected(connected.getProtocolVersion(), maxMessageSize, connected.hasFeatureFlags() && connected.getFeatureFlags().isSupportsTopicWatchers());
             writeAndFlush(msg);
             // Start auth refresh task only if we are not forwarding authorization credentials
             if (!service.getConfiguration().isForwardAuthorizationCredentials()) {
                 startAuthRefreshTaskIfNotStarted();
             }
         } else {
-            LOG.warn("[{}] Channel is {}. ProxyConnection is in {}. "
-                            + "Closing connection to broker '{}'.",
-                    remoteAddress, ctx.channel().isOpen() ? "open" : "already closed",
-                    state != State.ProxyConnectingToBroker ? "invalid state " + state : "state " + state,
-                    proxyToBrokerUrl);
+            LOG.warn("[{}] Channel is {}. ProxyConnection is in {}. " + "Closing connection to broker '{}'.", remoteAddress, ctx.channel().isOpen() ? "open" : "already closed", state != State.ProxyConnectingToBroker ? "invalid state " + state : "state " + state, proxyToBrokerUrl);
             directProxyHandler.close();
             ctx.close();
         }
@@ -455,119 +307,64 @@ public class ProxyConnection extends PulsarHandler {
     }
 
     public void brokerConnected(DirectProxyHandler directProxyHandler, CommandConnected connected) {
-        try {
-            final CommandConnected finalConnected = new CommandConnected().copyFrom(connected);
-            handleBrokerConnected(directProxyHandler, finalConnected);
-        } catch (RejectedExecutionException e) {
-            LOG.error("Event loop was already closed. Closing broker connection.", e);
-            directProxyHandler.close();
-        } catch (AssertionError e) {
-            LOG.error("Failed assertion, closing direct proxy handler.", e);
-            directProxyHandler.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // According to auth result, send newConnected or newAuthChallenge command.
-    private void doAuthentication(AuthData clientData)
-            throws Exception {
-        authState
-                .authenticateAsync(clientData)
-                .whenCompleteAsync((authChallenge, throwable) -> {
-                    if (throwable == null) {
-                        authChallengeSuccessCallback(authChallenge);
-                    } else {
-                        authenticationFailedCallback(throwable);
-                    }
-                    }, ctx.executor());
+    private void doAuthentication(AuthData clientData) throws Exception {
+        authState.authenticateAsync(clientData).whenCompleteAsync((authChallenge, throwable) -> {
+            if (throwable == null) {
+                authChallengeSuccessCallback(authChallenge);
+            } else {
+                authenticationFailedCallback(throwable);
+            }
+        }, ctx.executor());
     }
 
     protected void authenticationFailedCallback(Throwable t) {
-        LOG.warn("[{}] Unable to authenticate: ", remoteAddress, t);
-        final ByteBuf msg = Commands.newError(-1, ServerError.AuthenticationError, "Failed to authenticate");
-        writeAndFlushAndClose(msg);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Always run in this class's event loop.
     protected void authChallengeSuccessCallback(AuthData authChallenge) {
-        try {
-            // authentication has completed, will send newConnected command.
-            if (authChallenge == null) {
-                clientAuthRole = authState.getAuthRole();
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("[{}] Client successfully authenticated with {} role {}",
-                            remoteAddress, authMethod, authenticationRoleLoggingAnonymizer.anonymize(clientAuthRole));
-                }
-
-                // First connection
-                if (state == State.Connecting) {
-                    // authentication has completed, will send newConnected command.
-                    completeConnect();
-                }
-                return;
-            }
-
-            // auth not complete, continue auth with client side.
-            final ByteBuf msg = Commands.newAuthChallenge(authMethod, authChallenge, protocolVersionToAdvertise);
-            writeAndFlush(msg);
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("[{}] Authentication in progress client by method {}.",
-                        remoteAddress, authMethod);
-            }
-        } catch (Exception e) {
-            authenticationFailedCallback(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void startAuthRefreshTaskIfNotStarted() {
-        if (service.getConfiguration().isAuthenticationEnabled()
-                && service.getConfiguration().getAuthenticationRefreshCheckSeconds() > 0
-                && authRefreshTask == null) {
-            authRefreshTask = ctx.executor().scheduleAtFixedRate(
-                    Runnables.catchingAndLoggingThrowables(
-                            this::refreshAuthenticationCredentialsAndCloseIfTooExpired),
-                    service.getConfiguration().getAuthenticationRefreshCheckSeconds(),
-                    service.getConfiguration().getAuthenticationRefreshCheckSeconds(),
-                    TimeUnit.SECONDS);
+        if (service.getConfiguration().isAuthenticationEnabled() && service.getConfiguration().getAuthenticationRefreshCheckSeconds() > 0 && authRefreshTask == null) {
+            authRefreshTask = ctx.executor().scheduleAtFixedRate(Runnables.catchingAndLoggingThrowables(this::refreshAuthenticationCredentialsAndCloseIfTooExpired), service.getConfiguration().getAuthenticationRefreshCheckSeconds(), service.getConfiguration().getAuthenticationRefreshCheckSeconds(), TimeUnit.SECONDS);
         }
     }
 
     private void refreshAuthenticationCredentialsAndCloseIfTooExpired() {
         assert ctx.executor().inEventLoop();
-
         // Only check expiration in authenticated states
         if (!state.isAuthenticatedState()) {
             return;
         }
-
         if (!authState.isExpired()) {
             // Credentials are still valid. Nothing to do at this point
             return;
         }
-
         // If we are not forwarding authorization credentials to the broker, the broker cannot
         // refresh the client's credentials. In this case, we must close the connection immediately
         // when credentials expire.
         if (!service.getConfiguration().isForwardAuthorizationCredentials()) {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("[{}] Closing connection because client credentials have expired and "
-                        + "forwardAuthorizationCredentials is disabled (broker cannot refresh)", remoteAddress);
+                LOG.debug("[{}] Closing connection because client credentials have expired and " + "forwardAuthorizationCredentials is disabled (broker cannot refresh)", remoteAddress);
             }
             ctx.close();
             return;
         }
-
-        if (System.nanoTime() - authChallengeSentTime
-                > TimeUnit.SECONDS.toNanos(service.getConfiguration().getAuthenticationRefreshCheckSeconds())) {
+        if (System.nanoTime() - authChallengeSentTime > TimeUnit.SECONDS.toNanos(service.getConfiguration().getAuthenticationRefreshCheckSeconds())) {
             LOG.warn("[{}] Closing connection after timeout on refreshing auth credentials", remoteAddress);
             ctx.close();
         }
-
         maybeSendAuthChallenge();
     }
 
     private void maybeSendAuthChallenge() {
         assert ctx.executor().inEventLoop();
-
         if (!supportsAuthenticationRefresh()) {
             LOG.warn("[{}] Closing connection because client doesn't support auth credentials refresh", remoteAddress);
             ctx.close();
@@ -583,7 +380,6 @@ public class ProxyConnection extends PulsarHandler {
             ctx.close();
             return;
         }
-
         if (LOG.isDebugEnabled()) {
             LOG.debug("[{}] Refreshing authentication credentials", remoteAddress);
         }
@@ -591,8 +387,7 @@ public class ProxyConnection extends PulsarHandler {
             AuthData challenge = authState.refreshAuthentication();
             writeAndFlush(Commands.newAuthChallenge(authMethod, challenge, protocolVersionToAdvertise));
             if (LOG.isDebugEnabled()) {
-                LOG.debug("[{}] Sent auth challenge to client to refresh credentials with method: {}.",
-                        remoteAddress, authMethod);
+                LOG.debug("[{}] Sent auth challenge to client to refresh credentials with method: {}.", remoteAddress, authMethod);
             }
             authChallengeSentTime = System.nanoTime();
         } catch (AuthenticationException e) {
@@ -603,202 +398,36 @@ public class ProxyConnection extends PulsarHandler {
 
     @Override
     protected void handleConnect(CommandConnect connect) {
-        checkArgument(state == State.Init);
-        state = State.Connecting;
-        this.setRemoteEndpointProtocolVersion(connect.getProtocolVersion());
-        this.hasProxyToBrokerUrl = connect.hasProxyToBrokerUrl();
-        this.protocolVersionToAdvertise = getProtocolVersionToAdvertise(connect);
-        this.proxyToBrokerUrl = connect.hasProxyToBrokerUrl() ? connect.getProxyToBrokerUrl() : "null";
-        this.clientVersion = connect.getClientVersion();
-        features = new FeatureFlags();
-        if (connect.hasFeatureFlags()) {
-            features.copyFrom(connect.getFeatureFlags());
-        }
-
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("Received CONNECT from {} proxyToBroker={}", remoteAddress, proxyToBrokerUrl);
-            LOG.debug(
-                "[{}] Protocol version to advertise to broker is {}, clientProtocolVersion={}, proxyProtocolVersion={}",
-                remoteAddress, protocolVersionToAdvertise, getRemoteEndpointProtocolVersion(),
-                Commands.getCurrentProtocolVersion());
-        }
-
-        if (getRemoteEndpointProtocolVersion() < ProtocolVersion.v10.getValue()) {
-            LOG.warn("[{}] Client doesn't support connecting through proxy", remoteAddress);
-            state = State.Closing;
-            ctx.close();
-            return;
-        }
-
-        if (connect.hasProxyVersion()) {
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("[{}] Client illegally provided proxyVersion.", remoteAddress);
-            }
-            state = State.Closing;
-            writeAndFlushAndClose(Commands.newError(-1, ServerError.NotAllowedError, "Must not provide proxyVersion"));
-            return;
-        }
-
-        try {
-            // init authn
-            this.clientConf = createClientConfiguration();
-
-            // authn not enabled, complete
-            if (!service.getConfiguration().isAuthenticationEnabled()) {
-                completeConnect();
-                return;
-            }
-
-            AuthData clientData = AuthData.of(connect.hasAuthData() ? connect.getAuthData() : EMPTY_CREDENTIALS);
-            if (connect.hasAuthMethodName()) {
-                authMethod = connect.getAuthMethodName();
-            } else if (connect.hasAuthMethod()) {
-                // Legacy client is passing enum
-                authMethod = connect.getAuthMethod().name().substring(10).toLowerCase();
-            } else {
-                authMethod = "none";
-            }
-
-            if (service.getConfiguration().isForwardAuthorizationCredentials()) {
-                // We store the first clientData here. Before this commit, we stored the last clientData.
-                // Since this only works when forwarding single staged authentication, first == last is true.
-                // Here is an issue to fix the protocol: https://github.com/apache/pulsar/issues/19291.
-                this.clientAuthData = clientData;
-                this.clientAuthMethod = authMethod;
-            }
-
-            authenticationProvider = service
-                .getAuthenticationService()
-                .getAuthenticationProvider(authMethod);
-
-            // Not find provider named authMethod. Most used for tests.
-            // In AuthenticationDisabled, it will set authMethod "none".
-            if (authenticationProvider == null) {
-                clientAuthRole = service.getAuthenticationService().getAnonymousUserRole()
-                    .orElseThrow(() ->
-                        new AuthenticationException("No anonymous role, and no authentication provider configured"));
-
-                completeConnect();
-                return;
-            }
-
-            // init authState and other var
-            ChannelHandler sslHandler = ctx.channel().pipeline().get(PulsarChannelInitializer.TLS_HANDLER);
-            SSLSession sslSession = null;
-            if (sslHandler != null) {
-                sslSession = ((SslHandler) sslHandler).engine().getSession();
-            }
-
-            authState = authenticationProvider.newAuthState(clientData, remoteAddress, sslSession);
-            doAuthentication(clientData);
-        } catch (Exception e) {
-            authenticationFailedCallback(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleAuthResponse(CommandAuthResponse authResponse) {
-        checkArgument(authResponse.hasResponse());
-        checkArgument(authResponse.getResponse().hasAuthData() && authResponse.getResponse().hasAuthMethodName());
-
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("Received AuthResponse from {}, auth method: {}",
-                    remoteAddress, authResponse.getResponse().getAuthMethodName());
-        }
-
-        try {
-            // Reset the auth challenge sent time to indicate we are not waiting on a client response.
-            authChallengeSentTime = Long.MAX_VALUE;
-            AuthData clientData = AuthData.of(authResponse.getResponse().getAuthData());
-            // Authenticate the client's auth data and send to the broker concurrently
-            // Note: this implementation relies on the current weakness that prevents multi-stage authentication
-            // from working when forwardAuthorizationCredentials is enabled. Here is an issue to fix the protocol:
-            // https://github.com/apache/pulsar/issues/19291.
-            doAuthentication(clientData);
-            if (service.getConfiguration().isForwardAuthorizationCredentials()) {
-                // Update the clientAuthData to be able to initialize future ProxyClientCnx.
-                this.clientAuthData = clientData;
-                // We only have pendingBrokerAuthChallenges when forwardAuthorizationCredentials is enabled.
-                if (pendingBrokerAuthChallenges != null && !pendingBrokerAuthChallenges.isEmpty()) {
-                    // Send auth data to pending challenges from the broker
-                    for (CompletableFuture<AuthData> challenge : pendingBrokerAuthChallenges) {
-                        challenge.complete(clientData);
-                    }
-                    pendingBrokerAuthChallenges.clear();
-                }
-            }
-        } catch (Exception e) {
-            String errorMsg = "Unable to handleAuthResponse";
-            LOG.warn("[{}] {} ", remoteAddress, errorMsg, e);
-            final ByteBuf msg = Commands.newError(-1, ServerError.AuthenticationError, errorMsg);
-            writeAndFlushAndClose(msg);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handlePartitionMetadataRequest(CommandPartitionedTopicMetadata partitionMetadata) {
-        checkArgument(state == State.ProxyLookupRequests);
-
-        lookupProxyHandler.handlePartitionMetadataResponse(partitionMetadata);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleGetTopicsOfNamespace(CommandGetTopicsOfNamespace commandGetTopicsOfNamespace) {
-        checkArgument(state == State.ProxyLookupRequests);
-
-        lookupProxyHandler.handleGetTopicsOfNamespace(commandGetTopicsOfNamespace);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     @Override
     protected void handleGetSchema(CommandGetSchema commandGetSchema) {
-        checkArgument(state == State.ProxyLookupRequests);
-
-        lookupProxyHandler.handleGetSchema(commandGetSchema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * handles discovery request from client ands sends next active broker address.
-     */
     @Override
     protected void handleLookup(CommandLookupTopic lookup) {
-        checkArgument(state == State.ProxyLookupRequests);
-        lookupProxyHandler.handleLookup(lookup);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     ClientConfigurationData createClientConfiguration() {
-        ClientConfigurationData initialConf = new ClientConfigurationData();
-        ProxyConfiguration proxyConfig = service.getConfiguration();
-        initialConf.setServiceUrl(
-                proxyConfig.isTlsEnabledWithBroker() ? service.getServiceUrlTls() : service.getServiceUrl());
-        /** The proxy service does not need to automatically clean up idling connections, so set to false. **/
-        initialConf.setConnectionMaxIdleSeconds(-1);
-
-        // Apply all arbitrary configuration. This must be called before setting any fields annotated as
-        // @Secret on the ClientConfigurationData object because of the way they are serialized.
-        // See https://github.com/apache/pulsar/issues/8509 for more information.
-        Map<String, Object> overrides = PropertiesUtils
-                .filterAndMapProperties(proxyConfig.getProperties(), "brokerClient_");
-        ClientConfigurationData clientConf = ConfigurationDataUtils
-                .loadData(overrides, initialConf, ClientConfigurationData.class);
-        clientConf.setAuthentication(this.getClientAuthentication());
-        if (proxyConfig.isTlsEnabledWithBroker()) {
-            clientConf.setUseTls(true);
-            clientConf.setTlsHostnameVerificationEnable(proxyConfig.isTlsHostnameVerificationEnabled());
-            if (proxyConfig.isBrokerClientTlsEnabledWithKeyStore()) {
-                clientConf.setUseKeyStoreTls(true);
-                clientConf.setTlsTrustStoreType(proxyConfig.getBrokerClientTlsTrustStoreType());
-                clientConf.setTlsTrustStorePath(proxyConfig.getBrokerClientTlsTrustStore());
-                clientConf.setTlsTrustStorePassword(proxyConfig.getBrokerClientTlsTrustStorePassword());
-                clientConf.setTlsKeyStoreType(proxyConfig.getBrokerClientTlsKeyStoreType());
-                clientConf.setTlsKeyStorePath(proxyConfig.getBrokerClientTlsKeyStore());
-                clientConf.setTlsKeyStorePassword(proxyConfig.getBrokerClientTlsKeyStorePassword());
-            } else {
-                clientConf.setTlsTrustCertsFilePath(proxyConfig.getBrokerClientTrustCertsFilePath());
-                clientConf.setTlsKeyFilePath(proxyConfig.getBrokerClientKeyFilePath());
-                clientConf.setTlsCertificateFilePath(proxyConfig.getBrokerClientCertificateFilePath());
-            }
-            clientConf.setTlsAllowInsecureConnection(proxyConfig.isTlsAllowInsecureConnection());
-        }
-        return clientConf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int getProtocolVersionToAdvertise(CommandConnect connect) {
@@ -806,39 +435,37 @@ public class ProxyConnection extends PulsarHandler {
     }
 
     long newRequestId() {
-        return requestIdGenerator.getAndIncrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Authentication getClientAuthentication() {
-        return service.getProxyClientAuthenticationPlugin();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected boolean isHandshakeCompleted() {
-        return state != State.Init;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     SocketAddress clientAddress() {
-        return remoteAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     ChannelHandlerContext ctx() {
-        return ctx;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasHAProxyMessage() {
-        return haProxyMessage != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public HAProxyMessage getHAProxyMessage() {
-        return haProxyMessage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isBrokerActive(String targetBrokerHostPort) {
         for (ServiceLookupData serviceLookupData : getAvailableBrokers()) {
-            if (matchesHostAndPort("pulsar://", serviceLookupData.getPulsarServiceUrl(), targetBrokerHostPort)
-                    || matchesHostAndPort("pulsar+ssl://", serviceLookupData.getPulsarServiceUrlTls(),
-                    targetBrokerHostPort)) {
+            if (matchesHostAndPort("pulsar://", serviceLookupData.getPulsarServiceUrl(), targetBrokerHostPort) || matchesHostAndPort("pulsar+ssl://", serviceLookupData.getPulsarServiceUrlTls(), targetBrokerHostPort)) {
                 return true;
             }
         }
@@ -847,9 +474,7 @@ public class ProxyConnection extends PulsarHandler {
 
     private List<? extends ServiceLookupData> getAvailableBrokers() {
         if (service.getDiscoveryProvider() == null) {
-            LOG.warn("Unable to retrieve active brokers. service.getDiscoveryProvider() is null."
-                    + "zookeeperServers and configurationStoreServers must be configured in proxy configuration "
-                    + "when checkActiveBrokers is enabled.");
+            LOG.warn("Unable to retrieve active brokers. service.getDiscoveryProvider() is null." + "zookeeperServers and configurationStoreServers must be configured in proxy configuration " + "when checkActiveBrokers is enabled.");
             return Collections.emptyList();
         }
         try {
@@ -861,10 +486,7 @@ public class ProxyConnection extends PulsarHandler {
     }
 
     static boolean matchesHostAndPort(String expectedPrefix, String pulsarServiceUrl, String brokerHostPort) {
-        return pulsarServiceUrl != null
-                && pulsarServiceUrl.length() == expectedPrefix.length() + brokerHostPort.length()
-                && pulsarServiceUrl.startsWith(expectedPrefix)
-                && pulsarServiceUrl.startsWith(brokerHostPort, expectedPrefix.length());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void writeAndFlush(ByteBuf cmd) {
@@ -876,34 +498,14 @@ public class ProxyConnection extends PulsarHandler {
     }
 
     boolean supportsAuthenticationRefresh() {
-        return features != null && features.isSupportsAuthRefresh();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     AuthData getClientAuthData() {
-        return clientAuthData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Thread-safe method to retrieve unexpired client auth data. Due to inherent race conditions,
-     * the auth data may expire before it is used.
-     */
     CompletableFuture<AuthData> getValidClientAuthData() {
-        final CompletableFuture<AuthData> clientAuthDataFuture = new CompletableFuture<>();
-        ctx().executor().execute(Runnables.catchingAndLoggingThrowables(() -> {
-            // authState is not thread safe, so this must run on the ProxyConnection's event loop.
-            if (!authState.isExpired()) {
-                clientAuthDataFuture.complete(clientAuthData);
-            } else if (state == State.ProxyLookupRequests) {
-                maybeSendAuthChallenge();
-                if (pendingBrokerAuthChallenges == null) {
-                    pendingBrokerAuthChallenges = new HashSet<>();
-                }
-                pendingBrokerAuthChallenges.add(clientAuthDataFuture);
-            } else {
-                clientAuthDataFuture.completeExceptionally(new PulsarClientException.AlreadyClosedException(
-                        "ProxyConnection is not in a valid state to get client auth data for " + remoteAddress));
-            }
-        }));
-        return clientAuthDataFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

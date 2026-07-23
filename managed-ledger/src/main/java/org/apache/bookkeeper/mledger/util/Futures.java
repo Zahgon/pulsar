@@ -40,60 +40,20 @@ public class Futures {
 
         @Override
         public void closeComplete(Object ctx) {
-            complete(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void closeFailed(ManagedLedgerException exception, Object ctx) {
-            completeExceptionally(exception);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static CompletableFuture<Void> waitForAll(List<CompletableFuture<Void>> futures) {
-        final CompletableFuture<Void> compositeFuture = new CompletableFuture<>();
-        final AtomicInteger count = new AtomicInteger(futures.size());
-
-        for (CompletableFuture<Void> future : futures) {
-            future.whenComplete((r, ex) -> {
-                if (ex != null) {
-                    compositeFuture.completeExceptionally(ex);
-                } else if (count.decrementAndGet() == 0) {
-                    // All the pending futures did complete
-                    compositeFuture.complete(null);
-                }
-            });
-        }
-
-        if (futures.isEmpty()) {
-            compositeFuture.complete(null);
-        }
-
-        return compositeFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static <T> CompletableFuture<T> executeWithRetry(Supplier<CompletableFuture<T>> op,
-                                                            Class<? extends Exception> needRetryExceptionClass,
-                                                            int maxRetryTimes) {
-        CompletableFuture<T> resultFuture = new CompletableFuture<>();
-        op.get().whenComplete((res, ex) -> {
-            if (ex == null) {
-                resultFuture.complete(res);
-            } else {
-                Throwable throwable = FutureUtil.unwrapCompletionException(ex);
-                if (needRetryExceptionClass.isAssignableFrom(throwable.getClass()) && maxRetryTimes > 0) {
-                    executeWithRetry(op, needRetryExceptionClass, maxRetryTimes - 1).whenComplete((res2, ex2) -> {
-                        if (ex2 == null) {
-                            resultFuture.complete(res2);
-                        } else {
-                            resultFuture.completeExceptionally(ex2);
-                        }
-                    });
-                    return;
-                }
-                resultFuture.completeExceptionally(ex);
-            }
-        });
-
-        return resultFuture;
+    public static <T> CompletableFuture<T> executeWithRetry(Supplier<CompletableFuture<T>> op, Class<? extends Exception> needRetryExceptionClass, int maxRetryTimes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

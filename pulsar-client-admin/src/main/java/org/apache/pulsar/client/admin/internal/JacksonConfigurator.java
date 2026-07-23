@@ -41,20 +41,17 @@ public class JacksonConfigurator implements ContextResolver<ObjectMapper> {
 
     private void setInterfaceDefaultMapperModule() {
         SimpleModule module = new SimpleModule("InterfaceDefaultMapperModule");
-
         // we not specific @JsonDeserialize annotation in OffloadProcessStatus
         // because we do not want to have jackson dependency in pulsar-client-admin-api
         // In this case we use SimpleAbstractTypeResolver to map interfaces to impls
         SimpleAbstractTypeResolver resolver = new SimpleAbstractTypeResolver();
         resolver.addMapping(OffloadProcessStatus.class, OffloadProcessStatusImpl.class);
-
         module.setAbstractTypes(resolver);
         mapper.registerModule(module);
     }
 
     @Override
     public ObjectMapper getContext(Class<?> type) {
-        return mapper;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

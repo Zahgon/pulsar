@@ -22,25 +22,23 @@ import java.io.IOException;
 import org.apache.bookkeeper.meta.LedgerManager;
 
 public class CombinedLedgerRangeIterator implements LedgerManager.LedgerRangeIterator {
+
     private final LedgerManager.LedgerRangeIterator iteratorA;
+
     private final LedgerManager.LedgerRangeIterator iteratorB;
 
-    CombinedLedgerRangeIterator(LedgerManager.LedgerRangeIterator iteratorA,
-                                    LedgerManager.LedgerRangeIterator iteratorB) {
+    CombinedLedgerRangeIterator(LedgerManager.LedgerRangeIterator iteratorA, LedgerManager.LedgerRangeIterator iteratorB) {
         this.iteratorA = iteratorA;
         this.iteratorB = iteratorB;
     }
 
     @Override
     public boolean hasNext() throws IOException {
-        return iteratorA.hasNext() || iteratorB.hasNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerManager.LedgerRange next() throws IOException {
-        if (iteratorA.hasNext()) {
-            return iteratorA.next();
-        }
-        return iteratorB.next();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

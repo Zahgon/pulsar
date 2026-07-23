@@ -42,25 +42,36 @@ import software.amazon.kinesis.retrieval.KinesisClientRecord;
 @Slf4j
 public class KinesisRecordProcessor implements ShardRecordProcessor {
 
-    private record CheckpointSequenceNumber(String sequenceNumber, long subSequenceNumber) {}
+    private record CheckpointSequenceNumber(String sequenceNumber, long subSequenceNumber) {
+    }
 
     private final int numRetries;
+
     private final long checkpointInterval;
+
     private final long backoffTime;
+
     private final LinkedBlockingQueue<KinesisRecord> queue;
+
     private final SourceContext sourceContext;
+
     private final Set<String> propertiesToInclude;
+
     private final ScheduledExecutorService checkpointExecutor;
+
     private final AtomicReference<RecordProcessorCheckpointer> checkpointerRef = new AtomicReference<>();
+
     private final AtomicBoolean isCheckpointing = new AtomicBoolean(false);
+
     private String kinesisShardId;
+
     private final AtomicInteger numRecordsInFlight = new AtomicInteger(0);
 
     private volatile CheckpointSequenceNumber sequenceNumberNeedToCheckpoint = null;
+
     private volatile CheckpointSequenceNumber lastCheckpointSequenceNumber = null;
 
-    public KinesisRecordProcessor(LinkedBlockingQueue<KinesisRecord> queue, KinesisSourceConfig config,
-                                  SourceContext sourceContext, ScheduledExecutorService checkpointExecutor) {
+    public KinesisRecordProcessor(LinkedBlockingQueue<KinesisRecord> queue, KinesisSourceConfig config, SourceContext sourceContext, ScheduledExecutorService checkpointExecutor) {
         this.queue = queue;
         this.checkpointInterval = config.getCheckpointInterval();
         this.numRetries = config.getNumRetries();
@@ -70,11 +81,9 @@ public class KinesisRecordProcessor implements ShardRecordProcessor {
         this.checkpointExecutor = checkpointExecutor;
     }
 
-    private void tryCheckpointWithRetry(RecordProcessorCheckpointer checkpointer,
-                                        CheckpointSequenceNumber checkpoint, int attempt) {
+    private void tryCheckpointWithRetry(RecordProcessorCheckpointer checkpointer, CheckpointSequenceNumber checkpoint, int attempt) {
         try {
-            log.info("Attempting checkpoint {}/{} for shard {} at {}. In-flight records: {}",
-                    attempt, numRetries, kinesisShardId, checkpoint, numRecordsInFlight.get());
+            log.info("Attempting checkpoint {}/{} for shard {} at {}. In-flight records: {}", attempt, numRetries, kinesisShardId, checkpoint, numRecordsInFlight.get());
             checkpointer.checkpoint(checkpoint.sequenceNumber(), checkpoint.subSequenceNumber());
             lastCheckpointSequenceNumber = checkpoint;
             log.info("Successfully checkpointed shard {} at {}", kinesisShardId, checkpoint);
@@ -82,41 +91,29 @@ public class KinesisRecordProcessor implements ShardRecordProcessor {
             checkpointExecutor.schedule(this::triggerCheckpoint, checkpointInterval, TimeUnit.MILLISECONDS);
         } catch (ThrottlingException | KinesisClientLibDependencyException e) {
             if (attempt >= numRetries) {
-                log.error("Checkpoint for shard {} failed after {} attempts at {}. Terminating.",
-                        kinesisShardId, numRetries, checkpoint, e);
+                log.error("Checkpoint for shard {} failed after {} attempts at {}. Terminating.", kinesisShardId, numRetries, checkpoint, e);
                 sourceContext.fatal(e);
             } else {
-                log.warn("Throttling/Dependency error on checkpoint for shard {} at {}. Scheduling retry {} "
-                                + "after {}ms.", kinesisShardId, checkpoint, attempt + 1, backoffTime);
-                checkpointExecutor.schedule(() -> tryCheckpointWithRetry(checkpointer, checkpoint, attempt + 1),
-                        backoffTime, TimeUnit.MILLISECONDS);
+                log.warn("Throttling/Dependency error on checkpoint for shard {} at {}. Scheduling retry {} " + "after {}ms.", kinesisShardId, checkpoint, attempt + 1, backoffTime);
+                checkpointExecutor.schedule(() -> tryCheckpointWithRetry(checkpointer, checkpoint, attempt + 1), backoffTime, TimeUnit.MILLISECONDS);
             }
         } catch (Exception e) {
-            log.error("Caught a non-retryable exception for shard {} during checkpoint at {}. Terminating.",
-                    kinesisShardId, checkpoint, e);
+            log.error("Caught a non-retryable exception for shard {} during checkpoint at {}. Terminating.", kinesisShardId, checkpoint, e);
             sourceContext.fatal(e);
         }
     }
 
     public void updateSequenceNumberToCheckpoint(String sequenceNumber, long subSequenceNumber) {
-        CheckpointSequenceNumber newCheckpoint = new CheckpointSequenceNumber(sequenceNumber, subSequenceNumber);
-        log.debug("{} Updating sequence number to checkpoint {}", kinesisShardId, newCheckpoint);
-        this.sequenceNumberNeedToCheckpoint = newCheckpoint;
-        this.numRecordsInFlight.decrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void failed() {
-        numRecordsInFlight.decrementAndGet();
-        sourceContext.fatal(new PulsarClientException("Failed to process Kinesis records due send to pulsar topic"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(InitializationInput initializationInput) {
-        kinesisShardId = initializationInput.shardId();
-        log.info("Initializing KinesisRecordProcessor for shard {}, extendedSequenceNumber: {}, pendingCheckSeq: {}",
-                kinesisShardId, initializationInput.extendedSequenceNumber(),
-                initializationInput.pendingCheckpointSequenceNumber());
-        checkpointExecutor.schedule(this::triggerCheckpoint, checkpointInterval, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void triggerCheckpoint() {
@@ -124,8 +121,7 @@ public class KinesisRecordProcessor implements ShardRecordProcessor {
             if (isCheckpointing.compareAndSet(false, true)) {
                 final RecordProcessorCheckpointer checkpointer = checkpointerRef.get();
                 final CheckpointSequenceNumber currentCheckpoint = this.sequenceNumberNeedToCheckpoint;
-                if (checkpointer != null && currentCheckpoint != null && !currentCheckpoint.equals(
-                        lastCheckpointSequenceNumber)) {
+                if (checkpointer != null && currentCheckpoint != null && !currentCheckpoint.equals(lastCheckpointSequenceNumber)) {
                     tryCheckpointWithRetry(checkpointer, currentCheckpoint, 1);
                 } else {
                     isCheckpointing.set(false);
@@ -140,33 +136,17 @@ public class KinesisRecordProcessor implements ShardRecordProcessor {
 
     @Override
     public void processRecords(ProcessRecordsInput processRecordsInput) {
-        this.checkpointerRef.set(processRecordsInput.checkpointer());
-        log.info("Processing {} records from {}", processRecordsInput.records().size(), kinesisShardId);
-        long millisBehindLatest = processRecordsInput.millisBehindLatest();
-
-        for (KinesisClientRecord record : processRecordsInput.records()) {
-            log.debug("Add record with sequence number {}:{} to queue for shard {}.",
-                    record.sequenceNumber(), record.subSequenceNumber(), kinesisShardId);
-            try {
-                queue.put(new KinesisRecord(record, this.kinesisShardId, millisBehindLatest,
-                        propertiesToInclude, this));
-            } catch (Exception e) {
-                log.error("Unable to create and queue KinesisRecord for shard {}.", kinesisShardId, e);
-                sourceContext.fatal(e);
-            }
-            numRecordsInFlight.incrementAndGet();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void leaseLost(LeaseLostInput leaseLostInput) {
-        log.info("Lease lost for shard {}. Last checkpointed at {}.", kinesisShardId, lastCheckpointSequenceNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void finalizeAndCheckpoint(RecordProcessorCheckpointer checkpointer, boolean isShardEnd) {
         boolean processedInTime = false;
-        log.info("Waiting up to {}s for {} in-flight records on shard {}.", numRetries,
-                numRecordsInFlight.get(), kinesisShardId);
+        log.info("Waiting up to {}s for {} in-flight records on shard {}.", numRetries, numRecordsInFlight.get(), kinesisShardId);
         try {
             for (int i = 0; i < numRetries; i++) {
                 if (numRecordsInFlight.get() == 0) {
@@ -178,7 +158,6 @@ public class KinesisRecordProcessor implements ShardRecordProcessor {
         } catch (Exception e) {
             log.warn("Error while waiting for in-flight records on shard {}.", kinesisShardId, e);
         }
-
         try {
             if (processedInTime && isShardEnd) {
                 log.info("All records processed for shard {}. Performing SHARD_END checkpoint.", kinesisShardId);
@@ -195,8 +174,7 @@ public class KinesisRecordProcessor implements ShardRecordProcessor {
                     }
                 }
             } else {
-                log.warn("Not all records for shard {} were processed or not a shard end. "
-                                + "Performing best-effort checkpoint.", kinesisShardId);
+                log.warn("Not all records for shard {} were processed or not a shard end. " + "Performing best-effort checkpoint.", kinesisShardId);
                 final CheckpointSequenceNumber finalCheckpoint = this.sequenceNumberNeedToCheckpoint;
                 if (finalCheckpoint != null) {
                     checkpointer.checkpoint(finalCheckpoint.sequenceNumber(), finalCheckpoint.subSequenceNumber());
@@ -210,13 +188,11 @@ public class KinesisRecordProcessor implements ShardRecordProcessor {
 
     @Override
     public void shardEnded(ShardEndedInput shardEndedInput) {
-        log.info("Reached end of shard {}, starting final checkpoint process.", kinesisShardId);
-        finalizeAndCheckpoint(shardEndedInput.checkpointer(), true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdownRequested(ShutdownRequestedInput shutdownRequestedInput) {
-        log.info("Shutdown requested for shard {}, starting final checkpoint process.", kinesisShardId);
-        finalizeAndCheckpoint(shutdownRequestedInput.checkpointer(), false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -34,7 +34,6 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 public interface MessageRouter extends Serializable {
 
     /**
-     *
      * @param msg
      *            Message object
      * @return The index of the partition to use for the message
@@ -45,16 +44,7 @@ public interface MessageRouter extends Serializable {
         throw new UnsupportedOperationException("Use #choosePartition(Message, TopicMetadata) instead");
     }
 
-    /**
-     * Choose a partition based on msg and the topic metadata.
-     *
-     * @param msg message to route
-     * @param metadata topic metadata
-     * @return the partition to route the message.
-     * @since 1.22.0
-     */
     default int choosePartition(Message<?> msg, TopicMetadata metadata) {
-        return choosePartition(msg);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -45,36 +45,16 @@ public class RequestWrapper extends HttpServletRequestWrapper {
 
     @Override
     public ServletInputStream getInputStream() throws IOException {
-        final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(body);
-        return new ServletInputStream() {
-            @Override
-            public boolean isFinished() {
-                return false;
-            }
-
-            @Override
-            public boolean isReady() {
-                return true;
-            }
-
-            @Override
-            public void setReadListener(ReadListener readListener) {
-
-            }
-
-            public int read() {
-                return byteArrayInputStream.read();
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BufferedReader getReader() throws IOException {
-        return new BufferedReader(new InputStreamReader(this.getInputStream(), Charset.defaultCharset()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //Use this method to read the request body N times
     public byte[] getBody() {
-        return this.body;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

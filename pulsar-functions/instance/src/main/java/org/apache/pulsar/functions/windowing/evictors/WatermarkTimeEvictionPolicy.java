@@ -25,6 +25,7 @@ import org.apache.pulsar.functions.windowing.Event;
  * watermark time and event lag into account.
  */
 public class WatermarkTimeEvictionPolicy<T> extends TimeEvictionPolicy<T> {
+
     private final long lag;
 
     /**
@@ -51,38 +52,13 @@ public class WatermarkTimeEvictionPolicy<T> extends TimeEvictionPolicy<T> {
         this.lag = lag;
     }
 
-    /**
-     * {@inheritDoc}
-     * <p/>
-     * Keeps events with future ts in the queue for processing in the next
-     * window. If the ts difference is more than the lag, stops scanning
-     * the queue for the current window.
-     */
     @Override
     public Action evict(Event<T> event) {
-        if (evictionContext == null) {
-            //It is possible to get asked about eviction before we have a context, due to WindowManager
-            // .compactWindow.
-            //In this case we should hold on to all the events. When the first watermark is received,
-            // the context will be set,
-            //and the events will be reevaluated for eviction
-            return Action.STOP;
-        }
-
-        long referenceTime = evictionContext.getReferenceTime();
-        long diff = referenceTime - event.getTimestamp();
-        if (diff < -lag) {
-            return Action.STOP;
-        } else if (diff < 0) {
-            return Action.KEEP;
-        } else {
-            return super.evict(event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "WatermarkTimeEvictionPolicy{" + "lag=" + lag + "} " + super.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

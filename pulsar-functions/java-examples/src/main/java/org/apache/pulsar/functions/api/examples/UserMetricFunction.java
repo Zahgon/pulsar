@@ -26,9 +26,9 @@ import org.apache.pulsar.functions.api.Function;
  * seen in input.
  */
 public class UserMetricFunction implements Function<String, Void> {
+
     @Override
     public Void process(String input, Context context) {
-        context.recordMetric("LetterCount", input.length());
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

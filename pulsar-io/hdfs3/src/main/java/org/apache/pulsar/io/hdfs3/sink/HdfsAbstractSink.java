@@ -44,77 +44,47 @@ import org.apache.pulsar.io.hdfs3.HdfsResources;
 public abstract class HdfsAbstractSink<K, V> extends AbstractHdfsConnector implements Sink<V> {
 
     protected HdfsSinkConfig hdfsSinkConfig;
+
     protected BlockingQueue<Record<V>> unackedRecords;
+
     protected HdfsSyncThread<V> syncThread;
+
     private Path path;
+
     private FSDataOutputStream hdfsStream;
 
     public abstract KeyValue<K, V> extractKeyValue(Record<V> record);
+
     protected abstract void createWriter() throws IOException;
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-       hdfsSinkConfig = HdfsSinkConfig.load(config);
-       hdfsSinkConfig.validate();
-       connectorConfig = hdfsSinkConfig;
-       unackedRecords = new LinkedBlockingQueue<Record<V>> (hdfsSinkConfig.getMaxPendingRecords());
-       connectToHdfs();
-       createWriter();
-       launchSyncThread();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-       syncThread.halt();
-       syncThread.join(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected final void connectToHdfs() throws IOException {
-       try {
-           HdfsResources resources = hdfsResources.get();
-
-           if (resources.getConfiguration() == null) {
-               resources = this.resetHDFSResources(hdfsSinkConfig);
-               hdfsResources.set(resources);
-           }
-       } catch (IOException ex) {
-          hdfsResources.set(new HdfsResources(null, null, null));
-          throw ex;
-       }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("rawtypes")
     protected final FSDataOutputStreamBuilder getOutputStreamBuilder() throws IOException {
-        Path path = getPath();
-        FileSystem fs = getFileSystemAsUser(getConfiguration(), getUserGroupInformation());
-        FSDataOutputStreamBuilder builder = fs.exists(path) ? fs.appendFile(path) :  fs.createFile(path);
-        return builder.recursive().permission(new FsPermission(FsAction.ALL, FsAction.ALL, FsAction.ALL));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected FSDataOutputStream getHdfsStream() throws IllegalArgumentException, IOException {
-        if (hdfsStream == null) {
-            hdfsStream = getOutputStreamBuilder().build();
-        }
-        return hdfsStream;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected final Path getPath() {
-        if (path == null) {
-            String ext = "";
-            if (StringUtils.isNotBlank(hdfsSinkConfig.getFileExtension())) {
-                ext = hdfsSinkConfig.getFileExtension();
-            } else if (getCompressionCodec() != null) {
-                ext = getCompressionCodec().getDefaultExtension();
-            }
-
-            path = new Path(FilenameUtils.concat(hdfsSinkConfig.getDirectory(),
-                    hdfsSinkConfig.getFilenamePrefix() + "-" + System.currentTimeMillis() + ext));
-        }
-        return path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected final void launchSyncThread() throws IOException {
-        syncThread = new HdfsSyncThread<V>(getHdfsStream(), unackedRecords, hdfsSinkConfig.getSyncInterval());
-        syncThread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

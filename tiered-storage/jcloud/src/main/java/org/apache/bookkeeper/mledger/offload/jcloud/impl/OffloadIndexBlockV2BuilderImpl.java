@@ -42,15 +42,22 @@ import org.apache.bookkeeper.mledger.proto.ManagedLedgerInfo.LedgerInfo;
 public class OffloadIndexBlockV2BuilderImpl implements OffloadIndexBlockBuilder, OffloadIndexBlockV2Builder {
 
     private final Map<Long, LedgerInfo> ledgerMetadataMap;
-    private LedgerMetadata ledgerMetadata;
-    private long dataObjectLength;
-    private long dataHeaderLength;
-    private List<OffloadIndexEntryImpl> entries;
-    private int lastBlockSize;
-    private int lastStreamingBlockSize;
-    private long streamingOffset = 0;
-    private final SortedMap<Long, List<OffloadIndexEntryImpl>> entryMap = new TreeMap<>();
 
+    private LedgerMetadata ledgerMetadata;
+
+    private long dataObjectLength;
+
+    private long dataHeaderLength;
+
+    private List<OffloadIndexEntryImpl> entries;
+
+    private int lastBlockSize;
+
+    private int lastStreamingBlockSize;
+
+    private long streamingOffset = 0;
+
+    private final SortedMap<Long, List<OffloadIndexEntryImpl>> entryMap = new TreeMap<>();
 
     public OffloadIndexBlockV2BuilderImpl() {
         this.entries = Lists.newArrayList();
@@ -59,92 +66,46 @@ public class OffloadIndexBlockV2BuilderImpl implements OffloadIndexBlockBuilder,
 
     @Override
     public OffloadIndexBlockV2BuilderImpl withDataObjectLength(long dataObjectLength) {
-        this.dataObjectLength = dataObjectLength;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadIndexBlockV2BuilderImpl withDataBlockHeaderLength(long dataHeaderLength) {
-        this.dataHeaderLength = dataHeaderLength;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadIndexBlockV2BuilderImpl withLedgerMetadata(LedgerMetadata metadata) {
-        this.ledgerMetadata = metadata;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadIndexBlockV2BuilderImpl addLedgerMeta(Long ledgerId, LedgerInfo metadata) {
-        this.ledgerMetadataMap.put(ledgerId, metadata);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadIndexBlockBuilder addBlock(long firstEntryId, int partId, int blockSize) {
-        checkState(dataHeaderLength > 0);
-
-        // we should added one by one.
-        long offset;
-        if (firstEntryId == 0) {
-            checkState(entries.size() == 0);
-            offset = 0;
-        } else {
-            checkState(entries.size() > 0);
-            offset = entries.get(entries.size() - 1).getOffset() + lastBlockSize;
-        }
-        lastBlockSize = blockSize;
-
-        this.entries.add(OffloadIndexEntryImpl.of(firstEntryId, partId, offset, dataHeaderLength));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadIndexBlockV2Builder addBlock(long ledgerId, long firstEntryId, int partId, int blockSize) {
-        checkState(dataHeaderLength > 0);
-
-        streamingOffset = streamingOffset + lastStreamingBlockSize;
-        lastStreamingBlockSize = blockSize;
-
-        final List<OffloadIndexEntryImpl> list = entryMap.getOrDefault(ledgerId, new LinkedList<>());
-        list.add(OffloadIndexEntryImpl.of(firstEntryId, partId, streamingOffset, dataHeaderLength));
-        entryMap.put(ledgerId, list);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadIndexBlockV2 fromStream(InputStream is) throws IOException {
-        final DataInputStream dataInputStream = new DataInputStream(is);
-        final int magic = dataInputStream.readInt();
-        if (magic == OffloadIndexBlockImpl.getIndexMagicWord()) {
-            return OffloadIndexBlockImpl.get(magic, dataInputStream);
-        } else if (magic == OffloadIndexBlockV2Impl.getIndexMagicWord()) {
-            return OffloadIndexBlockV2Impl.get(magic, dataInputStream);
-        } else {
-            throw new IOException(String.format("Invalid MagicWord. read: 0x%x  expected: 0x%x or 0x%x",
-                    magic, OffloadIndexBlockImpl.getIndexMagicWord(),
-                    OffloadIndexBlockV2Impl.getIndexMagicWord()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadIndexBlock build() {
-        checkState(ledgerMetadata != null);
-        checkState(!entries.isEmpty());
-        checkState(dataObjectLength > 0);
-        checkState(dataHeaderLength > 0);
-        return OffloadIndexBlockImpl.get(ledgerMetadata, dataObjectLength, dataHeaderLength, entries);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadIndexBlockV2 buildV2() {
-        checkState(!ledgerMetadataMap.isEmpty());
-        checkState(true);
-        checkState(!entryMap.isEmpty());
-        checkState(dataObjectLength > 0);
-        checkState(dataHeaderLength > 0);
-        return OffloadIndexBlockV2Impl.get(ledgerMetadataMap, dataObjectLength, dataHeaderLength, entryMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -49,21 +49,29 @@ import lombok.Getter;
  * }</pre>
  */
 public class Backoff {
+
     private static final Duration DEFAULT_INITIAL_DELAY = Duration.ofMillis(100);
+
     private static final Duration DEFAULT_MAX_BACKOFF_INTERVAL = Duration.ofMinutes(1);
+
     private static final Random random = new Random();
 
     @Getter
     private final Duration initial;
+
     @Getter
     private final Duration max;
+
     @Getter
     private final Duration mandatoryStop;
+
     private final Clock clock;
 
     private Duration next;
+
     @Getter
     private Instant firstBackoffTime;
+
     @Getter
     private boolean mandatoryStopMade;
 
@@ -79,84 +87,24 @@ public class Backoff {
         }
     }
 
-    /**
-     * Creates a {@link Backoff} with the default configuration (initial delay 100 ms, max 1 min,
-     * no mandatory stop).
-     *
-     * @return a new Backoff with default settings
-     */
     public static Backoff create() {
-        return new Builder().build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link Builder} with default settings.
-     *
-     * @return a new builder instance
-     */
     public static Builder builder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the next backoff delay, advancing the internal state.
-     *
-     * <p>The returned duration is never less than the initial delay and never more than the max
-     * backoff. A random jitter of up to 10% is subtracted to spread out concurrent retries.
-     *
-     * @return the delay to wait before the next retry attempt
-     */
     public Duration next() {
-        Duration current = this.next;
-        if (current.compareTo(max) < 0) {
-            Duration doubled = this.next.multipliedBy(2);
-            this.next = doubled.compareTo(this.max) < 0 ? doubled : this.max;
-        }
-
-        // Check for mandatory stop
-        if (!mandatoryStopMade) {
-            Instant now = clock.instant();
-            Duration timeElapsedSinceFirstBackoff = Duration.ZERO;
-            if (initial.equals(current)) {
-                firstBackoffTime = now;
-            } else {
-                timeElapsedSinceFirstBackoff = Duration.between(firstBackoffTime, now);
-            }
-
-            if (timeElapsedSinceFirstBackoff.plus(current).compareTo(mandatoryStop) > 0) {
-                Duration remaining = mandatoryStop.minus(timeElapsedSinceFirstBackoff);
-                current = remaining.compareTo(initial) > 0 ? remaining : initial;
-                mandatoryStopMade = true;
-            }
-        }
-
-        // Randomly decrease the timeout up to 10% to avoid simultaneous retries
-        long currentMillis = current.toMillis();
-        if (currentMillis > 10) {
-            currentMillis -= random.nextInt((int) currentMillis / 10);
-        }
-        long initialMillis = initial.toMillis();
-        return Duration.ofMillis(Math.max(initialMillis, currentMillis));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Halves the next delay (but never below the initial delay).
-     * Useful after a partially successful operation to converge faster.
-     */
     public void reduceToHalf() {
-        if (next.compareTo(initial) > 0) {
-            Duration half = next.dividedBy(2);
-            this.next = half.compareTo(initial) > 0 ? half : initial;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets the backoff to its initial state so the next call to {@link #next()} returns the
-     * initial delay again. Also resets the mandatory-stop tracking.
-     */
     public void reset() {
-        this.next = this.initial;
-        this.mandatoryStopMade = initial.isZero() && max.isZero() && mandatoryStop.isZero();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -165,58 +113,33 @@ public class Backoff {
      * <p>Defaults: initial delay 100 ms, max backoff 1 min, no mandatory stop.
      */
     public static class Builder {
+
         private Duration initialDelay = DEFAULT_INITIAL_DELAY;
+
         private Duration maxBackoff = DEFAULT_MAX_BACKOFF_INTERVAL;
+
         private Duration mandatoryStop = Duration.ZERO;
+
         private Clock clock = Clock.systemDefaultZone();
 
-        /**
-         * Sets the initial (smallest) backoff delay. Defaults to 100 ms.
-         *
-         * @param initialDelay the initial delay
-         * @return this builder
-         */
         public Builder initialDelay(Duration initialDelay) {
-            this.initialDelay = initialDelay;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the upper bound for the backoff delay. Defaults to 1 min.
-         *
-         * @param maxBackoff the maximum delay
-         * @return this builder
-         */
         public Builder maxBackoff(Duration maxBackoff) {
-            this.maxBackoff = maxBackoff;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the mandatory-stop deadline measured from the first {@link Backoff#next()} call.
-         * Once wall-clock time exceeds this duration the current delay is truncated and
-         * {@link Backoff#isMandatoryStopMade()} returns {@code true}. Defaults to zero (disabled).
-         *
-         * @param mandatoryStop the mandatory stop duration
-         * @return this builder
-         */
         public Builder mandatoryStop(Duration mandatoryStop) {
-            this.mandatoryStop = mandatoryStop;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         Builder clock(Clock clock) {
-            this.clock = clock;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Builds a new {@link Backoff} instance with the configured parameters.
-         *
-         * @return a new Backoff
-         */
         public Backoff build() {
-            return new Backoff(initialDelay, maxBackoff, mandatoryStop, clock);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

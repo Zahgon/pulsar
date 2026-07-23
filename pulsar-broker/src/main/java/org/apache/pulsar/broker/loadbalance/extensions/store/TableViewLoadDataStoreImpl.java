@@ -43,20 +43,30 @@ import org.apache.pulsar.client.api.TableView;
 public class TableViewLoadDataStoreImpl<T> implements LoadDataStore<T> {
 
     private static final long LOAD_DATA_REPORT_UPDATE_MAX_INTERVAL_MULTIPLIER_BEFORE_RESTART = 2;
+
     private static final String SHUTDOWN_ERR_MSG = "This load store tableview has been shutdown";
+
     private static final long INIT_TIMEOUT_IN_SECS = 5;
+
     private volatile TableView<T> tableView;
+
     private volatile long tableViewLastUpdateTimestamp;
+
     private volatile long producerLastPublishTimestamp;
+
     private volatile Producer<T> producer;
+
     private final ServiceConfiguration conf;
+
     private final PulsarClient client;
+
     private final String topic;
+
     private final Class<T> clazz;
+
     private volatile boolean isShutdown;
 
-    public TableViewLoadDataStoreImpl(PulsarService pulsar, String topic, Class<T> clazz)
-            throws LoadDataStoreException {
+    public TableViewLoadDataStoreImpl(PulsarService pulsar, String topic, Class<T> clazz) throws LoadDataStoreException {
         try {
             this.conf = pulsar.getConfiguration();
             this.client = pulsar.getClient();
@@ -70,61 +80,31 @@ public class TableViewLoadDataStoreImpl<T> implements LoadDataStore<T> {
 
     @Override
     public synchronized CompletableFuture<Void> pushAsync(String key, T loadData) {
-        String msg = validateProducer();
-        if (StringUtils.isNotBlank(msg)) {
-            return CompletableFuture.failedFuture(new IllegalStateException(msg));
-        }
-        return producer.newMessage().key(key).value(loadData).sendAsync()
-                .thenAccept(__ -> producerLastPublishTimestamp = System.currentTimeMillis());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized CompletableFuture<Void> removeAsync(String key) {
-        String msg = validateProducer();
-        if (StringUtils.isNotBlank(msg)) {
-            return CompletableFuture.failedFuture(new IllegalStateException(msg));
-        }
-        return producer.newMessage().key(key).value(null).sendAsync()
-                .thenAccept(__ -> producerLastPublishTimestamp = System.currentTimeMillis());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized Optional<T> get(String key) {
-        String msg = validateTableView();
-        if (StringUtils.isNotBlank(msg)) {
-            if (msg.equals(SHUTDOWN_ERR_MSG)) {
-                return Optional.empty();
-            } else {
-                throw new IllegalStateException(msg);
-            }
-        }
-        return Optional.ofNullable(tableView.get(key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void forEach(BiConsumer<String, T> action) {
-        String msg = validateTableView();
-        if (StringUtils.isNotBlank(msg)) {
-            throw new IllegalStateException(msg);
-        }
-        tableView.forEach(action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized Set<Map.Entry<String, T>> entrySet() {
-        String msg = validateTableView();
-        if (StringUtils.isNotBlank(msg)) {
-            throw new IllegalStateException(msg);
-        }
-        return tableView.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized int size() {
-        String msg = validateTableView();
-        if (StringUtils.isNotBlank(msg)) {
-            throw new IllegalStateException(msg);
-        }
-        return tableView.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void validateState() {
@@ -133,28 +113,19 @@ public class TableViewLoadDataStoreImpl<T> implements LoadDataStore<T> {
         }
     }
 
-
     @Override
     public synchronized void init() throws IOException {
-        validateState();
-        close();
-        start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void closeTableView() throws IOException {
-        validateState();
-        if (tableView != null) {
-            tableView.close();
-            tableView = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void start() throws LoadDataStoreException {
-        validateState();
-        startProducer();
-        startTableView();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void closeProducer() throws IOException {
@@ -164,50 +135,25 @@ public class TableViewLoadDataStoreImpl<T> implements LoadDataStore<T> {
             producer = null;
         }
     }
+
     @Override
     public synchronized void startTableView() throws LoadDataStoreException {
-        validateState();
-        if (tableView == null) {
-            try {
-                tableView = client.newTableViewBuilder(Schema.JSON(clazz)).topic(topic).createAsync()
-                        .get(INIT_TIMEOUT_IN_SECS, TimeUnit.SECONDS);
-                tableViewLastUpdateTimestamp = System.currentTimeMillis();
-                tableView.forEachAndListen((k, v) ->
-                        tableViewLastUpdateTimestamp = System.currentTimeMillis());
-            } catch (Exception e) {
-                tableView = null;
-                throw new LoadDataStoreException(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     @Override
     public synchronized void startProducer() throws LoadDataStoreException {
-        validateState();
-        if (producer == null) {
-            try {
-                producer = client.newProducer(Schema.JSON(clazz)).topic(topic).createAsync()
-                        .get(INIT_TIMEOUT_IN_SECS, TimeUnit.SECONDS);
-                producerLastPublishTimestamp = System.currentTimeMillis();
-            } catch (Exception e) {
-                producer = null;
-                throw new LoadDataStoreException(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() throws IOException {
-        if (isShutdown) {
-            return;
-        }
-        closeProducer();
-        closeTableView();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void shutdown() throws IOException {
-        close();
-        isShutdown = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String validateProducer() {
@@ -249,19 +195,14 @@ public class TableViewLoadDataStoreImpl<T> implements LoadDataStore<T> {
     }
 
     private String getRestartReason(Object obj, long lastUpdateTimestamp) {
-
         String restartReason = null;
-
         if (obj == null) {
             restartReason = "object is null";
         } else {
             long inactiveDuration = System.currentTimeMillis() - lastUpdateTimestamp;
-            long threshold = TimeUnit.MINUTES.toMillis(conf.getLoadBalancerReportUpdateMaxIntervalMinutes())
-                    * LOAD_DATA_REPORT_UPDATE_MAX_INTERVAL_MULTIPLIER_BEFORE_RESTART;
+            long threshold = TimeUnit.MINUTES.toMillis(conf.getLoadBalancerReportUpdateMaxIntervalMinutes()) * LOAD_DATA_REPORT_UPDATE_MAX_INTERVAL_MULTIPLIER_BEFORE_RESTART;
             if (inactiveDuration > threshold) {
-                restartReason = String.format("inactiveDuration=%d secs > threshold = %d secs",
-                        TimeUnit.MILLISECONDS.toSeconds(inactiveDuration),
-                        TimeUnit.MILLISECONDS.toSeconds(threshold));
+                restartReason = String.format("inactiveDuration=%d secs > threshold = %d secs", TimeUnit.MILLISECONDS.toSeconds(inactiveDuration), TimeUnit.MILLISECONDS.toSeconds(threshold));
             }
         }
         return restartReason;

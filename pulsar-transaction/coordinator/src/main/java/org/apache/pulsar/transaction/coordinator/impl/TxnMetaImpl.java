@@ -37,11 +37,17 @@ import org.apache.pulsar.transaction.coordinator.util.TransactionUtil;
 class TxnMetaImpl implements TxnMeta {
 
     private final TxnID txnID;
+
     private final Set<String> producedPartitions = new HashSet<>();
+
     private final Set<TransactionSubscription> ackedPartitions = new HashSet<>();
+
     private volatile TxnStatus txnStatus = TxnStatus.OPEN;
+
     private final long openTimestamp;
+
     private final long timeoutAt;
+
     private final String owner;
 
     TxnMetaImpl(TxnID txnID, long openTimestamp, long timeoutAt, String owner) {
@@ -53,39 +59,22 @@ class TxnMetaImpl implements TxnMeta {
 
     @Override
     public TxnID id() {
-        return txnID;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the current status of the transaction.
-     *
-     * @return current status of the transaction.
-     */
     @Override
     public synchronized TxnStatus status() {
-        return txnStatus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> producedPartitions() {
-        List<String> returnedPartitions;
-        synchronized (this) {
-            returnedPartitions = new ArrayList<>(producedPartitions.size());
-            returnedPartitions.addAll(producedPartitions);
-        }
-        Collections.sort(returnedPartitions);
-        return returnedPartitions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<TransactionSubscription> ackedPartitions() {
-        List<TransactionSubscription> returnedPartitions;
-        synchronized (this) {
-            returnedPartitions = new ArrayList<>(ackedPartitions.size());
-            returnedPartitions.addAll(ackedPartitions);
-        }
-        Collections.sort(returnedPartitions);
-        return returnedPartitions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -95,76 +84,37 @@ class TxnMetaImpl implements TxnMeta {
      */
     private synchronized void checkTxnStatus(TxnStatus expectedStatus) throws InvalidTxnStatusException {
         if (this.txnStatus != expectedStatus) {
-            throw new InvalidTxnStatusException(
-                txnID, expectedStatus, txnStatus
-            );
+            throw new InvalidTxnStatusException(txnID, expectedStatus, txnStatus);
         }
     }
 
-    /**
-     * Add the list partitions that the transaction produces to.
-     *
-     * @param partitions the list of partitions that the txn produces to
-     * @return the transaction itself.
-     * @throws InvalidTxnStatusException
-     */
     @Override
     public synchronized TxnMetaImpl addProducedPartitions(List<String> partitions) throws InvalidTxnStatusException {
-        checkTxnStatus(TxnStatus.OPEN);
-
-        this.producedPartitions.addAll(partitions);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove the list partitions that the transaction acknowledges to.
-     *
-     * @param partitions the list of partitions that the txn acknowledges to
-     * @return the transaction itself.
-     * @throws InvalidTxnStatusException
-     */
     @Override
-    public synchronized TxnMetaImpl addAckedPartitions(List<TransactionSubscription> partitions)
-            throws InvalidTxnStatusException {
-        checkTxnStatus(TxnStatus.OPEN);
-        this.ackedPartitions.addAll(partitions);
-        return this;
+    public synchronized TxnMetaImpl addAckedPartitions(List<TransactionSubscription> partitions) throws InvalidTxnStatusException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update the transaction stats from the <tt>newStatus</tt> only when
-     * the current status is the expected <tt>expectedStatus</tt>.
-     *
-     * @param newStatus the new transaction status
-     * @param expectedStatus the expected transaction status
-     * @return the transaction itself.
-     * @throws InvalidTxnStatusException
-     */
     @Override
-    public synchronized TxnMetaImpl updateTxnStatus(TxnStatus newStatus,
-                                                    TxnStatus expectedStatus)
-        throws InvalidTxnStatusException {
-        checkTxnStatus(expectedStatus);
-        if (!TransactionUtil.canTransitionTo(txnStatus, newStatus)) {
-            throw new InvalidTxnStatusException(
-                "Transaction `" + txnID + "` CANNOT transaction from status " + txnStatus + " to " + newStatus);
-        }
-        this.txnStatus = newStatus;
-        return this;
+    public synchronized TxnMetaImpl updateTxnStatus(TxnStatus newStatus, TxnStatus expectedStatus) throws InvalidTxnStatusException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getOpenTimestamp() {
-        return this.openTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTimeoutAt() {
-        return this.timeoutAt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getOwner() {
-        return this.owner;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

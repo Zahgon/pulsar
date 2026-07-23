@@ -33,47 +33,37 @@ import org.apache.pulsar.functions.api.Record;
 public class HdfsSyncThread<V> extends Thread {
 
     private final Syncable stream;
+
     private final BlockingQueue<Record<V>> unackedRecords;
+
     private final long syncInterval;
+
     private boolean keepRunning = true;
 
     public HdfsSyncThread(Syncable stream, BlockingQueue<Record<V>> unackedRecords, long syncInterval) {
-      this.stream = stream;
-      this.unackedRecords = unackedRecords;
-      this.syncInterval = syncInterval;
+        this.stream = stream;
+        this.unackedRecords = unackedRecords;
+        this.syncInterval = syncInterval;
     }
 
     @Override
     public void run() {
-       while (keepRunning) {
-         try {
-            Thread.sleep(syncInterval);
-            ackRecords();
-         } catch (InterruptedException e) {
-            return;
-         } catch (IOException e) {
-            e.printStackTrace();
-         }
-       }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void halt() throws IOException, InterruptedException {
-       keepRunning = false;
-       ackRecords();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void ackRecords() throws IOException, InterruptedException {
-
         if (CollectionUtils.isEmpty(unackedRecords)) {
-           return;
+            return;
         }
-
         synchronized (stream) {
-          stream.hsync();
+            stream.hsync();
         }
-
         while (!unackedRecords.isEmpty()) {
-          unackedRecords.take().ack();
+            unackedRecords.take().ack();
         }
     }
 }

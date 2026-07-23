@@ -43,28 +43,26 @@ public class TableView<T> {
 
     // Remove the cached reader and snapshots if there is no refresh request in 1 minute
     private static final long CACHE_EXPIRE_TIMEOUT_MS = 60 * 1000L;
+
     private static final long CACHE_EXPIRE_CHECK_FREQUENCY_MS = 3000L;
+
     @VisibleForTesting
     protected final Function<TopicName, CompletableFuture<Reader<T>>> readerCreator;
+
     private final Map<String, T> snapshots = new ConcurrentHashMap<>();
+
     private final long clientOperationTimeoutMs;
+
     private final SimpleCache<NamespaceName, Reader<T>> readers;
 
-    public TableView(Function<TopicName, CompletableFuture<Reader<T>>> readerCreator, long clientOperationTimeoutMs,
-                     ScheduledExecutorService executor) {
+    public TableView(Function<TopicName, CompletableFuture<Reader<T>>> readerCreator, long clientOperationTimeoutMs, ScheduledExecutorService executor) {
         this.readerCreator = readerCreator;
         this.clientOperationTimeoutMs = clientOperationTimeoutMs;
         this.readers = new SimpleCache<>(executor, CACHE_EXPIRE_TIMEOUT_MS, CACHE_EXPIRE_CHECK_FREQUENCY_MS);
     }
 
     public T readLatest(String topic) throws Exception {
-        try {
-            return internalReadLatest(topic);
-        } catch (Exception e) {
-            final var namespace = TopicName.get(topic).getNamespaceObject();
-            readers.remove(namespace);
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private T internalReadLatest(String topic) throws Exception {
@@ -88,17 +86,7 @@ public class TableView<T> {
 
     @VisibleForTesting
     protected Reader<T> getReader(String topic) {
-        final var topicName = TopicName.get(topic);
-        return readers.get(topicName.getNamespaceObject(), () -> {
-            try {
-                return wait(readerCreator.apply(topicName), "create reader");
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        }, __ -> __.closeAsync().exceptionally(e -> {
-            log.warn("Failed to close reader {}", e.getMessage());
-            return null;
-        }));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private <R> R wait(CompletableFuture<R> future, String msg) throws Exception {

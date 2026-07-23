@@ -35,18 +35,19 @@ public class ZKMetadataStoreBatchStrategy implements MetadataStoreBatchStrategy 
     // By the way, the length of response header may be different between different version, since we had use a half
     // of max size, we can skip to consider the difference.
     public static final int ZK_RESPONSE_HEADER_LEN = 88;
+
     private final int defaultSize;
 
     private final int maxOperations;
+
     private final int maxGetSize;
+
     private final int maxPutSize;
+
     private final MetadataNodeSizeStats nodeSizeStats;
 
-    public ZKMetadataStoreBatchStrategy(MetadataNodeSizeStats nodeSizeStats, int maxOperations, int defaultMaxSize,
-                                        ZooKeeper zkc) {
-        int maxSizeConfigured = zkc.getClientConfig().getInt(
-                ZKConfig.JUTE_MAXBUFFER,
-                ZKClientConfig.CLIENT_MAX_PACKET_LENGTH_DEFAULT);
+    public ZKMetadataStoreBatchStrategy(MetadataNodeSizeStats nodeSizeStats, int maxOperations, int defaultMaxSize, ZooKeeper zkc) {
+        int maxSizeConfigured = zkc.getClientConfig().getInt(ZKConfig.JUTE_MAXBUFFER, ZKClientConfig.CLIENT_MAX_PACKET_LENGTH_DEFAULT);
         maxSizeConfigured = maxSizeConfigured > 0 ? maxSizeConfigured : defaultMaxSize;
         this.maxOperations = maxOperations;
         this.maxGetSize = maxSizeConfigured;
@@ -57,75 +58,11 @@ public class ZKMetadataStoreBatchStrategy implements MetadataStoreBatchStrategy 
     }
 
     public int maxSize() {
-        return maxPutSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<MetadataOp> nextBatch(MessagePassingQueue<MetadataOp> opsSrc) {
-        int requestSize = 0;
-        int estimatedResponseSize = 0;
-        // Since the response size is estimated, we use half of the max size to be safe.
-        int maxGetSize = this.maxGetSize >>> 1;
-        List<MetadataOp> ops = new ArrayList<>();
-        while (!opsSrc.isEmpty()) {
-            MetadataOp op = opsSrc.peek();
-            if (op == null) {
-                break;
-            }
-            MetadataOp.Type type = op.getType();
-            String path = op.getPath();
-            switch (type) {
-                case GET_CHILDREN: {
-                    estimatedResponseSize += ZK_RESPONSE_HEADER_LEN;
-                    int childrenCount = nodeSizeStats.getMaxChildrenCountOfSameResourceType(path);
-                    if (childrenCount < 0) {
-                        estimatedResponseSize += defaultSize;
-                        break;
-                    }
-                    // The way that combines list of nodes is as follows
-                    // [4 bytes that indicates the length of the next item] [item name].
-                    // So we add 4 bytes for each item.
-                    int size = nodeSizeStats.getMaxSizeOfSameResourceType(path);
-                    if (size > 0) {
-                        estimatedResponseSize += (childrenCount * (size + 4));
-                    } else {
-                        estimatedResponseSize += (childrenCount * (defaultSize + 4));
-                    }
-                    break;
-                }
-                case GET: {
-                    estimatedResponseSize += ZK_RESPONSE_HEADER_LEN;
-                    int size = nodeSizeStats.getMaxSizeOfSameResourceType(path);
-                    if (size > 0) {
-                        estimatedResponseSize += size;
-                    } else {
-                        estimatedResponseSize += defaultSize;
-                    }
-                    break;
-                }
-                case DELETE:
-                case PUT: {
-                    requestSize += op.size();
-                    // The response of creation contains two attributes: stat and path, so we add them into the
-                    // estimation response size.
-                    estimatedResponseSize += ZK_RESPONSE_HEADER_LEN;
-                    estimatedResponseSize += path.length();
-                    break;
-                }
-                default: {
-                    estimatedResponseSize += ZK_RESPONSE_HEADER_LEN;
-                    estimatedResponseSize += path.length();
-                }
-            }
-            if (!ops.isEmpty() && (estimatedResponseSize > maxGetSize || requestSize > maxPutSize)) {
-                // We have already reached the max size, so flush the current batch.
-                break;
-            }
-            ops.add(opsSrc.poll());
-            if (ops.size() == maxOperations) {
-                break;
-            }
-        }
-        return ops;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

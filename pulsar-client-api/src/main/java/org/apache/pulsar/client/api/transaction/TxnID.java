@@ -65,22 +65,16 @@ public class TxnID implements Serializable {
 
     @Override
     public String toString() {
-        return txnStr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return hashCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof TxnID) {
-            TxnID other = (TxnID) obj;
-            return mostSigBits == other.mostSigBits
-                    && leastSigBits == other.leastSigBits;
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

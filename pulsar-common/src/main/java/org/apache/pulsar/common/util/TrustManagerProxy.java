@@ -42,6 +42,7 @@ import lombok.extern.slf4j.Slf4j;
 public class TrustManagerProxy extends X509ExtendedTrustManager {
 
     private volatile X509ExtendedTrustManager trustManager;
+
     private final FileModifiedTimeUpdater certFile;
 
     public TrustManagerProxy(String caCertFile, int refreshDurationSec, ScheduledExecutorService executor) {
@@ -55,8 +56,7 @@ public class TrustManagerProxy extends X509ExtendedTrustManager {
             log.warn("Failed to init trust-store", e);
             throw new IllegalArgumentException(e);
         }
-        executor.scheduleWithFixedDelay(() -> updateTrustManagerSafely(), refreshDurationSec, refreshDurationSec,
-                TimeUnit.SECONDS);
+        executor.scheduleWithFixedDelay(() -> updateTrustManagerSafely(), refreshDurationSec, refreshDurationSec, TimeUnit.SECONDS);
     }
 
     private void updateTrustManagerSafely() {
@@ -67,8 +67,7 @@ public class TrustManagerProxy extends X509ExtendedTrustManager {
         }
     }
 
-    private void updateTrustManager() throws CertificateException, KeyStoreException, NoSuchAlgorithmException,
-            IOException, KeyManagementException {
+    private void updateTrustManager() throws CertificateException, KeyStoreException, NoSuchAlgorithmException, IOException, KeyManagementException {
         KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
         keyStore.load(null);
         X509Certificate[] certificates = SecurityUtility.loadCertificatesFromPemFile(certFile.getFileName());
@@ -76,48 +75,43 @@ public class TrustManagerProxy extends X509ExtendedTrustManager {
             String alias = certificate.getSubjectX500Principal().getName();
             keyStore.setCertificateEntry(alias, certificate);
         }
-        final TrustManagerFactory trustManagerFactory = TrustManagerFactory
-                .getInstance(TrustManagerFactory.getDefaultAlgorithm());
+        final TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
         trustManagerFactory.init(keyStore);
         trustManager = (X509ExtendedTrustManager) trustManagerFactory.getTrustManagers()[0];
     }
 
     @Override
     public void checkClientTrusted(X509Certificate[] x509Certificates, String s) throws CertificateException {
-        trustManager.checkClientTrusted(x509Certificates, s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void checkServerTrusted(X509Certificate[] x509Certificates, String s) throws CertificateException {
-        trustManager.checkServerTrusted(x509Certificates, s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public X509Certificate[] getAcceptedIssuers() {
-        return trustManager.getAcceptedIssuers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, String authType, Socket socket)
-            throws CertificateException {
-        trustManager.checkClientTrusted(chain, authType, socket);
+    public void checkClientTrusted(X509Certificate[] chain, String authType, Socket socket) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkClientTrusted(X509Certificate[] chain, String authType, SSLEngine engine)
-            throws CertificateException {
-        trustManager.checkClientTrusted(chain, authType, engine);
+    public void checkClientTrusted(X509Certificate[] chain, String authType, SSLEngine engine) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String authType, Socket socket)
-            throws CertificateException {
-        trustManager.checkServerTrusted(chain, authType, socket);
+    public void checkServerTrusted(X509Certificate[] chain, String authType, Socket socket) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkServerTrusted(X509Certificate[] chain, String authType, SSLEngine engine)
-            throws CertificateException {
-        trustManager.checkServerTrusted(chain, authType, engine);
+    public void checkServerTrusted(X509Certificate[] chain, String authType, SSLEngine engine) throws CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

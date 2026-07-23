@@ -44,48 +44,26 @@ import org.slf4j.LoggerFactory;
  */
 public class TopicPoliciesSystemTopicClient extends SystemTopicClientBase<PulsarEvent> {
 
-    static Schema<PulsarEvent> avroSchema = DefaultImplementation.getDefaultImplementation()
-            .newAvroSchema(SchemaDefinition.builder().withPojo(PulsarEvent.class).build());
+    static Schema<PulsarEvent> avroSchema = DefaultImplementation.getDefaultImplementation().newAvroSchema(SchemaDefinition.builder().withPojo(PulsarEvent.class).build());
 
     public TopicPoliciesSystemTopicClient(PulsarClient client, TopicName topicName) {
         super(client, topicName);
-
     }
 
     @Override
-    protected  CompletableFuture<Writer<PulsarEvent>> newWriterAsyncInternal() {
-        return client.newProducer(avroSchema)
-                .topic(topicName.toString())
-                .enableBatching(false)
-                .createAsync()
-                .thenApply(producer -> {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] A new writer is created", topicName);
-                    }
-                    return new TopicPolicyWriter(producer, TopicPoliciesSystemTopicClient.this);
-                });
+    protected CompletableFuture<Writer<PulsarEvent>> newWriterAsyncInternal() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected CompletableFuture<Reader<PulsarEvent>> newReaderAsyncInternal() {
-        return client.newReader(avroSchema)
-                .topic(topicName.toString())
-                .subscriptionRolePrefix(SystemTopicNames.SYSTEM_READER_PREFIX)
-                .startMessageId(MessageId.earliest)
-                .readCompacted(true)
-                .poolMessages(true)
-                .createAsync()
-                .thenApply(reader -> {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] A new reader is created", topicName);
-                    }
-                    return new TopicPolicyReader(reader, TopicPoliciesSystemTopicClient.this);
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class TopicPolicyWriter implements Writer<PulsarEvent> {
 
         private final Producer<PulsarEvent> producer;
+
         private final SystemTopicClient<PulsarEvent> systemTopicClient;
 
         private TopicPolicyWriter(Producer<PulsarEvent> producer, SystemTopicClient<PulsarEvent> systemTopicClient) {
@@ -95,60 +73,37 @@ public class TopicPoliciesSystemTopicClient extends SystemTopicClientBase<Pulsar
 
         @Override
         public MessageId write(String key, PulsarEvent event) throws PulsarClientException {
-            TypedMessageBuilder<PulsarEvent> builder = producer.newMessage().key(key).value(event);
-            setReplicateCluster(event, builder);
-            return builder.send();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<MessageId> writeAsync(String key, PulsarEvent event) {
-            TypedMessageBuilder<PulsarEvent> builder = producer.newMessage().key(key).value(event);
-            setReplicateCluster(event, builder);
-            return builder.sendAsync();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public MessageId delete(String key, PulsarEvent event) throws PulsarClientException {
-            TypedMessageBuilder<PulsarEvent> builder = producer.newMessage().key(key).value(null);
-            setReplicateCluster(event, builder);
-            return builder.send();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<MessageId> deleteAsync(String key, PulsarEvent event) {
-            validateActionType(event);
-            TypedMessageBuilder<PulsarEvent> builder = producer.newMessage().key(key).value(null);
-            setReplicateCluster(event, builder);
-            return builder.sendAsync();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
-
 
         @Override
         public void close() throws IOException {
-            try {
-                closeAsync().get();
-            } catch (ExecutionException e) {
-                if (e.getCause() instanceof IOException) {
-                    throw (IOException) e.getCause();
-                } else {
-                    throw new PulsarServerException(e.getCause());
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Void> closeAsync() {
-            return producer.closeAsync().whenComplete((r, ex) -> {
-                systemTopicClient.getWriters().remove(TopicPolicyWriter.this);
-            });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public SystemTopicClient<PulsarEvent> getSystemTopicClient() {
-            return systemTopicClient;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -167,59 +122,47 @@ public class TopicPoliciesSystemTopicClient extends SystemTopicClientBase<Pulsar
     private static class TopicPolicyReader implements Reader<PulsarEvent> {
 
         private final org.apache.pulsar.client.api.Reader<PulsarEvent> reader;
+
         private final TopicPoliciesSystemTopicClient systemTopic;
 
-        private TopicPolicyReader(org.apache.pulsar.client.api.Reader<PulsarEvent> reader,
-                                  TopicPoliciesSystemTopicClient systemTopic) {
+        private TopicPolicyReader(org.apache.pulsar.client.api.Reader<PulsarEvent> reader, TopicPoliciesSystemTopicClient systemTopic) {
             this.reader = reader;
             this.systemTopic = systemTopic;
         }
 
         @Override
         public Message<PulsarEvent> readNext() throws PulsarClientException {
-            return reader.readNext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Message<PulsarEvent>> readNextAsync() {
-            return reader.readNextAsync();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean hasMoreEvents() throws PulsarClientException {
-            return reader.hasMessageAvailable();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Boolean> hasMoreEventsAsync() {
-            return reader.hasMessageAvailableAsync();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() throws IOException {
-            try {
-                closeAsync().get();
-            } catch (ExecutionException e) {
-                if (e.getCause() instanceof IOException) {
-                    throw (IOException) e.getCause();
-                } else {
-                    throw new PulsarServerException(e.getCause());
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Void> closeAsync() {
-            return reader.closeAsync().whenComplete((r, ex) -> {
-                systemTopic.getReaders().remove(TopicPolicyReader.this);
-            });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public SystemTopicClient<PulsarEvent> getSystemTopic() {
-            return systemTopic;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

@@ -23,16 +23,18 @@ import io.prometheus.client.CollectorRegistry;
 
 public class DisabledTxnLogBufferedWriterMetricsStats extends TxnLogBufferedWriterMetricsStats {
 
-    public static final DisabledTxnLogBufferedWriterMetricsStats DISABLED_BUFFERED_WRITER_METRICS =
-            new DisabledTxnLogBufferedWriterMetricsStats();
+    public static final DisabledTxnLogBufferedWriterMetricsStats DISABLED_BUFFERED_WRITER_METRICS = new DisabledTxnLogBufferedWriterMetricsStats();
 
     private static class DisabledCollectorRegistry extends CollectorRegistry {
 
         private static final DisabledCollectorRegistry INSTANCE = new DisabledCollectorRegistry();
 
         public void register(Collector m) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         public void unregister(Collector m) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -41,17 +43,22 @@ public class DisabledTxnLogBufferedWriterMetricsStats extends TxnLogBufferedWrit
     }
 
     public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void triggerFlushByRecordsCount(int recordCount, long bytesSize, long delayMillis) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void triggerFlushByBytesSize(int recordCount, long bytesSize, long delayMillis) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void triggerFlushByByMaxDelay(int recordCount, long bytesSize, long delayMillis) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void triggerFlushByLargeSingleData(int recordCount, long bytesSize, long delayMillis) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

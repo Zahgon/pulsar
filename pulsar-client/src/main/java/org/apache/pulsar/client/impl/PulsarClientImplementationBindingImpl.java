@@ -93,320 +93,232 @@ import org.apache.pulsar.common.schema.SchemaType;
 public final class PulsarClientImplementationBindingImpl implements PulsarClientImplementationBinding {
 
     public <T> SchemaDefinitionBuilder<T> newSchemaDefinitionBuilder() {
-        return new SchemaDefinitionBuilderImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ClientBuilder newClientBuilder() {
-        return new ClientBuilderImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessageId newMessageId(long ledgerId, long entryId, int partitionIndex) {
-        return new MessageIdImpl(ledgerId, entryId, partitionIndex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessageId newMessageIdFromByteArray(byte[] data) throws IOException {
-        return MessageIdImpl.fromByteArray(data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessageId newMessageIdFromByteArrayWithTopic(byte[] data, String topicName) throws IOException {
-        return MessageIdImpl.fromByteArrayWithTopic(data, topicName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Authentication newAuthenticationToken(String token) {
-        return new AuthenticationToken(token);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Authentication newAuthenticationToken(Supplier<String> supplier) {
-        return new AuthenticationToken(supplier);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Authentication newAuthenticationTLS(String certFilePath, String keyFilePath) {
-        return new AuthenticationTls(certFilePath, keyFilePath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Authentication createAuthentication(String authPluginClassName, String authParamsString)
-            throws PulsarClientException.UnsupportedAuthenticationException {
-        return AuthenticationUtil.create(authPluginClassName, authParamsString);
+    public Authentication createAuthentication(String authPluginClassName, String authParamsString) throws PulsarClientException.UnsupportedAuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Authentication createAuthentication(String authPluginClassName, Map<String, String> authParams)
-            throws PulsarClientException.UnsupportedAuthenticationException {
-        return AuthenticationUtil.create(authPluginClassName, authParams);
+    public Authentication createAuthentication(String authPluginClassName, Map<String, String> authParams) throws PulsarClientException.UnsupportedAuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<byte[]> newBytesSchema() {
-        return new BytesSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<String> newStringSchema() {
-        return new StringSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<String> newStringSchema(Charset charset) {
-        return new StringSchema(charset);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Byte> newByteSchema() {
-        return new ByteSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Short> newShortSchema() {
-        return new ShortSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Integer> newIntSchema() {
-        return new IntSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Long> newLongSchema() {
-        return new LongSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Boolean> newBooleanSchema() {
-        return new BooleanSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<ByteBuffer> newByteBufferSchema() {
-        return new ByteBufferSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Float> newFloatSchema() {
-        return new FloatSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Double> newDoubleSchema() {
-        return new DoubleSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Date> newDateSchema() {
-        return DateSchema.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Time> newTimeSchema() {
-        return TimeSchema.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Timestamp> newTimestampSchema() {
-        return TimestampSchema.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<Instant> newInstantSchema() {
-        return InstantSchema.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<LocalDate> newLocalDateSchema() {
-        return LocalDateSchema.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<LocalTime> newLocalTimeSchema() {
-        return LocalTimeSchema.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<LocalDateTime> newLocalDateTimeSchema() {
-        return LocalDateTimeSchema.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public <T> Schema<T> newAvroSchema(SchemaDefinition schemaDefinition) {
-        return AvroSchema.of(schemaDefinition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public <T extends com.google.protobuf.Message> Schema<T> newProtobufSchema(
-            SchemaDefinition schemaDefinition) {
-        return ProtobufSchema.of(schemaDefinition);
+    public <T extends com.google.protobuf.Message> Schema<T> newProtobufSchema(SchemaDefinition schemaDefinition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public <T extends com.google.protobuf.Message> Schema<T> newProtobufNativeSchema(
-            SchemaDefinition schemaDefinition) {
-        return ProtobufNativeSchema.of(schemaDefinition);
+    public <T extends com.google.protobuf.Message> Schema<T> newProtobufNativeSchema(SchemaDefinition schemaDefinition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public <T> Schema<T> newJSONSchema(SchemaDefinition schemaDefinition) {
-        return JSONSchema.of(schemaDefinition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<GenericRecord> newAutoConsumeSchema() {
-        return new AutoConsumeSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<byte[]> newAutoProduceSchema() {
-        return new AutoProduceBytesSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<byte[]> newAutoProduceSchema(Schema<?> schema) {
-        return new AutoProduceBytesSchema(schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<byte[]> newAutoProduceValidatedAvroSchema(Object schema) {
-        return new NativeAvroBytesSchema(schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<KeyValue<byte[], byte[]>> newKeyValueBytesSchema() {
-        return KeyValueSchemaImpl.kvBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public <K, V> Schema<KeyValue<K, V>> newKeyValueSchema(Schema<K> keySchema, Schema<V> valueSchema,
-                                                    KeyValueEncodingType keyValueEncodingType) {
-        return KeyValueSchemaImpl.of(keySchema, valueSchema, keyValueEncodingType);
+    public <K, V> Schema<KeyValue<K, V>> newKeyValueSchema(Schema<K> keySchema, Schema<V> valueSchema, KeyValueEncodingType keyValueEncodingType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public <K, V> Schema<KeyValue<K, V>> newKeyValueSchema(Class<K> key, Class<V> value, SchemaType type) {
-        return KeyValueSchemaImpl.of(key, value, type);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<?> getSchema(SchemaInfo schemaInfo) {
-        return AutoConsumeSchema.getSchema(schemaInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public GenericSchema<GenericRecord> getGenericSchema(SchemaInfo schemaInfo) {
-        switch (schemaInfo.getType()) {
-            case PROTOBUF_NATIVE:
-                return GenericProtobufNativeSchema.of(schemaInfo);
-            default:
-                return GenericSchemaImpl.of(schemaInfo);
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RecordSchemaBuilder newRecordSchemaBuilder(String name) {
-        return new RecordSchemaBuilderImpl(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decode the kv encoding type from the schema info.
-     *
-     * @param schemaInfo the schema info
-     * @return the kv encoding type
-     */
     public KeyValueEncodingType decodeKeyValueEncodingType(SchemaInfo schemaInfo) {
-        return KeyValueSchemaInfo.decodeKeyValueEncodingType(schemaInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Encode key & value into schema into a KeyValue schema.
-     *
-     * @param keySchema            the key schema
-     * @param valueSchema          the value schema
-     * @param keyValueEncodingType the encoding type to encode and decode key value pair
-     * @return the final schema info
-     */
-    public <K, V> SchemaInfo encodeKeyValueSchemaInfo(Schema<K> keySchema,
-                                               Schema<V> valueSchema,
-                                               KeyValueEncodingType keyValueEncodingType) {
-        return encodeKeyValueSchemaInfo("KeyValue", keySchema, valueSchema, keyValueEncodingType);
+    public <K, V> SchemaInfo encodeKeyValueSchemaInfo(Schema<K> keySchema, Schema<V> valueSchema, KeyValueEncodingType keyValueEncodingType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Encode key & value into schema into a KeyValue schema.
-     *
-     * @param schemaName           the final schema name
-     * @param keySchema            the key schema
-     * @param valueSchema          the value schema
-     * @param keyValueEncodingType the encoding type to encode and decode key value pair
-     * @return the final schema info
-     */
-    public <K, V> SchemaInfo encodeKeyValueSchemaInfo(String schemaName,
-                                               Schema<K> keySchema,
-                                               Schema<V> valueSchema,
-                                               KeyValueEncodingType keyValueEncodingType) {
-        return KeyValueSchemaInfo.encodeKeyValueSchemaInfo(schemaName, keySchema, valueSchema, keyValueEncodingType);
+    public <K, V> SchemaInfo encodeKeyValueSchemaInfo(String schemaName, Schema<K> keySchema, Schema<V> valueSchema, KeyValueEncodingType keyValueEncodingType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decode the key/value schema info to get key schema info and value schema info.
-     *
-     * @param schemaInfo key/value schema info.
-     * @return the pair of key schema info and value schema info
-     */
     public KeyValue<SchemaInfo, SchemaInfo> decodeKeyValueSchemaInfo(SchemaInfo schemaInfo) {
-        return KeyValueSchemaInfo.decodeKeyValueSchemaInfo(schemaInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Jsonify the schema info.
-     *
-     * @param schemaInfo the schema info
-     * @return the jsonified schema info
-     */
     public String jsonifySchemaInfo(SchemaInfo schemaInfo) {
-        return SchemaUtils.jsonifySchemaInfo(schemaInfo, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Jsonify the schema info with version.
-     *
-     * @param schemaInfoWithVersion the schema info with version
-     * @return the jsonified schema info with version
-     */
     public String jsonifySchemaInfoWithVersion(SchemaInfoWithVersion schemaInfoWithVersion) {
-        return SchemaUtils.jsonifySchemaInfoWithVersion(schemaInfoWithVersion);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Jsonify the key/value schema info.
-     *
-     * @param kvSchemaInfo the key/value schema info
-     * @return the jsonified schema info
-     */
     public String jsonifyKeyValueSchemaInfo(KeyValue<SchemaInfo, SchemaInfo> kvSchemaInfo) {
-        return SchemaUtils.jsonifyKeyValueSchemaInfo(kvSchemaInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert the key/value schema data.
-     *
-     * @param kvSchemaInfo the key/value schema info
-     * @return the convert key/value schema data string
-     */
-    public String convertKeyValueSchemaInfoDataToString(KeyValue<SchemaInfo, SchemaInfo> kvSchemaInfo)
-            throws IOException {
-        return SchemaUtils.convertKeyValueSchemaInfoDataToString(kvSchemaInfo);
+    public String convertKeyValueSchemaInfoDataToString(KeyValue<SchemaInfo, SchemaInfo> kvSchemaInfo) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert the key/value schema info data json bytes to key/value schema info data bytes.
-     *
-     * @param keyValueSchemaInfoDataJsonBytes the key/value schema info data json bytes
-     * @return the key/value schema info data bytes
-     */
-    public byte[] convertKeyValueDataStringToSchemaInfoSchema(byte[] keyValueSchemaInfoDataJsonBytes)
-            throws IOException {
-        return SchemaUtils.convertKeyValueDataStringToSchemaInfoSchema(keyValueSchemaInfoDataJsonBytes);
+    public byte[] convertKeyValueDataStringToSchemaInfoSchema(byte[] keyValueSchemaInfoDataJsonBytes) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BatcherBuilder newDefaultBatcherBuilder() {
-        return new DefaultBatcherBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BatcherBuilder newKeyBasedBatcherBuilder() {
-        return new KeyBasedBatcherBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MessagePayloadFactory newDefaultMessagePayloadFactory() {
-        return new MessagePayloadFactoryImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public SchemaInfo newSchemaInfoImpl(String name, byte[] schema, SchemaType type, long timestamp,
-                                        Map<String, String> propertiesValue) {
-        return new SchemaInfoImpl(name, schema, type, timestamp, propertiesValue);
+    public SchemaInfo newSchemaInfoImpl(String name, byte[] schema, SchemaType type, long timestamp, Map<String, String> propertiesValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TopicMessageId newTopicMessageId(String topic, MessageId messageId) {
-        final MessageIdAdv messageIdAdv;
-        if (messageId instanceof MessageIdAdv) {
-            messageIdAdv = (MessageIdAdv) messageId;
-        } else {
-            try {
-                messageIdAdv = (MessageIdAdv) MessageId.fromByteArray(messageId.toByteArray());
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        return new TopicMessageIdImpl(topic, messageIdAdv);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PulsarClientSharedResourcesBuilder newSharedResourcesBuilder() {
-        return new PulsarClientSharedResourcesBuilderImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

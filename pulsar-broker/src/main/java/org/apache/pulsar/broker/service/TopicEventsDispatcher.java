@@ -30,108 +30,41 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class TopicEventsDispatcher {
+
     private final List<TopicEventsListener> topicEventListeners = new CopyOnWriteArrayList<>();
 
-    /**
-     * Adds listeners, ignores null listeners.
-     * @param listeners
-     */
     public void addTopicEventListener(TopicEventsListener... listeners) {
-        Objects.requireNonNull(listeners);
-        Arrays.stream(listeners)
-                .filter(x -> x != null)
-                .forEach(topicEventListeners::add);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes listeners.
-     * @param listeners
-     */
     public void removeTopicEventListener(TopicEventsListener... listeners) {
-        Objects.requireNonNull(listeners);
-        Arrays.stream(listeners)
-                .filter(x -> x != null)
-                .forEach(topicEventListeners::remove);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Dispatches notification to all currently added listeners.
-     * @param topic
-     * @param event
-     * @param stage
-     */
-    public void notify(String topic,
-                       TopicEventsListener.TopicEvent event,
-                       TopicEventsListener.EventStage stage) {
-        notify(topic, event, stage, null);
+    public void notify(String topic, TopicEventsListener.TopicEvent event, TopicEventsListener.EventStage stage) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Dispatches notification to all currently added listeners.
-     * @param topic
-     * @param event
-     * @param stage
-     * @param t
-     */
-    public void notify(String topic,
-                       TopicEventsListener.TopicEvent event,
-                       TopicEventsListener.EventStage stage,
-                       Throwable t) {
-        topicEventListeners
-                .forEach(listener -> notify(listener, topic, event, stage, t));
+    public void notify(String topic, TopicEventsListener.TopicEvent event, TopicEventsListener.EventStage stage, Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Dispatches SUCCESS/FAILURE notification to all currently added listeners on completion of the future.
-     * @param future
-     * @param topic
-     * @param event
-     * @param <T>
-     * @return future of a new completion stage
-     */
-    public <T> CompletableFuture<T> notifyOnCompletion(CompletableFuture<T> future,
-                                                       String topic,
-                                                       TopicEventsListener.TopicEvent event) {
-        return future.whenComplete((r, ex) -> notify(topic,
-                event,
-                ex == null ? TopicEventsListener.EventStage.SUCCESS : TopicEventsListener.EventStage.FAILURE,
-                ex));
+    public <T> CompletableFuture<T> notifyOnCompletion(CompletableFuture<T> future, String topic, TopicEventsListener.TopicEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Dispatches notification to specified listeners.
-     * @param listeners
-     * @param topic
-     * @param event
-     * @param stage
-     * @param t
-     */
-    public static void notify(TopicEventsListener[] listeners,
-                              String topic,
-                              TopicEventsListener.TopicEvent event,
-                              TopicEventsListener.EventStage stage,
-                              Throwable t) {
-        Objects.requireNonNull(listeners);
-        for (TopicEventsListener listener: listeners) {
-            notify(listener, topic, event, stage, t);
-        }
+    public static void notify(TopicEventsListener[] listeners, String topic, TopicEventsListener.TopicEvent event, TopicEventsListener.EventStage stage, Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void notify(TopicEventsListener listener,
-                               String topic,
-                               TopicEventsListener.TopicEvent event,
-                               TopicEventsListener.EventStage stage,
-                               Throwable t) {
+    private static void notify(TopicEventsListener listener, String topic, TopicEventsListener.TopicEvent event, TopicEventsListener.EventStage stage, Throwable t) {
         if (listener == null) {
             return;
         }
-
         try {
             listener.handleEvent(topic, event, stage, t);
         } catch (Throwable ex) {
-            log.error("TopicEventsListener {} exception while handling {}_{} for topic {}",
-                    listener, event, stage, topic, ex);
+            log.error("TopicEventsListener {} exception while handling {}_{} for topic {}", listener, event, stage, topic, ex);
         }
     }
-
 }

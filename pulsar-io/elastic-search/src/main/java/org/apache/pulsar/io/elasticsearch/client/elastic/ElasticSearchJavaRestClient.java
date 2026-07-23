@@ -55,42 +55,33 @@ import org.elasticsearch.client.RestClientBuilder;
 public class ElasticSearchJavaRestClient extends RestClient {
 
     private final ElasticsearchClient client;
-    private final ObjectMapper objectMapper = new ObjectMapper()
-            .configure(SerializationFeature.INDENT_OUTPUT, false)
-            .setSerializationInclusion(JsonInclude.Include.ALWAYS);
+
+    private final ObjectMapper objectMapper = new ObjectMapper().configure(SerializationFeature.INDENT_OUTPUT, false).setSerializationInclusion(JsonInclude.Include.ALWAYS);
+
     private BulkProcessor bulkProcessor;
+
     private ElasticsearchTransport transport;
 
     @VisibleForTesting
     public void setBulkProcessor(BulkProcessor bulkProcessor) {
-        this.bulkProcessor = bulkProcessor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public void setTransport(ElasticsearchTransport transport) {
-        this.transport = transport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public ElasticSearchJavaRestClient(ElasticSearchConfig elasticSearchConfig,
-                                       BulkProcessor.Listener bulkProcessorListener) {
+    public ElasticSearchJavaRestClient(ElasticSearchConfig elasticSearchConfig, BulkProcessor.Listener bulkProcessorListener) {
         super(elasticSearchConfig, bulkProcessorListener);
-
         log.info("ElasticSearch URL {}", config.getElasticSearchUrl());
         final HttpHost[] httpHosts = getHttpHosts();
+        RestClientBuilder builder = org.elasticsearch.client.RestClient.builder(httpHosts).setRequestConfigCallback(builder1 -> builder1.setContentCompressionEnabled(config.isCompressionEnabled()).setConnectionRequestTimeout(config.getConnectionRequestTimeoutInMs()).setConnectTimeout(config.getConnectTimeoutInMs()).setSocketTimeout(config.getSocketTimeoutInMs())).setCompressionEnabled(config.isCompressionEnabled()).setHttpClientConfigCallback(this.configCallback).setFailureListener(new org.elasticsearch.client.RestClient.FailureListener() {
 
-        RestClientBuilder builder = org.elasticsearch.client.RestClient.builder(httpHosts)
-                .setRequestConfigCallback(builder1 -> builder1
-                        .setContentCompressionEnabled(config.isCompressionEnabled())
-                        .setConnectionRequestTimeout(config.getConnectionRequestTimeoutInMs())
-                        .setConnectTimeout(config.getConnectTimeoutInMs())
-                        .setSocketTimeout(config.getSocketTimeoutInMs()))
-                .setCompressionEnabled(config.isCompressionEnabled())
-                .setHttpClientConfigCallback(this.configCallback)
-                .setFailureListener(new org.elasticsearch.client.RestClient.FailureListener() {
-                    public void onFailure(Node node) {
-                        log.warn("Node host={} failed", node.getHost());
-                    }
-                });
+            public void onFailure(Node node) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
         transport = new RestClientTransport(builder.build(), new JacksonJsonpMapper(objectMapper));
         client = new ElasticsearchClient(transport);
         if (elasticSearchConfig.isBulkEnabled()) {
@@ -102,123 +93,65 @@ public class ElasticSearchJavaRestClient extends RestClient {
 
     @Override
     public boolean indexExists(String index) throws IOException {
-        final ExistsRequest request = new ExistsRequest.Builder()
-                .index(index)
-                .build();
-        return client.indices().exists(request).value();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean createIndex(String index) throws IOException {
-        final CreateIndexRequest createIndexRequest = new CreateIndexRequest.Builder()
-                .index(index)
-                .settings(new IndexSettings.Builder()
-                        .numberOfShards(config.getIndexNumberOfShards() + "")
-                        .numberOfReplicas(config.getIndexNumberOfReplicas() + "")
-                        .build()
-                )
-                .build();
-        try {
-            final CreateIndexResponse createIndexResponse = client.indices().create(createIndexRequest);
-            if ((createIndexResponse.acknowledged())
-                    && createIndexResponse.shardsAcknowledged()) {
-                return true;
-            }
-            throw new IOException("Unable to create index, acknowledged: " + createIndexResponse.acknowledged()
-                    + " shardsAcknowledged: " + createIndexResponse.shardsAcknowledged());
-        } catch (ElasticsearchException ex) {
-            final String errorType = Objects.requireNonNull(ex.response().error().type());
-            if (errorType.contains("resource_already_exists_exception")) {
-                return false;
-            }
-            throw ex;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean deleteIndex(String index) throws IOException {
-        return client.indices().delete(new DeleteIndexRequest.Builder().index(index).build()).acknowledged();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean deleteDocument(String index, String documentId) throws IOException {
-        final DeleteRequest req = new
-                DeleteRequest.Builder()
-                .index(index)
-                .id(documentId)
-                .build();
-
-        DeleteResponse deleteResponse = client.delete(req);
-        return deleteResponse.result().equals(Result.Deleted) || deleteResponse.result().equals(Result.NotFound);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean indexDocument(String index, String documentId, String documentSource) throws IOException {
-        final Map mapped = objectMapper.readValue(documentSource, Map.class);
-        final IndexRequest<Object> indexRequest = new IndexRequest.Builder<>()
-                .index(index)
-                .document(mapped)
-                .id(documentId)
-                .build();
-        final IndexResponse indexResponse = client.index(indexRequest);
-
-        return indexResponse.result().equals(Result.Created) || indexResponse.result().equals(Result.Updated);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SearchResponse<Map> search(String indexName) throws IOException {
-        return search(indexName, "*:*");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public SearchResponse<Map> search(String indexName, String query) throws IOException {
-        final RefreshRequest refreshRequest = new RefreshRequest.Builder().index(indexName).build();
-        client.indices().refresh(refreshRequest);
-
-        query = query.replace("/", "\\/");
-        return client.search(new SearchRequest.Builder().index(indexName)
-                .q(query)
-                .build(), Map.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long totalHits(String indexName) throws IOException {
-        return totalHits(indexName, "*:*");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long totalHits(String indexName, String query) throws IOException {
-        final SearchResponse<Map> searchResponse = search(indexName, query);
-        return searchResponse.hits().total().value();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BulkProcessor getBulkProcessor() {
-        if (bulkProcessor == null) {
-            throw new IllegalStateException("bulkProcessor not enabled");
-        }
-        return bulkProcessor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void closeClient() {
-        if (bulkProcessor != null) {
-            bulkProcessor.close();
-        }
-        // client doesn't need to be closed, only the transport instance
-        try {
-            transport.close();
-        } catch (IOException e) {
-            log.warn("error while closing the client", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public ElasticsearchClient getClient() {
-        return client;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public ElasticsearchTransport getTransport() {
-        return transport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

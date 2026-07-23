@@ -33,25 +33,8 @@ import org.apache.pulsar.transaction.coordinator.impl.TxnLogBufferedWriterConfig
 @Beta
 public interface TransactionMetadataStoreProvider {
 
-    /**
-     * Construct a provider from the provided class.
-     *
-     * @param providerClassName the provider class name.
-     * @return an instance of transaction metadata store provider.
-     */
     static TransactionMetadataStoreProvider newProvider(String providerClassName) throws IOException {
-        Class<?> providerClass;
-        try {
-            providerClass = Class.forName(providerClassName);
-            Object obj = providerClass.getDeclaredConstructor().newInstance();
-            checkArgument(obj instanceof TransactionMetadataStoreProvider,
-                "The factory has to be an instance of "
-                    + TransactionMetadataStoreProvider.class.getName());
-
-            return (TransactionMetadataStoreProvider) obj;
-        } catch (Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -67,9 +50,5 @@ public interface TransactionMetadataStoreProvider {
      *         an instance of {@link TransactionMetadataStore} is returned
      *         if the operation succeeds.
      */
-    CompletableFuture<TransactionMetadataStore> openStore(
-            TransactionCoordinatorID transactionCoordinatorId, ManagedLedgerFactory managedLedgerFactory,
-            ManagedLedgerConfig managedLedgerConfig, TransactionTimeoutTracker timeoutTracker,
-            TransactionRecoverTracker recoverTracker, long maxActiveTransactionsPerCoordinator,
-            TxnLogBufferedWriterConfig txnLogBufferedWriterConfig, Timer timer);
+    CompletableFuture<TransactionMetadataStore> openStore(TransactionCoordinatorID transactionCoordinatorId, ManagedLedgerFactory managedLedgerFactory, ManagedLedgerConfig managedLedgerConfig, TransactionTimeoutTracker timeoutTracker, TransactionRecoverTracker recoverTracker, long maxActiveTransactionsPerCoordinator, TxnLogBufferedWriterConfig txnLogBufferedWriterConfig, Timer timer);
 }

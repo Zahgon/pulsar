@@ -30,6 +30,7 @@ import org.apache.bookkeeper.mledger.proto.CompressionType;
 @InterfaceStability.Stable
 @Data
 public class ManagedLedgerFactoryConfig {
+
     private static final long MB = 1024 * 1024;
 
     private long maxCacheSize = 128 * MB;
@@ -154,12 +155,10 @@ public class ManagedLedgerFactoryConfig {
     private long managedCursorInfoCompressionThresholdInBytes = 0;
 
     public MetadataCompressionConfig getCompressionConfigForManagedLedgerInfo() {
-        return new MetadataCompressionConfig(managedLedgerInfoCompressionType,
-                managedLedgerInfoCompressionThresholdInBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MetadataCompressionConfig getCompressionConfigForManagedCursorInfo() {
-        return new MetadataCompressionConfig(managedCursorInfoCompressionType,
-                managedCursorInfoCompressionThresholdInBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

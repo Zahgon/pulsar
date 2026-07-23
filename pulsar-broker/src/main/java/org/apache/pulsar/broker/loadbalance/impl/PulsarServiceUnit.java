@@ -23,14 +23,17 @@ import org.apache.pulsar.broker.loadbalance.ServiceRequest;
 import org.apache.pulsar.broker.loadbalance.ServiceUnit;
 
 public class PulsarServiceUnit extends ServiceUnit {
+
     // service unit id or namespace name
     private final String serviceUnitId;
+
     // describes the characteristics of service unit i.e. namespace
     private final PulsarServiceRequest srvRequest;
+
     private ResourceDescription resrcRequired;
 
     public static PulsarServiceUnit parse(String suReqJson) {
-        return new PulsarServiceUnit(suReqJson);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     PulsarServiceUnit(String suId, PulsarServiceRequest srvRequest) {
@@ -46,28 +49,26 @@ public class PulsarServiceUnit extends ServiceUnit {
 
     @Override
     public String getServiceUnitId() {
-        return this.serviceUnitId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceDescription getResourceDescription() {
-        return this.resrcRequired;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ServiceRequest getServiceRequest() {
-        return this.srvRequest;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(ServiceUnit o) {
-        // TODO Auto-generated method stub
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setResourceDescription(ResourceDescription rd) {
-        this.resrcRequired = rd;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

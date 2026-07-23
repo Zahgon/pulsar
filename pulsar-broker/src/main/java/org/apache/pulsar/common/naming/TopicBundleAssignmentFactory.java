@@ -23,32 +23,12 @@ import org.apache.pulsar.common.util.Reflections;
 
 public class TopicBundleAssignmentFactory {
 
-    public static final String DEFAULT_TOPIC_BUNDLE_ASSIGNMENT_STRATEGY =
-            "org.apache.pulsar.common.naming.ConsistentHashingTopicBundleAssigner";
+    public static final String DEFAULT_TOPIC_BUNDLE_ASSIGNMENT_STRATEGY = "org.apache.pulsar.common.naming.ConsistentHashingTopicBundleAssigner";
 
     private static volatile TopicBundleAssignmentStrategy strategy;
 
     public static TopicBundleAssignmentStrategy create(PulsarService pulsar) {
-        if (strategy != null) {
-            return strategy;
-        }
-        synchronized (TopicBundleAssignmentFactory.class) {
-            if (strategy != null) {
-                return strategy;
-            }
-            String topicBundleAssignmentStrategy = getTopicBundleAssignmentStrategy(pulsar);
-            try {
-                TopicBundleAssignmentStrategy tempStrategy =
-                        Reflections.createInstance(topicBundleAssignmentStrategy,
-                                TopicBundleAssignmentStrategy.class, Thread.currentThread().getContextClassLoader());
-                tempStrategy.init(pulsar);
-                strategy = tempStrategy;
-                return strategy;
-            } catch (Exception e) {
-                throw new RuntimeException(
-                        "Could not load TopicBundleAssignmentStrategy:" + topicBundleAssignmentStrategy, e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String getTopicBundleAssignmentStrategy(PulsarService pulsar) {

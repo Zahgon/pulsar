@@ -32,74 +32,12 @@ public interface SchemaDataValidator {
 
     Logger LOGGER = LoggerFactory.getLogger(SchemaDataValidator.class);
 
-    /**
-     * Validate if the schema data is well formed.
-     * Uses strict Avro-only validation for SchemaType.JSON (no legacy Jackson fallback).
-     *
-     * @param schemaData schema data to validate
-     * @throws InvalidSchemaDataException if the schema data is not in a valid form.
-     */
     static void validateSchemaData(SchemaData schemaData) throws InvalidSchemaDataException {
-        validateSchemaData(schemaData, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validate if the schema data is well formed.
-     *
-     * @param schemaData schema data to validate
-     * @param allowLegacyJacksonFormat if true, allows legacy Jackson JsonSchema format for SchemaType.JSON
-     *                                  for backward compatibility with pre-2.1 schemas (PIP-464)
-     * @throws InvalidSchemaDataException if the schema data is not in a valid form.
-     */
-    static void validateSchemaData(SchemaData schemaData,
-                                   boolean allowLegacyJacksonFormat) throws InvalidSchemaDataException {
-        switch (schemaData.getType()) {
-            case AVRO:
-            case JSON:
-            case PROTOBUF:
-                StructSchemaDataValidator.of(allowLegacyJacksonFormat).validate(schemaData);
-                break;
-            case PROTOBUF_NATIVE:
-                ProtobufNativeSchemaDataValidator.of().validate(schemaData);
-                break;
-            case STRING:
-                StringSchemaDataValidator.of().validate(schemaData);
-                break;
-            case BOOLEAN:
-            case INT8:
-            case INT16:
-            case INT32:
-            case INT64:
-            case FLOAT:
-            case DOUBLE:
-            case DATE:
-            case TIME:
-            case TIMESTAMP:
-            case INSTANT:
-            case LOCAL_DATE:
-            case LOCAL_TIME:
-            case LOCAL_DATE_TIME:
-                PrimitiveSchemaDataValidator.of().validate(schemaData);
-                break;
-            case NONE:
-            case BYTES:
-            case EXTERNAL:
-                // `NONE`, `BYTES` and `EXTERNAL` schema is not stored
-                break;
-            case AUTO:
-            case AUTO_CONSUME:
-            case AUTO_PUBLISH:
-                throw new InvalidSchemaDataException(
-                    "Schema " + schemaData.getType() + " is a client-side schema type");
-            case KEY_VALUE:
-                KeyValue<SchemaData, SchemaData> kvSchema =
-                    KeyValueSchemaCompatibilityCheck.decodeKeyValueSchemaData(schemaData);
-                validateSchemaData(kvSchema.getKey(), allowLegacyJacksonFormat);
-                validateSchemaData(kvSchema.getValue(), allowLegacyJacksonFormat);
-                break;
-            default:
-                throw new InvalidSchemaDataException("Unknown schema type : " + schemaData.getType());
-        }
+    static void validateSchemaData(SchemaData schemaData, boolean allowLegacyJacksonFormat) throws InvalidSchemaDataException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -109,5 +47,4 @@ public interface SchemaDataValidator {
      * @throws InvalidSchemaDataException if the schema data is not in a valid form.
      */
     void validate(SchemaData schemaData) throws InvalidSchemaDataException;
-
 }

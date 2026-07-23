@@ -34,39 +34,26 @@ public class CassandraSinkConfig implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "A comma-separated list of cassandra hosts to connect to")
+    @FieldDoc(required = true, defaultValue = "", help = "A comma-separated list of cassandra hosts to connect to")
     private String roots;
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "The key space used for writing pulsar messages to")
+
+    @FieldDoc(required = true, defaultValue = "", help = "The key space used for writing pulsar messages to")
     private String keyspace;
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "The key name of the cassandra column family")
+
+    @FieldDoc(required = true, defaultValue = "", help = "The key name of the cassandra column family")
     private String keyname;
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "The cassandra column family name")
+
+    @FieldDoc(required = true, defaultValue = "", help = "The cassandra column family name")
     private String columnFamily;
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "The column name of the cassandra column family")
+
+    @FieldDoc(required = true, defaultValue = "", help = "The column name of the cassandra column family")
     private String columnName;
 
     public static CassandraSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), CassandraSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static CassandraSinkConfig load(Map<String, Object> map) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.readValue(mapper.writeValueAsString(map), CassandraSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -24,7 +24,9 @@ import org.apache.pulsar.client.api.MessageIdAdv;
 public class BatchMessageIdImpl extends MessageIdImpl {
 
     private static final long serialVersionUID = 1L;
+
     private final int batchIndex;
+
     private final int batchSize;
 
     private final BitSet ackSet;
@@ -39,8 +41,7 @@ public class BatchMessageIdImpl extends MessageIdImpl {
         this(ledgerId, entryId, partitionIndex, batchIndex, 0, null);
     }
 
-    public BatchMessageIdImpl(long ledgerId, long entryId, int partitionIndex, int batchIndex, int batchSize,
-                              BitSet ackSet) {
+    public BatchMessageIdImpl(long ledgerId, long entryId, int partitionIndex, int batchIndex, int batchSize, BitSet ackSet) {
         super(ledgerId, entryId, partitionIndex);
         this.batchIndex = batchIndex;
         this.batchSize = batchSize;
@@ -48,34 +49,33 @@ public class BatchMessageIdImpl extends MessageIdImpl {
     }
 
     public BatchMessageIdImpl(MessageIdAdv other) {
-        this(other.getLedgerId(), other.getEntryId(), other.getPartitionIndex(),
-                other.getBatchIndex(), other.getBatchSize(), other.getAckSet());
+        this(other.getLedgerId(), other.getEntryId(), other.getPartitionIndex(), other.getBatchIndex(), other.getBatchSize(), other.getAckSet());
     }
 
     @Override
     public int getBatchIndex() {
-        return batchIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return MessageIdAdvUtils.hashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        return MessageIdAdvUtils.equals(this, o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return ledgerId + ":" + entryId + ":" + partitionIndex + ":" + batchIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Serialization
     @Override
     public byte[] toByteArray() {
-        return toByteArray(batchIndex, batchSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -95,7 +95,7 @@ public class BatchMessageIdImpl extends MessageIdImpl {
 
     @Override
     public int getBatchSize() {
-        return batchSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -117,12 +117,10 @@ public class BatchMessageIdImpl extends MessageIdImpl {
 
     @Override
     public BitSet getAckSet() {
-        return ackSet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static BitSet newAckSet(int batchSize) {
-        final BitSet ackSet = new BitSet(batchSize);
-        ackSet.set(0, batchSize);
-        return ackSet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

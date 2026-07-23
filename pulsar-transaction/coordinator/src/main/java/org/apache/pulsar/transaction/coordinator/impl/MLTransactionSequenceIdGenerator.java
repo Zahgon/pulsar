@@ -35,59 +35,41 @@ import org.slf4j.LoggerFactory;
 public class MLTransactionSequenceIdGenerator implements ManagedLedgerInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(MLTransactionSequenceIdGenerator.class);
+
     private static final long TC_ID_NOT_USED = -1L;
+
     public static final String MAX_LOCAL_TXN_ID = "max_local_txn_id";
+
     private final AtomicLong sequenceId = new AtomicLong(TC_ID_NOT_USED);
 
     @Override
     public void beforeAddEntry(AddEntryOperation op, int numberOfMessages) {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // When all of ledger have been deleted, we will generate sequenceId from managedLedger properties
     @Override
     public void onManagedLedgerPropertiesInitialize(Map<String, String> propertiesMap) {
-        if (propertiesMap == null || propertiesMap.size() == 0) {
-            return;
-        }
-
-        if (propertiesMap.containsKey(MAX_LOCAL_TXN_ID)) {
-            sequenceId.set(Long.parseLong(propertiesMap.get(MAX_LOCAL_TXN_ID)));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // When we don't roll over ledger, we can init sequenceId from the getLastAddConfirmed transaction metadata entry
     @Override
     public CompletableFuture<Void> onManagedLedgerLastLedgerInitialize(String name, LastEntryHandle lh) {
-        return lh.readLastEntryAsync().thenAccept(lastEntryOptional -> {
-            if (lastEntryOptional.isPresent()) {
-                Entry lastEntry = lastEntryOptional.get();
-                try {
-                    List<TransactionMetadataEntry> transactionLogs =
-                            MLTransactionLogImpl.deserializeEntry(lastEntry.getDataBuffer());
-                    if (!CollectionUtils.isEmpty(transactionLogs)) {
-                        TransactionMetadataEntry lastConfirmEntry =
-                                transactionLogs.get(transactionLogs.size() - 1);
-                        this.sequenceId.set(lastConfirmEntry.getMaxLocalTxnId());
-                    }
-                } finally {
-                    lastEntry.release();
-                }
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // roll over ledger will update sequenceId to managedLedger properties
     @Override
     public void onUpdateManagedLedgerInfo(Map<String, String> propertiesMap) {
-        propertiesMap.put(MAX_LOCAL_TXN_ID, sequenceId.get() + "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long generateSequenceId() {
-        return sequenceId.incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getCurrentSequenceId() {
-        return sequenceId.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

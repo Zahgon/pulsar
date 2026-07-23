@@ -46,62 +46,37 @@ import org.slf4j.LoggerFactory;
 public class BrokerDiscoveryProvider implements Closeable {
 
     final MetadataStoreCacheLoader metadataStoreCacheLoader;
+
     final PulsarResources pulsarResources;
 
     private final AtomicInteger counter = new AtomicInteger();
 
-    private final OrderedScheduler orderedExecutor = OrderedScheduler.newSchedulerBuilder().numThreads(4)
-            .name("pulsar-proxy-ordered").build();
-    private final ScheduledExecutorService scheduledExecutorScheduler = Executors.newScheduledThreadPool(4,
-            new DefaultThreadFactory("pulsar-proxy-scheduled-executor"));
+    private final OrderedScheduler orderedExecutor = OrderedScheduler.newSchedulerBuilder().numThreads(4).name("pulsar-proxy-ordered").build();
 
-    public BrokerDiscoveryProvider(ProxyConfiguration config, PulsarResources pulsarResources)
-            throws PulsarServerException {
+    private final ScheduledExecutorService scheduledExecutorScheduler = Executors.newScheduledThreadPool(4, new DefaultThreadFactory("pulsar-proxy-scheduled-executor"));
+
+    public BrokerDiscoveryProvider(ProxyConfiguration config, PulsarResources pulsarResources) throws PulsarServerException {
         try {
             this.pulsarResources = pulsarResources;
-            this.metadataStoreCacheLoader = new MetadataStoreCacheLoader(pulsarResources,
-                    config.getMetadataStoreSessionTimeoutMillis());
+            this.metadataStoreCacheLoader = new MetadataStoreCacheLoader(pulsarResources, config.getMetadataStoreSessionTimeoutMillis());
         } catch (Exception e) {
             LOG.error("Failed to start ZooKeeper {}", e.getMessage(), e);
             throw new PulsarServerException("Failed to start zookeeper :" + e.getMessage(), e);
         }
     }
 
-    /**
-     * Access the list of available brokers.
-     * Used by Protocol Handlers
-     * @return the list of available brokers
-     * @throws PulsarServerException
-     */
     public List<? extends ServiceLookupData> getAvailableBrokers() throws PulsarServerException {
-        return metadataStoreCacheLoader.getAvailableBrokers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Find next broker {@link LoadManagerReport} in round-robin fashion.
-     *
-     * @return
-     * @throws PulsarServerException
-     */
     LoadManagerReport nextBroker() throws PulsarServerException {
-        List<LoadManagerReport> availableBrokers = metadataStoreCacheLoader.getAvailableBrokers();
-
-        if (availableBrokers.isEmpty()) {
-            throw new PulsarServerException("No active broker is available");
-        } else {
-            int brokersCount = availableBrokers.size();
-            int nextIdx = signSafeMod(counter.getAndIncrement(), brokersCount);
-            return availableBrokers.get(nextIdx);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        metadataStoreCacheLoader.close();
-        orderedExecutor.shutdown();
-        scheduledExecutorScheduler.shutdownNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(BrokerDiscoveryProvider.class);
-
 }

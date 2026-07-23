@@ -38,127 +38,65 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 public interface AuthenticationDataProvider extends Serializable {
 
     String PULSAR_AUTH_METHOD_NAME = "X-Pulsar-Auth-Method-Name";
+
     /*
      * TLS
      */
-
-    /**
-     * Check if data for TLS are available.
-     *
-     * @return true if this authentication data contain data for TLS
-     */
     default boolean hasDataForTls() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return a client certificate chain, or null if the data are not available
-     */
     default Certificate[] getTlsCertificates() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a client certificate file path
-     */
     default String getTlsCertificateFilePath() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return a private key for the client certificate, or null if the data are not available
-     */
     default PrivateKey getTlsPrivateKey() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return a private key file path
-     */
     default String getTlsPrivateKeyFilePath() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return an input-stream of the trust store, or null if the trust-store provided at
-     *         {@link ClientConfigurationData#getTlsTrustStorePath()}
-     */
     default InputStream getTlsTrustStoreStream() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Used for TLS authentication with keystore type.
-     *
-     * @return a KeyStoreParams for the client certificate chain, or null if the data are not available
-     */
     default KeyStoreParams getTlsKeyStoreParams() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * HTTP
      */
-
-    /**
-     * Check if data for HTTP are available.
-     *
-     * @return true if this authentication data contain data for HTTP
-     */
     default boolean hasDataForHttp() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return a authentication scheme, or {@code null} if the request will not be authenticated.
-     */
     default String getHttpAuthType() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return an enumeration of all the header names
-     */
     default Set<Map.Entry<String, String>> getHttpHeaders() throws Exception {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * Command
      */
-
-    /**
-     * Check if data from Pulsar protocol are available.
-     *
-     * @return true if this authentication data contain data from Pulsar protocol
-     */
     default boolean hasDataFromCommand() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *
-     * @return authentication data which will be stored in a command
-     */
     default String getCommandData() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * For mutual authentication, This method use passed in `data` to evaluate and challenge,
-     * then returns null if authentication has completed;
-     * returns authenticated data back to server side, if authentication has not completed.
-     *
-     * <p>Mainly used for mutual authentication like sasl.
-     */
     default AuthData authenticate(AuthData data) throws AuthenticationException {
-        byte[] bytes = (hasDataFromCommand() ? this.getCommandData() : "").getBytes(UTF_8);
-        return AuthData.of(bytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

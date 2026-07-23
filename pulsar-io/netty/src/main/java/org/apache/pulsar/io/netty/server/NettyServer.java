@@ -48,11 +48,17 @@ public class NettyServer {
     private static final Logger logger = LoggerFactory.getLogger(NettyServer.class);
 
     private Type type;
+
     private String host;
+
     private int port;
+
     private NettySource nettySource;
+
     private int numberOfThreads;
+
     private EventLoopGroup bossGroup;
+
     private EventLoopGroup workerGroup;
 
     private NettyServer(Builder builder) {
@@ -64,34 +70,11 @@ public class NettyServer {
     }
 
     public void run() {
-        try {
-            switch (type) {
-                case UDP:
-                    runUdp();
-                    break;
-                case HTTP:
-                    runHttp();
-                    break;
-                case TCP:
-                default:
-                    runTcp();
-                    break;
-            }
-        } catch (Exception ex) {
-            logger.error("Error occurred when Netty Server is running", ex);
-        } finally {
-            shutdownGracefully();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void shutdownGracefully() {
-        if (workerGroup != null) {
-            workerGroup.shutdownGracefully();
-        }
-
-        if (bossGroup != null) {
-            bossGroup.shutdownGracefully();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void runUdp() throws InterruptedException {
@@ -99,25 +82,19 @@ public class NettyServer {
         Bootstrap bootstrap = new Bootstrap();
         bootstrap.group(workerGroup);
         bootstrap.channel(NioDatagramChannel.class);
-        bootstrap.handler(new NettyUDPChannelInitializer(new NettyUDPServerHandler(this.nettySource)))
-                .option(ChannelOption.SO_BACKLOG, 1024);
-
+        bootstrap.handler(new NettyUDPChannelInitializer(new NettyUDPServerHandler(this.nettySource))).option(ChannelOption.SO_BACKLOG, 1024);
         ChannelFuture channelFuture = bootstrap.bind(this.host, this.port).sync();
         channelFuture.channel().closeFuture().sync();
     }
 
     private void runTcp() throws InterruptedException {
-        ServerBootstrap serverBootstrap = getServerBootstrap(
-                new NettyTCPChannelInitializer(new NettyTCPServerHandler(this.nettySource)));
-
+        ServerBootstrap serverBootstrap = getServerBootstrap(new NettyTCPChannelInitializer(new NettyTCPServerHandler(this.nettySource)));
         ChannelFuture channelFuture = serverBootstrap.bind(this.host, this.port).sync();
         channelFuture.channel().closeFuture().sync();
     }
 
     private void runHttp() throws InterruptedException {
-        ServerBootstrap serverBootstrap = getServerBootstrap(
-                new NettyHttpChannelInitializer(new NettyHttpServerHandler(this.nettySource), null));
-
+        ServerBootstrap serverBootstrap = getServerBootstrap(new NettyHttpChannelInitializer(new NettyHttpServerHandler(this.nettySource), null));
         ChannelFuture channelFuture = serverBootstrap.bind(this.host, this.port).sync();
         channelFuture.channel().closeFuture().sync();
     }
@@ -128,10 +105,7 @@ public class NettyServer {
         ServerBootstrap serverBootstrap = new ServerBootstrap();
         serverBootstrap.group(bossGroup, workerGroup);
         serverBootstrap.channel(NioServerSocketChannel.class);
-        serverBootstrap.childHandler(childHandler)
-        .option(ChannelOption.SO_BACKLOG, 1024)
-        .childOption(ChannelOption.SO_KEEPALIVE, true);
-
+        serverBootstrap.childHandler(childHandler).option(ChannelOption.SO_BACKLOG, 1024).childOption(ChannelOption.SO_KEEPALIVE, true);
         return serverBootstrap;
     }
 
@@ -141,45 +115,37 @@ public class NettyServer {
     public static class Builder {
 
         private Type type;
+
         private String host;
+
         private int port;
+
         private NettySource nettySource;
+
         private int numberOfThreads;
 
         public Builder setType(Type type) {
-            this.type = type;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder setHost(String host) {
-            this.host = host;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder setPort(int port) {
-            this.port = port;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder setNettySource(NettySource nettySource) {
-            this.nettySource = nettySource;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder setNumberOfThreads(int numberOfThreads) {
-            this.numberOfThreads = numberOfThreads;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public NettyServer build() {
-            checkNotNull(this.type, "type cannot be blank/null");
-            checkArgument(StringUtils.isNotBlank(host), "host cannot be blank/null");
-            checkArgument(this.port >= 1024, "port must be set equal or bigger than 1024");
-            checkNotNull(this.nettySource, "nettySource must be set");
-            checkArgument(this.numberOfThreads > 0,
-                    "numberOfThreads must be set as positive");
-
-            return new NettyServer(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -187,8 +153,7 @@ public class NettyServer {
      * Network protocol.
      */
     public enum Type {
-        TCP,
-        UDP,
-        HTTP
+
+        TCP, UDP, HTTP
     }
 }

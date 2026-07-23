@@ -40,60 +40,33 @@ public class SolrSinkConfig implements Serializable {
 
     private static final long serialVersionUID = -4849066206354610110L;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "Comma separated zookeeper hosts with chroot used in SolrCloud mode"
-                + " (eg: localhost:2181,localhost:2182/chroot)"
-                + " or Url to connect to solr used in Standalone mode (e.g. localhost:8983/solr)"
-    )
+    @FieldDoc(required = true, defaultValue = "", help = "Comma separated zookeeper hosts with chroot used in SolrCloud mode" + " (eg: localhost:2181,localhost:2182/chroot)" + " or Url to connect to solr used in Standalone mode (e.g. localhost:8983/solr)")
     private String solrUrl;
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "SolrCloud",
-        help = "The client mode to use when interacting with the Solr cluster. Possible values [Standalone, SolrCloud]")
+    @FieldDoc(required = true, defaultValue = "SolrCloud", help = "The client mode to use when interacting with the Solr cluster. Possible values [Standalone, SolrCloud]")
     private String solrMode = "SolrCloud";
 
-    @FieldDoc(
-        required = true,
-        defaultValue = "",
-        help = "Solr collection name to which records need to be written")
+    @FieldDoc(required = true, defaultValue = "", help = "Solr collection name to which records need to be written")
     private String solrCollection;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "10",
-        help = "Commit within milli seconds for solr update, if none passes defaults to 10 ms")
+    @FieldDoc(required = false, defaultValue = "10", help = "Commit within milli seconds for solr update, if none passes defaults to 10 ms")
     private int solrCommitWithinMs = 10;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "",
-        sensitive = true,
-        help = "The username to use for basic authentication")
+    @FieldDoc(required = false, defaultValue = "", sensitive = true, help = "The username to use for basic authentication")
     private String username;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "",
-        sensitive = true,
-        help = "The password to use for basic authentication")
+    @FieldDoc(required = false, defaultValue = "", sensitive = true, help = "The password to use for basic authentication")
     private String password;
 
     public static SolrSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), SolrSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SolrSinkConfig load(Map<String, Object> map, SinkContext sinkContext) throws IOException {
-        return IOConfigUtils.loadWithSecrets(map, SolrSinkConfig.class, sinkContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void validate() {
-        Preconditions.checkNotNull(solrUrl, "solrUrl property not set.");
-        Preconditions.checkNotNull(solrMode, "solrMode property not set.");
-        Preconditions.checkNotNull(solrCollection, "solrCollection property not set.");
-        Preconditions.checkArgument(solrCommitWithinMs > 0, "solrCommitWithinMs must be a positive integer.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

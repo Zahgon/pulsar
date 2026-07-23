@@ -34,90 +34,53 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Initialize service channel handlers.
- *
  */
 public class ServiceChannelInitializer extends ChannelInitializer<SocketChannel> {
+
     private static final Logger log = LoggerFactory.getLogger(ServiceChannelInitializer.class);
 
     public static final String TLS_HANDLER = "tls";
+
     private final ProxyService proxyService;
+
     private final boolean enableTls;
+
     private final boolean tlsEnabledWithKeyStore;
+
     private final int brokerProxyReadTimeoutMs;
+
     private final int maxMessageSize;
 
     private PulsarSslFactory sslFactory;
 
-    public ServiceChannelInitializer(ProxyService proxyService, ProxyConfiguration serviceConfig,
-                                     boolean enableTls, ScheduledExecutorService sslContextRefresher)
-            throws Exception {
+    public ServiceChannelInitializer(ProxyService proxyService, ProxyConfiguration serviceConfig, boolean enableTls, ScheduledExecutorService sslContextRefresher) throws Exception {
         super();
         this.proxyService = proxyService;
         this.enableTls = enableTls;
         this.tlsEnabledWithKeyStore = serviceConfig.isTlsEnabledWithKeyStore();
         this.brokerProxyReadTimeoutMs = serviceConfig.getBrokerProxyReadTimeoutMs();
         this.maxMessageSize = serviceConfig.getMaxMessageSize();
-
         if (enableTls) {
             PulsarSslConfiguration sslConfiguration = buildSslConfiguration(serviceConfig);
-            this.sslFactory = (PulsarSslFactory) Class.forName(serviceConfig.getSslFactoryPlugin())
-                    .getConstructor().newInstance();
+            this.sslFactory = (PulsarSslFactory) Class.forName(serviceConfig.getSslFactoryPlugin()).getConstructor().newInstance();
             this.sslFactory.initialize(sslConfiguration);
             this.sslFactory.createInternalSslContext();
             if (serviceConfig.getTlsCertRefreshCheckDurationSec() > 0) {
-                sslContextRefresher.scheduleWithFixedDelay(this::refreshSslContext,
-                        serviceConfig.getTlsCertRefreshCheckDurationSec(),
-                        serviceConfig.getTlsCertRefreshCheckDurationSec(), TimeUnit.SECONDS);
+                sslContextRefresher.scheduleWithFixedDelay(this::refreshSslContext, serviceConfig.getTlsCertRefreshCheckDurationSec(), serviceConfig.getTlsCertRefreshCheckDurationSec(), TimeUnit.SECONDS);
             }
         }
     }
 
     @Override
     protected void initChannel(SocketChannel ch) throws Exception {
-        ch.pipeline().addLast("consolidation", new FlushConsolidationHandler(1024,
-                true));
-        if (this.enableTls) {
-            ch.pipeline().addLast(TLS_HANDLER, new SslHandler(this.sslFactory.createServerSslEngine(ch.alloc())));
-        }
-        if (brokerProxyReadTimeoutMs > 0) {
-            ch.pipeline().addLast("readTimeoutHandler",
-                    new ReadTimeoutHandler(brokerProxyReadTimeoutMs, TimeUnit.MILLISECONDS));
-        }
-        if (proxyService.getConfiguration().isHaProxyProtocolEnabled()) {
-            ch.pipeline().addLast(OptionalProxyProtocolDecoder.NAME, new OptionalProxyProtocolDecoder());
-        }
-        FrameDecoderUtil.addFrameDecoder(ch.pipeline(), maxMessageSize);
-        ch.pipeline().addLast("handler", new ProxyConnection(proxyService, proxyService.getDnsAddressResolverGroup()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected PulsarSslConfiguration buildSslConfiguration(ProxyConfiguration config) {
-        return PulsarSslConfiguration.builder()
-                .tlsProvider(config.getTlsProvider())
-                .tlsKeyStoreType(config.getTlsKeyStoreType())
-                .tlsKeyStorePath(config.getTlsKeyStore())
-                .tlsKeyStorePassword(config.getTlsKeyStorePassword())
-                .tlsTrustStoreType(config.getTlsTrustStoreType())
-                .tlsTrustStorePath(config.getTlsTrustStore())
-                .tlsTrustStorePassword(config.getTlsTrustStorePassword())
-                .tlsCiphers(config.getTlsCiphers())
-                .tlsProtocols(config.getTlsProtocols())
-                .tlsTrustCertsFilePath(config.getTlsTrustCertsFilePath())
-                .tlsCertificateFilePath(config.getTlsCertificateFilePath())
-                .tlsKeyFilePath(config.getTlsKeyFilePath())
-                .allowInsecureConnection(config.isTlsAllowInsecureConnection())
-                .requireTrustedClientCertOnConnect(config.isTlsRequireTrustedClientCertOnConnect())
-                .tlsEnabledWithKeystore(config.isTlsEnabledWithKeyStore())
-                .tlsCustomParams(config.getSslFactoryPluginParams())
-                .authData(null)
-                .serverMode(true)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void refreshSslContext() {
-        try {
-            this.sslFactory.update();
-        } catch (Exception e) {
-            log.error("Failed to refresh SSL context", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

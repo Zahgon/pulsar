@@ -41,114 +41,24 @@ public class BrokerInterceptorUtils {
 
     static final String BROKER_INTERCEPTOR_DEFINITION_FILE = "broker_interceptor.yml";
 
-    /**
-     * Retrieve the broker interceptor definition from the provided handler nar package.
-     *
-     * @param narPath the path to the broker interceptor NAR package
-     * @return the broker interceptor definition
-     * @throws IOException when fail to load the broker interceptor or get the definition
-     */
-    public BrokerInterceptorDefinition getBrokerInterceptorDefinition(String narPath, String narExtractionDirectory)
-            throws IOException {
-        try (NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(new File(narPath))
-                .extractionDirectory(narExtractionDirectory)
-                .build()) {
-            return getBrokerInterceptorDefinition(ncl);
-        }
+    public BrokerInterceptorDefinition getBrokerInterceptorDefinition(String narPath, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private BrokerInterceptorDefinition getBrokerInterceptorDefinition(NarClassLoader ncl) throws IOException {
         String configStr = ncl.getServiceDefinition(BROKER_INTERCEPTOR_DEFINITION_FILE);
-
-        return ObjectMapperFactory.getYamlMapper().reader().readValue(
-                configStr, BrokerInterceptorDefinition.class
-        );
+        return ObjectMapperFactory.getYamlMapper().reader().readValue(configStr, BrokerInterceptorDefinition.class);
     }
 
-    /**
-     * Search and load the available broker interceptors.
-     *
-     * @param interceptorsDirectory the directory where all the broker interceptors are stored
-     * @return a collection of broker interceptors
-     * @throws IOException when fail to load the available broker interceptors from the provided directory.
-     */
-    public BrokerInterceptorDefinitions searchForInterceptors(String interceptorsDirectory,
-                                                              String narExtractionDirectory) throws IOException {
-        Path path = Paths.get(interceptorsDirectory).toAbsolutePath().normalize();
-        log.info("Searching for broker interceptors in {}", path);
-
-        BrokerInterceptorDefinitions interceptors = new BrokerInterceptorDefinitions();
-        if (!path.toFile().exists()) {
-            log.warn("Pulsar broker interceptors directory not found");
-            return interceptors;
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
-            for (Path archive : stream) {
-                try {
-                    BrokerInterceptorDefinition def =
-                            BrokerInterceptorUtils.getBrokerInterceptorDefinition(archive.toString(),
-                                    narExtractionDirectory);
-                    log.info("Found broker interceptors from {} : {}", archive, def);
-
-                    checkArgument(StringUtils.isNotBlank(def.getName()));
-                    checkArgument(StringUtils.isNotBlank(def.getInterceptorClass()));
-
-                    BrokerInterceptorMetadata metadata = new BrokerInterceptorMetadata();
-                    metadata.setDefinition(def);
-                    metadata.setArchivePath(archive);
-
-                    interceptors.interceptors().put(def.getName(), metadata);
-                } catch (Throwable t) {
-                    log.warn("Failed to load broker interceptor from {}."
-                            + " It is OK however if you want to use this broker interceptor,"
-                            + " please make sure you put the correct broker interceptor NAR"
-                            + " package in the broker interceptors directory.", archive, t);
-                }
-            }
-        }
-
-        return interceptors;
+    public BrokerInterceptorDefinitions searchForInterceptors(String interceptorsDirectory, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Load the broker interceptors according to the interceptor definition.
-     *
-     * @param metadata the broker interceptors definition.
-     */
-    BrokerInterceptorWithClassLoader load(BrokerInterceptorMetadata metadata, String narExtractionDirectory)
-            throws IOException {
-        final File narFile = metadata.getArchivePath().toAbsolutePath().normalize().toFile();
-        NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(narFile)
-                .parentClassLoader(BrokerInterceptorUtils.class.getClassLoader())
-                .extractionDirectory(narExtractionDirectory)
-                .build();
-
-        BrokerInterceptorDefinition def = getBrokerInterceptorDefinition(ncl);
-        if (StringUtils.isBlank(def.getInterceptorClass())) {
-            throw new IOException("Broker interceptors `" + def.getName() + "` does NOT provide a broker"
-                    + " interceptors implementation");
-        }
-
-        try {
-            Class interceptorClass = ncl.loadClass(def.getInterceptorClass());
-            Object interceptor = interceptorClass.getDeclaredConstructor().newInstance();
-            if (!(interceptor instanceof BrokerInterceptor)) {
-                throw new IOException("Class " + def.getInterceptorClass()
-                        + " does not implement broker interceptor interface");
-            }
-            BrokerInterceptor pi = (BrokerInterceptor) interceptor;
-            return new BrokerInterceptorWithClassLoader(pi, ncl);
-        } catch (Throwable t) {
-            rethrowIOException(t);
-            return null;
-        }
+    BrokerInterceptorWithClassLoader load(BrokerInterceptorMetadata metadata, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void rethrowIOException(Throwable cause)
-            throws IOException {
+    private void rethrowIOException(Throwable cause) throws IOException {
         if (cause instanceof IOException) {
             throw (IOException) cause;
         } else if (cause instanceof RuntimeException) {

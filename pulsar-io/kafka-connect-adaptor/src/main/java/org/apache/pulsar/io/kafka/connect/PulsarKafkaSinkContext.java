@@ -27,16 +27,16 @@ public class PulsarKafkaSinkContext implements ConnectorContext {
 
     @Override
     public void requestTaskReconfiguration() {
-        throw new UnsupportedOperationException("not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void raiseError(Exception e) {
-        throw new UnsupportedOperationException("not implemented", e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PluginMetrics pluginMetrics() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

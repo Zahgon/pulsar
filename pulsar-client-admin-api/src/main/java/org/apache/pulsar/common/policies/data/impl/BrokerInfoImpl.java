@@ -30,29 +30,31 @@ import org.apache.pulsar.common.policies.data.BrokerInfo;
 @AllArgsConstructor
 @NoArgsConstructor
 public final class BrokerInfoImpl implements BrokerInfo {
+
     private String serviceUrl;
+
     private String brokerId;
 
     public static BrokerInfoImplBuilder builder() {
-        return new BrokerInfoImplBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class BrokerInfoImplBuilder implements BrokerInfo.Builder {
+
         private String serviceUrl;
+
         private String brokerId;
 
         public BrokerInfoImplBuilder serviceUrl(String serviceUrl) {
-            this.serviceUrl = serviceUrl;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerInfoImplBuilder brokerId(String brokerId) {
-            this.brokerId = brokerId;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BrokerInfoImpl build() {
-            return new BrokerInfoImpl(serviceUrl, brokerId);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -24,8 +24,9 @@ import java.util.Collection;
  * Comma based aggregation window function example.
  */
 public class CommaWindowFunction implements java.util.function.Function<Collection<String>, String> {
+
     @Override
     public String apply(Collection<String> integers) {
-        return String.join(",", integers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

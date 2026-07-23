@@ -31,97 +31,34 @@ import software.amazon.awssdk.utils.StringUtils;
 
 @Slf4j
 public abstract class AbstractAwsConnector {
+
     public static final String ACCESS_KEY_NAME = "accessKey";
+
     public static final String SECRET_KEY_NAME = "secretKey";
 
-    public AwsCredentialProviderPlugin createCredentialProvider(String awsCredentialPluginName,
-                                                                   String awsCredentialPluginParam) {
-        if (StringUtils.isNotBlank(awsCredentialPluginName)) {
-            return createCredentialProviderWithPlugin(awsCredentialPluginName, awsCredentialPluginParam);
-        } else {
-            return defaultCredentialProvider(awsCredentialPluginParam);
-        }
+    public AwsCredentialProviderPlugin createCredentialProvider(String awsCredentialPluginName, String awsCredentialPluginParam) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a instance of credential provider which can return {@link AWSCredentials} or {@link BasicAWSCredentials}
-     * based on IAM user/roles.
-     *
-     * @param pluginFQClassName
-     * @param param
-     * @return
-     * @throws IllegalArgumentException
-     */
-    public static AwsCredentialProviderPlugin createCredentialProviderWithPlugin(String pluginFQClassName, String param)
-            throws IllegalArgumentException {
-        try {
-            Class<?> clazz = Class.forName(pluginFQClassName);
-            Constructor<?> ctor = clazz.getConstructor();
-            final AwsCredentialProviderPlugin plugin = (AwsCredentialProviderPlugin) ctor.newInstance(new Object[] {});
-            plugin.init(param);
-            return plugin;
-        } catch (Exception e) {
-            log.error("Failed to initialize AwsCredentialProviderPlugin {}", pluginFQClassName, e);
-            throw new IllegalArgumentException(
-                    String.format("invalid authplugin name %s, failed to init %s", pluginFQClassName, e.getMessage()));
-        }
+    public static AwsCredentialProviderPlugin createCredentialProviderWithPlugin(String pluginFQClassName, String param) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It creates a default credential provider which takes accessKey and secretKey form configuration and creates.
-     * {@link AWSCredentials}
-     *
-     * @param awsCredentialPluginParam
-     * @return
-     */
     public AwsCredentialProviderPlugin defaultCredentialProvider(String awsCredentialPluginParam) {
-        Map<String, String> credentialMap = new Gson().fromJson(awsCredentialPluginParam,
-                new TypeToken<Map<String, String>>() {
-                }.getType());
-        String accessKey = credentialMap.get(ACCESS_KEY_NAME);
-        String secretKey = credentialMap.get(SECRET_KEY_NAME);
-        if (!(StringUtils.isNotBlank(accessKey) && StringUtils.isNotBlank(secretKey))) {
-            throw new IllegalArgumentException(String.format("Default %s and %s must be present into json-map "
-                    + "if AwsCredentialProviderPlugin not provided", ACCESS_KEY_NAME, SECRET_KEY_NAME));
-        }
-        return new AwsCredentialProviderPlugin() {
-            @Override
-            public void init(String param) {
-                // noop
-
-            }
-
-            @Override
-            public AWSCredentialsProvider getCredentialProvider() {
-                return defaultCredentialProvider(accessKey, secretKey);
-            }
-
-            @Override
-            public void close() throws IOException {
-
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private AWSCredentialsProvider defaultCredentialProvider(String accessKey, String secretKey) {
         return new AWSCredentialsProvider() {
+
             @Override
             public AWSCredentials getCredentials() {
-                return new AWSCredentials() {
-                    @Override
-                    public String getAWSAccessKeyId() {
-                        return accessKey;
-                    }
-
-                    @Override
-                    public String getAWSSecretKey() {
-                        return secretKey;
-                    }
-                };
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
+
             @Override
             public void refresh() {
-                // no-op
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }

@@ -30,23 +30,16 @@ import org.testng.annotations.DataProvider;
  * Supports currently a single Enum parameter for a test method.
  */
 public abstract class EnumValuesDataProvider {
+
     @DataProvider
     public static final Object[][] values(Method testMethod) {
-        Class<?> enumClass = Arrays.stream(testMethod.getParameterTypes())
-                .findFirst()
-                .filter(Class::isEnum)
-                .orElseThrow(() -> new IllegalArgumentException("The test method should have an enum parameter."));
-        return toDataProviderArray((Class<? extends Enum<?>>) enumClass);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * Converts all values of an Enum class to a TestNG DataProvider object array
      */
     public static Object[][] toDataProviderArray(Class<? extends Enum<?>> enumClass) {
-        Enum<?>[] enumValues = enumClass.getEnumConstants();
-        return Stream.of(enumValues)
-                .map(enumValue -> new Object[]{enumValue})
-                .collect(Collectors.toList())
-                .toArray(new Object[0][]);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

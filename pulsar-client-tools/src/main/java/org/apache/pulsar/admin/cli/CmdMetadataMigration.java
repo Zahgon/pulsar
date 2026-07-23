@@ -37,31 +37,22 @@ public class CmdMetadataMigration extends CmdBase {
 
     @Command(description = "Start metadata store migration to target")
     private class Start extends CliCommand {
-        @Option(names = {"--target"}, description = "Target metadata store URL (e.g., oxia://host:port/namespace)",
-                required = true)
+
+        @Option(names = { "--target" }, description = "Target metadata store URL (e.g., oxia://host:port/namespace)", required = true)
         private String targetUrl;
 
         @Override
         void run() throws Exception {
-            print("Starting metadata store migration");
-            print("Target: " + targetUrl);
-            print("");
-
-            // Extract store type from URL
-            getAdmin().metadataMigration().start(targetUrl).get();
-
-            print("");
-            print("✓ Migration started");
-            print("");
-            print("Monitor progress: pulsar-admin metadata-migration status");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Check migration status")
     private class Status extends CliCommand {
+
         @Override
         void run() throws Exception {
-            print(getAdmin().metadataMigration().status().get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

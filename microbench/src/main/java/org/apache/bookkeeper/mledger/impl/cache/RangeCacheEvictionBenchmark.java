@@ -48,64 +48,43 @@ import org.openjdk.jmh.annotations.Warmup;
 @Measurement(time = 10, timeUnit = TimeUnit.SECONDS, iterations = 1)
 @Fork(1)
 public class RangeCacheEvictionBenchmark {
+
     private final int numberOfEntries = 1_000_000;
+
     private final double propabitilyOfExpectedReadsRemaining = 0.10d;
+
     private final double propabitilyOfAccessedEntries = 0.10d;
-    @Param({"true", "false"})
+
+    @Param({ "true", "false" })
     private boolean useRequeuing;
+
     private List<EntryImpl> entries;
+
     private Random random = new Random(1);
+
     private RangeCacheRemovalQueue removalQueue;
+
     private RangeCache rangeCache;
+
     private long timestampNanosStart;
 
     @Setup(Level.Trial)
     public void setup() throws Exception {
-        entries = new ArrayList<>(numberOfEntries);
-        for (int i = 0; i < numberOfEntries; i++) {
-            EntryImpl entry = EntryImpl.create(0, i, new byte[0], useRequeuing ? 1 : 0);
-            entries.add(entry);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Setup(Level.Invocation)
     public void setupIteration() {
-        removalQueue = new RangeCacheRemovalQueue(5, true);
-        rangeCache = new RangeCache(removalQueue);
-        timestampNanosStart = System.nanoTime();
-        for (int i = 0; i < numberOfEntries; i++) {
-            EntryImpl entry = entries.get(i);
-            entry.retain();
-            rangeCache.put(entry.getPosition(), entry);
-            if (useRequeuing) {
-                ((EntryReadCountHandlerImpl) entry.getReadCountHandler()).setExpectedReadCount(1);
-                if (random.nextDouble() > propabitilyOfExpectedReadsRemaining) {
-                    entry.getReadCountHandler().markRead();
-                }
-                if (random.nextDouble() < propabitilyOfAccessedEntries) {
-                    rangeCache.get(entry.getPosition());
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @TearDown(Level.Invocation)
     public void tearDownIteration() {
-        Pair<Integer, Long> counters = rangeCache.clear();
-        if (counters.getLeft() > 0 || counters.getRight() > 0) {
-            throw new IllegalStateException("Cache wasn't empty after iteration: "
-                    + "entries=" + counters.getLeft() + ", bytes=" + counters.getRight());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     public boolean evictAllEntries() {
-        long evictBefore = timestampNanosStart;
-        while (!removalQueue.isEmpty()) {
-            timestampNanosStart = System.nanoTime();
-            removalQueue.evictLEntriesBeforeTimestamp(evictBefore);
-            evictBefore = timestampNanosStart;
-        }
-        return removalQueue.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

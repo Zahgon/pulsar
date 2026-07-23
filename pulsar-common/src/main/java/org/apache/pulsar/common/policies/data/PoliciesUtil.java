@@ -31,45 +31,16 @@ import org.apache.pulsar.common.util.RestException;
 public class PoliciesUtil {
 
     public static BundlesData defaultBundle() {
-        List<String> boundaries = new ArrayList<>();
-        boundaries.add(FIRST_BOUNDARY);
-        boundaries.add(LAST_BOUNDARY);
-        return BundlesData.builder()
-                .numBundles(1)
-                .boundaries(boundaries)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setStorageQuota(Policies polices, BacklogQuota quota) {
-        if (polices == null) {
-            return;
-        }
-        polices.backlog_quota_map.put(BacklogQuota.BacklogQuotaType.destination_storage, quota);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final long MAX_BUNDLES = ((long) 1) << 32;
 
     public static BundlesData getBundles(int numBundles) {
-        if (numBundles <= 0) {
-            throw new RestException(Response.Status.BAD_REQUEST,
-                    "Invalid number of bundles. Number of bundles has to be in the range of (0, 2^32].");
-        }
-        Long maxVal = MAX_BUNDLES;
-        Long segSize = maxVal / numBundles;
-        List<String> partitions = new ArrayList<>();
-        partitions.add(String.format("0x%08x", 0L));
-        Long curPartition = segSize;
-        for (int i = 0; i < numBundles; i++) {
-            if (i != numBundles - 1) {
-                partitions.add(String.format("0x%08x", curPartition));
-            } else {
-                partitions.add(String.format("0x%08x", maxVal - 1));
-            }
-            curPartition += segSize;
-        }
-        return BundlesData.builder()
-                .boundaries(partitions)
-                .numBundles(numBundles)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -23,13 +23,9 @@ import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.TypeConversionException;
 
 public class ByteUnitToIntegerConverter implements ITypeConverter<Integer> {
+
     @Override
     public Integer convert(String value) throws Exception {
-        try {
-            long l = validateSizeString(value);
-            return (int) l;
-        } catch (Exception e) {
-            throw new TypeConversionException(e.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

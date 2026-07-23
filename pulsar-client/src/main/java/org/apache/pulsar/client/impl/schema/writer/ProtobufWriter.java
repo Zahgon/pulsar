@@ -25,6 +25,6 @@ public class ProtobufWriter<T extends Message> implements SchemaWriter<T> {
 
     @Override
     public byte[] write(T message) {
-        return message.toByteArray();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -31,107 +31,121 @@ import org.apache.pulsar.common.policies.data.ReplicatorStats;
 @Data
 public class ReplicatorStatsImpl implements ReplicatorStats {
 
-    /** Total rate of messages received from the remote cluster (msg/s). */
+    /**
+     * Total rate of messages received from the remote cluster (msg/s).
+     */
     public double msgRateIn;
 
     @JsonIgnore
     private final LongAdder msgInCount = new LongAdder();
 
-    /** Total throughput received from the remote cluster (bytes/s). */
+    /**
+     * Total throughput received from the remote cluster (bytes/s).
+     */
     public double msgThroughputIn;
 
     @JsonIgnore
     private final LongAdder bytesInCount = new LongAdder();
 
-    /** Total rate of messages delivered to the replication-subscriber (msg/s). */
+    /**
+     * Total rate of messages delivered to the replication-subscriber (msg/s).
+     */
     public double msgRateOut;
 
     @JsonIgnore
     private final LongAdder msgOutCount = new LongAdder();
 
-    /** Total throughput delivered to the replication-subscriber (bytes/s). */
+    /**
+     * Total throughput delivered to the replication-subscriber (bytes/s).
+     */
     public double msgThroughputOut;
 
     @JsonIgnore
     private final LongAdder bytesOutCount = new LongAdder();
 
-    /** Total rate of messages expired (msg/s). */
+    /**
+     * Total rate of messages expired (msg/s).
+     */
     public double msgRateExpired;
 
-    /** Number of messages pending to be replicated to remote cluster. */
+    /**
+     * Number of messages pending to be replicated to remote cluster.
+     */
     public long replicationBacklog;
 
-    /** is the replication-subscriber up and running to replicate to remote cluster. */
+    /**
+     * is the replication-subscriber up and running to replicate to remote cluster.
+     */
     public boolean connected;
 
-    /** Time in seconds from the time a message was produced to the time when it is about to be replicated. */
+    /**
+     * Time in seconds from the time a message was produced to the time when it is about to be replicated.
+     */
     public long replicationDelayInSeconds;
 
-    /** Address of incoming replication connection. */
+    /**
+     * Address of incoming replication connection.
+     */
     public String inboundConnection;
 
-    /** Timestamp of incoming connection establishment time. */
+    /**
+     * Timestamp of incoming connection establishment time.
+     */
     public String inboundConnectedSince;
 
-    /** Address of outbound replication connection. */
+    /**
+     * Address of outbound replication connection.
+     */
     public String outboundConnection;
 
-    /** Timestamp of outbound connection establishment time. */
+    /**
+     * Timestamp of outbound connection establishment time.
+     */
     public String outboundConnectedSince;
 
     public ReplicatorStatsImpl add(ReplicatorStatsImpl stats) {
-        Objects.requireNonNull(stats);
-        this.msgRateIn += stats.msgRateIn;
-        this.msgThroughputIn += stats.msgThroughputIn;
-        this.msgRateOut += stats.msgRateOut;
-        this.msgThroughputOut += stats.msgThroughputOut;
-        this.msgRateExpired += stats.msgRateExpired;
-        this.replicationBacklog += stats.replicationBacklog;
-        this.connected &= stats.connected;
-        this.replicationDelayInSeconds = Math.max(this.replicationDelayInSeconds, stats.replicationDelayInSeconds);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @JsonProperty
     public long getMsgInCount() {
-        return msgInCount.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @JsonProperty
     public long getBytesInCount() {
-        return bytesInCount.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void incrementPublishCount(int numOfMessages, long msgSizeInBytes) {
-        msgInCount.add(numOfMessages);
-        bytesInCount.add(msgSizeInBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @JsonProperty
     public long getMsgOutCount() {
-        return msgOutCount.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void incrementMsgOutCounter() {
-        msgOutCount.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @JsonProperty
     public long getBytesOutCount() {
-        return bytesOutCount.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void incrementBytesOutCounter(long bytes) {
-        bytesOutCount.add(bytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @JsonProperty
     public long getMsgExpiredCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

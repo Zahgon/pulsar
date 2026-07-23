@@ -21,6 +21,7 @@ package org.apache.pulsar.common.topics;
 import static org.apache.pulsar.common.topics.TopicList.ALL_TOPICS_PATTERN;
 
 class MatchAllTopicsPattern implements TopicsPattern {
+
     public static final MatchAllTopicsPattern INSTANCE = new MatchAllTopicsPattern();
 
     private MatchAllTopicsPattern() {
@@ -28,11 +29,11 @@ class MatchAllTopicsPattern implements TopicsPattern {
     }
 
     public boolean matches(String topicName) {
-        return true; // Matches all topic names
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String inputPattern() {
-        return ALL_TOPICS_PATTERN;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

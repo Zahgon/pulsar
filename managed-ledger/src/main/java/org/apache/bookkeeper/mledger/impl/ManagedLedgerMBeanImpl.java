@@ -28,35 +28,52 @@ import org.apache.pulsar.common.stats.Rate;
 
 public class ManagedLedgerMBeanImpl implements ManagedLedgerMXBean {
 
-    public static final long[] ENTRY_LATENCY_BUCKETS_USEC = { 500, 1_000, 5_000, 10_000, 20_000, 50_000, 100_000,
-            200_000, 1000_000 };
+    public static final long[] ENTRY_LATENCY_BUCKETS_USEC = { 500, 1_000, 5_000, 10_000, 20_000, 50_000, 100_000, 200_000, 1000_000 };
+
     public static final long[] ENTRY_SIZE_BUCKETS_BYTES = { 128, 512, 1024, 2048, 4096, 16_384, 102_400, 1_048_576 };
 
     private final ManagedLedgerImpl managedLedger;
 
     private final Rate addEntryOps = new Rate();
+
     private final Rate addEntryWithReplicasOps = new Rate();
+
     private final Rate addEntryOpsFailed = new Rate();
+
     private final Rate readEntriesOps = new Rate();
+
     private final Rate readEntriesOpsFailed = new Rate();
+
     private final Rate readEntriesOpsCacheMisses = new Rate();
+
     private final Rate markDeleteOps = new Rate();
+
     private final Rate entriesRead = new Rate();
 
     private final LongAdder dataLedgerOpenOp = new LongAdder();
+
     private final LongAdder dataLedgerCloseOp = new LongAdder();
+
     private final LongAdder dataLedgerCreateOp = new LongAdder();
+
     private final LongAdder dataLedgerDeleteOp = new LongAdder();
+
     private final LongAdder cursorLedgerOpenOp = new LongAdder();
+
     private final LongAdder cursorLedgerCloseOp = new LongAdder();
+
     private final LongAdder cursorLedgerCreateOp = new LongAdder();
+
     private final LongAdder cursorLedgerDeleteOp = new LongAdder();
 
     // addEntryLatencyStatsUsec measure total latency including time entry spent while waiting in queue
     private final StatsBuckets addEntryLatencyStatsUsec = new StatsBuckets(ENTRY_LATENCY_BUCKETS_USEC);
+
     // ledgerAddEntryLatencyStatsUsec measure latency to persist entry into ledger
     private final StatsBuckets ledgerAddEntryLatencyStatsUsec = new StatsBuckets(ENTRY_LATENCY_BUCKETS_USEC);
+
     private final StatsBuckets ledgerSwitchLatencyStatsUsec = new StatsBuckets(ENTRY_LATENCY_BUCKETS_USEC);
+
     private final StatsBuckets entryStats = new StatsBuckets(ENTRY_SIZE_BUCKETS_BYTES);
 
     public ManagedLedgerMBeanImpl(ManagedLedgerImpl managedLedger) {
@@ -64,340 +81,295 @@ public class ManagedLedgerMBeanImpl implements ManagedLedgerMXBean {
     }
 
     public void refreshStats(long period, TimeUnit unit) {
-        double seconds = unit.toMillis(period) / 1000.0;
-        if (seconds <= 0.0) {
-            // skip refreshing stats
-            return;
-        }
-        addEntryOps.calculateRate(seconds);
-        addEntryWithReplicasOps.calculateRate(seconds);
-        addEntryOpsFailed.calculateRate(seconds);
-        readEntriesOps.calculateRate(seconds);
-        readEntriesOpsFailed.calculateRate(seconds);
-        readEntriesOpsCacheMisses.calculateRate(seconds);
-        markDeleteOps.calculateRate(seconds);
-
-        addEntryLatencyStatsUsec.refresh();
-        ledgerAddEntryLatencyStatsUsec.refresh();
-        ledgerSwitchLatencyStatsUsec.refresh();
-        entryStats.refresh();
-        entriesRead.calculateRate(seconds);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addAddEntrySample(long size) {
-        addEntryOps.recordEvent(size);
-        entryStats.addValue(size);
-        managedLedger.getFactory().getOpenTelemetryManagedLedgerStats()
-                .recordEntrySize(size, managedLedger);
-        addEntryWithReplicasOps.recordEvent(size * managedLedger.getConfig().getWriteQuorumSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addMarkDeleteOp() {
-        markDeleteOps.recordEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordAddEntryError() {
-        addEntryOpsFailed.recordEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordReadEntriesError() {
-        readEntriesOpsFailed.recordEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordReadEntriesOpsCacheMisses(int count, long totalSize) {
-        readEntriesOpsCacheMisses.recordMultipleEvents(count, totalSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addAddEntryLatencySample(long latency, TimeUnit unit) {
-        addEntryLatencyStatsUsec.addValue(unit.toMicros(latency));
-        managedLedger.getFactory().getOpenTelemetryManagedLedgerStats()
-                .recordAddEntryLatency(latency, unit, managedLedger);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addLedgerAddEntryLatencySample(long latency, TimeUnit unit) {
-        ledgerAddEntryLatencyStatsUsec.addValue(unit.toMicros(latency));
-        managedLedger.getFactory().getOpenTelemetryManagedLedgerStats()
-                .recordLedgerAddEntryLatency(latency, unit, managedLedger);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addLedgerSwitchLatencySample(long latency, TimeUnit unit) {
-        ledgerSwitchLatencyStatsUsec.addValue(unit.toMicros(latency));
-        managedLedger.getFactory().getOpenTelemetryManagedLedgerStats()
-                .recordLedgerSwitchLatency(latency, unit, managedLedger);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addReadEntriesSample(int count, long totalSize) {
-        readEntriesOps.recordMultipleEvents(count, totalSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addEntriesRead(int count) {
-        entriesRead.recordEvent(count);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startDataLedgerOpenOp() {
-        dataLedgerOpenOp.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void endDataLedgerOpenOp() {
-        dataLedgerOpenOp.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startDataLedgerCloseOp() {
-        dataLedgerCloseOp.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void endDataLedgerCloseOp() {
-        dataLedgerCloseOp.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startDataLedgerCreateOp() {
-        dataLedgerCreateOp.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void endDataLedgerCreateOp() {
-        dataLedgerCreateOp.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startDataLedgerDeleteOp() {
-        dataLedgerDeleteOp.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void endDataLedgerDeleteOp() {
-        dataLedgerDeleteOp.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startCursorLedgerOpenOp() {
-        cursorLedgerOpenOp.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void endCursorLedgerOpenOp() {
-        cursorLedgerOpenOp.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startCursorLedgerCloseOp() {
-        cursorLedgerCloseOp.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void endCursorLedgerCloseOp() {
-        cursorLedgerCloseOp.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startCursorLedgerCreateOp() {
-        cursorLedgerCreateOp.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void endCursorLedgerCreateOp() {
-        cursorLedgerCreateOp.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startCursorLedgerDeleteOp() {
-        cursorLedgerDeleteOp.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void endCursorLedgerDeleteOp() {
-        cursorLedgerDeleteOp.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getName() {
-        return managedLedger.getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEntriesReadTotalCount() {
-        return entriesRead.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getAddEntryMessagesRate() {
-        return addEntryOps.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getAddEntryBytesRate() {
-        return addEntryOps.getValueRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAddEntryBytesTotal() {
-        return addEntryOps.getTotalValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getAddEntryWithReplicasBytesRate() {
-        return addEntryWithReplicasOps.getValueRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAddEntryWithReplicasBytesTotal() {
-        return addEntryWithReplicasOps.getTotalValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getReadEntriesRate() {
-        return readEntriesOps.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getReadEntriesBytesRate() {
-        return readEntriesOps.getValueRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getReadEntriesBytesTotal() {
-        return readEntriesOps.getTotalValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAddEntrySucceed() {
-        return addEntryOps.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAddEntrySucceedTotal() {
-        return addEntryOps.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAddEntryErrors() {
-        return addEntryOpsFailed.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAddEntryErrorsTotal() {
-        return addEntryOpsFailed.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getReadEntriesSucceeded() {
-        return readEntriesOps.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getReadEntriesSucceededTotal() {
-        return readEntriesOps.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getReadEntriesErrors() {
-        return readEntriesOpsFailed.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getReadEntriesErrorsTotal() {
-        return readEntriesOpsFailed.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getReadEntriesOpsCacheMissesRate() {
-        return readEntriesOpsCacheMisses.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getReadEntriesOpsCacheMissesTotal() {
-        return readEntriesOpsCacheMisses.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getMarkDeleteRate() {
-        return markDeleteOps.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getMarkDeleteTotal() {
-        return markDeleteOps.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getEntrySizeAverage() {
-        return entryStats.getAvg();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long[] getEntrySizeBuckets() {
-        return entryStats.getBuckets();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getAddEntryLatencyAverageUsec() {
-        return addEntryLatencyStatsUsec.getAvg();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long[] getAddEntryLatencyBuckets() {
-        return addEntryLatencyStatsUsec.getBuckets();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getLedgerAddEntryLatencyAverageUsec() {
-        return ledgerAddEntryLatencyStatsUsec.getAvg();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long[] getLedgerAddEntryLatencyBuckets() {
-        return ledgerAddEntryLatencyStatsUsec.getBuckets();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long[] getLedgerSwitchLatencyBuckets() {
-        return ledgerSwitchLatencyStatsUsec.getBuckets();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StatsBuckets getInternalAddEntryLatencyBuckets() {
-        return addEntryLatencyStatsUsec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StatsBuckets getInternalLedgerAddEntryLatencyBuckets() {
-        return ledgerAddEntryLatencyStatsUsec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StatsBuckets getInternalEntrySizeBuckets() {
-        return entryStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getLedgerSwitchLatencyAverageUsec() {
-        return ledgerSwitchLatencyStatsUsec.getAvg();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getStoredMessagesSize() {
-        long totalSize = managedLedger.getTotalSize();
-        long offloadedSize = managedLedger.getOffloadedSize();
-        long bookieSize = totalSize - offloadedSize;
-        return bookieSize * managedLedger.getConfig().getWriteQuorumSize() + offloadedSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getStoredMessagesLogicalSize() {
-        return managedLedger.getTotalSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfMessagesInBacklog() {
-        long count = 0;
-
-        for (ManagedCursor cursor : managedLedger.getCursors()) {
-            count += cursor.getNumberOfEntriesInBacklog(false);
-        }
-
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PendingBookieOpsStats getPendingBookieOpsStats() {
-        PendingBookieOpsStats result = new PendingBookieOpsStats();
-        result.dataLedgerOpenOp = dataLedgerOpenOp.longValue();
-        result.dataLedgerCloseOp = dataLedgerCloseOp.longValue();
-        result.dataLedgerCreateOp = dataLedgerCreateOp.longValue();
-        result.dataLedgerDeleteOp = dataLedgerDeleteOp.longValue();
-        result.cursorLedgerOpenOp = cursorLedgerOpenOp.longValue();
-        result.cursorLedgerCloseOp = cursorLedgerCloseOp.longValue();
-        result.cursorLedgerCreateOp = cursorLedgerCreateOp.longValue();
-        result.cursorLedgerDeleteOp = cursorLedgerDeleteOp.longValue();
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

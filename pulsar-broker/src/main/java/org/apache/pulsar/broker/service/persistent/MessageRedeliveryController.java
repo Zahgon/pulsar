@@ -41,9 +41,13 @@ import org.apache.pulsar.utils.ConcurrentBitmapSortedLongPairSet;
 public class MessageRedeliveryController {
 
     private final boolean allowOutOfOrderDelivery;
+
     private final boolean isClassicDispatcher;
+
     private final ConcurrentBitmapSortedLongPairSet messagesToRedeliver;
+
     private final ConcurrentLongLongPairHashMap hashesToBeBlocked;
+
     private final ConcurrentLongLongHashMap hashesRefCount;
 
     public MessageRedeliveryController(boolean allowOutOfOrderDelivery) {
@@ -55,10 +59,8 @@ public class MessageRedeliveryController {
         this.isClassicDispatcher = isClassicDispatcher;
         this.messagesToRedeliver = new ConcurrentBitmapSortedLongPairSet();
         if (!allowOutOfOrderDelivery) {
-            this.hashesToBeBlocked = ConcurrentLongLongPairHashMap
-                    .newBuilder().concurrencyLevel(2).expectedItems(128).autoShrink(true).build();
-            this.hashesRefCount = ConcurrentLongLongHashMap
-                    .newBuilder().concurrencyLevel(2).expectedItems(128).autoShrink(true).build();
+            this.hashesToBeBlocked = ConcurrentLongLongPairHashMap.newBuilder().concurrencyLevel(2).expectedItems(128).autoShrink(true).build();
+            this.hashesRefCount = ConcurrentLongLongHashMap.newBuilder().concurrencyLevel(2).expectedItems(128).autoShrink(true).build();
         } else {
             this.hashesToBeBlocked = null;
             this.hashesRefCount = null;
@@ -66,31 +68,15 @@ public class MessageRedeliveryController {
     }
 
     public void add(long ledgerId, long entryId) {
-        messagesToRedeliver.add(ledgerId, entryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void add(long ledgerId, long entryId, long stickyKeyHash) {
-        if (!allowOutOfOrderDelivery) {
-            if (!isClassicDispatcher && stickyKeyHash == STICKY_KEY_HASH_NOT_SET) {
-                throw new IllegalArgumentException("Sticky key hash is not set. It is required.");
-            }
-            boolean inserted = hashesToBeBlocked.putIfAbsent(ledgerId, entryId, stickyKeyHash, 0);
-            if (!inserted) {
-                hashesToBeBlocked.put(ledgerId, entryId, stickyKeyHash, 0);
-            } else {
-                // Return -1 means the key was not present
-                long stored = hashesRefCount.get(stickyKeyHash);
-                hashesRefCount.put(stickyKeyHash, stored > 0 ? ++stored : 1);
-            }
-        }
-        messagesToRedeliver.add(ledgerId, entryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void remove(long ledgerId, long entryId) {
-        if (!allowOutOfOrderDelivery) {
-            removeFromHashBlocker(ledgerId, entryId);
-        }
-        messagesToRedeliver.remove(ledgerId, entryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void removeFromHashBlocker(long ledgerId, long entryId) {
@@ -109,92 +95,42 @@ public class MessageRedeliveryController {
     }
 
     public Long getHash(long ledgerId, long entryId) {
-        LongPair value = hashesToBeBlocked.get(ledgerId, entryId);
-        if (value == null) {
-            return null;
-        }
-        return value.first;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void removeAllUpTo(long markDeleteLedgerId, long markDeleteEntryId) {
-        boolean bitsCleared = messagesToRedeliver.removeUpTo(markDeleteLedgerId, markDeleteEntryId + 1);
-        // only if bits have been clear, and we are not allowing out of order delivery, we need to remove the hashes
-        // removing hashes is a relatively expensive operation, so we should only do it when necessary
-        if (bitsCleared && !allowOutOfOrderDelivery) {
-            List<LongPair> keysToRemove = new ArrayList<>();
-            hashesToBeBlocked.forEach((ledgerId, entryId, stickyKeyHash, none) -> {
-                if (ledgerId < markDeleteLedgerId || (ledgerId == markDeleteLedgerId && entryId <= markDeleteEntryId)) {
-                    keysToRemove.add(new LongPair(ledgerId, entryId));
-                }
-            });
-            for (LongPair longPair : keysToRemove) {
-                removeFromHashBlocker(longPair.first, longPair.second);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEmpty() {
-        return messagesToRedeliver.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void clear() {
-        if (!allowOutOfOrderDelivery) {
-            hashesToBeBlocked.clear();
-            hashesRefCount.clear();
-        }
-        messagesToRedeliver.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String toString() {
-        return messagesToRedeliver.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean containsStickyKeyHashes(Set<Integer> stickyKeyHashes) {
-        if (!allowOutOfOrderDelivery) {
-            for (Integer stickyKeyHash : stickyKeyHashes) {
-                if (stickyKeyHash != STICKY_KEY_HASH_NOT_SET && hashesRefCount.containsKey(stickyKeyHash)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean containsStickyKeyHash(int stickyKeyHash) {
-        return !allowOutOfOrderDelivery
-                && stickyKeyHash != STICKY_KEY_HASH_NOT_SET && hashesRefCount.containsKey(stickyKeyHash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<Position> getFirstPositionInReplay() {
-        return messagesToRedeliver.first(PositionFactory::create);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the messages to replay now.
-     *
-     * @param maxMessagesToRead
-     *            the max messages to read
-     * @param filter
-     *            the filter to use to select the messages to replay
-     * @return the messages to replay now
-     */
     public NavigableSet<Position> getMessagesToReplayNow(int maxMessagesToRead, Predicate<Position> filter) {
-        NavigableSet<Position> items = new TreeSet<>();
-        messagesToRedeliver.processItems(PositionFactory::create, item -> {
-            if (filter.test(item)) {
-                items.add(item);
-            }
-            return items.size() < maxMessagesToRead;
-        });
-        return items;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of messages registered for replay in the redelivery controller.
-     *
-     * @return number of messages
-     */
     public int size() {
-        return messagesToRedeliver.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

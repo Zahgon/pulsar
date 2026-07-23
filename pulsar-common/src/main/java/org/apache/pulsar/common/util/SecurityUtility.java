@@ -78,52 +78,33 @@ import org.apache.pulsar.common.tls.TlsHostnameVerifier;
 public class SecurityUtility {
 
     public static final Provider BC_PROVIDER = getProvider();
+
     public static final String BC_FIPS_PROVIDER_CLASS = "org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider";
+
     public static final String BC_NON_FIPS_PROVIDER_CLASS = "org.bouncycastle.jce.provider.BouncyCastleProvider";
+
     public static final String CONSCRYPT_PROVIDER_CLASS = "org.conscrypt.OpenSSLProvider";
+
     public static final Provider CONSCRYPT_PROVIDER = loadConscryptProvider();
+
     private static final List<String> KEY_FACTORY_ALGORITHMS = List.of("RSA", "EC");
 
     // Security.getProvider("BC") / Security.getProvider("BCFIPS").
     // also used to get Factories. e.g. CertificateFactory.getInstance("X.509", "BCFIPS")
     public static final String BC_FIPS = "BCFIPS";
+
     public static final String BC = "BC";
 
     public static boolean isBCFIPS() {
-        return BC_PROVIDER.getClass().getCanonicalName().equals(BC_FIPS_PROVIDER_CLASS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get Bouncy Castle provider, and call Security.addProvider(provider) if success.
-     *  1. try get from classpath.
-     *  2. try get from Nar.
-     */
     public static Provider getProvider() {
-        boolean isProviderInstalled =
-                Security.getProvider(BC) != null || Security.getProvider(BC_FIPS) != null;
-
-        if (isProviderInstalled) {
-            Provider provider = Security.getProvider(BC) != null
-                    ? Security.getProvider(BC)
-                    : Security.getProvider(BC_FIPS);
-            if (log.isDebugEnabled()) {
-                log.debug("Already instantiated Bouncy Castle provider {}", provider.getName());
-            }
-            return provider;
-        }
-
-        // Not installed, try load from class path
-        try {
-            return getBCProviderFromClassPath();
-        } catch (Exception e) {
-            log.warn("Not able to get Bouncy Castle provider for both FIPS and Non-FIPS from class path:", e);
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Provider loadConscryptProvider() {
         Class<?> conscryptClazz;
-
         try {
             conscryptClazz = Class.forName("org.conscrypt.Conscrypt");
             conscryptClazz.getMethod("checkAvailability").invoke(null);
@@ -131,15 +112,12 @@ public class SecurityUtility {
             if (e instanceof ClassNotFoundException) {
                 log.debug("Conscrypt isn't available in the classpath. Using JDK default security provider.");
             } else if (e.getCause() instanceof UnsatisfiedLinkError) {
-                log.debug("Conscrypt isn't available for {} {}. Using JDK default security provider.",
-                        System.getProperty("os.name"), System.getProperty("os.arch"));
+                log.debug("Conscrypt isn't available for {} {}. Using JDK default security provider.", System.getProperty("os.name"), System.getProperty("os.arch"));
             } else {
-                log.debug("Conscrypt isn't available. Using JDK default security provider."
-                        + " Cause : {}, Reason : {}", e.getCause(), e.getMessage());
+                log.debug("Conscrypt isn't available. Using JDK default security provider." + " Cause : {}, Reason : {}", e.getCause(), e.getMessage());
             }
             return null;
         }
-
         Provider provider;
         try {
             provider = (Provider) Class.forName(CONSCRYPT_PROVIDER_CLASS).getDeclaredConstructor().newInstance();
@@ -147,7 +125,6 @@ public class SecurityUtility {
             log.debug("Unable to get security provider for class {}", CONSCRYPT_PROVIDER_CLASS, e);
             return null;
         }
-
         // Configure Conscrypt's default hostname verifier to use Pulsar's TlsHostnameVerifier which
         // is more relaxed than the Conscrypt HostnameVerifier checking for RFC 2818 conformity.
         //
@@ -167,18 +144,12 @@ public class SecurityUtility {
         // contains the workaround.
         try {
             HostnameVerifier hostnameVerifier = new TlsHostnameVerifier();
-            Object wrappedHostnameVerifier = conscryptClazz
-                    .getMethod("wrapHostnameVerifier",
-                            new Class[]{HostnameVerifier.class}).invoke(null, hostnameVerifier);
-            Method setDefaultHostnameVerifierMethod =
-                    conscryptClazz
-                            .getMethod("setDefaultHostnameVerifier",
-                                    new Class[]{Class.forName("org.conscrypt.ConscryptHostnameVerifier")});
+            Object wrappedHostnameVerifier = conscryptClazz.getMethod("wrapHostnameVerifier", new Class[] { HostnameVerifier.class }).invoke(null, hostnameVerifier);
+            Method setDefaultHostnameVerifierMethod = conscryptClazz.getMethod("setDefaultHostnameVerifier", new Class[] { Class.forName("org.conscrypt.ConscryptHostnameVerifier") });
             setDefaultHostnameVerifierMethod.invoke(null, wrappedHostnameVerifier);
         } catch (Exception e) {
             log.warn("Unable to set default hostname verifier for Conscrypt", e);
         }
-
         Security.addProvider(provider);
         if (log.isDebugEnabled()) {
             log.debug("Added security provider '{}' from class {}", provider.getName(), CONSCRYPT_PROVIDER_CLASS);
@@ -186,185 +157,51 @@ public class SecurityUtility {
         return provider;
     }
 
-    /**
-     * Get Bouncy Castle provider from classpath, and call Security.addProvider.
-     * Throw Exception if failed.
-     */
     public static Provider getBCProviderFromClassPath() throws Exception {
-        Class clazz;
-        try {
-            // prefer non FIPS, for backward compatibility concern.
-            clazz = Class.forName(BC_NON_FIPS_PROVIDER_CLASS);
-        } catch (ClassNotFoundException cnf) {
-            log.warn("Not able to get Bouncy Castle provider: {}, try to get FIPS provider {}",
-                    BC_NON_FIPS_PROVIDER_CLASS, BC_FIPS_PROVIDER_CLASS);
-            // attempt to use the FIPS provider.
-            clazz = Class.forName(BC_FIPS_PROVIDER_CLASS);
-        }
-
-        Provider provider = (Provider) clazz.getDeclaredConstructor().newInstance();
-        Security.addProvider(provider);
-        if (log.isDebugEnabled()) {
-            log.debug("Found and Instantiated Bouncy Castle provider in classpath {}", provider.getName());
-        }
-        return provider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SSLContext createSslContext(boolean allowInsecureConnection, Certificate[] trustCertificates,
-                                              String providerName)
-            throws GeneralSecurityException {
-        return createSslContext(allowInsecureConnection, trustCertificates, null, null, providerName);
+    public static SSLContext createSslContext(boolean allowInsecureConnection, Certificate[] trustCertificates, String providerName) throws GeneralSecurityException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SslContext createNettySslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection,
-                                                            String trustCertsFilePath, Set<String> ciphers,
-                                                            Set<String> protocols)
-            throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
-        return createNettySslContextForClient(sslProvider, allowInsecureConnection, trustCertsFilePath,
-                (Certificate[]) null,
-                (PrivateKey) null, ciphers, protocols);
+    public static SslContext createNettySslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection, String trustCertsFilePath, Set<String> ciphers, Set<String> protocols) throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SSLContext createSslContext(boolean allowInsecureConnection, String trustCertsFilePath,
-            String certFilePath, String keyFilePath, String providerName) throws GeneralSecurityException {
-        X509Certificate[] trustCertificates = loadCertificatesFromPemFile(trustCertsFilePath);
-        X509Certificate[] certificates = loadCertificatesFromPemFile(certFilePath);
-        PrivateKey privateKey = loadPrivateKeyFromPemFile(keyFilePath);
-        return createSslContext(allowInsecureConnection, trustCertificates, certificates, privateKey, providerName);
+    public static SSLContext createSslContext(boolean allowInsecureConnection, String trustCertsFilePath, String certFilePath, String keyFilePath, String providerName) throws GeneralSecurityException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates {@link SslContext} with capability to do auto-cert refresh.
-     * @param allowInsecureConnection
-     * @param trustCertsFilePath
-     * @param certFilePath
-     * @param keyFilePath
-     * @param sslContextAlgorithm
-     * @param refreshDurationSec
-     * @param executor
-     * @return
-     * @throws GeneralSecurityException
-     * @throws SSLException
-     * @throws FileNotFoundException
-     * @throws IOException
-     */
-    public static SslContext createAutoRefreshSslContextForClient(SslProvider sslProvider,
-                                                                  boolean allowInsecureConnection,
-                                                                  String trustCertsFilePath, String certFilePath,
-                                                                  String keyFilePath, String sslContextAlgorithm,
-                                                                  int refreshDurationSec,
-                                                                  ScheduledExecutorService executor)
-            throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
-        KeyManagerProxy keyManager = new KeyManagerProxy(certFilePath, keyFilePath, refreshDurationSec, executor);
-        SslContextBuilder sslContexBuilder = SslContextBuilder.forClient().sslProvider(sslProvider);
-        sslContexBuilder.keyManager(keyManager);
-        if (allowInsecureConnection) {
-            sslContexBuilder.trustManager(InsecureTrustManagerFactory.INSTANCE);
-        } else {
-            if (StringUtils.isNotBlank(trustCertsFilePath)) {
-                TrustManagerProxy trustManager =
-                        new TrustManagerProxy(trustCertsFilePath, refreshDurationSec, executor);
-                sslContexBuilder.trustManager(trustManager);
-            }
-        }
-        return sslContexBuilder.build();
+    public static SslContext createAutoRefreshSslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection, String trustCertsFilePath, String certFilePath, String keyFilePath, String sslContextAlgorithm, int refreshDurationSec, ScheduledExecutorService executor) throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SslContext createNettySslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection,
-                                                            String trustCertsFilePath,
-                                                            String certFilePath, String keyFilePath,
-                                                            Set<String> ciphers,
-                                                            Set<String> protocols)
-            throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
-        X509Certificate[] certificates = loadCertificatesFromPemFile(certFilePath);
-        PrivateKey privateKey = loadPrivateKeyFromPemFile(keyFilePath);
-        return createNettySslContextForClient(sslProvider, allowInsecureConnection, trustCertsFilePath, certificates,
-                privateKey, ciphers, protocols);
+    public static SslContext createNettySslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection, String trustCertsFilePath, String certFilePath, String keyFilePath, Set<String> ciphers, Set<String> protocols) throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SslContext createNettySslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection,
-                                                            String trustCertsFilePath,
-                                                            Certificate[] certificates, PrivateKey privateKey,
-                                                            Set<String> ciphers,
-                                                            Set<String> protocols)
-            throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
-
-        if (StringUtils.isNotBlank(trustCertsFilePath)) {
-            try (FileInputStream trustCertsStream = new FileInputStream(trustCertsFilePath)) {
-                return createNettySslContextForClient(sslProvider, allowInsecureConnection, trustCertsStream,
-                        certificates,
-                        privateKey, ciphers, protocols);
-            }
-        } else {
-            return createNettySslContextForClient(sslProvider, allowInsecureConnection, (InputStream) null,
-                    certificates,
-                    privateKey, ciphers, protocols);
-        }
+    public static SslContext createNettySslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection, String trustCertsFilePath, Certificate[] certificates, PrivateKey privateKey, Set<String> ciphers, Set<String> protocols) throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SslContext createNettySslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection,
-                                                            InputStream trustCertsStream, Certificate[] certificates,
-                                                            PrivateKey privateKey, Set<String> ciphers,
-                                                            Set<String> protocols)
-            throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
-        SslContextBuilder builder = SslContextBuilder.forClient().sslProvider(sslProvider);
-        setupTrustCerts(builder, allowInsecureConnection, trustCertsStream);
-        setupKeyManager(builder, privateKey, (X509Certificate[]) certificates);
-        setupCiphers(builder, ciphers);
-        setupProtocols(builder, protocols);
-        return builder.build();
+    public static SslContext createNettySslContextForClient(SslProvider sslProvider, boolean allowInsecureConnection, InputStream trustCertsStream, Certificate[] certificates, PrivateKey privateKey, Set<String> ciphers, Set<String> protocols) throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SslContext createNettySslContextForServer(SslProvider sslProvider, boolean allowInsecureConnection,
-                                                            String trustCertsFilePath,
-                                                            String certFilePath, String keyFilePath,
-                                                            Set<String> ciphers, Set<String> protocols,
-                                                            boolean requireTrustedClientCertOnConnect)
-            throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
-        X509Certificate[] certificates = loadCertificatesFromPemFile(certFilePath);
-        PrivateKey privateKey = loadPrivateKeyFromPemFile(keyFilePath);
-
-        SslContextBuilder builder =
-                SslContextBuilder.forServer(privateKey, (X509Certificate[]) certificates).sslProvider(sslProvider);
-        setupCiphers(builder, ciphers);
-        setupProtocols(builder, protocols);
-        if (StringUtils.isNotBlank(trustCertsFilePath)) {
-            try (FileInputStream trustCertsStream = new FileInputStream(trustCertsFilePath)) {
-                setupTrustCerts(builder, allowInsecureConnection, trustCertsStream);
-            }
-        } else {
-            setupTrustCerts(builder, allowInsecureConnection, null);
-        }
-        setupKeyManager(builder, privateKey, certificates);
-        setupClientAuthentication(builder, requireTrustedClientCertOnConnect);
-        return builder.build();
+    public static SslContext createNettySslContextForServer(SslProvider sslProvider, boolean allowInsecureConnection, String trustCertsFilePath, String certFilePath, String keyFilePath, Set<String> ciphers, Set<String> protocols, boolean requireTrustedClientCertOnConnect) throws GeneralSecurityException, SSLException, FileNotFoundException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SSLContext createSslContext(boolean allowInsecureConnection, Certificate[] trustCertficates,
-                                              Certificate[] certificates, PrivateKey privateKey)
-            throws GeneralSecurityException {
-        return createSslContext(allowInsecureConnection, trustCertficates, certificates, privateKey, null);
+    public static SSLContext createSslContext(boolean allowInsecureConnection, Certificate[] trustCertficates, Certificate[] certificates, PrivateKey privateKey) throws GeneralSecurityException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SSLContext createSslContext(boolean allowInsecureConnection, Certificate[] trustCertficates,
-                                              Certificate[] certificates, PrivateKey privateKey, String providerName)
-            throws GeneralSecurityException {
-        KeyStoreHolder ksh = new KeyStoreHolder();
-        TrustManager[] trustManagers = null;
-        KeyManager[] keyManagers = null;
-        Provider provider = resolveProvider(providerName);
-
-        trustManagers = setupTrustCerts(ksh, allowInsecureConnection, trustCertficates, provider);
-        keyManagers = setupKeyManager(ksh, privateKey, certificates);
-
-        SSLContext sslCtx = provider != null ? SSLContext.getInstance("TLS", provider)
-                : SSLContext.getInstance("TLS");
-        sslCtx.init(keyManagers, trustManagers, new SecureRandom());
-        return sslCtx;
+    public static SSLContext createSslContext(boolean allowInsecureConnection, Certificate[] trustCertficates, Certificate[] certificates, PrivateKey privateKey, String providerName) throws GeneralSecurityException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static KeyManager[] setupKeyManager(KeyStoreHolder ksh, PrivateKey privateKey, Certificate[] certificates)
-            throws KeyStoreException, NoSuchAlgorithmException, UnrecoverableKeyException {
+    private static KeyManager[] setupKeyManager(KeyStoreHolder ksh, PrivateKey privateKey, Certificate[] certificates) throws KeyStoreException, NoSuchAlgorithmException, UnrecoverableKeyException {
         KeyManager[] keyManagers = null;
         if (certificates != null && privateKey != null) {
             ksh.setPrivateKey("private", privateKey, certificates);
@@ -375,17 +212,12 @@ public class SecurityUtility {
         return keyManagers;
     }
 
-    private static TrustManager[] setupTrustCerts(KeyStoreHolder ksh, boolean allowInsecureConnection,
-                                                  Certificate[] trustCertficates, Provider securityProvider)
-            throws NoSuchAlgorithmException, KeyStoreException {
+    private static TrustManager[] setupTrustCerts(KeyStoreHolder ksh, boolean allowInsecureConnection, Certificate[] trustCertficates, Provider securityProvider) throws NoSuchAlgorithmException, KeyStoreException {
         TrustManager[] trustManagers;
         if (allowInsecureConnection) {
             trustManagers = InsecureTrustManagerFactory.INSTANCE.getTrustManagers();
         } else {
-            TrustManagerFactory tmf = securityProvider != null
-                    ? TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm(), securityProvider)
-                    : TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-
+            TrustManagerFactory tmf = securityProvider != null ? TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm(), securityProvider) : TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
             if (trustCertficates == null || trustCertficates.length == 0) {
                 tmf.init((KeyStore) null);
             } else {
@@ -394,9 +226,7 @@ public class SecurityUtility {
                 }
                 tmf.init(ksh.getKeyStore());
             }
-
             trustManagers = tmf.getTrustManagers();
-
             for (TrustManager trustManager : trustManagers) {
                 processConscryptTrustManager(trustManager);
             }
@@ -404,21 +234,9 @@ public class SecurityUtility {
         return trustManagers;
     }
 
-    /***
-     * Conscrypt TrustManager instances will be configured to use the Pulsar {@link TlsHostnameVerifier}
-     * class.
-     * This method is used as a workaround for https://github.com/google/conscrypt/issues/1015
-     * when Conscrypt / OpenSSL is used as the TLS security provider.
-     *
-     * @param trustManagers the array of TrustManager instances to process.
-     * @return same instance passed as parameter
-     */
     @InterfaceAudience.Private
     public static TrustManager[] processConscryptTrustManagers(TrustManager[] trustManagers) {
-        for (TrustManager trustManager : trustManagers) {
-            processConscryptTrustManager(trustManager);
-        }
-        return trustManagers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // workaround https://github.com/google/conscrypt/issues/1015
@@ -426,16 +244,11 @@ public class SecurityUtility {
         if (trustManager.getClass().getName().equals("org.conscrypt.TrustManagerImpl")) {
             try {
                 Class<?> conscryptClazz = Class.forName("org.conscrypt.Conscrypt");
-                Object hostnameVerifier = conscryptClazz.getMethod("getHostnameVerifier",
-                        new Class[]{TrustManager.class}).invoke(null, trustManager);
+                Object hostnameVerifier = conscryptClazz.getMethod("getHostnameVerifier", new Class[] { TrustManager.class }).invoke(null, trustManager);
                 if (hostnameVerifier == null) {
-                    Object defaultHostnameVerifier = conscryptClazz.getMethod("getDefaultHostnameVerifier",
-                            new Class[]{TrustManager.class}).invoke(null, trustManager);
+                    Object defaultHostnameVerifier = conscryptClazz.getMethod("getDefaultHostnameVerifier", new Class[] { TrustManager.class }).invoke(null, trustManager);
                     if (defaultHostnameVerifier != null) {
-                        conscryptClazz.getMethod("setHostnameVerifier", new Class[]{
-                                TrustManager.class,
-                                Class.forName("org.conscrypt.ConscryptHostnameVerifier")
-                        }).invoke(null, trustManager, defaultHostnameVerifier);
+                        conscryptClazz.getMethod("setHostnameVerifier", new Class[] { TrustManager.class, Class.forName("org.conscrypt.ConscryptHostnameVerifier") }).invoke(null, trustManager, defaultHostnameVerifier);
                     }
                 }
             } catch (ReflectiveOperationException e) {
@@ -445,96 +258,22 @@ public class SecurityUtility {
     }
 
     public static X509Certificate[] loadCertificatesFromPemFile(String certFilePath) throws KeyManagementException {
-        X509Certificate[] certificates = null;
-
-        if (certFilePath == null || certFilePath.isEmpty()) {
-            return certificates;
-        }
-
-        try (FileInputStream input = new FileInputStream(certFilePath)) {
-            certificates = loadCertificatesFromPemStream(input);
-        } catch (GeneralSecurityException | IOException e) {
-            throw new KeyManagementException("Certificate loading error", e);
-        }
-
-        return certificates;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static X509Certificate[] loadCertificatesFromPemStream(InputStream inStream) throws KeyManagementException  {
-        if (inStream == null) {
-            return null;
-        }
-        CertificateFactory cf;
-        try {
-            if (inStream.markSupported()) {
-                inStream.reset();
-            }
-            cf = CertificateFactory.getInstance("X.509");
-            Collection<X509Certificate> collection = (Collection<X509Certificate>) cf.generateCertificates(inStream);
-            return collection.toArray(new X509Certificate[collection.size()]);
-        } catch (CertificateException | IOException e) {
-            throw new KeyManagementException("Certificate loading error", e);
-        }
+    public static X509Certificate[] loadCertificatesFromPemStream(InputStream inStream) throws KeyManagementException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PrivateKey loadPrivateKeyFromPemFile(String keyFilePath) throws KeyManagementException {
-        if (keyFilePath == null || keyFilePath.isEmpty()) {
-            return null;
-        }
-
-        PrivateKey privateKey;
-
-        try (FileInputStream input = new FileInputStream(keyFilePath)) {
-            privateKey = loadPrivateKeyFromPemStream(input);
-        } catch (IOException e) {
-            throw new KeyManagementException("Private key loading error", e);
-        }
-
-        return privateKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PrivateKey loadPrivateKeyFromPemStream(InputStream inStream) throws KeyManagementException {
-        if (inStream == null) {
-            return null;
-        }
-
-        PrivateKey privateKey;
-
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inStream, StandardCharsets.UTF_8))) {
-            if (inStream.markSupported()) {
-                inStream.reset();
-            }
-            StringBuilder sb = new StringBuilder();
-            String currentLine = null;
-
-            // Jump to the first line after -----BEGIN [RSA] PRIVATE KEY-----
-            while ((currentLine = reader.readLine()) != null && !currentLine.startsWith("-----BEGIN")) {
-                reader.readLine();
-            }
-
-            // Stop (and skip) at the last line that has, say, -----END [RSA] PRIVATE KEY-----
-            while ((currentLine = reader.readLine()) != null && !currentLine.startsWith("-----END")) {
-                sb.append(currentLine);
-            }
-            final KeySpec keySpec = new PKCS8EncodedKeySpec(Base64.getDecoder().decode(sb.toString()));
-            final List<String> failedAlgorithm = new ArrayList<>(KEY_FACTORY_ALGORITHMS.size());
-            for (String algorithm : KEY_FACTORY_ALGORITHMS) {
-                try {
-                    return KeyFactory.getInstance(algorithm).generatePrivate(keySpec);
-                } catch (InvalidKeySpecException | NoSuchAlgorithmException ex) {
-                    failedAlgorithm.add(algorithm);
-                }
-            }
-            throw new KeyManagementException("The private key algorithm is not supported. attempted: "
-                    + StringUtils.join(failedAlgorithm, ","));
-        } catch (IOException e) {
-            throw new KeyManagementException("Private key loading error", e);
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void setupTrustCerts(SslContextBuilder builder, boolean allowInsecureConnection,
-            InputStream trustCertsStream) throws IOException, FileNotFoundException {
+    private static void setupTrustCerts(SslContextBuilder builder, boolean allowInsecureConnection, InputStream trustCertsStream) throws IOException, FileNotFoundException {
         if (allowInsecureConnection) {
             builder.trustManager(InsecureTrustManagerFactory.INSTANCE);
         } else {
@@ -546,8 +285,7 @@ public class SecurityUtility {
         }
     }
 
-    private static void setupKeyManager(SslContextBuilder builder, PrivateKey privateKey,
-            X509Certificate[] certificates) {
+    private static void setupKeyManager(SslContextBuilder builder, PrivateKey privateKey, X509Certificate[] certificates) {
         builder.keyManager(privateKey, (X509Certificate[]) certificates);
     }
 
@@ -563,8 +301,7 @@ public class SecurityUtility {
         }
     }
 
-    private static void setupClientAuthentication(SslContextBuilder builder,
-        boolean requireTrustedClientCertOnConnect) {
+    private static void setupClientAuthentication(SslContextBuilder builder, boolean requireTrustedClientCertOnConnect) {
         if (requireTrustedClientCertOnConnect) {
             builder.clientAuth(ClientAuth.REQUIRE);
         } else {
@@ -573,23 +310,10 @@ public class SecurityUtility {
     }
 
     public static void configureSSLHandler(SslHandler handler) {
-        SSLEngine sslEngine = handler.engine();
-        SSLParameters sslParameters = sslEngine.getSSLParameters();
-        sslParameters.setEndpointIdentificationAlgorithm("HTTPS");
-        sslEngine.setSSLParameters(sslParameters);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Provider resolveProvider(String providerName) throws NoSuchAlgorithmException {
-        Provider provider = null;
-        if (!StringUtils.isEmpty(providerName)) {
-            provider = Security.getProvider(providerName);
-        }
-
-        if (provider == null) {
-            provider = SSLContext.getDefault().getProvider();
-        }
-
-        return provider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

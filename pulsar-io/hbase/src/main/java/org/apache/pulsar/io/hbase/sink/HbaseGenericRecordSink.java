@@ -37,42 +37,16 @@ import org.apache.pulsar.io.core.annotations.IOType;
 /**
  * A Simple hbase sink, which interprets input Record in generic record.
  */
-@Connector(
-    name = "hbase",
-    type = IOType.SINK,
-    help = "The HbaseGenericRecordSink is used for moving messages from Pulsar to Hbase.",
-    configClass = HbaseSinkConfig.class
-)
+@Connector(name = "hbase", type = IOType.SINK, help = "The HbaseGenericRecordSink is used for moving messages from Pulsar to Hbase.", configClass = HbaseSinkConfig.class)
 @Slf4j
 public class HbaseGenericRecordSink extends HbaseAbstractSink<GenericRecord> {
+
     @Override
     public void bindValue(Record<GenericRecord> message, List<Put> puts) throws Exception {
-        GenericRecord record = message.getValue();
-
-        String rowKeyName = tableDefinition.getRowKeyName();
-        Object rowKeyValue = record.getField(rowKeyName);
-
-        // set familyName value from HbaseSinkConfig
-        String familyName = tableDefinition.getFamilyName();
-        byte[] familyValueBytes = getBytes(familyName);
-
-        List<String> qualifierNames = tableDefinition.getQualifierNames();
-        if (CollectionUtils.isNotEmpty(qualifierNames)) {
-            Put put = new Put(getBytes(rowKeyValue));
-            for (String qualifierName : qualifierNames) {
-                Object qualifierValue = record.getField(qualifierName);
-                if (null != qualifierValue) {
-                    put.addColumn(familyValueBytes, getBytes(qualifierName),
-                      getBytes(qualifierValue));
-                }
-            }
-            if (CollectionUtils.isNotEmpty(put.getFamilyCellMap().values())) {
-                puts.add(put);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private byte[] getBytes(Object value) throws Exception{
+    private byte[] getBytes(Object value) throws Exception {
         if (value instanceof Integer) {
             return IntSchema.of().encode((Integer) value);
         } else if (value instanceof Long) {

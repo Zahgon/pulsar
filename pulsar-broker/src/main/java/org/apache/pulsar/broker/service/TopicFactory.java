@@ -31,6 +31,6 @@ public interface TopicFactory extends Closeable {
     <T extends Topic> T create(String topic, ManagedLedger ledger, BrokerService brokerService, Class<T> topicClazz);
 
     default void close() throws IOException {
-        // default implementation
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

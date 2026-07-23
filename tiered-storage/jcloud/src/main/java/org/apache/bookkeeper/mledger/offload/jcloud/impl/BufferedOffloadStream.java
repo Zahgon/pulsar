@@ -29,9 +29,11 @@ import org.apache.pulsar.common.allocator.PulsarByteBufAllocator;
 
 @Slf4j
 public class BufferedOffloadStream extends InputStream {
+
     static final int[] BLOCK_END_PADDING = BlockAwareSegmentInputStreamImpl.BLOCK_END_PADDING;
 
     private final long ledgerId;
+
     private final long beginEntryId;
 
     public BufferedOffloadStream(int blockSize, List<Entry> entries, long ledgerId, long beginEntryId) {
@@ -40,96 +42,55 @@ public class BufferedOffloadStream extends InputStream {
         this.endEntryId = beginEntryId;
         this.blockSize = blockSize;
         this.entryBuffer = entries;
-        this.blockHead = StreamingDataBlockHeaderImpl.of(blockSize, ledgerId, beginEntryId)
-                .toStream();
+        this.blockHead = StreamingDataBlockHeaderImpl.of(blockSize, ledgerId, beginEntryId).toStream();
     }
 
     public long getEndEntryId() {
-        return endEntryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private volatile long endEntryId;
-    static final int ENTRY_HEADER_SIZE = 4 /* entry size */ + 8 /* entry id */;
+
+    static final int ENTRY_HEADER_SIZE = 4 + /* entry size */
+    8;
+
     private final long blockSize;
+
     private final List<Entry> entryBuffer;
+
     private final InputStream blockHead;
+
     int offset = 0;
+
     static final int NOT_INITIALIZED = -1;
+
     int validDataOffset = NOT_INITIALIZED;
+
     CompositeByteBuf currentEntry;
 
     public long getLedgerId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getBeginEntryId() {
-        return beginEntryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getBlockSize() {
-        return blockSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int read() throws IOException {
-        if (blockHead.available() > 0) {
-            offset++;
-            return blockHead.read();
-        }
-        //if current exists, use current first
-        if (currentEntry != null) {
-            if (currentEntry.readableBytes() > 0) {
-                offset += 1;
-                return currentEntry.readUnsignedByte();
-            } else {
-                currentEntry.release();
-                currentEntry = null;
-            }
-        }
-
-        if (blockSize <= offset) {
-            return -1;
-        } else if (validDataOffset != NOT_INITIALIZED) {
-            return BLOCK_END_PADDING[(offset++ - validDataOffset) % BLOCK_END_PADDING.length];
-        }
-
-
-        if (entryBuffer.isEmpty()) {
-            validDataOffset = offset;
-            return read();
-        }
-
-        Entry headEntry = entryBuffer.remove(0);
-
-        //create new block when a ledger end
-        if (headEntry.getLedgerId() != this.ledgerId) {
-            throw new RuntimeException(
-                    String.format("there should not be multi ledger in a block %s %s", headEntry.getLedgerId(),
-                            this.ledgerId));
-        }
-
-        final int entryLength = headEntry.getLength();
-        final long entryId = headEntry.getEntryId();
-        CompositeByteBuf entryBuf = PulsarByteBufAllocator.DEFAULT.compositeBuffer(2);
-        ByteBuf entryHeaderBuf = PulsarByteBufAllocator.DEFAULT.buffer(ENTRY_HEADER_SIZE, ENTRY_HEADER_SIZE);
-        entryHeaderBuf.writeInt(entryLength).writeLong(entryId);
-        entryBuf.addComponents(true, entryHeaderBuf, headEntry.getDataBuffer().retain());
-        endEntryId = headEntry.getEntryId();
-        headEntry.release();
-        currentEntry = entryBuf;
-        return read();
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        blockHead.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static int calculateBlockSize(int streamingBlockSize, int entryCount, int entrySize) {
-        int validDataSize = (entryCount * ENTRY_HEADER_SIZE
-                + entrySize
-                + StreamingDataBlockHeaderImpl.getDataStartOffset());
-        return Math.max(streamingBlockSize, validDataSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

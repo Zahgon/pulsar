@@ -25,26 +25,26 @@ import com.google.common.collect.Range;
 import java.util.Objects;
 
 public class NamespaceBundle implements ServiceUnitId, Comparable<NamespaceBundle> {
+
     private final NamespaceName nsname;
+
     private final Range<Long> keyRange;
+
     private final NamespaceBundleFactory factory;
+
     // Issue#596: remove this once we remove broker persistent/non-persistent mode configuration
     // it is used by load-manager while considering bundle ownership
     private boolean hasNonPersistentTopic = false;
+
     private final String key;
+
     private final String bundleRange;
 
     public NamespaceBundle(NamespaceName nsname, Range<Long> keyRange, NamespaceBundleFactory factory) {
         this.nsname = Objects.requireNonNull(nsname);
         this.keyRange = Objects.requireNonNull(keyRange);
-        checkArgument(this.keyRange.lowerBoundType().equals(BoundType.CLOSED),
-                "Invalid hash range. Lower Endpoint has to be inclusive");
-        checkArgument(
-                (this.keyRange.upperEndpoint().equals(NamespaceBundles.FULL_UPPER_BOUND)
-                        && this.keyRange.upperBoundType().equals(BoundType.CLOSED))
-                        || (!this.keyRange.upperEndpoint().equals(NamespaceBundles.FULL_UPPER_BOUND)
-                                && this.keyRange.upperBoundType().equals(BoundType.OPEN)),
-                "Invalid hash range. Upper Endpoint should be exclusive unless it is 0xffffffff");
+        checkArgument(this.keyRange.lowerBoundType().equals(BoundType.CLOSED), "Invalid hash range. Lower Endpoint has to be inclusive");
+        checkArgument((this.keyRange.upperEndpoint().equals(NamespaceBundles.FULL_UPPER_BOUND) && this.keyRange.upperBoundType().equals(BoundType.CLOSED)) || (!this.keyRange.upperEndpoint().equals(NamespaceBundles.FULL_UPPER_BOUND) && this.keyRange.upperBoundType().equals(BoundType.OPEN)), "Invalid hash range. Upper Endpoint should be exclusive unless it is 0xffffffff");
         checkArgument(!this.keyRange.isEmpty(), "Cannot create bundle object for an empty key range");
         this.factory = Objects.requireNonNull(factory);
         this.key = getKey(this.nsname, this.keyRange);
@@ -53,74 +53,36 @@ public class NamespaceBundle implements ServiceUnitId, Comparable<NamespaceBundl
 
     @Override
     public NamespaceName getNamespaceObject() {
-        return this.nsname;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(NamespaceBundle other) {
-        if (this.nsname.toString().compareTo(other.nsname.toString()) != 0) {
-            return this.nsname.toString().compareTo(other.nsname.toString());
-        }
-
-        if (equals(other)) {
-            // completely the same range, return true
-            return 0;
-        }
-
-        try {
-            /**
-             * <code>Range.intersection()</code> will throw <code>IllegalArgumentException</code> when two ranges are
-             * not connected at all, which is a OK case for our comparison. <code>checkState</code> here is to ensure
-             * that the two ranges we are comparing don't have overlaps.
-             */
-            checkState(this.keyRange.intersection(other.keyRange).isEmpty(),
-                    "Can't compare two key ranges with non-empty intersection set");
-        } catch (IllegalArgumentException iae) {
-            // OK if two ranges are not connected at all
-        } catch (IllegalStateException ise) {
-            // It is not OK if the intersection is not empty
-            throw new IllegalArgumentException(ise.getMessage(), ise);
-        }
-
-        // Now we are sure that two bundles don't have overlap
-        return this.keyRange.lowerEndpoint().compareTo(other.keyRange.lowerEndpoint());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(nsname,
-                keyRange.lowerEndpoint(), keyRange.lowerBoundType(),
-                keyRange.upperEndpoint(), keyRange.upperBoundType());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object other) {
-        if (other instanceof NamespaceBundle) {
-            NamespaceBundle obj = (NamespaceBundle) other;
-            return Objects.equals(this.nsname, obj.nsname)
-                    && (Objects.equals(this.keyRange.lowerEndpoint(), obj.keyRange.lowerEndpoint())
-                            && Objects.equals(this.keyRange.lowerBoundType(), obj.keyRange.lowerBoundType())
-                            && Objects.equals(this.keyRange.upperEndpoint(), obj.keyRange.upperEndpoint())
-                            && Objects.equals(this.keyRange.upperBoundType(), obj.keyRange.upperBoundType()));
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean includes(TopicName topicName) {
-        if (!this.nsname.equals(topicName.getNamespaceObject())) {
-            return false;
-        }
-        return this.keyRange.contains(factory.getLongHashCode(topicName.toString()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBundleRange() {
-        return bundleRange;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String getKey(NamespaceName nsname, Range<Long> keyRange) {
@@ -128,42 +90,34 @@ public class NamespaceBundle implements ServiceUnitId, Comparable<NamespaceBundl
     }
 
     public Range<Long> getKeyRange() {
-        return this.keyRange;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Long getLowerEndpoint() {
-        return this.keyRange.lowerEndpoint();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Long getUpperEndpoint() {
-        return this.keyRange.upperEndpoint();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasNonPersistentTopic() {
-        return hasNonPersistentTopic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setHasNonPersistentTopic(boolean hasNonPersistentTopic) {
-        this.hasNonPersistentTopic = hasNonPersistentTopic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getBundleRange(String namespaceBundle) {
-        return namespaceBundle.substring(namespaceBundle.lastIndexOf('/') + 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getBundleNamespace(String namespaceBundle) {
-        int index = namespaceBundle.lastIndexOf('/');
-        if (index != -1) {
-            try {
-                return NamespaceName.get(namespaceBundle.substring(0, index)).toString();
-            } catch (Exception e) {
-                // return itself if meets invalid format
-            }
-        }
-        return namespaceBundle;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public NamespaceBundleFactory getNamespaceBundleFactory() {
-        return factory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

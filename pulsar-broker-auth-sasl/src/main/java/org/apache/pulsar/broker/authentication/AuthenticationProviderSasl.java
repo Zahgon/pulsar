@@ -71,135 +71,57 @@ import org.apache.pulsar.common.stats.CacheMetricsCollector;
 public class AuthenticationProviderSasl implements AuthenticationProvider {
 
     private Pattern allowedIdsPattern;
+
     private Map<String, String> configuration;
 
     private JAASCredentialsContainer jaasCredentialsContainer;
+
     private String loginContextName;
+
     private Cache<Long, AuthenticationState> authStates;
 
     @Override
     public void initialize(ServiceConfiguration config) throws IOException {
-        initialize(Context.builder().config(config).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(Context context) throws IOException {
-        var config = context.getConfig();
-        this.configuration = new HashMap<>();
-        final String allowedIdsPatternRegExp = config.getSaslJaasClientAllowedIds();
-        configuration.put(JAAS_CLIENT_ALLOWED_IDS, allowedIdsPatternRegExp);
-        configuration.put(JAAS_SERVER_SECTION_NAME, config.getSaslJaasServerSectionName());
-        configuration.put(KINIT_COMMAND, config.getKinitCommand());
-
-        try {
-            this.allowedIdsPattern = Pattern.compile(allowedIdsPatternRegExp);
-        } catch (PatternSyntaxException error) {
-            log.error("Invalid regular expression for id {}", allowedIdsPatternRegExp, error);
-            throw new IOException(error);
-        }
-
-        loginContextName = config.getSaslJaasServerSectionName();
-        if (jaasCredentialsContainer == null) {
-            log.info("JAAS loginContext is: {}.", loginContextName);
-            try {
-                jaasCredentialsContainer = new JAASCredentialsContainer(
-                    loginContextName,
-                    new PulsarSaslServer.SaslServerCallbackHandler(allowedIdsPattern),
-                    configuration);
-            } catch (LoginException e) {
-                log.error("JAAS login in broker failed", e);
-                throw new IOException(e);
-            }
-        }
-        String saslJaasServerRoleTokenSignerSecretPath = config.getSaslJaasServerRoleTokenSignerSecretPath();
-        byte[] secret = null;
-        if (StringUtils.isNotBlank(saslJaasServerRoleTokenSignerSecretPath)) {
-            secret = readSecretFromUrl(saslJaasServerRoleTokenSignerSecretPath);
-        } else {
-            String msg = "saslJaasServerRoleTokenSignerSecretPath parameter is empty";
-            throw new IllegalArgumentException(msg);
-        }
-        this.signer = new SaslRoleTokenSigner(secret);
-        this.authStates = Caffeine.newBuilder()
-                .recordStats()
-                .maximumSize(config.getMaxInflightSaslContext())
-                .expireAfterWrite(config.getInflightSaslContextExpiryMs(), TimeUnit.MILLISECONDS).build();
-        CacheMetricsCollector.CAFFEINE.addCache("auth-sasl-states-cache", authStates);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAuthMethodName() {
-        return SaslConstants.AUTH_METHOD_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        if (jaasCredentialsContainer != null) {
-            jaasCredentialsContainer.close();
-            jaasCredentialsContainer = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public AuthenticationState newAuthState(AuthData authData,
-                                            SocketAddress remoteAddress,
-                                            SSLSession sslSession) throws AuthenticationException {
-        try {
-            PulsarSaslServer server = new PulsarSaslServer(jaasCredentialsContainer.getSubject(), allowedIdsPattern);
-            return new SaslAuthenticationState(server);
-        } catch (Throwable t) {
-            log.error("Failed create sasl auth state", t);
-            throw new AuthenticationException(t.getMessage());
-        }
+    public AuthenticationState newAuthState(AuthData authData, SocketAddress remoteAddress, SSLSession sslSession) throws AuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // for http auth.
     private static final long SASL_ROLE_TOKEN_LIVE_SECONDS = 3600;
+
     // A signer for http role token, with random secret.
     private SaslRoleTokenSigner signer;
 
-    /**
-     * Returns null if authentication has not completed.
-     * Return auth role if authentication has completed, and httpRequest's role token contains the authRole
-     */
     public String authRoleFromHttpRequest(HttpServletRequest httpRequest) throws AuthenticationException {
-        String tokenStr = httpRequest.getHeader(SASL_AUTH_ROLE_TOKEN);
-
-        if (tokenStr == null) {
-            return null;
-        }
-
-        String unSigned = signer.verifyAndExtract(tokenStr);
-        SaslRoleToken token;
-
-        try {
-            token = SaslRoleToken.parse(unSigned);
-            if (log.isDebugEnabled()) {
-                log.debug("server side get role token: {}, session in token:{}, session in request:{}",
-                    token, token.getSession(), httpRequest.getRemoteAddr());
-            }
-        } catch (Exception e) {
-            log.error("token parse failed, with exception: ",  e);
-            return SASL_AUTH_ROLE_TOKEN_EXPIRED;
-        }
-
-        if (!token.isExpired()) {
-            return token.getUserRole();
-        } else if (token.isExpired()) {
-            return SASL_AUTH_ROLE_TOKEN_EXPIRED;
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String createAuthRoleToken(String role, String sessionId) {
-        long expireAtMs = System.currentTimeMillis() + SASL_ROLE_TOKEN_LIVE_SECONDS * 1000; // 1 hour
+        // 1 hour
+        long expireAtMs = System.currentTimeMillis() + SASL_ROLE_TOKEN_LIVE_SECONDS * 1000;
         SaslRoleToken token = new SaslRoleToken(role, sessionId, expireAtMs);
-
         String signed = signer.sign(token.toString());
         if (log.isDebugEnabled()) {
-            log.debug("create role token token: {}, role: {} session :{}, expires:{}\nsigned:{}",
-                token, token.getUserRole(), token.getSession(), token.getExpires(), signed);
+            log.debug("create role token token: {}, role: {} session :{}, expires:{}\nsigned:{}", token, token.getUserRole(), token.getSession(), token.getExpires(), signed);
         }
         return signed;
     }
@@ -223,12 +145,10 @@ public class AuthenticationProviderSasl implements AuthenticationProvider {
         if (id == null) {
             return null;
         }
-
         try {
             return authStates.getIfPresent(Long.parseLong(id));
         } catch (NumberFormatException e) {
-            log.error("[{}] Wrong Id String in Token {}. e:", request.getRequestURI(),
-                id, e);
+            log.error("[{}] Wrong Id String in Token {}. e:", request.getRequestURI(), id, e);
             return null;
         }
     }
@@ -238,95 +158,9 @@ public class AuthenticationProviderSasl implements AuthenticationProvider {
         response.setHeader(SASL_HEADER_STATE, state);
     }
 
-    /**
-     * Passed in request, set response, according to request.
-     * and return whether we should do following chain.doFilter or not.
-     */
     @Override
     public boolean authenticateHttpRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        AuthenticationState state = getAuthState(request);
-        String saslAuthRoleToken = authRoleFromHttpRequest(request);
-
-        // role token exist
-        if (saslAuthRoleToken != null) {
-            // role token expired, send role token expired to client.
-            if (saslAuthRoleToken.equalsIgnoreCase(SASL_AUTH_ROLE_TOKEN_EXPIRED)) {
-                setResponseHeaderState(response, SASL_AUTH_ROLE_TOKEN_EXPIRED);
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Role token expired");
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Server side role token expired: {}", request.getRequestURI(), saslAuthRoleToken);
-                }
-                return false;
-            }
-
-            // role token OK to use,
-            // if request is ask for role token verify, send auth complete to client
-            // if request is a real request with valid role token, pass this request down.
-            if (request.getHeader(SASL_HEADER_STATE).equalsIgnoreCase(SASL_STATE_COMPLETE)) {
-                request.setAttribute(AuthenticatedRoleAttributeName, saslAuthRoleToken);
-                request.setAttribute(AuthenticatedDataAttributeName,
-                    new AuthenticationDataHttps(request));
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Server side role token OK to go on: {}", request.getRequestURI(),
-                            saslAuthRoleToken);
-                }
-                return true;
-            } else {
-                checkState(request.getHeader(SASL_HEADER_STATE).equalsIgnoreCase(SASL_STATE_SERVER_CHECK_TOKEN));
-                setResponseHeaderState(response, SASL_STATE_COMPLETE);
-                response.setHeader(SASL_STATE_SERVER, sanitizeHeaderValue(request.getHeader(SASL_STATE_SERVER)));
-                response.setStatus(HttpServletResponse.SC_OK);
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Server side role token verified success: {}", request.getRequestURI(),
-                            saslAuthRoleToken);
-                }
-                return false;
-            }
-        } else {
-            // no role token, do sasl auth
-            // need new authState
-            if (state == null || request.getHeader(SASL_HEADER_STATE).equalsIgnoreCase(SASL_STATE_CLIENT_INIT)) {
-                state = newAuthState(null, null, null);
-                authStates.put(state.getStateId(), state);
-            }
-            checkState(request.getHeader(SASL_AUTH_TOKEN) != null,
-                "Header token should exist if no role token.");
-
-            // do the sasl auth
-            AuthData clientData = AuthData.of(Base64.getDecoder().decode(
-                request.getHeader(SASL_AUTH_TOKEN)));
-            AuthData brokerData = state.authenticate(clientData);
-
-            // authentication has completed, it has get the auth role.
-            if (state.isComplete()) {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] SASL server authentication complete, send OK to client.", request.getRequestURI());
-                }
-                String authRole = state.getAuthRole();
-                String authToken = createAuthRoleToken(authRole, String.valueOf(state.getStateId()));
-                response.setHeader(SASL_AUTH_ROLE_TOKEN, authToken);
-
-                // auth request complete, return OK, wait for a new real request to come.
-                response.setHeader(SASL_STATE_SERVER, String.valueOf(state.getStateId()));
-                setResponseHeaderState(response, SASL_STATE_COMPLETE);
-                response.setStatus(HttpServletResponse.SC_OK);
-
-                // auth completed, no need to keep authState
-                authStates.invalidate(state.getStateId());
-                return false;
-            } else {
-                // auth not complete
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] SASL server authentication not complete, send {} back to client.",
-                        request.getRequestURI(), HttpServletResponse.SC_UNAUTHORIZED);
-                }
-                setResponseHeaderState(response, SASL_STATE_NEGOTIATE);
-                response.setHeader(SASL_STATE_SERVER, String.valueOf(state.getStateId()));
-                response.setHeader(SASL_AUTH_TOKEN, Base64.getEncoder().encodeToString(brokerData.getBytes()));
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "SASL Authentication not complete.");
-                return false;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String sanitizeHeaderValue(String value) {

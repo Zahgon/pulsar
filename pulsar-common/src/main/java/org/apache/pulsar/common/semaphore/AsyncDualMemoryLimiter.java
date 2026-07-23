@@ -26,9 +26,13 @@ import java.util.function.Function;
  * An abstraction for an asynchronous memory semaphore that tracks separate limits for heap and direct memory.
  */
 public interface AsyncDualMemoryLimiter {
+
     enum LimitType {
-        HEAP_MEMORY,    // For heap memory allocation
-        DIRECT_MEMORY   // For direct memory allocation
+
+        // For heap memory allocation
+        HEAP_MEMORY,
+        // For direct memory allocation
+        DIRECT_MEMORY
     }
 
     /**
@@ -42,8 +46,7 @@ public interface AsyncDualMemoryLimiter {
      * @param isCancelled supplier that returns true if acquisition should be cancelled
      * @return CompletableFuture that completes with permit when available
      */
-    CompletableFuture<AsyncDualMemoryLimiterPermit> acquire(long memorySize, LimitType limitType,
-                                                            BooleanSupplier isCancelled);
+    CompletableFuture<AsyncDualMemoryLimiterPermit> acquire(long memorySize, LimitType limitType, BooleanSupplier isCancelled);
 
     /**
      * Acquire or release permits for previously acquired permits by updating the requested memory size.
@@ -58,8 +61,7 @@ public interface AsyncDualMemoryLimiter {
      * @param isCancelled   supplier that returns true if update should be cancelled
      * @return CompletableFuture that completes with permit when available
      */
-    CompletableFuture<AsyncDualMemoryLimiterPermit> update(AsyncDualMemoryLimiterPermit permit, long newMemorySize,
-                                                           BooleanSupplier isCancelled);
+    CompletableFuture<AsyncDualMemoryLimiterPermit> update(AsyncDualMemoryLimiterPermit permit, long newMemorySize, BooleanSupplier isCancelled);
 
     /**
      * Release previously acquired permit.
@@ -68,47 +70,22 @@ public interface AsyncDualMemoryLimiter {
      * @param permit the permit to release
      */
     void release(AsyncDualMemoryLimiterPermit permit);
-    /**
-     * Execute the specified function with acquired permits and release the permits after the returned future completes.
-     * @param memorySize memory size to acquire permits for
-     * @param limitType memory limit type to acquire permits for
-     * @param function function to execute with acquired permits
-     * @return result of the function
-     * @param <T> type of the CompletableFuture returned by the function
-     */
-    default <T> CompletableFuture<T> withAcquiredPermits(long memorySize, LimitType limitType,
-                                                         BooleanSupplier isCancelled,
-                                                         Function<AsyncDualMemoryLimiterPermit,
-                                                                 CompletableFuture<T>> function,
-                                                         Function<Throwable, CompletableFuture<T>>
-                                                                 permitAcquireErrorHandler) {
-        return AsyncDualMemoryLimiterUtil.withPermitsFuture(acquire(memorySize, limitType, isCancelled), function,
-                permitAcquireErrorHandler, this::release);
+
+    default <T> CompletableFuture<T> withAcquiredPermits(long memorySize, LimitType limitType, BooleanSupplier isCancelled, Function<AsyncDualMemoryLimiterPermit, CompletableFuture<T>> function, Function<Throwable, CompletableFuture<T>> permitAcquireErrorHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Executed the specified function with updated permits and release the permits after the returned future completes.
-     * @param initialPermit initial permit to update
-     * @param newMemorySize new memory size to update to
-     * @param function function to execute with updated permits
-     * @return result of the function
-     * @param <T> type of the CompletableFuture returned by the function
-     */
-    default <T> CompletableFuture<T> withUpdatedPermits(AsyncDualMemoryLimiterPermit initialPermit, long newMemorySize,
-                                                        BooleanSupplier isCancelled,
-                                                        Function<AsyncDualMemoryLimiterPermit,
-                                                                CompletableFuture<T>> function,
-                                                        Function<Throwable, CompletableFuture<T>>
-                                                                permitAcquireErrorHandler) {
-        return AsyncDualMemoryLimiterUtil.withPermitsFuture(update(initialPermit, newMemorySize, isCancelled), function,
-                permitAcquireErrorHandler, this::release);
+    default <T> CompletableFuture<T> withUpdatedPermits(AsyncDualMemoryLimiterPermit initialPermit, long newMemorySize, BooleanSupplier isCancelled, Function<AsyncDualMemoryLimiterPermit, CompletableFuture<T>> function, Function<Throwable, CompletableFuture<T>> permitAcquireErrorHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Represents an acquired permit for memory limiting that can be updated or released.
      */
     interface AsyncDualMemoryLimiterPermit {
+
         long getPermits();
+
         LimitType getLimitType();
     }
 }

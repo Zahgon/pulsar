@@ -30,6 +30,7 @@ import java.util.stream.IntStream;
 public class ConcurrentBitSet extends BitSet {
 
     private static final long serialVersionUID = 1L;
+
     private final StampedLock rwLock = new StampedLock();
 
     public ConcurrentBitSet() {
@@ -49,420 +50,153 @@ public class ConcurrentBitSet extends BitSet {
 
     @Override
     public boolean get(int bitIndex) {
-        long stamp = rwLock.tryOptimisticRead();
-        boolean isSet = super.get(bitIndex);
-        if (!rwLock.validate(stamp)) {
-            stamp = rwLock.readLock();
-            try {
-                isSet = super.get(bitIndex);
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return isSet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void set(int bitIndex) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.set(bitIndex);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear(int bitIndex) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.clear(bitIndex);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void set(int fromIndex, int toIndex) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.set(fromIndex, toIndex);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear(int fromIndex, int toIndex) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.clear(fromIndex, toIndex);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        long stamp = rwLock.writeLock();
-        try {
-            super.clear();
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int nextSetBit(int fromIndex) {
-        long stamp = rwLock.tryOptimisticRead();
-        int nextSetBit = super.nextSetBit(fromIndex);
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                nextSetBit = super.nextSetBit(fromIndex);
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return nextSetBit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int nextClearBit(int fromIndex) {
-        long stamp = rwLock.tryOptimisticRead();
-        int nextClearBit = super.nextClearBit(fromIndex);
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                nextClearBit = super.nextClearBit(fromIndex);
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return nextClearBit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int previousSetBit(int fromIndex) {
-        long stamp = rwLock.tryOptimisticRead();
-        int previousSetBit = super.previousSetBit(fromIndex);
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                previousSetBit = super.previousSetBit(fromIndex);
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return previousSetBit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int previousClearBit(int fromIndex) {
-        long stamp = rwLock.tryOptimisticRead();
-        int previousClearBit = super.previousClearBit(fromIndex);
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                previousClearBit = super.previousClearBit(fromIndex);
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return previousClearBit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        long stamp = rwLock.tryOptimisticRead();
-        boolean isEmpty = super.isEmpty();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                isEmpty = super.isEmpty();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return isEmpty;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int cardinality() {
-        long stamp = rwLock.tryOptimisticRead();
-        int cardinality = super.cardinality();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                cardinality = super.cardinality();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return cardinality;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        long stamp = rwLock.tryOptimisticRead();
-        int size = super.size();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                size = super.size();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] toByteArray() {
-        long stamp = rwLock.tryOptimisticRead();
-        byte[] byteArray = super.toByteArray();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                byteArray = super.toByteArray();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return byteArray;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long[] toLongArray() {
-        long stamp = rwLock.tryOptimisticRead();
-        long[] longArray = super.toLongArray();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                longArray = super.toLongArray();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return longArray;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flip(int bitIndex) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.flip(bitIndex);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flip(int fromIndex, int toIndex) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.flip(fromIndex, toIndex);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void set(int bitIndex, boolean value) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.set(bitIndex, value);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void set(int fromIndex, int toIndex, boolean value) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.set(fromIndex, toIndex, value);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BitSet get(int fromIndex, int toIndex) {
-        long stamp = rwLock.tryOptimisticRead();
-        BitSet bitSet = super.get(fromIndex, toIndex);
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                bitSet = super.get(fromIndex, toIndex);
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return bitSet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Thread-safe version of {@code length()}.
-     * StampedLock is not reentrant and that's why the length() method is not overridden. Overriding length() method
-     * would require to use a reentrant lock which would be less performant.
-     *
-     * @return length of the bit set
-     */
     public int safeLength() {
-        long stamp = rwLock.tryOptimisticRead();
-        int length = super.length();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                length = super.length();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return length;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean intersects(BitSet set) {
-        long stamp = rwLock.writeLock();
-        try {
-            return super.intersects(set);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void and(BitSet set) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.and(set);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void or(BitSet set) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.or(set);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void xor(BitSet set) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.xor(set);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void andNot(BitSet set) {
-        long stamp = rwLock.writeLock();
-        try {
-            super.andNot(set);
-        } finally {
-            rwLock.unlockWrite(stamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the clone of the internal wrapped {@code BitSet}.
-     * This won't be a clone of the {@code ConcurrentBitSet} object.
-     *
-     * @return a clone of the internal wrapped {@code BitSet}
-     */
     @Override
     public Object clone() {
-        long stamp = rwLock.tryOptimisticRead();
-        BitSet clonedBitSet = (BitSet) super.clone();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                clonedBitSet = (BitSet) super.clone();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return clonedBitSet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        long stamp = rwLock.tryOptimisticRead();
-        String str = super.toString();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                str = super.toString();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return str;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This operation is not supported on {@code ConcurrentBitSet}.
-     */
     @Override
     public IntStream stream() {
-        throw new UnsupportedOperationException("stream is not supported");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean equals(final Object o) {
-        if (o == this) {
-            return true;
-        }
-        if (!(o instanceof ConcurrentBitSet)) {
-            return false;
-        }
-        long stamp = rwLock.tryOptimisticRead();
-        boolean isEqual = super.equals(o);
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                isEqual = super.equals(o);
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return isEqual;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int hashCode() {
-        long stamp = rwLock.tryOptimisticRead();
-        int hashCode = super.hashCode();
-        if (!rwLock.validate(stamp)) {
-            // Fallback to read lock
-            stamp = rwLock.readLock();
-            try {
-                hashCode = super.hashCode();
-            } finally {
-                rwLock.unlockRead(stamp);
-            }
-        }
-        return hashCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

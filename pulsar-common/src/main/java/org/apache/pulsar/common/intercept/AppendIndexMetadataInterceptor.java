@@ -21,7 +21,8 @@ package org.apache.pulsar.common.intercept;
 import java.util.concurrent.atomic.AtomicLong;
 import org.apache.pulsar.common.api.proto.BrokerEntryMetadata;
 
-public class AppendIndexMetadataInterceptor implements BrokerEntryMetadataInterceptor{
+public class AppendIndexMetadataInterceptor implements BrokerEntryMetadataInterceptor {
+
     private final AtomicLong indexGenerator;
 
     public AppendIndexMetadataInterceptor() {
@@ -29,29 +30,24 @@ public class AppendIndexMetadataInterceptor implements BrokerEntryMetadataInterc
     }
 
     public void recoveryIndexGenerator(long index) {
-        if (indexGenerator.get() < index) {
-            indexGenerator.set(index);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BrokerEntryMetadata intercept(BrokerEntryMetadata brokerMetadata) {
-        // do nothing, just return brokerMetadata
-        return brokerMetadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public BrokerEntryMetadata interceptWithNumberOfMessages(
-            BrokerEntryMetadata brokerMetadata,
-            int numberOfMessages) {
-        return brokerMetadata.setIndex(indexGenerator.addAndGet(numberOfMessages));
+    public BrokerEntryMetadata interceptWithNumberOfMessages(BrokerEntryMetadata brokerMetadata, int numberOfMessages) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getIndex() {
-        return indexGenerator.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void decreaseWithNumberOfMessages(int numberOfMessages) {
-        indexGenerator.addAndGet(-numberOfMessages);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,44 +30,45 @@ import lombok.ToString;
 @EqualsAndHashCode
 @ToString
 public class ImpactedConsumersResult {
+
     public interface UpdatedHashRangesProcessor {
+
         void process(Consumer consumer, UpdatedHashRanges updatedHashRanges, OperationType operationType);
     }
 
     private final Map<Consumer, UpdatedHashRanges> removedHashRanges;
+
     private final Map<Consumer, UpdatedHashRanges> addedHashRanges;
 
-    private ImpactedConsumersResult(Map<Consumer, UpdatedHashRanges> removedHashRanges,
-                                    Map<Consumer, UpdatedHashRanges> addedHashRanges) {
+    private ImpactedConsumersResult(Map<Consumer, UpdatedHashRanges> removedHashRanges, Map<Consumer, UpdatedHashRanges> addedHashRanges) {
         this.removedHashRanges = removedHashRanges;
         this.addedHashRanges = addedHashRanges;
     }
 
-    public static ImpactedConsumersResult of(Map<Consumer, UpdatedHashRanges> removedHashRanges,
-                                             Map<Consumer, UpdatedHashRanges> addedHashRanges) {
-        return new ImpactedConsumersResult(removedHashRanges, addedHashRanges);
+    public static ImpactedConsumersResult of(Map<Consumer, UpdatedHashRanges> removedHashRanges, Map<Consumer, UpdatedHashRanges> addedHashRanges) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void processUpdatedHashRanges(UpdatedHashRangesProcessor processor) {
-        removedHashRanges.forEach((c, r) -> processor.process(c, r, OperationType.REMOVE));
-        addedHashRanges.forEach((c, r) -> processor.process(c, r, OperationType.ADD));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEmpty() {
-        return removedHashRanges.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     Map<Consumer, UpdatedHashRanges> getRemovedHashRanges() {
-        return removedHashRanges;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     Map<Consumer, UpdatedHashRanges> getAddedHashRanges() {
-        return addedHashRanges;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public enum OperationType {
+
         ADD, REMOVE
     }
 }

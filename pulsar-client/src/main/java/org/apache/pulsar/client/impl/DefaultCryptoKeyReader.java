@@ -37,13 +37,15 @@ public class DefaultCryptoKeyReader implements CryptoKeyReader {
     private static final String APPLICATION_X_PEM_FILE = "application/x-pem-file";
 
     private String defaultPublicKey;
+
     private String defaultPrivateKey;
 
     private Map<String, String> publicKeys;
+
     private Map<String, String> privateKeys;
 
     public static DefaultCryptoKeyReaderBuilder builder() {
-        return new DefaultCryptoKeyReaderBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     DefaultCryptoKeyReader(DefaultCryptoKeyReaderConfigurationData conf) {
@@ -55,38 +57,12 @@ public class DefaultCryptoKeyReader implements CryptoKeyReader {
 
     @Override
     public EncryptionKeyInfo getPublicKey(String keyName, Map<String, String> metadata) {
-        EncryptionKeyInfo keyInfo = new EncryptionKeyInfo();
-        String publicKey = publicKeys.getOrDefault(keyName, defaultPublicKey);
-
-        if (publicKey == null) {
-            LOG.warn("Public key named {} is not set", keyName);
-        } else {
-            try {
-                keyInfo.setKey(loadKey(publicKey));
-            } catch (Exception e) {
-                LOG.error("Failed to load public key named {}", keyName, e);
-            }
-        }
-
-        return keyInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EncryptionKeyInfo getPrivateKey(String keyName, Map<String, String> metadata) {
-        EncryptionKeyInfo keyInfo = new EncryptionKeyInfo();
-        String privateKey = privateKeys.getOrDefault(keyName, defaultPrivateKey);
-
-        if (privateKey == null) {
-            LOG.warn("Private key named {} is not set", keyName);
-        } else {
-            try {
-                keyInfo.setKey(loadKey(privateKey));
-            } catch (Exception e) {
-                LOG.error("Failed to load private key named {}", keyName, e);
-            }
-        }
-
-        return keyInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private byte[] loadKey(String keyUrl) throws IOException, IllegalAccessException, InstantiationException {
@@ -95,8 +71,7 @@ public class DefaultCryptoKeyReader implements CryptoKeyReader {
             try {
                 String protocol = urlConnection.getURL().getProtocol();
                 if ("data".equals(protocol) && !APPLICATION_X_PEM_FILE.equals(urlConnection.getContentType())) {
-                    throw new IllegalArgumentException(
-                            "Unsupported media type or encoding format: " + urlConnection.getContentType());
+                    throw new IllegalArgumentException("Unsupported media type or encoding format: " + urlConnection.getContentType());
                 }
                 return IOUtils.toByteArray(urlConnection);
             } finally {
@@ -106,5 +81,4 @@ public class DefaultCryptoKeyReader implements CryptoKeyReader {
             throw new IllegalArgumentException("Invalid key format");
         }
     }
-
 }

@@ -28,14 +28,11 @@ public class AppendBrokerTimestampMetadataInterceptor implements BrokerEntryMeta
 
     @Override
     public BrokerEntryMetadata intercept(BrokerEntryMetadata brokerMetadata) {
-        return brokerMetadata.setBrokerTimestamp(System.currentTimeMillis());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public BrokerEntryMetadata interceptWithNumberOfMessages(
-            BrokerEntryMetadata brokerMetadata,
-            int numberOfMessages) {
-        // do nothing, just return brokerMetadata
-        return brokerMetadata;
+    public BrokerEntryMetadata interceptWithNumberOfMessages(BrokerEntryMetadata brokerMetadata, int numberOfMessages) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

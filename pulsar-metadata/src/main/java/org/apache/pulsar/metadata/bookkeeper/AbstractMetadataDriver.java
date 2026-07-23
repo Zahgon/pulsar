@@ -41,93 +41,45 @@ public abstract class AbstractMetadataDriver implements Closeable {
     public static final String METADATA_STORE_SCHEME = "metadata-store";
 
     public static final String METADATA_STORE_INSTANCE = "metadata-store-instance";
+
     public static final long BLOCKING_CALL_TIMEOUT = TimeUnit.SECONDS.toMillis(30);
 
     protected MetadataStoreExtended store;
+
     private boolean storeInstanceIsOwned;
 
     protected RegistrationClient registrationClient;
+
     protected RegistrationManager registrationManager;
+
     protected LedgerManagerFactory ledgerManagerFactory;
+
     protected LayoutManager layoutManager;
+
     protected AbstractConfiguration conf;
+
     protected String ledgersRootPath;
 
     protected void initialize(AbstractConfiguration conf) throws MetadataException {
-        this.conf = conf;
-        this.ledgersRootPath = resolveLedgersRootPath();
-        createMetadataStore();
-        this.registrationClient = new PulsarRegistrationClient(store, ledgersRootPath);
-        createRegistrationManager();
-        this.layoutManager = new PulsarLayoutManager(store, ledgersRootPath);
-        this.ledgerManagerFactory = new PulsarLedgerManagerFactory();
-
-        try {
-            ledgerManagerFactory.initialize(conf, layoutManager, LegacyHierarchicalLedgerManagerFactory.CUR_VERSION);
-        } catch (IOException e) {
-            throw new MetadataException(Code.METADATA_SERVICE_ERROR, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RegistrationManager createRegistrationManager() {
-        if (registrationManager == null) {
-            registrationManager = new PulsarRegistrationManager(store, ledgersRootPath, conf);
-        }
-        return registrationManager;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
     @Override
     public void close() {
-        if (registrationClient != null) {
-            registrationClient.close();
-        }
-
-        if (registrationManager != null) {
-            registrationManager.close();
-        }
-
-        if (ledgerManagerFactory != null) {
-            ledgerManagerFactory.close();
-        }
-
-        if (store != null && storeInstanceIsOwned) {
-            store.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void createMetadataStore() throws MetadataException {
-        Object instance = conf.getProperty(METADATA_STORE_INSTANCE);
-        if (instance != null) {
-            // We have been passed a metadata store instance, so we're going to use that instead of creating a new
-            // instance
-            this.store = (MetadataStoreExtended) instance;
-            this.storeInstanceIsOwned = false;
-        } else {
-
-            String url;
-            try {
-                url = conf.getMetadataServiceUri()
-                        .replaceFirst(METADATA_STORE_SCHEME + ":", "")
-                        .replace(";", ",");
-            } catch (Exception e) {
-                throw new MetadataException(Code.METADATA_SERVICE_ERROR, e);
-            }
-            try {
-                this.store = MetadataStoreExtended.create(url,
-                        MetadataStoreConfig.builder()
-                                .sessionTimeoutMillis(conf.getZkTimeout())
-                                .metadataStoreName(MetadataStoreConfig.METADATA_STORE)
-                                .build());
-                this.storeInstanceIsOwned = true;
-            } catch (MetadataStoreException e) {
-                throw new MetadataException(Code.METADATA_SERVICE_ERROR, e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getScheme() {
-        return METADATA_STORE_SCHEME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("deprecation")

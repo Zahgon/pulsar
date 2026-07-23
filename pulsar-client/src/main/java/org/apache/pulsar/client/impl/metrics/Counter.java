@@ -29,32 +29,27 @@ import io.opentelemetry.api.metrics.Meter;
 public class Counter {
 
     private final LongCounter counter;
+
     private final Attributes attributes;
 
     Counter(Meter meter, String name, Unit unit, String description, String topic, Attributes attributes) {
-        LongCounterBuilder builder = meter.counterBuilder(name)
-                .setDescription(description)
-                .setUnit(unit.toString());
-
+        LongCounterBuilder builder = meter.counterBuilder(name).setDescription(description).setUnit(unit.toString());
         if (topic != null) {
             if (builder instanceof ExtendedLongCounterBuilder) {
                 ExtendedLongCounterBuilder eb = (ExtendedLongCounterBuilder) builder;
                 eb.setAttributesAdvice(getDefaultAggregationLabels(attributes));
             }
-
             attributes = getTopicAttributes(topic, attributes);
         }
-
         this.counter = builder.build();
         this.attributes = attributes;
     }
 
     public void increment() {
-        add(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void add(int delta) {
-        counter.add(delta, attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

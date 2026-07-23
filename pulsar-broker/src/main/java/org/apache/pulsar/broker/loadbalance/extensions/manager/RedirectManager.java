@@ -40,10 +40,10 @@ import org.apache.pulsar.policies.data.loadbalancer.ServiceLookupData;
 
 @Slf4j
 public class RedirectManager {
+
     private final PulsarService pulsar;
 
     private final LockManager<BrokerLookupData> brokerLookupDataLockManager;
-
 
     public RedirectManager(PulsarService pulsar) {
         this.pulsar = pulsar;
@@ -57,69 +57,10 @@ public class RedirectManager {
     }
 
     public CompletableFuture<Map<String, BrokerLookupData>> getAvailableBrokerLookupDataAsync() {
-        return brokerLookupDataLockManager.listLocks(LOADBALANCE_BROKERS_ROOT).thenCompose(availableBrokers -> {
-            Map<String, BrokerLookupData> map = new ConcurrentHashMap<>();
-            List<CompletableFuture<Void>> futures = new ArrayList<>();
-            for (String brokerId : availableBrokers) {
-                futures.add(this.brokerLookupDataLockManager.readLock(
-                        String.format("%s/%s", LOADBALANCE_BROKERS_ROOT, brokerId)).thenAccept(lookupDataOpt -> {
-                    if (lookupDataOpt.isPresent()) {
-                        map.put(brokerId, lookupDataOpt.get());
-                    } else {
-                        log.warn("Got an empty lookup data, brokerId: {}", brokerId);
-                    }
-                }));
-            }
-
-            return FutureUtil.waitForAll(futures).thenApply(__ -> map);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Optional<LookupResult>> findRedirectLookupResultAsync() {
-        String currentLMClassName = pulsar.getConfiguration().getLoadManagerClassName();
-        boolean debug = ExtensibleLoadManagerImpl.debug(pulsar.getConfiguration(), log);
-        return getAvailableBrokerLookupDataAsync().thenApply(lookupDataMap -> {
-            if (lookupDataMap.isEmpty()) {
-                String errorMsg = "No available broker found.";
-                log.warn(errorMsg);
-                throw new IllegalStateException(errorMsg);
-            }
-            AtomicReference<ServiceLookupData> latestServiceLookupData = new AtomicReference<>();
-            AtomicLong lastStartTimestamp = new AtomicLong(0L);
-            lookupDataMap.forEach((key, value) -> {
-                if (lastStartTimestamp.get() <= value.getStartTimestamp()) {
-                    lastStartTimestamp.set(value.getStartTimestamp());
-                    latestServiceLookupData.set(value);
-                }
-            });
-            if (latestServiceLookupData.get() == null) {
-                String errorMsg = "No latest service lookup data found.";
-                log.warn(errorMsg);
-                throw new IllegalStateException(errorMsg);
-            }
-
-            if (Objects.equals(latestServiceLookupData.get().getLoadManagerClassName(), currentLMClassName)) {
-                if (debug) {
-                    log.info("No need to redirect, current load manager class name: {}",
-                            currentLMClassName);
-                }
-                return Optional.empty();
-            }
-            var serviceLookupDataObj = latestServiceLookupData.get();
-            var candidateBrokers = new ArrayList<ServiceLookupData>();
-            lookupDataMap.forEach((key, value) -> {
-                if (Objects.equals(value.getLoadManagerClassName(), serviceLookupDataObj.getLoadManagerClassName())) {
-                    candidateBrokers.add(value);
-                }
-            });
-            var selectedBroker = candidateBrokers.get((int) (Math.random() * candidateBrokers.size()));
-
-            return Optional.of(new LookupResult(selectedBroker.getWebServiceUrl(),
-                    selectedBroker.getWebServiceUrlTls(),
-                    selectedBroker.getPulsarServiceUrl(),
-                    selectedBroker.getPulsarServiceUrlTls(),
-                    true));
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

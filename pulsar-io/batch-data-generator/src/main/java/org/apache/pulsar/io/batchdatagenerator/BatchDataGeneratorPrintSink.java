@@ -29,17 +29,16 @@ public class BatchDataGeneratorPrintSink implements Sink<Person> {
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<Person> record) {
-        log.info("RECV: {}", record.getValue());
-        record.ack();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -33,19 +33,27 @@ import software.amazon.awssdk.utils.StringUtils;
  *  This is a direct adaptation of the kinesis record for kcl v1,
  *  with a little branching added for dynamo-specific logic.
  */
-
 @Getter
 public class StreamsRecord implements Record<byte[]> {
+
     public static final String ARRIVAL_TIMESTAMP = "ARRIVAL_TIMESTAMP";
+
     public static final String ENCRYPTION_TYPE = "ENCRYPTION_TYPE";
+
     public static final String PARTITION_KEY = "PARTITION_KEY";
+
     public static final String SEQUENCE_NUMBER = "SEQUENCE_NUMBER";
+
     public static final String EVENT_NAME = "EVENT_NAME";
 
     private static final CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder();
+
     private final Optional<String> key;
+
     private final byte[] value;
-    private final Map<String, String> properties = new HashMap<> ();
+
+    private final Map<String, String> properties = new HashMap<>();
+
     public StreamsRecord(com.amazonaws.services.kinesis.model.Record record) {
         if (record instanceof RecordAdapter) {
             com.amazonaws.services.dynamodbv2.model.Record dynamoRecord = ((RecordAdapter) record).getInternalObject();
@@ -59,13 +67,12 @@ public class StreamsRecord implements Record<byte[]> {
             setProperty(PARTITION_KEY, record.getPartitionKey());
             setProperty(SEQUENCE_NUMBER, record.getSequenceNumber());
         }
-
         if (StringUtils.isBlank(record.getEncryptionType())) {
             String s = null;
             try {
                 s = decoder.decode(record.getData()).toString();
             } catch (CharacterCodingException e) {
-               // Ignore
+                // Ignore
             }
             this.value = (s != null) ? s.getBytes() : null;
         } else {
@@ -75,6 +82,6 @@ public class StreamsRecord implements Record<byte[]> {
     }
 
     public void setProperty(String key, String value) {
-        properties.put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -25,9 +25,10 @@ import org.apache.pulsar.common.policies.data.TopicType;
 public class TopicExistsInfo {
 
     private static final Recycler<TopicExistsInfo> RECYCLER = new Recycler<>() {
+
         @Override
         protected TopicExistsInfo newObject(Handle<TopicExistsInfo> handle) {
-            return new TopicExistsInfo(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -35,25 +36,23 @@ public class TopicExistsInfo {
 
     private static TopicExistsInfo notExists = new TopicExistsInfo(false, 0);
 
-    public static TopicExistsInfo newPartitionedTopicExists(Integer partitions){
-        TopicExistsInfo info = RECYCLER.get();
-        info.exists = true;
-        info.partitions = partitions.intValue();
-        return info;
+    public static TopicExistsInfo newPartitionedTopicExists(Integer partitions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static TopicExistsInfo newNonPartitionedTopicExists(){
-        return nonPartitionedExists;
+    public static TopicExistsInfo newNonPartitionedTopicExists() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static TopicExistsInfo newTopicNotExists(){
-        return notExists;
+    public static TopicExistsInfo newTopicNotExists() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final Recycler.Handle<TopicExistsInfo> handle;
 
     @Getter
     private int partitions;
+
     @Getter
     private boolean exists;
 
@@ -68,15 +67,10 @@ public class TopicExistsInfo {
     }
 
     public void recycle() {
-        if (this == notExists || this == nonPartitionedExists || this.handle == null) {
-            return;
-        }
-        this.exists = false;
-        this.partitions = 0;
-        this.handle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TopicType getTopicType() {
-        return this.partitions > 0 ? TopicType.PARTITIONED : TopicType.NON_PARTITIONED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

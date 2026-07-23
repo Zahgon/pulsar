@@ -31,16 +31,23 @@ import org.slf4j.LoggerFactory;
 public class JvmG1GCMetricsLogger implements JvmGCMetricsLogger {
 
     private volatile long accumulatedYoungGcCount = 0;
+
     private volatile long currentYoungGcCount = 0;
+
     private volatile long accumulatedYoungGcTime = 0;
+
     private volatile long currentYoungGcTime = 0;
 
     private volatile long accumulatedOldGcCount = 0;
+
     private volatile long currentOldGcCount = 0;
+
     private volatile long accumulatedOldGcTime = 0;
+
     private volatile long currentOldGcTime = 0;
 
     private static ObjectName youngGenName = null;
+
     private static ObjectName oldGenName = null;
 
     static {
@@ -54,38 +61,12 @@ public class JvmG1GCMetricsLogger implements JvmGCMetricsLogger {
 
     @Override
     public void logMetrics(Metrics metrics) {
-        metrics.put("jvm_gc_young_pause", currentYoungGcTime);
-        metrics.put("jvm_gc_young_count", currentYoungGcCount);
-        metrics.put("jvm_gc_old_pause", currentOldGcTime);
-        metrics.put("jvm_gc_old_count", currentOldGcCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void refresh() {
-        MBeanServer s = ManagementFactory.getPlatformMBeanServer();
-
-        try {
-            long newValueYoungGcCount = (Long) s.getAttribute(youngGenName, "CollectionCount");
-            long newValueYoungGcTime = (Long) s.getAttribute(youngGenName, "CollectionTime");
-
-            currentYoungGcCount = newValueYoungGcCount - accumulatedYoungGcCount;
-            currentYoungGcTime = newValueYoungGcTime - accumulatedYoungGcTime;
-
-            accumulatedYoungGcCount = newValueYoungGcCount;
-            accumulatedYoungGcTime = newValueYoungGcTime;
-
-            long newValueOldGcCount = (Long) s.getAttribute(oldGenName, "CollectionCount");
-            long newValueOldGcTime = (Long) s.getAttribute(oldGenName, "CollectionTime");
-
-            currentOldGcCount = newValueOldGcCount - accumulatedOldGcCount;
-            currentOldGcTime = newValueOldGcTime - accumulatedOldGcTime;
-
-            accumulatedOldGcCount = newValueOldGcCount;
-            accumulatedOldGcTime = newValueOldGcTime;
-        } catch (Exception e) {
-            log.error("Failed to collect GC stats: {}", e.getMessage());
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(JvmG1GCMetricsLogger.class);

@@ -25,24 +25,9 @@ import java.io.IOException;
  * The provider provides a generic method to get a storage provider.
  */
 public interface PackagesStorageProvider {
-    /**
-     * Construct a provider from the provided class.
-     *
-     * @param providerClassName the provider class name
-     * @return an instance of package storage provider
-     * @throws IOException
-     */
+
     static PackagesStorageProvider newProvider(String providerClassName) throws IOException {
-        Class<?> providerClass;
-        try {
-            providerClass = Class.forName(providerClassName);
-            Object obj = providerClass.getDeclaredConstructor().newInstance();
-            checkArgument(obj instanceof PackagesStorageProvider,
-                "The package storage provider has to be an instance of " + PackagesStorageProvider.class.getName());
-            return (PackagesStorageProvider) obj;
-        } catch (Exception e) {
-            throw new IOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

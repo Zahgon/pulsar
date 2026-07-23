@@ -45,21 +45,30 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class PulsarStats implements Closeable {
+
     private static final Logger log = LoggerFactory.getLogger(PulsarStats.class);
 
     private volatile ByteBuf topicStatsBuf;
+
     private volatile ByteBuf tempTopicStatsBuf;
 
     @Getter
     private BrokerStats brokerStats;
+
     private NamespaceStats nsStats;
 
     private final ClusterReplicationMetrics clusterReplicationMetrics;
+
     private Map<String, NamespaceBundleStats> bundleStats;
+
     private List<Metrics> tempMetricsCollection;
+
     private List<Metrics> metricsCollection;
+
     private List<NonPersistentTopic> tempNonPersistentTopics;
+
     private final BrokerOperabilityMetrics brokerOperabilityMetrics;
+
     private final boolean exposePublisherStats;
 
     private final ReentrantReadWriteLock bufferLock = new ReentrantReadWriteLock();
@@ -70,219 +79,76 @@ public class PulsarStats implements Closeable {
     public PulsarStats(PulsarService pulsar) {
         this.topicStatsBuf = Unpooled.buffer(16 * 1024);
         this.tempTopicStatsBuf = Unpooled.buffer(16 * 1024);
-
         this.nsStats = new NamespaceStats(pulsar.getConfig().getStatsUpdateFrequencyInSecs());
         this.brokerStats = new BrokerStats(pulsar.getConfig().getStatsUpdateFrequencyInSecs());
-        this.clusterReplicationMetrics = new ClusterReplicationMetrics(pulsar.getConfiguration().getClusterName(),
-                pulsar.getConfiguration().isReplicationMetricsEnabled());
+        this.clusterReplicationMetrics = new ClusterReplicationMetrics(pulsar.getConfiguration().getClusterName(), pulsar.getConfiguration().isReplicationMetricsEnabled());
         this.bundleStats = new ConcurrentHashMap<>();
         this.tempMetricsCollection = new ArrayList<>();
         this.metricsCollection = new ArrayList<>();
         this.brokerOperabilityMetrics = new BrokerOperabilityMetrics(pulsar);
         this.tempNonPersistentTopics = new ArrayList<>();
-
         this.exposePublisherStats = pulsar.getConfiguration().isExposePublisherStats();
         this.updatedAt = 0;
-
     }
 
     @Override
     public void close() {
-        bufferLock.writeLock().lock();
-        try {
-            ReferenceCountUtil.safeRelease(topicStatsBuf);
-            ReferenceCountUtil.safeRelease(tempTopicStatsBuf);
-        } finally {
-            bufferLock.writeLock().unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ClusterReplicationMetrics getClusterReplicationMetrics() {
-        return clusterReplicationMetrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void updateStats(Map<String, Map<String, Map<String, Topic>>> topicsMap) {
-
-        StatsOutputStream topicStatsStream = new StatsOutputStream(tempTopicStatsBuf);
-
-        try {
-            tempMetricsCollection.clear();
-            bundleStats.clear();
-            brokerOperabilityMetrics.reset();
-            brokerStats.reset();
-
-            // Json begin
-            topicStatsStream.startObject();
-
-            topicsMap.forEach((namespaceName, bundles) -> {
-                if (bundles.isEmpty()) {
-                    return;
-                }
-
-                try {
-                    topicStatsStream.startObject(namespaceName);
-
-                    nsStats.reset();
-
-                    bundles.forEach((bundle, topics) -> {
-                        NamespaceBundleStats currentBundleStats = bundleStats.computeIfAbsent(bundle,
-                                k -> new NamespaceBundleStats());
-                        currentBundleStats.reset();
-                        currentBundleStats.topics = topics.size();
-                        brokerStats.topics += topics.size();
-
-                        topicStatsStream.startObject(NamespaceBundle.getBundleRange(bundle));
-
-                        tempNonPersistentTopics.clear();
-                        // start persistent topic
-                        topicStatsStream.startObject("persistent");
-                        topics.forEach((name, topic) -> {
-                            if (topic instanceof PersistentTopic) {
-                                try {
-                                    topic.updateRates(nsStats, currentBundleStats, topicStatsStream,
-                                            clusterReplicationMetrics, namespaceName, exposePublisherStats);
-                                } catch (Exception e) {
-                                    log.error("Failed to generate topic stats for topic {}: {}",
-                                            name, e.getMessage(), e);
-                                }
-                                // this task: helps to activate inactive-backlog-cursors which have caught up and
-                                // connected, also deactivate active-backlog-cursors which has backlog
-                                topic.checkBackloggedCursors();
-                                topic.checkCursorsToCacheEntries();
-                                // check if topic is inactive and require ledger rollover
-                                ((PersistentTopic) topic).checkInactiveLedgers();
-                            } else if (topic instanceof NonPersistentTopic) {
-                                tempNonPersistentTopics.add((NonPersistentTopic) topic);
-                            } else {
-                                log.warn("Unsupported type of topic {}", topic.getClass().getName());
-                            }
-                        });
-                        // end persistent topics section
-                        topicStatsStream.endObject();
-
-                        if (!tempNonPersistentTopics.isEmpty()) {
-                            // start non-persistent topic
-                            topicStatsStream.startObject("non-persistent");
-                            tempNonPersistentTopics.forEach(topic -> {
-                                try {
-                                    topic.updateRates(nsStats, currentBundleStats, topicStatsStream,
-                                            clusterReplicationMetrics, namespaceName, exposePublisherStats);
-                                } catch (Exception e) {
-                                    log.error("Failed to generate topic stats for topic {}: {}",
-                                            topic.getName(), e.getMessage(), e);
-                                }
-                            });
-                            // end non-persistent topics section
-                            topicStatsStream.endObject();
-                        }
-
-                        // end namespace-bundle section
-                        topicStatsStream.endObject();
-                    });
-
-                    brokerStats.bundleCount += bundles.size();
-                    brokerStats.producerCount += nsStats.producerCount;
-                    brokerStats.replicatorCount += nsStats.replicatorCount;
-                    brokerStats.subsCount += nsStats.subsCount;
-                    brokerStats.consumerCount += nsStats.consumerCount;
-                    brokerStats.msgBacklog += nsStats.msgBacklog;
-                    brokerStats.msgRateIn += nsStats.msgRateIn;
-                    brokerStats.msgRateOut += nsStats.msgRateOut;
-                    brokerStats.msgThroughputIn += nsStats.msgThroughputIn;
-                    brokerStats.msgThroughputOut += nsStats.msgThroughputOut;
-                    NamespaceStats.add(nsStats.addLatencyBucket, brokerStats.addLatencyBucket);
-
-                    topicStatsStream.endObject();
-                    // Update metricsCollection with namespace stats
-                    tempMetricsCollection.add(nsStats.add(namespaceName));
-                } catch (Exception e) {
-                    log.error("Failed to generate namespace stats for namespace {}: {}", namespaceName, e.getMessage(),
-                            e);
-                }
-            });
-            if (clusterReplicationMetrics.isMetricsEnabled()) {
-                tempMetricsCollection.addAll(clusterReplicationMetrics.get());
-                clusterReplicationMetrics.reset();
-            }
-            tempMetricsCollection.addAll(brokerOperabilityMetrics.getMetrics());
-
-            // json end
-            topicStatsStream.endObject();
-        } catch (Exception e) {
-            log.error("Unable to update topic stats", e);
-        }
-
-        // swap metricsCollection and tempMetricsCollection
-        List<Metrics> tempRefMetrics = metricsCollection;
-        metricsCollection = tempMetricsCollection;
-        tempMetricsCollection = tempRefMetrics;
-
-        bufferLock.writeLock().lock();
-        try {
-            ByteBuf tmp = topicStatsBuf;
-            topicStatsBuf = tempTopicStatsBuf;
-            tempTopicStatsBuf = tmp;
-            tempTopicStatsBuf.clear();
-        } finally {
-            bufferLock.writeLock().unlock();
-        }
-        updatedAt = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized NamespaceBundleStats invalidBundleStats(String bundleName) {
-        return bundleStats.remove(bundleName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void getDimensionMetrics(Consumer<ByteBuf> consumer) {
-        bufferLock.readLock().lock();
-        try {
-            consumer.accept(topicStatsBuf);
-        } finally {
-            bufferLock.readLock().unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Metrics> getTopicMetrics() {
-        return metricsCollection;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BrokerOperabilityMetrics getBrokerOperabilityMetrics() {
-        return brokerOperabilityMetrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized Map<String, NamespaceBundleStats> getBundleStats() {
-        return bundleStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordTopicLoadTimeValue(String topic, long topicLoadLatencyMs) {
-        try {
-            brokerOperabilityMetrics.recordTopicLoadTimeValue(topicLoadLatencyMs);
-        } catch (Exception ex) {
-            log.warn("Exception while recording topic load time for topic {}, {}", topic, ex.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordTopicLoadFailed() {
-        brokerOperabilityMetrics.recordTopicLoadFailed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordConnectionCreate() {
-        brokerOperabilityMetrics.recordConnectionCreate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordConnectionClose() {
-        brokerOperabilityMetrics.recordConnectionClose();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordConnectionCreateSuccess() {
-        brokerOperabilityMetrics.recordConnectionCreateSuccess();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordConnectionCreateFail() {
-        brokerOperabilityMetrics.recordConnectionCreateFail();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordPublishLatency(long latency, TimeUnit unit) {
-        brokerOperabilityMetrics.recordPublishLatency(latency, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

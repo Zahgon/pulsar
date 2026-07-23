@@ -50,10 +50,10 @@ import org.glassfish.jersey.media.multipart.FormDataMultiPart;
 public class SourcesImpl extends ComponentResource implements Sources, Source {
 
     private final WebTarget source;
+
     private final AsyncHttpRequestExecutor asyncHttpRequestExecutor;
 
-    public SourcesImpl(WebTarget web, Authentication auth, AsyncHttpRequestExecutor asyncHttpRequestExecutor,
-                       long requestTimeoutMs) {
+    public SourcesImpl(WebTarget web, Authentication auth, AsyncHttpRequestExecutor asyncHttpRequestExecutor, long requestTimeoutMs) {
         super(auth, requestTimeoutMs);
         this.source = web.path("/admin/v3/source");
         this.asyncHttpRequestExecutor = asyncHttpRequestExecutor;
@@ -61,317 +61,191 @@ public class SourcesImpl extends ComponentResource implements Sources, Source {
 
     @Override
     public List<String> listSources(String tenant, String namespace) throws PulsarAdminException {
-        return sync(() -> listSourcesAsync(tenant, namespace));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> listSourcesAsync(String tenant, String namespace) {
-        WebTarget path = source.path(tenant).path(namespace);
-        return asyncGetRequest(path, new GenericType<List<String>>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SourceConfig getSource(String tenant, String namespace, String sourceName) throws PulsarAdminException {
-        return sync(() -> getSourceAsync(tenant, namespace, sourceName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SourceConfig> getSourceAsync(String tenant, String namespace, String sourceName) {
-        WebTarget path = source.path(tenant).path(namespace).path(sourceName);
-        return asyncGetRequest(path, SourceConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public SourceStatus getSourceStatus(
-            String tenant, String namespace, String sourceName) throws PulsarAdminException {
-        return sync(() -> getSourceStatusAsync(tenant, namespace, sourceName));
+    public SourceStatus getSourceStatus(String tenant, String namespace, String sourceName) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SourceStatus> getSourceStatusAsync(String tenant, String namespace, String sourceName) {
-        WebTarget path = source.path(tenant).path(namespace).path(sourceName).path("status");
-        return asyncGetRequest(path, SourceStatus.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public SourceStatus.SourceInstanceStatus.SourceInstanceStatusData getSourceStatus(
-            String tenant, String namespace, String sourceName, int id) throws PulsarAdminException {
-        return sync(() -> getSourceStatusAsync(tenant, namespace, sourceName, id));
+    public SourceStatus.SourceInstanceStatus.SourceInstanceStatusData getSourceStatus(String tenant, String namespace, String sourceName, int id) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<SourceStatus.SourceInstanceStatus.SourceInstanceStatusData> getSourceStatusAsync(
-            String tenant, String namespace, String sourceName, int id) {
-        WebTarget path = source.path(tenant).path(namespace).path(sourceName).path(Integer.toString(id)).path("status");
-        return asyncGetRequest(path, SourceStatus.SourceInstanceStatus.SourceInstanceStatusData.class);
+    public CompletableFuture<SourceStatus.SourceInstanceStatus.SourceInstanceStatusData> getSourceStatusAsync(String tenant, String namespace, String sourceName, int id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createSource(SourceConfig sourceConfig, String fileName) throws PulsarAdminException {
-        sync(() -> createSourceAsync(sourceConfig, fileName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createSourceAsync(SourceConfig sourceConfig, String fileName) {
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            RequestBuilder builder =
-                    post(source.path(sourceConfig.getTenant())
-                            .path(sourceConfig.getNamespace()).path(sourceConfig.getName()).getUri().toASCIIString())
-                    .addBodyPart(new StringPart("sourceConfig", objectWriter()
-                            .writeValueAsString(sourceConfig), MediaType.APPLICATION_JSON));
-
-            if (fileName != null && !fileName.startsWith("builtin://")) {
-                // If the function code is built in, we don't need to submit here
-                builder.addBodyPart(new FilePart("data", new File(fileName), MediaType.APPLICATION_OCTET_STREAM));
-            }
-            asyncHttpRequestExecutor.executeRequest(addAuthHeaders(source, builder).build())
-                    .toCompletableFuture()
-                    .thenAccept(response -> {
-                        if (response.getStatusCode() < 200 || response.getStatusCode() >= 300) {
-                            future.completeExceptionally(
-                                    getApiException(Response
-                                            .status(response.getStatusCode())
-                                            .entity(response.getResponseBody()).build()));
-                        } else {
-                            future.complete(null);
-                        }
-                    })
-                    .exceptionally(throwable -> {
-                        future.completeExceptionally(getApiException(throwable));
-                        return null;
-                    });
-        } catch (Exception e) {
-            future.completeExceptionally(getApiException(e));
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createSourceWithUrl(SourceConfig sourceConfig, String pkgUrl) throws PulsarAdminException {
-        sync(() -> createSourceWithUrlAsync(sourceConfig, pkgUrl));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createSourceWithUrlAsync(SourceConfig sourceConfig, String pkgUrl) {
-        final FormDataMultiPart mp = new FormDataMultiPart();
-        mp.bodyPart(new FormDataBodyPart("url", pkgUrl, MediaType.TEXT_PLAIN_TYPE));
-        mp.bodyPart(new FormDataBodyPart("sourceConfig",
-                new Gson().toJson(sourceConfig),
-                MediaType.APPLICATION_JSON_TYPE));
-        WebTarget path = source.path(sourceConfig.getTenant())
-                .path(sourceConfig.getNamespace()).path(sourceConfig.getName());
-        return asyncPostRequest(path, Entity.entity(mp, MediaType.MULTIPART_FORM_DATA));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteSource(String cluster, String namespace, String function) throws PulsarAdminException {
-        sync(() -> deleteSourceAsync(cluster, namespace, function));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteSourceAsync(String tenant, String namespace, String function) {
-        WebTarget path = source.path(tenant).path(namespace).path(function);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateSource(SourceConfig sourceConfig, String fileName, UpdateOptions updateOptions)
-            throws PulsarAdminException {
-        sync(() -> updateSourceAsync(sourceConfig, fileName, updateOptions));
+    public void updateSource(SourceConfig sourceConfig, String fileName, UpdateOptions updateOptions) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateSourceAsync(
-            SourceConfig sourceConfig, String fileName, UpdateOptions updateOptions) {
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            RequestBuilder builder =
-                    put(source.path(sourceConfig.getTenant()).path(sourceConfig.getNamespace())
-                            .path(sourceConfig.getName()).getUri().toASCIIString())
-                    .addBodyPart(new StringPart("sourceConfig", objectWriter()
-                            .writeValueAsString(sourceConfig), MediaType.APPLICATION_JSON));
-
-            UpdateOptionsImpl options = (UpdateOptionsImpl) updateOptions;
-            if (options != null) {
-                builder.addBodyPart(new StringPart("updateOptions",
-                        objectWriter().writeValueAsString(options),
-                        MediaType.APPLICATION_JSON));
-            }
-
-            if (fileName != null && !fileName.startsWith("builtin://")) {
-                // If the function code is built in, we don't need to submit here
-                builder.addBodyPart(new FilePart("data", new File(fileName), MediaType.APPLICATION_OCTET_STREAM));
-            }
-            asyncHttpRequestExecutor.executeRequest(addAuthHeaders(source, builder).build())
-                    .toCompletableFuture()
-                    .thenAccept(response -> {
-                        if (response.getStatusCode() < 200 || response.getStatusCode() >= 300) {
-                            future.completeExceptionally(
-                                    getApiException(Response
-                                            .status(response.getStatusCode())
-                                            .entity(response.getResponseBody()).build()));
-                        } else {
-                            future.complete(null);
-                        }
-                    })
-                    .exceptionally(throwable -> {
-                        future.completeExceptionally(getApiException(throwable));
-                        return null;
-                    });
-        } catch (Exception e) {
-            future.completeExceptionally(getApiException(e));
-        }
-        return future;
+    public CompletableFuture<Void> updateSourceAsync(SourceConfig sourceConfig, String fileName, UpdateOptions updateOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateSource(SourceConfig sourceConfig, String fileName) throws PulsarAdminException {
-        updateSource(sourceConfig, fileName, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateSourceAsync(SourceConfig sourceConfig, String fileName) {
-        return updateSourceAsync(sourceConfig, fileName, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateSourceWithUrl(SourceConfig sourceConfig, String pkgUrl, UpdateOptions updateOptions)
-            throws PulsarAdminException {
-        sync(() -> updateSourceWithUrlAsync(sourceConfig, pkgUrl, updateOptions));
+    public void updateSourceWithUrl(SourceConfig sourceConfig, String pkgUrl, UpdateOptions updateOptions) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateSourceWithUrlAsync(
-            SourceConfig sourceConfig, String pkgUrl, UpdateOptions updateOptions) {
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            final FormDataMultiPart mp = new FormDataMultiPart();
-            mp.bodyPart(new FormDataBodyPart("url", pkgUrl, MediaType.TEXT_PLAIN_TYPE));
-            mp.bodyPart(new FormDataBodyPart(
-                    "sourceConfig",
-                    new Gson().toJson(sourceConfig),
-                    MediaType.APPLICATION_JSON_TYPE));
-            UpdateOptionsImpl options = (UpdateOptionsImpl) updateOptions;
-            if (options != null) {
-                mp.bodyPart(new FormDataBodyPart(
-                        "updateOptions",
-                        objectWriter().writeValueAsString(options),
-                        MediaType.APPLICATION_JSON_TYPE));
-            }
-            WebTarget path = source.path(sourceConfig.getTenant()).path(sourceConfig.getNamespace())
-                    .path(sourceConfig.getName());
-            return asyncPutRequest(path, Entity.entity(mp, MediaType.MULTIPART_FORM_DATA));
-        } catch (Exception e) {
-            future.completeExceptionally(getApiException(e));
-        }
-        return future;
+    public CompletableFuture<Void> updateSourceWithUrlAsync(SourceConfig sourceConfig, String pkgUrl, UpdateOptions updateOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateSourceWithUrl(SourceConfig sourceConfig, String pkgUrl) throws PulsarAdminException {
-        updateSourceWithUrl(sourceConfig, pkgUrl, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateSourceWithUrlAsync(SourceConfig sourceConfig, String pkgUrl) {
-        return updateSourceWithUrlAsync(sourceConfig, pkgUrl, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void restartSource(String tenant, String namespace, String functionName, int instanceId)
-            throws PulsarAdminException {
-        sync(() -> restartSourceAsync(tenant, namespace, functionName, instanceId));
+    public void restartSource(String tenant, String namespace, String functionName, int instanceId) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> restartSourceAsync(
-            String tenant, String namespace, String functionName, int instanceId) {
-        WebTarget path = source.path(tenant).path(namespace).path(functionName).path(Integer.toString(instanceId))
-                .path("restart");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> restartSourceAsync(String tenant, String namespace, String functionName, int instanceId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void restartSource(String tenant, String namespace, String functionName) throws PulsarAdminException {
-        sync(() -> restartSourceAsync(tenant, namespace, functionName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> restartSourceAsync(String tenant, String namespace, String functionName) {
-        WebTarget path = source.path(tenant).path(namespace).path(functionName).path("restart");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void stopSource(String tenant, String namespace, String sourceName, int instanceId)
-            throws PulsarAdminException {
-        sync(() -> stopSourceAsync(tenant, namespace, sourceName, instanceId));
+    public void stopSource(String tenant, String namespace, String sourceName, int instanceId) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> stopSourceAsync(String tenant, String namespace, String sourceName, int instanceId) {
-        WebTarget path = source.path(tenant).path(namespace).path(sourceName).path(Integer.toString(instanceId))
-                .path("stop");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stopSource(String tenant, String namespace, String sourceName) throws PulsarAdminException {
-        sync(() -> stopSourceAsync(tenant, namespace, sourceName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> stopSourceAsync(String tenant, String namespace, String sourceName) {
-        WebTarget path = source.path(tenant).path(namespace).path(sourceName).path("stop");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void startSource(String tenant, String namespace, String sourceName, int instanceId)
-            throws PulsarAdminException {
-        sync(() -> startSourceAsync(tenant, namespace, sourceName, instanceId));
+    public void startSource(String tenant, String namespace, String sourceName, int instanceId) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> startSourceAsync(
-            String tenant, String namespace, String sourceName, int instanceId) {
-        WebTarget path = source.path(tenant).path(namespace).path(sourceName).path(Integer.toString(instanceId))
-                .path("start");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> startSourceAsync(String tenant, String namespace, String sourceName, int instanceId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void startSource(String tenant, String namespace, String sourceName) throws PulsarAdminException {
-        sync(() -> startSourceAsync(tenant, namespace, sourceName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> startSourceAsync(String tenant, String namespace, String sourceName) {
-        WebTarget path = source.path(tenant).path(namespace).path(sourceName).path("start");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<ConnectorDefinition> getBuiltInSources() throws PulsarAdminException {
-        return sync(() -> getBuiltInSourcesAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<ConnectorDefinition>> getBuiltInSourcesAsync() {
-        WebTarget path = source.path("builtinsources");
-        final CompletableFuture<List<ConnectorDefinition>> future = new CompletableFuture<>();
-        return asyncGetRequest(path, new GenericType<List<ConnectorDefinition>>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reloadBuiltInSources() throws PulsarAdminException {
-        sync(() -> reloadBuiltInSourcesAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> reloadBuiltInSourcesAsync() {
-        WebTarget path = source.path("reloadBuiltInSources");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

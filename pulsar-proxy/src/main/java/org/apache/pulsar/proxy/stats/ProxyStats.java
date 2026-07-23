@@ -53,98 +53,62 @@ import org.slf4j.LoggerFactory;
 public class ProxyStats {
 
     private static final Logger log = LoggerFactory.getLogger(ProxyStats.class);
+
     public static final String ATTRIBUTE_PULSAR_PROXY_NAME = "pulsar-proxy";
 
     private ProxyService service;
 
     @Context
     protected ServletContext servletContext;
+
     @Context
     protected HttpServletRequest httpRequest;
 
     @GET
     @Path("/connections")
-    @ApiOperation(value = "Proxy stats api to get info for live connections",
-            response = List.class, responseContainer = "List")
+    @ApiOperation(value = "Proxy stats api to get info for live connections", response = List.class, responseContainer = "List")
     @ApiResponses(value = { @ApiResponse(code = 503, message = "Proxy service is not initialized") })
     public List<ConnectionStats> metrics() {
-        throwIfNotSuperUser("metrics");
-        List<ConnectionStats> stats = new ArrayList<>();
-        proxyService().getClientCnxs().forEach(cnx -> {
-            if (cnx.getDirectProxyHandler() == null) {
-                return;
-            }
-            double requestRate = cnx.getDirectProxyHandler().getInboundChannelRequestsRate().getRate();
-            double byteRate = cnx.getDirectProxyHandler().getInboundChannelRequestsRate().getValueRate();
-            Channel inboundChannel = cnx.getDirectProxyHandler().getInboundChannel();
-            Channel outboundChannel = cnx.getDirectProxyHandler().getOutboundChannel();
-            stats.add(new ConnectionStats(requestRate, byteRate, inboundChannel, outboundChannel));
-        });
-        return stats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/topics")
     @ApiOperation(value = "Proxy topic stats api", response = Map.class, responseContainer = "Map")
-    @ApiResponses(value = { @ApiResponse(code = 412, message = "Proxy logging should be > 2 to capture topic stats"),
-            @ApiResponse(code = 503, message = "Proxy service is not initialized") })
+    @ApiResponses(value = { @ApiResponse(code = 412, message = "Proxy logging should be > 2 to capture topic stats"), @ApiResponse(code = 503, message = "Proxy service is not initialized") })
     public Map<String, TopicStats> topics() {
-        throwIfNotSuperUser("topics");
-        Optional<Integer> logLevel = proxyService().getConfiguration().getProxyLogLevel();
-        if (!logLevel.isPresent() || logLevel.get() < 2) {
-            throw new RestException(Status.PRECONDITION_FAILED, "Proxy doesn't have logging level 2");
-        }
-        return proxyService().getTopicStats();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @Path("/logging/{logLevel}")
-    @ApiOperation(hidden = true, value = "Change proxy logging level dynamically",
-            notes = "It only changes log-level in memory, change it config file to persist the change")
-    @ApiResponses(value = { @ApiResponse(code = 412, message = "Proxy log level can be [0-2]"), })
+    @ApiOperation(hidden = true, value = "Change proxy logging level dynamically", notes = "It only changes log-level in memory, change it config file to persist the change")
+    @ApiResponses(value = { @ApiResponse(code = 412, message = "Proxy log level can be [0-2]") })
     public void updateProxyLogLevel(@PathParam("logLevel") int logLevel) {
-        throwIfNotSuperUser("updateProxyLogLevel");
-        if (logLevel < 0 || logLevel > 2) {
-            throw new RestException(Status.PRECONDITION_FAILED, "Proxy log level can be only [0-2]");
-        }
-        proxyService().setProxyLogLevel(logLevel);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/logging")
     @ApiOperation(hidden = true, value = "Get proxy logging")
     public int getProxyLogLevel(@PathParam("logLevel") int logLevel) {
-        throwIfNotSuperUser("getProxyLogLevel");
-        return proxyService().getProxyLogLevel();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ProxyService proxyService() {
-        if (service == null) {
-            service = (ProxyService) servletContext.getAttribute(ATTRIBUTE_PULSAR_PROXY_NAME);
-            if (service == null) {
-                throw new RestException(Status.SERVICE_UNAVAILABLE, "Proxy service is not initialized");
-            }
-        }
-        return service;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void throwIfNotSuperUser(String action) {
         if (proxyService().getConfiguration().isAuthorizationEnabled()) {
-            AuthenticationParameters authParams = AuthenticationParameters.builder()
-                    .clientRole((String) httpRequest.getAttribute(AuthenticationFilter.AuthenticatedRoleAttributeName))
-                    .clientAuthenticationDataSource((AuthenticationDataSource)
-                            httpRequest.getAttribute(AuthenticationFilter.AuthenticatedDataAttributeName))
-                    .build();
+            AuthenticationParameters authParams = AuthenticationParameters.builder().clientRole((String) httpRequest.getAttribute(AuthenticationFilter.AuthenticatedRoleAttributeName)).clientAuthenticationDataSource((AuthenticationDataSource) httpRequest.getAttribute(AuthenticationFilter.AuthenticatedDataAttributeName)).build();
             try {
-                if (authParams.getClientRole() == null
-                        || !proxyService().getAuthorizationService().isSuperUser(authParams).get(30, SECONDS)) {
+                if (authParams.getClientRole() == null || !proxyService().getAuthorizationService().isSuperUser(authParams).get(30, SECONDS)) {
                     log.error("Client with role [{}] is not authorized to {}", authParams.getClientRole(), action);
-                    throw new org.apache.pulsar.common.util.RestException(Status.UNAUTHORIZED,
-                            "Client is not authorized to perform operation");
+                    throw new org.apache.pulsar.common.util.RestException(Status.UNAUTHORIZED, "Client is not authorized to perform operation");
                 }
             } catch (ExecutionException | TimeoutException | InterruptedException e) {
-                log.warn("Time-out {} sec while checking the role {} is a super user role ", 30,
-                        authParams.getClientRole());
+                log.warn("Time-out {} sec while checking the role {} is a super user role ", 30, authParams.getClientRole());
                 throw new org.apache.pulsar.common.util.RestException(Status.INTERNAL_SERVER_ERROR, e.getMessage());
             }
         }

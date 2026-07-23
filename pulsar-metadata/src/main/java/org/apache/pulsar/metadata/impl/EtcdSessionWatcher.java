@@ -39,9 +39,11 @@ import org.apache.pulsar.metadata.api.extended.SessionEvent;
  */
 @Slf4j
 public class EtcdSessionWatcher implements AutoCloseable {
+
     private final Client client;
 
     private SessionEvent currentStatus;
+
     private final Consumer<SessionEvent> sessionListener;
 
     // Maximum time to wait for Etcd lease to be re-connected to quorum (set to 5/6 of SessionTimeout)
@@ -51,45 +53,36 @@ public class EtcdSessionWatcher implements AutoCloseable {
     private final long tickTimeMillis;
 
     private final ScheduledExecutorService scheduler;
+
     private final ScheduledFuture<?> task;
 
     private long disconnectedAt = 0;
 
-    public EtcdSessionWatcher(Client client, long sessionTimeoutMillis,
-                              Consumer<SessionEvent> sessionListener) {
+    public EtcdSessionWatcher(Client client, long sessionTimeoutMillis, Consumer<SessionEvent> sessionListener) {
         this.client = client;
         this.monitorTimeoutMillis = sessionTimeoutMillis * 5 / 6;
         this.tickTimeMillis = sessionTimeoutMillis / 15;
         this.sessionListener = sessionListener;
-
-        this.scheduler = Executors
-                .newSingleThreadScheduledExecutor(new DefaultThreadFactory("metadata-store-etcd-session-watcher"));
-        this.task =
-                scheduler.scheduleAtFixedRate(catchingAndLoggingThrowables(this::checkConnectionStatus), tickTimeMillis,
-                        tickTimeMillis,
-                        TimeUnit.MILLISECONDS);
+        this.scheduler = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("metadata-store-etcd-session-watcher"));
+        this.task = scheduler.scheduleAtFixedRate(catchingAndLoggingThrowables(this::checkConnectionStatus), tickTimeMillis, tickTimeMillis, TimeUnit.MILLISECONDS);
         this.currentStatus = SessionEvent.SessionReestablished;
     }
 
     @Override
     public void close() throws Exception {
-        task.cancel(true);
-        scheduler.shutdownNow();
-        scheduler.awaitTermination(10, TimeUnit.SECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // task that runs every TICK_TIME to check Etcd connection
     private synchronized void checkConnectionStatus() {
         try {
             CompletableFuture<SessionEvent> future = new CompletableFuture<>();
-            client.getKVClient().get(ByteSequence.from("/".getBytes(StandardCharsets.UTF_8)))
-                    .thenRun(() -> {
-                        future.complete(SessionEvent.Reconnected);
-                    }).exceptionally(ex -> {
-                        future.complete(SessionEvent.ConnectionLost);
-                        return null;
-                    });
-
+            client.getKVClient().get(ByteSequence.from("/".getBytes(StandardCharsets.UTF_8))).thenRun(() -> {
+                future.complete(SessionEvent.Reconnected);
+            }).exceptionally(ex -> {
+                future.complete(SessionEvent.ConnectionLost);
+                return null;
+            });
             SessionEvent ectdClientState;
             try {
                 ectdClientState = future.get(tickTimeMillis, TimeUnit.MILLISECONDS);
@@ -97,7 +90,6 @@ public class EtcdSessionWatcher implements AutoCloseable {
                 // Consider etcd disconnection if etcd operation takes more than TICK_TIME
                 ectdClientState = SessionEvent.ConnectionLost;
             }
-
             checkState(ectdClientState);
         } catch (RejectedExecutionException | InterruptedException e) {
             task.cancel(true);
@@ -107,11 +99,11 @@ public class EtcdSessionWatcher implements AutoCloseable {
     }
 
     synchronized void setSessionInvalid() {
-        currentStatus = SessionEvent.SessionLost;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkState(SessionEvent etcdlientState) {
-        switch (etcdlientState) {
+        switch(etcdlientState) {
             case SessionLost:
                 if (currentStatus != SessionEvent.SessionLost) {
                     log.error("Etcd lease has expired");
@@ -119,36 +111,30 @@ public class EtcdSessionWatcher implements AutoCloseable {
                     sessionListener.accept(currentStatus);
                 }
                 break;
-
             case ConnectionLost:
                 if (disconnectedAt == 0) {
                     // this is the first disconnect event, we should monitor the time out from now, so we record the
                     // time of disconnect
                     disconnectedAt = System.nanoTime();
                 }
-
-                long timeRemainingMillis = monitorTimeoutMillis
-                        - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - disconnectedAt);
+                long timeRemainingMillis = monitorTimeoutMillis - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - disconnectedAt);
                 if (timeRemainingMillis <= 0 && currentStatus != SessionEvent.SessionLost) {
                     log.error("Etcd lease keep-alive timeout. Notifying session is lost.");
                     currentStatus = SessionEvent.SessionLost;
                     sessionListener.accept(currentStatus);
                 } else if (currentStatus != SessionEvent.SessionLost) {
-                    log.warn("Etcd client is disconnected. Waiting to reconnect, time remaining = {} seconds",
-                            timeRemainingMillis / 1000.0);
+                    log.warn("Etcd client is disconnected. Waiting to reconnect, time remaining = {} seconds", timeRemainingMillis / 1000.0);
                     if (currentStatus == SessionEvent.SessionReestablished) {
                         currentStatus = SessionEvent.ConnectionLost;
                         sessionListener.accept(currentStatus);
                     }
                 }
                 break;
-
             default:
                 if (currentStatus != SessionEvent.SessionReestablished) {
                     // since it reconnected to Etcd, we reset the disconnected time
                     log.info("Etcd client reconnection with server quorum. Current status: {}", currentStatus);
                     disconnectedAt = 0;
-
                     sessionListener.accept(SessionEvent.Reconnected);
                     if (currentStatus == SessionEvent.SessionLost) {
                         sessionListener.accept(SessionEvent.SessionReestablished);

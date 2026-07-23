@@ -41,17 +41,16 @@ import org.apache.pulsar.io.elasticsearch.client.RestClientFactory;
 @Slf4j
 public class ElasticSearchClient implements AutoCloseable {
 
-    static final String[] MALFORMED_ERRORS = {
-            "mapper_parsing_exception",
-            "action_request_validation_exception",
-            "illegal_argument_exception"
-    };
+    static final String[] MALFORMED_ERRORS = { "mapper_parsing_exception", "action_request_validation_exception", "illegal_argument_exception" };
 
     private ElasticSearchConfig config;
+
     private RestClient client;
+
     private final RandomExponentialRetry backoffRetry;
 
     final Set<String> indexCache = new HashSet<>();
+
     final Map<String, String> topicToIndexCache = new HashMap<>();
 
     final AtomicReference<State> state = new AtomicReference<>(State.Open);
@@ -59,6 +58,7 @@ public class ElasticSearchClient implements AutoCloseable {
     private final IndexNameFormatter indexNameFormatter;
 
     enum State {
+
         Open, Failed, Closed
     }
 
@@ -75,30 +75,13 @@ public class ElasticSearchClient implements AutoCloseable {
         final BulkProcessor.Listener bulkListener = new BulkProcessor.Listener() {
 
             @Override
-            public void afterBulk(long executionId, List<BulkProcessor.BulkOperationRequest> bulkOperationList,
-                                  List<BulkProcessor.BulkOperationResult> results) {
-                if (log.isTraceEnabled()) {
-                    log.trace("Bulk request id={} size={}:", executionId, bulkOperationList.size());
-                }
-                int index = 0;
-                for (BulkProcessor.BulkOperationResult result: results) {
-                    final Record record = bulkOperationList.get(index++).getPulsarRecord();
-                    if (result.isError()) {
-                        record.fail();
-                        checkForIrrecoverableError(record, result);
-                    } else {
-                        record.ack();
-                    }
-                }
+            public void afterBulk(long executionId, List<BulkProcessor.BulkOperationRequest> bulkOperationList, List<BulkProcessor.BulkOperationResult> results) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void afterBulk(long executionId, List<BulkProcessor.BulkOperationRequest> bulkOperationList, Throwable throwable) {
-                log.warn("Bulk request id={} failed:", executionId, throwable);
-                for (BulkProcessor.BulkOperationRequest operation: bulkOperationList) {
-                    final Record record = operation.getPulsarRecord();
-                    record.fail();
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
         this.backoffRetry = new RandomExponentialRetry(elasticSearchConfig.getMaxRetryTimeInSec());
@@ -107,165 +90,41 @@ public class ElasticSearchClient implements AutoCloseable {
     }
 
     void failed(Exception e) {
-        if (state.compareAndSet(State.Open, State.Failed)) {
-            sinkContext.fatal(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void checkForIrrecoverableError(Record<?> record, BulkProcessor.BulkOperationResult result) {
-        if (!result.isError()) {
-            return;
-        }
-        final String errorCause = result.getError();
-        boolean isMalformed = false;
-        for (String error : MALFORMED_ERRORS) {
-            if (errorCause.contains(error)) {
-                isMalformed = true;
-                switch (config.getMalformedDocAction()) {
-                    case IGNORE:
-                        break;
-                    case WARN:
-                        log.warn("Ignoring malformed document index={} id={}",
-                                result.getIndex(),
-                                result.getDocumentId(),
-                                error);
-                        break;
-                    case FAIL:
-                        log.error("Failure due to the malformed document index={} id={}",
-                                result.getIndex(),
-                                result.getDocumentId(),
-                                error);
-                        failed(new Exception(error));
-                        break;
-                }
-            }
-        }
-        if (!isMalformed) {
-            log.warn("Bulk request failed, message id=[{}] index={} error={}",
-                    record.getMessage()
-                            .map(m -> m.getMessageId().toString())
-                            .orElse(""),
-                    result.getIndex(), result.getError());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void bulkIndex(Record record, Pair<String, String> idAndDoc) throws Exception {
-        try {
-            checkState();
-            checkIndexExists(record);
-            final String indexName = indexName(record);
-            final String documentId = idAndDoc.getLeft();
-            final String documentSource = idAndDoc.getRight();
-
-            final BulkProcessor.BulkIndexRequest bulkIndexRequest = BulkProcessor.BulkIndexRequest.builder()
-                    .index(indexName)
-                    .documentId(documentId)
-                    .documentSource(documentSource)
-                    .record(record)
-                    .build();
-            client.getBulkProcessor().appendIndexRequest(bulkIndexRequest);
-        } catch (Exception e) {
-            log.debug("index failed id=" + idAndDoc.getLeft(), e);
-            record.fail();
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Index an elasticsearch document and ack the record.
-     * @param record
-     * @param idAndDoc
-     * @return
-     * @throws Exception
-     */
     public boolean indexDocument(Record<GenericObject> record, Pair<String, String> idAndDoc) throws Exception {
-        try {
-            checkState();
-            checkIndexExists(record);
-
-            final String indexName = indexName(record);
-            final String documentId = idAndDoc.getLeft();
-            final String documentSource = idAndDoc.getRight();
-
-            final boolean createdOrUpdated = client.indexDocument(indexName, documentId, documentSource);
-            if (createdOrUpdated) {
-                record.ack();
-            } else {
-                record.fail();
-            }
-            return createdOrUpdated;
-        } catch (final Exception ex) {
-            log.error("index failed id=" + idAndDoc.getLeft(), ex);
-            record.fail();
-            throw ex;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void bulkDelete(Record<GenericObject> record, String id) throws Exception {
-        try {
-            checkState();
-            checkIndexExists(record);
-
-            final String indexName = indexName(record);
-            final BulkProcessor.BulkDeleteRequest bulkDeleteRequest = BulkProcessor.BulkDeleteRequest.builder()
-                    .index(indexName)
-                    .documentId(id)
-                    .record(record)
-                    .build();
-
-            client.getBulkProcessor().appendDeleteRequest(bulkDeleteRequest);
-        } catch (Exception e) {
-            log.debug("delete failed id: {}", id, e);
-            record.fail();
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Delete an elasticsearch document and ack the record.
-     * @param record
-     * @param id
-     * @return
-     * @throws IOException
-     */
     public boolean deleteDocument(Record<GenericObject> record, String id) throws Exception {
-        try {
-            checkState();
-            checkIndexExists(record);
-            final String indexName = indexName(record);
-            final boolean deleted = client.deleteDocument(indexName, id);
-            if (deleted) {
-                record.ack();
-            } else {
-                record.fail();
-            }
-            return deleted;
-        } catch (final Exception ex) {
-            log.debug("index failed id: {}", id, ex);
-            record.fail();
-            throw ex;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Flushes the bulk processor.
-     */
     public void flush() {
-        client.getBulkProcessor().flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (client != null) {
-            client.close();
-            client = null;
-        }
-        state.compareAndSet(State.Open, State.Closed);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void setClient(RestClient client) {
-        this.client = client;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkState() {
@@ -290,53 +149,21 @@ public class ElasticSearchClient implements AutoCloseable {
     }
 
     String indexName(Record<GenericObject> record) throws IOException {
-        if (indexNameFormatter != null) {
-            // Use the configured indexName if provided.
-            return indexNameFormatter.indexName(record);
-        }
-        if (!record.getTopicName().isPresent()) {
-            throw new IOException("Elasticsearch index name configuration and topic name are empty");
-        }
-        return topicToIndexName(record.getTopicName().get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public String topicToIndexName(String topicName) {
-        return topicToIndexCache.computeIfAbsent(topicName, k -> {
-            // see elasticsearch limitations https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-create-index.html#indices-create-api-path-params
-            String indexName = topicName.toLowerCase(Locale.ROOT);
-
-            // remove the pulsar topic info persistent://tenant/namespace/topic
-            String[] parts = indexName.split("/");
-            if (parts.length > 1) {
-                indexName = parts[parts.length - 1];
-            }
-
-            // truncate to the max bytes length
-            while (indexName.getBytes(StandardCharsets.UTF_8).length > 255) {
-                indexName = indexName.substring(0, indexName.length() - 1);
-            }
-            if (indexName.length() <= 0 || !indexName.matches("[a-zA-Z\\.0-9][a-zA-Z_\\.\\-\\+0-9]*")) {
-                throw new RuntimeException(new IOException("Cannot convert the topic name='"
-                        + topicName + "' to a valid elasticsearch index name"));
-            }
-            if (log.isDebugEnabled()) {
-                log.debug("Translate topic={} to index={}", k, indexName);
-            }
-            return indexName;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public boolean createIndexIfNeeded(String indexName) {
-        if (indexExists(indexName)) {
-            return false;
-        }
-        return retry(() -> client.createIndex(indexName), "create index");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean indexExists(final String indexName) {
-        return retry(() -> client.indexExists(indexName), "index exists");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private <T> T retry(Callable<T> callable, String source) {
@@ -353,6 +180,6 @@ public class ElasticSearchClient implements AutoCloseable {
     }
 
     RestClient getRestClient() {
-        return client;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

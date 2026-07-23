@@ -30,7 +30,9 @@ import org.apache.pulsar.client.api.schema.SchemaWriter;
 public class GenericAvroWriter implements SchemaWriter<GenericRecord> {
 
     private final GenericDatumWriter<org.apache.avro.generic.GenericRecord> writer;
+
     private BinaryEncoder encoder;
+
     private final ByteArrayOutputStream byteArrayOutputStream;
 
     public GenericAvroWriter(Schema schema) {
@@ -41,14 +43,6 @@ public class GenericAvroWriter implements SchemaWriter<GenericRecord> {
 
     @Override
     public synchronized byte[] write(GenericRecord message) {
-        try {
-            writer.write(((GenericAvroRecord) message).getAvroRecord(), this.encoder);
-            this.encoder.flush();
-            return this.byteArrayOutputStream.toByteArray();
-        } catch (Exception e) {
-            throw new SchemaSerializationException(e);
-        } finally {
-            this.byteArrayOutputStream.reset();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

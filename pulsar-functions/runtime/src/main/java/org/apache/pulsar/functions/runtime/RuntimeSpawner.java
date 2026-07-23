@@ -42,115 +42,54 @@ public class RuntimeSpawner implements AutoCloseable {
 
     @Getter
     private final InstanceConfig instanceConfig;
+
     @Getter
     private final RuntimeFactory runtimeFactory;
+
     private final String originalCodeFileName;
 
     @Getter
     private Runtime runtime;
+
     private ScheduledFuture processLivenessCheckTimer;
+
     private int numRestarts;
+
     private long instanceLivenessCheckFreqMs;
+
     private Throwable runtimeDeathException;
 
-
-    public RuntimeSpawner(InstanceConfig instanceConfig,
-                          String codeFile,
-                          String originalCodeFileName,
-                          String transformFunctionFile,
-                          String originalTransformFunctionFileName,
-                          RuntimeFactory containerFactory, long instanceLivenessCheckFreqMs) {
+    public RuntimeSpawner(InstanceConfig instanceConfig, String codeFile, String originalCodeFileName, String transformFunctionFile, String originalTransformFunctionFileName, RuntimeFactory containerFactory, long instanceLivenessCheckFreqMs) {
         this.instanceConfig = instanceConfig;
         this.runtimeFactory = containerFactory;
         this.originalCodeFileName = originalCodeFileName;
         this.numRestarts = 0;
         this.instanceLivenessCheckFreqMs = instanceLivenessCheckFreqMs;
         try {
-            this.runtime = runtimeFactory.createContainer(this.instanceConfig, codeFile, originalCodeFileName,
-                    transformFunctionFile, originalTransformFunctionFileName,
-                    instanceLivenessCheckFreqMs / 1000);
+            this.runtime = runtimeFactory.createContainer(this.instanceConfig, codeFile, originalCodeFileName, transformFunctionFile, originalTransformFunctionFileName, instanceLivenessCheckFreqMs / 1000);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
     public void start() throws Exception {
-        FunctionDetails details = this.instanceConfig.getFunctionDetails();
-        log.info("{}/{}/{}-{} RuntimeSpawner starting function", details.getTenant(), details.getNamespace(),
-                details.getName(), this.instanceConfig.getInstanceId());
-
-        runtime.start();
-
-        // monitor function runtime to make sure it is running.  If not, restart the function runtime
-        if (!runtimeFactory.externallyManaged() && instanceLivenessCheckFreqMs > 0) {
-            processLivenessCheckTimer = InstanceCache.getInstanceCache().getScheduledExecutorService()
-                    .scheduleAtFixedRate(catchingAndLoggingThrowables(() -> {
-                        Runtime runtime = RuntimeSpawner.this.runtime;
-                        if (runtime != null && !runtime.isAlive()) {
-                            log.error("{}/{}/{} Function Container is dead with following exception. Restarting.",
-                                    details.getTenant(),
-                                    details.getNamespace(), details.getName(), runtime.getDeathException());
-                            // Just for the sake of sanity, just destroy the runtime
-                            try {
-                                runtime.stop();
-                                runtimeDeathException = runtime.getDeathException();
-                                runtime.start();
-                            } catch (Exception e) {
-                                log.error("{}/{}/{}-{} Function Restart failed", details.getTenant(),
-                                        details.getNamespace(), details.getName(), e, e);
-                            }
-                            numRestarts++;
-                        }
-                    }), instanceLivenessCheckFreqMs, instanceLivenessCheckFreqMs, TimeUnit.MILLISECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void join() throws Exception {
-        if (null != runtime) {
-            runtime.join();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<FunctionStatus> getFunctionStatus(int instanceId) {
-        Runtime runtime = this.runtime;
-        if (null == runtime) {
-            return FutureUtil.failedFuture(new IllegalStateException("Function runtime is not started yet"));
-        }
-        return runtime.getFunctionStatus(instanceId).thenApply(f -> {
-           FunctionStatus.Builder builder = FunctionStatus.newBuilder();
-           builder.mergeFrom(f).setNumRestarts(numRestarts).setInstanceId(String.valueOf(instanceId));
-            if (!f.getRunning() && runtimeDeathException != null) {
-                builder.setFailureException(runtimeDeathException.getMessage());
-            }
-           return builder.build();
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<String> getFunctionStatusAsJson(int instanceId) {
-        return this.getFunctionStatus(instanceId).thenApply(msg -> {
-            try {
-                return FunctionCommon.printJson(msg);
-            } catch (IOException e) {
-                throw new RuntimeException(
-                        instanceConfig.getFunctionDetails().getName() + " Exception parsing getStatus", e);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        // cancel liveness checker before stopping runtime.
-        if (processLivenessCheckTimer != null) {
-            processLivenessCheckTimer.cancel(true);
-            processLivenessCheckTimer = null;
-        }
-        if (null != runtime) {
-            try {
-                runtime.stop();
-            } catch (Exception e) {
-                log.warn("Failed to stop function runtime: {}", e, e);
-            }
-            runtime = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

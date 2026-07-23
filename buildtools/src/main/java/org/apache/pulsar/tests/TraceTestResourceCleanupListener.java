@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.tests;
 
 import com.google.common.base.Charsets;
@@ -33,19 +32,20 @@ import org.testng.IExecutionListener;
  * detected with the ThreadLeakDetectorListener.
  */
 public class TraceTestResourceCleanupListener implements IExecutionListener {
+
     enum TraceTestResourceCleanupMode {
+
         OFF,
         ON,
-        FULL // includes heap dump
+        // includes heap dump
+        FULL
     }
 
-    private static final TraceTestResourceCleanupMode MODE =
-            TraceTestResourceCleanupMode.valueOf(
-                    System.getenv().getOrDefault("TRACE_TEST_RESOURCE_CLEANUP", "off").toUpperCase());
-    private static final File DUMP_DIR = new File(
-            System.getenv().getOrDefault("TRACE_TEST_RESOURCE_CLEANUP_DIR", "target/trace-test-resource-cleanup"));
-    private static final long WAIT_BEFORE_DUMP_MILLIS =
-            Long.parseLong(System.getenv().getOrDefault("TRACE_TEST_RESOURCE_CLEANUP_DELAY", "5000"));
+    private static final TraceTestResourceCleanupMode MODE = TraceTestResourceCleanupMode.valueOf(System.getenv().getOrDefault("TRACE_TEST_RESOURCE_CLEANUP", "off").toUpperCase());
+
+    private static final File DUMP_DIR = new File(System.getenv().getOrDefault("TRACE_TEST_RESOURCE_CLEANUP_DIR", "target/trace-test-resource-cleanup"));
+
+    private static final long WAIT_BEFORE_DUMP_MILLIS = Long.parseLong(System.getenv().getOrDefault("TRACE_TEST_RESOURCE_CLEANUP_DELAY", "5000"));
 
     static {
         if (MODE != TraceTestResourceCleanupMode.OFF) {
@@ -54,43 +54,6 @@ public class TraceTestResourceCleanupListener implements IExecutionListener {
     }
 
     static void createDumps() {
-        if (!DUMP_DIR.isDirectory()) {
-            DUMP_DIR.mkdirs();
-        }
-        try {
-            Thread.sleep(WAIT_BEFORE_DUMP_MILLIS);
-        } catch (InterruptedException e) {
-            // ignore
-        }
-
-        String datetimePart =
-                DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss.SSS").format(ZonedDateTime.now());
-        try {
-            String threadDump = ThreadDumpUtil.buildThreadDiagnosticString();
-            File threaddumpFile = new File(DUMP_DIR, "threaddump" + datetimePart + ".txt");
-            Files.asCharSink(threaddumpFile, Charsets.UTF_8).write(threadDump);
-        } catch (Throwable t) {
-            System.err.println("Error dumping threads");
-            t.printStackTrace(System.err);
-        }
-
-        try {
-            String heapHistogram = HeapHistogramUtil.buildHeapHistogram();
-            File heapHistogramFile = new File(DUMP_DIR, "heaphistogram" + datetimePart + ".txt");
-            Files.asCharSink(heapHistogramFile, Charsets.UTF_8).write(heapHistogram);
-        } catch (Throwable t) {
-            System.err.println("Error dumping heap histogram");
-            t.printStackTrace(System.err);
-        }
-
-        if (MODE == TraceTestResourceCleanupMode.FULL) {
-            try {
-                File heapdumpFile = new File(DUMP_DIR, "heapdump" + datetimePart + ".hprof");
-                HeapDumpUtil.dumpHeap(heapdumpFile, true);
-            } catch (Throwable t) {
-                System.err.println("Error dumping heap");
-                t.printStackTrace(System.err);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

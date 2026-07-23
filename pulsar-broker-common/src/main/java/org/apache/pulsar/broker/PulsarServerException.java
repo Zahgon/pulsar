@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.concurrent.CompletionException;
 
 public class PulsarServerException extends IOException {
+
     private static final long serialVersionUID = 1;
 
     public PulsarServerException(String message) {
@@ -37,6 +38,7 @@ public class PulsarServerException extends IOException {
     }
 
     public static class NotFoundException extends PulsarServerException {
+
         public NotFoundException(String msg) {
             super(msg);
         }
@@ -47,18 +49,11 @@ public class PulsarServerException extends IOException {
     }
 
     public static PulsarServerException from(Throwable throwable) {
-        if (throwable instanceof CompletionException) {
-            return from(throwable.getCause());
-        }
-        if (throwable instanceof PulsarServerException pulsarServerException) {
-            return pulsarServerException;
-        } else {
-            return new PulsarServerException(throwable);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Wrap this checked exception into a specific unchecked exception
     public static CompletionException toUncheckedException(PulsarServerException e) {
-        return new CompletionException(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

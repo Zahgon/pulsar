@@ -38,20 +38,9 @@ public interface IScheduler {
      * @return
      *            A list of new assignments
      */
-    List<Assignment> schedule(List<Instance> unassignedFunctionInstances, List<Assignment> currentAssignments,
-                              Set<String> workers);
+    List<Assignment> schedule(List<Instance> unassignedFunctionInstances, List<Assignment> currentAssignments, Set<String> workers);
 
-    /**
-     * Rebalances function instances scheduled to workers.
-     *
-     * @param currentAssignments
-     *            current assignments
-     * @param workers
-     *            current list of active workers
-     * @return
-     *            A list of new assignments
-     */
     default List<Function.Assignment> rebalance(List<Function.Assignment> currentAssignments, Set<String> workers) {
-        return Collections.emptyList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -37,19 +37,24 @@ import org.apache.bookkeeper.mledger.Position;
 import org.apache.pulsar.common.policies.data.ManagedLedgerInternalStats;
 
 class MockManagedCursor implements ManagedCursor {
+
     ActiveManagedCursorContainer container;
+
     Position markDeletePosition;
+
     Position readPosition;
+
     private final boolean updateMarkDeletePosition;
+
     private final boolean durable;
+
     String name;
 
     MockManagedCursor(ActiveManagedCursorContainer container, String name, Position markDeletePosition) {
         this(container, name, markDeletePosition, null, true, true);
     }
 
-    MockManagedCursor(ActiveManagedCursorContainer container, String name, Position markDeletePosition,
-                      Position readPosition, boolean updateMarkDeletePosition, boolean durable) {
+    MockManagedCursor(ActiveManagedCursorContainer container, String name, Position markDeletePosition, Position readPosition, boolean updateMarkDeletePosition, boolean durable) {
         this.container = container;
         this.name = name;
         this.markDeletePosition = markDeletePosition;
@@ -59,396 +64,395 @@ class MockManagedCursor implements ManagedCursor {
     }
 
     static MockManagedCursor createCursor(ActiveManagedCursorContainer container, String name, Position position) {
-        return new MockManagedCursor(container, name, position, position, false, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void addCursor(ActiveManagedCursorContainer container, String name, Position position) {
-        container.add(createCursor(container, name, position), position);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, Long> getProperties() {
-        return Collections.emptyMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getCursorProperties() {
-        return Collections.emptyMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> putCursorProperty(String key, String value) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setCursorProperties(Map<String, String> cursorProperties) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeCursorProperty(String key) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean putProperty(String key, Long value) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean removeProperty(String key) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDurable() {
-        return durable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Entry> readEntries(int numberOfEntriesToRead) {
-        return new ArrayList<Entry>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncReadEntries(int numberOfEntriesToRead, AsyncCallbacks.ReadEntriesCallback callback, Object ctx,
-                                 Position maxPosition) {
-        callback.readEntriesComplete(null, ctx);
+    public void asyncReadEntries(int numberOfEntriesToRead, AsyncCallbacks.ReadEntriesCallback callback, Object ctx, Position maxPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncReadEntries(int numberOfEntriesToRead, long maxSizeBytes,
-                                 AsyncCallbacks.ReadEntriesCallback callback, Object ctx, Position maxPosition) {
-        callback.readEntriesComplete(null, ctx);
+    public void asyncReadEntries(int numberOfEntriesToRead, long maxSizeBytes, AsyncCallbacks.ReadEntriesCallback callback, Object ctx, Position maxPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasMoreEntries() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfEntries() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfEntriesInBacklog(boolean isPrecise) {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void markDelete(Position position) {
-        markDelete(position, Collections.emptyMap());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void markDelete(Position position, Map<String, Long> properties) {
-        this.markDeletePosition = position;
-        if (updateMarkDeletePosition) {
-            container.updateCursor(this, position);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncMarkDelete(Position position, AsyncCallbacks.MarkDeleteCallback callback, Object ctx) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncMarkDelete(Position position, Map<String, Long> properties,
-                                AsyncCallbacks.MarkDeleteCallback callback, Object ctx) {
-        throw new UnsupportedOperationException();
+    public void asyncMarkDelete(Position position, Map<String, Long> properties, AsyncCallbacks.MarkDeleteCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getMarkDeletedPosition() {
-        return markDeletePosition;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getPersistentMarkDeletedPosition() {
-        return markDeletePosition;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLastActive() {
-        return System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateLastActive() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return String.format("%s=%s/%s", name, markDeletePosition, readPosition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getReadPosition() {
-        return readPosition;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void rewind() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void seek(Position newReadPosition, boolean force) {
-        this.readPosition = newReadPosition;
-        if (!updateMarkDeletePosition) {
-            container.updateCursor(this, newReadPosition);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncClose(AsyncCallbacks.CloseCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void delete(Position position) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncDelete(Position position, AsyncCallbacks.DeleteCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void delete(Iterable<Position> positions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncDelete(Iterable<Position> position, AsyncCallbacks.DeleteCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clearBacklog() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncClearBacklog(AsyncCallbacks.ClearBacklogCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void skipEntries(int numEntriesToSkip, IndividualDeletedEntries deletedEntries) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncSkipEntries(int numEntriesToSkip, IndividualDeletedEntries deletedEntries,
-                                 final AsyncCallbacks.SkipEntriesCallback callback, Object ctx) {
+    public void asyncSkipEntries(int numEntriesToSkip, IndividualDeletedEntries deletedEntries, final AsyncCallbacks.SkipEntriesCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position findNewestMatching(Predicate<Entry> condition) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position findNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition,
-                                        AsyncCallbacks.FindEntryCallback callback, Object ctx) {
+    public void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition, AsyncCallbacks.FindEntryCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition,
-                                        AsyncCallbacks.FindEntryCallback callback, Object ctx,
-                                        boolean isFindFromLedger) {
+    public void asyncFindNewestMatching(FindPositionConstraint constraint, Predicate<Entry> condition, AsyncCallbacks.FindEntryCallback callback, Object ctx, boolean isFindFromLedger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncResetCursor(final Position position, boolean forceReset,
-                                 AsyncCallbacks.ResetCursorCallback callback) {
-
+    public void asyncResetCursor(final Position position, boolean forceReset, AsyncCallbacks.ResetCursorCallback callback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void resetCursor(final Position position) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getFirstPosition() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setAlwaysInactive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Entry> replayEntries(Set<? extends Position> positions) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Set<? extends Position> asyncReplayEntries(Set<? extends Position> positions,
-                                                      AsyncCallbacks.ReadEntriesCallback callback, Object ctx) {
-        return Sets.newConcurrentHashSet();
+    public Set<? extends Position> asyncReplayEntries(Set<? extends Position> positions, AsyncCallbacks.ReadEntriesCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Set<? extends Position> asyncReplayEntries(Set<? extends Position> positions,
-                                                      AsyncCallbacks.ReadEntriesCallback callback, Object ctx,
-                                                      boolean sortEntries) {
-        return Sets.newConcurrentHashSet();
+    public Set<? extends Position> asyncReplayEntries(Set<? extends Position> positions, AsyncCallbacks.ReadEntriesCallback callback, Object ctx, boolean sortEntries) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Entry> readEntriesOrWait(int numberOfEntriesToRead) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncReadEntriesOrWait(int numberOfEntriesToRead, AsyncCallbacks.ReadEntriesCallback callback,
-                                       Object ctx, Position maxPosition) {
+    public void asyncReadEntriesOrWait(int numberOfEntriesToRead, AsyncCallbacks.ReadEntriesCallback callback, Object ctx, Position maxPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncReadEntriesOrWait(int maxEntries, long maxSizeBytes, AsyncCallbacks.ReadEntriesCallback callback,
-                                       Object ctx, Position maxPosition) {
-
+    public void asyncReadEntriesOrWait(int maxEntries, long maxSizeBytes, AsyncCallbacks.ReadEntriesCallback callback, Object ctx, Position maxPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean cancelPendingReadRequest() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Entry getNthEntry(int num, IndividualDeletedEntries deletedEntries) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncGetNthEntry(int num, IndividualDeletedEntries deletedEntries,
-                                 AsyncCallbacks.ReadEntryCallback callback, Object ctx) {
+    public void asyncGetNthEntry(int num, IndividualDeletedEntries deletedEntries, AsyncCallbacks.ReadEntryCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setActive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setInactive() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isActive() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfEntriesSinceFirstNotAckedMessage() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getTotalNonContiguousDeletedMessagesRange() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNonContiguousDeletedMessagesRangeSerializedSize() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEstimatedSizeSinceMarkDeletePosition() {
-        return 0L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setThrottleMarkDelete(double throttleMarkDelete) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getThrottleMarkDelete() {
-        return -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedLedger getManagedLedger() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Range<Position> getLastIndividualDeletedRange() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void trimDeletedEntries(List<Entry> entries) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long[] getDeletedBatchIndexesAsLongArray(Position position) {
-        return new long[0];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedCursorMXBean getStats() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Entry> readEntriesOrWait(int maxEntries, long maxSizeBytes) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean checkAndUpdateReadPositionChanged() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isClosed() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedLedgerInternalStats.CursorStats getCursorStats() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isMessageDeleted(Position position) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedCursor duplicateNonDurableCursor(String nonDurableCursorName) throws ManagedLedgerException {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long[] getBatchPositionAckSet(Position position) {
-        return new long[0];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int applyMaxSizeCap(int maxEntries, long maxSizeBytes) {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateReadStats(int readEntriesCount, long readEntriesSize) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

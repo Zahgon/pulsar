@@ -44,75 +44,22 @@ public class ManagedLedgerUtils {
     public static final long NO_MAX_SIZE_LIMIT = -1L;
 
     public static CompletableFuture<ManagedCursor> openCursor(ManagedLedger ml, String cursorName) {
-        final var future = new CompletableFuture<ManagedCursor>();
-        ml.asyncOpenCursor(cursorName, new AsyncCallbacks.OpenCursorCallback() {
-            @Override
-            public void openCursorComplete(ManagedCursor cursor, Object ctx) {
-                future.complete(cursor);
-            }
-
-            @Override
-            public void openCursorFailed(ManagedLedgerException exception, Object ctx) {
-                future.completeExceptionally(exception);
-            }
-        }, null);
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<List<Entry>> readEntries(ManagedCursor cursor, int numberOfEntriesToRead,
-                                                             Position maxPosition) {
-        return readEntries(cursor, numberOfEntriesToRead, NO_MAX_SIZE_LIMIT, maxPosition);
+    public static CompletableFuture<List<Entry>> readEntries(ManagedCursor cursor, int numberOfEntriesToRead, Position maxPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<List<Entry>> readEntries(ManagedCursor cursor, int numberOfEntriesToRead,
-                                                             long maxBytes, Position maxPosition) {
-        final var future = new CompletableFuture<List<Entry>>();
-        cursor.asyncReadEntries(numberOfEntriesToRead, maxBytes, new AsyncCallbacks.ReadEntriesCallback() {
-            @Override
-            public void readEntriesComplete(List<Entry> entries, Object ctx) {
-                future.complete(entries);
-            }
-
-            @Override
-            public void readEntriesFailed(ManagedLedgerException exception, Object ctx) {
-                future.completeExceptionally(exception);
-            }
-        }, null, maxPosition);
-        return future;
+    public static CompletableFuture<List<Entry>> readEntries(ManagedCursor cursor, int numberOfEntriesToRead, long maxBytes, Position maxPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<List<Entry>> readEntriesWithSkipOrWait(
-            ManagedCursor cursor, int maxEntries, long maxSizeBytes, Position maxPosition,
-            @Nullable Predicate<Position> skipCondition) {
-        final var future = new CompletableFuture<List<Entry>>();
-        cursor.asyncReadEntriesWithSkipOrWait(maxEntries, maxSizeBytes, new AsyncCallbacks.ReadEntriesCallback() {
-            @Override
-            public void readEntriesComplete(List<Entry> entries, Object ctx) {
-                future.complete(entries);
-            }
-
-            @Override
-            public void readEntriesFailed(ManagedLedgerException exception, Object ctx) {
-                future.completeExceptionally(exception);
-            }
-        }, null, maxPosition, skipCondition);
-        return future;
+    public static CompletableFuture<List<Entry>> readEntriesWithSkipOrWait(ManagedCursor cursor, int maxEntries, long maxSizeBytes, Position maxPosition, @Nullable Predicate<Position> skipCondition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<Void> markDelete(ManagedCursor cursor, Position position,
-                                                     Map<String, Long> properties) {
-        final var future = new CompletableFuture<Void>();
-        cursor.asyncMarkDelete(position, properties, new AsyncCallbacks.MarkDeleteCallback() {
-            @Override
-            public void markDeleteComplete(Object ctx) {
-                future.complete(null);
-            }
-
-            @Override
-            public void markDeleteFailed(ManagedLedgerException exception, Object ctx) {
-                future.completeExceptionally(exception);
-            }
-        }, null);
-        return future;
+    public static CompletableFuture<Void> markDelete(ManagedCursor cursor, Position position, Map<String, Long> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

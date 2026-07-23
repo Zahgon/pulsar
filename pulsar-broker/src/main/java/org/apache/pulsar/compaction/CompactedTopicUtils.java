@@ -34,56 +34,7 @@ import org.apache.commons.collections4.CollectionUtils;
 public class CompactedTopicUtils {
 
     @Beta
-    public static CompletableFuture<List<Entry>> asyncReadCompactedEntries(
-            TopicCompactionService topicCompactionService, ManagedCursor cursor, int maxEntries,
-            long bytesToRead, Position maxReadPosition, boolean readFromEarliest, boolean wait) {
-        Objects.requireNonNull(topicCompactionService);
-        Objects.requireNonNull(cursor);
-        checkArgument(maxEntries > 0);
-
-        final Position readPosition;
-        if (readFromEarliest) {
-            readPosition = PositionFactory.EARLIEST;
-        } else {
-            readPosition = cursor.getReadPosition();
-        }
-
-        CompletableFuture<Position> lastCompactedPositionFuture = topicCompactionService.getLastCompactedPosition();
-
-        return lastCompactedPositionFuture.thenCompose(lastCompactedPosition -> {
-            if (lastCompactedPosition == null
-                    || readPosition.compareTo(
-                    lastCompactedPosition.getLedgerId(), lastCompactedPosition.getEntryId()) > 0) {
-                if (wait) {
-                    return readEntriesWithSkipOrWait(cursor, maxEntries, bytesToRead, maxReadPosition, null);
-                } else {
-                    return readEntries(cursor, maxEntries, bytesToRead, maxReadPosition);
-                }
-            }
-
-            int numberOfEntriesToRead = cursor.applyMaxSizeCap(maxEntries, bytesToRead);
-
-            return topicCompactionService.readCompactedEntries(readPosition, numberOfEntriesToRead)
-                    .thenApply(entries -> {
-                        if (CollectionUtils.isEmpty(entries)) {
-                            Position seekToPosition = lastCompactedPosition.getNext();
-                            if (readPosition.compareTo(seekToPosition.getLedgerId(), seekToPosition.getEntryId()) > 0) {
-                                seekToPosition = readPosition;
-                            }
-                            cursor.seek(seekToPosition);
-                            return entries;
-                        }
-
-                        long entriesSize = 0;
-                        for (Entry entry : entries) {
-                            entriesSize += entry.getLength();
-                        }
-                        cursor.updateReadStats(entries.size(), entriesSize);
-
-                        Entry lastEntry = entries.get(entries.size() - 1);
-                        cursor.seek(lastEntry.getPosition().getNext(), true);
-                        return entries;
-                    });
-        });
+    public static CompletableFuture<List<Entry>> asyncReadCompactedEntries(TopicCompactionService topicCompactionService, ManagedCursor cursor, int maxEntries, long bytesToRead, Position maxReadPosition, boolean readFromEarliest, boolean wait) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

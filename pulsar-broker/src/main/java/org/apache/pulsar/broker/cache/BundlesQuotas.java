@@ -25,18 +25,25 @@ import org.apache.pulsar.common.naming.NamespaceBundle;
 import org.apache.pulsar.common.policies.data.ResourceQuota;
 
 public class BundlesQuotas {
+
     LoadBalanceResources loadBalanceResources;
 
     // Default initial quota
     static final ResourceQuota INITIAL_QUOTA = new ResourceQuota();
 
     static {
-        INITIAL_QUOTA.setMsgRateIn(40); // incoming msg / sec
-        INITIAL_QUOTA.setMsgRateOut(120); // outgoing msg / sec
-        INITIAL_QUOTA.setBandwidthIn(100000); // incoming bytes / sec
-        INITIAL_QUOTA.setBandwidthOut(300000); // outgoing bytes / sec
-        INITIAL_QUOTA.setMemory(80); // Mbytes
-        INITIAL_QUOTA.setDynamic(true); // allow dynamically re-calculating
+        // incoming msg / sec
+        INITIAL_QUOTA.setMsgRateIn(40);
+        // outgoing msg / sec
+        INITIAL_QUOTA.setMsgRateOut(120);
+        // incoming bytes / sec
+        INITIAL_QUOTA.setBandwidthIn(100000);
+        // outgoing bytes / sec
+        INITIAL_QUOTA.setBandwidthOut(300000);
+        // Mbytes
+        INITIAL_QUOTA.setMemory(80);
+        // allow dynamically re-calculating
+        INITIAL_QUOTA.setDynamic(true);
     }
 
     public BundlesQuotas(PulsarService pulsar) {
@@ -44,38 +51,30 @@ public class BundlesQuotas {
     }
 
     public CompletableFuture<Void> setDefaultResourceQuota(ResourceQuota quota) {
-        return loadBalanceResources.getQuotaResources().setWithCreateDefaultQuotaAsync(quota);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<ResourceQuota> getDefaultResourceQuota() {
-        return loadBalanceResources.getQuotaResources().getDefaultQuota()
-                .thenApply(optResourceQuota -> optResourceQuota.orElse(INITIAL_QUOTA));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> setResourceQuota(String bundle, ResourceQuota quota) {
-        return loadBalanceResources.getQuotaResources().setWithCreateQuotaAsync(bundle, quota);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> setResourceQuota(NamespaceBundle bundle, ResourceQuota quota) {
-        return setResourceQuota(bundle.toString(), quota);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<ResourceQuota> getResourceQuota(NamespaceBundle bundle) {
-        return getResourceQuota(bundle.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<ResourceQuota> getResourceQuota(String bundle) {
-        return loadBalanceResources.getQuotaResources().getQuota(bundle)
-                .thenCompose(optResourceQuota -> {
-                    if (optResourceQuota.isPresent()) {
-                        return CompletableFuture.completedFuture(optResourceQuota.get());
-                    } else {
-                        return getDefaultResourceQuota();
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> resetResourceQuota(NamespaceBundle bundle) {
-        return loadBalanceResources.getQuotaResources().deleteQuota(bundle.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

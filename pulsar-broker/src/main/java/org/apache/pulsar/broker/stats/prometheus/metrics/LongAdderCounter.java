@@ -29,40 +29,39 @@ import org.apache.bookkeeper.stats.Counter;
  * multiple threads.
  */
 public class LongAdderCounter implements Counter {
+
     private final LongAdder counter = new LongAdder();
 
     public LongAdderCounter() {
-
     }
 
     @Override
     public void clear() {
-        counter.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void inc() {
-        counter.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dec() {
-        counter.decrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addCount(long delta) {
-        counter.add(delta);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addLatency(long eventLatency, TimeUnit unit) {
-        long valueMillis = unit.toMillis(eventLatency);
-        counter.add(valueMillis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long get() {
-        return counter.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

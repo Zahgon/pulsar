@@ -35,11 +35,12 @@ import org.slf4j.LoggerFactory;
 public class DistributedIdGenerator {
 
     private final String prefix;
+
     private final long generatorInstanceId;
+
     private final AtomicLong counter;
 
     /**
-     *
      * @param cs
      *            {@link CoordinationService}
      * @param path
@@ -56,7 +57,7 @@ public class DistributedIdGenerator {
     }
 
     public String getNextId() {
-        return String.format("%s-%d-%d", prefix, generatorInstanceId, counter.getAndIncrement());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(DistributedIdGenerator.class);

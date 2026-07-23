@@ -27,30 +27,11 @@ import org.apache.pulsar.client.impl.conf.ConsumerConfigurationData;
 
 public class UnAckedTopicMessageTracker extends UnAckedMessageTracker {
 
-    public UnAckedTopicMessageTracker(PulsarClientImpl client, ConsumerBase<?> consumerBase,
-                                      ConsumerConfigurationData<?> conf) {
+    public UnAckedTopicMessageTracker(PulsarClientImpl client, ConsumerBase<?> consumerBase, ConsumerConfigurationData<?> conf) {
         super(client, consumerBase, conf);
     }
 
     public int removeTopicMessages(String topicName) {
-        writeLock.lock();
-        try {
-            int removed = 0;
-            Iterator<Entry<MessageId, HashSet<MessageId>>> iterator = messageIdPartitionMap.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Entry<MessageId, HashSet<MessageId>> entry = iterator.next();
-                MessageId messageId = entry.getKey();
-                if (messageId instanceof TopicMessageId topicMessageId
-                        && topicMessageId.hasSameBasePartitionedTopic(topicName)) {
-                    entry.getValue().remove(messageId);
-                    iterator.remove();
-                    removed++;
-                }
-            }
-            return removed;
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

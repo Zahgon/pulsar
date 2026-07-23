@@ -41,114 +41,24 @@ public class AdditionalServletUtils {
 
     public static final String ADDITIONAL_SERVLET_FILE = "additional_servlet.yml";
 
-    /**
-     * Retrieve the additional servlet definition from the provided nar package.
-     *
-     * @param narPath the path to the additional servlet NAR package
-     * @return the additional servlet definition
-     * @throws IOException when fail to load the additional servlet or get the definition
-     */
-    public AdditionalServletDefinition getAdditionalServletDefinition(
-            String narPath, String narExtractionDirectory) throws IOException {
-        try (NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(new File(narPath))
-                .extractionDirectory(narExtractionDirectory)
-                .build();) {
-            return getAdditionalServletDefinition(ncl);
-        }
+    public AdditionalServletDefinition getAdditionalServletDefinition(String narPath, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private AdditionalServletDefinition getAdditionalServletDefinition(NarClassLoader ncl) throws IOException {
         String configStr = ncl.getServiceDefinition(ADDITIONAL_SERVLET_FILE);
-        return ObjectMapperFactory.getYamlMapper().reader().readValue(
-                configStr, AdditionalServletDefinition.class
-        );
+        return ObjectMapperFactory.getYamlMapper().reader().readValue(configStr, AdditionalServletDefinition.class);
     }
 
-    /**
-     * Search and load the available additional servlets.
-     *
-     * @param additionalServletDirectory the directory where all the additional servlets are stored
-     * @return a collection of additional servlet definitions
-     * @throws IOException when fail to load the available additional servlets from the provided directory.
-     */
-    public AdditionalServletDefinitions searchForServlets(String additionalServletDirectory,
-                                                          String narExtractionDirectory) throws IOException {
-        Path path = Paths.get(additionalServletDirectory).toAbsolutePath().normalize();
-        log.info("Searching for additional servlets in {}", path);
-
-        AdditionalServletDefinitions servletDefinitions = new AdditionalServletDefinitions();
-        if (!path.toFile().exists()) {
-            log.warn("Pulsar additional servlets directory not found");
-            return servletDefinitions;
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
-            for (Path archive : stream) {
-                try {
-                    AdditionalServletDefinition def =
-                            AdditionalServletUtils.getAdditionalServletDefinition(
-                                    archive.toString(), narExtractionDirectory);
-                    log.info("Found additional servlet from {} : {}", archive, def);
-
-                    checkArgument(StringUtils.isNotBlank(def.getName()));
-                    checkArgument(StringUtils.isNotBlank(def.getAdditionalServletClass()));
-
-                    AdditionalServletMetadata metadata = new AdditionalServletMetadata();
-                    metadata.setDefinition(def);
-                    metadata.setArchivePath(archive);
-
-                    servletDefinitions.servlets().put(def.getName(), metadata);
-                } catch (Throwable t) {
-                    log.warn("Failed to load additional servlet from {}."
-                            + " It is OK however if you want to use this additional servlet,"
-                            + " please make sure you put the correct additional servlet NAR"
-                            + " package in the additional servlets directory.", archive, t);
-                }
-            }
-        }
-
-        return servletDefinitions;
+    public AdditionalServletDefinitions searchForServlets(String additionalServletDirectory, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Load the additional servlets according to the additional servlet definition.
-     *
-     * @param metadata the additional servlet definition.
-     */
-    public AdditionalServletWithClassLoader load(
-            AdditionalServletMetadata metadata, String narExtractionDirectory) throws IOException {
-
-        final File narFile = metadata.getArchivePath().toAbsolutePath().normalize().toFile();
-        NarClassLoader ncl = NarClassLoaderBuilder.builder()
-                .narFile(narFile)
-                .parentClassLoader(AdditionalServlet.class.getClassLoader())
-                .extractionDirectory(narExtractionDirectory)
-                .build();
-
-        AdditionalServletDefinition def = getAdditionalServletDefinition(ncl);
-        if (StringUtils.isBlank(def.getAdditionalServletClass())) {
-            throw new IOException("Additional servlets `" + def.getName() + "` does NOT provide an "
-                    + "additional servlets implementation");
-        }
-
-        try {
-            Class additionalServletClass = ncl.loadClass(def.getAdditionalServletClass());
-            Object additionalServlet = additionalServletClass.getDeclaredConstructor().newInstance();
-            if (!(additionalServlet instanceof AdditionalServlet)) {
-                throw new IOException("Class " + def.getAdditionalServletClass()
-                        + " does not implement additional servlet interface");
-            }
-            AdditionalServlet servlet = (AdditionalServlet) additionalServlet;
-            return new AdditionalServletWithClassLoader(servlet, ncl);
-        } catch (Throwable t) {
-            rethrowIOException(t);
-            return null;
-        }
+    public AdditionalServletWithClassLoader load(AdditionalServletMetadata metadata, String narExtractionDirectory) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void rethrowIOException(Throwable cause)
-            throws IOException {
+    private void rethrowIOException(Throwable cause) throws IOException {
         if (cause instanceof IOException) {
             throw (IOException) cause;
         } else if (cause instanceof RuntimeException) {

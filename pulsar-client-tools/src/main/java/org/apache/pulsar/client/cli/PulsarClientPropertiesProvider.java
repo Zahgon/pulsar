@@ -24,7 +24,9 @@ import java.util.Properties;
 import picocli.CommandLine.PropertiesDefaultProvider;
 
 class PulsarClientPropertiesProvider extends PropertiesDefaultProvider {
+
     private static final String brokerServiceUrlKey = "brokerServiceUrl";
+
     private final Properties properties;
 
     private PulsarClientPropertiesProvider(Properties properties) {
@@ -33,22 +35,10 @@ class PulsarClientPropertiesProvider extends PropertiesDefaultProvider {
     }
 
     static PulsarClientPropertiesProvider create(Properties properties) {
-        Properties clone = (Properties) properties.clone();
-        String brokerServiceUrl = clone.getProperty(brokerServiceUrlKey);
-        if (isBlank(brokerServiceUrl)) {
-            String serviceUrl = clone.getProperty("webServiceUrl");
-            if (isBlank(serviceUrl)) {
-                // fallback to previous-version serviceUrl property to maintain backward-compatibility
-                serviceUrl = clone.getProperty("serviceUrl");
-            }
-            if (isNotBlank(serviceUrl)) {
-                clone.put(brokerServiceUrlKey, serviceUrl);
-            }
-        }
-        return new PulsarClientPropertiesProvider(clone);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getServiceUrl() {
-        return properties.getProperty(brokerServiceUrlKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

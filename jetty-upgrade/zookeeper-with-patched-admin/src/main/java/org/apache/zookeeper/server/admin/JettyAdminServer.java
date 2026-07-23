@@ -70,74 +70,59 @@ public class JettyAdminServer implements AdminServer {
     static final Logger LOG = LoggerFactory.getLogger(JettyAdminServer.class);
 
     public static final int DEFAULT_PORT = 8080;
+
     public static final int DEFAULT_IDLE_TIMEOUT = 30000;
+
     public static final String DEFAULT_COMMAND_URL = "/commands";
+
     private static final String DEFAULT_ADDRESS = "0.0.0.0";
-    public static final int DEFAULT_STS_MAX_AGE = 1 * 24 * 60 * 60;  // seconds in a day
-    public static final int DEFAULT_HTTP_VERSION = 11;  // based on HttpVersion.java in jetty
+
+    // seconds in a day
+    public static final int DEFAULT_STS_MAX_AGE = 1 * 24 * 60 * 60;
+
+    // based on HttpVersion.java in jetty
+    public static final int DEFAULT_HTTP_VERSION = 11;
 
     private final Server server;
+
     private final String address;
+
     private final int port;
+
     private final int idleTimeout;
+
     private final String commandUrl;
+
     private ZooKeeperServer zkServer;
 
     public JettyAdminServer() throws AdminServerException, IOException, GeneralSecurityException {
-        this(
-                System.getProperty("zookeeper.admin.serverAddress", DEFAULT_ADDRESS),
-                Integer.getInteger("zookeeper.admin.serverPort", DEFAULT_PORT),
-                Integer.getInteger("zookeeper.admin.idleTimeout", DEFAULT_IDLE_TIMEOUT),
-                System.getProperty("zookeeper.admin.commandURL", DEFAULT_COMMAND_URL),
-                Integer.getInteger("zookeeper.admin.httpVersion", DEFAULT_HTTP_VERSION),
-                Boolean.getBoolean("zookeeper.admin.portUnification"),
-                Boolean.getBoolean("zookeeper.admin.forceHttps"),
-                Boolean.getBoolean("zookeeper.admin.needClientAuth"));
+        this(System.getProperty("zookeeper.admin.serverAddress", DEFAULT_ADDRESS), Integer.getInteger("zookeeper.admin.serverPort", DEFAULT_PORT), Integer.getInteger("zookeeper.admin.idleTimeout", DEFAULT_IDLE_TIMEOUT), System.getProperty("zookeeper.admin.commandURL", DEFAULT_COMMAND_URL), Integer.getInteger("zookeeper.admin.httpVersion", DEFAULT_HTTP_VERSION), Boolean.getBoolean("zookeeper.admin.portUnification"), Boolean.getBoolean("zookeeper.admin.forceHttps"), Boolean.getBoolean("zookeeper.admin.needClientAuth"));
     }
 
-    public JettyAdminServer(
-            String address,
-            int port,
-            int timeout,
-            String commandUrl,
-            int httpVersion,
-            boolean portUnification,
-            boolean forceHttps,
-            boolean needClientAuth) throws IOException, GeneralSecurityException {
-
+    public JettyAdminServer(String address, int port, int timeout, String commandUrl, int httpVersion, boolean portUnification, boolean forceHttps, boolean needClientAuth) throws IOException, GeneralSecurityException {
         this.port = port;
         this.idleTimeout = timeout;
         this.commandUrl = commandUrl;
         this.address = address;
-
         server = new Server();
         ServerConnector connector = null;
-
         if (!portUnification && !forceHttps) {
             connector = new ServerConnector(server);
         } else {
             SecureRequestCustomizer customizer = new SecureRequestCustomizer();
             customizer.setStsMaxAge(DEFAULT_STS_MAX_AGE);
             customizer.setStsIncludeSubDomains(true);
-
             HttpConfiguration config = new HttpConfiguration();
             config.setSecureScheme("https");
             config.addCustomizer(customizer);
-
             try (QuorumX509Util x509Util = new QuorumX509Util()) {
                 String privateKeyType = System.getProperty(x509Util.getSslKeystoreTypeProperty(), "");
                 String privateKeyPath = System.getProperty(x509Util.getSslKeystoreLocationProperty(), "");
-                String privateKeyPassword = getPasswordFromSystemPropertyOrFile(
-                        x509Util.getSslKeystorePasswdProperty(),
-                        x509Util.getSslKeystorePasswdPathProperty());
-
+                String privateKeyPassword = getPasswordFromSystemPropertyOrFile(x509Util.getSslKeystorePasswdProperty(), x509Util.getSslKeystorePasswdPathProperty());
                 String certAuthType = System.getProperty(x509Util.getSslTruststoreTypeProperty(), "");
                 String certAuthPath = System.getProperty(x509Util.getSslTruststoreLocationProperty(), "");
-                String certAuthPassword = getPasswordFromSystemPropertyOrFile(
-                        x509Util.getSslTruststorePasswdProperty(),
-                        x509Util.getSslTruststorePasswdPathProperty());
+                String certAuthPassword = getPasswordFromSystemPropertyOrFile(x509Util.getSslTruststorePasswdProperty(), x509Util.getSslTruststorePasswdPathProperty());
                 KeyStore keyStore = null, trustStore = null;
-
                 try {
                     keyStore = X509Util.loadKeyStore(privateKeyPath, privateKeyPassword, privateKeyType);
                     trustStore = X509Util.loadTrustStore(certAuthPath, certAuthPassword, certAuthType);
@@ -147,97 +132,45 @@ public class JettyAdminServer implements AdminServer {
                     LOG.error("Failed to load authentication certificates for admin server.", e);
                     throw e;
                 }
-
                 SslContextFactory.Server sslContextFactory = new SslContextFactory.Server();
                 sslContextFactory.setKeyStore(keyStore);
                 sslContextFactory.setKeyStorePassword(privateKeyPassword);
                 sslContextFactory.setTrustStore(trustStore);
                 sslContextFactory.setTrustStorePassword(certAuthPassword);
                 sslContextFactory.setNeedClientAuth(needClientAuth);
-
-                SslConnectionFactory sslConnectionFactory = new SslConnectionFactory(sslContextFactory,
-                        HttpVersion.fromVersion(httpVersion).asString());
+                SslConnectionFactory sslConnectionFactory = new SslConnectionFactory(sslContextFactory, HttpVersion.fromVersion(httpVersion).asString());
                 if (forceHttps) {
-                    connector = new ServerConnector(server,
-                            sslConnectionFactory,
-                            new HttpConnectionFactory(config));
+                    connector = new ServerConnector(server, sslConnectionFactory, new HttpConnectionFactory(config));
                 } else {
-                    connector = new ServerConnector(
-                            server,
-                            new DetectorConnectionFactory(sslConnectionFactory),
-                            new HttpConnectionFactory(config));
+                    connector = new ServerConnector(server, new DetectorConnectionFactory(sslConnectionFactory), new HttpConnectionFactory(config));
                     connector.setDefaultProtocol(sslConnectionFactory.getProtocol());
                 }
             }
         }
-
         connector.setHost(address);
         connector.setPort(port);
         connector.setIdleTimeout(idleTimeout);
-
         server.addConnector(connector);
-
         ServletContextHandler context = new ServletContextHandler(ServletContextHandler.SESSIONS);
         context.setContextPath("/*");
         constrainTraceMethod(context);
         server.setHandler(context);
-
         context.addServlet(new ServletHolder(new CommandServlet()), commandUrl + "/*");
     }
 
-    /**
-     * Start the embedded Jetty server.
-     */
     @Override
     public void start() throws AdminServerException {
-        try {
-            server.start();
-        } catch (Exception e) {
-            // Server.start() only throws Exception, so let's at least wrap it
-            // in an identifiable subclass
-            String message = String.format(
-                    "Problem starting AdminServer on address %s, port %d and command URL %s",
-                    address,
-                    port,
-                    commandUrl);
-            throw new AdminServerException(message, e);
-        }
-        LOG.info("Started AdminServer on address {}, port {} and command URL {}", address, port, commandUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop the embedded Jetty server.
-     *
-     * This is not very important except for tests where multiple
-     * JettyAdminServers are started and may try to bind to the same ports if
-     * previous servers aren't shut down.
-     */
     @Override
     public void shutdown() throws AdminServerException {
-        try {
-            server.stop();
-        } catch (Exception e) {
-            String message = String.format(
-                    "Problem stopping AdminServer on address %s, port %d and command URL %s",
-                    address,
-                    port,
-                    commandUrl);
-            throw new AdminServerException(message, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the ZooKeeperServer that will be used to run Commands.
-     *
-     * It is not necessary to set the ZK server before calling
-     * AdminServer.start(), and the ZK server can be set to null when, e.g.,
-     * that server is being shut down. If the ZK server is not set or set to
-     * null, the AdminServer will still be able to issue Commands, but they will
-     * return an error until a ZK server is set.
-     */
     @Override
     public void setZooKeeperServer(ZooKeeperServer zkServer) {
-        this.zkServer = zkServer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class CommandServlet extends HttpServlet {
@@ -245,76 +178,19 @@ public class JettyAdminServer implements AdminServer {
         private static final long serialVersionUID = 1L;
 
         @Override
-        protected void doGet(
-                HttpServletRequest request,
-                HttpServletResponse response) throws ServletException, IOException {
-            // Capture the command name from the URL
-            String cmd = request.getPathInfo();
-            if (cmd == null || cmd.equals("/")) {
-                // No command specified, print links to all commands instead
-                for (String link : commandLinks()) {
-                    response.getWriter().println(link);
-                    response.getWriter().println("<br/>");
-                }
-                return;
-            }
-            // Strip leading "/"
-            cmd = cmd.substring(1);
-
-            // Extract keyword arguments to command from request parameters
-            @SuppressWarnings("unchecked") Map<String, String[]> parameterMap = request.getParameterMap();
-            Map<String, String> kwargs = new HashMap<>();
-            for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
-                kwargs.put(entry.getKey(), entry.getValue()[0]);
-            }
-            final String authInfo = request.getHeader(HttpHeader.AUTHORIZATION.asString());
-
-            // Run the command
-            final CommandResponse cmdResponse = Commands.runGetCommand(cmd, zkServer, kwargs, authInfo, request);
-            response.setStatus(cmdResponse.getStatusCode());
-
-            final Map<String, String> headers = cmdResponse.getHeaders();
-            for (final Map.Entry<String, String> header : headers.entrySet()) {
-                response.addHeader(header.getKey(), header.getValue());
-            }
-            final String clientIP = IPAuthenticationProvider.getClientIPAddress(request);
-            if (cmdResponse.getInputStream() == null) {
-                // Format and print the output of the command
-                CommandOutputter outputter = new JsonOutputter(clientIP);
-                response.setContentType(outputter.getContentType());
-                outputter.output(cmdResponse, response.getWriter());
-            } else {
-                // Stream out the output of the command
-                CommandOutputter outputter = new StreamOutputter(clientIP);
-                response.setContentType(outputter.getContentType());
-                outputter.output(cmdResponse, response.getOutputStream());
-            }
+        protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Serves HTTP POST requests. It reads request payload as raw data.
-         * It's up to each command to process the payload accordingly.
-         * For example, RestoreCommand uses the payload InputStream directly
-         * to read snapshot data.
-         */
         @Override
-        protected void doPost(final HttpServletRequest request,
-                              final HttpServletResponse response) throws ServletException, IOException {
-            final String cmdName = extractCommandNameFromURL(request, response);
-            if (cmdName != null) {
-                final String authInfo = request.getHeader(HttpHeader.AUTHORIZATION.asString());
-                final CommandResponse cmdResponse =
-                        Commands.runPostCommand(cmdName, zkServer, request.getInputStream(), authInfo, request);
-                final String clientIP = IPAuthenticationProvider.getClientIPAddress(request);
-                sendJSONResponse(response, cmdResponse, clientIP);
-            }
+        protected void doPost(final HttpServletRequest request, final HttpServletResponse response) throws ServletException, IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
          * Extracts the command name from URL if it exists otherwise null.
          */
-        private String extractCommandNameFromURL(final HttpServletRequest request,
-                                                 final HttpServletResponse response) throws IOException {
+        private String extractCommandNameFromURL(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
             String cmd = request.getPathInfo();
             if (cmd == null || cmd.equals("/")) {
                 printCommandLinks(response);
@@ -337,11 +213,8 @@ public class JettyAdminServer implements AdminServer {
         /**
          * Send JSON string as the response.
          */
-        private void sendJSONResponse(final HttpServletResponse response,
-                                      final CommandResponse cmdResponse,
-                                      final String clientIP) throws IOException {
+        private void sendJSONResponse(final HttpServletResponse response, final CommandResponse cmdResponse, final String clientIP) throws IOException {
             final CommandOutputter outputter = new JsonOutputter(clientIP);
-
             response.setStatus(cmdResponse.getStatusCode());
             response.setContentType(outputter.getContentType());
             outputter.output(cmdResponse, response.getWriter());
@@ -352,9 +225,7 @@ public class JettyAdminServer implements AdminServer {
      * Returns a list of URLs to each registered Command.
      */
     private List<String> commandLinks() {
-        return Commands.getPrimaryNames().stream().sorted()
-                .map(command -> String.format("<a href=\"%s\">%s</a>", commandUrl + "/" + command, command))
-                .collect(Collectors.toList());
+        return Commands.getPrimaryNames().stream().sorted().map(command -> String.format("<a href=\"%s\">%s</a>", commandUrl + "/" + command, command)).collect(Collectors.toList());
     }
 
     /**
@@ -365,15 +236,12 @@ public class JettyAdminServer implements AdminServer {
     private void constrainTraceMethod(ServletContextHandler ctxHandler) {
         ServletConstraint c = new ServletConstraint();
         c.setAuthenticate(true);
-
         ConstraintMapping cmt = new ConstraintMapping();
         cmt.setConstraint(c);
         cmt.setMethod("TRACE");
         cmt.setPathSpec("/*");
-
         ConstraintSecurityHandler securityHandler = new ConstraintSecurityHandler();
-        securityHandler.setConstraintMappings(new ConstraintMapping[]{cmt});
-
+        securityHandler.setConstraintMappings(new ConstraintMapping[] { cmt });
         ctxHandler.setSecurityHandler(securityHandler);
     }
 
@@ -385,8 +253,7 @@ public class JettyAdminServer implements AdminServer {
      * @param pathPropertyName the name of the path property
      * @return password value
      */
-    private String getPasswordFromSystemPropertyOrFile(final String propertyName,
-                                                       final String pathPropertyName) {
+    private String getPasswordFromSystemPropertyOrFile(final String propertyName, final String pathPropertyName) {
         String value = System.getProperty(propertyName, "");
         final String pathValue = System.getProperty(pathPropertyName, "");
         if (!pathValue.isEmpty()) {

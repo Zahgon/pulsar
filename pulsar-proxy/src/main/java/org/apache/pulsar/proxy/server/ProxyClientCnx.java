@@ -33,21 +33,23 @@ import org.apache.pulsar.common.protocol.Commands;
 import org.apache.pulsar.common.util.netty.NettyChannelUtil;
 
 @Slf4j
-/**
+public class /**
  * Channel handler for Pulsar proxy's Pulsar broker client connections for lookup requests.
  * <p>
  * Please see {@link org.apache.pulsar.common.protocol.PulsarDecoder} javadoc for important details about handle*
  * method parameter instance lifecycle.
  */
-public class ProxyClientCnx extends ClientCnx {
+ProxyClientCnx extends ClientCnx {
+
     private final boolean forwardClientAuthData;
+
     private final String clientAuthMethod;
+
     private final String clientAuthRole;
+
     private final ProxyConnection proxyConnection;
 
-    public ProxyClientCnx(ClientConfigurationData conf, EventLoopGroup eventLoopGroup, String clientAuthRole,
-                          String clientAuthMethod, int protocolVersion,
-                          boolean forwardClientAuthData, ProxyConnection proxyConnection) {
+    public ProxyClientCnx(ClientConfigurationData conf, EventLoopGroup eventLoopGroup, String clientAuthRole, String clientAuthMethod, int protocolVersion, boolean forwardClientAuthData, ProxyConnection proxyConnection) {
         super(InstrumentProvider.NOOP, conf, eventLoopGroup, protocolVersion);
         this.clientAuthRole = clientAuthRole;
         this.clientAuthMethod = clientAuthMethod;
@@ -57,46 +59,11 @@ public class ProxyClientCnx extends ClientCnx {
 
     @Override
     protected ByteBuf newConnectCommand() throws Exception {
-        if (log.isDebugEnabled()) {
-            log.debug("New Connection opened via ProxyClientCnx with params clientAuthRole = {},"
-                            + " clientAuthData = {}, clientAuthMethod = {}",
-                    clientAuthRole, proxyConnection.getClientAuthData(), clientAuthMethod);
-        }
-        AuthData clientAuthData = null;
-        if (forwardClientAuthData) {
-            // There is a chance this auth data is expired because the ProxyConnection does not do early token refresh.
-            // Based on the current design, the best option is to configure the broker to accept slightly stale
-            // authentication data.
-            clientAuthData = proxyConnection.getClientAuthData();
-        }
-        authenticationDataProvider = authentication.getAuthData(remoteHostName);
-        AuthData authData = authenticationDataProvider.authenticate(AuthData.INIT_AUTH_DATA);
-        return Commands.newConnect(authentication.getAuthMethodName(), authData, protocolVersion,
-                proxyConnection.clientVersion, proxyToTargetBrokerAddress, clientAuthRole, clientAuthData,
-                clientAuthMethod, PulsarVersion.getVersion(), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void handleAuthChallenge(CommandAuthChallenge authChallenge) {
-        checkArgument(authChallenge.hasChallenge());
-        checkArgument(authChallenge.getChallenge().hasAuthData());
-
-        boolean isRefresh = Arrays.equals(AuthData.REFRESH_AUTH_DATA_BYTES, authChallenge.getChallenge().getAuthData());
-        if (forwardClientAuthData && isRefresh) {
-            proxyConnection.getValidClientAuthData()
-                    .thenApplyAsync(authData -> {
-                        NettyChannelUtil.writeAndFlushWithVoidPromise(ctx,
-                                Commands.newAuthResponse(clientAuthMethod, authData, this.protocolVersion,
-                                        String.format("Pulsar-Java-v%s", PulsarVersion.getVersion())));
-                        return null;
-                        }, ctx.executor())
-                    .exceptionally(ex -> {
-                        log.warn("Failed to get valid client auth data. Closing connection.", ex);
-                        ctx.close();
-                        return null;
-                    });
-        } else {
-            super.handleAuthChallenge(authChallenge);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

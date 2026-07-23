@@ -27,6 +27,6 @@ public class KeyBasedBatcherBuilder implements BatcherBuilder {
 
     @Override
     public BatchMessageContainer build() {
-        return new BatchMessageKeyBasedContainer();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

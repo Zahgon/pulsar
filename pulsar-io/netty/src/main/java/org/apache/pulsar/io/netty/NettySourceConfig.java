@@ -37,39 +37,23 @@ public class NettySourceConfig implements Serializable {
 
     private static final long serialVersionUID = -7116130435021510496L;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "tcp",
-            help = "The network protocol to use, supported values are 'tcp', 'udp', and 'http'")
+    @FieldDoc(required = true, defaultValue = "tcp", help = "The network protocol to use, supported values are 'tcp', 'udp', and 'http'")
     private String type = "tcp";
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "127.0.0.1",
-            help = "The host name or address that the source instance to listen on")
+    @FieldDoc(required = true, defaultValue = "127.0.0.1", help = "The host name or address that the source instance to listen on")
     private String host = "127.0.0.1";
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "10999",
-            help = "The port that the source instance to listen on")
+    @FieldDoc(required = true, defaultValue = "10999", help = "The port that the source instance to listen on")
     private int port = 10999;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "1",
-            help = "The number of threads of Netty Tcp Server to accept incoming connections and "
-                    + "handle the traffic of the accepted connections")
+    @FieldDoc(required = true, defaultValue = "1", help = "The number of threads of Netty Tcp Server to accept incoming connections and " + "handle the traffic of the accepted connections")
     private int numberOfThreads = 1;
 
     public static NettySourceConfig load(Map<String, Object> map) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.readValue(mapper.writeValueAsString(map), NettySourceConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static NettySourceConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), NettySourceConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

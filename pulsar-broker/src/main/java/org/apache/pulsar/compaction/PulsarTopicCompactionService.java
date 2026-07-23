@@ -42,7 +42,6 @@ import org.apache.pulsar.common.protocol.Commands;
 import org.apache.pulsar.common.util.FutureUtil;
 import org.jspecify.annotations.NonNull;
 
-
 public class PulsarTopicCompactionService implements TopicCompactionService {
 
     private final String topic;
@@ -51,8 +50,7 @@ public class PulsarTopicCompactionService implements TopicCompactionService {
 
     private final Supplier<Compactor> compactorSupplier;
 
-    public PulsarTopicCompactionService(String topic, BookKeeper bookKeeper,
-                                        Supplier<Compactor> compactorSupplier) {
+    public PulsarTopicCompactionService(String topic, BookKeeper bookKeeper, Supplier<Compactor> compactorSupplier) {
         this.topic = topic;
         this.compactedTopic = new CompactedTopicImpl(bookKeeper);
         this.compactorSupplier = compactorSupplier;
@@ -60,131 +58,35 @@ public class PulsarTopicCompactionService implements TopicCompactionService {
 
     @Override
     public CompletableFuture<Void> compact() {
-        Compactor compactor;
-        try {
-            compactor = compactorSupplier.get();
-        } catch (Throwable e) {
-            return CompletableFuture.failedFuture(e);
-        }
-        return compactor.compact(topic).thenApply(x -> null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<List<Entry>> readCompactedEntries(@NonNull Position startPosition,
-                                                               int numberOfEntriesToRead) {
-        Objects.requireNonNull(startPosition);
-        checkArgument(numberOfEntriesToRead > 0);
-
-        CompletableFuture<List<Entry>> resultFuture = new CompletableFuture<>();
-
-        Objects.requireNonNull(compactedTopic.getCompactedTopicContextFuture()).thenCompose(
-                (context) -> findStartPoint(startPosition, context.ledger.getLastAddConfirmed(),
-                        context.cache).thenCompose((startPoint) -> {
-                    if (startPoint == COMPACT_LEDGER_EMPTY || startPoint == NEWER_THAN_COMPACTED) {
-                        return CompletableFuture.completedFuture(Collections.emptyList());
-                    }
-                    long endPoint =
-                            Math.min(context.ledger.getLastAddConfirmed(), startPoint + (numberOfEntriesToRead - 1));
-                    return CompactedTopicImpl.readEntries(context.ledger, startPoint, endPoint);
-                })).whenComplete((result, ex) -> {
-                    if (ex == null) {
-                        resultFuture.complete(result);
-                    } else {
-                        ex = FutureUtil.unwrapCompletionException(ex);
-                        if (ex instanceof NoSuchElementException) {
-                            resultFuture.complete(Collections.emptyList());
-                        } else {
-                            resultFuture.completeExceptionally(ex);
-                        }
-                    }
-                });
-
-        return resultFuture;
+    public CompletableFuture<List<Entry>> readCompactedEntries(@NonNull Position startPosition, int numberOfEntriesToRead) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Position> getLastCompactedPosition() {
-        return CompletableFuture.completedFuture(compactedTopic.getCompactionHorizon().orElse(null));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Position> findEntryByPublishTime(long publishTime) {
-        final Predicate<Entry> predicate = entry -> {
-            return Commands.parseMessageMetadata(entry.getDataBuffer()).getPublishTime() >= publishTime;
-        };
-        return compactedTopic.findFirstMatchEntry(predicate).thenApply(entry -> {
-            try {
-                return PositionFactory.create(entry.getLedgerId(), entry.getEntryId());
-            } finally {
-                entry.release();
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<MessagePosition> getLastMessagePosition() {
-        return compactedTopic.readLastEntryOfCompactedLedger().thenApply(entry -> {
-            if (entry == null) {
-                return MessagePosition.EARLIEST;
-            }
-            try {
-                final var payload = entry.getDataBuffer();
-                final var metadata = Commands.parseMessageMetadata(payload);
-                final var batchSize = metadata.getNumMessagesInBatch();
-                final var publishTime = metadata.getPublishTime();
-                if (batchSize <= 1) {
-                    return new MessagePosition(entry.getLedgerId(), entry.getEntryId(), -1, publishTime);
-                }
-                final int compactedBatchIndexesCount = metadata.getCompactedBatchIndexesCount();
-                if (compactedBatchIndexesCount > 0) {
-                    final var batchIndex = metadata.getCompactedBatchIndexeAt(compactedBatchIndexesCount - 1);
-                    return new MessagePosition(entry.getLedgerId(), entry.getEntryId(), batchIndex, publishTime);
-                }
-                // Encrypted messages won't be compacted
-                if (metadata.getEncryptionKeysCount() > 0) {
-                    return new MessagePosition(entry.getLedgerId(), entry.getEntryId(), batchSize - 1, publishTime);
-                }
-                final ByteBuf uncompressedPayload;
-                if (metadata.hasCompression()) {
-                    final var codec = CompressionCodecProvider.getCompressionCodec(metadata.getCompression());
-                    final var uncompressedSize = metadata.getUncompressedSize();
-                    uncompressedPayload = codec.decode(payload, uncompressedSize);
-                } else {
-                    uncompressedPayload = payload.retain();
-                }
-                try {
-                    SingleMessageMetadata singleMessageMetadata = new SingleMessageMetadata();
-                    int batchIndex = -1;
-                    for (int i = 0; i < batchSize; i++){
-                        final var singleMessagePayload = Commands.deSerializeSingleMessageInBatch(payload,
-                                singleMessageMetadata, i, batchSize);
-                        singleMessagePayload.release();
-                        if (singleMessageMetadata.isCompactedOut()){
-                            continue;
-                        }
-                        batchIndex = i;
-                    }
-                    if (batchIndex < 0) {
-                        throw new IllegalStateException("No valid message in entry " + entry.getPosition());
-                    }
-                    return new MessagePosition(entry.getLedgerId(), entry.getEntryId(), batchIndex, publishTime);
-                } finally {
-                    uncompressedPayload.release();
-                }
-            } catch (IOException e) {
-                throw new CompletionException(e);
-            } finally {
-                entry.release();
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompactedTopicImpl getCompactedTopic() {
-        return compactedTopic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

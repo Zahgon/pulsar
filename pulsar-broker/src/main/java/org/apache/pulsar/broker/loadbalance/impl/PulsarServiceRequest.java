@@ -21,94 +21,104 @@ package org.apache.pulsar.broker.loadbalance.impl;
 import org.apache.pulsar.broker.loadbalance.ServiceRequest;
 
 public class PulsarServiceRequest extends ServiceRequest {
+
     private double msgRateIn;
+
     private double msgThroughputIn;
+
     private double msgRateOut;
+
     private double getMsgThroughputOut;
+
     private long msgBacklog;
+
     private long totalProducers;
+
     private long activeSubscribers;
+
     private long totalSubscribers;
+
     private long totalQueues;
+
     private long totalTopics;
 
     public double getMsgRateIn() {
-        return msgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgRateIn(double msgRateIn) {
-        this.msgRateIn = msgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgThroughputIn() {
-        return msgThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgThroughputIn(double msgThroughputIn) {
-        this.msgThroughputIn = msgThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgRateOut() {
-        return msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgRateOut(double msgRateOut) {
-        this.msgRateOut = msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getGetMsgThroughputOut() {
-        return getMsgThroughputOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setGetMsgThroughputOut(double getMsgThroughputOut) {
-        this.getMsgThroughputOut = getMsgThroughputOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgBacklog() {
-        return msgBacklog;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgBacklog(long msgBacklog) {
-        this.msgBacklog = msgBacklog;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalProducers() {
-        return totalProducers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalProducers(long totalProducers) {
-        this.totalProducers = totalProducers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getActiveSubscribers() {
-        return activeSubscribers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setActiveSubscribers(long activeSubscribers) {
-        this.activeSubscribers = activeSubscribers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalSubscribers() {
-        return totalSubscribers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalSubscribers(long totalSubscribers) {
-        this.totalSubscribers = totalSubscribers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalQueues() {
-        return totalQueues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalQueues(long totalQueues) {
-        this.totalQueues = totalQueues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalTopics() {
-        return totalTopics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalTopics(long totalTopics) {
-        this.totalTopics = totalTopics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

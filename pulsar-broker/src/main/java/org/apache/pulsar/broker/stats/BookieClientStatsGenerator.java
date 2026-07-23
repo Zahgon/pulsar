@@ -29,6 +29,7 @@ import org.apache.pulsar.common.naming.TopicName;
 /**
  */
 public class BookieClientStatsGenerator {
+
     private final PulsarService pulsar;
 
     // map<namespace, map<topic, bookieOpsStats>>
@@ -40,12 +41,11 @@ public class BookieClientStatsGenerator {
     }
 
     public static Map<String, Map<String, PendingBookieOpsStats>> generate(PulsarService pulsar) throws Exception {
-        return new BookieClientStatsGenerator(pulsar).generate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Map<String, Map<String, PendingBookieOpsStats>> generate() throws Exception {
         if (pulsar.getBrokerService() != null && pulsar.getBrokerService().getTopics() != null) {
-
             pulsar.getBrokerService().forEachTopic(topic -> {
                 if (topic instanceof PersistentTopic) {
                     PersistentTopic persistentTopic = (PersistentTopic) topic;
@@ -54,7 +54,6 @@ public class BookieClientStatsGenerator {
                 }
             });
         }
-
         return nsBookieClientStatsMap;
     }
 
@@ -67,6 +66,5 @@ public class BookieClientStatsGenerator {
         } else {
             nsBookieClientStatsMap.get(namespace).put(topicName.toString(), bookieOpsStats);
         }
-
     }
 }

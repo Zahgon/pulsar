@@ -48,8 +48,11 @@ public class OpenTelemetryProducerInterceptor implements ProducerInterceptor {
     private static final Logger log = LoggerFactory.getLogger(OpenTelemetryProducerInterceptor.class);
 
     private Tracer tracer;
+
     private TextMapPropagator propagator;
+
     private String topic;
+
     private boolean initialized = false;
 
     public OpenTelemetryProducerInterceptor() {
@@ -64,7 +67,6 @@ public class OpenTelemetryProducerInterceptor implements ProducerInterceptor {
         if (!initialized && producer instanceof ProducerBase<?> producerBase) {
             PulsarClientImpl client = producerBase.getClient();
             InstrumentProvider instrumentProvider = client.instrumentProvider();
-
             this.tracer = instrumentProvider.getTracer();
             this.propagator = GlobalOpenTelemetry.getPropagators().getTextMapPropagator();
             this.initialized = true;
@@ -73,71 +75,21 @@ public class OpenTelemetryProducerInterceptor implements ProducerInterceptor {
 
     @Override
     public void close() {
-        // Producer will fail pending messages when it being closed,
-        // which will trigger the `onSendAcknowledgement` events
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean eligible(Message message) {
-        return tracer != null && propagator != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Message beforeSend(Producer producer, Message message) {
-        // Initialize tracer from producer on first call
-        initializeIfNeeded(producer);
-
-        if (!eligible(message)) {
-            return message;
-        }
-
-        try {
-            if (topic == null) {
-                topic = producer.getTopic();
-            }
-
-            // Create a span for this message publication
-            // The span will be linked to the current context, which may have been set by:
-            // 1. An active span in the current thread (e.g., from HTTP request handling)
-            // 2. Context propagated from upstream services
-            Span span = TracingContext.createProducerSpan(tracer, topic, Context.current());
-
-            if (TracingContext.isValid(span) && message instanceof TraceableMessage) {
-                // Attach the span directly to the message
-                ((TraceableMessage) message).setTracingSpan(span);
-                log.debug("Created producer span for message on topic {}", topic);
-            }
-        } catch (Exception e) {
-            log.error("Error creating producer span", e);
-        }
-
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSendAcknowledgement(Producer producer, Message message, MessageId msgId, Throwable exception) {
-        if (!(message instanceof TraceableMessage)) {
-            return;
-        }
-
-        Span span = ((TraceableMessage) message).getTracingSpan();
-        if (span != null) {
-            try {
-                if (msgId != null) {
-                    span.setAttribute("messaging.message.id", msgId.toString());
-                }
-
-                if (exception != null) {
-                    TracingContext.endSpan(span, exception);
-                } else {
-                    TracingContext.endSpan(span);
-                }
-
-                // Clear the span from the message
-                ((TraceableMessage) message).setTracingSpan(null);
-            } catch (Exception e) {
-                log.error("Error ending producer span", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

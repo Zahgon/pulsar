@@ -23,12 +23,7 @@ import org.slf4j.helpers.MessageFormatter;
 public abstract class PulsarExceptionBase extends Exception {
 
     protected static String format(String message, Object... os) {
-        Throwable throwableCandidate = MessageFormatter.getThrowableCandidate(os);
-        Object[] args = os;
-        if (throwableCandidate != null) {
-            args = MessageFormatter.trimmedCopy(os);
-        }
-        return MessageFormatter.arrayFormat(message, args, null).getMessage();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final long serialVersionUID = -2343132778619884518L;
@@ -52,5 +47,4 @@ public abstract class PulsarExceptionBase extends Exception {
     protected PulsarExceptionBase(String message, Throwable cause) {
         super(message, cause);
     }
-
 }

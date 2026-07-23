@@ -60,30 +60,31 @@ import org.apache.pulsar.metadata.impl.AbstractMetadataStore;
 
 @Slf4j
 public class MetadataCacheImpl<T> implements MetadataCache<T>, Consumer<Notification> {
+
     @Getter
     private final MetadataStore store;
+
     private final MetadataStoreExtended storeExtended;
+
     private final MetadataSerde<T> serde;
+
     private final OrderedExecutor executor;
+
     private final ScheduledExecutorService schedulerExecutor;
+
     private final MetadataCacheConfig<T> cacheConfig;
 
     private final AsyncLoadingCache<String, Optional<CacheGetResult<T>>> objCache;
 
-    public MetadataCacheImpl(String cacheName, MetadataStore store, TypeReference<T> typeRef,
-                             MetadataCacheConfig<T> cacheConfig, OrderedExecutor executor,
-                             ScheduledExecutorService schedulerExecutor) {
+    public MetadataCacheImpl(String cacheName, MetadataStore store, TypeReference<T> typeRef, MetadataCacheConfig<T> cacheConfig, OrderedExecutor executor, ScheduledExecutorService schedulerExecutor) {
         this(cacheName, store, new JSONMetadataSerdeTypeRef<>(typeRef), cacheConfig, executor, schedulerExecutor);
     }
 
-    public MetadataCacheImpl(String cacheName, MetadataStore store, JavaType type, MetadataCacheConfig<T> cacheConfig,
-                             OrderedExecutor executor, ScheduledExecutorService schedulerExecutor) {
+    public MetadataCacheImpl(String cacheName, MetadataStore store, JavaType type, MetadataCacheConfig<T> cacheConfig, OrderedExecutor executor, ScheduledExecutorService schedulerExecutor) {
         this(cacheName, store, new JSONMetadataSerdeSimpleType<>(type), cacheConfig, executor, schedulerExecutor);
     }
 
-    public MetadataCacheImpl(String cacheName, MetadataStore store, MetadataSerde<T> serde,
-                             MetadataCacheConfig<T> cacheConfig, OrderedExecutor executor,
-                             ScheduledExecutorService schedulerExecutor) {
+    public MetadataCacheImpl(String cacheName, MetadataStore store, MetadataSerde<T> serde, MetadataCacheConfig<T> cacheConfig, OrderedExecutor executor, ScheduledExecutorService schedulerExecutor) {
         this.store = store;
         if (store instanceof MetadataStoreExtended) {
             this.storeExtended = (MetadataStoreExtended) store;
@@ -94,7 +95,6 @@ public class MetadataCacheImpl<T> implements MetadataCache<T>, Consumer<Notifica
         this.cacheConfig = cacheConfig;
         this.executor = executor;
         this.schedulerExecutor = schedulerExecutor;
-
         Caffeine<Object, Object> cacheBuilder = Caffeine.newBuilder();
         if (cacheConfig.getRefreshAfterWriteMillis() > 0) {
             cacheBuilder.refreshAfterWrite(cacheConfig.getRefreshAfterWriteMillis(), TimeUnit.MILLISECONDS);
@@ -102,42 +102,18 @@ public class MetadataCacheImpl<T> implements MetadataCache<T>, Consumer<Notifica
         if (cacheConfig.getExpireAfterWriteMillis() > 0) {
             cacheBuilder.expireAfterWrite(cacheConfig.getExpireAfterWriteMillis(), TimeUnit.MILLISECONDS);
         }
-        this.objCache = cacheBuilder
-                .recordStats()
-                .buildAsync(new AsyncCacheLoader<String, Optional<CacheGetResult<T>>>() {
-                    @Override
-                    public CompletableFuture<Optional<CacheGetResult<T>>> asyncLoad(String key, Executor executor) {
-                        if (log.isDebugEnabled()) {
-                            log.debug("Loading key {} into metadata cache {}", key, cacheName);
-                        }
-                        return readValueFromStore(key);
-                    }
+        this.objCache = cacheBuilder.recordStats().buildAsync(new AsyncCacheLoader<String, Optional<CacheGetResult<T>>>() {
 
-                    @Override
-                    public CompletableFuture<Optional<CacheGetResult<T>>> asyncReload(
-                            String key,
-                            Optional<CacheGetResult<T>> oldValue,
-                            Executor executor) {
-                        if (!(store instanceof AbstractMetadataStore)
-                                || ((AbstractMetadataStore) store).isConnected()) {
-                            if (log.isDebugEnabled()) {
-                                log.debug("Reloading key {} into metadata cache {}", key, cacheName);
-                            }
-                            final var future = readValueFromStore(key);
-                            future.thenAccept(val -> {
-                                if (cacheConfig.getAsyncReloadConsumer() != null) {
-                                    cacheConfig.getAsyncReloadConsumer().accept(key, val);
-                                }
-                            });
-                            return future;
-                        } else {
-                            // Do not try to refresh the cache item if we know that we're not connected to the
-                            // metadata store
-                            return CompletableFuture.completedFuture(oldValue);
-                        }
-                    }
-                });
+            @Override
+            public CompletableFuture<Optional<CacheGetResult<T>>> asyncLoad(String key, Executor executor) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
+            @Override
+            public CompletableFuture<Optional<CacheGetResult<T>>> asyncReload(String key, Optional<CacheGetResult<T>> oldValue, Executor executor) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
         CacheMetricsCollector.CAFFEINE.addCache(cacheName, objCache);
     }
 
@@ -159,13 +135,11 @@ public class MetadataCacheImpl<T> implements MetadataCache<T>, Consumer<Notifica
             try {
                 T obj = serde.deserialize(path, res.getValue(), res.getStat());
                 if (log.isDebugEnabled()) {
-                    log.debug("Deserialized value for key {} (version: {}): {}", path, res.getStat().getVersion(),
-                        obj);
+                    log.debug("Deserialized value for key {} (version: {}): {}", path, res.getStat().getVersion(), obj);
                 }
                 return FutureUtils.value(Optional.of(new CacheGetResult<>(obj, res.getStat())));
             } catch (Throwable t) {
-                return FutureUtils.exception(new ContentDeserializationException(
-                    "Failed to deserialize payload for key '" + path + "'", t));
+                return FutureUtils.exception(new ContentDeserializationException("Failed to deserialize payload for key '" + path + "'", t));
             }
         }, executor.chooseThread(path)).whenComplete((result, e) -> {
             if (e != null) {
@@ -179,92 +153,27 @@ public class MetadataCacheImpl<T> implements MetadataCache<T>, Consumer<Notifica
 
     @Override
     public CompletableFuture<Optional<T>> get(String path) {
-        return objCache.get(path)
-                .thenApply(optRes -> optRes.map(CacheGetResult::getValue));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Optional<CacheGetResult<T>>> getWithStats(String path) {
-        return objCache.get(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<T> getIfCached(String path) {
-        CompletableFuture<Optional<CacheGetResult<T>>> future = objCache.getIfPresent(path);
-        if (future != null && future.isDone() && !future.isCompletedExceptionally()) {
-            return future.join().map(CacheGetResult::getValue);
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<T> readModifyUpdateOrCreate(String path, Function<Optional<T>, T> modifyFunction) {
-        final var executor = this.executor.chooseThread(path);
-        return executeWithRetry(() -> objCache.get(path)
-                .thenComposeAsync(optEntry -> {
-                    Optional<T> currentValue;
-                    long expectedVersion;
-
-                    if (optEntry.isPresent()) {
-                        CacheGetResult<T> entry = optEntry.get();
-                        T clone;
-                        try {
-                            // Use clone and CAS zk to ensure thread safety
-                            clone = serde.deserialize(path, serde.serialize(path, entry.getValue()), entry.getStat());
-                        } catch (IOException e) {
-                            return FutureUtils.exception(e);
-                        }
-                        currentValue = Optional.of(clone);
-                        expectedVersion = entry.getStat().getVersion();
-                    } else {
-                        currentValue = Optional.empty();
-                        expectedVersion = -1;
-                    }
-
-                    T newValueObj;
-                    byte[] newValue;
-                    try {
-                        newValueObj = modifyFunction.apply(currentValue);
-                        newValue = serde.serialize(path, newValueObj);
-                    } catch (Throwable t) {
-                        return FutureUtils.exception(t);
-                    }
-
-                    return store.put(path, newValue, Optional.of(expectedVersion)).thenAccept(__ -> {
-                        refresh(path);
-                    }).thenApply(__ -> newValueObj);
-                }, executor), path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<T> readModifyUpdate(String path, Function<T, T> modifyFunction) {
-        final var executor = this.executor.chooseThread(path);
-        return executeWithRetry(() -> objCache.get(path)
-                .thenComposeAsync(optEntry -> {
-                    if (!optEntry.isPresent()) {
-                        return FutureUtils.exception(new NotFoundException(""));
-                    }
-
-                    CacheGetResult<T> entry = optEntry.get();
-                    T currentValue = entry.getValue();
-                    long expectedVersion = entry.getStat().getVersion();
-
-                    T newValueObj;
-                    byte[] newValue;
-                    try {
-                        // Use clone and CAS zk to ensure thread safety
-                        currentValue = serde.deserialize(path, serde.serialize(path, currentValue), entry.getStat());
-                        newValueObj = modifyFunction.apply(currentValue);
-                        newValue = serde.serialize(path, newValueObj);
-                    } catch (Throwable t) {
-                        return FutureUtils.exception(t);
-                    }
-
-                    return store.put(path, newValue, Optional.of(expectedVersion)).thenAccept(__ -> {
-                        refresh(path);
-                    }).thenApply(__ -> newValueObj);
-                }, executor), path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<byte[]> serialize(String path, T value) {
@@ -281,92 +190,47 @@ public class MetadataCacheImpl<T> implements MetadataCache<T>, Consumer<Notifica
 
     @Override
     public CompletableFuture<Void> create(String path, T value) {
-        final var future = new CompletableFuture<Void>();
-        serialize(path, value).thenCompose(content -> store.put(path, content, Optional.of(-1L)))
-            // Make sure we have the value cached before the operation is completed
-            // In addition to caching the value, we need to add a watch on the path,
-            // so when/if it changes on any other node, we are notified and we can
-            // update the cache
-            .thenCompose(__ -> objCache.get(path))
-            .whenComplete((__, ex) -> {
-                if (ex == null) {
-                    future.complete(null);
-                } else if (ex.getCause() instanceof BadVersionException) {
-                    // Use already exists exception to provide more self-explanatory error message
-                    future.completeExceptionally(new AlreadyExistsException(ex.getCause()));
-                } else {
-                    future.completeExceptionally(ex.getCause());
-                }
-            });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> put(String path, T value, EnumSet<CreateOption> options) {
-        return serialize(path, value).thenCompose(bytes -> {
-            if (storeExtended != null) {
-                return storeExtended.put(path, bytes, Optional.empty(), options);
-            } else {
-                return store.put(path, bytes, Optional.empty());
-            }
-        }).thenAccept(__ -> {
-            if (log.isDebugEnabled()) {
-                log.debug("Refreshing path {} after put operation", path);
-            }
-            refresh(path);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> delete(String path) {
-        return store.delete(path, Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> exists(String path) {
-        return store.exists(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getChildren(String path) {
-        return store.getChildren(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void invalidate(String path) {
-        objCache.synchronous().invalidate(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void refresh(String path) {
-        // Refresh object of path if only it is cached before.
-        objCache.asMap().computeIfPresent(path, (oldKey, oldValue) -> readValueFromStore(path));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public void invalidateAll() {
-        objCache.synchronous().invalidateAll();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void accept(Notification t) {
-        String path = t.getPath();
-        switch (t.getType()) {
-        case Created:
-        case Modified:
-            if (log.isDebugEnabled()) {
-                log.debug("Refreshing path {} for {} notification", path, t.getType());
-            }
-            refresh(path);
-            break;
-
-        case Deleted:
-            objCache.synchronous().invalidate(path);
-            break;
-
-        default:
-            break;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void execute(Supplier<CompletableFuture<T>> op, String key, CompletableFuture<T> result, Backoff backoff) {
@@ -380,14 +244,12 @@ public class MetadataCacheImpl<T> implements MetadataCache<T>, Consumer<Notifica
                     if (Instant.EPOCH.equals(backoff.getFirstBackoffTime())) {
                         result.completeExceptionally(ex.getCause());
                     } else {
-                        result.completeExceptionally(new TimeoutException(
-                                String.format("Timeout to update key %s. Elapsed time: %d ms", key, elapsed)));
+                        result.completeExceptionally(new TimeoutException(String.format("Timeout to update key %s. Elapsed time: %d ms", key, elapsed)));
                     }
                     return null;
                 }
                 final long nextMs = backoff.next().toMillis();
-                log.info("Update key {} conflicts. Retrying in {} ms. Mandatory stop: {}. Elapsed time: {} ms", key,
-                        nextMs, backoff.isMandatoryStopMade(), elapsed);
+                log.info("Update key {} conflicts. Retrying in {} ms. Mandatory stop: {}. Elapsed time: {} ms", key, nextMs, backoff.isMandatoryStopMade(), elapsed);
                 schedulerExecutor.schedule(() -> execute(op, key, result, backoff), nextMs, TimeUnit.MILLISECONDS);
                 return null;
             }

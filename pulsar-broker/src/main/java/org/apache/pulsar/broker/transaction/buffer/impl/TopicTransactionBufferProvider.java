@@ -30,6 +30,6 @@ public class TopicTransactionBufferProvider implements TransactionBufferProvider
 
     @Override
     public TransactionBuffer newTransactionBuffer(Topic originTopic) {
-        return new TopicTransactionBuffer((PersistentTopic) originTopic);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

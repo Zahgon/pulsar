@@ -72,12 +72,15 @@ public class DualMetadataStore implements MetadataStoreExtended {
 
     @Getter
     final MetadataStoreExtended sourceStore;
+
     volatile MetadataStoreExtended targetStore = null;
 
     private volatile MigrationState migrationState = MigrationState.NOT_STARTED;
 
     private final MetadataStoreConfig config;
+
     private String participantId;
+
     private final Set<String> localEphemeralPaths = ConcurrentHashMap.newKeySet();
 
     private final ScheduledExecutorService executor;
@@ -85,29 +88,25 @@ public class DualMetadataStore implements MetadataStoreExtended {
     private final MetadataCache<MigrationState> migrationStateCache;
 
     private final Set<Consumer<Notification>> listeners = ConcurrentHashMap.newKeySet();
+
     private final Set<Consumer<SessionEvent>> sessionListeners = ConcurrentHashMap.newKeySet();
 
     private final AtomicInteger pendingSourceWrites = new AtomicInteger();
 
     private final Set<DualMetadataCache<?>> caches = ConcurrentHashMap.newKeySet();
 
-    private static final IllegalStateException READ_ONLY_STATE_EXCEPTION =
-            new IllegalStateException("Write operations not allowed during migrations");
+    private static final IllegalStateException READ_ONLY_STATE_EXCEPTION = new IllegalStateException("Write operations not allowed during migrations");
 
     public DualMetadataStore(MetadataStore sourceStore, MetadataStoreConfig config) throws MetadataStoreException {
         this.sourceStore = (MetadataStoreExtended) sourceStore;
         this.config = config;
-        this.executor = new ScheduledThreadPoolExecutor(1,
-                new DefaultThreadFactory("pulsar-dual-metadata-store", true));
+        this.executor = new ScheduledThreadPoolExecutor(1, new DefaultThreadFactory("pulsar-dual-metadata-store", true));
         this.migrationStateCache = sourceStore.getMetadataCache(MigrationState.class);
-
         if (sourceStore instanceof MetadataStoreLifecycle msl) {
             msl.initializeCluster();
         }
-
         readCurrentState();
         registerAsParticipant();
-
         // Watch for migration events
         watchForMigrationEvents();
     }
@@ -118,11 +117,9 @@ public class DualMetadataStore implements MetadataStoreExtended {
             sourceStore.sync(MigrationState.MIGRATION_FLAG_PATH).get();
             var initialState = migrationStateCache.get(MigrationState.MIGRATION_FLAG_PATH).get();
             initialState.ifPresent(state -> this.migrationState = state);
-
             if (migrationState.getPhase() == MigrationPhase.COMPLETED) {
                 initializeTargetStore(migrationState.getTargetUrl());
             }
-
         } catch (Exception e) {
             throw new MetadataStoreException(e);
         }
@@ -131,8 +128,7 @@ public class DualMetadataStore implements MetadataStoreExtended {
     private void registerAsParticipant() throws MetadataStoreException {
         try {
             // Register ourselves as participant in an eventual migration
-            Stat stat = this.sourceStore.put(MigrationState.PARTICIPANTS_PATH + "/id-", new byte[0],
-                    Optional.empty(), EnumSet.of(CreateOption.Sequential, CreateOption.Ephemeral)).get();
+            Stat stat = this.sourceStore.put(MigrationState.PARTICIPANTS_PATH + "/id-", new byte[0], Optional.empty(), EnumSet.of(CreateOption.Sequential, CreateOption.Ephemeral)).get();
             participantId = stat.getPath();
             log.info("Participant metadata store created: {}", participantId);
         } catch (Throwable e) {
@@ -146,20 +142,21 @@ public class DualMetadataStore implements MetadataStoreExtended {
             if (!MigrationState.MIGRATION_FLAG_PATH.equals(notification.getPath())) {
                 return;
             }
-
-            migrationStateCache.get(MigrationState.MIGRATION_FLAG_PATH)
-                    .thenAccept(migrationState -> {
-                        this.migrationState = migrationState.orElse(MigrationState.NOT_STARTED);
-
-                        switch (this.migrationState.getPhase()) {
-                            case PREPARATION -> executor.execute(this::handleMigrationStart);
-                            case COMPLETED -> executor.execute(this::handleMigrationComplete);
-                            case FAILED -> executor.execute(this::handleMigrationFailed);
-                            default -> {
-                                // no-op
-                            }
+            migrationStateCache.get(MigrationState.MIGRATION_FLAG_PATH).thenAccept(migrationState -> {
+                this.migrationState = migrationState.orElse(MigrationState.NOT_STARTED);
+                switch(this.migrationState.getPhase()) {
+                    case PREPARATION ->
+                        executor.execute(this::handleMigrationStart);
+                    case COMPLETED ->
+                        executor.execute(this::handleMigrationComplete);
+                    case FAILED ->
+                        executor.execute(this::handleMigrationFailed);
+                    default ->
+                        {
+                            // no-op
                         }
-                    });
+                }
+            });
         });
     }
 
@@ -167,12 +164,8 @@ public class DualMetadataStore implements MetadataStoreExtended {
         try {
             log.info("=== Starting Metadata Migration Preparation ===");
             log.info("Target metadata store URL: {}", migrationState.getTargetUrl());
-
             long startTime = System.currentTimeMillis();
-            Backoff backoff = Backoff.builder()
-                    .initialDelay(Duration.ofMillis(100))
-                    .mandatoryStop(Duration.ofSeconds(60))
-                    .maxBackoff(Duration.ofSeconds(60)).build();
+            Backoff backoff = Backoff.builder().initialDelay(Duration.ofMillis(100)).mandatoryStop(Duration.ofSeconds(60)).maxBackoff(Duration.ofSeconds(60)).build();
             while (System.currentTimeMillis() - startTime < 60_000) {
                 int pending = pendingSourceWrites.get();
                 if (pending == 0) {
@@ -182,26 +175,19 @@ public class DualMetadataStore implements MetadataStoreExtended {
                     Thread.sleep(backoff.next().toMillis());
                 }
             }
-
             if (pendingSourceWrites.get() != 0) {
                 log.error("Failed to wait for pending writes to complete");
                 return;
             }
-
             // Mark the session as lost so that all the component will avoid trying to make metadata writes
             // for anything that can be deferred (eg: ledgers rollovers)
             sessionListeners.forEach(listener -> listener.accept(SessionEvent.SessionLost));
-
             // Initialize target store
             initializeTargetStore(migrationState.getTargetUrl());
-
             this.recreateEphemeralNodesInTarget();
-
             // Acknowledge preparation by deleting the participant id
             sourceStore.delete(participantId, Optional.empty()).get();
-
             log.info("=== Migration Preparation Complete ===");
-
         } catch (Exception e) {
             log.error("Failed during migration preparation", e);
         }
@@ -209,11 +195,9 @@ public class DualMetadataStore implements MetadataStoreExtended {
 
     private void handleMigrationComplete() {
         log.info("=== Metadata Migration Complete ===");
-
         caches.forEach(DualMetadataCache::handleSwitchToTargetStore);
         listeners.forEach(targetStore::registerListener);
         sessionListeners.forEach(targetStore::registerSessionListener);
-
         sessionListeners.forEach(listener -> listener.accept(SessionEvent.SessionReestablished));
     }
 
@@ -222,272 +206,113 @@ public class DualMetadataStore implements MetadataStoreExtended {
         sessionListeners.forEach(listener -> listener.accept(SessionEvent.SessionReestablished));
     }
 
-
     private synchronized void initializeTargetStore(String targetUrl) throws MetadataStoreException {
         if (this.targetStore != null) {
             return;
         }
-
         log.info("Initializing target metadata store: {}", targetUrl);
-        this.targetStore = (MetadataStoreExtended) MetadataStoreFactoryImpl.create(
-                targetUrl,
-                MetadataStoreConfig.builder()
-                        .sessionTimeoutMillis(config.getSessionTimeoutMillis())
-                        .batchingEnabled(config.isBatchingEnabled())
-                        .batchingMaxDelayMillis(config.getBatchingMaxDelayMillis())
-                        .batchingMaxOperations(config.getBatchingMaxOperations())
-                        .batchingMaxSizeKb(config.getBatchingMaxSizeKb())
-                        .build()
-        );
-
+        this.targetStore = (MetadataStoreExtended) MetadataStoreFactoryImpl.create(targetUrl, MetadataStoreConfig.builder().sessionTimeoutMillis(config.getSessionTimeoutMillis()).batchingEnabled(config.isBatchingEnabled()).batchingMaxDelayMillis(config.getBatchingMaxDelayMillis()).batchingMaxOperations(config.getBatchingMaxOperations()).batchingMaxSizeKb(config.getBatchingMaxSizeKb()).build());
         log.info("Target store initialized successfully");
     }
 
     private void recreateEphemeralNodesInTarget() throws Exception {
         log.info("Found {} local ephemeral nodes to recreate", localEphemeralPaths.size());
-        var futures = localEphemeralPaths.stream()
-                .map(path ->
-                        sourceStore.get(path)
-                                .thenCompose(ogr ->
-                                        ogr.map(gr -> targetStore.put(path, gr.getValue(), Optional.empty(),
-                                                        EnumSet.of(CreateOption.Ephemeral)))
-                                                .orElse(
-                                                        CompletableFuture.completedFuture(null))
-                                )
-                ).toList();
-
+        var futures = localEphemeralPaths.stream().map(path -> sourceStore.get(path).thenCompose(ogr -> ogr.map(gr -> targetStore.put(path, gr.getValue(), Optional.empty(), EnumSet.of(CreateOption.Ephemeral))).orElse(CompletableFuture.completedFuture(null)))).toList();
         FutureUtil.waitForAll(futures).get();
     }
 
     @Override
     public CompletableFuture<Optional<GetResult>> get(String path) {
-        return switch (migrationState.getPhase()) {
-            case NOT_STARTED, PREPARATION, COPYING, FAILED -> sourceStore.get(path);
-            case COMPLETED -> targetStore.get(path);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getChildren(String path) {
-        return switch (migrationState.getPhase()) {
-            case NOT_STARTED, PREPARATION, COPYING, FAILED -> sourceStore.getChildren(path);
-            case COMPLETED -> targetStore.getChildren(path);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getChildrenFromStore(String path) {
-        return switch (migrationState.getPhase()) {
-            case NOT_STARTED, PREPARATION, COPYING, FAILED -> sourceStore.getChildrenFromStore(path);
-            case COMPLETED -> targetStore.getChildrenFromStore(path);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> exists(String path) {
-        return switch (migrationState.getPhase()) {
-            case NOT_STARTED, PREPARATION, COPYING, FAILED -> sourceStore.exists(path);
-            case COMPLETED -> targetStore.exists(path);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion) {
-        return put(path, value, expectedVersion, EnumSet.noneOf(CreateOption.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<List<GetResult>> findByIndex(
-            String scanPathPrefix, String indexName, String secondaryKey,
-            Predicate<GetResult> fallbackFilter) {
-        return switch (migrationState.getPhase()) {
-            case NOT_STARTED, PREPARATION, COPYING, FAILED ->
-                    sourceStore.findByIndex(scanPathPrefix, indexName, secondaryKey, fallbackFilter);
-            case COMPLETED ->
-                    targetStore.findByIndex(scanPathPrefix, indexName, secondaryKey, fallbackFilter);
-        };
+    public CompletableFuture<List<GetResult>> findByIndex(String scanPathPrefix, String indexName, String secondaryKey, Predicate<GetResult> fallbackFilter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion,
-                                       EnumSet<CreateOption> options, Map<String, String> secondaryIndexes) {
-        switch (migrationState.getPhase()) {
-            case NOT_STARTED, FAILED -> {
-                if (options.contains(CreateOption.Ephemeral)) {
-                    localEphemeralPaths.add(path);
-                }
-                pendingSourceWrites.incrementAndGet();
-                var future = sourceStore.put(path, value, expectedVersion, options, secondaryIndexes);
-                future.whenComplete((result, e) -> pendingSourceWrites.decrementAndGet());
-                return future;
-            }
-            case PREPARATION, COPYING -> {
-                return CompletableFuture.failedFuture(READ_ONLY_STATE_EXCEPTION);
-            }
-            case COMPLETED -> {
-                return targetStore.put(path, value, expectedVersion, options, secondaryIndexes);
-            }
-            default -> throw new IllegalStateException("Invalid phase " + migrationState.getPhase());
-        }
+    public CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion, EnumSet<CreateOption> options, Map<String, String> secondaryIndexes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion,
-                                       EnumSet<CreateOption> options) {
-        switch (migrationState.getPhase()) {
-            case NOT_STARTED, FAILED -> {
-                // Track ephemeral nodes
-                if (options.contains(CreateOption.Ephemeral)) {
-                    localEphemeralPaths.add(path);
-                }
-
-                // Track pending writes
-                pendingSourceWrites.incrementAndGet();
-                var future = sourceStore.put(path, value, expectedVersion, options);
-                future.whenComplete((result, e) -> pendingSourceWrites.decrementAndGet());
-                return future;
-            }
-
-            case PREPARATION, COPYING -> {
-                return CompletableFuture.failedFuture(READ_ONLY_STATE_EXCEPTION);
-            }
-
-            case COMPLETED -> {
-                return targetStore.put(path, value, expectedVersion, options);
-            }
-
-            default -> throw new IllegalStateException("Invalid phase " + migrationState.getPhase());
-        }
+    public CompletableFuture<Stat> put(String path, byte[] value, Optional<Long> expectedVersion, EnumSet<CreateOption> options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> delete(String path, Optional<Long> expectedVersion) {
-        switch (migrationState.getPhase()) {
-            case NOT_STARTED, FAILED -> {
-                localEphemeralPaths.remove(path);
-
-                pendingSourceWrites.incrementAndGet();
-                var future = sourceStore.delete(path, expectedVersion);
-                future.whenComplete((result, e) -> pendingSourceWrites.decrementAndGet());
-                return future;
-            }
-
-            case PREPARATION, COPYING -> {
-                return CompletableFuture.failedFuture(READ_ONLY_STATE_EXCEPTION);
-            }
-
-            case COMPLETED -> {
-                return targetStore.delete(path, expectedVersion);
-            }
-
-            default -> throw new IllegalStateException("Invalid phase " + migrationState.getPhase());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteRecursive(String path) {
-        switch (migrationState.getPhase()) {
-            case NOT_STARTED, FAILED -> {
-                pendingSourceWrites.incrementAndGet();
-                var future = sourceStore.deleteRecursive(path);
-                future.whenComplete((result, e) -> pendingSourceWrites.decrementAndGet());
-                return future;
-            }
-            case PREPARATION, COPYING -> {
-                return CompletableFuture.failedFuture(READ_ONLY_STATE_EXCEPTION);
-            }
-            case COMPLETED -> {
-                return targetStore.deleteRecursive(path);
-            }
-
-            default -> throw new IllegalStateException("Invalid phase " + migrationState.getPhase());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerListener(Consumer<Notification> listener) {
-        switch (migrationState.getPhase()) {
-            case NOT_STARTED, PREPARATION, COPYING, FAILED -> {
-                listeners.add(listener);
-                sourceStore.registerListener(listener);
-            }
-
-            case COMPLETED -> targetStore.registerListener(listener);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSessionListener(Consumer<SessionEvent> listener) {
-        switch (migrationState.getPhase()) {
-            case NOT_STARTED, PREPARATION, COPYING, FAILED -> {
-                sessionListeners.add(listener);
-                sourceStore.registerSessionListener(listener);
-            }
-
-            case COMPLETED -> targetStore.registerSessionListener(listener);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> MetadataCache<T> getMetadataCache(Class<T> clazz, MetadataCacheConfig cacheConfig) {
-        var cache =  new DualMetadataCache<>(this, clazz, null, null, null, cacheConfig);
-        caches.add(cache);
-        return cache;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> MetadataCache<T> getMetadataCache(TypeReference<T> typeRef, MetadataCacheConfig cacheConfig) {
-        var cache =  new DualMetadataCache<>(this, null, typeRef, null, null, cacheConfig);
-        caches.add(cache);
-        return cache;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> MetadataCache<T> getMetadataCache(String cacheName, MetadataSerde<T> serde,
-                                                 MetadataCacheConfig cacheConfig) {
-        var cache =  new DualMetadataCache<>(this, null, null, cacheName, serde, cacheConfig);
-        caches.add(cache);
-        return cache;
+    public <T> MetadataCache<T> getMetadataCache(String cacheName, MetadataSerde<T> serde, MetadataCacheConfig cacheConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<MetadataEventSynchronizer> getMetadataEventSynchronizer() {
-        return sourceStore.getMetadataEventSynchronizer();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateMetadataEventSynchronizer(MetadataEventSynchronizer synchronizer) {
-        sourceStore.updateMetadataEventSynchronizer(synchronizer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> handleMetadataEvent(MetadataEvent event) {
-        return sourceStore.handleMetadataEvent(event);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        log.info("Closing DualMetadataStore");
-
-        // Close target store first (if exists)
-        if (targetStore != null) {
-            try {
-                targetStore.close();
-                log.info("Target store closed");
-            } catch (Exception e) {
-                log.error("Error closing target store", e);
-            }
-        }
-
-        // Close source store
-        try {
-            sourceStore.close();
-            log.info("Source store closed");
-        } catch (Exception e) {
-            log.error("Error closing source store", e);
-        }
-
-        executor.shutdownNow();
-        executor.awaitTermination(5, TimeUnit.SECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

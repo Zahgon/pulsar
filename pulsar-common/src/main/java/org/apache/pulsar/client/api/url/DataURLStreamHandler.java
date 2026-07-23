@@ -41,13 +41,16 @@ public class DataURLStreamHandler extends URLStreamHandler {
      * Representation of a communications link between the application and a URL.
      */
     static class DataURLConnection extends URLConnection {
+
         private boolean parsed = false;
+
         private String contentType;
+
         private byte[] data;
+
         private URI uri;
 
-        private static final Pattern pattern = Pattern.compile(
-              "(?<mimeType>[^;,]+)?(;(?<charset>charset=[^;,]+))?(;(?<base64>base64))?,(?<data>.+)", Pattern.DOTALL);
+        private static final Pattern pattern = Pattern.compile("(?<mimeType>[^;,]+)?(;(?<charset>charset=[^;,]+))?(;(?<base64>base64))?,(?<data>.+)", Pattern.DOTALL);
 
         protected DataURLConnection(URL url) {
             super(url);
@@ -60,71 +63,31 @@ public class DataURLStreamHandler extends URLStreamHandler {
 
         @Override
         public void connect() throws IOException {
-            if (this.parsed) {
-                return;
-            }
-
-            if (this.uri == null) {
-                throw new IOException();
-            }
-
-            Matcher matcher = pattern.matcher(this.uri.getSchemeSpecificPart());
-            if (matcher.matches()) {
-                this.contentType = matcher.group("mimeType");
-                if (contentType == null) {
-                    this.contentType = "application/data";
-                }
-
-                if (matcher.group("base64") == null) {
-                    // Support Urlencode but not decode here because already decoded by URI class.
-                    this.data = matcher.group("data").getBytes(StandardCharsets.UTF_8);
-                } else {
-                    this.data = Base64.getDecoder().decode(matcher.group("data"));
-                }
-            } else {
-                throw new MalformedURLException();
-            }
-            parsed = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long getContentLengthLong() {
-            long length;
-            try {
-                this.connect();
-                length = this.data.length;
-            } catch (IOException e) {
-                length = -1;
-            }
-            return length;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String getContentType() {
-            String contentType;
-            try {
-                this.connect();
-                contentType = this.contentType;
-            } catch (IOException e) {
-                contentType = null;
-            }
-            return contentType;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String getContentEncoding() {
-            return "identity";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public InputStream getInputStream() throws IOException {
-            this.connect();
-            return new ByteArrayInputStream(this.data);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     protected URLConnection openConnection(URL u) throws IOException {
-        return new DataURLConnection(u);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

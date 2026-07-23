@@ -28,33 +28,34 @@ import org.apache.pulsar.common.lookup.data.LookupData;
  * to redirect the client to try again.
  */
 public class LookupResult {
+
     public enum Type {
+
         BrokerUrl, RedirectUrl
     }
 
     private final Type type;
+
     private final LookupData lookupData;
+
     private final boolean authoritativeRedirect;
 
     public LookupResult(NamespaceEphemeralData namespaceEphemeralData) {
         this.type = Type.BrokerUrl;
         this.authoritativeRedirect = false;
-        this.lookupData = new LookupData(namespaceEphemeralData.getNativeUrl(),
-                namespaceEphemeralData.getNativeUrlTls(), namespaceEphemeralData.getHttpUrl(),
-                namespaceEphemeralData.getHttpUrlTls());
+        this.lookupData = new LookupData(namespaceEphemeralData.getNativeUrl(), namespaceEphemeralData.getNativeUrlTls(), namespaceEphemeralData.getHttpUrl(), namespaceEphemeralData.getHttpUrlTls());
     }
 
-    public LookupResult(String httpUrl, String httpUrlTls, String brokerServiceUrl, String brokerServiceUrlTls,
-            boolean authoritativeRedirect) {
-        this.type = Type.RedirectUrl; // type = redirect => as current broker is
-                                      // not owner and prepares LookupResult
-                                      // with other broker's urls
+    public LookupResult(String httpUrl, String httpUrlTls, String brokerServiceUrl, String brokerServiceUrlTls, boolean authoritativeRedirect) {
+        // type = redirect => as current broker is
+        this.type = Type.RedirectUrl;
+        // not owner and prepares LookupResult
+        // with other broker's urls
         this.authoritativeRedirect = authoritativeRedirect;
         this.lookupData = new LookupData(brokerServiceUrl, brokerServiceUrlTls, httpUrl, httpUrlTls);
     }
 
-    public LookupResult(String httpUrl, String httpUrlTls, String nativeUrl, String nativeUrlTls, Type type,
-            boolean authoritativeRedirect) {
+    public LookupResult(String httpUrl, String httpUrlTls, String nativeUrl, String nativeUrlTls, Type type, boolean authoritativeRedirect) {
         this.type = type;
         this.authoritativeRedirect = authoritativeRedirect;
         this.lookupData = new LookupData(nativeUrl, nativeUrlTls, httpUrl, httpUrlTls);
@@ -63,29 +64,27 @@ public class LookupResult {
     public LookupResult(NamespaceEphemeralData namespaceEphemeralData, String nativeUrl, String nativeUrlTls) {
         this.type = Type.BrokerUrl;
         this.authoritativeRedirect = false;
-        this.lookupData = new LookupData(nativeUrl, nativeUrlTls, namespaceEphemeralData.getHttpUrl(),
-                namespaceEphemeralData.getHttpUrlTls());
+        this.lookupData = new LookupData(nativeUrl, nativeUrlTls, namespaceEphemeralData.getHttpUrl(), namespaceEphemeralData.getHttpUrlTls());
     }
 
     public boolean isBrokerUrl() {
-        return type == Type.BrokerUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isRedirect() {
-        return type == Type.RedirectUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isAuthoritativeRedirect() {
-        return authoritativeRedirect;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public LookupData getLookupData() {
-        return lookupData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "LookupResult [type=" + type + ", lookupData=" + lookupData + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

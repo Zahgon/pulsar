@@ -31,77 +31,53 @@ import org.apache.pulsar.policies.data.loadbalancer.ServiceLookupData;
 /**
  * Defines the information required to broker lookup.
  */
-public record BrokerLookupData (String webServiceUrl,
-                                String webServiceUrlTls,
-                                String pulsarServiceUrl,
-                                String pulsarServiceUrlTls,
-                                Map<String, AdvertisedListener> advertisedListeners,
-                                Map<String, String> protocols,
-                                boolean persistentTopicsEnabled,
-                                boolean nonPersistentTopicsEnabled,
-                                String loadManagerClassName,
-                                long startTimestamp,
-                                String brokerVersion,
-                                Map<String, String> properties) implements ServiceLookupData {
+public record BrokerLookupData(String webServiceUrl, String webServiceUrlTls, String pulsarServiceUrl, String pulsarServiceUrlTls, Map<String, AdvertisedListener> advertisedListeners, Map<String, String> protocols, boolean persistentTopicsEnabled, boolean nonPersistentTopicsEnabled, String loadManagerClassName, long startTimestamp, String brokerVersion, Map<String, String> properties) implements ServiceLookupData {
+
     @Override
     public String getWebServiceUrl() {
-        return this.webServiceUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getWebServiceUrlTls() {
-        return this.webServiceUrlTls();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getPulsarServiceUrl() {
-        return this.pulsarServiceUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getPulsarServiceUrlTls() {
-        return this.pulsarServiceUrlTls();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getProtocols() {
-        return this.protocols();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getProtocol(String protocol) {
-        return Optional.ofNullable(this.protocols().get(protocol));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getLoadManagerClassName() {
-        return this.loadManagerClassName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getStartTimestamp() {
-        return this.startTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public LookupResult toLookupResult(LookupOptions options) throws PulsarServerException {
-        if (options.hasAdvertisedListenerName()) {
-            AdvertisedListener listener = advertisedListeners.get(options.getAdvertisedListenerName());
-            if (listener == null) {
-                throw new PulsarServerException("the broker do not have "
-                        + options.getAdvertisedListenerName() + " listener");
-            }
-            URI url = listener.getBrokerServiceUrl();
-            URI urlTls = listener.getBrokerServiceUrlTls();
-            return new LookupResult(webServiceUrl, webServiceUrlTls,
-                    url == null ? null : url.toString(),
-                    urlTls == null ? null : urlTls.toString(), LookupResult.Type.BrokerUrl, false);
-        }
-        return new LookupResult(webServiceUrl, webServiceUrlTls, pulsarServiceUrl, pulsarServiceUrlTls,
-                LookupResult.Type.BrokerUrl, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public NamespaceEphemeralData toNamespaceEphemeralData() {
-        return new NamespaceEphemeralData(pulsarServiceUrl, pulsarServiceUrlTls, webServiceUrl, webServiceUrlTls,
-                false, advertisedListeners);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

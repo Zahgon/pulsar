@@ -113,89 +113,17 @@ public class TopicsBase extends PersistentTopicsBase {
 
     // Publish message to a topic, can be partitioned or non-partitioned
     protected void publishMessages(AsyncResponse asyncResponse, ProducerMessages request, boolean authoritative) {
-        String topic = topicName.getPartitionedTopicName();
-        try {
-            if (pulsar().getBrokerService().getOwningTopics().containsKey(topic)
-                    || !findOwnerBrokerForTopic(authoritative, asyncResponse)) {
-                // If we've done look up or or after look up this broker owns some of the partitions
-                // then proceed to publish message else asyncResponse will be complete by look up.
-                addOrGetSchemaForTopic(getSchemaData(request.getKeySchema(), request.getValueSchema()),
-                        request.getSchemaVersion() == -1 ? null : new LongSchemaVersion(request.getSchemaVersion()))
-                        .thenAccept(schemaMeta -> {
-                            // Both schema version and schema data are necessary.
-                            if (schemaMeta.getLeft() != null && schemaMeta.getRight() != null) {
-                                final var partitionIndexes = pulsar().getBrokerService().getOwningTopics()
-                                        .getOrDefault(topic, Set.of()).stream().toList();
-                                internalPublishMessages(topicName, request, partitionIndexes, asyncResponse,
-                                        AutoConsumeSchema.getSchema(schemaMeta.getLeft().toSchemaInfo()),
-                                        schemaMeta.getRight());
-                            } else {
-                                asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR,
-                                        "Fail to add or retrieve schema."));
-                            }
-                        }).exceptionally(e -> {
-                    if (log.isDebugEnabled()) {
-                        log.debug("Fail to publish message: " + e.getMessage());
-                    }
-                    asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, "Fail to publish message:"
-                            + e.getMessage()));
-                    return null;
-                });
-            }
-        } catch (Exception e) {
-            asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, "Fail to publish message: "
-                    + e.getMessage()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Publish message to single partition of a partitioned topic.
-    protected void publishMessagesToPartition(AsyncResponse asyncResponse, ProducerMessages request,
-                                                     boolean authoritative, int partition) {
-        if (topicName.isPartitioned()) {
-            asyncResponse.resume(new RestException(Status.BAD_REQUEST, "Topic name can't contain "
-                    + "'-partition-' suffix."));
-        }
-        String topic = topicName.getPartitionedTopicName();
-        try {
-            // If broker owns the partition then proceed to publish message, else do look up.
-            if ((pulsar().getBrokerService().getOwningTopics().containsKey(topic)
-                    && pulsar().getBrokerService().getOwningTopics().get(topic)
-                    .contains(partition))
-                    || !findOwnerBrokerForTopic(authoritative, asyncResponse)) {
-                addOrGetSchemaForTopic(getSchemaData(request.getKeySchema(), request.getValueSchema()),
-                        request.getSchemaVersion() == -1 ? null : new LongSchemaVersion(request.getSchemaVersion()))
-                        .thenAccept(schemaMeta -> {
-                            // Both schema version and schema data are necessary.
-                            if (schemaMeta.getLeft() != null && schemaMeta.getRight() != null) {
-                                internalPublishMessagesToPartition(topicName, request, partition, asyncResponse,
-                                        AutoConsumeSchema.getSchema(schemaMeta.getLeft().toSchemaInfo()),
-                                        schemaMeta.getRight());
-                            } else {
-                                asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR,
-                                        "Fail to add or retrieve schema."));
-                            }
-                        }).exceptionally(e -> {
-                    if (log.isDebugEnabled()) {
-                        log.debug("Fail to publish message to single partition: " + e.getLocalizedMessage());
-                    }
-                    asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, "Fail to publish message"
-                            + "to single partition: "
-                            + e.getMessage()));
-                    return null;
-                });
-            }
-        } catch (Exception e) {
-            asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, "Fail to publish message: "
-                    + e.getMessage()));
-        }
+    protected void publishMessagesToPartition(AsyncResponse asyncResponse, ProducerMessages request, boolean authoritative, int partition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void internalPublishMessagesToPartition(TopicName topicName, ProducerMessages request,
-                                                  int partition, AsyncResponse asyncResponse,
-                                                  Schema schema, SchemaVersion schemaVersion) {
+    private void internalPublishMessagesToPartition(TopicName topicName, ProducerMessages request, int partition, AsyncResponse asyncResponse, Schema schema, SchemaVersion schemaVersion) {
         try {
-            String producerName = (null == request.getProducerName() || request.getProducerName().isEmpty())
-                    ? defaultProducerName : request.getProducerName();
+            String producerName = (null == request.getProducerName() || request.getProducerName().isEmpty()) ? defaultProducerName : request.getProducerName();
             List<Message> messages = buildMessage(request, schema, producerName, topicName, schemaVersion);
             List<CompletableFuture<Position>> publishResults = new ArrayList<>();
             List<ProducerAck> produceMessageResults = new ArrayList<>();
@@ -203,40 +131,31 @@ public class TopicsBase extends PersistentTopicsBase {
                 ProducerAck produceMessageResult = new ProducerAck();
                 produceMessageResult.setMessageId(partition + "");
                 produceMessageResults.add(produceMessageResult);
-                publishResults.add(publishSingleMessageToPartition(topicName.getPartition(partition).toString(),
-                        messages.get(index)));
+                publishResults.add(publishSingleMessageToPartition(topicName.getPartition(partition).toString(), messages.get(index)));
             }
             FutureUtil.waitForAll(publishResults).thenRun(() -> {
                 processPublishMessageResults(produceMessageResults, publishResults);
-                asyncResponse.resume(Response.ok().entity(new ProducerAcks(produceMessageResults,
-                        ((LongSchemaVersion) schemaVersion).getVersion())).build());
+                asyncResponse.resume(Response.ok().entity(new ProducerAcks(produceMessageResults, ((LongSchemaVersion) schemaVersion).getVersion())).build());
             }).exceptionally(e -> {
                 // Some message may published successfully, so till return ok with result for each individual message.
                 processPublishMessageResults(produceMessageResults, publishResults);
-                asyncResponse.resume(Response.ok().entity(new ProducerAcks(produceMessageResults,
-                        ((LongSchemaVersion) schemaVersion).getVersion())).build());
+                asyncResponse.resume(Response.ok().entity(new ProducerAcks(produceMessageResults, ((LongSchemaVersion) schemaVersion).getVersion())).build());
                 return null;
             });
         } catch (Exception e) {
             if (log.isDebugEnabled()) {
-                log.debug("Fail publish messages to single partition with rest produce message "
-                                + "request for topic  {}: {} ", topicName, e.getCause());
+                log.debug("Fail publish messages to single partition with rest produce message " + "request for topic  {}: {} ", topicName, e.getCause());
             }
             asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, e.getMessage()));
         }
     }
 
-    private void internalPublishMessages(TopicName topicName, ProducerMessages request,
-                                                     List<Integer> partitionIndexes,
-                                                     AsyncResponse asyncResponse, Schema schema,
-                                                     SchemaVersion schemaVersion) {
+    private void internalPublishMessages(TopicName topicName, ProducerMessages request, List<Integer> partitionIndexes, AsyncResponse asyncResponse, Schema schema, SchemaVersion schemaVersion) {
         if (partitionIndexes.size() < 1) {
-            asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR,
-                    new BrokerServiceException.TopicNotFoundException("Topic not owned by current broker.")));
+            asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, new BrokerServiceException.TopicNotFoundException("Topic not owned by current broker.")));
         }
         try {
-            String producerName = (null == request.getProducerName() || request.getProducerName().isEmpty())
-                    ? defaultProducerName : request.getProducerName();
+            String producerName = (null == request.getProducerName() || request.getProducerName().isEmpty()) ? defaultProducerName : request.getProducerName();
             List<Message> messages = buildMessage(request, schema, producerName, topicName, schemaVersion);
             List<CompletableFuture<Position>> publishResults = new ArrayList<>();
             List<ProducerAck> produceMessageResults = new ArrayList<>();
@@ -245,25 +164,20 @@ public class TopicsBase extends PersistentTopicsBase {
                 ProducerAck produceMessageResult = new ProducerAck();
                 produceMessageResult.setMessageId(partitionIndexes.get(index % (int) partitionIndexes.size()) + "");
                 produceMessageResults.add(produceMessageResult);
-                publishResults.add(publishSingleMessageToPartition(topicName.getPartition(partitionIndexes
-                                .get(index % (int) partitionIndexes.size())).toString(),
-                        messages.get(index)));
+                publishResults.add(publishSingleMessageToPartition(topicName.getPartition(partitionIndexes.get(index % (int) partitionIndexes.size())).toString(), messages.get(index)));
             }
             FutureUtil.waitForAll(publishResults).thenRun(() -> {
                 processPublishMessageResults(produceMessageResults, publishResults);
-                asyncResponse.resume(Response.ok().entity(new ProducerAcks(produceMessageResults,
-                        ((LongSchemaVersion) schemaVersion).getVersion())).build());
+                asyncResponse.resume(Response.ok().entity(new ProducerAcks(produceMessageResults, ((LongSchemaVersion) schemaVersion).getVersion())).build());
             }).exceptionally(e -> {
                 // Some message may published successfully, so till return ok with result for each individual message.
                 processPublishMessageResults(produceMessageResults, publishResults);
-                asyncResponse.resume(Response.ok().entity(new ProducerAcks(produceMessageResults,
-                        ((LongSchemaVersion) schemaVersion).getVersion())).build());
+                asyncResponse.resume(Response.ok().entity(new ProducerAcks(produceMessageResults, ((LongSchemaVersion) schemaVersion).getVersion())).build());
                 return null;
             });
         } catch (Exception e) {
             if (log.isDebugEnabled()) {
-                log.debug("Fail to publish messages with rest produce message request for topic  {}: {} ",
-                        topicName, e.getCause());
+                log.debug("Fail to publish messages with rest produce message request for topic  {}: {} ", topicName, e.getCause());
             }
             asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, e.getMessage()));
         }
@@ -271,53 +185,44 @@ public class TopicsBase extends PersistentTopicsBase {
 
     private CompletableFuture<Position> publishSingleMessageToPartition(String topic, Message message) {
         CompletableFuture<Position> publishResult = new CompletableFuture<>();
-        pulsar().getBrokerService().getTopic(topic, false)
-        .thenAccept(t -> {
+        pulsar().getBrokerService().getTopic(topic, false).thenAccept(t -> {
             // TODO: Check message backlog and fail if backlog too large.
             if (!t.isPresent()) {
                 // Topic not found, and remove from owning partition list.
-                publishResult.completeExceptionally(new BrokerServiceException.TopicNotFoundException("Topic not "
-                        + "owned by current broker."));
+                publishResult.completeExceptionally(new BrokerServiceException.TopicNotFoundException("Topic not " + "owned by current broker."));
                 TopicName topicName = TopicName.get(topic);
-                pulsar().getBrokerService().getOwningTopics().get(topicName.getPartitionedTopicName())
-                        .remove(topicName.getPartitionIndex());
+                pulsar().getBrokerService().getOwningTopics().get(topicName.getPartitionedTopicName()).remove(topicName.getPartitionIndex());
             } else {
                 try {
                     ByteBuf headersAndPayload = messageToByteBuf(message);
                     try {
                         Topic topicObj = t.get();
-                        topicObj.publishMessage(headersAndPayload,
-                                RestMessagePublishContext.get(publishResult, topicObj, System.nanoTime()));
+                        topicObj.publishMessage(headersAndPayload, RestMessagePublishContext.get(publishResult, topicObj, System.nanoTime()));
                     } finally {
                         headersAndPayload.release();
                     }
                 } catch (Exception e) {
                     if (log.isDebugEnabled()) {
-                        log.debug("Fail to publish single messages to topic  {}: {} ",
-                                topicName, e.getCause());
+                        log.debug("Fail to publish single messages to topic  {}: {} ", topicName, e.getCause());
                     }
                     publishResult.completeExceptionally(e);
                 }
             }
         });
-
         return publishResult;
     }
 
     // Process results for all message publishing attempts
-    private void processPublishMessageResults(List<ProducerAck> produceMessageResults,
-                                              List<CompletableFuture<Position>> publishResults) {
+    private void processPublishMessageResults(List<ProducerAck> produceMessageResults, List<CompletableFuture<Position>> publishResults) {
         // process publish message result
         for (int index = 0; index < publishResults.size(); index++) {
             try {
                 Position position = publishResults.get(index).get();
-                MessageId messageId = new MessageIdImpl(position.getLedgerId(), position.getEntryId(),
-                        Integer.parseInt(produceMessageResults.get(index).getMessageId()));
+                MessageId messageId = new MessageIdImpl(position.getLedgerId(), position.getEntryId(), Integer.parseInt(produceMessageResults.get(index).getMessageId()));
                 produceMessageResults.get(index).setMessageId(messageId.toString());
             } catch (Exception e) {
                 if (log.isDebugEnabled()) {
-                    log.debug("Fail publish [{}] message with rest produce message request for topic  {}",
-                            index, topicName);
+                    log.debug("Fail publish [{}] message with rest produce message request for topic  {}", index, topicName);
                 }
                 if (e instanceof BrokerServiceException.TopicNotFoundException) {
                     // Topic ownership might changed, force to look up again.
@@ -348,16 +253,13 @@ public class TopicsBase extends PersistentTopicsBase {
         if (!topicName.isPartitioned() && metadata.partitions > 0) {
             // Partitioned topic with multiple partitions, need to do look up for each partition.
             for (int index = 0; index < metadata.partitions; index++) {
-                lookupFutures.add(lookUpBrokerForTopic(topicName.getPartition(index),
-                        authoritative, redirectAddresses));
+                lookupFutures.add(lookUpBrokerForTopic(topicName.getPartition(index), authoritative, redirectAddresses));
             }
         } else {
             // Non-partitioned topic or specific topic partition.
             lookupFutures.add(lookUpBrokerForTopic(topicName, authoritative, redirectAddresses));
         }
-
-        FutureUtil.waitForAll(lookupFutures)
-        .thenRun(() -> {
+        FutureUtil.waitForAll(lookupFutures).thenRun(() -> {
             processLookUpResult(redirectAddresses, asyncResponse, future);
         }).exceptionally(e -> {
             processLookUpResult(redirectAddresses, asyncResponse, future);
@@ -370,15 +272,13 @@ public class TopicsBase extends PersistentTopicsBase {
                 log.debug("Fail to lookup topic for rest produce message request for topic {}.", topicName.toString());
             }
             if (!asyncResponse.isDone()) {
-                asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, "Internal error: "
-                        + e.getMessage()));
+                asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, "Internal error: " + e.getMessage()));
             }
             return true;
         }
     }
 
-    private void processLookUpResult(List<String> redirectAddresses,  AsyncResponse asyncResponse,
-                                     CompletableFuture<Boolean> future) {
+    private void processLookUpResult(List<String> redirectAddresses, AsyncResponse asyncResponse, CompletableFuture<Boolean> future) {
         // Current broker doesn't own the topic or any partition of the topic, redirect client to a broker
         // that own partition of the topic or know who own partition of the topic.
         if (!pulsar().getBrokerService().getOwningTopics().containsKey(topicName.getPartitionedTopicName())) {
@@ -391,23 +291,17 @@ public class TopicsBase extends PersistentTopicsBase {
                 // Redirect client to other broker owns the topic or know which broker own the topic.
                 try {
                     if (log.isDebugEnabled()) {
-                        log.debug("Redirect rest produce request for topic {} from {} to {}.",
-                                topicName, pulsar().getWebServiceAddress(), redirectAddresses.get(0));
+                        log.debug("Redirect rest produce request for topic {} from {} to {}.", topicName, pulsar().getWebServiceAddress(), redirectAddresses.get(0));
                     }
                     URL redirectAddress = new URL(redirectAddresses.get(0));
-                    URI redirectURI = UriBuilder.fromUri(uri.getRequestUri())
-                            .host(redirectAddress.getHost())
-                            .port(redirectAddress.getPort())
-                            .build();
+                    URI redirectURI = UriBuilder.fromUri(uri.getRequestUri()).host(redirectAddress.getHost()).port(redirectAddress.getPort()).build();
                     asyncResponse.resume(Response.temporaryRedirect(redirectURI).build());
                     future.complete(true);
                 } catch (Exception e) {
                     if (log.isDebugEnabled()) {
-                        log.error("Error in preparing redirect url with rest produce message request for topic  {}: {}",
-                                topicName, e.getMessage(), e);
+                        log.error("Error in preparing redirect url with rest produce message request for topic  {}: {}", topicName, e.getMessage(), e);
                     }
-                    asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR,
-                            "Fail to redirect client request."));
+                    asyncResponse.resume(new RestException(Status.INTERNAL_SERVER_ERROR, "Fail to redirect client request."));
                     future.complete(true);
                 }
             }
@@ -417,53 +311,38 @@ public class TopicsBase extends PersistentTopicsBase {
     }
 
     // Look up topic owner for non-partitioned topic or single topic partition.
-    private CompletableFuture<Void> lookUpBrokerForTopic(TopicName partitionedTopicName,
-                                                         boolean authoritative, List<String> redirectAddresses) {
+    private CompletableFuture<Void> lookUpBrokerForTopic(TopicName partitionedTopicName, boolean authoritative, List<String> redirectAddresses) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         if (!pulsar().getBrokerService().getLookupRequestSemaphore().tryAcquire()) {
             if (log.isDebugEnabled()) {
                 log.debug("Too many concurrent lookup request.");
             }
-            future.completeExceptionally(new BrokerServiceException.TooManyRequestsException("Too many "
-                    + "concurrent lookup request"));
+            future.completeExceptionally(new BrokerServiceException.TooManyRequestsException("Too many " + "concurrent lookup request"));
             return future;
         }
-        CompletableFuture<Optional<LookupResult>> lookupFuture = pulsar().getNamespaceService()
-                .getBrokerServiceUrlAsync(partitionedTopicName,
-                        LookupOptions.builder().authoritative(authoritative).loadTopicsInBundle(false).build());
-
+        CompletableFuture<Optional<LookupResult>> lookupFuture = pulsar().getNamespaceService().getBrokerServiceUrlAsync(partitionedTopicName, LookupOptions.builder().authoritative(authoritative).loadTopicsInBundle(false).build());
         lookupFuture.thenAccept(optionalResult -> {
             if (optionalResult == null || !optionalResult.isPresent()) {
                 if (log.isDebugEnabled()) {
-                    log.debug("Fail to lookup topic for rest produce message request for topic {}.",
-                            partitionedTopicName);
+                    log.debug("Fail to lookup topic for rest produce message request for topic {}.", partitionedTopicName);
                 }
                 completeLookup(Pair.of(Collections.emptyList(), false), redirectAddresses, future);
                 return;
             }
-
             LookupResult result = optionalResult.get();
             String httpUrl = result.getLookupData().getHttpUrl();
             String httpUrlTls = result.getLookupData().getHttpUrlTls();
-            if ((StringUtils.isNotBlank(httpUrl) && httpUrl.equals(pulsar().getWebServiceAddress()))
-                    || (StringUtils.isNotBlank(httpUrlTls) && httpUrlTls.equals(pulsar().getWebServiceAddressTls()))) {
+            if ((StringUtils.isNotBlank(httpUrl) && httpUrl.equals(pulsar().getWebServiceAddress())) || (StringUtils.isNotBlank(httpUrlTls) && httpUrlTls.equals(pulsar().getWebServiceAddressTls()))) {
                 // Current broker owns the topic, add to owning topic.
                 if (log.isDebugEnabled()) {
-                    log.debug("Complete topic look up for rest produce message request for topic {}, "
-                                    + "current broker is owner broker: {}",
-                            partitionedTopicName, result.getLookupData());
+                    log.debug("Complete topic look up for rest produce message request for topic {}, " + "current broker is owner broker: {}", partitionedTopicName, result.getLookupData());
                 }
-                pulsar().getBrokerService().getOwningTopics().computeIfAbsent(partitionedTopicName
-                                .getPartitionedTopicName(),
-                        __ -> ConcurrentHashMap.newKeySet())
-                        .add(partitionedTopicName.getPartitionIndex());
+                pulsar().getBrokerService().getOwningTopics().computeIfAbsent(partitionedTopicName.getPartitionedTopicName(), __ -> ConcurrentHashMap.newKeySet()).add(partitionedTopicName.getPartitionIndex());
                 completeLookup(Pair.of(Collections.emptyList(), false), redirectAddresses, future);
             } else {
                 // Current broker doesn't own the topic or doesn't know who own the topic.
                 if (log.isDebugEnabled()) {
-                    log.debug("Complete topic look up for rest produce message request for topic {}, "
-                                    + "current broker is not owner broker: {}",
-                            partitionedTopicName, result.getLookupData());
+                    log.debug("Complete topic look up for rest produce message request for topic {}, " + "current broker is not owner broker: {}", partitionedTopicName, result.getLookupData());
                 }
                 if (result.isRedirect()) {
                     // Redirect lookup.
@@ -475,8 +354,7 @@ public class TopicsBase extends PersistentTopicsBase {
             }
         }).exceptionally(exception -> {
             if (log.isDebugEnabled()) {
-                log.debug("Fail to lookup broker with rest produce message request for topic {}: {}",
-                        partitionedTopicName, exception.getMessage());
+                log.debug("Fail to lookup broker with rest produce message request for topic {}: {}", partitionedTopicName, exception.getMessage());
             }
             completeLookup(Pair.of(Collections.emptyList(), false), redirectAddresses, future);
             return null;
@@ -484,8 +362,7 @@ public class TopicsBase extends PersistentTopicsBase {
         return future;
     }
 
-    private CompletableFuture<Pair<SchemaData, SchemaVersion>> addOrGetSchemaForTopic(SchemaData schemaData,
-                                                                                      LongSchemaVersion schemaVersion) {
+    private CompletableFuture<Pair<SchemaData, SchemaVersion>> addOrGetSchemaForTopic(SchemaData schemaData, LongSchemaVersion schemaVersion) {
         CompletableFuture<Pair<SchemaData, SchemaVersion>> future = new CompletableFuture<>();
         // If schema version presents try to fetch existing schema.
         if (null != schemaVersion) {
@@ -496,8 +373,7 @@ public class TopicsBase extends PersistentTopicsBase {
                 future.complete(Pair.of(schemaAndMetadata.schema, schemaAndMetadata.version));
             } catch (Exception e) {
                 if (log.isDebugEnabled()) {
-                    log.debug("Fail to retrieve schema of version {} for topic {}: {}",
-                            schemaVersion.getVersion(), topicName, e.getMessage());
+                    log.debug("Fail to retrieve schema of version {} for topic {}: {}", schemaVersion.getVersion(), topicName, e.getMessage());
                 }
                 future.completeExceptionally(e);
             }
@@ -509,8 +385,7 @@ public class TopicsBase extends PersistentTopicsBase {
                 future.complete(Pair.of(schemaData, sv));
             } catch (Exception e) {
                 if (log.isDebugEnabled()) {
-                    log.debug("Fail to add schema {} for topic {}: {}",
-                            new String(schemaData.toSchemaInfo().getSchema()), topicName, e.getMessage());
+                    log.debug("Fail to add schema {} for topic {}: {}", new String(schemaData.toSchemaInfo().getSchema()), topicName, e.getMessage());
                 }
                 future.completeExceptionally(e);
             }
@@ -525,20 +400,16 @@ public class TopicsBase extends PersistentTopicsBase {
     private CompletableFuture<SchemaVersion> addSchema(SchemaData schemaData) {
         // Only need to add to first partition the broker owns since the schema id in schema registry are
         // same for all partitions which is the partitionedTopicName
-        List<Integer> partitions = pulsar().getBrokerService().getOwningTopics()
-                .get(topicName.getPartitionedTopicName()).stream().toList();
+        List<Integer> partitions = pulsar().getBrokerService().getOwningTopics().get(topicName.getPartitionedTopicName()).stream().toList();
         CompletableFuture<SchemaVersion> result = new CompletableFuture<>();
         for (int index = 0; index < partitions.size(); index++) {
             CompletableFuture<SchemaVersion> future = new CompletableFuture<>();
             String topicPartitionName = topicName.getPartition(partitions.get(index)).toString();
-            pulsar().getBrokerService().getTopic(topicPartitionName, false)
-            .thenAccept(topic -> {
+            pulsar().getBrokerService().getTopic(topicPartitionName, false).thenAccept(topic -> {
                 if (!topic.isPresent()) {
-                    future.completeExceptionally(new BrokerServiceException.TopicNotFoundException(
-                            "Topic " + topicPartitionName + " not found"));
+                    future.completeExceptionally(new BrokerServiceException.TopicNotFoundException("Topic " + topicPartitionName + " not found"));
                 } else {
-                    topic.get().addSchema(schemaData).thenAccept(schemaVersion -> future.complete(schemaVersion))
-                    .exceptionally(exception -> {
+                    topic.get().addSchema(schemaData).thenAccept(schemaVersion -> future.complete(schemaVersion)).exceptionally(exception -> {
                         future.completeExceptionally(exception);
                         return null;
                     });
@@ -549,64 +420,41 @@ public class TopicsBase extends PersistentTopicsBase {
                 break;
             } catch (Exception e) {
                 if (log.isDebugEnabled()) {
-                    log.debug("Fail to add schema to topic " + topicName.getPartitionedTopicName()
-                            + " for partition " + partitions.get(index) + " for REST produce request.");
+                    log.debug("Fail to add schema to topic " + topicName.getPartitionedTopicName() + " for partition " + partitions.get(index) + " for REST produce request.");
                 }
             }
         }
         // Not able to add schema to any partition
         if (!result.isDone()) {
-            result.completeExceptionally(new SchemaException("Unable to add schema " + schemaData
-                    + " to topic " + topicName.getPartitionedTopicName()));
+            result.completeExceptionally(new SchemaException("Unable to add schema " + schemaData + " to topic " + topicName.getPartitionedTopicName()));
         }
         return result;
     }
 
-    private static final ObjectReader SCHEMA_INFO_READER =
-            ObjectMapperFactory.getMapper().reader().forType(SchemaInfoImpl.class);
+    private static final ObjectReader SCHEMA_INFO_READER = ObjectMapperFactory.getMapper().reader().forType(SchemaInfoImpl.class);
 
     // Build schemaData from passed in schema string.
     private SchemaData getSchemaData(String keySchema, String valueSchema) {
         try {
-            SchemaInfoImpl valueSchemaInfo = (valueSchema == null || valueSchema.isEmpty())
-                    ? (SchemaInfoImpl) StringSchema.utf8().getSchemaInfo() :
-                    SCHEMA_INFO_READER.readValue(valueSchema);
+            SchemaInfoImpl valueSchemaInfo = (valueSchema == null || valueSchema.isEmpty()) ? (SchemaInfoImpl) StringSchema.utf8().getSchemaInfo() : SCHEMA_INFO_READER.readValue(valueSchema);
             if (null == valueSchemaInfo.getName()) {
                 valueSchemaInfo.setName(valueSchemaInfo.getType().toString());
             }
             // Value schema only
             if (keySchema == null || keySchema.isEmpty()) {
-                return SchemaData.builder()
-                        .data(valueSchemaInfo.getSchema())
-                        .isDeleted(false)
-                        .user("Rest Producer")
-                        .timestamp(System.currentTimeMillis())
-                        .type(valueSchemaInfo.getType())
-                        .props(valueSchemaInfo.getProperties())
-                        .build();
+                return SchemaData.builder().data(valueSchemaInfo.getSchema()).isDeleted(false).user("Rest Producer").timestamp(System.currentTimeMillis()).type(valueSchemaInfo.getType()).props(valueSchemaInfo.getProperties()).build();
             } else {
                 // Key_Value schema
                 SchemaInfoImpl keySchemaInfo = SCHEMA_INFO_READER.readValue(keySchema);
                 if (null == keySchemaInfo.getName()) {
                     keySchemaInfo.setName(keySchemaInfo.getType().toString());
                 }
-                SchemaInfo schemaInfo = KeyValueSchemaInfo.encodeKeyValueSchemaInfo("KVSchema-"
-                                + topicName.getPartitionedTopicName(),
-                        keySchemaInfo, valueSchemaInfo,
-                        KeyValueEncodingType.SEPARATED);
-                return SchemaData.builder()
-                        .data(schemaInfo.getSchema())
-                        .isDeleted(false)
-                        .user("Rest Producer")
-                        .timestamp(System.currentTimeMillis())
-                        .type(schemaInfo.getType())
-                        .props(schemaInfo.getProperties())
-                        .build();
+                SchemaInfo schemaInfo = KeyValueSchemaInfo.encodeKeyValueSchemaInfo("KVSchema-" + topicName.getPartitionedTopicName(), keySchemaInfo, valueSchemaInfo, KeyValueEncodingType.SEPARATED);
+                return SchemaData.builder().data(schemaInfo.getSchema()).isDeleted(false).user("Rest Producer").timestamp(System.currentTimeMillis()).type(schemaInfo.getType()).props(schemaInfo.getProperties()).build();
             }
         } catch (IOException e) {
             if (log.isDebugEnabled()) {
-                log.debug("Fail to parse schema info for rest produce request with key schema {} and value schema {}"
-                        , keySchema, valueSchema);
+                log.debug("Fail to parse schema info for rest produce request with key schema {} and value schema {}", keySchema, valueSchema);
             }
             return null;
         }
@@ -614,23 +462,13 @@ public class TopicsBase extends PersistentTopicsBase {
 
     // Convert message to ByteBuf
     public ByteBuf messageToByteBuf(Message message) {
-        checkArgument(message instanceof MessageImpl, "Message must be type of MessageImpl.");
-
-        MessageImpl msg = (MessageImpl) message;
-        MessageMetadata messageMetadata = msg.getMessageBuilder();
-        ByteBuf payload = msg.getDataBuffer();
-        messageMetadata.setCompression(CompressionCodecProvider.convertToWireProtocol(CompressionType.NONE));
-        messageMetadata.setUncompressedSize(payload.readableBytes());
-
-        return Commands.serializeMetadataAndPayload(Commands.ChecksumType.Crc32c, messageMetadata, payload);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Build pulsar message from REST request.
-    private List<Message> buildMessage(ProducerMessages producerMessages, Schema schema,
-                                       String producerName, TopicName topicName, SchemaVersion schemaVersion) {
+    private List<Message> buildMessage(ProducerMessages producerMessages, Schema schema, String producerName, TopicName topicName, SchemaVersion schemaVersion) {
         List<ProducerMessage> messages;
         List<Message> pulsarMessages = new ArrayList<>();
-
         messages = producerMessages.getMessages();
         for (ProducerMessage message : messages) {
             MessageMetadata messageMetadata = new MessageMetadata();
@@ -641,11 +479,9 @@ public class TopicsBase extends PersistentTopicsBase {
             if (null != message.getReplicationClusters()) {
                 messageMetadata.addAllReplicateTos(message.getReplicationClusters());
             }
-
             if (null != message.getProperties()) {
                 messageMetadata.addAllProperties(message.getProperties().entrySet().stream().map(entry -> {
-                    org.apache.pulsar.common.api.proto.KeyValue keyValue =
-                            new org.apache.pulsar.common.api.proto.KeyValue();
+                    org.apache.pulsar.common.api.proto.KeyValue keyValue = new org.apache.pulsar.common.api.proto.KeyValue();
                     keyValue.setKey(entry.getKey());
                     keyValue.setValue(entry.getValue());
                     return keyValue;
@@ -655,9 +491,7 @@ public class TopicsBase extends PersistentTopicsBase {
                 // If has key schema, encode partition key, else use plain text.
                 if (schema.getSchemaInfo().getType() == SchemaType.KEY_VALUE) {
                     KeyValueSchemaImpl kvSchema = (KeyValueSchemaImpl) schema;
-                    messageMetadata.setPartitionKey(
-                            Base64.getEncoder().encodeToString(encodeWithSchema(message.getKey(),
-                                    kvSchema.getKeySchema())));
+                    messageMetadata.setPartitionKey(Base64.getEncoder().encodeToString(encodeWithSchema(message.getKey(), kvSchema.getKeySchema())));
                     messageMetadata.setPartitionKeyB64Encoded(true);
                 } else {
                     messageMetadata.setPartitionKey(message.getKey());
@@ -678,23 +512,18 @@ public class TopicsBase extends PersistentTopicsBase {
             }
             if (schema.getSchemaInfo().getType() == SchemaType.KEY_VALUE) {
                 KeyValueSchemaImpl kvSchema = (KeyValueSchemaImpl) schema;
-                pulsarMessages.add(MessageImpl.create(messageMetadata,
-                        ByteBuffer.wrap(encodeWithSchema(message.getPayload(), kvSchema.getValueSchema())),
-                        schema, topicName.toString()));
+                pulsarMessages.add(MessageImpl.create(messageMetadata, ByteBuffer.wrap(encodeWithSchema(message.getPayload(), kvSchema.getValueSchema())), schema, topicName.toString()));
             } else {
-                pulsarMessages.add(MessageImpl.create(messageMetadata,
-                        ByteBuffer.wrap(encodeWithSchema(message.getPayload(), schema)), schema,
-                        topicName.toString()));
+                pulsarMessages.add(MessageImpl.create(messageMetadata, ByteBuffer.wrap(encodeWithSchema(message.getPayload(), schema)), schema, topicName.toString()));
             }
         }
-
         return pulsarMessages;
     }
 
     // Encode message with corresponding schema, do necessary conversion before encoding
     private byte[] encodeWithSchema(String input, Schema schema) {
         try {
-            switch (schema.getSchemaInfo().getType()) {
+            switch(schema.getSchemaInfo().getType()) {
                 case INT8:
                     return schema.encode(Byte.parseByte(input));
                 case INT16:
@@ -729,16 +558,14 @@ public class TopicsBase extends PersistentTopicsBase {
                     return schema.encode(LocalDateTime.parse(input));
                 case JSON:
                     GenericJsonWriter jsonWriter = new GenericJsonWriter();
-                    return jsonWriter.write(new GenericJsonRecord(null, null,
-                          ObjectMapperFactory.getMapper().reader().readTree(input), schema.getSchemaInfo()));
+                    return jsonWriter.write(new GenericJsonRecord(null, null, ObjectMapperFactory.getMapper().reader().readTree(input), schema.getSchemaInfo()));
                 case AVRO:
                     AvroBaseStructSchema avroSchema = ((AvroBaseStructSchema) schema);
                     Decoder decoder = DecoderFactory.get().jsonDecoder(avroSchema.getAvroSchema(), input);
                     DatumReader<GenericData.Record> reader = new GenericDatumReader(avroSchema.getAvroSchema());
                     GenericRecord genericRecord = reader.read(null, decoder);
                     GenericAvroWriter avroWriter = new GenericAvroWriter(avroSchema.getAvroSchema());
-                    return avroWriter.write(new GenericAvroRecord(null,
-                            avroSchema.getAvroSchema(), null, genericRecord));
+                    return avroWriter.write(new GenericAvroRecord(null, avroSchema.getAvroSchema(), null, genericRecord));
                 case PROTOBUF_NATIVE:
                 case KEY_VALUE:
                 default:
@@ -746,16 +573,14 @@ public class TopicsBase extends PersistentTopicsBase {
             }
         } catch (Exception e) {
             if (log.isDebugEnabled()) {
-                log.debug("Fail to encode value {} with schema {} for rest produce request", input,
-                        new String(schema.getSchemaInfo().getSchema()));
+                log.debug("Fail to encode value {} with schema {} for rest produce request", input, new String(schema.getSchemaInfo().getSchema()));
             }
             return new byte[0];
         }
     }
 
     // Release lookup semaphore and add result to redirectAddresses if current broker doesn't own the topic.
-    private synchronized void completeLookup(Pair<List<String>, Boolean> result, List<String> redirectAddresses,
-                                              CompletableFuture<Void> future) {
+    private synchronized void completeLookup(Pair<List<String>, Boolean> result, List<String> redirectAddresses, CompletableFuture<Void> future) {
         pulsar().getBrokerService().getLookupRequestSemaphore().release();
         // Left is lookup result of secure/insecure address if lookup succeed, Right is address is the owner's address
         // or it's a address to redirect lookup.
@@ -765,39 +590,13 @@ public class TopicsBase extends PersistentTopicsBase {
                 // compare to broker for look redirect.
                 redirectAddresses.add(0, isRequestHttps() ? result.getLeft().get(1) : result.getLeft().get(0));
             } else {
-                redirectAddresses.add(redirectAddresses.size(), isRequestHttps()
-                        ? result.getLeft().get(1) : result.getLeft().get(0));
+                redirectAddresses.add(redirectAddresses.size(), isRequestHttps() ? result.getLeft().get(1) : result.getLeft().get(0));
             }
         }
         future.complete(null);
     }
 
     public void validateProducePermission() throws Exception {
-        if (pulsar().getConfiguration().isAuthenticationEnabled()
-                && pulsar().getBrokerService().isAuthorizationEnabled()) {
-            if (!isClientAuthenticated(clientAppId())) {
-                throw new RestException(Status.UNAUTHORIZED, "Need to authenticate to perform the request");
-            }
-            AuthenticationParameters authParams = authParams();
-            boolean isAuthorized;
-            try {
-                isAuthorized = pulsar().getBrokerService().getAuthorizationService()
-                        .allowTopicOperationAsync(topicName, TopicOperation.PRODUCE, authParams)
-                        .get(config().getMetadataStoreOperationTimeoutSeconds(), SECONDS);
-            } catch (TimeoutException e) {
-                log.warn("Time-out {} sec while checking authorization on {} ",
-                        config().getMetadataStoreOperationTimeoutSeconds(), topicName);
-                throw new RestException(Status.INTERNAL_SERVER_ERROR, "Time-out while checking authorization");
-            } catch (Exception e) {
-                log.warn("Producer-client  with Role - {} {} failed to get permissions for topic - {}. {}",
-                        authParams.getClientRole(), authParams.getOriginalPrincipal(), topicName, e.getMessage());
-                throw new RestException(Status.INTERNAL_SERVER_ERROR, "Failed to get permissions");
-            }
-
-            if (!isAuthorized) {
-                throw new RestException(Status.UNAUTHORIZED, "Unauthorized to produce to topic " + topicName);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

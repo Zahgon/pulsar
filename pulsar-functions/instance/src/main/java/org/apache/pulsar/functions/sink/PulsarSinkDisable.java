@@ -31,17 +31,16 @@ public class PulsarSinkDisable<T> implements Sink<T> {
 
     @Override
     public void close() throws Exception {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<T> record) throws Exception {
-        record.ack();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -37,54 +37,40 @@ import org.slf4j.LoggerFactory;
 public class GenericJsonReader implements SchemaReader<GenericRecord> {
 
     private final ObjectReader objectReader;
+
     private final byte[] schemaVersion;
+
     private final List<Field> fields;
+
     private SchemaInfo schemaInfo;
 
-    public GenericJsonReader(List<Field> fields, SchemaInfo schemaInfo){
+    public GenericJsonReader(List<Field> fields, SchemaInfo schemaInfo) {
         this(null, fields, schemaInfo);
     }
 
-    public GenericJsonReader(List<Field> fields){
+    public GenericJsonReader(List<Field> fields) {
         this(fields, null);
     }
 
-    public GenericJsonReader(byte[] schemaVersion, List<Field> fields){
+    public GenericJsonReader(byte[] schemaVersion, List<Field> fields) {
         this(schemaVersion, fields, null);
     }
 
-    public GenericJsonReader(byte[] schemaVersion, List<Field> fields, SchemaInfo schemaInfo){
+    public GenericJsonReader(byte[] schemaVersion, List<Field> fields, SchemaInfo schemaInfo) {
         this.fields = fields;
         this.schemaVersion = schemaVersion;
         this.schemaInfo = schemaInfo;
-        this.objectReader =
-                ObjectMapperFactory.getMapper().reader().with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+        this.objectReader = ObjectMapperFactory.getMapper().reader().with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     }
 
     @Override
     public GenericJsonRecord read(byte[] bytes, int offset, int length) {
-        try {
-            JsonNode jn = objectReader.readTree(new String(bytes, offset, length, UTF_8));
-            return new GenericJsonRecord(schemaVersion, fields, jn, schemaInfo);
-        } catch (IOException ioe) {
-            throw new SchemaSerializationException(ioe);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericRecord read(InputStream inputStream) {
-        try {
-            JsonNode jn = objectReader.readTree(inputStream);
-            return new GenericJsonRecord(schemaVersion, fields, jn, schemaInfo);
-        } catch (IOException ioe) {
-            throw new SchemaSerializationException(ioe);
-        } finally {
-            try {
-                inputStream.close();
-            } catch (IOException e) {
-                log.error("GenericJsonReader close inputStream close error", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(GenericJsonReader.class);

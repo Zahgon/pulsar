@@ -35,11 +35,15 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class RecordSchemaBuilderImpl implements RecordSchemaBuilder {
 
     public static final String NAMESPACE = "org.apache.pulsar.schema.record";
+
     public static final String DEFAULT_SCHEMA_NAME = "PulsarDefault";
 
     private final String name;
+
     private final Map<String, String> properties;
+
     private final List<FieldSchemaBuilderImpl> fields = new ArrayList<>();
+
     private String doc;
 
     public RecordSchemaBuilderImpl(String name) {
@@ -49,68 +53,27 @@ public class RecordSchemaBuilderImpl implements RecordSchemaBuilder {
 
     @Override
     public RecordSchemaBuilder property(String name, String val) {
-        this.properties.put(name, val);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FieldSchemaBuilder field(String fieldName) {
-        FieldSchemaBuilderImpl field = new FieldSchemaBuilderImpl(fieldName);
-        fields.add(field);
-        return field;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FieldSchemaBuilder field(String fieldName, GenericSchema genericSchema) {
-        FieldSchemaBuilderImpl field = new FieldSchemaBuilderImpl(fieldName, genericSchema);
-        fields.add(field);
-        return field;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RecordSchemaBuilder doc(String doc) {
-        this.doc = doc;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo build(SchemaType schemaType) {
-        switch (schemaType) {
-            case JSON:
-            case AVRO:
-                break;
-            default:
-                throw new RuntimeException("Currently only AVRO and JSON record schema is supported");
-        }
-
-        String schemaNs = NAMESPACE;
-        String schemaName = DEFAULT_SCHEMA_NAME;
-        if (name != null) {
-            String[] split = splitName(name);
-            schemaNs = split[0];
-            schemaName = split[1];
-        }
-
-        org.apache.avro.Schema baseSchema = org.apache.avro.Schema.createRecord(
-            schemaName != null ? schemaName : DEFAULT_SCHEMA_NAME,
-            doc,
-            schemaNs,
-            false
-        );
-
-        List<org.apache.avro.Schema.Field> avroFields = new ArrayList<>();
-        for (FieldSchemaBuilderImpl field : fields) {
-            avroFields.add(field.build());
-        }
-
-        baseSchema.setFields(avroFields);
-        return new SchemaInfoImpl(
-            name,
-            baseSchema.toString().getBytes(UTF_8),
-            schemaType,
-            System.currentTimeMillis(),
-            properties
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -128,5 +91,4 @@ public class RecordSchemaBuilderImpl implements RecordSchemaBuilder {
         }
         return result;
     }
-
 }

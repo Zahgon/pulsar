@@ -36,36 +36,30 @@ public class DynamicConfigurationResources extends BaseResources<Map<String, Str
     }
 
     public CompletableFuture<Optional<Map<String, String>>> getDynamicConfigurationAsync() {
-        return getAsync(BROKER_SERVICE_CONFIGURATION_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<Map<String, String>> getDynamicConfiguration() throws MetadataStoreException {
-        return get(BROKER_SERVICE_CONFIGURATION_PATH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void setDynamicConfigurationWithCreate(
-                                 Function<Optional<Map<String, String>>, Map<String, String>> createFunction)
-            throws MetadataStoreException {
-        super.setWithCreate(BROKER_SERVICE_CONFIGURATION_PATH, createFunction);
+    public void setDynamicConfigurationWithCreate(Function<Optional<Map<String, String>>, Map<String, String>> createFunction) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> setDynamicConfigurationWithCreateAsync(
-            Function<Optional<Map<String, String>>, Map<String, String>> createFunction) {
-        return super.setWithCreateAsync(BROKER_SERVICE_CONFIGURATION_PATH, createFunction);
+    public CompletableFuture<Void> setDynamicConfigurationWithCreateAsync(Function<Optional<Map<String, String>>, Map<String, String>> createFunction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> setDynamicConfigurationAsync(
-            Function<Map<String, String>, Map<String, String>> updateFunction){
-        return super.setAsync(BROKER_SERVICE_CONFIGURATION_PATH, updateFunction);
+    public CompletableFuture<Void> setDynamicConfigurationAsync(Function<Map<String, String>, Map<String, String>> updateFunction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void setDynamicConfiguration(
-            Function<Map<String, String>, Map<String, String>> updateFunction)
-            throws MetadataStoreException {
-        super.set(BROKER_SERVICE_CONFIGURATION_PATH, updateFunction);
+    public void setDynamicConfiguration(Function<Map<String, String>, Map<String, String>> updateFunction) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isDynamicConfigurationPath(String path) {
-        return BROKER_SERVICE_CONFIGURATION_PATH.equals(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

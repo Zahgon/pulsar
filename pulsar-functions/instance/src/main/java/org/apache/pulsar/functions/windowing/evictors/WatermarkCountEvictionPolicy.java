@@ -31,14 +31,16 @@ import org.apache.pulsar.functions.windowing.EvictionPolicy;
  *
  * @param <T> the type of event tracked by this policy.
  */
-public class WatermarkCountEvictionPolicy<T>
-        implements EvictionPolicy<T, Pair<Long, Long>> {
+public class WatermarkCountEvictionPolicy<T> implements EvictionPolicy<T, Pair<Long, Long>> {
+
     protected final int threshold;
+
     protected final AtomicLong currentCount;
+
     private EvictionContext context;
 
-    private static final AtomicLongFieldUpdater<WatermarkCountEvictionPolicy> PROCESSED_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(WatermarkCountEvictionPolicy.class, "processed");
+    private static final AtomicLongFieldUpdater<WatermarkCountEvictionPolicy> PROCESSED_UPDATER = AtomicLongFieldUpdater.newUpdater(WatermarkCountEvictionPolicy.class, "processed");
+
     private volatile long processed;
 
     public WatermarkCountEvictionPolicy(int count) {
@@ -47,25 +49,7 @@ public class WatermarkCountEvictionPolicy<T>
     }
 
     public EvictionPolicy.Action evict(Event<T> event) {
-        if (getContext() == null) {
-            //It is possible to get asked about eviction before we have a context, due to WindowManager
-            // .compactWindow.
-            //In this case we should hold on to all the events. When the first watermark is received,
-            // the context will be set,
-            //and the events will be reevaluated for eviction
-            return Action.STOP;
-        }
-
-        Action action;
-        if (event.getTimestamp() <= getContext().getReferenceTime() && processed < currentCount.get()) {
-            action = doEvict(event);
-            if (action == Action.PROCESS) {
-                PROCESSED_UPDATER.incrementAndGet(this);
-            }
-        } else {
-            action = Action.KEEP;
-        }
-        return action;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Action doEvict(Event<T> event) {
@@ -88,43 +72,36 @@ public class WatermarkCountEvictionPolicy<T>
 
     @Override
     public void track(Event<T> event) {
-        // NOOP
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EvictionContext getContext() {
-        return context;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setContext(EvictionContext context) {
-        this.context = context;
-        if (context.getCurrentCount() != null) {
-            currentCount.set(context.getCurrentCount());
-        } else {
-            currentCount.set(processed + context.getSlidingCount());
-        }
-        processed = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        processed = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Pair<Long, Long> getState() {
-        return Pair.of(currentCount.get(), processed);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void restoreState(Pair<Long, Long> state) {
-        currentCount.set(state.getLeft());
-        processed = state.getRight();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "WatermarkCountEvictionPolicy{" + "} " + super.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

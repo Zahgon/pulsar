@@ -33,23 +33,15 @@ public class ErrorNotifierImpl implements ErrorNotifier {
     }
 
     public synchronized void triggerError(Throwable th) {
-        error.set(th);
-        this.notify();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void waitForError() throws Exception {
-        while (isRunning && error.get() == null) {
-            this.wait();
-        }
-
-        if (isRunning) {
-            throw new Exception(error.get());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() {
-        isRunning = false;
-        this.notify();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

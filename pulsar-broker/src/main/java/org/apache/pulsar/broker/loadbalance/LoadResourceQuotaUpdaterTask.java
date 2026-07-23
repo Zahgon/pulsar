@@ -26,7 +26,9 @@ import org.slf4j.LoggerFactory;
  * LoadManager namespace bundle quota update task.
  */
 public class LoadResourceQuotaUpdaterTask implements Runnable {
+
     private static final Logger LOG = LoggerFactory.getLogger(LoadResourceQuotaUpdaterTask.class);
+
     private final AtomicReference<LoadManager> loadManager;
 
     public LoadResourceQuotaUpdaterTask(AtomicReference<LoadManager> loadManager) {
@@ -35,10 +37,6 @@ public class LoadResourceQuotaUpdaterTask implements Runnable {
 
     @Override
     public void run() {
-        try {
-            this.loadManager.get().writeResourceQuotasToZooKeeper();
-        } catch (Exception e) {
-            LOG.warn("Error write resource quota", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

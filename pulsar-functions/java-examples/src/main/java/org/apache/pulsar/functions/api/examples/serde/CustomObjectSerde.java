@@ -25,16 +25,14 @@ import org.apache.pulsar.functions.api.SerDe;
  * This class takes care of serializing/deserializing CustomObject.
  */
 public class CustomObjectSerde implements SerDe<CustomObject> {
+
     @Override
     public CustomObject deserialize(byte[] bytes) {
-        ByteBuffer buffer = ByteBuffer.wrap(bytes);
-        return new CustomObject(buffer.getLong());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] serialize(CustomObject object) {
-        ByteBuffer buffer = ByteBuffer.allocate(8);
-        buffer.putLong(object.getValue());
-        return buffer.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

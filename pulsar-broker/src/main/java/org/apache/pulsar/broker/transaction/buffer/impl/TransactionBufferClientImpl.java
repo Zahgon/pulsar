@@ -37,98 +37,50 @@ import org.apache.pulsar.common.api.proto.TxnAction;
 public class TransactionBufferClientImpl implements TransactionBufferClient {
 
     private final TransactionBufferHandler tbHandler;
+
     private final TransactionBufferClientStats stats;
 
-    private TransactionBufferClientImpl(PulsarService pulsarService, TransactionBufferHandler tbHandler,
-                                        boolean exposeTopicLevelMetrics, boolean enableTxnCoordinator) {
+    private TransactionBufferClientImpl(PulsarService pulsarService, TransactionBufferHandler tbHandler, boolean exposeTopicLevelMetrics, boolean enableTxnCoordinator) {
         this.tbHandler = tbHandler;
-        this.stats = TransactionBufferClientStats.create(pulsarService, exposeTopicLevelMetrics, tbHandler,
-                enableTxnCoordinator);
+        this.stats = TransactionBufferClientStats.create(pulsarService, exposeTopicLevelMetrics, tbHandler, enableTxnCoordinator);
     }
 
-    public static TransactionBufferClient create(PulsarService pulsarService, HashedWheelTimer timer,
-        int maxConcurrentRequests, long operationTimeoutInMills) throws PulsarServerException {
-        TransactionBufferHandler handler = new TransactionBufferHandlerImpl(pulsarService, timer,
-                maxConcurrentRequests, operationTimeoutInMills);
-
-        ServiceConfiguration config = pulsarService.getConfig();
-        boolean exposeTopicLevelMetrics = config.isExposeTopicLevelMetricsInPrometheus();
-        boolean enableTxnCoordinator = config.isTransactionCoordinatorEnabled();
-        return new TransactionBufferClientImpl(pulsarService, handler, exposeTopicLevelMetrics, enableTxnCoordinator);
+    public static TransactionBufferClient create(PulsarService pulsarService, HashedWheelTimer timer, int maxConcurrentRequests, long operationTimeoutInMills) throws PulsarServerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TxnID> commitTxnOnTopic(String topic, long txnIdMostBits,
-                                                     long txnIdLeastBits, long lowWaterMark) {
-        long start = System.nanoTime();
-        return tbHandler.endTxnOnTopic(topic, txnIdMostBits, txnIdLeastBits, TxnAction.COMMIT, lowWaterMark)
-                .whenComplete((__, t) -> {
-                    if (null != t) {
-                        this.stats.recordCommitFailed(topic);
-                    } else {
-                        this.stats.recordCommitLatency(topic, System.nanoTime() - start);
-                    }
-                });
+    public CompletableFuture<TxnID> commitTxnOnTopic(String topic, long txnIdMostBits, long txnIdLeastBits, long lowWaterMark) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TxnID> abortTxnOnTopic(String topic, long txnIdMostBits,
-                                                    long txnIdLeastBits, long lowWaterMark) {
-        long start = System.nanoTime();
-        return tbHandler.endTxnOnTopic(topic, txnIdMostBits, txnIdLeastBits, TxnAction.ABORT, lowWaterMark)
-                .whenComplete((__, t) -> {
-                    if (null != t) {
-                        this.stats.recordAbortFailed(topic);
-                    } else {
-                        this.stats.recordAbortLatency(topic, System.nanoTime() - start);
-                    }
-                });
+    public CompletableFuture<TxnID> abortTxnOnTopic(String topic, long txnIdMostBits, long txnIdLeastBits, long lowWaterMark) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TxnID> commitTxnOnSubscription(String topic, String subscription, long txnIdMostBits,
-                                                            long txnIdLeastBits, long lowWaterMark) {
-        long start = System.nanoTime();
-        return tbHandler.endTxnOnSubscription(topic, subscription, txnIdMostBits, txnIdLeastBits,
-                TxnAction.COMMIT, lowWaterMark)
-                .whenComplete((__, t) -> {
-                    if (null != t) {
-                        this.stats.recordCommitFailed(topic);
-                    } else {
-                        this.stats.recordCommitLatency(topic, System.nanoTime() - start);
-                    }
-                });
+    public CompletableFuture<TxnID> commitTxnOnSubscription(String topic, String subscription, long txnIdMostBits, long txnIdLeastBits, long lowWaterMark) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TxnID> abortTxnOnSubscription(String topic, String subscription,
-                                                           long txnIdMostBits, long txnIdLeastBits, long lowWaterMark) {
-        long start = System.nanoTime();
-        return tbHandler.endTxnOnSubscription(topic, subscription, txnIdMostBits, txnIdLeastBits,
-                TxnAction.ABORT, lowWaterMark)
-                .whenComplete((__, t) -> {
-                    if (null != t) {
-                        this.stats.recordAbortFailed(topic);
-
-                    } else {
-                        this.stats.recordAbortLatency(topic, System.nanoTime() - start);
-                    }
-                });
+    public CompletableFuture<TxnID> abortTxnOnSubscription(String topic, String subscription, long txnIdMostBits, long txnIdLeastBits, long lowWaterMark) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        tbHandler.close();
-        this.stats.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getAvailableRequestCredits() {
-        return tbHandler.getAvailableRequestCredits();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPendingRequestsCount() {
-        return tbHandler.getPendingRequestsCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

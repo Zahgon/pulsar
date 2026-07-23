@@ -29,22 +29,16 @@ import org.apache.pulsar.io.core.annotations.IOType;
 /**
  * A Simple class for mysql binlog sync to pulsar.
  */
-@Connector(
-    name = "canal",
-    type = IOType.SOURCE,
-    help = "The CanalByteSource is used for syncing mysql binlog to Pulsar.",
-    configClass = CanalSourceConfig.class)
+@Connector(name = "canal", type = IOType.SOURCE, help = "The CanalByteSource is used for syncing mysql binlog to Pulsar.", configClass = CanalSourceConfig.class)
 public class CanalByteSource extends CanalAbstractSource<byte[]> {
 
     @Override
     public Long getMessageId(Message message) {
-        return message.getId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] extractValue(List<FlatMessage> flatMessages) {
-        String messages = JSON.toJSONString(flatMessages, SerializerFeature.WriteMapNullValue);
-        return messages.getBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

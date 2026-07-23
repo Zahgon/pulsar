@@ -39,14 +39,12 @@ public class AntiAffinityGroupPolicyFilter implements BrokerFilter {
     }
 
     @Override
-    public CompletableFuture<Map<String, BrokerLookupData>> filterAsync(
-            Map<String, BrokerLookupData> brokers, ServiceUnitId serviceUnitId, LoadManagerContext context) {
-        return helper.filterAsync(brokers, serviceUnitId.toString());
+    public CompletableFuture<Map<String, BrokerLookupData>> filterAsync(Map<String, BrokerLookupData> brokers, ServiceUnitId serviceUnitId, LoadManagerContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public String name() {
-        return FILTER_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

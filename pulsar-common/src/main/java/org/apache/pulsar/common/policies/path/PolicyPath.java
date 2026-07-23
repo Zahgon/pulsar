@@ -28,26 +28,14 @@ import java.util.Iterator;
 public class PolicyPath {
 
     public static String path(String... parts) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("/admin/");
-        Joiner.on('/').appendTo(sb, parts);
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String joinPath(String... parts) {
-        StringBuilder sb = new StringBuilder();
-        Joiner.on('/').appendTo(sb, parts);
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String splitPath(String source, int slice) {
-        Iterable<String> parts = Splitter.on('/').limit(slice).split(source);
-        Iterator<String> s = parts.iterator();
-        String result = "";
-        for (int i = 0; i < slice; i++) {
-            result = s.next();
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

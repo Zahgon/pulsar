@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.qos;
 
 import java.math.BigInteger;
@@ -51,8 +50,11 @@ import java.util.concurrent.atomic.LongAdder;
  * constructing higher-level asynchronous rate limiter implementations, which require side effects for throttling.
  */
 public abstract class AsyncTokenBucket {
+
     public static final MonotonicClock DEFAULT_SNAPSHOT_CLOCK = new DefaultMonotonicClock();
+
     static final long ONE_SECOND_NANOS = TimeUnit.SECONDS.toNanos(1);
+
     // The default add tokens resolution is 16 milliseconds. This means that new tokens are calculated and added
     // to the token balance about every 16 milliseconds. This solution helps prevent a CAS loop what could cause
     // extra CPU usage when a single CAS field is updated at a high rate from multiple threads.
@@ -60,15 +62,11 @@ public abstract class AsyncTokenBucket {
     public static final long DEFAULT_ADD_TOKENS_RESOLUTION_NANOS = TimeUnit.MILLISECONDS.toNanos(16);
 
     // atomic field updaters for the volatile fields in this class
+    private static final AtomicLongFieldUpdater<AsyncTokenBucket> LAST_NANOS_UPDATER = AtomicLongFieldUpdater.newUpdater(AsyncTokenBucket.class, "lastNanos");
 
-    private static final AtomicLongFieldUpdater<AsyncTokenBucket> LAST_NANOS_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(AsyncTokenBucket.class, "lastNanos");
+    private static final AtomicLongFieldUpdater<AsyncTokenBucket> TOKENS_UPDATER = AtomicLongFieldUpdater.newUpdater(AsyncTokenBucket.class, "tokens");
 
-    private static final AtomicLongFieldUpdater<AsyncTokenBucket> TOKENS_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(AsyncTokenBucket.class, "tokens");
-
-    private static final AtomicLongFieldUpdater<AsyncTokenBucket> REMAINDER_NANOS_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(AsyncTokenBucket.class, "remainderNanos");
+    private static final AtomicLongFieldUpdater<AsyncTokenBucket> REMAINDER_NANOS_UPDATER = AtomicLongFieldUpdater.newUpdater(AsyncTokenBucket.class, "remainderNanos");
 
     /**
      * This field represents the number of tokens in the bucket. It is eventually consistent, as the
@@ -76,33 +74,39 @@ public abstract class AsyncTokenBucket {
      * "increment", when time advances according to the configured resolution.
      */
     protected volatile long tokens;
+
     /**
      * This field represents the last time the tokens were updated, in nanoseconds.
      * The configured clockSource is used to obtain the current nanoseconds.
      * By default, a monotonic clock (System.nanoTime()) is used.
      */
     private volatile long lastNanos;
+
     /**
      * As time progresses, tokens are added to the bucket. When the rate is low, significant rounding errors could
      * accumulate over time if the remainder nanoseconds are not accounted for in the calculations. This field is used
      * to carry forward the leftover nanoseconds in the update calculation.
      */
     private volatile long remainderNanos;
+
     /**
      * The add tokens resolution in nanoseconds. This is the amount of time that must pass before new tokens are
      * updated.
      */
     protected final long addTokensResolutionNanos;
+
     /**
      * This field is used to obtain the current monotonic clock time in nanoseconds.
      */
     private final MonotonicClock clockSource;
+
     /**
      * This field is used to hold the sum of consumed tokens that are pending to be subtracted from the total amount of
      * tokens. This solution is to prevent CAS loop contention problem. pendingConsumedTokens used JVM's LongAdder
      * which has a complex solution to prevent the CAS loop content problem.
      */
     private final LongAdder pendingConsumedTokens = new LongAdder();
+
     /**
      * Cached pre-reduced rate parameters. Invalidated whenever {@link #getRate()} or
      * {@link #getRatePeriodNanos()} returns a different value (relevant for dynamic-rate buckets).
@@ -116,11 +120,11 @@ public abstract class AsyncTokenBucket {
     }
 
     public static FinalRateAsyncTokenBucketBuilder builder() {
-        return new FinalRateAsyncTokenBucketBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DynamicRateAsyncTokenBucketBuilder builderForDynamicRate() {
-        return new DynamicRateAsyncTokenBucketBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract long getRatePeriodNanos();
@@ -168,22 +172,18 @@ public abstract class AsyncTokenBucket {
             long tokenDelta = newTokens - currentPendingConsumedTokens;
             if (tokenDelta != 0 || consumeTokens != 0) {
                 // update the tokens and return the current token value
-                return TOKENS_UPDATER.updateAndGet(this,
-                        // limit the tokens to the capacity of the bucket
-                        currentTokens -> Math.min(currentTokens + tokenDelta, getCapacity())
-                                // subtract the consumed tokens from the capped tokens
-                                - consumeTokens);
+                return TOKENS_UPDATER.updateAndGet(this, // limit the tokens to the capacity of the bucket
+                currentTokens -> Math.min(currentTokens + tokenDelta, getCapacity()) - // subtract the consumed tokens from the capped tokens
+                consumeTokens);
             } else {
                 return tokens;
             }
         } else {
             // tokens are not updated immediately to prevent CAS loop contention
-
             // add the consumed tokens to the pendingConsumedTokens LongAdder counter
             if (consumeTokens > 0) {
                 pendingConsumedTokens.add(consumeTokens);
             }
-
             // return token balance without updating the balance
             // this might be off by up to the amount of new tokens gained during addTokensResolutionNanos
             return tokens - pendingConsumedTokens.sum();
@@ -213,10 +213,8 @@ public abstract class AsyncTokenBucket {
             newLastNanos = previousLastNanos;
         }
         long newTokens;
-        if (newLastNanos == previousLastNanos
-                // prevent races with a CAS update of lastNanos
-                || !LAST_NANOS_UPDATER.compareAndSet(this, previousLastNanos, newLastNanos)
-                || previousLastNanos == Long.MIN_VALUE) {
+        if (newLastNanos == previousLastNanos || // prevent races with a CAS update of lastNanos
+        !LAST_NANOS_UPDATER.compareAndSet(this, previousLastNanos, newLastNanos) || previousLastNanos == Long.MIN_VALUE) {
             newTokens = 0;
         } else {
             long durationNanos = currentNanos - previousLastNanos + REMAINDER_NANOS_UPDATER.getAndSet(this, 0);
@@ -234,28 +232,12 @@ public abstract class AsyncTokenBucket {
         return newTokens;
     }
 
-    /**
-     * Consume tokens from the bucket.
-     *
-     * @param consumeTokens the number of tokens to consume
-     */
     public void consumeTokens(long consumeTokens) {
-        if (consumeTokens < 0) {
-            throw new IllegalArgumentException("consumeTokens must be >= 0");
-        }
-        if (consumeTokens > 0) {
-            pendingConsumedTokens.add(consumeTokens);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Consume tokens from the bucket and check if tokens remain available.
-     *
-     * @param consumeTokens the number of tokens to consume
-     * @return true if there is tokens remains, false if tokens are all consumed.
-     */
     public boolean consumeTokensAndCheckIfContainsTokens(long consumeTokens) {
-        return consumeTokensAndMaybeUpdateTokensBalance(consumeTokens) > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -267,34 +249,12 @@ public abstract class AsyncTokenBucket {
         return consumeTokensAndMaybeUpdateTokensBalance(0);
     }
 
-    /**
-     * Calculate the required throttling duration in nanoseconds to fill up the bucket with the minimum amount of
-     * tokens. Will return 0 if there are available tokens in the bucket.
-     */
     public long calculateThrottlingDuration() {
-        return calculateThrottlingDuration(Math.max(1, getTargetAmountOfTokensAfterThrottling()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calculate the required throttling duration in nanoseconds to fill up the bucket with the required amount
-     * of tokens. Will return 0 if the required amount of tokens is already in the bucket.
-     */
     public long calculateThrottlingDuration(long requiredTokens) {
-        long currentTokens = consumeTokensAndMaybeUpdateTokensBalance(0);
-
-        if (currentTokens >= requiredTokens) {
-            return 0L;
-        }
-        // when currentTokens is negative, subtracting a negative value results in
-        // adding the absolute value (-(-x) -> +x)
-        long needTokens;
-        try {
-            needTokens = Math.subtractExact(requiredTokens, currentTokens);
-        } catch (ArithmeticException e) {
-            needTokens = Long.MAX_VALUE;
-        }
-        RateParameters rp = resolveRateParameters();
-        return rp.calculateDuration(needTokens);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -302,11 +262,8 @@ public abstract class AsyncTokenBucket {
      */
     public abstract long getCapacity();
 
-    /**
-     * Returns the current token balance of the bucket.
-     */
     public final long getTokens() {
-        return tokens();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -316,13 +273,8 @@ public abstract class AsyncTokenBucket {
 
     protected abstract long getNanosForOneToken();
 
-    /**
-     * Checks if the bucket contains tokens.
-     *
-     * @return true if the bucket contains tokens, false otherwise
-     */
     public boolean containsTokens() {
-        return tokens() > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -333,9 +285,13 @@ public abstract class AsyncTokenBucket {
      * the quotient). The instance is cached and reused as long as the rate and period are unchanged.
      */
     static final class RateParameters {
+
         final long rate;
+
         final long ratePeriodNanos;
+
         final long reducedRate;
+
         final long reducedRatePeriod;
 
         RateParameters(long rate, long ratePeriodNanos) {
@@ -352,11 +308,11 @@ public abstract class AsyncTokenBucket {
         }
 
         public long calculateTokens(long durationNanos) {
-            return safeMulDivFloor(durationNanos, reducedRate, reducedRatePeriod);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long calculateDuration(long tokens) {
-            return safeMulDivFloor(tokens, reducedRatePeriod, reducedRate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private static long safeMulDivFloor(long multiplicand, long multiplier, long divisor) {
@@ -387,11 +343,8 @@ public abstract class AsyncTokenBucket {
                 return result >= 0 ? result : Long.MAX_VALUE;
             }
             // Fallback to BigInteger division
-            BigInteger result = BigInteger.valueOf(multiplicand)
-                    .multiply(BigInteger.valueOf(multiplier))
-                    .divide(BigInteger.valueOf(divisor));
+            BigInteger result = BigInteger.valueOf(multiplicand).multiply(BigInteger.valueOf(multiplier)).divide(BigInteger.valueOf(divisor));
             return result.bitLength() < Long.SIZE ? result.longValue() : Long.MAX_VALUE;
         }
     }
-
 }

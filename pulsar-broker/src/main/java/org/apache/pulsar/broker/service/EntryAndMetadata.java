@@ -30,11 +30,15 @@ import org.apache.pulsar.common.protocol.Commands;
 import org.jspecify.annotations.Nullable;
 
 public class EntryAndMetadata implements Entry {
+
     private static final int STICKY_KEY_HASH_NOT_INITIALIZED = -1;
+
     private final Entry entry;
+
     @Getter
     @Nullable
     private final MessageMetadata metadata;
+
     int stickyKeyHash = STICKY_KEY_HASH_NOT_INITIALIZED;
 
     private EntryAndMetadata(final Entry entry, @Nullable final MessageMetadata metadata) {
@@ -43,113 +47,78 @@ public class EntryAndMetadata implements Entry {
     }
 
     public static EntryAndMetadata create(final Entry entry, final MessageMetadata metadata) {
-        if (entry instanceof EntryAndMetadata entryAndMetadata) {
-            return entryAndMetadata;
-        }
-        return new EntryAndMetadata(entry, metadata);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public static EntryAndMetadata create(final Entry entry) {
-        if (entry instanceof EntryAndMetadata entryAndMetadata) {
-            return entryAndMetadata;
-        }
-        MessageMetadata msgMetadata = entry.getMessageMetadata();
-        if (msgMetadata == null) {
-            msgMetadata = Commands.peekAndCopyMessageMetadata(entry.getDataBuffer(), "", -1);
-        }
-        return create(entry, msgMetadata);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public byte[] getStickyKey() {
-        if (metadata != null) {
-            return Commands.resolveStickyKey(metadata);
-        }
-        return Commands.NONE_KEY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        String s = entry.getLedgerId() + ":" + entry.getEntryId();
-        if (metadata != null) {
-            s += ("@" + metadata.getProducerName() + "-" + metadata.getSequenceId());
-            if (metadata.hasChunkId() && metadata.hasNumChunksFromMsg()) {
-                s += ("-" + metadata.getChunkId() + "-" + metadata.getNumChunksFromMsg());
-            }
-        }
-        return s;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getData() {
-        return entry.getData();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getDataAndRelease() {
-        return entry.getDataAndRelease();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getLength() {
-        return entry.getLength();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf getDataBuffer() {
-        return entry.getDataBuffer();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getPosition() {
-        return entry.getPosition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLedgerId() {
-        return entry.getLedgerId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEntryId() {
-        return entry.getEntryId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean release() {
-        return entry.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get cached sticky key hash or calculate it based on the sticky key if it's not cached.
-     *
-     * @param makeStickyKeyHash function to calculate the sticky key hash
-     * @return the sticky key hash
-     */
     public int getOrUpdateCachedStickyKeyHash(ToIntFunction<byte[]> makeStickyKeyHash) {
-        if (stickyKeyHash == STICKY_KEY_HASH_NOT_INITIALIZED) {
-            stickyKeyHash = makeStickyKeyHash.applyAsInt(getStickyKey());
-        }
-        return stickyKeyHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get cached sticky key hash or return STICKY_KEY_HASH_NOT_SET if it's not cached.
-     *
-     * @return the cached sticky key hash or STICKY_KEY_HASH_NOT_SET if it's not cached
-     */
     public int getCachedStickyKeyHash() {
-        return stickyKeyHash != STICKY_KEY_HASH_NOT_INITIALIZED ? stickyKeyHash
-                : StickyKeyConsumerSelector.STICKY_KEY_HASH_NOT_SET;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public Entry unwrap() {
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EntryReadCountHandler getReadCountHandler() {
-        return entry.getReadCountHandler();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

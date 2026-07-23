@@ -30,89 +30,50 @@ public class OpenTelemetryManagedCursorStats implements AutoCloseable {
 
     // Replaces ['pulsar_ml_cursor_persistLedgerSucceed', 'pulsar_ml_cursor_persistLedgerErrors']
     public static final String PERSIST_OPERATION_COUNTER = "pulsar.broker.managed_ledger.persist.operation.count";
+
     private final ObservableLongMeasurement persistOperationCounter;
 
     // Replaces ['pulsar_ml_cursor_persistZookeeperSucceed', 'pulsar_ml_cursor_persistZookeeperErrors']
-    public static final String PERSIST_OPERATION_METADATA_STORE_COUNTER =
-            "pulsar.broker.managed_ledger.persist.mds.operation.count";
+    public static final String PERSIST_OPERATION_METADATA_STORE_COUNTER = "pulsar.broker.managed_ledger.persist.mds.operation.count";
+
     private final ObservableLongMeasurement persistOperationMetadataStoreCounter;
 
     // Replaces pulsar_ml_cursor_nonContiguousDeletedMessagesRange
-    public static final String NON_CONTIGUOUS_MESSAGE_RANGE_COUNTER =
-            "pulsar.broker.managed_ledger.message_range.count";
+    public static final String NON_CONTIGUOUS_MESSAGE_RANGE_COUNTER = "pulsar.broker.managed_ledger.message_range.count";
+
     private final ObservableLongMeasurement nonContiguousMessageRangeCounter;
 
     // Replaces pulsar_ml_cursor_writeLedgerSize
     public static final String OUTGOING_BYTE_COUNTER = "pulsar.broker.managed_ledger.cursor.outgoing.size";
+
     private final ObservableLongMeasurement outgoingByteCounter;
 
     // Replaces pulsar_ml_cursor_writeLedgerLogicalSize
-    public static final String OUTGOING_BYTE_LOGICAL_COUNTER =
-            "pulsar.broker.managed_ledger.cursor.outgoing.logical.size";
+    public static final String OUTGOING_BYTE_LOGICAL_COUNTER = "pulsar.broker.managed_ledger.cursor.outgoing.logical.size";
+
     private final ObservableLongMeasurement outgoingByteLogicalCounter;
 
     // Replaces pulsar_ml_cursor_readLedgerSize
     public static final String INCOMING_BYTE_COUNTER = "pulsar.broker.managed_ledger.cursor.incoming.size";
+
     private final ObservableLongMeasurement incomingByteCounter;
 
     private final BatchCallback batchCallback;
 
     public OpenTelemetryManagedCursorStats(OpenTelemetry openTelemetry, ManagedLedgerFactoryImpl factory) {
         var meter = openTelemetry.getMeter(Constants.BROKER_INSTRUMENTATION_SCOPE_NAME);
-
-        persistOperationCounter = meter
-                .counterBuilder(PERSIST_OPERATION_COUNTER)
-                .setUnit("{operation}")
-                .setDescription("The number of acknowledgment operations on the ledger.")
-                .buildObserver();
-
-        persistOperationMetadataStoreCounter = meter
-                .counterBuilder(PERSIST_OPERATION_METADATA_STORE_COUNTER)
-                .setUnit("{operation}")
-                .setDescription("The number of acknowledgment operations in the metadata store.")
-                .buildObserver();
-
-        nonContiguousMessageRangeCounter = meter
-                .upDownCounterBuilder(NON_CONTIGUOUS_MESSAGE_RANGE_COUNTER)
-                .setUnit("{range}")
-                .setDescription("The number of non-contiguous deleted messages ranges.")
-                .buildObserver();
-
-        outgoingByteCounter = meter
-                .counterBuilder(OUTGOING_BYTE_COUNTER)
-                .setUnit("{By}")
-                .setDescription("The total amount of data written to the ledger.")
-                .buildObserver();
-
-        outgoingByteLogicalCounter = meter
-                .counterBuilder(OUTGOING_BYTE_LOGICAL_COUNTER)
-                .setUnit("{By}")
-                .setDescription("The total amount of data written to the ledger, not including replicas.")
-                .buildObserver();
-
-        incomingByteCounter = meter
-                .counterBuilder(INCOMING_BYTE_COUNTER)
-                .setUnit("{By}")
-                .setDescription("The total amount of data read from the ledger.")
-                .buildObserver();
-
-        batchCallback = meter.batchCallback(() -> factory.getManagedLedgers()
-                        .values()
-                        .stream()
-                        .map(ManagedLedger::getCursors)
-                        .flatMap(Streams::stream)
-                        .forEach(this::recordMetrics),
-                persistOperationCounter,
-                persistOperationMetadataStoreCounter,
-                nonContiguousMessageRangeCounter,
-                outgoingByteCounter,
-                outgoingByteLogicalCounter,
-                incomingByteCounter);
+        persistOperationCounter = meter.counterBuilder(PERSIST_OPERATION_COUNTER).setUnit("{operation}").setDescription("The number of acknowledgment operations on the ledger.").buildObserver();
+        persistOperationMetadataStoreCounter = meter.counterBuilder(PERSIST_OPERATION_METADATA_STORE_COUNTER).setUnit("{operation}").setDescription("The number of acknowledgment operations in the metadata store.").buildObserver();
+        nonContiguousMessageRangeCounter = meter.upDownCounterBuilder(NON_CONTIGUOUS_MESSAGE_RANGE_COUNTER).setUnit("{range}").setDescription("The number of non-contiguous deleted messages ranges.").buildObserver();
+        outgoingByteCounter = meter.counterBuilder(OUTGOING_BYTE_COUNTER).setUnit("{By}").setDescription("The total amount of data written to the ledger.").buildObserver();
+        outgoingByteLogicalCounter = meter.counterBuilder(OUTGOING_BYTE_LOGICAL_COUNTER).setUnit("{By}").setDescription("The total amount of data written to the ledger, not including replicas.").buildObserver();
+        incomingByteCounter = meter.counterBuilder(INCOMING_BYTE_COUNTER).setUnit("{By}").setDescription("The total amount of data read from the ledger.").buildObserver();
+        batchCallback = meter.batchCallback(() -> factory.getManagedLedgers().values().stream().map(ManagedLedger::getCursors).flatMap(Streams::stream).forEach(this::recordMetrics), persistOperationCounter, persistOperationMetadataStoreCounter, nonContiguousMessageRangeCounter, outgoingByteCounter, outgoingByteLogicalCounter, incomingByteCounter);
     }
 
     @Override
     public void close() {
-        batchCallback.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void recordMetrics(ManagedCursor cursor) {
@@ -121,15 +82,11 @@ public class OpenTelemetryManagedCursorStats implements AutoCloseable {
         var attributes = cursorAttributesSet.getAttributes();
         var attributesSucceed = cursorAttributesSet.getAttributesOperationSucceed();
         var attributesFailed = cursorAttributesSet.getAttributesOperationFailure();
-
         persistOperationCounter.record(stats.getPersistLedgerSucceed(), attributesSucceed);
         persistOperationCounter.record(stats.getPersistLedgerErrors(), attributesFailed);
-
         persistOperationMetadataStoreCounter.record(stats.getPersistZookeeperSucceed(), attributesSucceed);
         persistOperationMetadataStoreCounter.record(stats.getPersistZookeeperErrors(), attributesFailed);
-
         nonContiguousMessageRangeCounter.record(cursor.getTotalNonContiguousDeletedMessagesRange(), attributes);
-
         outgoingByteCounter.record(stats.getWriteCursorLedgerSize(), attributes);
         outgoingByteLogicalCounter.record(stats.getWriteCursorLedgerLogicalSize(), attributes);
         incomingByteCounter.record(stats.getReadCursorLedgerSize(), attributes);

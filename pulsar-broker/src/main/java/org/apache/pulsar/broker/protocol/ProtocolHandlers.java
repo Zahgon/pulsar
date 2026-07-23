@@ -45,49 +45,8 @@ public class ProtocolHandlers implements AutoCloseable {
     @Getter
     private final Map<SocketAddress, String> endpoints = new ConcurrentHashMap<>();
 
-    /**
-     * Load the protocol handlers for the given <tt>protocol</tt> list.
-     *
-     * @param conf the pulsar broker service configuration
-     * @return the collection of protocol handlers
-     */
     public static ProtocolHandlers load(ServiceConfiguration conf) throws IOException {
-        if (conf.getMessagingProtocols().isEmpty()) {
-            return new ProtocolHandlers(Collections.emptyMap());
-        }
-        ProtocolHandlerDefinitions definitions =
-                ProtocolHandlerUtils.searchForHandlers(
-                        conf.getProtocolHandlerDirectory(), conf.getNarExtractionDirectory());
-
-        ImmutableMap.Builder<String, ProtocolHandlerWithClassLoader> handlersBuilder = ImmutableMap.builder();
-
-        conf.getMessagingProtocols().forEach(protocol -> {
-
-            ProtocolHandlerMetadata definition = definitions.handlers().get(protocol);
-            if (null == definition) {
-                throw new RuntimeException("No protocol handler is found for protocol `" + protocol
-                    + "`. Available protocols are : " + definitions.handlers());
-            }
-
-            ProtocolHandlerWithClassLoader handler;
-            try {
-                handler = ProtocolHandlerUtils.load(definition, conf.getNarExtractionDirectory());
-            } catch (IOException e) {
-                log.error("Failed to load the protocol handler for protocol `" + protocol + "`", e);
-                throw new RuntimeException("Failed to load the protocol handler for protocol `" + protocol + "`");
-            }
-
-            if (!handler.accept(protocol)) {
-                handler.close();
-                log.error("Malformed protocol handler found for protocol `" + protocol + "`");
-                throw new RuntimeException("Malformed protocol handler found for protocol `" + protocol + "`");
-            }
-
-            handlersBuilder.put(protocol, handler);
-            log.info("Successfully loaded protocol handler for protocol `{}`", protocol);
-        });
-
-        return new ProtocolHandlers(handlersBuilder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final Map<String, ProtocolHandlerWithClassLoader> handlers;
@@ -96,65 +55,28 @@ public class ProtocolHandlers implements AutoCloseable {
         this.handlers = handlers;
     }
 
-    /**
-     * Return the handler for the provided <tt>protocol</tt>.
-     *
-     * @param protocol the protocol to use
-     * @return the protocol handler to handle the provided protocol
-     */
     public ProtocolHandler protocol(String protocol) {
-        ProtocolHandlerWithClassLoader h = handlers.get(protocol);
-        if (null == h) {
-            return null;
-        } else {
-            return h.getHandler();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void initialize(ServiceConfiguration conf) throws Exception {
-        for (ProtocolHandler handler : handlers.values()) {
-            handler.initialize(conf);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> getProtocolDataToAdvertise() {
-        return handlers.entrySet().stream()
-            .collect(Collectors.toMap(
-                e -> e.getKey(),
-                e -> e.getValue().getProtocolDataToAdvertise()
-            ));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Map<InetSocketAddress, ChannelInitializer<SocketChannel>>> newChannelInitializers() {
-        Map<String, Map<InetSocketAddress, ChannelInitializer<SocketChannel>>> channelInitializers = new HashMap<>();
-        Set<InetSocketAddress> addresses = new HashSet<>();
-
-        for (Map.Entry<String, ProtocolHandlerWithClassLoader> handler : handlers.entrySet()) {
-            Map<InetSocketAddress, ChannelInitializer<SocketChannel>> initializers =
-                handler.getValue().newChannelInitializers();
-            initializers.forEach((address, initializer) -> {
-                if (!addresses.add(address)) {
-                    log.error("Protocol handler for `{}` attempts to use {} for its listening port."
-                        + " But it is already occupied by other message protocols.",
-                        handler.getKey(), address);
-                    throw new RuntimeException("Protocol handler for `" + handler.getKey()
-                        + "` attempts to use " + address + " for its listening port. But it is"
-                        + " already occupied by other messaging protocols");
-                }
-                channelInitializers.put(handler.getKey(), initializers);
-                endpoints.put(address, handler.getKey());
-            });
-        }
-
-        return channelInitializers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void start(BrokerService service) {
-        handlers.values().forEach(handler -> handler.start(service));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        handlers.values().forEach(ProtocolHandler::close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

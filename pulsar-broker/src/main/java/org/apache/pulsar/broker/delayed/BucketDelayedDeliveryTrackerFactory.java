@@ -42,6 +42,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class BucketDelayedDeliveryTrackerFactory implements DelayedDeliveryTrackerFactory {
+
     private static final Logger log = LoggerFactory.getLogger(BucketDelayedDeliveryTrackerFactory.class);
 
     BucketSnapshotStorage bucketSnapshotStorage;
@@ -62,80 +63,25 @@ public class BucketDelayedDeliveryTrackerFactory implements DelayedDeliveryTrack
 
     @Override
     public void initialize(PulsarService pulsarService) throws Exception {
-        ServiceConfiguration config = pulsarService.getConfig();
-        bucketSnapshotStorage = new BookkeeperBucketSnapshotStorage(pulsarService);
-        bucketSnapshotStorage.start();
-        this.timer = new HashedWheelTimer(new DefaultThreadFactory("pulsar-delayed-delivery"),
-                config.getDelayedDeliveryTickTimeMillis(), TimeUnit.MILLISECONDS);
-        this.tickTimeMillis = config.getDelayedDeliveryTickTimeMillis();
-        this.isDelayedDeliveryDeliverAtTimeStrict = config.isDelayedDeliveryDeliverAtTimeStrict();
-        this.delayedDeliveryMinIndexCountPerBucket = config.getDelayedDeliveryMinIndexCountPerBucket();
-        this.delayedDeliveryMaxNumBuckets = config.getDelayedDeliveryMaxNumBuckets();
-        this.delayedDeliveryMaxTimeStepPerBucketSnapshotSegmentSeconds =
-                config.getDelayedDeliveryMaxTimeStepPerBucketSnapshotSegmentSeconds();
-        this.delayedDeliveryMaxIndexesPerBucketSnapshotSegment =
-                config.getDelayedDeliveryMaxIndexesPerBucketSnapshotSegment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DelayedDeliveryTracker newTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher) {
-        String topicName = dispatcher.getTopic().getName();
-        String subscriptionName = dispatcher.getSubscription().getName();
-        BrokerService brokerService = dispatcher.getTopic().getBrokerService();
-        DelayedDeliveryTracker tracker;
-
-        try {
-            tracker = newTracker0(dispatcher);
-        } catch (RecoverDelayedDeliveryTrackerException ex) {
-            log.warn("Failed to recover BucketDelayedDeliveryTracker, fallback to InMemoryDelayedDeliveryTracker."
-                    + " topic {}, subscription {}", topicName, subscriptionName, ex);
-            // If failed to create BucketDelayedDeliveryTracker, fallback to InMemoryDelayedDeliveryTracker
-            brokerService.initializeFallbackDelayedDeliveryTrackerFactory();
-            tracker = brokerService.getFallbackDelayedDeliveryTrackerFactory().newTracker(dispatcher);
-        }
-        return tracker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
-    BucketDelayedDeliveryTracker newTracker0(AbstractPersistentDispatcherMultipleConsumers dispatcher)
-            throws RecoverDelayedDeliveryTrackerException {
-        return new BucketDelayedDeliveryTracker(dispatcher, timer, tickTimeMillis,
-                isDelayedDeliveryDeliverAtTimeStrict, bucketSnapshotStorage, delayedDeliveryMinIndexCountPerBucket,
-                TimeUnit.SECONDS.toMillis(delayedDeliveryMaxTimeStepPerBucketSnapshotSegmentSeconds),
-                delayedDeliveryMaxIndexesPerBucketSnapshotSegment, delayedDeliveryMaxNumBuckets);
+    BucketDelayedDeliveryTracker newTracker0(AbstractPersistentDispatcherMultipleConsumers dispatcher) throws RecoverDelayedDeliveryTrackerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clean up residual snapshot data.
-     * If tracker has not been created or has been closed, then we can't clean up the snapshot with `tracker.clear`,
-     * this method can clean up the residual snapshots without creating a tracker.
-     */
     public CompletableFuture<Void> cleanResidualSnapshots(ManagedCursor cursor) {
-        Map<String, String> cursorProperties = cursor.getCursorProperties();
-        if (MapUtils.isEmpty(cursorProperties)) {
-            return CompletableFuture.completedFuture(null);
-        }
-        List<CompletableFuture<Void>> futures = new ArrayList<>();
-        FutureUtil.Sequencer<Void> sequencer = FutureUtil.Sequencer.create();
-        cursorProperties.forEach((k, v) -> {
-            if (k != null && v != null && k.startsWith(BucketDelayedDeliveryTracker.DELAYED_BUCKET_KEY_PREFIX)) {
-                CompletableFuture<Void> future = sequencer.sequential(() ->
-                        bucketSnapshotStorage.deleteBucketSnapshot(Long.parseLong(v))
-                                .thenCompose(__ -> cursor.removeCursorProperty(k)));
-                futures.add(future);
-            }
-        });
-
-        return FutureUtil.waitForAll(futures);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (bucketSnapshotStorage != null) {
-            bucketSnapshotStorage.close();
-        }
-        if (timer != null) {
-            timer.stop();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -39,104 +39,62 @@ import org.apache.pulsar.opentelemetry.annotations.PulsarDeprecatedMetric;
 public class ReplicatedSubscriptionsSnapshotBuilder {
 
     private final String snapshotId;
+
     private final ReplicatedSubscriptionsController controller;
 
     private final Map<String, MarkersMessageIdData> responses = new TreeMap<>();
+
     private final Set<String> remoteClusters;
+
     private final Set<String> missingClusters;
 
     private final boolean needTwoRounds;
+
     private boolean firstRoundComplete;
 
     private long startTimeMillis;
+
     private final long timeoutMillis;
 
     private final Clock clock;
 
     @PulsarDeprecatedMetric(newMetricName = OpenTelemetryReplicatedSubscriptionStats.SNAPSHOT_DURATION_METRIC_NAME)
     @Deprecated
-    public static final Summary SNAPSHOT_METRIC = Summary.build("pulsar_replicated_subscriptions_snapshot_ms",
-            "Time taken to create a consistent snapshot across clusters").register();
+    public static final Summary SNAPSHOT_METRIC = Summary.build("pulsar_replicated_subscriptions_snapshot_ms", "Time taken to create a consistent snapshot across clusters").register();
 
-    public ReplicatedSubscriptionsSnapshotBuilder(ReplicatedSubscriptionsController controller,
-                                                  Set<String> remoteClusters, ServiceConfiguration conf, Clock clock) {
+    public ReplicatedSubscriptionsSnapshotBuilder(ReplicatedSubscriptionsController controller, Set<String> remoteClusters, ServiceConfiguration conf, Clock clock) {
         this.snapshotId = UUID.randomUUID().toString();
         this.controller = controller;
         this.remoteClusters = remoteClusters;
         this.missingClusters = new TreeSet<>(remoteClusters);
         this.clock = clock;
         this.timeoutMillis = TimeUnit.SECONDS.toMillis(conf.getReplicatedSubscriptionsSnapshotTimeoutSeconds());
-
         // If we have more than 2 cluster, we need to do 2 rounds of snapshots, to make sure
         // we're catching all the messages eventually exchanged between the two.
         this.needTwoRounds = remoteClusters.size() > 1;
     }
 
     String getSnapshotId() {
-        return snapshotId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void start() {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Starting new snapshot {} - Clusters: {}", controller.topic().getName(), snapshotId,
-                    missingClusters);
-        }
-        startTimeMillis = clock.millis();
-        controller.writeMarker(
-                Markers.newReplicatedSubscriptionsSnapshotRequest(snapshotId, controller.localCluster()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     synchronized void receivedSnapshotResponse(Position position, ReplicatedSubscriptionsSnapshotResponse response) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Received response from {}", controller.topic().getName(),
-                    response.getCluster().getCluster());
-        }
-        String cluster = response.getCluster().getCluster();
-        responses.putIfAbsent(cluster, new MarkersMessageIdData().copyFrom(response.getCluster().getMessageId()));
-        missingClusters.remove(cluster);
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Missing clusters {}", controller.topic().getName(), missingClusters);
-        }
-
-        if (!missingClusters.isEmpty()) {
-            // We're still waiting for more responses to come back
-            return;
-        }
-
-        // We have now received all responses
-
-        if (needTwoRounds && !firstRoundComplete) {
-            // Mark that 1st round is done and start a 2nd round
-            firstRoundComplete = true;
-            missingClusters.addAll(remoteClusters);
-
-            controller.writeMarker(
-                    Markers.newReplicatedSubscriptionsSnapshotRequest(snapshotId, controller.localCluster()));
-            return;
-        }
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Snapshot is complete {}", controller.topic().getName(), snapshotId);
-        }
-        // Snapshot is now complete, store it in the local topic
-        Position p = position;
-        controller.writeMarker(
-                Markers.newReplicatedSubscriptionsSnapshot(snapshotId, controller.localCluster(),
-                        p.getLedgerId(), p.getEntryId(), responses));
-        controller.snapshotCompleted(snapshotId);
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isTimedOut() {
-        return (startTimeMillis + timeoutMillis) < clock.millis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getStartTimeMillis() {
-        return startTimeMillis;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getDurationMillis() {
-        return clock.millis() - startTimeMillis;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

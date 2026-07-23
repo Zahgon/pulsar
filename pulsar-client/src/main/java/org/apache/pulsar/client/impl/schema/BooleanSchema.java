@@ -29,55 +29,40 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class BooleanSchema extends AbstractSchema<Boolean> {
 
     private static final BooleanSchema INSTANCE;
+
     private static final SchemaInfo SCHEMA_INFO;
 
     static {
-        SCHEMA_INFO = SchemaInfoImpl.builder()
-                .name("Boolean")
-                .type(SchemaType.BOOLEAN)
-                .schema(new byte[0]).build();
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("Boolean").type(SchemaType.BOOLEAN).schema(new byte[0]).build();
         INSTANCE = new BooleanSchema();
     }
 
     public static BooleanSchema of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(byte[] message) {
-        if (message.length != 1) {
-            throw new SchemaSerializationException("Size of data received by BooleanSchema is not 1");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] encode(Boolean message) {
-        if (null == message) {
-            return null;
-        } else {
-            return new byte[]{(byte) (message ? 1 : 0)};
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Boolean decode(byte[] bytes) {
-        if (null == bytes) {
-            return null;
-        }
-        validate(bytes);
-        return bytes[0] != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Boolean decode(ByteBuf byteBuf) {
-        if (null == byteBuf) {
-            return null;
-        }
-        return byteBuf.getBoolean(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return SCHEMA_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

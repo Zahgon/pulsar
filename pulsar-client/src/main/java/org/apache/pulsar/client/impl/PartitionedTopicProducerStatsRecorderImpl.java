@@ -27,14 +27,18 @@ import org.apache.pulsar.client.api.ProducerStats;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class PartitionedTopicProducerStatsRecorderImpl extends ProducerStatsRecorderImpl
-        implements PartitionedTopicProducerStats {
+public class PartitionedTopicProducerStatsRecorderImpl extends ProducerStatsRecorderImpl implements PartitionedTopicProducerStats {
 
     private static final long serialVersionUID = 1L;
+
     private Map<String, ProducerStats> partitionStats = Collections.emptyMap();
+
     private final DoubleAdder sendMsgsRateAggregate;
+
     private final DoubleAdder sendBytesRateAggregate;
+
     private int partitions = 0;
+
     private int pendingQueueSize;
 
     public PartitionedTopicProducerStatsRecorderImpl() {
@@ -45,42 +49,31 @@ public class PartitionedTopicProducerStatsRecorderImpl extends ProducerStatsReco
     }
 
     void reset() {
-        super.reset();
-        partitions = 0;
-        pendingQueueSize = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void updateCumulativeStats(String partition, ProducerStats stats) {
-        super.updateCumulativeStats(stats);
-        if (stats == null) {
-            return;
-        }
-        partitionStats.put(partition, stats);
-        // update rates
-        sendMsgsRateAggregate.add(stats.getSendMsgsRate());
-        sendBytesRateAggregate.add(stats.getSendBytesRate());
-        partitions++;
-        pendingQueueSize += stats.getPendingQueueSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendMsgsRate() {
-        return sendMsgsRateAggregate.doubleValue() / partitions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendBytesRate() {
-        return sendBytesRateAggregate.doubleValue() / partitions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, ProducerStats> getPartitionStats() {
-        return partitionStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPendingQueueSize() {
-        return pendingQueueSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(PartitionedTopicProducerStatsRecorderImpl.class);

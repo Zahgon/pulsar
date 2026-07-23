@@ -27,44 +27,9 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class ByteUnitUtil {
 
-    private static Set<Character> sizeUnit = Collections.unmodifiableSet(
-            new HashSet<>(Arrays.asList('k', 'K', 'm', 'M', 'g', 'G', 't', 'T')));
+    private static Set<Character> sizeUnit = Collections.unmodifiableSet(new HashSet<>(Arrays.asList('k', 'K', 'm', 'M', 'g', 'G', 't', 'T')));
 
     public static long validateSizeString(String byteStr) {
-        if (byteStr.isEmpty()) {
-            throw new IllegalArgumentException("byte string cannot be empty");
-        }
-
-        char last = byteStr.charAt(byteStr.length() - 1);
-        String subStr = byteStr.substring(0, byteStr.length() - 1);
-        long size;
-        try {
-            size = sizeUnit.contains(last)
-                    ? Long.parseLong(subStr)
-                    : Long.parseLong(byteStr);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(String.format("Invalid size '%s'. Valid formats are: %s",
-                    byteStr, "(4096, 100K, 10M, 16G, 2T)"));
-        }
-        switch (last) {
-            case 'k':
-            case 'K':
-                return size * 1024;
-
-            case 'm':
-            case 'M':
-                return size * 1024 * 1024;
-
-            case 'g':
-            case 'G':
-                return size * 1024 * 1024 * 1024;
-
-            case 't':
-            case 'T':
-                return size * 1024 * 1024 * 1024 * 1024;
-
-            default:
-                return size;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -39,95 +39,82 @@ import org.apache.pulsar.client.util.ExecutorProvider;
  * A <i>Prometheus</i> based {@link StatsProvider} implementation.
  */
 public class PrometheusMetricsProvider implements StatsProvider {
+
     private ScheduledExecutorService executor;
 
     public static final String PROMETHEUS_STATS_LATENCY_ROLLOVER_SECONDS = "prometheusStatsLatencyRolloverSeconds";
+
     public static final int DEFAULT_PROMETHEUS_STATS_LATENCY_ROLLOVER_SECONDS = 60;
+
     public static final String CLUSTER_NAME = "cluster";
+
     public static final String DEFAULT_CLUSTER_NAME = "pulsar";
 
     private String cluster;
+
     private final CachingStatsProvider cachingStatsProvider;
 
     /**
      * These acts a registry of the metrics defined in this provider.
      */
     public final ConcurrentMap<String, LongAdderCounter> counters = new ConcurrentSkipListMap<>();
+
     public final ConcurrentMap<String, SimpleGauge<? extends Number>> gauges = new ConcurrentSkipListMap<>();
+
     public final ConcurrentMap<String, DataSketchesOpStatsLogger> opStats = new ConcurrentSkipListMap<>();
 
     public PrometheusMetricsProvider() {
         this.cachingStatsProvider = new CachingStatsProvider(new StatsProvider() {
+
             @Override
             public void start(Configuration conf) {
-                // nop
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void stop() {
-                // nop
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public StatsLogger getStatsLogger(String scope) {
-                return new PrometheusStatsLogger(PrometheusMetricsProvider.this, scope);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String getStatsName(String... statsComponents) {
-                String completeName;
-                if (statsComponents.length == 0) {
-                    return "";
-                } else if (statsComponents[0].isEmpty()) {
-                    completeName = StringUtils.join(statsComponents, '_', 1, statsComponents.length);
-                } else {
-                    completeName = StringUtils.join(statsComponents, '_');
-                }
-                return Collector.sanitizeMetricName(completeName);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
     }
 
     @Override
     public void start(Configuration conf) {
-        executor = Executors.newSingleThreadScheduledExecutor(
-                new ExecutorProvider.ExtendedThreadFactory("metrics"));
-
-        int latencyRolloverSeconds = conf.getInt(PROMETHEUS_STATS_LATENCY_ROLLOVER_SECONDS,
-                DEFAULT_PROMETHEUS_STATS_LATENCY_ROLLOVER_SECONDS);
-        cluster = conf.getString(CLUSTER_NAME, DEFAULT_CLUSTER_NAME);
-
-        executor.scheduleAtFixedRate(catchingAndLoggingThrowables(this::rotateLatencyCollection),
-                1, latencyRolloverSeconds, TimeUnit.SECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        executor.shutdownNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StatsLogger getStatsLogger(String scope) {
-        return this.cachingStatsProvider.getStatsLogger(scope);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writeAllMetrics(Writer writer) throws IOException {
-        gauges.forEach((name, gauge) -> PrometheusTextFormatUtil.writeGauge(writer, name, cluster, gauge));
-        counters.forEach((name, counter) -> PrometheusTextFormatUtil.writeCounter(writer, name, cluster, counter));
-        opStats.forEach((name, opStatLogger) -> PrometheusTextFormatUtil.writeOpStat(writer, name, cluster,
-                opStatLogger));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getStatsName(String... statsComponents) {
-        return cachingStatsProvider.getStatsName(statsComponents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void rotateLatencyCollection() {
-        opStats.forEach((name, metric) -> {
-            metric.rotateLatencyCollection();
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

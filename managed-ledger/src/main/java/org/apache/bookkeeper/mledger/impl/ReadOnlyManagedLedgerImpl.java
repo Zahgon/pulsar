@@ -42,133 +42,30 @@ import org.apache.pulsar.metadata.api.Stat;
 @Slf4j
 public class ReadOnlyManagedLedgerImpl extends ManagedLedgerImpl {
 
-    public ReadOnlyManagedLedgerImpl(ManagedLedgerFactoryImpl factory, BookKeeper bookKeeper, MetaStore store,
-                                     ManagedLedgerConfig config, OrderedScheduler scheduledExecutor,
-                                     String name) {
+    public ReadOnlyManagedLedgerImpl(ManagedLedgerFactoryImpl factory, BookKeeper bookKeeper, MetaStore store, ManagedLedgerConfig config, OrderedScheduler scheduledExecutor, String name) {
         super(factory, bookKeeper, store, config, scheduledExecutor, name);
     }
 
     public CompletableFuture<Void> initialize() {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-
-        // Fetch the list of existing ledgers in the managed ledger
-        store.getManagedLedgerInfo(name, false, new MetaStoreCallback<ManagedLedgerInfo>() {
-            @Override
-            public void operationComplete(ManagedLedgerInfo mlInfo, Stat stat) {
-                state = State.LedgerOpened;
-
-                for (int i = 0; i < mlInfo.getLedgerInfosCount(); i++) {
-                    LedgerInfo ls = mlInfo.getLedgerInfoAt(i);
-                    ledgers.put(ls.getLedgerId(), ls);
-                }
-
-                if (mlInfo.getPropertiesCount() > 0) {
-                    for (int i = 0; i < mlInfo.getPropertiesCount(); i++) {
-                        KeyValue property = mlInfo.getPropertyAt(i);
-                        propertiesMap.put(property.getKey(), property.getValue());
-                    }
-                }
-
-                // Last ledger stat may be zeroed, we must update it
-                if (ledgers.size() > 0 && ledgers.lastEntry().getValue().getEntries() == 0) {
-                    long lastLedgerId = ledgers.lastKey();
-
-                    // Fetch last add confirmed for last ledger
-                    bookKeeper.newOpenLedgerOp().withRecovery(false).withLedgerId(lastLedgerId)
-                            .withDigestType(config.getDigestType()).withPassword(config.getPassword()).execute()
-                            .thenAccept(readHandle -> {
-                                readHandle.readLastAddConfirmedAsync().thenAccept(lastAddConfirmed -> {
-                                    LedgerInfo info = new LedgerInfo().setLedgerId(lastLedgerId)
-                                            .setEntries(lastAddConfirmed + 1).setSize(readHandle.getLength())
-                                            .setTimestamp(clock.millis());
-                                    ledgers.put(lastLedgerId, info);
-
-                                    future.complete(null);
-                                }).exceptionally(ex -> {
-                                    if (ex instanceof CompletionException
-                                            && ex.getCause() instanceof IllegalArgumentException) {
-                                        // The last ledger was empty, so we cannot read the last add confirmed.
-                                        LedgerInfo info = new LedgerInfo().setLedgerId(lastLedgerId)
-                                                .setEntries(0).setSize(0).setTimestamp(clock.millis());
-                                        ledgers.put(lastLedgerId, info);
-                                        future.complete(null);
-                                    } else {
-                                        future.completeExceptionally(new ManagedLedgerException(ex));
-                                    }
-                                    return null;
-                                });
-                            }).exceptionally(ex -> {
-                                if (ex instanceof CompletionException
-                                        && ex.getCause() instanceof ArrayIndexOutOfBoundsException) {
-                                    // The last ledger was empty, so we cannot read the last add confirmed.
-                                    LedgerInfo info = new LedgerInfo().setLedgerId(lastLedgerId).setEntries(0)
-                                            .setSize(0).setTimestamp(clock.millis());
-                                    ledgers.put(lastLedgerId, info);
-                                    future.complete(null);
-                                } else {
-                                    future.completeExceptionally(new ManagedLedgerException(ex));
-                                }
-                                return null;
-                            });
-                } else {
-                    // The read-only managed ledger is ready to use
-                    future.complete(null);
-                }
-            }
-
-            @Override
-            public void operationFailed(MetaStoreException e) {
-                if (e instanceof MetadataNotFoundException) {
-                    future.completeExceptionally(new ManagedLedgerNotFoundException(e));
-                } else {
-                    future.completeExceptionally(new ManagedLedgerException(e));
-                }
-            }
-        });
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ReadOnlyCursor createReadOnlyCursor(Position startPosition) {
-        if (ledgers.isEmpty()) {
-            lastConfirmedEntry = PositionFactory.EARLIEST;
-        } else if (ledgers.lastEntry().getValue().getEntries() > 0) {
-            // Last ledger has some of the entries
-            lastConfirmedEntry =
-                    PositionFactory.create(ledgers.lastKey(), ledgers.lastEntry().getValue().getEntries() - 1);
-        } else {
-            // Last ledger is empty. If there is a previous ledger, position on the last entry of that ledger
-            if (ledgers.size() > 1) {
-                long lastLedgerId = ledgers.lastKey();
-                LedgerInfo li = ledgers.headMap(lastLedgerId, false).lastEntry().getValue();
-                lastConfirmedEntry = PositionFactory.create(li.getLedgerId(), li.getEntries() - 1);
-            } else {
-                lastConfirmedEntry = PositionFactory.EARLIEST;
-            }
-        }
-
-        return new ReadOnlyCursorImpl(bookKeeper, this, startPosition, "read-only-cursor");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncReadEntry(Position position, AsyncCallbacks.ReadEntryCallback callback, Object ctx) {
-            this.getLedgerHandle(position.getLedgerId())
-                    .thenAccept((ledger) -> asyncReadEntry(ledger, position, callback, ctx))
-                    .exceptionally((ex) -> {
-                        log.error("[{}] Error opening ledger for reading at position {} - {}. Op: {}", this.name,
-                                position, ex.getMessage(), callback);
-                        callback.readEntryFailed(ManagedLedgerException.getManagedLedgerException(ex.getCause()), ctx);
-                        return null;
-                    });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfEntries() {
-        return getNumberOfEntries(Range.openClosed(PositionFactory.EARLIEST, getLastPosition()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected boolean isReadOnly() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -32,25 +32,11 @@ public class BrokerMaxTopicCountFilter implements BrokerFilter {
 
     @Override
     public String name() {
-        return FILTER_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Map<String, BrokerLookupData>> filterAsync(Map<String, BrokerLookupData> brokers,
-                                                                        ServiceUnitId serviceUnit,
-                                                                        LoadManagerContext context) {
-        int loadBalancerBrokerMaxTopics = context.brokerConfiguration().getLoadBalancerBrokerMaxTopics();
-        brokers.keySet().removeIf(broker -> {
-            final Optional<BrokerLoadData> brokerLoadDataOpt;
-            try {
-                brokerLoadDataOpt = context.brokerLoadDataStore().get(broker);
-            } catch (IllegalStateException ignored) {
-                return false;
-            }
-            long topics = brokerLoadDataOpt.map(BrokerLoadData::getTopics).orElse(0L);
-            // TODO: The broker load data might be delayed, so the max topic check might not accurate.
-            return topics >= loadBalancerBrokerMaxTopics;
-        });
-        return CompletableFuture.completedFuture(brokers);
+    public CompletableFuture<Map<String, BrokerLookupData>> filterAsync(Map<String, BrokerLookupData> brokers, ServiceUnitId serviceUnit, LoadManagerContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

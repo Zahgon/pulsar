@@ -23,58 +23,58 @@ import java.security.MessageDigest;
 import java.util.Base64;
 
 public enum DefaultRoleAnonymizerType {
-   NONE {
-      @Override
-      public String anonymize(String role) {
-         return role;
-      }
-   },
-   REDACTED {
-      @Override
-      public String anonymize(String role) {
-         return REDACTED_VALUE;
-      }
-   },
-   SHA256 {
-      private static final String PREFIX = "SHA-256:";
-      private static final FastThreadLocal<MessageDigest> DIGEST = new FastThreadLocal<MessageDigest>() {
-         @Override
-         protected MessageDigest initialValue() throws Exception {
-            return MessageDigest.getInstance("SHA-256");
-         }
-      };
 
-      @Override
-      public String anonymize(String role) {
-         try {
-            byte[] hash = DIGEST.get().digest(role.getBytes());
-            return PREFIX + Base64.getEncoder().encodeToString(hash);
-         } catch (Exception e) {
-            throw new RuntimeException("SHA-256 algorithm not found", e);
-         }
-      }
-   },
-   MD5 {
-      private static final String PREFIX = "MD5:";
-      private static final FastThreadLocal<MessageDigest> DIGEST = new FastThreadLocal<MessageDigest>() {
-         @Override
-         protected MessageDigest initialValue() throws Exception {
-            // codeql[java/weak-cryptographic-algorithm] - md5 is sufficient for this use case
-            return MessageDigest.getInstance("MD5");
-         }
-      };
+    NONE {
 
-      @Override
-      public String anonymize(String role) {
-         try {
-            byte[] hash = DIGEST.get().digest(role.getBytes());
-            return PREFIX + Base64.getEncoder().encodeToString(hash);
-         } catch (Exception e) {
-            throw new RuntimeException("MD5 algorithm not found", e);
-         }
-      }
-   };
+        @Override
+        public String anonymize(String role) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    , REDACTED {
 
-   private static final String REDACTED_VALUE = "[REDACTED]";
-   public abstract String anonymize(String role);
+        @Override
+        public String anonymize(String role) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    , SHA256 {
+
+        private static final String PREFIX = "SHA-256:";
+
+        private static final FastThreadLocal<MessageDigest> DIGEST = new FastThreadLocal<MessageDigest>() {
+
+            @Override
+            protected MessageDigest initialValue() throws Exception {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        };
+
+        @Override
+        public String anonymize(String role) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    , MD5 {
+
+        private static final String PREFIX = "MD5:";
+
+        private static final FastThreadLocal<MessageDigest> DIGEST = new FastThreadLocal<MessageDigest>() {
+
+            @Override
+            protected MessageDigest initialValue() throws Exception {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        };
+
+        @Override
+        public String anonymize(String role) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    ;
+
+    private static final String REDACTED_VALUE = "[REDACTED]";
+
+    public abstract String anonymize(String role);
 }

@@ -48,14 +48,23 @@ import org.apache.pulsar.functions.worker.WorkerConfig;
 public class ProcessRuntimeFactory implements RuntimeFactory {
 
     private String pulsarServiceUrl;
+
     private String pulsarWebServiceUrl;
+
     private String stateStorageServiceUrl;
+
     private boolean authenticationEnabled;
+
     private AuthenticationConfig authConfig;
+
     private String javaInstanceJarFile;
+
     private String pythonInstanceFile;
+
     private String logDirectory;
+
     private String extraDependenciesDir;
+
     private String narExtractionDirectory;
 
     @ToString.Exclude
@@ -65,68 +74,22 @@ public class ProcessRuntimeFactory implements RuntimeFactory {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Optional<FunctionAuthProvider> authProvider;
+
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Optional<RuntimeCustomizer> runtimeCustomizer;
 
     @VisibleForTesting
-    public ProcessRuntimeFactory(String pulsarServiceUrl,
-                                 String pulsarWebServiceUrl,
-                                 String stateStorageServiceUrl,
-                                 AuthenticationConfig authConfig,
-                                 String javaInstanceJarFile,
-                                 String pythonInstanceFile,
-                                 String logDirectory,
-                                 String extraDependenciesDir,
-                                 String narExtractionDirectory,
-                                 SecretsProviderConfigurator secretsProviderConfigurator,
-                                 boolean authenticationEnabled,
-                                 Optional<FunctionAuthProvider> functionAuthProvider,
-                                 Optional<RuntimeCustomizer> runtimeCustomizer) {
-
-        initialize(pulsarServiceUrl, pulsarWebServiceUrl, stateStorageServiceUrl, authConfig, javaInstanceJarFile,
-                pythonInstanceFile, logDirectory, extraDependenciesDir, narExtractionDirectory,
-                secretsProviderConfigurator, authenticationEnabled, functionAuthProvider, runtimeCustomizer);
+    public ProcessRuntimeFactory(String pulsarServiceUrl, String pulsarWebServiceUrl, String stateStorageServiceUrl, AuthenticationConfig authConfig, String javaInstanceJarFile, String pythonInstanceFile, String logDirectory, String extraDependenciesDir, String narExtractionDirectory, SecretsProviderConfigurator secretsProviderConfigurator, boolean authenticationEnabled, Optional<FunctionAuthProvider> functionAuthProvider, Optional<RuntimeCustomizer> runtimeCustomizer) {
+        initialize(pulsarServiceUrl, pulsarWebServiceUrl, stateStorageServiceUrl, authConfig, javaInstanceJarFile, pythonInstanceFile, logDirectory, extraDependenciesDir, narExtractionDirectory, secretsProviderConfigurator, authenticationEnabled, functionAuthProvider, runtimeCustomizer);
     }
 
     @Override
-    public void initialize(WorkerConfig workerConfig, AuthenticationConfig authenticationConfig,
-                           SecretsProviderConfigurator secretsProviderConfigurator,
-                           ConnectorsManager connectorsManager,
-                           FunctionsManager functionsManager,
-                           Optional<FunctionAuthProvider> authProvider,
-                           Optional<RuntimeCustomizer> runtimeCustomizer) {
-        ProcessRuntimeFactoryConfig factoryConfig = RuntimeUtils.getRuntimeFunctionConfig(
-                workerConfig.getFunctionRuntimeFactoryConfigs(), ProcessRuntimeFactoryConfig.class);
-
-        initialize(workerConfig.getPulsarServiceUrl(),
-                workerConfig.getPulsarWebServiceUrl(),
-                workerConfig.getStateStorageServiceUrl(),
-                authenticationConfig,
-                factoryConfig.getJavaInstanceJarLocation(),
-                factoryConfig.getPythonInstanceLocation(),
-                factoryConfig.getLogDirectory(),
-                factoryConfig.getExtraFunctionDependenciesDir(),
-                workerConfig.getNarExtractionDirectory(),
-                secretsProviderConfigurator,
-                workerConfig.isAuthenticationEnabled(),
-                authProvider,
-                runtimeCustomizer);
+    public void initialize(WorkerConfig workerConfig, AuthenticationConfig authenticationConfig, SecretsProviderConfigurator secretsProviderConfigurator, ConnectorsManager connectorsManager, FunctionsManager functionsManager, Optional<FunctionAuthProvider> authProvider, Optional<RuntimeCustomizer> runtimeCustomizer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void initialize(String pulsarServiceUrl,
-                            String pulsarWebServiceUrl,
-                            String stateStorageServiceUrl,
-                            AuthenticationConfig authConfig,
-                            String javaInstanceJarFile,
-                            String pythonInstanceFile,
-                            String logDirectory,
-                            String extraDependenciesDir,
-                            String narExtractionDirectory,
-                            SecretsProviderConfigurator secretsProviderConfigurator,
-                            boolean authenticationEnabled,
-                            Optional<FunctionAuthProvider> functionAuthProvider,
-                            Optional<RuntimeCustomizer> runtimeCustomizer) {
+    private void initialize(String pulsarServiceUrl, String pulsarWebServiceUrl, String stateStorageServiceUrl, AuthenticationConfig authConfig, String javaInstanceJarFile, String pythonInstanceFile, String logDirectory, String extraDependenciesDir, String narExtractionDirectory, SecretsProviderConfigurator secretsProviderConfigurator, boolean authenticationEnabled, Optional<FunctionAuthProvider> functionAuthProvider, Optional<RuntimeCustomizer> runtimeCustomizer) {
         this.pulsarServiceUrl = pulsarServiceUrl;
         this.pulsarWebServiceUrl = pulsarWebServiceUrl;
         this.stateStorageServiceUrl = stateStorageServiceUrl;
@@ -138,30 +101,25 @@ public class ProcessRuntimeFactory implements RuntimeFactory {
         this.narExtractionDirectory = narExtractionDirectory;
         this.logDirectory = logDirectory;
         this.authenticationEnabled = authenticationEnabled;
-
         // if things are not specified, try to figure out by env properties
         if (this.javaInstanceJarFile == null) {
             String envJavaInstanceJarLocation = System.getProperty(FunctionCacheEntry.JAVA_INSTANCE_JAR_PROPERTY);
             if (null != envJavaInstanceJarLocation) {
-                log.info("Java instance jar location is not defined,"
-                        + " using the location defined in system environment : {}", envJavaInstanceJarLocation);
+                log.info("Java instance jar location is not defined," + " using the location defined in system environment : {}", envJavaInstanceJarLocation);
                 this.javaInstanceJarFile = envJavaInstanceJarLocation;
             } else {
                 throw new RuntimeException("No JavaInstanceJar specified");
             }
         }
-
         if (this.pythonInstanceFile == null) {
             String envPythonInstanceLocation = System.getProperty("pulsar.functions.python.instance.file");
             if (null != envPythonInstanceLocation) {
-                log.info("Python instance file location is not defined"
-                        + " using the location defined in system environment : {}", envPythonInstanceLocation);
+                log.info("Python instance file location is not defined" + " using the location defined in system environment : {}", envPythonInstanceLocation);
                 this.pythonInstanceFile = envPythonInstanceLocation;
             } else {
                 throw new RuntimeException("No PythonInstanceFile specified");
             }
         }
-
         if (this.logDirectory == null) {
             String envProcessContainerLogDirectory = System.getProperty("pulsar.functions.process.container.log.dir");
             if (null != envProcessContainerLogDirectory) {
@@ -172,79 +130,36 @@ public class ProcessRuntimeFactory implements RuntimeFactory {
             }
         }
         this.logDirectory = this.logDirectory + "/functions";
-
         if (this.extraDependenciesDir == null) {
-            String envProcessContainerExtraDependenciesDir =
-                    System.getProperty("pulsar.functions.extra.dependencies.dir");
+            String envProcessContainerExtraDependenciesDir = System.getProperty("pulsar.functions.extra.dependencies.dir");
             if (null != envProcessContainerExtraDependenciesDir) {
-                log.info("Extra dependencies location is not defined using"
-                        + " the location defined in system environment : {}", envProcessContainerExtraDependenciesDir);
+                log.info("Extra dependencies location is not defined using" + " the location defined in system environment : {}", envProcessContainerExtraDependenciesDir);
                 this.extraDependenciesDir = envProcessContainerExtraDependenciesDir;
             } else {
-                log.info("No extra dependencies location is defined in either"
-                        + " function worker config or system environment");
+                log.info("No extra dependencies location is defined in either" + " function worker config or system environment");
             }
         }
-
         authProvider = functionAuthProvider;
         this.runtimeCustomizer = runtimeCustomizer;
     }
 
     @Override
-    public ProcessRuntime createContainer(InstanceConfig instanceConfig, String codeFile,
-                                          String originalCodeFileName,
-                                          String transformFunctionFile,
-                                          String originalTransformFunctionFileName,
-                                          Long expectedHealthCheckInterval) throws Exception {
-        String instanceFile = null;
-        switch (instanceConfig.getFunctionDetails().getRuntime()) {
-            case JAVA:
-                instanceFile = javaInstanceJarFile;
-                break;
-            case PYTHON:
-                instanceFile = pythonInstanceFile;
-                break;
-            case GO:
-                break;
-            default:
-                throw new RuntimeException("Unsupported Runtime " + instanceConfig.getFunctionDetails().getRuntime());
-        }
-
-        // configure auth if necessary
-        if (authenticationEnabled) {
-            authProvider
-                    .ifPresent(functionAuthProvider -> functionAuthProvider.configureAuthenticationConfig(authConfig,
-                            Optional.ofNullable(getFunctionAuthData(
-                                    Optional.ofNullable(instanceConfig.getFunctionAuthenticationSpec())))));
-        }
-
-        return new ProcessRuntime(
-            instanceConfig,
-            instanceFile,
-            extraDependenciesDir,
-            narExtractionDirectory,
-            logDirectory,
-            codeFile,
-            transformFunctionFile,
-            pulsarServiceUrl,
-            stateStorageServiceUrl,
-            authConfig,
-            secretsProviderConfigurator,
-            expectedHealthCheckInterval,
-            pulsarWebServiceUrl);
+    public ProcessRuntime createContainer(InstanceConfig instanceConfig, String codeFile, String originalCodeFileName, String transformFunctionFile, String originalTransformFunctionFileName, Long expectedHealthCheckInterval) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<FunctionAuthProvider> getAuthProvider() {
-        return authProvider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<RuntimeCustomizer> getRuntimeCustomizer() {
-        return runtimeCustomizer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

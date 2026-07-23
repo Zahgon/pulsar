@@ -30,10 +30,9 @@ import org.apache.pulsar.broker.service.Subscription;
 import org.apache.pulsar.broker.service.Topic;
 import org.apache.pulsar.common.policies.data.stats.TopicMetricBean;
 
-public abstract class AbstractPersistentDispatcherMultipleConsumers extends AbstractDispatcherMultipleConsumers
-        implements Dispatcher, AsyncCallbacks.ReadEntriesCallback {
-    public AbstractPersistentDispatcherMultipleConsumers(Subscription subscription,
-                                                         ServiceConfiguration serviceConfig) {
+public abstract class AbstractPersistentDispatcherMultipleConsumers extends AbstractDispatcherMultipleConsumers implements Dispatcher, AsyncCallbacks.ReadEntriesCallback {
+
+    public AbstractPersistentDispatcherMultipleConsumers(Subscription subscription, ServiceConfiguration serviceConfig) {
         super(subscription, serviceConfig);
     }
 
@@ -68,10 +67,6 @@ public abstract class AbstractPersistentDispatcherMultipleConsumers extends Abst
     public abstract boolean isClassic();
 
     static long getTotalBytesSize(List<Entry> entries) {
-        long totalBytesSize = 0;
-        for (int i = 0, entriesSize = entries.size(); i < entriesSize; i++) {
-            totalBytesSize += entries.get(i).getLength();
-        }
-        return totalBytesSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

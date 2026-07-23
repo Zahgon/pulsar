@@ -28,84 +28,51 @@ import picocli.CommandLine.Option;
 @Command(description = "Operations about resource quotas")
 public class CmdResourceQuotas extends CmdBase {
 
-    @Command(description = "Get the resource quota for specified namespace bundle, "
-            + "or default quota if no namespace/bundle specified.")
+    @Command(description = "Get the resource quota for specified namespace bundle, " + "or default quota if no namespace/bundle specified.")
     private class GetResourceQuota extends CliCommand {
 
-        @Option(names = { "--namespace",
-                "-n" }, description = "tenant/namespace, must be specified together with '--bundle'")
+        @Option(names = { "--namespace", "-n" }, description = "tenant/namespace, must be specified together with '--bundle'")
         private String namespaceName;
 
-        @Option(names = { "--bundle",
-                "-b" }, description = "{start-boundary}_{end-boundary}, must be specified together with '--namespace'")
+        @Option(names = { "--bundle", "-b" }, description = "{start-boundary}_{end-boundary}, must be specified together with '--namespace'")
         private String bundle;
 
         @Override
         void run() throws PulsarAdminException, ParameterException {
-            if (bundle == null && namespaceName == null) {
-                print(getAdmin().resourceQuotas().getDefaultResourceQuota());
-            } else if (bundle != null && namespaceName != null) {
-                String namespace = validateNamespace(namespaceName);
-                print(getAdmin().resourceQuotas().getNamespaceBundleResourceQuota(namespace, bundle));
-            } else {
-                throw new ParameterException("namespace and bundle must be provided together.");
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Set the resource quota for specified namespace bundle, "
-            + "or default quota if no namespace/bundle specified.")
+    @Command(description = "Set the resource quota for specified namespace bundle, " + "or default quota if no namespace/bundle specified.")
     private class SetResourceQuota extends CliCommand {
 
-        @Option(names = { "--namespace",
-                "-n" }, description = "tenant/namespace, must be specified together with '--bundle'")
+        @Option(names = { "--namespace", "-n" }, description = "tenant/namespace, must be specified together with '--bundle'")
         private String namespaceName;
 
-        @Option(names = { "--bundle",
-                "-b" }, description = "{start-boundary}_{end-boundary}, must be specified together with '--namespace'")
+        @Option(names = { "--bundle", "-b" }, description = "{start-boundary}_{end-boundary}, must be specified together with '--namespace'")
         private String bundle;
 
-        @Option(names = { "--msgRateIn",
-                "-mi" }, description = "expected incoming messages per second", required = true)
+        @Option(names = { "--msgRateIn", "-mi" }, description = "expected incoming messages per second", required = true)
         private long msgRateIn = 0;
 
-        @Option(names = { "--msgRateOut",
-                "-mo" }, description = "expected outgoing messages per second", required = true)
+        @Option(names = { "--msgRateOut", "-mo" }, description = "expected outgoing messages per second", required = true)
         private long msgRateOut = 0;
 
-        @Option(names = {"--bandwidthIn",
-                "-bi"}, description = "expected inbound bandwidth (bytes/second)", required = true)
+        @Option(names = { "--bandwidthIn", "-bi" }, description = "expected inbound bandwidth (bytes/second)", required = true)
         private long bandwidthIn = 0;
 
-        @Option(names = { "--bandwidthOut",
-                "-bo" }, description = "expected outbound bandwidth (bytes/second)", required = true)
+        @Option(names = { "--bandwidthOut", "-bo" }, description = "expected outbound bandwidth (bytes/second)", required = true)
         private long bandwidthOut = 0;
 
         @Option(names = { "--memory", "-mem" }, description = "expected memory usage (Mbytes)", required = true)
         private long memory = 0;
 
-        @Option(names = { "--dynamic",
-                "-d" }, description = "dynamic (allow to be dynamically re-calculated) or not")
+        @Option(names = { "--dynamic", "-d" }, description = "dynamic (allow to be dynamically re-calculated) or not")
         private boolean dynamic = false;
 
         @Override
         void run() throws PulsarAdminException {
-            ResourceQuota quota = new ResourceQuota();
-            quota.setMsgRateIn(msgRateIn);
-            quota.setMsgRateOut(msgRateOut);
-            quota.setBandwidthIn(bandwidthIn);
-            quota.setBandwidthOut(bandwidthOut);
-            quota.setMemory(memory);
-            quota.setDynamic(dynamic);
-
-            if (bundle == null && namespaceName == null) {
-                getAdmin().resourceQuotas().setDefaultResourceQuota(quota);
-            } else if (bundle != null && namespaceName != null) {
-                String namespace = validateNamespace(namespaceName);
-                getAdmin().resourceQuotas().setNamespaceBundleResourceQuota(namespace, bundle, quota);
-            } else {
-                throw new ParameterException("namespace and bundle must be provided together.");
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -120,8 +87,7 @@ public class CmdResourceQuotas extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            String namespace = validateNamespace(namespaceName);
-            getAdmin().resourceQuotas().resetNamespaceBundleResourceQuota(namespace, bundle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

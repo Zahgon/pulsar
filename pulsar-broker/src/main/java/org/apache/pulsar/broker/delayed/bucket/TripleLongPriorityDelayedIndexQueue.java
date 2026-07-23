@@ -32,37 +32,31 @@ class TripleLongPriorityDelayedIndexQueue implements DelayedIndexQueue {
     }
 
     public static TripleLongPriorityDelayedIndexQueue wrap(TripleLongPriorityQueue queue) {
-        return new TripleLongPriorityDelayedIndexQueue(queue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return queue.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DelayedIndex peek() {
-        DelayedIndex delayedIndex = new DelayedIndex().setTimestamp(queue.peekN1())
-                .setLedgerId(queue.peekN2()).setEntryId(queue.peekN3());
-        return delayedIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DelayedIndex pop() {
-        DelayedIndex peek = peek();
-        queue.pop();
-        return peek;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void popToObject(DelayedIndex delayedIndex) {
-        delayedIndex.setTimestamp(queue.peekN1())
-                .setLedgerId(queue.peekN2()).setEntryId(queue.peekN3());
-        queue.pop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long peekTimestamp() {
-        return queue.peekN1();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

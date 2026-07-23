@@ -33,6 +33,7 @@ import org.apache.pulsar.functions.proto.Function;
 public class PulsarFunctionRecord<T> implements Record<T> {
 
     private final Record<T> record;
+
     private final Function.FunctionDetails functionConfig;
 
     public PulsarFunctionRecord(Record<T> record, Function.FunctionDetails functionConfig) {
@@ -42,72 +43,66 @@ public class PulsarFunctionRecord<T> implements Record<T> {
 
     @Override
     public Optional<String> getTopicName() {
-        return record.getTopicName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getKey() {
-        return record.getKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Schema getSchema() {
-        return record.getSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T getValue() {
-        return record.getValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Long> getEventTime() {
-        return record.getEventTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getPartitionId() {
-        return record.getPartitionId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Integer> getPartitionIndex() {
-        return record.getPartitionIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Long> getRecordSequence() {
-        return record.getRecordSequence();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getProperties() {
-        return record.getProperties();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void ack() {
-        Function.ProcessingGuarantees processingGuarantees = functionConfig.getProcessingGuarantees();
-        if (processingGuarantees == Function.ProcessingGuarantees.MANUAL) {
-            record.ack();
-        } else {
-            log.warn("Ignore this ack option, under this configuration Guarantees:[{}] autoAck:[{}], "
-                    + "the framework will automatically ack", processingGuarantees, functionConfig.getAutoAck());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void fail() {
-        record.fail();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getDestinationTopic() {
-        return record.getDestinationTopic();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Message<T>> getMessage() {
-        return record.getMessage();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

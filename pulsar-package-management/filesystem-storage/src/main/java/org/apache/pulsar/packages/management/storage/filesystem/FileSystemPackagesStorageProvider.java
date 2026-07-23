@@ -23,8 +23,9 @@ import org.apache.pulsar.packages.management.core.PackagesStorageConfiguration;
 import org.apache.pulsar.packages.management.core.PackagesStorageProvider;
 
 public class FileSystemPackagesStorageProvider implements PackagesStorageProvider {
+
     @Override
     public PackagesStorage getStorage(PackagesStorageConfiguration config) {
-        return new FileSystemPackagesStorage(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

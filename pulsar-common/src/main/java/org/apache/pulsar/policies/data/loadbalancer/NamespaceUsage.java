@@ -22,49 +22,77 @@ package org.apache.pulsar.policies.data.loadbalancer;
  * this class represents usages of resources used by a namespace, this is an aggregate of all the topics and queues on
  * the namespace. The class is designed from load balancing perspective so it only tracks resources that matter to load
  * Manager and the metrics are calculated how load manager prefers it.
- *
  */
 public class NamespaceUsage {
-    /** Total rate of messages produced on the broker (msg/s). */
+
+    /**
+     * Total rate of messages produced on the broker (msg/s).
+     */
     private double msgRateIn;
 
-    /** Total throughput of messages produced on the broker (byte/s). */
+    /**
+     * Total throughput of messages produced on the broker (byte/s).
+     */
     private double msgThroughputIn;
 
-    /** Rate of persistent messages produced on the broker (msg/s). */
+    /**
+     * Rate of persistent messages produced on the broker (msg/s).
+     */
     private double msgPersistentRateIn;
 
-    /** Throughput of persistent messages produced on the broker (byte/s). */
+    /**
+     * Throughput of persistent messages produced on the broker (byte/s).
+     */
     private double msgPersistentThroughputIn;
 
-    /** Rate of non-persistent messages produced on the broker (msg/s). */
+    /**
+     * Rate of non-persistent messages produced on the broker (msg/s).
+     */
     private double msgNonPersistentRateIn;
 
-    /** Throughput of non-persistent messages produced on the broker (byte/s). */
+    /**
+     * Throughput of non-persistent messages produced on the broker (byte/s).
+     */
     private double msgNonPersistentThroughputIn;
 
-    /** Total rate of messages consumed from the broker (msg/s). */
+    /**
+     * Total rate of messages consumed from the broker (msg/s).
+     */
     private double msgRateOut;
 
-    /** Total throughput of messages consumed from the broker (byte/s). */
+    /**
+     * Total throughput of messages consumed from the broker (byte/s).
+     */
     private double msgThroughputOut;
 
-    /** Number of messages in backlog for the broker. */
+    /**
+     * Number of messages in backlog for the broker.
+     */
     private long msgBacklog;
 
-    /** Space used to store the messages for the broker (bytes). */
+    /**
+     * Space used to store the messages for the broker (bytes).
+     */
     private long storageSize;
 
-    /** Total number of producers = producer(queues) + producer(topics). */
+    /**
+     * Total number of producers = producer(queues) + producer(topics).
+     */
     private long totalProducers;
 
-    /** Number of clusters the namespace is replicated on. */
+    /**
+     * Number of clusters the namespace is replicated on.
+     */
     private long totalReplicatedClusters;
 
-    /** Total number of queues. */
+    /**
+     * Total number of queues.
+     */
     private long totalQueues;
 
-    /** Total number of topics. */
+    /**
+     * Total number of topics.
+     */
     private long totalTopics;
 
     private long activeSubscribers;
@@ -72,131 +100,130 @@ public class NamespaceUsage {
     private long totalSubscribers;
 
     public long getActiveSubscribers() {
-        return activeSubscribers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setActiveSubscribers(long activeSubscribers) {
-        this.activeSubscribers = activeSubscribers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalSubscribers() {
-        return totalSubscribers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalSubscribers(long totalSubscribers) {
-        this.totalSubscribers = totalSubscribers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgRateIn() {
-        return msgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgRateIn(double msgRateIn) {
-        this.msgRateIn = msgRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgThroughputIn() {
-        return msgThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgThroughputIn(double msgThroughputIn) {
-        this.msgThroughputIn = msgThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgPersistentRateIn() {
-        return msgPersistentRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgPersistentRateIn(double msgPersistentRateIn) {
-        this.msgPersistentRateIn = msgPersistentRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgPersistentThroughputIn() {
-        return msgPersistentThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgPersistentThroughputIn(double msgPersistentThroughputIn) {
-        this.msgPersistentThroughputIn = msgPersistentThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgNonPersistentRateIn() {
-        return msgNonPersistentRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgNonPersistentRateIn(double msgNonPersistentRateIn) {
-        this.msgNonPersistentRateIn = msgNonPersistentRateIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgNonPersistentThroughputIn() {
-        return msgNonPersistentThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgNonPersistentThroughputIn(double msgNonPersistentThroughputIn) {
-        this.msgNonPersistentThroughputIn = msgNonPersistentThroughputIn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgRateOut() {
-        return msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgRateOut(double msgRateOut) {
-        this.msgRateOut = msgRateOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMsgThroughputOut() {
-        return msgThroughputOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgThroughputOut(double msgThroughputOut) {
-        this.msgThroughputOut = msgThroughputOut;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgBacklog() {
-        return msgBacklog;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMsgBacklog(long msgBacklog) {
-        this.msgBacklog = msgBacklog;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getStorageSize() {
-        return storageSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setStorageSize(long storageSize) {
-        this.storageSize = storageSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalProducers() {
-        return totalProducers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalProducers(long totalProducers) {
-        this.totalProducers = totalProducers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalReplicatedClusters() {
-        return totalReplicatedClusters;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalReplicatedClusters(long totalReplicatedClusters) {
-        this.totalReplicatedClusters = totalReplicatedClusters;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalQueues() {
-        return totalQueues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalQueues(long totalQueues) {
-        this.totalQueues = totalQueues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalTopics() {
-        return totalTopics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTotalTopics(long totalTopics) {
-        this.totalTopics = totalTopics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

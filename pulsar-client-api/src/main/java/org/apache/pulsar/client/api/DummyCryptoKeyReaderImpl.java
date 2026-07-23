@@ -27,15 +27,16 @@ public class DummyCryptoKeyReaderImpl implements CryptoKeyReader {
 
     public static final DummyCryptoKeyReaderImpl INSTANCE = new DummyCryptoKeyReaderImpl();
 
-    private DummyCryptoKeyReaderImpl(){}
+    private DummyCryptoKeyReaderImpl() {
+    }
 
     @Override
     public EncryptionKeyInfo getPublicKey(String keyName, Map<String, String> metadata) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EncryptionKeyInfo getPrivateKey(String keyName, Map<String, String> metadata) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

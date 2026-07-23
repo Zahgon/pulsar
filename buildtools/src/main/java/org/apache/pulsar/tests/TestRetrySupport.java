@@ -36,65 +36,33 @@ import org.testng.annotations.BeforeMethod;
  *
  * The setup method implementation must call incrementSetupNumber method and the cleanup method must call
  * markCurrentSetupNumberCleaned method. This is required by the state tracking logic.
- *
  */
 public abstract class TestRetrySupport {
+
     private static final Logger LOG = LoggerFactory.getLogger(TestRetrySupport.class);
+
     private int currentSetupNumber;
+
     private int failedSetupNumber = -1;
+
     private int cleanedUpSetupNumber;
 
     @BeforeMethod(alwaysRun = true)
     public final void stateCheck(Method method) throws Exception {
-        // run cleanup and setup if the current setup number is the one where a failure happened
-        // this is to cleanup state before retrying
-        if (currentSetupNumber == failedSetupNumber
-                && cleanedUpSetupNumber != failedSetupNumber) {
-            LOG.info("Previous test run has failed before {}.{}, failedSetupNumber={}. Running cleanup and setup.",
-                    method.getDeclaringClass().getSimpleName(), method.getName(), failedSetupNumber);
-            try {
-                cleanup();
-            } catch (Exception e) {
-                LOG.error("Cleanup failed, ignoring this.", e);
-            }
-            setup();
-            LOG.info("State cleanup finished.");
-            failedSetupNumber = -1;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @AfterMethod(alwaysRun = true)
     public final void failureCheck(ITestResult testResult, Method method) {
-        // track the setup number where the failure happened
-        if (!testResult.isSuccess()) {
-            if (testResult.getStatus() != ITestResult.SKIP && testResult.getStatus() != ITestResult.CREATED) {
-                LOG.info("Detected test failure in test {}.{}, currentSetupNumber={}",
-                        method.getDeclaringClass().getSimpleName(), method.getName(),
-                        currentSetupNumber);
-            }
-            failedSetupNumber = currentSetupNumber;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method should be called in the setup method of the concrete class.
-     *
-     * This increases an internal counter and resets the failure state which are used to determine
-     * whether cleanup is needed before a test method is called.
-     *
-     */
     protected final void incrementSetupNumber() {
-        currentSetupNumber++;
-        failedSetupNumber = -1;
-        LOG.debug("currentSetupNumber={}", currentSetupNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method should be called in the cleanup method of the concrete class.
-     */
     protected final void markCurrentSetupNumberCleaned() {
-        cleanedUpSetupNumber = currentSetupNumber;
-        LOG.debug("cleanedUpSetupNumber={}", cleanedUpSetupNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

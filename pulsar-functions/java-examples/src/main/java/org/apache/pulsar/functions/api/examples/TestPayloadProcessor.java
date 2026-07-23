@@ -18,7 +18,6 @@
  */
 package org.apache.pulsar.functions.api.examples;
 
-
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -31,28 +30,18 @@ import org.apache.pulsar.client.api.Schema;
 
 @Slf4j
 public class TestPayloadProcessor implements MessagePayloadProcessor {
+
     public TestPayloadProcessor() {
         log.info("TestPayloadProcessor constructor without configs");
     }
 
     public TestPayloadProcessor(Map<String, Object> conf) {
-        String configs = conf.entrySet().stream()
-                .map(entry -> entry.getKey() + "=" + entry.getValue())
-                .collect(Collectors.joining(", "));
+        String configs = conf.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).collect(Collectors.joining(", "));
         log.info("TestPayloadProcessor constructor with configs {}", configs);
     }
 
     @Override
-    public <T> void process(MessagePayload payload, MessagePayloadContext context, Schema<T> schema,
-                            Consumer<Message<T>> messageConsumer) throws Exception {
-        log.info("Processing message using TestPayloadProcessor");
-        if (context.isBatch()) {
-            final int numMessages = context.getNumMessages();
-            for (int i = 0; i < numMessages; i++) {
-                messageConsumer.accept(context.getMessageAt(i, numMessages, payload, true, schema));
-            }
-        } else {
-            messageConsumer.accept(context.asSingleMessage(payload, schema));
-        }
+    public <T> void process(MessagePayload payload, MessagePayloadContext context, Schema<T> schema, Consumer<Message<T>> messageConsumer) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -42,86 +42,20 @@ public class ProducerInterceptors implements Closeable {
         this.interceptors = interceptors;
     }
 
-    /**
-     * This is called when client sends message to pulsar broker, before key and value gets serialized.
-     * The method calls {@link ProducerInterceptor#beforeSend(Producer,Message)} method. Message returned from
-     * first interceptor's beforeSend() is passed to the second interceptor beforeSend(), and so on in the
-     * interceptor chain. The message returned from the last interceptor is returned from this method.
-     *
-     * This method does not throw exceptions. Exceptions thrown by any interceptor methods are caught and ignored.
-     * If a interceptor in the middle of the chain, that normally modifies the message, throws an exception,
-     * the next interceptor in the chain will be called with a message returned by the previous interceptor that did
-     * not throw an exception.
-     *
-     * @param producer the producer which contains the interceptor.
-     * @param message the message from client
-     * @return the message to send to topic/partition
-     */
     public Message beforeSend(Producer producer, Message message) {
-        Message interceptorMessage = message;
-        for (ProducerInterceptor interceptor : interceptors) {
-            try {
-                if (!interceptor.eligible(message)) {
-                    continue;
-                }
-                interceptorMessage = interceptor.beforeSend(producer, interceptorMessage);
-            } catch (Throwable e) {
-                if (producer != null) {
-                    log.warn("Error executing interceptor beforeSend callback for topicName:{} ",
-                            producer.getTopic(), e);
-                } else {
-                    log.warn("Error Error executing interceptor beforeSend callback ", e);
-                }
-            }
-        }
-        return interceptorMessage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is called when the message send to the broker has been acknowledged, or when sending the record fails
-     * before it gets send to the broker.
-     * This method calls {@link ProducerInterceptor#onSendAcknowledgement(Producer, Message, MessageId, Throwable)}
-     * method for each interceptor.
-     *
-     * This method does not throw exceptions. Exceptions thrown by any of interceptor methods are caught and ignored.
-     *
-     * @param producer the producer which contains the interceptor.
-     * @param message The message returned from the last interceptor is returned from
-     *   {@link ProducerInterceptor#beforeSend(Producer, Message)}
-     * @param msgId The message id that broker returned. Null if has error occurred.
-     * @param exception The exception thrown during processing of this message. Null if no error occurred.
-     */
     public void onSendAcknowledgement(Producer producer, Message message, MessageId msgId, Throwable exception) {
-        for (ProducerInterceptor interceptor : interceptors) {
-            try {
-                if (!interceptor.eligible(message)) {
-                    continue;
-                }
-                interceptor.onSendAcknowledgement(producer, message, msgId, exception);
-            } catch (Throwable e) {
-                log.warn("Error executing interceptor onSendAcknowledgement callback ", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void onPartitionsChange(String topicName, int partitions) {
-        for (ProducerInterceptor interceptor : interceptors) {
-            try {
-                interceptor.onPartitionsChange(topicName, partitions);
-            } catch (Throwable e) {
-                log.warn("Error executing interceptor onPartitionsChange callback ", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        for (ProducerInterceptor interceptor : interceptors) {
-            try {
-                interceptor.close();
-            } catch (Throwable e) {
-                log.error("Fail to close producer interceptor ", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -48,44 +48,46 @@ import org.jspecify.annotations.Nullable;
 public abstract class AbstractBatchedMetadataStore extends AbstractMetadataStore {
 
     private final ScheduledFuture<?> scheduledTask;
+
     private final MessagePassingQueue<MetadataOp> readOps;
+
     private final MessagePassingQueue<MetadataOp> writeOps;
 
     private final boolean enabled;
+
     private final int maxDelayMillis;
+
     protected final int maxOperations;
+
     protected int maxSize;
+
     private MetadataEventSynchronizer synchronizer;
+
     private final BatchMetadataStoreStats batchMetadataStoreStats;
+
     protected MetadataStoreBatchStrategy metadataStoreBatchStrategy;
+
     @Nullable
     private final ScheduledExecutorService flushExecutor;
 
     protected AbstractBatchedMetadataStore(MetadataStoreConfig conf) {
-        super(conf.getMetadataStoreName(), conf.getOpenTelemetry(), conf.getNodeSizeStats(),
-                conf.getNumSerDesThreads());
-
+        super(conf.getMetadataStoreName(), conf.getOpenTelemetry(), conf.getNodeSizeStats(), conf.getNumSerDesThreads());
         this.enabled = conf.isBatchingEnabled();
         this.maxDelayMillis = conf.getBatchingMaxDelayMillis();
         this.maxOperations = conf.getBatchingMaxOperations();
         this.maxSize = conf.getBatchingMaxSizeKb() * 1_024;
-
         if (enabled) {
             readOps = new MpscUnboundedArrayQueue<>(10_000);
             writeOps = new MpscUnboundedArrayQueue<>(10_000);
-            final var name = StringUtils.isNotBlank(conf.getMetadataStoreName()) ? conf.getMetadataStoreName()
-                    : getClass().getSimpleName();
-            flushExecutor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory(
-                    name + "-batch-flusher"));
-            scheduledTask = flushExecutor.scheduleAtFixedRate(this::flush, maxDelayMillis, maxDelayMillis,
-                    TimeUnit.MILLISECONDS);
+            final var name = StringUtils.isNotBlank(conf.getMetadataStoreName()) ? conf.getMetadataStoreName() : getClass().getSimpleName();
+            flushExecutor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory(name + "-batch-flusher"));
+            scheduledTask = flushExecutor.scheduleAtFixedRate(this::flush, maxDelayMillis, maxDelayMillis, TimeUnit.MILLISECONDS);
         } else {
             scheduledTask = null;
             readOps = null;
             writeOps = null;
             flushExecutor = null;
         }
-
         // update synchronizer and register sync listener
         updateMetadataEventSynchronizer(conf.getSynchronizer());
         this.batchMetadataStoreStats = new BatchMetadataStoreStats(metadataStoreName);
@@ -94,22 +96,7 @@ public abstract class AbstractBatchedMetadataStore extends AbstractMetadataStore
 
     @Override
     public void close() throws Exception {
-        if (enabled) {
-            // Fail all the pending items
-            MetadataStoreException ex =
-                    new MetadataStoreException.AlreadyClosedException("Metadata store is getting closed");
-            MetadataOp op;
-            while ((op = readOps.poll()) != null) {
-                op.getFuture().completeExceptionally(ex);
-            }
-            while ((op = writeOps.poll()) != null) {
-                op.getFuture().completeExceptionally(ex);
-            }
-            scheduledTask.cancel(true);
-            MoreExecutors.shutdownAndAwaitTermination(flushExecutor, 10, TimeUnit.SECONDS);
-        }
-        super.close();
-        this.batchMetadataStoreStats.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void flush() {
@@ -128,42 +115,32 @@ public abstract class AbstractBatchedMetadataStore extends AbstractMetadataStore
 
     @Override
     public final CompletableFuture<Optional<GetResult>> storeGet(String path) {
-        OpGet op = new OpGet(path);
-        enqueue(readOps, op);
-        return op.getFuture();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final CompletableFuture<List<String>> getChildrenFromStore(String path) {
-        OpGetChildren op = new OpGetChildren(path);
-        enqueue(readOps, op);
-        return op.getFuture();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected final CompletableFuture<Void> storeDelete(String path, Optional<Long> expectedVersion) {
-        OpDelete op = new OpDelete(path, expectedVersion);
-        enqueue(writeOps, op);
-        return op.getFuture();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected CompletableFuture<Stat> storePut(String path, byte[] data, Optional<Long> optExpectedVersion,
-                                               EnumSet<CreateOption> options) {
-        OpPut op = new OpPut(path, data, optExpectedVersion, options);
-        enqueue(writeOps, op);
-        return op.getFuture();
+    protected CompletableFuture<Stat> storePut(String path, byte[] data, Optional<Long> optExpectedVersion, EnumSet<CreateOption> options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<MetadataEventSynchronizer> getMetadataEventSynchronizer() {
-        return Optional.ofNullable(synchronizer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateMetadataEventSynchronizer(MetadataEventSynchronizer synchronizer) {
-        this.synchronizer = synchronizer;
-        registerSyncListener(Optional.ofNullable(synchronizer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void enqueue(MessagePassingQueue<MetadataOp> queue, MetadataOp op) {
@@ -188,8 +165,7 @@ public abstract class AbstractBatchedMetadataStore extends AbstractMetadataStore
 
     private void internalBatchOperation(List<MetadataOp> ops) {
         if (isClosed()) {
-            MetadataStoreException ex =
-                    new MetadataStoreException.AlreadyClosedException();
+            MetadataStoreException ex = new MetadataStoreException.AlreadyClosedException();
             ops.forEach(op -> op.getFuture().completeExceptionally(ex));
             return;
         }
@@ -205,6 +181,6 @@ public abstract class AbstractBatchedMetadataStore extends AbstractMetadataStore
     protected abstract void batchOperation(List<MetadataOp> ops);
 
     protected final void safeExecuteCallbacks(Runnable runnable, List<MetadataOp> ops) {
-        safeExecuteCallback(runnable, t -> ops.forEach(op -> op.getFuture().completeExceptionally(t)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

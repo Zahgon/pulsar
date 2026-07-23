@@ -28,6 +28,7 @@ import org.apache.pulsar.proxy.server.ProxyConfiguration;
 public class PulsarProxyOpenTelemetry implements Closeable {
 
     public static final String SERVICE_NAME = "pulsar-proxy";
+
     public static final String INSTRUMENTATION_SCOPE_NAME = "org.apache.pulsar.proxy";
 
     private final OpenTelemetryService openTelemetryService;
@@ -36,16 +37,12 @@ public class PulsarProxyOpenTelemetry implements Closeable {
     private final Meter meter;
 
     public PulsarProxyOpenTelemetry(ProxyConfiguration config) {
-        openTelemetryService = OpenTelemetryService.builder()
-                .clusterName(config.getClusterName())
-                .serviceName(SERVICE_NAME)
-                .serviceVersion(PulsarVersion.getVersion())
-                .build();
+        openTelemetryService = OpenTelemetryService.builder().clusterName(config.getClusterName()).serviceName(SERVICE_NAME).serviceVersion(PulsarVersion.getVersion()).build();
         meter = openTelemetryService.getOpenTelemetry().getMeter(INSTRUMENTATION_SCOPE_NAME);
     }
 
     @Override
     public void close() {
-        openTelemetryService.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

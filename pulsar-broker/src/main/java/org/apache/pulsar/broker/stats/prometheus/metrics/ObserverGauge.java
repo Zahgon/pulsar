@@ -31,33 +31,28 @@ import java.util.function.Supplier;
 public class ObserverGauge extends SimpleCollector<ObserverGauge.Child> implements Collector.Describable {
 
     public static class Builder extends SimpleCollector.Builder<Builder, ObserverGauge> {
+
         private Supplier<Number> supplier;
 
-        public Builder() {}
+        public Builder() {
+        }
 
         public Builder supplier(Supplier<Number> supplier) {
-            this.supplier = supplier;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ObserverGauge register(CollectorRegistry registry) {
-            try {
-                ObserverGauge instance = super.register(registry);
-                instance.setRegistry(registry);
-                return instance;
-            } catch (Exception e) {
-                // Handle double registration errors in tests
-                return create();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ObserverGauge create() {
-            return new ObserverGauge(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class Child {
+
         private final Supplier<Number> supplier;
 
         public Child(Supplier<Number> supplier) {
@@ -66,14 +61,15 @@ public class ObserverGauge extends SimpleCollector<ObserverGauge.Child> implemen
     }
 
     public static Builder build(String name, String help) {
-        return build().name(name).help(help);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Builder build() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final Supplier<Number> supplier;
+
     private volatile CollectorRegistry registry;
 
     private ObserverGauge(Builder builder) {
@@ -84,34 +80,24 @@ public class ObserverGauge extends SimpleCollector<ObserverGauge.Child> implemen
 
     @Override
     protected Child newChild() {
-        return new Child(this.supplier);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<MetricFamilySamples> collect() {
-        List<MetricFamilySamples.Sample> samples = new ArrayList<MetricFamilySamples.Sample>();
-        for (Map.Entry<List<String>, Child> c : children.entrySet()) {
-            Child child = c.getValue();
-            samples.add(new MetricFamilySamples.Sample(fullname, labelNames, c.getKey(),
-                    child.supplier.get().doubleValue()));
-        }
-
-        return familySamplesList(Type.GAUGE, samples);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<MetricFamilySamples> describe() {
-        return Collections.singletonList(new GaugeMetricFamily(fullname, help, labelNames));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void setRegistry(CollectorRegistry registry) {
-        this.registry = registry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void unregister() {
-        if (registry != null) {
-            registry.unregister(this);
-            registry = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

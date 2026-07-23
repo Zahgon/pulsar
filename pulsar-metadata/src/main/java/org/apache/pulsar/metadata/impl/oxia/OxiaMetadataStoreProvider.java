@@ -30,62 +30,31 @@ import org.apache.pulsar.metadata.api.MetadataStoreException;
 import org.apache.pulsar.metadata.api.MetadataStoreProvider;
 
 public class OxiaMetadataStoreProvider implements MetadataStoreProvider {
+
     // declare the specific namespace to avoid any changes in the future.
     public static final String DefaultNamespace = "default";
 
     public static final String OXIA_SCHEME = "oxia";
+
     public static final String OXIA_SCHEME_IDENTIFIER = OXIA_SCHEME + ":";
 
     @Override
     public String urlScheme() {
-        return OXIA_SCHEME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull MetadataStore create(
-            String metadataURL, MetadataStoreConfig metadataStoreConfig, boolean enableSessionWatcher)
-            throws MetadataStoreException {
-        var serviceAddress = getServiceAddressAndNamespace(metadataURL);
-        try {
-            return new OxiaMetadataStore(
-                    serviceAddress.getLeft(),
-                    serviceAddress.getRight(),
-                    metadataStoreConfig,
-                    enableSessionWatcher);
-        } catch (Exception e) {
-            throw new MetadataStoreException(e);
-        }
+    @NonNull
+    public MetadataStore create(String metadataURL, MetadataStoreConfig metadataStoreConfig, boolean enableSessionWatcher) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
-    Pair<String, String> getServiceAddressAndNamespace(String metadataURL)
-            throws MetadataStoreException {
-        if (metadataURL == null || !metadataURL.startsWith(urlScheme() + "://")) {
-            throw new MetadataStoreException("Invalid metadata URL. Must start with 'oxia://'.");
-        }
-        final var addressWithNamespace = metadataURL.substring("oxia://".length());
-        final var split = addressWithNamespace.split("/");
-        if (split.length > 2) {
-            throw new MetadataStoreException(
-                    "Invalid metadata URL."
-                            + " the oxia metadata format should be 'oxia://host:port/[namespace]'.");
-        }
-        if (split.length == 1) {
-            // Use default namespace
-            return Pair.of(split[0], DefaultNamespace);
-        }
-        return Pair.of(split[0], split[1]);
+    Pair<String, String> getServiceAddressAndNamespace(String metadataURL) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AsyncOxiaClient getOxiaClient(String metadataURL) throws MetadataStoreException {
-        var pair = getServiceAddressAndNamespace(metadataURL);
-        try {
-            return OxiaClientBuilder.create(pair.getLeft())
-                    .namespace(pair.getRight())
-                    .batchLinger(Duration.of(100, ChronoUnit.MILLIS))
-                    .asyncClient().get();
-        } catch (Exception e) {
-            throw new MetadataStoreException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

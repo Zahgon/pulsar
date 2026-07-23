@@ -49,11 +49,11 @@ import org.apache.commons.lang3.StringUtils;
  * System.out.println(i); // 1
  *
  * </pre>
- *
  */
 public final class FieldParser {
 
     private static final Map<String, Method> CONVERTERS = new HashMap<>();
+
     private static final Map<Class<?>, Class<?>> WRAPPER_TYPES = new HashMap<>();
 
     static {
@@ -62,163 +62,21 @@ public final class FieldParser {
         initWrappers();
     }
 
-    /**
-     * Convert the given object value to the given class.
-     *
-     * @param from
-     *            The object value to be converted.
-     * @param to
-     *            The type class which the given object should be converted to.
-     * @return The converted object value.
-     * @throws UnsupportedOperationException
-     *             If no suitable converter can be found.
-     * @throws RuntimeException
-     *             If conversion failed somehow. This can be caused by at least an ExceptionInInitializerError,
-     *             IllegalAccessException or InvocationTargetException.
-     */
     @SuppressWarnings("unchecked")
     public static <T> T convert(Object from, Class<T> to) {
-
-        requireNonNull(to);
-        if (from == null) {
-            return null;
-        }
-
-        to = (Class<T>) wrap(to);
-        // Can we cast? Then just do it.
-        if (to.isAssignableFrom(from.getClass())) {
-            return to.cast(from);
-        }
-
-        // Lookup the suitable converter.
-        String converterId = from.getClass().getName() + "_" + to.getName();
-        Method converter = CONVERTERS.get(converterId);
-
-        if (to.isEnum()) {
-            // Converting string to enum
-            EnumResolver r = EnumResolver.constructUsingToString(
-                ObjectMapperFactory.getMapper().getObjectMapper().getDeserializationConfig(), to);
-            T value = (T) r.findEnum((String) from);
-            if (value == null) {
-                throw new RuntimeException("Invalid value '" + from + "' for enum " + to);
-            }
-            return value;
-        }
-
-        if (converter == null) {
-            throw new UnsupportedOperationException("Cannot convert from " + from.getClass().getName() + " to "
-                    + to.getName() + ". Requested converter does not exist.");
-        }
-
-        // Convert the value.
-        try {
-            Object val = converter.invoke(to, from);
-            return to.cast(val);
-        } catch (Exception e) {
-            throw new RuntimeException("Cannot convert from " + from.getClass().getName() + " to " + to.getName()
-                    + ". Conversion failed with " + e.getMessage(), e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update given Object attribute by reading it from provided map properties.
-     *
-     * @param properties
-     *            which key-value pair of properties to assign those values to given object
-     * @param obj
-     *            object which needs to be updated
-     * @throws IllegalArgumentException
-     *             if the properties key-value contains incorrect value type
-     */
     public static <T> void update(Map<String, String> properties, T obj) throws IllegalArgumentException {
-        Field[] fields = obj.getClass().getDeclaredFields();
-        Arrays.stream(fields).forEach(f -> {
-            if (properties.containsKey(f.getName())) {
-                try {
-                    f.setAccessible(true);
-                    String v = properties.get(f.getName());
-                    if (!StringUtils.isBlank(v)) {
-                        f.set(obj, value(trim(v), f));
-                    } else {
-                        setEmptyValue(v, f, obj);
-                    }
-                } catch (Exception e) {
-                    throw new IllegalArgumentException(format("failed to initialize %s field while setting value %s",
-                            f.getName(), properties.get(f.getName())), e);
-                }
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts value as per appropriate DataType of the field.
-     *
-     * @param strValue
-     *            : string value of the object
-     * @param field
-     *            : field of the attribute
-     * @return
-     */
     public static Object value(String strValue, Field field) {
-        requireNonNull(field);
-        // if field is not primitive type
-        Type fieldType = field.getGenericType();
-        if (fieldType instanceof ParameterizedType) {
-            Class<?> clazz = (Class<?>) ((ParameterizedType) field.getGenericType()).getActualTypeArguments()[0];
-            if (field.getType().equals(List.class)) {
-                // convert to list
-                return stringToList(strValue, clazz);
-            } else if (field.getType().equals(Set.class)) {
-                // covert to set
-                return stringToSet(strValue, clazz);
-            } else if (field.getType().equals(Map.class)) {
-                Class<?> valueClass =
-                    (Class<?>) ((ParameterizedType) field.getGenericType()).getActualTypeArguments()[1];
-                return stringToMap(strValue, clazz, valueClass);
-            } else if (field.getType().equals(Optional.class)) {
-                Type typeClazz = ((ParameterizedType) fieldType).getActualTypeArguments()[0];
-                if (typeClazz instanceof ParameterizedType) {
-                    throw new IllegalArgumentException(format("unsupported non-primitive Optional<%s> for %s",
-                            typeClazz.getClass(), field.getName()));
-                }
-                return Optional.ofNullable(convert(strValue, (Class) typeClazz));
-            } else {
-                throw new IllegalArgumentException(
-                        format("unsupported field-type %s for %s", field.getType(), field.getName()));
-            }
-        } else {
-            return convert(strValue, field.getType());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the empty/null value if field is allowed to be set empty.
-     *
-     * @param strValue
-     * @param field
-     * @param obj
-     * @throws IllegalArgumentException
-     * @throws IllegalAccessException
-     */
-    public static <T> void setEmptyValue(String strValue, Field field, T obj)
-            throws IllegalArgumentException, IllegalAccessException {
-        requireNonNull(field);
-        // if field is not primitive type
-        Type fieldType = field.getGenericType();
-        if (fieldType instanceof ParameterizedType) {
-            if (field.getType().equals(List.class)) {
-                field.set(obj, new ArrayList<>());
-            } else if (field.getType().equals(Set.class)) {
-                field.set(obj, new LinkedHashSet<>());
-            } else if (field.getType().equals(Optional.class)) {
-                field.set(obj, Optional.empty());
-            } else {
-                throw new IllegalArgumentException(
-                        format("unsupported field-type %s for %s", field.getType(), field.getName()));
-            }
-        } else if (Number.class.isAssignableFrom(field.getType()) || fieldType.getClass().equals(String.class)) {
-            field.set(obj, null);
-        }
+    public static <T> void setEmptyValue(String strValue, Field field, T obj) throws IllegalArgumentException, IllegalAccessException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Class<?> wrap(Class<?> type) {
@@ -228,11 +86,9 @@ public final class FieldParser {
     private static void initConverters() {
         Method[] methods = FieldParser.class.getDeclaredMethods();
         Arrays.stream(methods).forEach(method -> {
-
             if (method.getParameterTypes().length == 1) {
                 // Converter should accept 1 argument. This skips the convert() method.
-                CONVERTERS.put(method.getParameterTypes()[0].getName() + "_" + method.getReturnType().getName(),
-                        method);
+                CONVERTERS.put(method.getParameterTypes()[0].getName() + "_" + method.getReturnType().getName(), method);
             }
         });
     }
@@ -245,98 +101,31 @@ public final class FieldParser {
         WRAPPER_TYPES.put(boolean.class, Boolean.class);
     }
 
-    /***** --- Converters --- ****/
-
     /**
-     * Converts String to Integer.
-     *
-     * @param val
-     *            The String to be converted.
-     * @return The converted Integer value.
+     * ** --- Converters --- ***
      */
     public static Integer stringToInteger(String val) {
-        String v = trim(val);
-        if (io.netty.util.internal.StringUtil.isNullOrEmpty(v)) {
-            return null;
-        } else {
-            return Integer.valueOf(v);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts String to Long.
-     *
-     * @param val
-     *            The String to be converted.
-     * @return The converted Long value.
-     */
     public static Long stringToLong(String val) {
-        return Long.valueOf(trim(val));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts String to Double.
-     *
-     * @param val
-     *            The String to be converted.
-     * @return The converted Double value.
-     */
     public static Double stringToDouble(String val) {
-        String v = trim(val);
-        if (io.netty.util.internal.StringUtil.isNullOrEmpty(v)) {
-            return null;
-        } else {
-            return Double.valueOf(v);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts String to float.
-     *
-     * @param val
-     *            The String to be converted.
-     * @return The converted Double value.
-     */
     public static Float stringToFloat(String val) {
-        return Float.valueOf(trim(val));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts comma separated string to List.
-     *
-     * @param <T>
-     *            type of list
-     * @param val
-     *            comma separated values.
-     * @return The converted list with type {@code <T>}.
-     */
     public static <T> List<T> stringToList(String val, Class<T> type) {
-        if (val == null) {
-            return null;
-        }
-        String[] tokens = trim(val).split(",");
-        return Arrays.stream(tokens).map(t -> {
-            return convert(trim(t), type);
-        }).collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts comma separated string to Set.
-     *
-     * @param <T>
-     *            type of set
-     * @param val
-     *            comma separated values.
-     * @return The converted set with type {@code <T>}.
-     */
     public static <T> Set<T> stringToSet(String val, Class<T> type) {
-        if (val == null) {
-            return null;
-        }
-        String[] tokens = trim(val).split(",");
-        return Arrays.stream(tokens).map(t -> {
-            return convert(trim(t), type);
-        }).collect(Collectors.toCollection(LinkedHashSet::new));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static <K, V> Map<K, V> stringToMap(String strValue, Class<K> keyType, Class<V> valueType) {
@@ -347,8 +136,7 @@ public final class FieldParser {
         Map<K, V> map = new HashMap<>();
         for (String token : tokens) {
             String[] keyValue = trim(token).split("=", 2);
-            checkArgument(keyValue.length == 2,
-                    strValue + " map-value is not in correct format key1=value,key2=value2");
+            checkArgument(keyValue.length == 2, strValue + " map-value is not in correct format key1=value,key2=value2");
             map.put(convert(trim(keyValue[0]), keyType), convert(trim(keyValue[1]), valueType));
         }
         return map;
@@ -359,15 +147,8 @@ public final class FieldParser {
         return val.trim();
     }
 
-    /**
-     * Converts Integer to String.
-     *
-     * @param value
-     *            The Integer to be converted.
-     * @return The converted String value.
-     */
     public static String integerToString(Integer value) {
-        return value.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -377,22 +158,12 @@ public final class FieldParser {
      *            The Boolean to be converted.
      * @return The converted String value.
      */
-
     public static String booleanToString(Boolean value) {
-        return value.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts String to Boolean.
-     *
-     * @param value
-     *            The String to be converted.
-     * @return The converted Boolean value.
-     */
     public static Boolean stringToBoolean(String value) {
-        return Boolean.valueOf(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
     // implement more converter methods here.
-
 }

@@ -26,8 +26,11 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class AuthenticationDataCommand implements AuthenticationDataSource {
+
     protected final String authData;
+
     protected final SocketAddress remoteAddress;
+
     protected final SSLSession sslSession;
 
     public AuthenticationDataCommand(String authData) {
@@ -43,47 +46,39 @@ public class AuthenticationDataCommand implements AuthenticationDataSource {
     /*
      * Command
      */
-
     @Override
     public boolean hasDataFromCommand() {
-        return (authData != null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getCommandData() {
-        return authData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * Peer
      */
-
     @Override
     public boolean hasDataFromPeer() {
-        return (remoteAddress != null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SocketAddress getPeerAddress() {
-        return remoteAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      * TLS
      */
-
     @Override
     public boolean hasDataFromTls() {
-        return (sslSession != null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Certificate[] getTlsCertificates() {
-        try {
-            return sslSession.getPeerCertificates();
-        } catch (SSLPeerUnverifiedException e) {
-            log.error("Failed to verify the peer's identity", e);
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -57,14 +57,11 @@ public class BatchReceivePolicy implements Serializable {
      * Max number of bytes: 10MB
      * Timeout: 100ms<p/>
      */
-    public static final BatchReceivePolicy DEFAULT_POLICY = new BatchReceivePolicy(
-            -1, 10 * 1024 * 1024, 100, TimeUnit.MILLISECONDS, true);
+    public static final BatchReceivePolicy DEFAULT_POLICY = new BatchReceivePolicy(-1, 10 * 1024 * 1024, 100, TimeUnit.MILLISECONDS, true);
 
-    public static final BatchReceivePolicy DEFAULT_MULTI_TOPICS_DISABLE_POLICY = new BatchReceivePolicy(
-            -1, 10 * 1024 * 1024, 100, TimeUnit.MILLISECONDS, false);
+    public static final BatchReceivePolicy DEFAULT_MULTI_TOPICS_DISABLE_POLICY = new BatchReceivePolicy(-1, 10 * 1024 * 1024, 100, TimeUnit.MILLISECONDS, false);
 
-    private BatchReceivePolicy(int maxNumMessages, int maxNumBytes, int timeout, TimeUnit timeoutUnit,
-                               boolean messagesFromMultiTopicsEnabled) {
+    private BatchReceivePolicy(int maxNumMessages, int maxNumBytes, int timeout, TimeUnit timeoutUnit, boolean messagesFromMultiTopicsEnabled) {
         this.maxNumMessages = maxNumMessages;
         this.maxNumBytes = maxNumBytes;
         this.timeout = timeout;
@@ -86,8 +83,8 @@ public class BatchReceivePolicy implements Serializable {
      * timeout for waiting for enough messages(enough number or enough bytes).
      */
     private final int timeout;
-    private final TimeUnit timeoutUnit;
 
+    private final TimeUnit timeoutUnit;
 
     /**
      * If it is false, one time `batchReceive()` only can receive the single topic messages,
@@ -96,29 +93,23 @@ public class BatchReceivePolicy implements Serializable {
     private final boolean messagesFromMultiTopicsEnabled;
 
     public void verify() {
-        if (maxNumMessages <= 0 && maxNumBytes <= 0 && timeout <= 0) {
-            throw new IllegalArgumentException("At least "
-                    + "one of maxNumMessages, maxNumBytes, timeout must be specified.");
-        }
-        if (timeout > 0 && timeoutUnit == null) {
-            throw new IllegalArgumentException("Must set timeout unit for timeout.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTimeoutMs() {
-        return (timeout > 0 && timeoutUnit != null) ? timeoutUnit.toMillis(timeout) : 0L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getMaxNumMessages() {
-        return maxNumMessages;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getMaxNumBytes() {
-        return maxNumBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isMessagesFromMultiTopicsEnabled() {
-        return messagesFromMultiTopicsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -127,50 +118,42 @@ public class BatchReceivePolicy implements Serializable {
     public static class Builder {
 
         private int maxNumMessages;
+
         private int maxNumBytes;
+
         private int timeout;
+
         private TimeUnit timeoutUnit;
+
         private boolean messagesFromMultiTopicsEnabled = true;
 
         public Builder maxNumMessages(int maxNumMessages) {
-            this.maxNumMessages = maxNumMessages;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder maxNumBytes(int maxNumBytes) {
-            this.maxNumBytes = maxNumBytes;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder timeout(int timeout, TimeUnit timeoutUnit) {
-            this.timeout = timeout;
-            this.timeoutUnit = timeoutUnit;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder messagesFromMultiTopicsEnabled(boolean messagesFromMultiTopicsEnabled) {
-            this.messagesFromMultiTopicsEnabled = messagesFromMultiTopicsEnabled;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BatchReceivePolicy build() {
-            return new BatchReceivePolicy(maxNumMessages, maxNumBytes, timeout, timeoutUnit,
-                    messagesFromMultiTopicsEnabled);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static Builder builder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "BatchReceivePolicy{"
-                + "maxNumMessages=" + maxNumMessages
-                + ", maxNumBytes=" + maxNumBytes
-                + ", timeout=" + timeout
-                + ", timeoutUnit=" + timeoutUnit
-                + ", messagesFromMultiTopicsEnabled=" + messagesFromMultiTopicsEnabled
-                + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

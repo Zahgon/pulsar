@@ -36,56 +36,33 @@ import org.slf4j.LoggerFactory;
  * Servlet filter that hooks up with AuthenticationService to reject unauthenticated HTTP requests.
  */
 public class AuthenticationFilter implements Filter {
+
     private static final Logger LOG = LoggerFactory.getLogger(AuthenticationFilter.class);
 
     private final AuthenticationService authenticationService;
 
     public static final String AuthenticatedRoleAttributeName = AuthenticationFilter.class.getName() + "-role";
-    public static final String AuthenticatedDataAttributeName = AuthenticationFilter.class.getName() + "-data";
-    public static final String PULSAR_AUTH_METHOD_NAME = "X-Pulsar-Auth-Method-Name";
 
+    public static final String AuthenticatedDataAttributeName = AuthenticationFilter.class.getName() + "-data";
+
+    public static final String PULSAR_AUTH_METHOD_NAME = "X-Pulsar-Auth-Method-Name";
 
     public AuthenticationFilter(AuthenticationService authenticationService) {
         this.authenticationService = authenticationService;
     }
 
     @Override
-    public void doFilter(
-            ServletRequest request, ServletResponse response, FilterChain chain
-    ) throws IOException, ServletException {
-        final HttpServletRequest httpRequest = (HttpServletRequest) request;
-        final HttpServletResponse httpResponse = (HttpServletResponse) response;
-
-        final boolean doFilter;
-        try {
-            doFilter = authenticationService.authenticateHttpRequest(httpRequest, httpResponse);
-        } catch (Exception e) {
-            if (e instanceof AuthenticationException) {
-                String msg = e.getMessage();
-                if (msg == null) {
-                    msg = "Authentication required";
-                }
-                httpResponse.sendError(HttpServletResponse.SC_UNAUTHORIZED, msg);
-                LOG.warn("[{}] Failed to authenticate HTTP request: {}", request.getRemoteAddr(), msg);
-            } else {
-                httpResponse.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication required");
-                LOG.error("[{}] Error performing authentication for HTTP", request.getRemoteAddr(), e);
-            }
-            return;
-        }
-
-        if (doFilter) {
-            chain.doFilter(request, response);
-        }
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init(FilterConfig arg) throws ServletException {
-        // No init necessary.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void destroy() {
-        // No state to clean up.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

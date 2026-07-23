@@ -50,7 +50,7 @@ public class NonPersistentTopicStatsImpl extends TopicStatsImpl implements NonPe
     /**
      * for non-persistent topic: broker drops msg if publisher publishes messages more than configured max inflight
      * messages per connection.
-     **/
+     */
     @Getter
     public double msgDropRate;
 
@@ -65,69 +65,60 @@ public class NonPersistentTopicStatsImpl extends TopicStatsImpl implements NonPe
 
     @JsonProperty("publishers")
     public List<NonPersistentPublisherStats> getNonPersistentPublishers() {
-        return Stream.concat(nonPersistentPublishers.stream().sorted(
-                        Comparator.comparing(NonPersistentPublisherStats::getProducerName, nullsLast(naturalOrder()))),
-                nonPersistentPublishersMap.values().stream().sorted(
-                        Comparator.comparing(NonPersistentPublisherStats::getProducerName, nullsLast(naturalOrder()))))
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonProperty("subscriptions")
     public Map<String, NonPersistentSubscriptionStats> getNonPersistentSubscriptions() {
-        return (Map<String, NonPersistentSubscriptionStats>) nonPersistentSubscriptions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonProperty("replication")
     public Map<String, NonPersistentReplicatorStats> getNonPersistentReplicators() {
-        return (Map<String, NonPersistentReplicatorStats>) nonPersistentReplicators;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** List of connected publishers on this non-persistent topic w/ their stats. */
+    /**
+     * List of connected publishers on this non-persistent topic w/ their stats.
+     */
     private List<NonPersistentPublisherStats> nonPersistentPublishers;
 
     private Map<String, NonPersistentPublisherStats> nonPersistentPublishersMap;
 
-    /** Map of non-persistent subscriptions with their individual statistics. */
+    /**
+     * Map of non-persistent subscriptions with their individual statistics.
+     */
     public Map<String, ? extends NonPersistentSubscriptionStats> nonPersistentSubscriptions;
 
-    /** Map of non-persistent replication statistics by remote cluster context. */
+    /**
+     * Map of non-persistent replication statistics by remote cluster context.
+     */
     public Map<String, ? extends NonPersistentReplicatorStats> nonPersistentReplicators;
 
     @SuppressFBWarnings(value = "MF_CLASS_MASKS_FIELD", justification = "expected to override")
     public List<NonPersistentPublisherStats> getPublishers() {
-        return Stream.concat(nonPersistentPublishers.stream().sorted(
-                        Comparator.comparing(NonPersistentPublisherStats::getProducerName, nullsLast(naturalOrder()))),
-                nonPersistentPublishersMap.values().stream().sorted(
-                        Comparator.comparing(NonPersistentPublisherStats::getProducerName, nullsLast(naturalOrder()))))
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPublishers(List<? extends PublisherStats> statsList) {
-        this.nonPersistentPublishers.clear();
-        this.nonPersistentPublishersMap.clear();
-        statsList.forEach(s -> addPublisher((NonPersistentPublisherStatsImpl) s));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addPublisher(NonPersistentPublisherStatsImpl stats) {
-        if (stats.isSupportsPartialProducer() && stats.getProducerName() != null) {
-            nonPersistentPublishersMap.put(stats.getProducerName(), stats);
-        } else {
-            stats.setSupportsPartialProducer(false); // setter method with side effect
-            nonPersistentPublishers.add(stats);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, NonPersistentSubscriptionStats> getSubscriptions() {
-        return (Map<String, NonPersistentSubscriptionStats>) nonPersistentSubscriptions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, NonPersistentReplicatorStats> getReplication() {
-        return (Map<String, NonPersistentReplicatorStats>) nonPersistentReplicators;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getMsgDropRate() {
-        return msgDropRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public NonPersistentTopicStatsImpl() {
@@ -138,67 +129,12 @@ public class NonPersistentTopicStatsImpl extends TopicStatsImpl implements NonPe
     }
 
     public void reset() {
-        super.reset();
-        this.nonPersistentPublishers.clear();
-        this.nonPersistentPublishersMap.clear();
-        this.nonPersistentSubscriptions.clear();
-        this.nonPersistentReplicators.clear();
-        this.msgDropRate = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // if the stats are added for the 1st time, we will need to make a copy of these stats and add it to the current
     // stats. This stat addition is not thread-safe.
     public NonPersistentTopicStatsImpl add(NonPersistentTopicStats ts) {
-        NonPersistentTopicStatsImpl stats = (NonPersistentTopicStatsImpl) ts;
-        Objects.requireNonNull(stats);
-        super.add(stats);
-        this.msgDropRate += stats.msgDropRate;
-        List<NonPersistentPublisherStats> publisherStats = stats.getNonPersistentPublishers();
-        for (int index = 0; index < publisherStats.size(); index++) {
-            NonPersistentPublisherStats s = publisherStats.get(index);
-            if (s.isSupportsPartialProducer() && s.getProducerName() != null) {
-                ((NonPersistentPublisherStatsImpl) this.nonPersistentPublishersMap
-                        .computeIfAbsent(s.getProducerName(), key -> {
-                            final NonPersistentPublisherStatsImpl newStats = new NonPersistentPublisherStatsImpl();
-                            newStats.setSupportsPartialProducer(true);
-                            newStats.setProducerName(s.getProducerName());
-                            return newStats;
-                        })).add((NonPersistentPublisherStatsImpl) s);
-            } else {
-                // Add a non-persistent publisher stat entry to this.nonPersistentPublishers
-                // if this.nonPersistentPublishers.size() is smaller than
-                // the input stats.nonPersistentPublishers.size().
-                // Here, index == this.nonPersistentPublishers.size() means
-                // this.nonPersistentPublishers.size() is smaller than the input stats.nonPersistentPublishers.size()
-                if (index == this.nonPersistentPublishers.size()) {
-                    NonPersistentPublisherStatsImpl newStats = new NonPersistentPublisherStatsImpl();
-                    newStats.setSupportsPartialProducer(false);
-                    this.nonPersistentPublishers.add(newStats);
-                }
-                ((NonPersistentPublisherStatsImpl) this.nonPersistentPublishers.get(index))
-                        .add((NonPersistentPublisherStatsImpl) s);
-            }
-        }
-
-        for (Map.Entry<String, NonPersistentSubscriptionStats> entry : stats.getNonPersistentSubscriptions()
-                .entrySet()) {
-            NonPersistentSubscriptionStatsImpl subscriptionStats =
-                    (NonPersistentSubscriptionStatsImpl) this.getNonPersistentSubscriptions()
-                            .computeIfAbsent(entry.getKey(), k -> new NonPersistentSubscriptionStatsImpl());
-            subscriptionStats.add(
-                    (NonPersistentSubscriptionStatsImpl) entry.getValue());
-        }
-
-        for (Map.Entry<String, NonPersistentReplicatorStats> entry : stats.getNonPersistentReplicators().entrySet()) {
-            NonPersistentReplicatorStatsImpl replStats = (NonPersistentReplicatorStatsImpl)
-                    this.getNonPersistentReplicators().computeIfAbsent(entry.getKey(), k -> {
-                        NonPersistentReplicatorStatsImpl r = new NonPersistentReplicatorStatsImpl();
-                        return r;
-                    });
-            replStats.add((NonPersistentReplicatorStatsImpl) entry.getValue());
-        }
-
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

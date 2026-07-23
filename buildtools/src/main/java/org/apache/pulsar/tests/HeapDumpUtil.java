@@ -24,6 +24,7 @@ import java.lang.management.ManagementFactory;
 import javax.management.MBeanServer;
 
 public class HeapDumpUtil {
+
     private static final String HOTSPOT_BEAN_NAME = "com.sun.management:type=HotSpotDiagnostic";
 
     // Utility method to get the HotSpotDiagnosticMXBean
@@ -36,18 +37,7 @@ public class HeapDumpUtil {
         }
     }
 
-    /**
-     * Dump the heap of the JVM.
-     *
-     * @param file        the system-dependent filename
-     * @param liveObjects if true dump only live objects i.e. objects that are reachable from others
-     */
     public static void dumpHeap(File file, boolean liveObjects) {
-        try {
-            HotSpotDiagnosticMXBean hotspotMBean = getHotSpotDiagnosticMXBean();
-            hotspotMBean.dumpHeap(file.getAbsolutePath(), liveObjects);
-        } catch (Exception e) {
-            throw new RuntimeException("Error generating heap dump", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

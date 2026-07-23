@@ -53,8 +53,11 @@ import org.apache.pulsar.common.util.FutureUtil;
 public class ProducerBuilderImpl<T> implements ProducerBuilder<T> {
 
     private final PulsarClientImpl client;
+
     private ProducerConfigurationData conf;
+
     private Schema<T> schema;
+
     private List<ProducerInterceptor> interceptorList;
 
     public ProducerBuilderImpl(PulsarClientImpl client, Schema<T> schema) {
@@ -67,93 +70,48 @@ public class ProducerBuilderImpl<T> implements ProducerBuilder<T> {
         this.schema = schema;
     }
 
-    /**
-     * Allow to override schema in builder implementation.
-     * @return
-     */
     public ProducerBuilder<T> schema(Schema<T> schema) {
-        this.schema = schema;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> clone() {
-        return new ProducerBuilderImpl<>(client, conf.clone(), schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Producer<T> create() throws PulsarClientException {
-        try {
-            return FutureUtil.getAndCleanupOnInterrupt(createAsync(), Producer::closeAsync);
-        } catch (Exception e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Producer<T>> createAsync() {
-        // config validation
-        if (conf.isBatchingEnabled() && conf.isChunkingEnabled()) {
-            return FutureUtil.failedFuture(
-                    new IllegalArgumentException("Batching and chunking of messages can't be enabled together"));
-        }
-        if (conf.getTopicName() == null) {
-            return FutureUtil
-                    .failedFuture(new IllegalArgumentException("Topic name must be set on the producer builder"));
-        }
-
-        try {
-            setMessageRoutingMode();
-        } catch (PulsarClientException pce) {
-            return FutureUtil.failedFuture(pce);
-        }
-
-        // Automatically add tracing interceptor if tracing is enabled
-        List<ProducerInterceptor> effectiveInterceptors = interceptorList;
-        if (client.getConfiguration().isTracingEnabled()) {
-            if (effectiveInterceptors == null) {
-                effectiveInterceptors = new ArrayList<>();
-            } else {
-                effectiveInterceptors = new ArrayList<>(effectiveInterceptors);
-            }
-            effectiveInterceptors.add(new org.apache.pulsar.client.impl.tracing.OpenTelemetryProducerInterceptor());
-        }
-
-        return effectiveInterceptors == null || effectiveInterceptors.size() == 0
-                ? client.createProducerAsync(conf, schema, null)
-                : client.createProducerAsync(conf, schema, new ProducerInterceptors(effectiveInterceptors));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> loadConf(Map<String, Object> config) {
-        conf = ConfigurationDataUtils.loadData(
-            config, conf, ProducerConfigurationData.class);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> topic(String topicName) {
-        checkArgument(StringUtils.isNotBlank(topicName), "topicName cannot be blank");
-        conf.setTopicName(StringUtils.trim(topicName));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> producerName(String producerName) {
-        conf.setProducerName(producerName);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> sendTimeout(int sendTimeout, @NonNull TimeUnit unit) {
-        conf.setSendTimeoutMs(sendTimeout, unit);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> maxPendingMessages(int maxPendingMessages) {
-        conf.setMaxPendingMessages(maxPendingMessages);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -165,162 +123,127 @@ public class ProducerBuilderImpl<T> implements ProducerBuilder<T> {
 
     @Override
     public ProducerBuilder<T> accessMode(ProducerAccessMode accessMode) {
-        conf.setAccessMode(accessMode);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> blockIfQueueFull(boolean blockIfQueueFull) {
-        conf.setBlockIfQueueFull(blockIfQueueFull);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> messageRoutingMode(@NonNull MessageRoutingMode messageRouteMode) {
-        conf.setMessageRoutingMode(messageRouteMode);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> compressionType(@NonNull CompressionType compressionType) {
-        conf.setCompressionType(compressionType);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> compressionMinMsgBodySize(int compressionMinMsgBodySize) {
-        conf.setCompressMinMsgBodySize(compressionMinMsgBodySize);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> hashingScheme(@NonNull HashingScheme hashingScheme) {
-        conf.setHashingScheme(hashingScheme);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> messageRouter(@NonNull MessageRouter messageRouter) {
-        conf.setCustomMessageRouter(messageRouter);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> enableBatching(boolean batchMessagesEnabled) {
-        conf.setBatchingEnabled(batchMessagesEnabled);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> enableChunking(boolean chunkingEnabled) {
-        conf.setChunkingEnabled(chunkingEnabled);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> chunkMaxMessageSize(int chunkMaxMessageSize) {
-        conf.setChunkMaxMessageSize(chunkMaxMessageSize);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> cryptoKeyReader(@NonNull CryptoKeyReader cryptoKeyReader) {
-        conf.setCryptoKeyReader(cryptoKeyReader);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> defaultCryptoKeyReader(String publicKey) {
-        checkArgument(StringUtils.isNotBlank(publicKey), "publicKey cannot be blank");
-        return cryptoKeyReader(DefaultCryptoKeyReader.builder().defaultPublicKey(publicKey).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> defaultCryptoKeyReader(@NonNull Map<String, String> publicKeys) {
-        checkArgument(!publicKeys.isEmpty(), "publicKeys cannot be empty");
-        return cryptoKeyReader(DefaultCryptoKeyReader.builder().publicKeys(publicKeys).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> messageCrypto(MessageCrypto messageCrypto) {
-        conf.setMessageCrypto(messageCrypto);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> addEncryptionKey(String key) {
-        checkArgument(StringUtils.isNotBlank(key), "Encryption key cannot be blank");
-        conf.getEncryptionKeys().add(key);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> cryptoFailureAction(@NonNull ProducerCryptoFailureAction action) {
-        conf.setCryptoFailureAction(action);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> batchingMaxPublishDelay(long batchDelay, @NonNull TimeUnit timeUnit) {
-        conf.setBatchingMaxPublishDelayMicros(batchDelay, timeUnit);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> roundRobinRouterBatchingPartitionSwitchFrequency(int frequency) {
-        conf.setBatchingPartitionSwitchFrequencyByPublishDelay(frequency);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> batchingMaxMessages(int batchMessagesMaxMessagesPerBatch) {
-        conf.setBatchingMaxMessages(batchMessagesMaxMessagesPerBatch);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> batchingMaxBytes(int batchingMaxBytes) {
-        conf.setBatchingMaxBytes(batchingMaxBytes);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> batcherBuilder(BatcherBuilder batcherBuilder) {
-        conf.setBatcherBuilder(batcherBuilder);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public ProducerBuilder<T> initialSequenceId(long initialSequenceId) {
-        conf.setInitialSequenceId(initialSequenceId);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> property(String key, String value) {
-        checkArgument(StringUtils.isNotBlank(key) && StringUtils.isNotBlank(value),
-                "property key/value cannot be blank");
-        conf.getProperties().put(key, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> properties(@NonNull Map<String, String> properties) {
-        properties.entrySet().forEach(entry ->
-            checkArgument(StringUtils.isNotBlank(entry.getKey()) && StringUtils.isNotBlank(entry.getValue()),
-                    "properties' key/value cannot be blank"));
-        conf.getProperties().putAll(properties);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> intercept(ProducerInterceptor... interceptors) {
-        if (interceptorList == null) {
-            interceptorList = new ArrayList<>();
-        }
-        interceptorList.addAll(Arrays.asList(interceptors));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -329,47 +252,32 @@ public class ProducerBuilderImpl<T> implements ProducerBuilder<T> {
         if (interceptorList == null) {
             interceptorList = new ArrayList<>();
         }
-        interceptorList.addAll(Arrays.stream(interceptors).map(ProducerInterceptorWrapper::new)
-                                     .collect(Collectors.toList()));
+        interceptorList.addAll(Arrays.stream(interceptors).map(ProducerInterceptorWrapper::new).collect(Collectors.toList()));
         return this;
     }
+
     @Override
     public ProducerBuilder<T> autoUpdatePartitions(boolean autoUpdate) {
-        conf.setAutoUpdatePartitions(autoUpdate);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> autoUpdatePartitionsInterval(int interval, TimeUnit unit) {
-        conf.setAutoUpdatePartitionsIntervalSeconds(interval, unit);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> enableMultiSchema(boolean multiSchema) {
-        conf.setMultiSchema(multiSchema);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ProducerBuilder<T> enableLazyStartPartitionedProducers(boolean lazyStartPartitionedProducers) {
-        conf.setLazyStartPartitionedProducers(lazyStartPartitionedProducers);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Use this config to automatically create an initial subscription when creating the topic.
-     * If this field is not set, the initial subscription will not be created.
-     * If this field is set but the broker's `allowAutoSubscriptionCreation` is disabled, the producer will fail to
-     * be created.
-     * This method is limited to internal use. This method will only be used when the consumer creates the dlq producer.
-     *
-     * @param initialSubscriptionName Name of the initial subscription of the topic.
-     * @return the producer builder implementation instance
-     */
     public ProducerBuilderImpl<T> initialSubscriptionName(String initialSubscriptionName) {
-        conf.setInitialSubscriptionName(initialSubscriptionName);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void setMessageRoutingMode() throws PulsarClientException {
@@ -377,19 +285,15 @@ public class ProducerBuilderImpl<T> implements ProducerBuilder<T> {
             messageRoutingMode(MessageRoutingMode.RoundRobinPartition);
         } else if (conf.getMessageRoutingMode() == null && conf.getCustomMessageRouter() != null) {
             messageRoutingMode(MessageRoutingMode.CustomPartition);
-        } else if (conf.getMessageRoutingMode() == MessageRoutingMode.CustomPartition
-                && conf.getCustomMessageRouter() == null) {
-            throw new PulsarClientException("When 'messageRoutingMode' is " + MessageRoutingMode.CustomPartition
-                + ", 'messageRouter' should be set");
-        } else if (conf.getMessageRoutingMode() != MessageRoutingMode.CustomPartition
-                && conf.getCustomMessageRouter() != null) {
-            throw new PulsarClientException("When 'messageRouter' is set, 'messageRoutingMode' "
-                    + "should be set as " + MessageRoutingMode.CustomPartition);
+        } else if (conf.getMessageRoutingMode() == MessageRoutingMode.CustomPartition && conf.getCustomMessageRouter() == null) {
+            throw new PulsarClientException("When 'messageRoutingMode' is " + MessageRoutingMode.CustomPartition + ", 'messageRouter' should be set");
+        } else if (conf.getMessageRoutingMode() != MessageRoutingMode.CustomPartition && conf.getCustomMessageRouter() != null) {
+            throw new PulsarClientException("When 'messageRouter' is set, 'messageRoutingMode' " + "should be set as " + MessageRoutingMode.CustomPartition);
         }
     }
 
     @Override
     public String toString() {
-        return conf != null ? conf.toString() : "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

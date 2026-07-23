@@ -36,52 +36,29 @@ public class NamespaceName implements ServiceUnitId {
     private final String namespace;
 
     private final String tenant;
+
     private final String localName;
 
-    private static final LoadingCache<String, NamespaceName> cache = CacheBuilder.newBuilder().maximumSize(100000)
-            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {
-                @Override
-                public NamespaceName load(String name) throws Exception {
-                    return new NamespaceName(name);
-                }
-            });
+    private static final LoadingCache<String, NamespaceName> cache = CacheBuilder.newBuilder().maximumSize(100000).expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {
+
+        @Override
+        public NamespaceName load(String name) throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    });
 
     public static final NamespaceName SYSTEM_NAMESPACE = NamespaceName.get("pulsar/system");
 
     public static NamespaceName get(String tenant, String namespace) {
-        validateNamespaceName(tenant, namespace);
-        return get(tenant + '/' + namespace);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static NamespaceName get(String namespace) {
-        if (namespace == null || namespace.isEmpty()) {
-            throw new IllegalArgumentException("Invalid null namespace: " + namespace);
-        }
-        try {
-            return cache.get(namespace);
-        } catch (ExecutionException e) {
-            throw (RuntimeException) e.getCause();
-        } catch (UncheckedExecutionException e) {
-            throw (RuntimeException) e.getCause();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Optional<NamespaceName> getIfValid(String namespace) {
-        NamespaceName ns = cache.getIfPresent(namespace);
-        if (ns != null) {
-            return Optional.of(ns);
-        }
-
-        if (namespace.length() == 0) {
-            return Optional.empty();
-        }
-
-        // Example: my-tenant/my-namespace
-        if (!namespace.contains("/")) {
-            return Optional.empty();
-        }
-
-        return Optional.of(get(namespace));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressFBWarnings("DCN_NULLPOINTER_EXCEPTION")
@@ -89,91 +66,64 @@ public class NamespaceName implements ServiceUnitId {
         // Verify it's a proper namespace
         // The namespace name is composed of <tenant>/<namespace>
         try {
-
             String[] parts = namespace.split("/");
             if (parts.length == 2) {
                 validateNamespaceName(parts[0], parts[1]);
-
                 tenant = parts[0];
                 localName = parts[1];
             } else if (parts.length == 3) {
-                throw new IllegalArgumentException(
-                    "V1 namespace names (with cluster component) are no longer supported. "
-                    + "Please use the V2 format: '<tenant>/<namespace>'. Got: " + namespace);
+                throw new IllegalArgumentException("V1 namespace names (with cluster component) are no longer supported. " + "Please use the V2 format: '<tenant>/<namespace>'. Got: " + namespace);
             } else {
                 throw new IllegalArgumentException("Invalid namespace format. namespace: " + namespace);
             }
         } catch (IllegalArgumentException | NullPointerException e) {
-            throw new IllegalArgumentException("Invalid namespace format."
-                    + " expected <tenant>/<namespace>"
-                    + " but got: " + namespace, e);
+            throw new IllegalArgumentException("Invalid namespace format." + " expected <tenant>/<namespace>" + " but got: " + namespace, e);
         }
         this.namespace = namespace;
     }
 
     public String getTenant() {
-        return tenant;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getLocalName() {
-        return localName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getPersistentTopicName(String localTopic) {
-        return getTopicName(TopicDomain.persistent, localTopic);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Compose the topic name from namespace + topic.
-     *
-     * @param domain
-     * @param topic
-     * @return
-     */
     String getTopicName(TopicDomain domain, String topic) {
-        if (domain == null) {
-            throw new IllegalArgumentException("invalid null domain");
-        }
-        NamedEntity.checkName(topic);
-        return String.format("%s://%s/%s", domain.toString(), namespace, topic);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return namespace;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof NamespaceName) {
-            NamespaceName other = (NamespaceName) obj;
-            return Objects.equals(namespace, other.namespace);
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return namespace.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void validateNamespaceName(String tenant, String namespace) {
-        if ((tenant == null || tenant.isEmpty()) || (namespace == null || namespace.isEmpty())) {
-            throw new IllegalArgumentException(
-                    String.format("Invalid namespace format. namespace: %s/%s", tenant, namespace));
-        }
-        NamedEntity.checkName(tenant);
-        NamedEntity.checkName(namespace);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public NamespaceName getNamespaceObject() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean includes(TopicName topicName) {
-        return this.equals(topicName.getNamespaceObject());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

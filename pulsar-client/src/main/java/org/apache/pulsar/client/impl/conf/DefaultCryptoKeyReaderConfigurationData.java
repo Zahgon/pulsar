@@ -35,54 +35,36 @@ public class DefaultCryptoKeyReaderConfigurationData implements Serializable, Cl
 
     private static final long serialVersionUID = 1L;
 
-    private static final String TO_STRING_FORMAT =
-            "%s(defaultPublicKey=%s, defaultPrivateKey=%s, publicKeys=%s, privateKeys=%s)";
+    private static final String TO_STRING_FORMAT = "%s(defaultPublicKey=%s, defaultPrivateKey=%s, publicKeys=%s, privateKeys=%s)";
 
     @NonNull
     private String defaultPublicKey;
+
     @NonNull
     private String defaultPrivateKey;
 
     @NonNull
     private Map<String, String> publicKeys = new HashMap<>();
+
     @NonNull
     private Map<String, String> privateKeys = new HashMap<>();
 
     public void setPublicKey(@NonNull String keyName, @NonNull String publicKey) {
-        publicKeys.put(keyName, publicKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPrivateKey(@NonNull String keyName, @NonNull String privateKey) {
-        privateKeys.put(keyName, privateKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DefaultCryptoKeyReaderConfigurationData clone() {
-        DefaultCryptoKeyReaderConfigurationData clone = new DefaultCryptoKeyReaderConfigurationData();
-
-        if (defaultPublicKey != null) {
-            clone.setDefaultPublicKey(defaultPublicKey);
-        }
-
-        if (defaultPrivateKey != null) {
-            clone.setDefaultPrivateKey(defaultPrivateKey);
-        }
-
-        if (publicKeys != null) {
-            clone.setPublicKeys(new HashMap<String, String>(publicKeys));
-        }
-
-        if (privateKeys != null) {
-            clone.setPrivateKeys(new HashMap<String, String>(privateKeys));
-        }
-
-        return clone;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return String.format(TO_STRING_FORMAT, getClass().getSimpleName(), maskKeyData(defaultPublicKey),
-                maskKeyData(defaultPrivateKey), maskKeyData(publicKeys), maskKeyData(privateKeys));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String maskKeyData(Map<String, String> keys) {
@@ -91,11 +73,9 @@ public class DefaultCryptoKeyReaderConfigurationData implements Serializable, Cl
         } else {
             StringBuilder keysStr = new StringBuilder();
             keysStr.append("{");
-
             List<String> kvList = new ArrayList<>();
             keys.forEach((k, v) -> kvList.add(k + "=" + maskKeyData(v)));
             keysStr.append(String.join(", ", kvList));
-
             keysStr.append("}");
             return keysStr.toString();
         }
@@ -110,5 +90,4 @@ public class DefaultCryptoKeyReaderConfigurationData implements Serializable, Cl
             return key;
         }
     }
-
 }

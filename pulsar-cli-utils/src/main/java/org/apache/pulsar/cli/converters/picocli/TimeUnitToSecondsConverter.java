@@ -24,12 +24,9 @@ import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.TypeConversionException;
 
 public class TimeUnitToSecondsConverter implements ITypeConverter<Long> {
+
     @Override
     public Long convert(String value) throws Exception {
-        try {
-            return TimeUnit.SECONDS.toSeconds(RelativeTimeUtil.parseRelativeTimeInSeconds(value));
-        } catch (Exception e) {
-            throw new TypeConversionException(e.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

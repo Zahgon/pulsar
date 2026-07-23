@@ -21,12 +21,13 @@ package org.apache.pulsar.broker.service.nonpersistent;
 import org.apache.pulsar.broker.service.BrokerService;
 
 public class NonPersistentSystemTopic extends NonPersistentTopic {
+
     public NonPersistentSystemTopic(String topic, BrokerService brokerService) {
         super(topic, brokerService);
     }
 
     @Override
     public boolean isSystemTopic() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

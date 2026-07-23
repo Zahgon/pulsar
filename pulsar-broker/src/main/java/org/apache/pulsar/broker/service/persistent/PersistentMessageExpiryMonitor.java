@@ -44,28 +44,37 @@ import org.apache.pulsar.common.stats.Rate;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 /**
  */
 public class PersistentMessageExpiryMonitor implements FindEntryCallback, MessageExpirer {
+
     private final ManagedCursor cursor;
+
     private final String subName;
+
     private final PersistentTopic topic;
+
     private final String topicName;
+
     private final Rate msgExpired;
+
     private final LongAdder totalMsgExpired;
+
     private final PersistentSubscription subscription;
+
     private final PersistentMessageFinder finder;
 
     private static final int FALSE = 0;
+
     private static final int TRUE = 1;
+
     @SuppressWarnings("unused")
     private volatile int expirationCheckInProgress = FALSE;
-    private static final AtomicIntegerFieldUpdater<PersistentMessageExpiryMonitor>
-            expirationCheckInProgressUpdater = AtomicIntegerFieldUpdater
-            .newUpdater(PersistentMessageExpiryMonitor.class, "expirationCheckInProgress");
 
-    public PersistentMessageExpiryMonitor(PersistentTopic topic, String subscriptionName, ManagedCursor cursor,
-                                          @Nullable PersistentSubscription subscription) {
+    private static final AtomicIntegerFieldUpdater<PersistentMessageExpiryMonitor> expirationCheckInProgressUpdater = AtomicIntegerFieldUpdater.newUpdater(PersistentMessageExpiryMonitor.class, "expirationCheckInProgress");
+
+    public PersistentMessageExpiryMonitor(PersistentTopic topic, String subscriptionName, ManagedCursor cursor, @Nullable PersistentSubscription subscription) {
         this.topic = topic;
         this.topicName = topic.getName();
         this.cursor = cursor;
@@ -73,41 +82,23 @@ public class PersistentMessageExpiryMonitor implements FindEntryCallback, Messag
         this.subscription = subscription;
         this.msgExpired = new Rate();
         this.totalMsgExpired = new LongAdder();
-        int managedLedgerCursorResetLedgerCloseTimestampMaxClockSkewMillis = topic.getBrokerService().pulsar()
-                .getConfig().getManagedLedgerCursorResetLedgerCloseTimestampMaxClockSkewMillis();
-        this.finder = new PersistentMessageFinder(topicName, cursor,
-                managedLedgerCursorResetLedgerCloseTimestampMaxClockSkewMillis);
+        int managedLedgerCursorResetLedgerCloseTimestampMaxClockSkewMillis = topic.getBrokerService().pulsar().getConfig().getManagedLedgerCursorResetLedgerCloseTimestampMaxClockSkewMillis();
+        this.finder = new PersistentMessageFinder(topicName, cursor, managedLedgerCursorResetLedgerCloseTimestampMaxClockSkewMillis);
     }
 
     @VisibleForTesting
     public boolean isAutoSkipNonRecoverableData() {
-        // check to avoid test failures
-        return this.cursor.getManagedLedger() != null
-                && this.cursor.getManagedLedger().getConfig().isAutoSkipNonRecoverableData();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> expireMessagesAsync(int messageTTLInSeconds) {
-        return CompletableFuture.supplyAsync(() -> expireMessages(messageTTLInSeconds), topic.getOrderedExecutor());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean expireMessages(int messageTTLInSeconds) {
-        if (!expirationCheckInProgressUpdater.compareAndSet(this, FALSE, TRUE)) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}][{}] Ignore expire-message scheduled task, last check is still running", topicName,
-                        subName);
-            }
-            return false;
-        }
-        log.info("[{}][{}] Starting message expiry check, ttl= {} seconds", topicName, subName,
-                messageTTLInSeconds);
-        // First filter the entire Ledger reached TTL based on the Ledger closing time to avoid client clock skew
-        checkExpiryByLedgerClosureTime(cursor, messageTTLInSeconds);
-        // Some part of entries in active Ledger may have reached TTL, so we need to continue searching.
-        long expiredMessageTimestamp = System.currentTimeMillis() - TimeUnit.SECONDS.toMillis(messageTTLInSeconds);
-        finder.findMessages(expiredMessageTimestamp, this);
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkExpiryByLedgerClosureTime(ManagedCursor cursor, int messageTTLInSeconds) {
@@ -116,13 +107,10 @@ public class PersistentMessageExpiryMonitor implements FindEntryCallback, Messag
         }
         ManagedLedger managedLedger = cursor.getManagedLedger();
         Position deletedPosition = cursor.getMarkDeletedPosition();
-        SortedMap<Long, ManagedLedgerInfo.LedgerInfo> ledgerInfoSortedMap =
-                managedLedger.getLedgersInfo().subMap(deletedPosition.getLedgerId(), true,
-                        managedLedger.getLedgersInfo().lastKey(), true);
+        SortedMap<Long, ManagedLedgerInfo.LedgerInfo> ledgerInfoSortedMap = managedLedger.getLedgersInfo().subMap(deletedPosition.getLedgerId(), true, managedLedger.getLedgersInfo().lastKey(), true);
         ManagedLedgerInfo.LedgerInfo info = null;
         for (ManagedLedgerInfo.LedgerInfo ledgerInfo : ledgerInfoSortedMap.values()) {
-            if (!ledgerInfo.hasTimestamp() || ledgerInfo.getTimestamp() == 0L
-                    || !MessageImpl.isEntryExpired(messageTTLInSeconds, ledgerInfo.getTimestamp())) {
+            if (!ledgerInfo.hasTimestamp() || ledgerInfo.getTimestamp() == 0L || !MessageImpl.isEntryExpired(messageTTLInSeconds, ledgerInfo.getTimestamp())) {
                 break;
             }
             info = ledgerInfo;
@@ -139,155 +127,47 @@ public class PersistentMessageExpiryMonitor implements FindEntryCallback, Messag
 
     @Override
     public boolean expireMessages(Position messagePosition) {
-        // If it's beyond last position of this topic, do nothing.
-        Position topicLastPosition = this.topic.getLastPosition();
-        ManagedLedger managedLedger = cursor.getManagedLedger();
-        if (managedLedger instanceof ManagedLedgerImpl ml) {
-            // Confirm the position is valid.
-            Optional<ManagedLedgerInfo.LedgerInfo> ledgerInfoOptional =
-                    ml.getOptionalLedgerInfo(messagePosition.getLedgerId());
-            if (ledgerInfoOptional.isPresent()) {
-                if (messagePosition.getEntryId() >= 0
-                        && ledgerInfoOptional.get().getEntries() - 1 >= messagePosition.getEntryId()) {
-                    findEntryComplete(messagePosition, null);
-                    return true;
-                }
-            }
-        }
-        // Fallback to the slower solution if the managed ledger is not an instance of ManagedLedgerImpl.
-        if (topicLastPosition.compareTo(messagePosition) < 0) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}][{}] Ignore expire-message scheduled task, given position {} is beyond "
-                                + "current topic's last position {}", topicName, subName, messagePosition,
-                        topicLastPosition);
-            }
-            return false;
-        }
-        if (expirationCheckInProgressUpdater.compareAndSet(this, FALSE, TRUE)) {
-            log.info("[{}][{}] Starting message expiry check, position= {} seconds", topicName, subName,
-                    messagePosition);
-
-            cursor.asyncFindNewestMatching(ManagedCursor.FindPositionConstraint.SearchActiveEntries, entry -> {
-                try {
-                    // If given position larger than entry position.
-                    return entry.getPosition().compareTo(messagePosition) <= 0;
-                } finally {
-                    entry.release();
-                }
-            }, this, null);
-            return true;
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}][{}] Ignore expire-message scheduled task, last check is still running", topicName,
-                        subName);
-            }
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public void updateRates() {
-        msgExpired.calculateRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getMessageExpiryRate() {
-        return msgExpired.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMessageExpiryCount() {
-        return msgExpired.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalMessageExpired() {
-        return totalMsgExpired.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(PersistentMessageExpiryMonitor.class);
 
     private final MarkDeleteCallback markDeleteCallback = new MarkDeleteCallback() {
+
         @Override
         public void markDeleteComplete(Object ctx) {
-            long numMessagesExpired = (long) ctx - cursor.getNumberOfEntriesInBacklog(false);
-            msgExpired.recordMultipleEvents(numMessagesExpired, 0 /* no value stats */);
-            totalMsgExpired.add(numMessagesExpired);
-            if (subscription != null) {
-                Dispatcher dispatcher = subscription.getDispatcher();
-                if (dispatcher != null) {
-                    dispatcher.markDeletePositionMoveForward();
-                }
-            }
-            expirationCheckInProgress = FALSE;
-            if (log.isDebugEnabled()) {
-                log.debug("[{}][{}] Mark deleted {} messages", topicName, subName, numMessagesExpired);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void markDeleteFailed(ManagedLedgerException exception, Object ctx) {
-            log.warn("[{}][{}] Message expiry failed - mark delete failed", topicName, subName, exception);
-            expirationCheckInProgress = FALSE;
-            updateRates();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     @Override
     public void findEntryComplete(Position position, Object ctx) {
-        if (position != null) {
-            var markDeletedPosition = cursor.getMarkDeletedPosition();
-            if (markDeletedPosition != null && markDeletedPosition.compareTo(position) >= 0) {
-                expirationCheckInProgress = FALSE;
-                return;
-            }
-            log.info("[{}][{}] Expiring all messages until position {}", topicName, subName, position);
-            Position prevMarkDeletePos = cursor.getMarkDeletedPosition();
-            cursor.asyncMarkDelete(position, null, markDeleteCallback, cursor.getNumberOfEntriesInBacklog(false));
-            if (!Objects.equals(cursor.getMarkDeletedPosition(), prevMarkDeletePos) && subscription != null) {
-                subscription.updateLastMarkDeleteAdvancedTimestamp();
-            }
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}][{}] No messages to expire", topicName, subName);
-            }
-            expirationCheckInProgress = FALSE;
-            updateRates();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void findEntryFailed(ManagedLedgerException exception, Optional<Position> failedReadPosition, Object ctx) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}][{}] Finding expired entry operation failed", topicName, subName, exception);
-        }
-        if (isAutoSkipNonRecoverableData() && failedReadPosition.isPresent()
-                && (exception instanceof NonRecoverableLedgerException)) {
-            log.warn("[{}][{}] read failed from ledger at position:{} : {}", topicName, subName, failedReadPosition,
-                    exception.getMessage());
-            if (exception instanceof LedgerNotExistException) {
-                long failedLedgerId = failedReadPosition.get().getLedgerId();
-                ManagedLedger ledger = cursor.getManagedLedger();
-                Position lastPositionInLedger = ledger.getOptionalLedgerInfo(failedLedgerId)
-                        .map(ledgerInfo -> PositionFactory.create(failedLedgerId, ledgerInfo.getEntries() - 1))
-                        .orElseGet(() -> {
-                            Long nextExistingLedger =
-                                ledger.getLedgersInfo().ceilingKey(failedReadPosition.get().getLedgerId() + 1);
-                            if (nextExistingLedger == null) {
-                                log.info("[{}] [{}] Couldn't find next next valid ledger for expiry monitor when find "
-                                                + "entry failed {}", ledger.getName(), ledger.getName(),
-                                        failedReadPosition);
-                                return failedReadPosition.get();
-                            } else {
-                                return PositionFactory.create(nextExistingLedger, -1);
-                            }
-                        });
-                log.info("[{}][{}] ledger not existed, will complete the last position of the non-existed"
-                        + " ledger:{}", topicName, subName, lastPositionInLedger);
-                findEntryComplete(lastPositionInLedger, ctx);
-            } else {
-                findEntryComplete(failedReadPosition.get(), ctx);
-            }
-            return;
-        }
-        expirationCheckInProgress = FALSE;
-        updateRates();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

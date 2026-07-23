@@ -32,7 +32,6 @@ import org.apache.bookkeeper.meta.LedgerManager;
 import org.apache.bookkeeper.util.StringUtils;
 import org.apache.pulsar.metadata.api.MetadataStore;
 
-
 /**
  * Hierarchical Ledger Manager which manages ledger meta in zookeeper using 2-level hierarchical znodes.
  *
@@ -48,16 +47,21 @@ import org.apache.pulsar.metadata.api.MetadataStore;
 public class LegacyHierarchicalLedgerRangeIterator implements LedgerManager.LedgerRangeIterator {
 
     private static final String MAX_ID_SUFFIX = "9999";
+
     private static final String MIN_ID_SUFFIX = "0000";
 
-
     private final MetadataStore store;
+
     private final String ledgersRoot;
 
     private Iterator<String> l1NodesIter = null;
+
     private Iterator<String> l2NodesIter = null;
+
     private String curL1Nodes = "";
+
     private boolean iteratorDone = false;
+
     private LedgerManager.LedgerRange nextRange = null;
 
     public LegacyHierarchicalLedgerRangeIterator(MetadataStore store, String ledgersRoot) {
@@ -84,9 +88,7 @@ public class LegacyHierarchicalLedgerRangeIterator implements LedgerManager.Ledg
                 continue;
             }
             String path = ledgersRoot + "/" + curL1Nodes;
-            List<String> l2Nodes = store.sync(path)
-                    .thenCompose(__ -> store.getChildrenFromStore(path))
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
+            List<String> l2Nodes = store.sync(path).thenCompose(__ -> store.getChildrenFromStore(path)).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
             l2NodesIter = l2Nodes.iterator();
             if (!l2NodesIter.hasNext()) {
                 l2NodesIter = null;
@@ -101,9 +103,7 @@ public class LegacyHierarchicalLedgerRangeIterator implements LedgerManager.Ledg
             boolean hasMoreElements = false;
             try {
                 if (l1NodesIter == null) {
-                    List<String> l1Nodes = store.sync(ledgersRoot)
-                            .thenCompose(__ -> store.getChildrenFromStore(ledgersRoot))
-                            .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
+                    List<String> l1Nodes = store.sync(ledgersRoot).thenCompose(__ -> store.getChildrenFromStore(ledgersRoot)).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
                     l1NodesIter = l1Nodes.iterator();
                     hasMoreElements = nextL1Node();
                 } else if (l2NodesIter == null || !l2NodesIter.hasNext()) {
@@ -130,58 +130,18 @@ public class LegacyHierarchicalLedgerRangeIterator implements LedgerManager.Ledg
 
     @Override
     public synchronized boolean hasNext() throws IOException {
-        preload();
-        return nextRange != null && !iteratorDone;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized LedgerManager.LedgerRange next() throws IOException {
-        if (!hasNext()) {
-            throw new NoSuchElementException();
-        }
-        LedgerManager.LedgerRange r = nextRange;
-        nextRange = null;
-        return r;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static final ThreadLocal<StringBuilder> threadLocalNodeBuilder =
-            ThreadLocal.withInitial(() -> new StringBuilder());
+    private static final ThreadLocal<StringBuilder> threadLocalNodeBuilder = ThreadLocal.withInitial(() -> new StringBuilder());
 
-    /**
-     * Get a single node level1/level2.
-     *
-     * @param level1
-     *          1st level node name
-     * @param level2
-     *          2nd level node name
-     * @throws IOException
-     */
-    LedgerManager.LedgerRange getLedgerRangeByLevel(final String level1, final String level2)
-            throws IOException {
-        StringBuilder nodeBuilder = threadLocalNodeBuilder.get();
-        nodeBuilder.setLength(0);
-        nodeBuilder.append(ledgersRoot).append("/")
-                .append(level1).append("/").append(level2);
-        String nodePath = nodeBuilder.toString();
-        List<String> ledgerNodes = null;
-        try {
-            ledgerNodes = store.sync(nodePath).thenCompose(__ -> store.getChildrenFromStore(nodePath))
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-        } catch (ExecutionException | TimeoutException e) {
-            throw new IOException("Error when get child nodes from zk", e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Error when get child nodes from zk", e);
-        }
-        NavigableSet<Long> zkActiveLedgers =
-                HierarchicalLedgerUtils.ledgerListToSet(ledgerNodes, ledgersRoot, nodePath);
-        if (log.isDebugEnabled()) {
-            log.debug("All active ledgers from ZK for hash node "
-                    + level1 + "/" + level2 + " : " + zkActiveLedgers);
-        }
-
-        return new LedgerManager.LedgerRange(zkActiveLedgers.subSet(getStartLedgerIdByLevel(level1, level2), true,
-                getEndLedgerIdByLevel(level1, level2), true));
+    LedgerManager.LedgerRange getLedgerRangeByLevel(final String level1, final String level2) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

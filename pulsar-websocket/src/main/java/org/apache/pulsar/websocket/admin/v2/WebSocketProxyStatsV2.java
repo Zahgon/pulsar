@@ -40,24 +40,21 @@ import org.apache.pulsar.websocket.stats.ProxyTopicStat;
 @Api(value = "/proxy", description = "Stats for web-socket proxy", tags = "proxy-stats")
 @Produces(MediaType.APPLICATION_JSON)
 public class WebSocketProxyStatsV2 extends WebSocketProxyStatsBase {
+
     @GET
     @Path("/metrics")
-    @ApiOperation(value = "Gets the metrics for Monitoring",
-                  notes = "Requested should be executed by Monitoring agent on each proxy to fetch the metrics",
-                  response = Metrics.class, responseContainer = "List")
+    @ApiOperation(value = "Gets the metrics for Monitoring", notes = "Requested should be executed by Monitoring agent on each proxy to fetch the metrics", response = Metrics.class, responseContainer = "List")
     @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission") })
     public Collection<Metrics> internalGetMetrics() throws Exception {
-        return super.internalGetMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     @Path("/{domain}/{tenant}/{namespace}/{topic}/stats")
     @ApiOperation(value = "Get the stats for the topic.")
-    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"),
-            @ApiResponse(code = 404, message = "Topic does not exist") })
-    public ProxyTopicStat getStats(@PathParam("domain") String domain, @PathParam("tenant") String tenant,
-            @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic) {
-        return super.internalGetStats(TopicName.get(domain, tenant, namespace, decode(encodedTopic)));
+    @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission"), @ApiResponse(code = 404, message = "Topic does not exist") })
+    public ProxyTopicStat getStats(@PathParam("domain") String domain, @PathParam("tenant") String tenant, @PathParam("namespace") String namespace, @PathParam("topic") @Encoded String encodedTopic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
@@ -65,6 +62,6 @@ public class WebSocketProxyStatsV2 extends WebSocketProxyStatsBase {
     @ApiOperation(value = "Get the stats for the topic.")
     @ApiResponses(value = { @ApiResponse(code = 403, message = "Don't have admin permission") })
     public Map<String, ProxyTopicStat> internalGetProxyStats() {
-        return super.internalGetProxyStats();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

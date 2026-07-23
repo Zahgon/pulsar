@@ -33,60 +33,30 @@ import org.apache.pulsar.common.schema.SchemaInfo;
  * we suggest migrate GenericSchemaImpl.of() to  <GenericSchema Implementor>.of() method
  * (e.g. GenericJsonSchema 、GenericAvroSchema )
  */
-public abstract class GenericSchemaImpl extends AvroBaseStructSchema<GenericRecord>
-        implements GenericSchema<GenericRecord> {
+public abstract class GenericSchemaImpl extends AvroBaseStructSchema<GenericRecord> implements GenericSchema<GenericRecord> {
 
     protected final List<Field> fields;
 
     protected GenericSchemaImpl(SchemaInfo schemaInfo) {
         super(schemaInfo);
-
         try {
-            this.fields = schema.getFields()
-                    .stream()
-                    .map(f -> new Field(f.name(), f.pos()))
-                    .collect(Collectors.toList());
+            this.fields = schema.getFields().stream().map(f -> new Field(f.name(), f.pos())).collect(Collectors.toList());
         } catch (AvroRuntimeException avroRuntimeException) {
             // Rewrite error log.
-            throw new AvroRuntimeException("Schema typed [" + schema.getClass().getName() + "], simple-type:["
-                    + schema.getType() + "] is not supported. schema-content: " + schema);
+            throw new AvroRuntimeException("Schema typed [" + schema.getClass().getName() + "], simple-type:[" + schema.getType() + "] is not supported. schema-content: " + schema);
         }
     }
 
     @Override
     public List<Field> getFields() {
-        return fields;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a generic schema out of a <tt>SchemaInfo</tt>.
-     *  warning : we suggest migrate GenericSchemaImpl.of() to  <GenericSchema Implementor>.of() method
-     *  (e.g. GenericJsonSchema 、GenericAvroSchema )
-     * @param schemaInfo schema info
-     * @return a generic schema instance
-     */
     public static GenericSchemaImpl of(SchemaInfo schemaInfo) {
-        return of(schemaInfo, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * warning :
-     * we suggest migrate GenericSchemaImpl.of() to  <GenericSchema Implementor>.of() method
-     * (e.g. GenericJsonSchema 、GenericAvroSchema )
-     * @param schemaInfo {@link SchemaInfo}
-     * @param useProvidedSchemaAsReaderSchema {@link Boolean}
-     * @return generic schema implementation
-     */
-    public static GenericSchemaImpl of(SchemaInfo schemaInfo,
-                                       boolean useProvidedSchemaAsReaderSchema) {
-        switch (schemaInfo.getType()) {
-            case AVRO:
-                return new GenericAvroSchema(schemaInfo, useProvidedSchemaAsReaderSchema);
-            case JSON:
-                return new GenericJsonSchema(schemaInfo, useProvidedSchemaAsReaderSchema);
-            default:
-                throw new UnsupportedOperationException("Generic schema is not supported on schema type "
-                    + schemaInfo.getType() + "'");
-        }
+    public static GenericSchemaImpl of(SchemaInfo schemaInfo, boolean useProvidedSchemaAsReaderSchema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -19,7 +19,6 @@
 package org.apache.pulsar.metrics.prometheus.bookkeeper;
 
 // CHECKSTYLE.OFF: IllegalImport
-
 import com.google.common.annotations.VisibleForTesting;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import io.netty.util.internal.PlatformDependent;
@@ -57,8 +56,8 @@ import org.eclipse.jetty.ee8.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-// CHECKSTYLE.ON: IllegalImport
 
+// CHECKSTYLE.ON: IllegalImport
 /**
  * A <i>Prometheus</i> based {@link StatsProvider} implementation.
  */
@@ -67,15 +66,19 @@ public class PrometheusMetricsProvider implements StatsProvider {
     private ScheduledExecutorService executor;
 
     public static final String PROMETHEUS_STATS_HTTP_ENABLE = "prometheusStatsHttpEnable";
+
     public static final boolean DEFAULT_PROMETHEUS_STATS_HTTP_ENABLE = true;
 
     public static final String PROMETHEUS_STATS_HTTP_ADDRESS = "prometheusStatsHttpAddress";
+
     public static final String DEFAULT_PROMETHEUS_STATS_HTTP_ADDR = "0.0.0.0";
 
     public static final String PROMETHEUS_STATS_HTTP_PORT = "prometheusStatsHttpPort";
+
     public static final int DEFAULT_PROMETHEUS_STATS_HTTP_PORT = 8000;
 
     public static final String PROMETHEUS_STATS_LATENCY_ROLLOVER_SECONDS = "prometheusStatsLatencyRolloverSeconds";
+
     public static final int DEFAULT_PROMETHEUS_STATS_LATENCY_ROLLOVER_SECONDS = 60;
 
     final CollectorRegistry registry;
@@ -86,12 +89,14 @@ public class PrometheusMetricsProvider implements StatsProvider {
      * These acts a registry of the metrics defined in this provider
      */
     final ConcurrentMap<ScopeContext, LongAdderCounter> counters = new ConcurrentHashMap<>();
+
     final ConcurrentMap<ScopeContext, SimpleGauge<? extends Number>> gauges = new ConcurrentHashMap<>();
+
     final ConcurrentMap<ScopeContext, DataSketchesOpStatsLogger> opStats = new ConcurrentHashMap<>();
-    final ConcurrentMap<ScopeContext, ThreadScopedDataSketchesStatsLogger> threadScopedOpStats =
-            new ConcurrentHashMap<>();
-    final ConcurrentMap<ScopeContext, ThreadScopedLongAdderCounter> threadScopedCounters =
-            new ConcurrentHashMap<>();
+
+    final ConcurrentMap<ScopeContext, ThreadScopedDataSketchesStatsLogger> threadScopedOpStats = new ConcurrentHashMap<>();
+
+    final ConcurrentMap<ScopeContext, ThreadScopedLongAdderCounter> threadScopedCounters = new ConcurrentHashMap<>();
 
     public PrometheusMetricsProvider() {
         this(CollectorRegistry.defaultRegistry);
@@ -103,110 +108,32 @@ public class PrometheusMetricsProvider implements StatsProvider {
 
     @Override
     public void start(Configuration conf) {
-        boolean httpEnabled = conf.getBoolean(PROMETHEUS_STATS_HTTP_ENABLE, DEFAULT_PROMETHEUS_STATS_HTTP_ENABLE);
-        boolean bkHttpServerEnabled = conf.getBoolean("httpServerEnabled", false);
-        boolean exposeDefaultJVMMetrics = conf.getBoolean("exposeDefaultJVMMetrics", true);
-        // only start its own http server when prometheus http is enabled and bk http server is not enabled.
-        if (httpEnabled && !bkHttpServerEnabled) {
-            String httpAddr = conf.getString(PROMETHEUS_STATS_HTTP_ADDRESS, DEFAULT_PROMETHEUS_STATS_HTTP_ADDR);
-            int httpPort = conf.getInt(PROMETHEUS_STATS_HTTP_PORT, DEFAULT_PROMETHEUS_STATS_HTTP_PORT);
-            InetSocketAddress httpEndpoint = InetSocketAddress.createUnresolved(httpAddr, httpPort);
-            this.server = new Server(httpEndpoint);
-            ServletContextHandler context = new ServletContextHandler();
-            context.setContextPath("/");
-            server.setHandler(context);
-
-            context.addServlet(new ServletHolder(new PrometheusServlet(this)), "/metrics");
-
-            try {
-                server.start();
-                log.info("Started Prometheus stats endpoint at {}", httpEndpoint);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        }
-
-        if (exposeDefaultJVMMetrics) {
-            // Include standard JVM stats
-            registerMetrics(new StandardExports());
-            registerMetrics(new MemoryPoolsExports());
-            registerMetrics(new GarbageCollectorExports());
-            registerMetrics(new ThreadExports());
-
-        // Add direct memory allocated through unsafe
-            registerMetrics(Gauge.build("jvm_memory_direct_bytes_used", "-").create().setChild(new Child() {
-                @Override
-                public double get() {
-                    return getDirectMemoryUsage.get();
-                }
-            }));
-
-            registerMetrics(Gauge.build("jvm_memory_direct_bytes_max", "-").create().setChild(new Child() {
-                @Override
-                public double get() {
-                    return PlatformDependent.estimateMaxDirectMemory();
-                }
-            }));
-        }
-
-        executor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("metrics"));
-
-        int latencyRolloverSeconds = conf.getInt(PROMETHEUS_STATS_LATENCY_ROLLOVER_SECONDS,
-                DEFAULT_PROMETHEUS_STATS_LATENCY_ROLLOVER_SECONDS);
-
-        executor.scheduleAtFixedRate(() -> {
-            rotateLatencyCollection();
-        }, 1, latencyRolloverSeconds, TimeUnit.SECONDS);
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        if (server != null) {
-            try {
-                server.stop();
-            } catch (Exception e) {
-                log.warn("Failed to shutdown Jetty server", e);
-            } finally {
-                ThreadRegistry.clear();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StatsLogger getStatsLogger(String scope) {
-        return new PrometheusStatsLogger(PrometheusMetricsProvider.this, scope, Collections.emptyMap());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writeAllMetrics(Writer writer) throws IOException {
-        PrometheusTextFormat prometheusTextFormat = new PrometheusTextFormat();
-        PrometheusTextFormat.writeMetricsCollectedByPrometheusClient(writer, registry);
-
-        gauges.forEach((sc, gauge) -> prometheusTextFormat.writeGauge(writer, sc.getScope(), gauge));
-        counters.forEach((sc, counter) -> prometheusTextFormat.writeCounter(writer, sc.getScope(), counter));
-        opStats.forEach((sc, opStatLogger) ->
-                prometheusTextFormat.writeOpStat(writer, sc.getScope(), opStatLogger));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getStatsName(String... statsComponents) {
-        String completeName;
-        if (statsComponents.length == 0) {
-            return "";
-        } else if (statsComponents[0].isEmpty()) {
-            completeName = StringUtils.join(statsComponents, '_', 1, statsComponents.length);
-        } else {
-            completeName = StringUtils.join(statsComponents, '_');
-        }
-        return Collector.sanitizeMetricName(completeName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void rotateLatencyCollection() {
-        opStats.forEach((name, metric) -> {
-            metric.rotateLatencyCollection();
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void registerMetrics(Collector collector) {
@@ -226,7 +153,9 @@ public class PrometheusMetricsProvider implements StatsProvider {
      * Try to get Netty counter of used direct memory. This will be correct, unlike the JVM values.
      */
     private static final AtomicLong directMemoryUsage;
+
     private static final Optional<BufferPoolMXBean> poolMxBeanOp;
+
     private static final Supplier<Double> getDirectMemoryUsage;
 
     static {
@@ -245,8 +174,7 @@ public class PrometheusMetricsProvider implements StatsProvider {
         } else {
             directMemoryUsage = null;
             List<BufferPoolMXBean> platformMXBeans = ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class);
-            poolMxBeanOp = platformMXBeans.stream()
-                    .filter(bufferPoolMXBean -> bufferPoolMXBean.getName().equals("direct")).findAny();
+            poolMxBeanOp = platformMXBeans.stream().filter(bufferPoolMXBean -> bufferPoolMXBean.getName().equals("direct")).findAny();
             getDirectMemoryUsage = () -> poolMxBeanOp.isPresent() ? poolMxBeanOp.get().getMemoryUsed() : Double.NaN;
         }
     }

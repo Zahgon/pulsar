@@ -28,8 +28,8 @@ import org.apache.pulsar.client.admin.ResourceGroups;
 import org.apache.pulsar.client.api.Authentication;
 import org.apache.pulsar.common.policies.data.ResourceGroup;
 
-
 public class ResourceGroupsImpl extends BaseResource implements ResourceGroups {
+
     private final WebTarget adminResourceGroups;
 
     public ResourceGroupsImpl(WebTarget web, Authentication auth, long requestTimeoutMs) {
@@ -39,55 +39,51 @@ public class ResourceGroupsImpl extends BaseResource implements ResourceGroups {
 
     @Override
     public List<String> getResourceGroups() throws PulsarAdminException {
-        return sync(() -> getResourceGroupsAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getResourceGroupsAsync() {
-        return asyncGetRequest(this.adminResourceGroups, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceGroup getResourceGroup(String resourcegroup) throws PulsarAdminException {
-        return sync(() -> getResourceGroupAsync(resourcegroup));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ResourceGroup> getResourceGroupAsync(String name) {
-        WebTarget path = adminResourceGroups.path(name);
-        return asyncGetRequest(path, new FutureCallback<ResourceGroup>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createResourceGroup(String name, ResourceGroup resourcegroup) throws PulsarAdminException {
-        sync(() -> createResourceGroupAsync(name, resourcegroup));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createResourceGroupAsync(String name, ResourceGroup resourcegroup) {
-        WebTarget path = adminResourceGroups.path(name);
-        return asyncPutRequest(path, Entity.entity(resourcegroup, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateResourceGroup(String name, ResourceGroup resourcegroup) throws PulsarAdminException {
-        sync(() -> updateResourceGroupAsync(name, resourcegroup));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateResourceGroupAsync(String name, ResourceGroup resourcegroup) {
-        WebTarget path = adminResourceGroups.path(name);
-        return asyncPutRequest(path, Entity.entity(resourcegroup, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteResourceGroup(String name) throws PulsarAdminException {
-        sync(() -> deleteResourceGroupAsync(name));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteResourceGroupAsync(String name) {
-        WebTarget path = adminResourceGroups.path(name);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

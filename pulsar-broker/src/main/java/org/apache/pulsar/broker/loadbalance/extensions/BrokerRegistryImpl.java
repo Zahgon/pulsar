@@ -70,11 +70,8 @@ public class BrokerRegistryImpl implements BrokerRegistry {
     private final List<BiConsumer<String, NotificationType>> listeners;
 
     protected enum State {
-        Init,
-        Started,
-        Registered,
-        Unregistering,
-        Closed
+
+        Init, Started, Registered, Unregistering, Closed
     }
 
     @VisibleForTesting
@@ -88,19 +85,7 @@ public class BrokerRegistryImpl implements BrokerRegistry {
         this.scheduler = pulsar.getLoadManagerExecutor();
         this.listeners = new ArrayList<>();
         this.brokerIdKeyPath = keyPath(pulsar.getBrokerId());
-        this.brokerLookupData = new BrokerLookupData(
-                pulsar.getWebServiceAddress(),
-                pulsar.getWebServiceAddressTls(),
-                pulsar.getBrokerServiceUrl(),
-                pulsar.getBrokerServiceUrlTls(),
-                pulsar.getAdvertisedListeners(),
-                pulsar.getProtocolDataToAdvertise(),
-                pulsar.getConfiguration().isEnablePersistentTopics(),
-                pulsar.getConfiguration().isEnableNonPersistentTopics(),
-                conf.getLoadManagerClassName(),
-                System.currentTimeMillis(),
-                pulsar.getBrokerVersion(),
-                pulsar.getConfig().lookupProperties());
+        this.brokerLookupData = new BrokerLookupData(pulsar.getWebServiceAddress(), pulsar.getWebServiceAddressTls(), pulsar.getBrokerServiceUrl(), pulsar.getBrokerServiceUrlTls(), pulsar.getAdvertisedListeners(), pulsar.getProtocolDataToAdvertise(), pulsar.getConfiguration().isEnablePersistentTopics(), pulsar.getConfiguration().isEnableNonPersistentTopics(), conf.getLoadManagerClassName(), System.currentTimeMillis(), pulsar.getBrokerVersion(), pulsar.getConfig().lookupProperties());
     }
 
     public BrokerRegistryImpl(PulsarService pulsar) {
@@ -109,48 +94,22 @@ public class BrokerRegistryImpl implements BrokerRegistry {
 
     @Override
     public synchronized void start() throws PulsarServerException {
-        if (!this.state.compareAndSet(State.Init, State.Started)) {
-            throw new PulsarServerException("Cannot start the broker registry in state " + state.get());
-        }
-        pulsar.getLocalMetadataStore().registerListener(this::handleMetadataStoreNotification);
-        pulsar.getLocalMetadataStore().registerSessionListener(this::handleMetadataSessionEvent);
-        try {
-            this.registerAsync().get(conf.getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS);
-        } catch (ExecutionException | InterruptedException | TimeoutException e) {
-            throw PulsarServerException.from(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isStarted() {
-        final var state = this.state.get();
-        return state == State.Started || state == State.Registered;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isRegistered() {
-        final var state = this.state.get();
-        return state == State.Registered;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> registerAsync() {
-        final var state = this.state.get();
-        if (state != State.Started && state != State.Registered) {
-            log.info("[{}] Skip registering self because the state is {}", getBrokerId(), state);
-            return CompletableFuture.completedFuture(null);
-        }
-        log.info("[{}] Started registering self to {} (state: {})", getBrokerId(), brokerIdKeyPath, state);
-        return brokerLookupDataMetadataCache.put(brokerIdKeyPath, brokerLookupData, EnumSet.of(CreateOption.Ephemeral))
-                .orTimeout(pulsar.getConfiguration().getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS)
-                .whenComplete((__, ex) -> {
-                    if (ex == null) {
-                        this.state.set(State.Registered);
-                        log.info("[{}] Finished registering self", getBrokerId());
-                    } else {
-                        log.error("[{}] Failed registering self", getBrokerId(), ex);
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void doRegisterAsyncWithRetries(int retry, CompletableFuture<Void> future) {
@@ -173,79 +132,37 @@ public class BrokerRegistryImpl implements BrokerRegistry {
 
     @Override
     public synchronized void unregister() throws MetadataStoreException {
-        if (state.compareAndSet(State.Registered, State.Unregistering)) {
-            try {
-                brokerLookupDataMetadataCache.delete(brokerIdKeyPath)
-                        .get(conf.getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS);
-            } catch (ExecutionException e) {
-                if (e.getCause() instanceof MetadataStoreException.NotFoundException) {
-                    log.warn("{} has already been unregistered", brokerIdKeyPath);
-                } else {
-                    throw MetadataStoreException.unwrap(e);
-                }
-            } catch (InterruptedException | TimeoutException e) {
-                throw MetadataStoreException.unwrap(e);
-            } finally {
-                state.set(State.Started);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getBrokerId() {
-        return pulsar.getBrokerId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getAvailableBrokersAsync() {
-        this.checkState();
-        return brokerLookupDataMetadataCache.getChildren(LOADBALANCE_BROKERS_ROOT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Optional<BrokerLookupData>> lookupAsync(String broker) {
-        this.checkState();
-        return brokerLookupDataMetadataCache.get(keyPath(broker));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, BrokerLookupData>> getAvailableBrokerLookupDataAsync() {
-        this.checkState();
-        return this.getAvailableBrokersAsync().thenCompose(availableBrokers -> {
-            Map<String, BrokerLookupData> map = new ConcurrentHashMap<>();
-            List<CompletableFuture<Void>> futures = new ArrayList<>();
-            for (String brokerId : availableBrokers) {
-                futures.add(this.lookupAsync(brokerId).thenAccept(lookupDataOpt -> {
-                    if (lookupDataOpt.isPresent()) {
-                        map.put(brokerId, lookupDataOpt.get());
-                    } else {
-                        log.warn("Got an empty lookup data, brokerId: {}", brokerId);
-                    }
-                }));
-            }
-            return FutureUtil.waitForAll(futures).thenApply(__ -> map);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void addListener(BiConsumer<String, NotificationType> listener) {
-        this.checkState();
-        this.listeners.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() throws PulsarServerException {
-        if (this.state.get() == State.Closed) {
-            return;
-        }
-        try {
-            this.listeners.clear();
-            this.unregister();
-        } catch (Exception ex) {
-            log.error("Unexpected error when unregistering the broker registry", ex);
-        } finally {
-            this.state.set(State.Closed);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleMetadataStoreNotification(Notification t) {
@@ -259,7 +176,6 @@ public class BrokerRegistryImpl implements BrokerRegistry {
             // The registered node is an ephemeral node that could be deleted when the metadata store client's session
             // is expired. In this case, we should register again.
             final var brokerId = t.getPath().substring(LOADBALANCE_BROKERS_ROOT.length() + 1);
-
             CompletableFuture<Void> register;
             if (t.getType() == NotificationType.Deleted && getBrokerId().equals(brokerId)) {
                 this.state.set(State.Started);
@@ -278,7 +194,6 @@ public class BrokerRegistryImpl implements BrokerRegistry {
                     }
                 });
             });
-
         } catch (RejectedExecutionException e) {
             // Executor is shutting down
         }
@@ -298,13 +213,12 @@ public class BrokerRegistryImpl implements BrokerRegistry {
 
     @VisibleForTesting
     protected static boolean isVerifiedNotification(Notification t) {
-       return t.getPath().startsWith(LOADBALANCE_BROKERS_ROOT + "/")
-               && t.getPath().length() > LOADBALANCE_BROKERS_ROOT.length() + 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected static String keyPath(String brokerId) {
-        return String.format("%s/%s", LOADBALANCE_BROKERS_ROOT, brokerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkState() throws IllegalStateException {

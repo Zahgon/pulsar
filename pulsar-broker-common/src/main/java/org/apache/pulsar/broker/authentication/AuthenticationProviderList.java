@@ -43,12 +43,11 @@ public class AuthenticationProviderList implements AuthenticationProvider {
     private interface AuthProcessor<T, W> {
 
         T apply(W process) throws Exception;
-
     }
 
     private enum ErrorCode {
-        UNKNOWN,
-        AUTH_REQUIRED,
+
+        UNKNOWN, AUTH_REQUIRED
     }
 
     private static AuthenticationException newAuthenticationException(String message, Exception e) {
@@ -59,9 +58,7 @@ public class AuthenticationProviderList implements AuthenticationProvider {
         return authenticationException;
     }
 
-    private static <T, W> T applyAuthProcessor(List<W> processors, AuthenticationMetrics metrics,
-                                               AuthProcessor<T, W> authFunc)
-        throws AuthenticationException {
+    private static <T, W> T applyAuthProcessor(List<W> processors, AuthenticationMetrics metrics, AuthProcessor<T, W> authFunc) throws AuthenticationException {
         Exception authenticationException = null;
         String errorCode = ErrorCode.UNKNOWN.name();
         for (W ap : processors) {
@@ -77,14 +74,11 @@ public class AuthenticationProviderList implements AuthenticationProvider {
                 }
             }
         }
-
         if (null == authenticationException) {
-            metrics.recordFailure(AuthenticationProviderList.class.getSimpleName(),
-                    "authentication-provider-list", ErrorCode.AUTH_REQUIRED);
+            metrics.recordFailure(AuthenticationProviderList.class.getSimpleName(), "authentication-provider-list", ErrorCode.AUTH_REQUIRED);
             throw new AuthenticationException("Authentication required");
         } else {
-            metrics.recordFailure(AuthenticationProviderList.class.getSimpleName(),
-                    "authentication-provider-list", errorCode);
+            metrics.recordFailure(AuthenticationProviderList.class.getSimpleName(), "authentication-provider-list", errorCode);
             throw newAuthenticationException("Authentication failed", authenticationException);
         }
     }
@@ -92,7 +86,9 @@ public class AuthenticationProviderList implements AuthenticationProvider {
     private static class AuthenticationListState implements AuthenticationState {
 
         private final List<AuthenticationState> states;
+
         private volatile AuthenticationState authState;
+
         private final AuthenticationMetrics metrics;
 
         AuthenticationListState(List<AuthenticationState> states, AuthenticationMetrics metrics) {
@@ -114,41 +110,20 @@ public class AuthenticationProviderList implements AuthenticationProvider {
 
         @Override
         public String getAuthRole() throws AuthenticationException {
-            return getAuthState().getAuthRole();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<AuthData> authenticateAsync(AuthData authData) {
-            // First, attempt to authenticate with the current auth state
-            CompletableFuture<AuthData> authChallengeFuture = new CompletableFuture<>();
-            authState
-                    .authenticateAsync(authData)
-                    .whenComplete((authChallenge, ex) -> {
-                        if (ex == null) {
-                            // Current authState is still correct. Just need to return the authChallenge.
-                            authChallengeFuture.complete(authChallenge);
-                        } else {
-                            if (log.isDebugEnabled()) {
-                                log.debug("Authentication failed for auth provider " + authState.getClass() + ": ", ex);
-                            }
-                            authenticateRemainingAuthStates(authChallengeFuture, authData, ex,
-                                    states.isEmpty() ? -1 : 0);
-                        }
-                    });
-            return authChallengeFuture;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        private void authenticateRemainingAuthStates(CompletableFuture<AuthData> authChallengeFuture,
-                                                     AuthData clientAuthData,
-                                                     Throwable previousException,
-                                                     int index) {
+        private void authenticateRemainingAuthStates(CompletableFuture<AuthData> authChallengeFuture, AuthData clientAuthData, Throwable previousException, int index) {
             if (index < 0 || index >= states.size()) {
                 if (previousException == null) {
                     previousException = new AuthenticationException("Authentication required");
                 }
-                metrics.recordFailure(AuthenticationProviderList.class.getSimpleName(),
-                        "authentication-provider-list",
-                        ErrorCode.AUTH_REQUIRED);
+                metrics.recordFailure(AuthenticationProviderList.class.getSimpleName(), "authentication-provider-list", ErrorCode.AUTH_REQUIRED);
                 authChallengeFuture.completeExceptionally(previousException);
                 return;
             }
@@ -157,63 +132,49 @@ public class AuthenticationProviderList implements AuthenticationProvider {
                 // Skip the current auth state
                 authenticateRemainingAuthStates(authChallengeFuture, clientAuthData, null, index + 1);
             } else {
-                state.authenticateAsync(clientAuthData)
-                        .whenComplete((authChallenge, ex) -> {
-                            if (ex == null) {
-                                // Found the correct auth state
-                                authState = state;
-                                authChallengeFuture.complete(authChallenge);
-                            } else {
-                                if (log.isDebugEnabled()) {
-                                    log.debug("Authentication failed for auth provider "
-                                            + authState.getClass() + ": ", ex);
-                                }
-                                authenticateRemainingAuthStates(authChallengeFuture, clientAuthData, ex, index + 1);
-                            }
-                        });
+                state.authenticateAsync(clientAuthData).whenComplete((authChallenge, ex) -> {
+                    if (ex == null) {
+                        // Found the correct auth state
+                        authState = state;
+                        authChallengeFuture.complete(authChallenge);
+                    } else {
+                        if (log.isDebugEnabled()) {
+                            log.debug("Authentication failed for auth provider " + authState.getClass() + ": ", ex);
+                        }
+                        authenticateRemainingAuthStates(authChallengeFuture, clientAuthData, ex, index + 1);
+                    }
+                });
             }
         }
 
         @Override
         public AuthData authenticate(AuthData authData) throws AuthenticationException {
-            return applyAuthProcessor(
-                states,
-                metrics,
-                as -> {
-                    AuthData ad = as.authenticate(authData);
-                    AuthenticationListState.this.authState = as;
-                    return ad;
-                }
-            );
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public AuthenticationDataSource getAuthDataSource() {
-            return authState.getAuthDataSource();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isComplete() {
-            return authState.isComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long getStateId() {
-            if (null != authState) {
-                return authState.getStateId();
-            } else {
-                return states.get(0).getStateId();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isExpired() {
-            return authState.isExpired();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public AuthData refreshAuthentication() throws AuthenticationException {
-            return getAuthState().refreshAuthentication();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -224,144 +185,78 @@ public class AuthenticationProviderList implements AuthenticationProvider {
     }
 
     public List<AuthenticationProvider> getProviders() {
-        return providers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(ServiceConfiguration config) throws IOException {
-        initialize(Context.builder().config(config).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(Context context) throws IOException {
-        authenticationMetrics = new AuthenticationMetrics(context.getOpenTelemetry(),
-                getClass().getSimpleName(), getAuthMethodName());
-        for (AuthenticationProvider ap : providers) {
-            ap.initialize(context);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAuthMethodName() {
-        return providers.get(0).getAuthMethodName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementFailureMetric(Enum<?> errorCode) {
-        authenticationMetrics.recordFailure(errorCode);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> authenticateAsync(AuthenticationDataSource authData) {
-        CompletableFuture<String> roleFuture = new CompletableFuture<>();
-        authenticateRemainingAuthProviders(roleFuture, authData, null, providers.isEmpty() ? -1 : 0);
-        return roleFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void authenticateRemainingAuthProviders(CompletableFuture<String> roleFuture,
-                                                    AuthenticationDataSource authData,
-                                                    Throwable previousException,
-                                                    int index) {
+    private void authenticateRemainingAuthProviders(CompletableFuture<String> roleFuture, AuthenticationDataSource authData, Throwable previousException, int index) {
         if (index < 0 || index >= providers.size()) {
             if (previousException == null) {
                 previousException = new AuthenticationException("Authentication required");
             }
-            authenticationMetrics.recordFailure(AuthenticationProvider.class.getSimpleName(),
-                    "authentication-provider-list", ErrorCode.AUTH_REQUIRED);
+            authenticationMetrics.recordFailure(AuthenticationProvider.class.getSimpleName(), "authentication-provider-list", ErrorCode.AUTH_REQUIRED);
             roleFuture.completeExceptionally(previousException);
             return;
         }
         AuthenticationProvider provider = providers.get(index);
-        provider.authenticateAsync(authData)
-                .whenComplete((role, ex) -> {
-                    if (ex == null) {
-                        roleFuture.complete(role);
-                    } else {
-                        if (log.isDebugEnabled()) {
-                            log.debug("Authentication failed for auth provider " + provider.getClass() + ": ", ex);
-                        }
-                        authenticateRemainingAuthProviders(roleFuture, authData, ex, index + 1);
-                    }
-                });
-        }
-
-    @Override
-    public String authenticate(AuthenticationDataSource authData) throws AuthenticationException {
-        return applyAuthProcessor(
-            providers,
-            authenticationMetrics,
-            provider -> provider.authenticate(authData)
-        );
+        provider.authenticateAsync(authData).whenComplete((role, ex) -> {
+            if (ex == null) {
+                roleFuture.complete(role);
+            } else {
+                if (log.isDebugEnabled()) {
+                    log.debug("Authentication failed for auth provider " + provider.getClass() + ": ", ex);
+                }
+                authenticateRemainingAuthProviders(roleFuture, authData, ex, index + 1);
+            }
+        });
     }
 
     @Override
-    public AuthenticationState newAuthState(AuthData authData, SocketAddress remoteAddress, SSLSession sslSession)
-        throws AuthenticationException {
-        final List<AuthenticationState> states = new ArrayList<>(providers.size());
+    public String authenticate(AuthenticationDataSource authData) throws AuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        Exception authenticationException = null;
-        for (AuthenticationProvider provider : providers) {
-            try {
-                AuthenticationState state = provider.newAuthState(authData, remoteAddress, sslSession);
-                states.add(state);
-            } catch (Exception ae) {
-                if (log.isDebugEnabled()) {
-                    log.debug("Authentication failed for auth provider " + provider.getClass() + ": ", ae);
-                }
-                // Store the exception so we can throw it later instead of a generic one
-                authenticationException = ae;
-            }
-        }
-        if (states.isEmpty()) {
-            log.debug("Failed to initialize a new auth state from {}", remoteAddress, authenticationException);
-            throw newAuthenticationException("Failed to initialize a new auth state from " + remoteAddress,
-                    authenticationException);
-        } else {
-            return new AuthenticationListState(states, authenticationMetrics);
-        }
+    @Override
+    public AuthenticationState newAuthState(AuthData authData, SocketAddress remoteAddress, SSLSession sslSession) throws AuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationState newHttpAuthState(HttpServletRequest request) throws AuthenticationException {
-        final List<AuthenticationState> states = new ArrayList<>(providers.size());
-
-        Exception authenticationException = null;
-        for (AuthenticationProvider provider : providers) {
-            try {
-                AuthenticationState state = provider.newHttpAuthState(request);
-                states.add(state);
-            } catch (Exception ae) {
-                if (log.isDebugEnabled()) {
-                    log.debug("Authentication failed for auth provider " + provider.getClass() + ": ", ae);
-                }
-                // Store the exception so we can throw it later instead of a generic one
-                authenticationException = ae;
-            }
-        }
-        if (states.isEmpty()) {
-            log.debug("Failed to initialize a new http auth state from {}",
-                    request.getRemoteHost(), authenticationException);
-            throw newAuthenticationException(
-                    "Failed to initialize a new http auth state from " + request.getRemoteHost(),
-                    authenticationException);
-        } else {
-            return new AuthenticationListState(states, authenticationMetrics);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean authenticateHttpRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        return applyAuthProcessor(
-            providers,
-            authenticationMetrics,
-            provider -> provider.authenticateHttpRequest(request, response)
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        for (AuthenticationProvider provider : providers) {
-            provider.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -37,16 +37,21 @@ public class SaslRoleToken implements Principal {
     public static final SaslRoleToken ANONYMOUS = new SaslRoleToken();
 
     private static final String ATTR_SEPARATOR = "&";
+
     private static final String USER_ROLE = "u";
+
     private static final String EXPIRES = "e";
+
     private static final String SESSION = "i";
 
-    private static final Set<String> ATTRIBUTES =
-        new HashSet<String>(Arrays.asList(USER_ROLE,  EXPIRES,  SESSION));
+    private static final Set<String> ATTRIBUTES = new HashSet<String>(Arrays.asList(USER_ROLE, EXPIRES, SESSION));
 
     private String userRole;
+
     private String session;
+
     private long expires;
+
     private String token;
 
     private SaslRoleToken() {
@@ -95,16 +100,8 @@ public class SaslRoleToken implements Principal {
         }
     }
 
-    /**
-     * Sets the expiration of the token.
-     *
-     * @param expires expiration time of the token in milliseconds since the epoch.
-     */
     public void setExpires(long expires) {
-        if (this != SaslRoleToken.ANONYMOUS) {
-            this.expires = expires;
-            generateToken();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -118,83 +115,34 @@ public class SaslRoleToken implements Principal {
         token = sb.toString();
     }
 
-    /**
-     * Returns the user name.
-     *
-     * @return the user name.
-     */
     public String getUserRole() {
-        return userRole;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the principal name (this method name comes from the JDK {@link Principal} interface).
-     *
-     * @return the principal name.
-     */
     @Override
     public String getName() {
-        return userRole;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the authentication mechanism of the token.
-     *
-     * @return the authentication mechanism of the token.
-     */
     public String getSession() {
-        return session;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the expiration time of the token.
-     *
-     * @return the expiration time of the token, in milliseconds since Epoc.
-     */
     public long getExpires() {
-        return expires;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns if the token has expired.
-     *
-     * @return if the token has expired.
-     */
     public boolean isExpired() {
-        return getExpires() != -1 && System.currentTimeMillis() > getExpires();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the string representation of the token.
-     * <p/>
-     * This string representation is parseable by the {@link #parse} method.
-     *
-     * @return the string representation of the token.
-     */
     @Override
     public String toString() {
-        return token;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Parses a string into an authentication token.
-     *
-     * @param tokenStr string representation of a token.
-     *
-     * @return the parsed authentication token.
-     *
-     * @throws AuthenticationException thrown if the string representation could not be parsed into
-     * an authentication token.
-     */
     public static SaslRoleToken parse(String tokenStr) throws AuthenticationException {
-        Map<String, String> map = split(tokenStr);
-        if (!map.keySet().equals(ATTRIBUTES)) {
-            throw new AuthenticationException("Invalid token string, missing attributes");
-        }
-        long expires = Long.parseLong(map.get(EXPIRES));
-        SaslRoleToken token = new SaslRoleToken(map.get(USER_ROLE), map.get(SESSION));
-        token.setExpires(expires);
-        return token;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -222,5 +170,4 @@ public class SaslRoleToken implements Principal {
         }
         return map;
     }
-
 }

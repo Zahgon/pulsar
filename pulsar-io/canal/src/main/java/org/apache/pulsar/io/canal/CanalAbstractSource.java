@@ -35,7 +35,6 @@ import org.apache.pulsar.io.core.PushSource;
 import org.apache.pulsar.io.core.SourceContext;
 import org.slf4j.MDC;
 
-
 /**
  * A Simple abstract class for mysql binlog sync to pulsar.
  */
@@ -52,91 +51,24 @@ public abstract class CanalAbstractSource<V> extends PushSource<V> {
 
     private static final String DESTINATION = "destination";
 
-    protected final Thread.UncaughtExceptionHandler handler =
-            (t, e) -> log.error("[{}] parse events has an error", t.getName(), e);
+    protected final Thread.UncaughtExceptionHandler handler = (t, e) -> log.error("[{}] parse events has an error", t.getName(), e);
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        canalSourceConfig = CanalSourceConfig.load(config, sourceContext);
-        if (canalSourceConfig.getCluster()) {
-            connector = CanalConnectors.newClusterConnector(canalSourceConfig.getZkServers(),
-                    canalSourceConfig.getDestination(), canalSourceConfig.getUsername(),
-                    canalSourceConfig.getPassword());
-            log.info("Start canal connect in cluster mode, canal cluster info {}", canalSourceConfig.getZkServers());
-        } else {
-            connector = CanalConnectors.newSingleConnector(
-                    new InetSocketAddress(canalSourceConfig.getSingleHostname(), canalSourceConfig.getSinglePort()),
-                    canalSourceConfig.getDestination(), canalSourceConfig.getUsername(),
-                    canalSourceConfig.getPassword());
-            log.info("Start canal connect in standalone mode, canal server info {}:{}",
-                    canalSourceConfig.getSingleHostname(), canalSourceConfig.getSinglePort());
-        }
-        log.info("canal source destination {}", canalSourceConfig.getDestination());
-        this.start();
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void start() {
-        Objects.requireNonNull(connector, "connector is null");
-        thread = new Thread(this::process);
-        thread.setName("canal source thread");
-        thread.setUncaughtExceptionHandler(handler);
-        running = true;
-        thread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws InterruptedException {
-        log.info("close canal source");
-        if (!running) {
-            return;
-        }
-        running = false;
-        if (thread != null) {
-            thread.interrupt();
-            thread.join();
-        }
-        if (connector != null) {
-            connector.disconnect();
-        }
-
-        MDC.remove(DESTINATION);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void process() {
-        while (running) {
-            try {
-                MDC.put(DESTINATION, canalSourceConfig.getDestination());
-                connector.connect();
-                log.info("start canal process");
-                connector.subscribe();
-                while (running) {
-                    Message message = connector.getWithoutAck(canalSourceConfig.getBatchSize());
-                    message.setRaw(false);
-                    List<FlatMessage> flatMessages = MessageUtils.messageConverter(message);
-                    long batchId = getMessageId(message);
-                    int size = message.getEntries().size();
-                    if (batchId == -1 || size == 0) {
-                        try {
-                            Thread.sleep(1000);
-                        } catch (InterruptedException e) {
-                        }
-                    } else {
-                        if (flatMessages != null) {
-                            CanalRecord<V> canalRecord = new CanalRecord<>(connector);
-                            canalRecord.setId(batchId);
-                            canalRecord.setRecord(extractValue(flatMessages));
-                            consume(canalRecord);
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                log.error("process error!", e);
-            } finally {
-                connector.disconnect();
-                MDC.remove(DESTINATION);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public abstract Long getMessageId(Message message);
@@ -148,7 +80,9 @@ public abstract class CanalAbstractSource<V> extends PushSource<V> {
     private static class CanalRecord<V> implements Record<V> {
 
         private V record;
+
         private Long id;
+
         private CanalConnector connector;
 
         public CanalRecord(CanalConnector connector) {
@@ -157,24 +91,22 @@ public abstract class CanalAbstractSource<V> extends PushSource<V> {
 
         @Override
         public Optional<String> getKey() {
-            return Optional.of(Long.toString(id));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public V getValue() {
-            return record;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Optional<Long> getRecordSequence() {
-            return Optional.of(id);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void ack() {
-            log.info("CanalRecord ack id is {}", this.id);
-            connector.ack(this.id);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

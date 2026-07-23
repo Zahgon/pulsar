@@ -52,9 +52,6 @@ public class PartitionedTopicStatsImpl extends TopicStatsImpl implements Partiti
 
     @Override
     public void reset() {
-        super.reset();
-        partitions.clear();
-        metadata.partitions = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

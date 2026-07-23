@@ -27,6 +27,7 @@ import org.apache.bookkeeper.stats.Gauge;
 public class SimpleGauge<T extends Number> {
 
     private final Map<String, String> labels;
+
     private final Gauge<T> gauge;
 
     public SimpleGauge(final Gauge<T> gauge, Map<String, String> labels) {
@@ -35,10 +36,10 @@ public class SimpleGauge<T extends Number> {
     }
 
     Number getSample() {
-        return gauge.getSample();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> getLabels() {
-        return labels;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -33,8 +33,11 @@ public class BlobStoreLocation implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final String providerName;
+
     private final String region;
+
     private final String bucket;
+
     private final String endpoint;
 
     public BlobStoreLocation(Map<String, String> metadata) {
@@ -45,18 +48,18 @@ public class BlobStoreLocation implements Serializable {
     }
 
     public String getProvider(Map<String, String> offloadDriverMetadata) {
-        return offloadDriverMetadata.get(TieredStorageConfiguration.BLOB_STORE_PROVIDER_KEY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getRegion(Map<String, String> offloadDriverMetadata) {
-        return offloadDriverMetadata.getOrDefault(TieredStorageConfiguration.METADATA_FIELD_REGION, "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBucket(Map<String, String> offloadDriverMetadata) {
-        return offloadDriverMetadata.get(TieredStorageConfiguration.METADATA_FIELD_BUCKET);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getEndpoint(Map<String, String> offloadDriverMetadata) {
-        return offloadDriverMetadata.getOrDefault(TieredStorageConfiguration.METADATA_FIELD_ENDPOINT, "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

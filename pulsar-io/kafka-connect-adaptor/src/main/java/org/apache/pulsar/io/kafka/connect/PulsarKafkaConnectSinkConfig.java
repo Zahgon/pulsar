@@ -34,84 +34,47 @@ public class PulsarKafkaConnectSinkConfig implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @FieldDoc(
-            defaultValue = "16384",
-            help = "Size of messages in bytes the sink will attempt to batch messages together before flush.")
+    @FieldDoc(defaultValue = "16384", help = "Size of messages in bytes the sink will attempt to batch messages together before flush.")
     private int batchSize = 16384;
 
-    @FieldDoc(
-            defaultValue = "2147483647L",
-            help = "Time interval in milliseconds the sink will attempt to batch messages together before flush.")
+    @FieldDoc(defaultValue = "2147483647L", help = "Time interval in milliseconds the sink will attempt to batch messages together before flush.")
     private long lingerTimeMs = 2147483647L;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "",
-            help = "The Kafka topic name that passed to kafka sink.")
+    @FieldDoc(required = true, defaultValue = "", help = "The Kafka topic name that passed to kafka sink.")
     private String topic;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "",
-            help = "A kafka-connector sink class to use.")
+    @FieldDoc(required = true, defaultValue = "", help = "A kafka-connector sink class to use.")
     private String kafkaConnectorSinkClass;
 
-    @FieldDoc(
-            defaultValue = "",
-            help = "Config properties to pass to the kafka connector.")
+    @FieldDoc(defaultValue = "", help = "Config properties to pass to the kafka connector.")
     private Map<String, String> kafkaConnectorConfigProperties;
 
-    @FieldDoc(
-            required = true,
-            defaultValue = "",
-            help = "Pulsar topic to store offsets at.")
+    @FieldDoc(required = true, defaultValue = "", help = "Pulsar topic to store offsets at.")
     private String offsetStorageTopic;
 
-    @FieldDoc(
-            defaultValue = "true",
-            help = "In case of Record<KeyValue<>> data use key from KeyValue<> instead of one from Record.")
+    @FieldDoc(defaultValue = "true", help = "In case of Record<KeyValue<>> data use key from KeyValue<> instead of one from Record.")
     private boolean unwrapKeyValueIfAvailable = true;
 
-    @FieldDoc(
-            defaultValue = "true",
-            help = "Allows use of message index instead of message sequenceId as offset, if available.\n"
-                    + "Requires AppendIndexMetadataInterceptor and "
-                    + "exposingBrokerEntryMetadataToClientEnabled=true on brokers.")
+    @FieldDoc(defaultValue = "true", help = "Allows use of message index instead of message sequenceId as offset, if available.\n" + "Requires AppendIndexMetadataInterceptor and " + "exposingBrokerEntryMetadataToClientEnabled=true on brokers.")
     private boolean useIndexAsOffset = true;
 
-    @FieldDoc(
-            defaultValue = "12",
-            help = "Number of bits (0 to 20) to use for index of message in the batch for translation into an offset.\n"
-                    + "0 to disable this behavior (Messages from the same batch will have the same "
-                    + "offset which can affect some connectors.)")
+    @FieldDoc(defaultValue = "12", help = "Number of bits (0 to 20) to use for index of message in the batch for translation into an offset.\n" + "0 to disable this behavior (Messages from the same batch will have the same " + "offset which can affect some connectors.)")
     private int maxBatchBitsForOffset = 12;
 
-    @FieldDoc(
-            defaultValue = "false",
-            help = "Some connectors cannot handle pulsar topic names like persistent://a/b/topic"
-                    + " and do not sanitize the topic name themselves. \n"
-                    + "If enabled, all non alpha-digital characters in topic name will be replaced with underscores. \n"
-                    + "In some cases it may result in topic name collisions (topic_a and topic.a will become the same)")
+    @FieldDoc(defaultValue = "false", help = "Some connectors cannot handle pulsar topic names like persistent://a/b/topic" + " and do not sanitize the topic name themselves. \n" + "If enabled, all non alpha-digital characters in topic name will be replaced with underscores. \n" + "In some cases it may result in topic name collisions (topic_a and topic.a will become the same)")
     private boolean sanitizeTopicName = false;
 
-    @FieldDoc(
-            defaultValue = "false",
-            help = "Supply kafka record with topic name without -partition- suffix for partitioned topics.")
+    @FieldDoc(defaultValue = "false", help = "Supply kafka record with topic name without -partition- suffix for partitioned topics.")
     private boolean collapsePartitionedTopics = false;
 
-    @FieldDoc(
-            defaultValue = "false",
-            help = "Pulsar schema does not contain information whether the Schema is optional, Kafka's does. \n"
-                    + "This provides a way to force all primitive schemas to be optional for Kafka. \n")
+    @FieldDoc(defaultValue = "false", help = "Pulsar schema does not contain information whether the Schema is optional, Kafka's does. \n" + "This provides a way to force all primitive schemas to be optional for Kafka. \n")
     private boolean useOptionalPrimitives = false;
 
     public static PulsarKafkaConnectSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), PulsarKafkaConnectSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PulsarKafkaConnectSinkConfig load(Map<String, Object> map) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.readValue(mapper.writeValueAsString(map), PulsarKafkaConnectSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

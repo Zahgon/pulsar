@@ -24,9 +24,10 @@ import org.jspecify.annotations.NonNull;
 
 @SuppressWarnings("unused")
 public class BookkeeperSchemaStorageFactory implements SchemaStorageFactory {
+
     @Override
     @NonNull
     public SchemaStorage create(PulsarService pulsar) {
-        return new BookkeeperSchemaStorage(pulsar);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

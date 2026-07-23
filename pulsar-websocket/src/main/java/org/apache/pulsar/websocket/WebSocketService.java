@@ -58,26 +58,34 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Socket proxy server which initializes other dependent services and starts server by opening web-socket end-point url.
- *
  */
 public class WebSocketService implements Closeable {
 
     AuthenticationService authenticationService;
+
     AuthorizationService authorizationService;
+
     PulsarClient pulsarClient;
 
     private final ScheduledExecutorService executor;
+
     private PulsarResources pulsarResources;
+
     private MetadataStoreExtended configMetadataStore;
+
     private ServiceConfiguration config;
 
     @Getter
     private Optional<CryptoKeyReader> cryptoKeyReader = Optional.empty();
 
     private ClusterData localCluster;
+
     private final Map<String, Set<ProducerHandler>> topicProducerMap = new ConcurrentHashMap<>();
+
     private final Map<String, Set<ConsumerHandler>> topicConsumerMap = new ConcurrentHashMap<>();
+
     private final Map<String, Set<ReaderHandler>> topicReaderMap = new ConcurrentHashMap<>();
+
     private final ProxyStats proxyStats;
 
     public WebSocketService(WebSocketProxyConfiguration config) {
@@ -86,131 +94,60 @@ public class WebSocketService implements Closeable {
 
     public WebSocketService(ClusterData localCluster, ServiceConfiguration config) {
         this.config = config;
-        this.executor = Executors
-                .newScheduledThreadPool(config.getWebSocketNumServiceThreads(),
-                        new DefaultThreadFactory("pulsar-websocket"));
+        this.executor = Executors.newScheduledThreadPool(config.getWebSocketNumServiceThreads(), new DefaultThreadFactory("pulsar-websocket"));
         this.localCluster = localCluster;
         this.proxyStats = new ProxyStats(this);
     }
 
     public void start() throws PulsarServerException, PulsarClientException, MalformedURLException, ServletException {
-
-        if (isNotBlank(config.getConfigurationMetadataStoreUrl())) {
-            try {
-                configMetadataStore = createConfigMetadataStore(config.getConfigurationMetadataStoreUrl(),
-                        (int) config.getMetadataStoreSessionTimeoutMillis(),
-                        config.isMetadataStoreAllowReadOnlyOperations());
-            } catch (MetadataStoreException e) {
-                throw new PulsarServerException(e);
-            }
-            pulsarResources = new PulsarResources(null, configMetadataStore);
-        }
-
-        // start authorizationService
-        if (config.isAuthorizationEnabled()) {
-            if (pulsarResources == null) {
-                throw new PulsarServerException(
-                        "Failed to initialize authorization manager due to empty ConfigurationStoreServers");
-            }
-            authorizationService = new AuthorizationService(this.config, pulsarResources);
-        }
-        // start authentication service
-        authenticationService = new AuthenticationService(this.config);
-        // initialize crypto key reader
-        String cryptoFactoryClassName = (String) config.getProperties().get("cryptoKeyReaderFactoryClassName");
-        if (StringUtils.isNotBlank(cryptoFactoryClassName)) {
-            try {
-                CryptoKeyReaderFactory factoryInstance = (CryptoKeyReaderFactory) Class.forName(cryptoFactoryClassName)
-                        .getDeclaredConstructor().newInstance();
-                cryptoKeyReader = Optional.ofNullable(factoryInstance.create());
-            } catch (Exception e) {
-                log.info("Failed to initialize crypto-key reader", e);
-                throw new PulsarServerException(e);
-            }
-        }
-
-        log.info("Pulsar WebSocket Service started");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public MetadataStoreExtended createConfigMetadataStore(String serverUrls, int sessionTimeoutMs, boolean
-            isAllowReadOnlyOperations)
-            throws MetadataStoreException {
-        return PulsarResources.createConfigMetadataStore(serverUrls, sessionTimeoutMs, isAllowReadOnlyOperations);
+    public MetadataStoreExtended createConfigMetadataStore(String serverUrls, int sessionTimeoutMs, boolean isAllowReadOnlyOperations) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        if (pulsarClient != null) {
-            pulsarClient.close();
-        }
-
-        if (authenticationService != null) {
-            authenticationService.close();
-        }
-
-        if (configMetadataStore != null) {
-            try {
-                configMetadataStore.close();
-            } catch (Exception e) {
-                throw new IOException(e);
-            }
-        }
-
-        executor.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AuthenticationService getAuthenticationService() {
-        return authenticationService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AuthorizationService getAuthorizationService() {
-        return authorizationService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized PulsarClient getPulsarClient() throws IOException {
-        // Do lazy initialization of client
-        if (pulsarClient == null) {
-            if (localCluster == null) {
-                // If not explicitly set, read clusters data from ZK
-                localCluster = retrieveClusterData();
-            }
-            pulsarClient = createClientInstance(localCluster);
-        }
-        return pulsarClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void setLocalCluster(ClusterData clusterData) {
-        this.localCluster = clusterData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private PulsarClient createClientInstance(ClusterData clusterData) throws IOException {
-        ClientBuilder clientBuilder = PulsarClient.builder() //
-                .memoryLimit(SizeUnit.MEGA_BYTES.toBytes(config.getWebSocketPulsarClientMemoryLimitInMB()),
-                        SizeUnit.BYTES)
-                .statsInterval(0, TimeUnit.SECONDS) //
-                .enableTls(config.isTlsEnabled()) //
-                .allowTlsInsecureConnection(config.isTlsAllowInsecureConnection()) //
-                .enableTlsHostnameVerification(config.isTlsHostnameVerificationEnabled())
-                .tlsTrustCertsFilePath(config.getBrokerClientTrustCertsFilePath()) //
-                .ioThreads(config.getWebSocketNumIoThreads()) //
-                .connectionsPerBroker(config.getWebSocketConnectionsPerBroker());
-        if (clientBuilder instanceof  ClientBuilderImpl) {
+        ClientBuilder clientBuilder = //
+        PulsarClient.builder().memoryLimit(SizeUnit.MEGA_BYTES.toBytes(config.getWebSocketPulsarClientMemoryLimitInMB()), SizeUnit.BYTES).statsInterval(0, //
+        TimeUnit.SECONDS).enableTls(//
+        config.isTlsEnabled()).allowTlsInsecureConnection(//
+        config.isTlsAllowInsecureConnection()).enableTlsHostnameVerification(config.isTlsHostnameVerificationEnabled()).tlsTrustCertsFilePath(//
+        config.getBrokerClientTrustCertsFilePath()).ioThreads(//
+        config.getWebSocketNumIoThreads()).connectionsPerBroker(config.getWebSocketConnectionsPerBroker());
+        if (clientBuilder instanceof ClientBuilderImpl) {
             ((ClientBuilderImpl) clientBuilder).originalPrincipal(WEBSOCKET_DUMMY_ORIGINAL_PRINCIPLE);
         }
-
         // Apply all arbitrary configuration. This must be called before setting any fields annotated as
         // @Secret on the ClientConfigurationData object because of the way they are serialized.
         // See https://github.com/apache/pulsar/issues/8509 for more information.
         clientBuilder.loadConf(PropertiesUtils.filterAndMapProperties(config.getProperties(), "brokerClient_"));
         // Disabled auto release useless connection.
         clientBuilder.connectionMaxIdleSeconds(-1);
-
-        if (isNotBlank(config.getBrokerClientAuthenticationPlugin())
-                && isNotBlank(config.getBrokerClientAuthenticationParameters())) {
-            clientBuilder.authentication(config.getBrokerClientAuthenticationPlugin(),
-                    config.getBrokerClientAuthenticationParameters());
+        if (isNotBlank(config.getBrokerClientAuthenticationPlugin()) && isNotBlank(config.getBrokerClientAuthenticationParameters())) {
+            clientBuilder.authentication(config.getBrokerClientAuthenticationPlugin(), config.getBrokerClientAuthenticationParameters());
         }
-
         if (config.isBrokerClientTlsEnabled()) {
             if (isNotBlank(clusterData.getBrokerServiceUrlTls())) {
                 clientBuilder.serviceUrl(clusterData.getBrokerServiceUrlTls());
@@ -227,17 +164,9 @@ public class WebSocketService implements Closeable {
 
     private static ClusterData createClusterData(WebSocketProxyConfiguration config) {
         if (isNotBlank(config.getBrokerServiceUrl()) || isNotBlank(config.getBrokerServiceUrlTls())) {
-            return ClusterData.builder()
-                    .serviceUrl(config.getServiceUrl())
-                    .serviceUrlTls(config.getServiceUrlTls())
-                    .brokerServiceUrl(config.getBrokerServiceUrl())
-                    .brokerServiceUrlTls(config.getBrokerServiceUrlTls())
-                    .build();
+            return ClusterData.builder().serviceUrl(config.getServiceUrl()).serviceUrlTls(config.getServiceUrlTls()).brokerServiceUrl(config.getBrokerServiceUrl()).brokerServiceUrlTls(config.getBrokerServiceUrlTls()).build();
         } else if (isNotBlank(config.getServiceUrl()) || isNotBlank(config.getServiceUrlTls())) {
-            return ClusterData.builder()
-                    .serviceUrl(config.getServiceUrl())
-                    .serviceUrlTls(config.getServiceUrlTls())
-                    .build();
+            return ClusterData.builder().serviceUrl(config.getServiceUrl()).serviceUrlTls(config.getServiceUrlTls()).build();
         } else {
             return null;
         }
@@ -245,95 +174,69 @@ public class WebSocketService implements Closeable {
 
     private ClusterData retrieveClusterData() throws PulsarServerException {
         if (pulsarResources == null) {
-            throw new PulsarServerException(
-                "Failed to retrieve Cluster data due to empty ConfigurationStoreServers");
+            throw new PulsarServerException("Failed to retrieve Cluster data due to empty ConfigurationStoreServers");
         }
         try {
-            return localCluster = pulsarResources.getClusterResources().getCluster(config.getClusterName())
-                    .orElseThrow(() -> new NotFoundException("Cluster " + config.getClusterName()));
+            return localCluster = pulsarResources.getClusterResources().getCluster(config.getClusterName()).orElseThrow(() -> new NotFoundException("Cluster " + config.getClusterName()));
         } catch (Exception e) {
             throw new PulsarServerException(e);
         }
     }
 
     public ProxyStats getProxyStats() {
-        return proxyStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ScheduledExecutorService getExecutor() {
-        return executor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isAuthenticationEnabled() {
-        if (this.config == null) {
-            return false;
-        }
-        return this.config.isAuthenticationEnabled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isAuthorizationEnabled() {
-        if (this.config == null) {
-            return false;
-        }
-        return this.config.isAuthorizationEnabled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean addProducer(ProducerHandler producer) {
-        return topicProducerMap
-                .computeIfAbsent(producer.getProducer().getTopic(),
-                        topic -> ConcurrentHashMap.newKeySet())
-                .add(producer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Set<ProducerHandler>> getProducers() {
-        return topicProducerMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean removeProducer(ProducerHandler producer) {
-        final String topicName = producer.getProducer().getTopic();
-        if (topicProducerMap.containsKey(topicName)) {
-            return topicProducerMap.get(topicName).remove(producer);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean addConsumer(ConsumerHandler consumer) {
-        return topicConsumerMap
-                .computeIfAbsent(consumer.getConsumer().getTopic(), topic -> ConcurrentHashMap.newKeySet())
-                .add(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Set<ConsumerHandler>> getConsumers() {
-        return topicConsumerMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean removeConsumer(ConsumerHandler consumer) {
-        final String topicName = consumer.getConsumer().getTopic();
-        if (topicConsumerMap.containsKey(topicName)) {
-            return topicConsumerMap.get(topicName).remove(consumer);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean addReader(ReaderHandler reader) {
-        return topicReaderMap.computeIfAbsent(reader.getConsumer().getTopic(), topic -> ConcurrentHashMap.newKeySet())
-                .add(reader);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Set<ReaderHandler>> getReaders() {
-        return topicReaderMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean removeReader(ReaderHandler reader) {
-        final String topicName = reader.getConsumer().getTopic();
-        if (topicReaderMap.containsKey(topicName)) {
-            return topicReaderMap.get(topicName).remove(reader);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ServiceConfiguration getConfig() {
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(WebSocketService.class);

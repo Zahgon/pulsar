@@ -34,18 +34,6 @@ import org.apache.pulsar.common.util.ObjectMapperFactory;
 public class ExceptionHandler {
 
     public void handle(ServletResponse response, Exception ex) throws IOException {
-        HttpServletResponse httpServletResponse = (HttpServletResponse) response;
-        if (ex instanceof InterceptException) {
-            byte[] errorBytes = ObjectMapperFactory
-                    .getMapper().writer().writeValueAsBytes(new ErrorData(ex.getMessage()));
-            int errorCode = ((InterceptException) ex).getErrorCode();
-            httpServletResponse.setStatus(errorCode);
-            httpServletResponse.setContentType("application/json;charset=utf-8");
-            httpServletResponse.setContentLength(errorBytes.length);
-            httpServletResponse.getOutputStream().write(errorBytes);
-        } else {
-            httpServletResponse.sendError(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(),
-                    ex.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

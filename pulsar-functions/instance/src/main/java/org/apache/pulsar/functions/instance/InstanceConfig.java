@@ -31,39 +31,48 @@ import org.apache.pulsar.functions.proto.Function.FunctionDetails;
  */
 @Data
 public class InstanceConfig {
+
     private int instanceId;
+
     private String functionId;
+
     private String transformFunctionId;
+
     private String functionVersion;
+
     private FunctionDetails functionDetails;
+
     private int maxBufferedTuples;
+
     private Function.FunctionAuthenticationSpec functionAuthenticationSpec;
+
     private int port;
+
     private String clusterName;
+
     // Max pending async requests per instance to avoid large number of concurrent requests.
     // Only used in AsyncFunction. Default: 1000
     private int maxPendingAsyncRequests = 1000;
+
     // Whether the pulsar admin client exposed to function context, default is disabled.
     @Getter
     private boolean exposePulsarAdminClientEnabled = false;
+
     private int metricsPort;
+
     private List<String> additionalJavaRuntimeArguments = Collections.emptyList();
+
     private boolean ignoreUnknownConfigFields;
 
-    /**
-     * Get the string representation of {@link #getInstanceId()}.
-     *
-     * @return the string representation of {@link #getInstanceId()}.
-     */
     public String getInstanceName() {
-        return "" + instanceId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FunctionDetails getFunctionDetails() {
-        return functionDetails;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasValidMetricsPort() {
-        return metricsPort > 0 && metricsPort < 65536;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

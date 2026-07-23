@@ -18,7 +18,6 @@
  */
 package org.apache.pulsar.broker.service.persistent;
 
-
 import com.google.common.base.MoreObjects;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,9 +32,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class SubscribeRateLimiter {
+
     private final String topicName;
+
     private final BrokerService brokerService;
+
     private ConcurrentHashMap<ConsumerIdentifier, AsyncTokenBucket> subscribeRateLimiter;
+
     private SubscribeRate subscribeRate;
 
     public SubscribeRateLimiter(PersistentTopic topic) {
@@ -49,43 +52,16 @@ public class SubscribeRateLimiter {
         }
     }
 
-    /**
-     * returns available subscribes if subscribe-throttling is enabled else it returns -1.
-     *
-     * @return
-     */
     public long getAvailableSubscribeRateLimit(ConsumerIdentifier consumerIdentifier) {
-        return subscribeRateLimiter.get(consumerIdentifier)
-                == null ? -1 : subscribeRateLimiter.get(consumerIdentifier).getTokens();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It acquires subscribe from subscribe-limiter and returns if acquired permits succeed.
-     *
-     * @return
-     */
     public synchronized boolean tryAcquire(ConsumerIdentifier consumerIdentifier) {
-        addSubscribeLimiterIfAbsent(consumerIdentifier);
-        AsyncTokenBucket tokenBucket = subscribeRateLimiter.get(consumerIdentifier);
-        if (tokenBucket == null) {
-            return true;
-        }
-        if (!tokenBucket.containsTokens()) {
-            return false;
-        }
-        tokenBucket.consumeTokens(1);
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * checks if subscribe-rate limit is configured and if it's configured then check if
-     * subscribe are available or not.
-     *
-     * @return
-     */
     public boolean subscribeAvailable(ConsumerIdentifier consumerIdentifier) {
-        return (subscribeRateLimiter.get(consumerIdentifier)
-                == null || subscribeRateLimiter.get(consumerIdentifier).containsTokens());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -113,13 +89,9 @@ public class SubscribeRateLimiter {
     private synchronized void updateSubscribeRate(ConsumerIdentifier consumerIdentifier, SubscribeRate subscribeRate) {
         long ratePerConsumer = subscribeRate.subscribeThrottlingRatePerConsumer;
         long ratePeriodNanos = TimeUnit.SECONDS.toNanos(Math.max(subscribeRate.ratePeriodInSecond, 1));
-
         // update subscribe-rateLimiter
         if (ratePerConsumer > 0) {
-            AsyncTokenBucket tokenBucket =
-                    AsyncTokenBucket.builder()
-                            .clock(brokerService.getPulsar().getMonotonicClock())
-                            .rate(ratePerConsumer).ratePeriodNanos(ratePeriodNanos).build();
+            AsyncTokenBucket tokenBucket = AsyncTokenBucket.builder().clock(brokerService.getPulsar().getMonotonicClock()).rate(ratePerConsumer).ratePeriodNanos(ratePeriodNanos).build();
             this.subscribeRateLimiter.put(consumerIdentifier, tokenBucket);
         } else {
             // subscribe-rate should be disable and close
@@ -128,20 +100,7 @@ public class SubscribeRateLimiter {
     }
 
     public void onSubscribeRateUpdate(SubscribeRate subscribeRate) {
-        if (this.subscribeRate.equals(subscribeRate)) {
-            return;
-        }
-        this.subscribeRate = subscribeRate;
-        for (ConsumerIdentifier consumerIdentifier : this.subscribeRateLimiter.keySet()) {
-            if (!isSubscribeRateEnabled(this.subscribeRate)) {
-                removeSubscribeLimiter(consumerIdentifier);
-            } else {
-                updateSubscribeRate(consumerIdentifier, subscribeRate);
-            }
-        }
-        if (isSubscribeRateEnabled(this.subscribeRate)) {
-            log.info("[{}] configured subscribe-dispatch rate at broker {}", this.topicName, subscribeRate);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -166,40 +125,24 @@ public class SubscribeRateLimiter {
         return getPoliciesSubscribeRate(cluster, policies, topicName);
     }
 
-    public static SubscribeRate getPoliciesSubscribeRate(final String cluster, final Optional<Policies> policies,
-            String topicName) {
-        // return policy-subscribe rate only if it's enabled in policies
-        return policies.map(p -> {
-            if (p.clusterSubscribeRate != null) {
-                SubscribeRate subscribeRate = p.clusterSubscribeRate.get(cluster);
-                return isSubscribeRateEnabled(subscribeRate) ? subscribeRate : null;
-            } else {
-                return null;
-            }
-        }).orElse(null);
+    public static SubscribeRate getPoliciesSubscribeRate(final String cluster, final Optional<Policies> policies, String topicName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get configured msg subscribe-throttling rate. Returns -1 if not configured
-     *
-     * @return
-     */
     public long getSubscribeRatePerConsumer(ConsumerIdentifier consumerIdentifier) {
-        return subscribeRateLimiter.get(consumerIdentifier)
-                != null ? subscribeRateLimiter.get(consumerIdentifier).getRate() : -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isSubscribeRateEnabled(SubscribeRate subscribeRate) {
-        return subscribeRate.subscribeThrottlingRatePerConsumer > 0 && subscribeRate.ratePeriodInSecond > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public SubscribeRate getSubscribeRate() {
-        return subscribeRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class ConsumerIdentifier {
@@ -218,26 +161,17 @@ public class SubscribeRateLimiter {
 
         @Override
         public int hashCode() {
-            return Objects.hash(host, consumerName, consumerId);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean equals(Object obj) {
-            if (obj instanceof ConsumerIdentifier) {
-                ConsumerIdentifier consumer = (ConsumerIdentifier) obj;
-                return Objects.equals(host, consumer.host)
-                        && Objects.equals(consumerName, consumer.consumerName)
-                        && Objects.equals(consumerId, consumer.consumerId);
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return MoreObjects.toStringHelper(this)
-                    .add("host", host)
-                    .add("consumerName", consumerName)
-                    .add("consumerId", consumerId).toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

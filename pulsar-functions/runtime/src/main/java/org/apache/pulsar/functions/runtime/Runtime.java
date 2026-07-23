@@ -30,7 +30,7 @@ public interface Runtime {
     void start() throws Exception;
 
     default void reinitialize() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void join() throws Exception;
@@ -38,7 +38,7 @@ public interface Runtime {
     void stop() throws Exception;
 
     default void terminate() throws Exception {
-        stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isAlive();

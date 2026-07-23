@@ -34,65 +34,31 @@ import org.apache.pulsar.common.nar.NarClassLoader;
 public class AdditionalServletWithClassLoader implements AdditionalServlet {
 
     private final AdditionalServlet servlet;
+
     private final NarClassLoader classLoader;
 
     @Override
     public void loadConfig(PulsarConfiguration pulsarConfiguration) {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            servlet.loadConfig(pulsarConfiguration);
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getBasePath() {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            return servlet.getBasePath();
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AdditionalServletType getServletType() {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            return servlet.getServletType();
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getServletInstance() {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            return servlet.getServletInstance();
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        ClassLoader prevClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            servlet.close();
-        } finally {
-            Thread.currentThread().setContextClassLoader(prevClassLoader);
-        }
-        try {
-            classLoader.close();
-        } catch (IOException e) {
-            log.warn("Failed to close the broker additional servlet class loader", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

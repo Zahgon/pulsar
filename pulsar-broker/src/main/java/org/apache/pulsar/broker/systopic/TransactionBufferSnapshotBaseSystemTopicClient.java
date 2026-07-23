@@ -32,187 +32,127 @@ import org.apache.pulsar.common.naming.SystemTopicNames;
 import org.apache.pulsar.common.naming.TopicName;
 
 @Slf4j
-public class  TransactionBufferSnapshotBaseSystemTopicClient<T> extends SystemTopicClientBase<T> {
+public class TransactionBufferSnapshotBaseSystemTopicClient<T> extends SystemTopicClientBase<T> {
 
     protected final SystemTopicTxnBufferSnapshotService<T> systemTopicTxnBufferSnapshotService;
+
     protected final Class<T> schemaType;
 
-    public TransactionBufferSnapshotBaseSystemTopicClient(PulsarClient client,
-                                                          TopicName topicName,
-                                                          SystemTopicTxnBufferSnapshotService<T>
-                                                                  systemTopicTxnBufferSnapshotService,
-                                                          Class<T> schemaType) {
+    public TransactionBufferSnapshotBaseSystemTopicClient(PulsarClient client, TopicName topicName, SystemTopicTxnBufferSnapshotService<T> systemTopicTxnBufferSnapshotService, Class<T> schemaType) {
         super(client, topicName);
         this.systemTopicTxnBufferSnapshotService = systemTopicTxnBufferSnapshotService;
         this.schemaType = schemaType;
     }
 
     protected void removeWriter(Writer<T> writer) {
-        writers.remove(writer);
-        this.systemTopicTxnBufferSnapshotService.removeClient(topicName, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void removeReader(Reader<T> reader) {
-        readers.remove(reader);
-        this.systemTopicTxnBufferSnapshotService.removeClient(topicName, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static class TransactionBufferSnapshotWriter<T> implements Writer<T> {
 
         protected final Producer<T> producer;
-        protected final TransactionBufferSnapshotBaseSystemTopicClient<T>
-                transactionBufferSnapshotBaseSystemTopicClient;
 
-        protected TransactionBufferSnapshotWriter(Producer<T> producer,
-                                                  TransactionBufferSnapshotBaseSystemTopicClient<T>
-                                                    transactionBufferSnapshotBaseSystemTopicClient) {
+        protected final TransactionBufferSnapshotBaseSystemTopicClient<T> transactionBufferSnapshotBaseSystemTopicClient;
+
+        protected TransactionBufferSnapshotWriter(Producer<T> producer, TransactionBufferSnapshotBaseSystemTopicClient<T> transactionBufferSnapshotBaseSystemTopicClient) {
             this.producer = producer;
             this.transactionBufferSnapshotBaseSystemTopicClient = transactionBufferSnapshotBaseSystemTopicClient;
         }
 
         @Override
-        public MessageId write(String key, T t)
-                throws PulsarClientException {
-            return producer.newMessage().key(key)
-                    .value(t).send();
+        public MessageId write(String key, T t) throws PulsarClientException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<MessageId> writeAsync(String key, T t) {
-            return producer.newMessage()
-                    .key(key)
-                    .value(t).sendAsync();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public MessageId delete(String key, T t)
-                throws PulsarClientException {
-            return producer.newMessage()
-                    .key(key)
-                    .value(null)
-                    .send();
+        public MessageId delete(String key, T t) throws PulsarClientException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<MessageId> deleteAsync(String key, T t) {
-            return producer.newMessage()
-                    .key(key)
-                    .value(null)
-                    .sendAsync();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() throws IOException {
-            this.closeAsync().join();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Void> closeAsync() {
-            CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-            producer.closeAsync().whenComplete((v, e) -> {
-                // if close fail, also need remove the producer
-                transactionBufferSnapshotBaseSystemTopicClient.removeWriter(this);
-                if (e != null) {
-                    completableFuture.completeExceptionally(e);
-                    return;
-                }
-                completableFuture.complete(null);
-            });
-            return completableFuture;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public SystemTopicClient<T> getSystemTopicClient() {
-            return transactionBufferSnapshotBaseSystemTopicClient;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     protected static class TransactionBufferSnapshotReader<T> implements Reader<T> {
 
         private final org.apache.pulsar.client.api.Reader<T> reader;
+
         private final TransactionBufferSnapshotBaseSystemTopicClient<T> transactionBufferSnapshotBaseSystemTopicClient;
 
-        protected TransactionBufferSnapshotReader(
-                org.apache.pulsar.client.api.Reader<T> reader,
-                TransactionBufferSnapshotBaseSystemTopicClient<T> transactionBufferSnapshotBaseSystemTopicClient) {
+        protected TransactionBufferSnapshotReader(org.apache.pulsar.client.api.Reader<T> reader, TransactionBufferSnapshotBaseSystemTopicClient<T> transactionBufferSnapshotBaseSystemTopicClient) {
             this.reader = reader;
             this.transactionBufferSnapshotBaseSystemTopicClient = transactionBufferSnapshotBaseSystemTopicClient;
         }
 
         @Override
         public Message<T> readNext() throws PulsarClientException {
-            return reader.readNext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Message<T>> readNextAsync() {
-            return reader.readNextAsync();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean hasMoreEvents() throws PulsarClientException {
-            return reader.hasMessageAvailable();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Boolean> hasMoreEventsAsync() {
-            return reader.hasMessageAvailableAsync();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() throws IOException {
-            this.closeAsync().join();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Void> closeAsync() {
-            CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-            reader.closeAsync().whenComplete((v, e) -> {
-                // if close fail, also need remove the reader
-                transactionBufferSnapshotBaseSystemTopicClient.removeReader(this);
-                if (e != null) {
-                    completableFuture.completeExceptionally(e);
-                    return;
-                }
-                completableFuture.complete(null);
-            });
-            return completableFuture;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public SystemTopicClient<T> getSystemTopic() {
-            return transactionBufferSnapshotBaseSystemTopicClient;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     protected CompletableFuture<Writer<T>> newWriterAsyncInternal() {
-        return client.newProducer(Schema.AVRO(schemaType))
-                .topic(topicName.toString())
-                .enableBatching(false)
-                .createAsync().thenApply(producer -> {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] A new {} writer is created", topicName, schemaType.getName());
-                    }
-                    return  new TransactionBufferSnapshotWriter<>(producer, this);
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected CompletableFuture<Reader<T>> newReaderAsyncInternal() {
-        return client.newReader(Schema.AVRO(schemaType))
-                .topic(topicName.toString())
-                .subscriptionRolePrefix(SystemTopicNames.SYSTEM_READER_PREFIX)
-                .startMessageId(MessageId.earliest)
-                .readCompacted(true)
-                .poolMessages(true)
-                .createAsync()
-                .thenApply(reader -> {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] A new {} reader is created", topicName, schemaType.getName());
-                    }
-                    return new TransactionBufferSnapshotReader<>(reader, this);
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

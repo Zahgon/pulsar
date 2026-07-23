@@ -48,40 +48,23 @@ public class ValidatorImpls {
         }
 
         public static void validateField(String name, boolean includeZero, Object o) {
-            if (o == null) {
-                return;
-            }
-            if (o instanceof Number) {
-                if (includeZero) {
-                    if (((Number) o).doubleValue() >= 0.0) {
-                        return;
-                    }
-                } else {
-                    if (((Number) o).doubleValue() > 0.0) {
-                        return;
-                    }
-                }
-            }
-            throw new IllegalArgumentException(String.format("Field '%s' must be a Positive Number", name));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void validateField(String name, Object o) {
-            validateField(name, this.includeZero, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     /**
      * Validates if an object is not null.
      */
-
     public static class NotNullValidator extends Validator {
 
         @Override
         public void validateField(String name, Object o) {
-            if (o == null) {
-                throw new IllegalArgumentException(String.format("Field '%s' cannot be null!", name));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -97,13 +80,12 @@ public class ValidatorImpls {
         }
 
         public static void validateField(String name, Class<?> type, Object o) {
-            ConfigValidationUtils.NestableFieldValidator validator = ConfigValidationUtils.listFv(type, false);
-            validator.validateField(name, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void validateField(String name, Object o) {
-            validateField(name, this.type, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -113,6 +95,7 @@ public class ValidatorImpls {
     public static class MapEntryTypeValidator extends Validator {
 
         private Class<?> keyType;
+
         private Class<?> valueType;
 
         public MapEntryTypeValidator(Map<String, Object> params) {
@@ -121,14 +104,12 @@ public class ValidatorImpls {
         }
 
         public static void validateField(String name, Class<?> keyType, Class<?> valueType, Object o) {
-            ConfigValidationUtils.NestableFieldValidator validator = ConfigValidationUtils.mapFv(keyType,
-                    valueType, false);
-            validator.validateField(name, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void validateField(String name, Object o) {
-            validateField(name, this.keyType, this.valueType, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -149,22 +130,7 @@ public class ValidatorImpls {
 
         @Override
         public void validateField(String name, Object o) {
-            if (o == null) {
-                return;
-            }
-            SimpleTypeValidator.validateField(name, String.class, o);
-            String className = (String) o;
-            try {
-                ClassLoader clsLoader = Thread.currentThread().getContextClassLoader();
-                Class<?> objectClass = clsLoader.loadClass(className);
-                if (!this.classImplements.isAssignableFrom(objectClass)) {
-                    throw new IllegalArgumentException(
-                            String.format("Field '%s' with value '%s' does not implement %s ",
-                                    name, o, this.classImplements.getName()));
-                }
-            } catch (ClassNotFoundException e) {
-                throw new RuntimeException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -176,35 +142,12 @@ public class ValidatorImpls {
         Class<?>[] classesImplements;
 
         public ImplementsClassesValidator(Map<String, Object> params) {
-            this.classesImplements = (Class<?>[]) params.get(
-                    ConfigValidationAnnotations.ValidatorParams.IMPLEMENTS_CLASSES);
+            this.classesImplements = (Class<?>[]) params.get(ConfigValidationAnnotations.ValidatorParams.IMPLEMENTS_CLASSES);
         }
 
         @Override
         public void validateField(String name, Object o) {
-            if (o == null) {
-                return;
-            }
-            SimpleTypeValidator.validateField(name, String.class, o);
-            String className = (String) o;
-            int count = 0;
-            for (Class<?> classImplements : classesImplements) {
-                Class<?> objectClass = null;
-                try {
-                    objectClass = loadClass(className);
-                } catch (ClassNotFoundException e) {
-                    throw new IllegalArgumentException("Cannot find/load class " + className);
-                }
-
-                if (classImplements.isAssignableFrom(objectClass)) {
-                    count++;
-                }
-            }
-            if (count == 0) {
-                throw new IllegalArgumentException(
-                        String.format("Field '%s' with value '%s' does not implement any of these classes %s",
-                                name, o, Arrays.toString(classesImplements)));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -214,58 +157,22 @@ public class ValidatorImpls {
     public static class MapEntryCustomValidator extends Validator {
 
         private Class<?>[] keyValidators;
+
         private Class<?>[] valueValidators;
 
         public MapEntryCustomValidator(Map<String, Object> params) {
-            this.keyValidators = (Class<?>[]) params.get(
-                    ConfigValidationAnnotations.ValidatorParams.KEY_VALIDATOR_CLASSES);
-            this.valueValidators = (Class<?>[]) params.get(
-                    ConfigValidationAnnotations.ValidatorParams.VALUE_VALIDATOR_CLASSES);
+            this.keyValidators = (Class<?>[]) params.get(ConfigValidationAnnotations.ValidatorParams.KEY_VALIDATOR_CLASSES);
+            this.valueValidators = (Class<?>[]) params.get(ConfigValidationAnnotations.ValidatorParams.VALUE_VALIDATOR_CLASSES);
         }
 
         @SuppressWarnings("unchecked")
-        public static void validateField(String name, Class<?>[] keyValidators, Class<?>[] valueValidators, Object o)
-                throws IllegalAccessException, InstantiationException,
-                NoSuchMethodException, InvocationTargetException {
-            if (o == null) {
-                return;
-            }
-            //check if Map
-            SimpleTypeValidator.validateField(name, Map.class, o);
-            for (Map.Entry<Object, Object> entry : ((Map<Object, Object>) o).entrySet()) {
-                for (Class<?> kv : keyValidators) {
-                    Object keyValidator = kv.getConstructor().newInstance();
-                    if (keyValidator instanceof Validator) {
-                        ((Validator) keyValidator).validateField(name + " Map key", entry.getKey());
-                    } else {
-                        log.warn(
-                                "validator: {} cannot be used in MapEntryCustomValidator to validate keys. "
-                                + " Individual entry validators must be a instance of Validator class",
-                                kv.getName());
-                    }
-                }
-                for (Class<?> vv : valueValidators) {
-                    Object valueValidator = vv.getConstructor().newInstance();
-                    if (valueValidator instanceof Validator) {
-                        ((Validator) valueValidator).validateField(name + " Map value", entry.getValue());
-                    } else {
-                        log.warn(
-                                "validator: {} cannot be used in MapEntryCustomValidator to validate values. "
-                                + " Individual entry validators must a instance of Validator class",
-                                vv.getName());
-                    }
-                }
-            }
+        public static void validateField(String name, Class<?>[] keyValidators, Class<?>[] valueValidators, Object o) throws IllegalAccessException, InstantiationException, NoSuchMethodException, InvocationTargetException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void validateField(String name, Object o) {
-            try {
-                validateField(name, this.keyValidators, this.valueValidators, o);
-            } catch (IllegalAccessException | InstantiationException
-                    | NoSuchMethodException | InvocationTargetException e) {
-                throw new RuntimeException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -275,33 +182,20 @@ public class ValidatorImpls {
     public static class StringValidator extends Validator {
 
         public StringValidator() {
-
         }
 
         private HashSet<String> acceptedValues = null;
 
         public StringValidator(Map<String, Object> params) {
-
-            this.acceptedValues =
-                    new HashSet<String>(Arrays.asList((String[]) params.get(
-                            ConfigValidationAnnotations.ValidatorParams.ACCEPTED_VALUES)));
-
-            if (this.acceptedValues.isEmpty()
-                    || (this.acceptedValues.size() == 1 && this.acceptedValues.contains(""))) {
+            this.acceptedValues = new HashSet<String>(Arrays.asList((String[]) params.get(ConfigValidationAnnotations.ValidatorParams.ACCEPTED_VALUES)));
+            if (this.acceptedValues.isEmpty() || (this.acceptedValues.size() == 1 && this.acceptedValues.contains(""))) {
                 this.acceptedValues = null;
             }
         }
 
         @Override
         public void validateField(String name, Object o) {
-            SimpleTypeValidator.validateField(name, String.class, o);
-            if (this.acceptedValues != null) {
-                if (!this.acceptedValues.contains((String) o)) {
-                    throw new IllegalArgumentException(
-                            "Field " + name + " is not an accepted value. Value: " + o
-                                    + " Accepted values: " + this.acceptedValues);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -314,41 +208,16 @@ public class ValidatorImpls {
         private Class<?>[] entryValidators;
 
         public ListEntryCustomValidator(Map<String, Object> params) {
-            this.entryValidators = (Class<?>[]) params.get(
-                    ConfigValidationAnnotations.ValidatorParams.ENTRY_VALIDATOR_CLASSES);
+            this.entryValidators = (Class<?>[]) params.get(ConfigValidationAnnotations.ValidatorParams.ENTRY_VALIDATOR_CLASSES);
         }
 
-        public static void validateField(String name, Class<?>[] validators, Object o)
-                throws IllegalAccessException, InstantiationException,
-                NoSuchMethodException, InvocationTargetException {
-            if (o == null) {
-                return;
-            }
-            //check if iterable
-            SimpleTypeValidator.validateField(name, Iterable.class, o);
-            for (Object entry : (Iterable<?>) o) {
-                for (Class<?> validator : validators) {
-                    Object v = validator.getConstructor().newInstance();
-                    if (v instanceof Validator) {
-                        ((Validator) v).validateField(name + " list entry", entry);
-                    } else {
-                        log.warn(
-                                "validator: {} cannot be used in ListEntryCustomValidator."
-                                + " Individual entry validators must a instance of Validator class",
-                                validator.getName());
-                    }
-                }
-            }
+        public static void validateField(String name, Class<?>[] validators, Object o) throws IllegalAccessException, InstantiationException, NoSuchMethodException, InvocationTargetException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void validateField(String name, Object o) {
-            try {
-                validateField(name, this.entryValidators, o);
-            } catch (NoSuchMethodException | IllegalAccessException
-                    | InvocationTargetException | InstantiationException e) {
-                throw new RuntimeException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -364,19 +233,12 @@ public class ValidatorImpls {
         }
 
         public static void validateField(String name, Class<?> type, Object o) {
-            if (o == null) {
-                return;
-            }
-            if (type.isInstance(o)) {
-                return;
-            }
-            throw new IllegalArgumentException(
-                    "Field " + name + " must be of type " + type + ". Object: " + o + " actual type: " + o.getClass());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void validateField(String name, Object o) {
-            validateField(name, this.type, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

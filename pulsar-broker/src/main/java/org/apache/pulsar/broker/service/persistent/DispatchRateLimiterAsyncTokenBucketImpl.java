@@ -27,7 +27,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class DispatchRateLimiterAsyncTokenBucketImpl extends DispatchRateLimiter {
+
     private volatile AsyncTokenBucket dispatchRateLimiterOnMessage;
+
     private volatile AsyncTokenBucket dispatchRateLimiterOnByte;
 
     public DispatchRateLimiterAsyncTokenBucketImpl(PersistentTopic topic, Type type) {
@@ -42,111 +44,32 @@ public class DispatchRateLimiterAsyncTokenBucketImpl extends DispatchRateLimiter
         super(brokerService);
     }
 
-    /**
-     * returns available msg-permit if msg-dispatch-throttling is enabled else it returns -1.
-     *
-     * @return
-     */
     @Override
     public long getAvailableDispatchRateLimitOnMsg() {
-        AsyncTokenBucket localDispatchRateLimiterOnMessage = dispatchRateLimiterOnMessage;
-        return localDispatchRateLimiterOnMessage == null ? -1 :
-                Math.max(localDispatchRateLimiterOnMessage.getTokens(), 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * returns available byte-permit if msg-dispatch-throttling is enabled else it returns -1.
-     *
-     * @return
-     */
     @Override
     public long getAvailableDispatchRateLimitOnByte() {
-        AsyncTokenBucket localDispatchRateLimiterOnByte = dispatchRateLimiterOnByte;
-        return localDispatchRateLimiterOnByte == null ? -1 : Math.max(localDispatchRateLimiterOnByte.getTokens(), 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It acquires msg and bytes permits from rate-limiter and returns if acquired permits succeed.
-     *
-     * @param numberOfMessages
-     * @param byteSize
-     */
     @Override
     public void consumeDispatchQuota(long numberOfMessages, long byteSize) {
-        AsyncTokenBucket localDispatchRateLimiterOnMessage = dispatchRateLimiterOnMessage;
-        if (numberOfMessages > 0 && localDispatchRateLimiterOnMessage != null) {
-            localDispatchRateLimiterOnMessage.consumeTokens(numberOfMessages);
-        }
-        AsyncTokenBucket localDispatchRateLimiterOnByte = dispatchRateLimiterOnByte;
-        if (byteSize > 0 && localDispatchRateLimiterOnByte != null) {
-            localDispatchRateLimiterOnByte.consumeTokens(byteSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if dispatch-rate limiting is enabled.
-     *
-     * @return
-     */
     @Override
     public boolean isDispatchRateLimitingEnabled() {
-        return dispatchRateLimiterOnMessage != null || dispatchRateLimiterOnByte != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update dispatch rate by updating msg and byte rate-limiter. If dispatch-rate is configured &lt; 0 then it closes
-     * the rate-limiter and disables appropriate rate-limiter.
-     *
-     * @param dispatchRate
-     */
     @Override
     public synchronized void updateDispatchRate(DispatchRate dispatchRate) {
-        // synchronized to prevent race condition from concurrent zk-watch
-        log.info("setting message-dispatch-rate {}", dispatchRate);
-
-        long msgRate = dispatchRate.getDispatchThrottlingRateInMsg();
-        long byteRate = dispatchRate.getDispatchThrottlingRateInByte();
-        long ratePeriodNanos = TimeUnit.SECONDS.toNanos(Math.max(dispatchRate.getRatePeriodInSecond(), 1));
-
-        // update msg-rateLimiter
-        if (msgRate > 0) {
-            if (dispatchRate.isRelativeToPublishRate()) {
-                this.dispatchRateLimiterOnMessage =
-                        configureAsyncTokenBucket(AsyncTokenBucket.builderForDynamicRate(), ratePeriodNanos)
-                                .rateFunction(() -> getRelativeDispatchRateInMsg(dispatchRate))
-                                .ratePeriodNanosFunction(() -> ratePeriodNanos)
-                                .build();
-            } else {
-                this.dispatchRateLimiterOnMessage =
-                        configureAsyncTokenBucket(AsyncTokenBucket.builder(), ratePeriodNanos)
-                                .rate(msgRate).ratePeriodNanos(ratePeriodNanos)
-                                .build();
-            }
-        } else {
-            this.dispatchRateLimiterOnMessage = null;
-        }
-
-        // update byte-rateLimiter
-        if (byteRate > 0) {
-            if (dispatchRate.isRelativeToPublishRate()) {
-                this.dispatchRateLimiterOnByte =
-                        configureAsyncTokenBucket(AsyncTokenBucket.builderForDynamicRate(), ratePeriodNanos)
-                                .rateFunction(() -> getRelativeDispatchRateInByte(dispatchRate))
-                                .ratePeriodNanosFunction(() -> ratePeriodNanos)
-                                .build();
-            } else {
-                this.dispatchRateLimiterOnByte =
-                        configureAsyncTokenBucket(AsyncTokenBucket.builder(), ratePeriodNanos)
-                                .rate(byteRate).ratePeriodNanos(ratePeriodNanos)
-                                .build();
-            }
-        } else {
-            this.dispatchRateLimiterOnByte = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private <T extends AsyncTokenBucketBuilder<T>> T configureAsyncTokenBucket(T builder,
-                                                                               long addTokensResolutionNanos) {
+    private <T extends AsyncTokenBucketBuilder<T>> T configureAsyncTokenBucket(T builder, long addTokensResolutionNanos) {
         builder.clock(brokerService.getPulsar().getMonotonicClock());
         // configures tokens to be added once in every addTokensResolutionNanos
         // this makes AsyncTokenBucket behave in the similar way as the "classic" dispatch rate limiter implementation
@@ -156,49 +79,26 @@ public class DispatchRateLimiterAsyncTokenBucketImpl extends DispatchRateLimiter
     }
 
     private long getRelativeDispatchRateInMsg(DispatchRate dispatchRate) {
-        return (topic != null && dispatchRate != null)
-                ? (long) topic.getLastUpdatedAvgPublishRateInMsg() + dispatchRate.getDispatchThrottlingRateInMsg()
-                : 0;
+        return (topic != null && dispatchRate != null) ? (long) topic.getLastUpdatedAvgPublishRateInMsg() + dispatchRate.getDispatchThrottlingRateInMsg() : 0;
     }
 
     private long getRelativeDispatchRateInByte(DispatchRate dispatchRate) {
-        return (topic != null && dispatchRate != null)
-                ? (long) topic.getLastUpdatedAvgPublishRateInByte() + dispatchRate.getDispatchThrottlingRateInByte()
-                : 0;
+        return (topic != null && dispatchRate != null) ? (long) topic.getLastUpdatedAvgPublishRateInByte() + dispatchRate.getDispatchThrottlingRateInByte() : 0;
     }
 
-    /**
-     * Get configured msg dispatch-throttling rate. Returns -1 if not configured
-     *
-     * @return
-     */
     @Override
     public long getDispatchRateOnMsg() {
-        AsyncTokenBucket localDispatchRateLimiterOnMessage = dispatchRateLimiterOnMessage;
-        return localDispatchRateLimiterOnMessage != null ? localDispatchRateLimiterOnMessage.getRate() : -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get configured byte dispatch-throttling rate. Returns -1 if not configured
-     *
-     * @return
-     */
     @Override
     public long getDispatchRateOnByte() {
-        AsyncTokenBucket localDispatchRateLimiterOnByte = dispatchRateLimiterOnByte;
-        return localDispatchRateLimiterOnByte != null ? localDispatchRateLimiterOnByte.getRate() : -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public void close() {
-        // close rate-limiter
-        if (dispatchRateLimiterOnMessage != null) {
-            dispatchRateLimiterOnMessage = null;
-        }
-        if (dispatchRateLimiterOnByte != null) {
-            dispatchRateLimiterOnByte = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(DispatchRateLimiterAsyncTokenBucketImpl.class);

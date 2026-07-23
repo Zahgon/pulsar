@@ -39,89 +39,61 @@ import org.apache.pulsar.functions.windowing.WindowUtils;
 /**
  * Invokes {@link TriggerHandler#onTrigger()} after the duration.
  */
-
 @Slf4j
 public class TimeTriggerPolicy<T> implements TriggerPolicy<T, Void> {
 
     private long duration;
+
     private final TriggerHandler handler;
+
     private final EvictionPolicy<T, ?> evictionPolicy;
+
     private ScheduledFuture<?> executorFuture;
+
     private final ScheduledExecutorService executor;
+
     private Context context;
 
-    public TimeTriggerPolicy(long millis, TriggerHandler handler, EvictionPolicy<T, ?>
-            evictionPolicy, Context context) {
+    public TimeTriggerPolicy(long millis, TriggerHandler handler, EvictionPolicy<T, ?> evictionPolicy, Context context) {
         this.duration = millis;
         this.handler = handler;
         this.evictionPolicy = evictionPolicy;
-        ThreadFactory threadFactory = new ThreadFactoryBuilder()
-                .setNameFormat("time-trigger-policy-%d")
-                .setDaemon(true)
-                .build();
+        ThreadFactory threadFactory = new ThreadFactoryBuilder().setNameFormat("time-trigger-policy-%d").setDaemon(true).build();
         this.executor = Executors.newSingleThreadScheduledExecutor(threadFactory);
         this.context = context;
     }
 
     @Override
     public void track(Event<T> event) {
-        checkFailures();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() {
-        executorFuture =
-                executor.scheduleAtFixedRate(catchingAndLoggingThrowables(newTriggerTask()), duration, duration,
-                        TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() {
-        executor.shutdown();
-        try {
-            if (!executor.awaitTermination(2, TimeUnit.SECONDS)) {
-                executor.shutdownNow();
-            }
-        } catch (InterruptedException ie) {
-            executor.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "TimeTriggerPolicy{" + "duration=" + duration + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Runnable newTriggerTask() {
         return new Runnable() {
+
             @Override
             public void run() {
-                // initialize the thread context
-                ThreadContext.put("function", WindowUtils.getFullyQualifiedName(
-                        context.getTenant(), context.getNamespace(), context.getFunctionName()));
-                // do not process current timestamp since tuples might arrive while the trigger is executing
-                long now = System.currentTimeMillis() - 1;
-                try {
-                    /*
-                     * set the current timestamp as the reference time for the eviction policy
-                     * to evict the events
-                     */
-                    evictionPolicy.setContext(new DefaultEvictionContext(now, null, null, duration));
-                    handler.onTrigger();
-                } catch (Throwable th) {
-                    log.error("handler.onTrigger failed ", th);
-                    /*
-                     * propagate it so that task gets canceled and the exception
-                     * can be retrieved from executorFuture.get()
-                     */
-                    throw th;
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
@@ -139,11 +111,11 @@ public class TimeTriggerPolicy<T> implements TriggerPolicy<T, Void> {
 
     @Override
     public Void getState() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void restoreState(Void state) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

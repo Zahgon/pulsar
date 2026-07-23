@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.qos;
 
 /**
@@ -27,9 +26,9 @@ package org.apache.pulsar.broker.qos;
  * </p>
  */
 public class DefaultMonotonicClock implements MonotonicClock {
-    /** {@inheritDoc} */
+
     @Override
     public long getTickNanos() {
-        return System.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

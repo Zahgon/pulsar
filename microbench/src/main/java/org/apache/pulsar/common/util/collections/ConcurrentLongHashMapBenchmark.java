@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.common.util.collections;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -87,61 +86,42 @@ public class ConcurrentLongHashMapBenchmark {
      */
     @State(Scope.Benchmark)
     public static class MapState {
-        @Param({"clhm", "chm"})
+
+        @Param({ "clhm", "chm" })
         private String implementation;
 
-        @Param({"1024", "65536"})
+        @Param({ "1024", "65536" })
         private int entries;
 
         private long[] presentKeys;
+
         private long[] absentKeys;
+
         private ConcurrentLongHashMap<String> clhm;
+
         private ConcurrentHashMap<Long, String> chm;
+
         private AtomicLong writeKey;
 
         @Setup(Level.Trial)
         public void setup() {
-            presentKeys = new long[entries];
-            absentKeys = new long[entries];
-            clhm = ConcurrentLongHashMap.<String>newBuilder()
-                    .expectedItems(entries)
-                    .concurrencyLevel(16)
-                    .build();
-            chm = new ConcurrentHashMap<>(entries, 0.66f, 16);
-
-            for (int i = 0; i < entries; i++) {
-                long key = i;
-                presentKeys[i] = key;
-                absentKeys[i] = key ^ Long.MIN_VALUE;
-                clhm.put(key, "value");
-                chm.put(key, "value");
-            }
-
-            writeKey = new AtomicLong(1L << 48);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String get(long key) {
-            return "clhm".equals(implementation) ? clhm.get(key) : chm.get(key);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void put(long key, String value) {
-            if ("clhm".equals(implementation)) {
-                clhm.put(key, value);
-            } else {
-                chm.put(key, value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void remove(long key) {
-            if ("clhm".equals(implementation)) {
-                clhm.remove(key);
-            } else {
-                chm.remove(key);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long nextWriteKey() {
-            return writeKey.getAndIncrement();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -150,12 +130,11 @@ public class ConcurrentLongHashMapBenchmark {
      */
     @State(Scope.Thread)
     public static class CursorState {
+
         private int index;
 
         int next(int length) {
-            int value = index;
-            index = value + 1;
-            return value & (length - 1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -167,66 +146,59 @@ public class ConcurrentLongHashMapBenchmark {
      */
     @State(Scope.Thread)
     public static class WriterState {
+
         private static final AtomicLong NEXT_PARTITION = new AtomicLong();
+
         private long base;
+
         private long offset;
+
         // Keep a small per-writer working set so put + remove pair cleanly without unbounded growth.
         private static final int WORKING_SET = 1024;
 
         @Setup(Level.Iteration)
         public void setup() {
-            base = NEXT_PARTITION.getAndIncrement() << 40;
-            offset = 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long nextKey() {
-            long k = base + (offset & (WORKING_SET - 1));
-            offset++;
-            return k;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Benchmark
     public void getHit(MapState map, CursorState cursor, Blackhole blackhole) {
-        blackhole.consume(map.get(map.presentKeys[cursor.next(map.presentKeys.length)]));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     public void getMiss(MapState map, CursorState cursor, Blackhole blackhole) {
-        blackhole.consume(map.get(map.absentKeys[cursor.next(map.absentKeys.length)]));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     public void putRemove(MapState map, Blackhole blackhole) {
-        long key = map.nextWriteKey();
-        map.put(key, "value");
-        blackhole.consume(map.get(key));
-        map.remove(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(16)
     public void concurrentGetHit(MapState map, CursorState cursor, Blackhole blackhole) {
-        blackhole.consume(map.get(map.presentKeys[cursor.next(map.presentKeys.length)]));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Reader half of the asymmetric mixed-workload group: 12 reader threads. */
     @Benchmark
     @Group("concurrentMixed")
     @GroupThreads(12)
     public void concurrentMixedReader(MapState map, CursorState cursor, Blackhole blackhole) {
-        blackhole.consume(map.get(map.presentKeys[cursor.next(map.presentKeys.length)]));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Writer half of the asymmetric mixed-workload group: 4 writer threads. */
     @Benchmark
     @Group("concurrentMixed")
     @GroupThreads(4)
     public void concurrentMixedWriter(MapState map, WriterState w, Blackhole blackhole) {
-        long key = w.nextKey();
-        map.put(key, "value");
-        blackhole.consume(map.get(key));
-        map.remove(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -237,55 +209,44 @@ public class ConcurrentLongHashMapBenchmark {
      */
     @State(Scope.Benchmark)
     public static class ChurningMapState {
-        @Param({"clhm", "chm"})
+
+        @Param({ "clhm", "chm" })
         private String implementation;
 
         private ConcurrentLongHashMap<String> clhm;
+
         private ConcurrentHashMap<Long, String> chm;
 
         @Setup(Level.Iteration)
         public void setup() {
-            clhm = ConcurrentLongHashMap.<String>newBuilder()
-                    .expectedItems(2)
-                    .concurrencyLevel(1)
-                    .autoShrink(true)
-                    .mapIdleFactor(0.25f)
-                    .build();
-            chm = new ConcurrentHashMap<>(4, 0.66f, 1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String get(long key) {
-            return "clhm".equals(implementation) ? clhm.get(key) : chm.get(key);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String put(long key, String value) {
-            return "clhm".equals(implementation) ? clhm.put(key, value) : chm.put(key, value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String remove(long key) {
-            return "clhm".equals(implementation) ? clhm.remove(key) : chm.remove(key);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /** Writer driving constant expand+shrink on a single section. */
     @Benchmark
     @Group("concurrentExpandShrink")
     @GroupThreads(4)
     public void concurrentExpandShrinkWriter(ChurningMapState map, WriterState w, Blackhole bh) {
-        long k1 = w.nextKey();
-        long k2 = w.nextKey();
-        bh.consume(map.put(k1, "v"));
-        bh.consume(map.put(k2, "v"));
-        bh.consume(map.remove(k1));
-        bh.consume(map.remove(k2));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Reader chasing the writers; reads must not throw or return torn values. */
     @Benchmark
     @Group("concurrentExpandShrink")
     @GroupThreads(4)
     public void concurrentExpandShrinkReader(ChurningMapState map, WriterState w, Blackhole bh) {
-        bh.consume(map.get(w.nextKey()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ------------------------------------------------------------------------------------------
@@ -302,110 +263,93 @@ public class ConcurrentLongHashMapBenchmark {
     // Long; the primitive-long map sees zero allocation on the key path. Run with `-prof gc` to
     // see the alloc-rate divergence on top of the throughput numbers.
     // ------------------------------------------------------------------------------------------
-
     @State(Scope.Benchmark)
     public static class BoxingMapState {
-        @Param({"clhm", "chm"})
+
+        @Param({ "clhm", "chm" })
         private String implementation;
 
-        @Param({"1024", "65536"})
+        @Param({ "1024", "65536" })
         private int entries;
 
         // Lock granularity. Override with `-p concurrency=...` to match CHM's bucket-level
         // striping (default JDK CHM uses one synchronized monitor per bucket, so concurrency=1024
         // on a 1024-bucket map effectively gives the primitive map a comparable lock count).
-        @Param({"16"})
+        @Param({ "16" })
         private int concurrency;
 
         private long[] presentKeys;
+
         private ConcurrentLongHashMap<String> clhm;
+
         private ConcurrentHashMap<Long, String> chm;
 
         @Setup(Level.Trial)
         public void setup() {
-            presentKeys = new long[entries];
-            int cl = Math.min(concurrency, entries); // builder requires expectedItems >= concurrencyLevel
-            clhm = ConcurrentLongHashMap.<String>newBuilder()
-                    .expectedItems(entries).concurrencyLevel(cl).build();
-            chm = new ConcurrentHashMap<>(entries, 0.66f, cl);
-
-            // Start the key space well above 127 so Long.valueOf cannot serve from its cache.
-            // Use an odd stride so consecutive keys land in different sections / cache lines.
-            final long base = 1L << 32;
-            for (int i = 0; i < entries; i++) {
-                long key = base + ((long) i) * 31L;
-                presentKeys[i] = key;
-                clhm.put(key, "value");
-                chm.put(key, "value");
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String get(long key) {
-            return "clhm".equals(implementation) ? clhm.get(key) : chm.get(key);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String put(long key, String value) {
-            return "clhm".equals(implementation) ? clhm.put(key, value) : chm.put(key, value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String remove(long key) {
-            return "clhm".equals(implementation) ? clhm.remove(key) : chm.remove(key);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @State(Scope.Thread)
     public static class BoxingCursor {
+
         private int index;
 
         int next(int length) {
-            int v = index;
-            index = v + 1;
-            return v & (length - 1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Benchmark
     public void boxingGetHit(BoxingMapState map, BoxingCursor cur, Blackhole bh) {
-        bh.consume(map.get(map.presentKeys[cur.next(map.presentKeys.length)]));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @Threads(16)
     public void boxingConcurrentGetHit(BoxingMapState map, BoxingCursor cur, Blackhole bh) {
-        bh.consume(map.get(map.presentKeys[cur.next(map.presentKeys.length)]));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     public void boxingPutGetRemove(BoxingMapState map, BoxingCursor cur, Blackhole bh) {
-        long key = map.presentKeys[cur.next(map.presentKeys.length)];
-        bh.consume(map.put(key, "value"));
-        bh.consume(map.get(key));
-        bh.consume(map.remove(key));
-        bh.consume(map.put(key, "value"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @State(Scope.Thread)
     public static class BoxingWriterState {
+
         private static final AtomicLong NEXT_PARTITION = new AtomicLong();
+
         private long base;
+
         private long offset;
 
         @Setup(Level.Iteration)
         public void setup() {
-            base = (1L << 40) | (NEXT_PARTITION.getAndIncrement() << 32);
-            offset = 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long nextKey() {
-            return base + (offset++) * 31L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Benchmark
     @Threads(16)
     public void boxingConcurrentPutRemove(BoxingMapState map, BoxingWriterState w, Blackhole bh) {
-        long key = w.nextKey();
-        bh.consume(map.put(key, "value"));
-        bh.consume(map.remove(key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

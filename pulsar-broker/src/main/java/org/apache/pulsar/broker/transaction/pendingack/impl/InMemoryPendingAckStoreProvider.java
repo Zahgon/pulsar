@@ -27,11 +27,11 @@ public class InMemoryPendingAckStoreProvider implements TransactionPendingAckSto
 
     @Override
     public CompletableFuture<PendingAckStore> newPendingAckStore(PersistentSubscription subscription) {
-        return CompletableFuture.completedFuture(new InMemoryPendingAckStore());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> checkInitializedBefore(PersistentSubscription subscription) {
-        return CompletableFuture.completedFuture(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

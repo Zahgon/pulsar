@@ -51,18 +51,29 @@ import org.apache.pulsar.io.elasticsearch.client.BulkProcessor;
 
 @Slf4j
 public class ElasticBulkProcessor implements BulkProcessor {
+
     private final ElasticSearchConfig config;
+
     private final ElasticsearchClient client;
 
     private final AtomicLong executionIdGen = new AtomicLong();
+
     private final int bulkActions;
+
     private final long bulkSize;
+
     private final List<BulkOperationWithPulsarRecord> pendingOperations = new ArrayList<>();
+
     private final BulkRequestHandler bulkRequestHandler;
+
     private volatile boolean closed = false;
+
     private final ReentrantLock lock;
+
     private final ExecutorService internalExecutorService;
+
     private ScheduledFuture<?> futureFlushTask;
+
     private final ObjectMapper mapper = new ObjectMapper();
 
     public ElasticBulkProcessor(ElasticSearchConfig config, ElasticsearchClient client, Listener listener) {
@@ -71,57 +82,30 @@ public class ElasticBulkProcessor implements BulkProcessor {
         this.lock = new ReentrantLock();
         this.bulkActions = config.getBulkActions();
         this.bulkSize = config.getBulkSizeInMb() * 1024 * 1024;
-        this.internalExecutorService = Executors.newFixedThreadPool(Math.max(1, config.getBulkConcurrentRequests()),
-                new ThreadFactoryBuilder().setNameFormat("elastic-bulk-executor-%d").build());
-        this.bulkRequestHandler = new BulkRequestHandler(new RandomExponentialRetry(config.getMaxRetryTimeInSec()),
-                config.getBulkConcurrentRequests(), listener);
-
-        ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(
-                new ThreadFactoryBuilder().setNameFormat("elastic-flush-task-%d").build());
+        this.internalExecutorService = Executors.newFixedThreadPool(Math.max(1, config.getBulkConcurrentRequests()), new ThreadFactoryBuilder().setNameFormat("elastic-bulk-executor-%d").build());
+        this.bulkRequestHandler = new BulkRequestHandler(new RandomExponentialRetry(config.getMaxRetryTimeInSec()), config.getBulkConcurrentRequests(), listener);
+        ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(new ThreadFactoryBuilder().setNameFormat("elastic-flush-task-%d").build());
         if (config.getBulkFlushIntervalInMs() > 0) {
-            futureFlushTask = executor.scheduleWithFixedDelay(new Flush(),
-                    config.getBulkFlushIntervalInMs(),
-                    config.getBulkFlushIntervalInMs(),
-                    TimeUnit.MILLISECONDS);
+            futureFlushTask = executor.scheduleWithFixedDelay(new Flush(), config.getBulkFlushIntervalInMs(), config.getBulkFlushIntervalInMs(), TimeUnit.MILLISECONDS);
         }
     }
 
     @Override
     public void appendIndexRequest(BulkIndexRequest request) throws IOException {
-        final Map mapped = mapper.readValue(request.getDocumentSource(), Map.class);
-
-        final IndexOperation<Map> indexOperation = new IndexOperation.Builder<Map>()
-                .index(request.getIndex())
-                .id(request.getDocumentId())
-                .document(mapped)
-                .build();
-
-        long sourceLength = 0;
-        if (config.getBulkSizeInMb() > 0) {
-            sourceLength = request.getDocumentSource().getBytes(StandardCharsets.UTF_8).length;
-        }
-        add(BulkOperationWithPulsarRecord.indexOperation(indexOperation, request.getRecord(), sourceLength));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void appendDeleteRequest(BulkDeleteRequest request) {
-        final DeleteOperation deleteOperation = new DeleteOperation.Builder()
-                .index(request.getIndex())
-                .id(request.getDocumentId())
-                .build();
-        add(BulkOperationWithPulsarRecord.deleteOperation(deleteOperation, request.getRecord()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void ensureOpen() {
-        if (this.closed) {
-            throw new IllegalStateException("bulk process already closed");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private BulkRequest createBulkRequestAndResetPendingOps() {
-        final BulkRequest bulkRequest = new BulkRequest.Builder()
-                .operations(new ArrayList<>(pendingOperations))
-                .build();
+        final BulkRequest bulkRequest = new BulkRequest.Builder().operations(new ArrayList<>(pendingOperations)).build();
         this.pendingOperations.clear();
         return bulkRequest;
     }
@@ -153,13 +137,12 @@ public class ElasticBulkProcessor implements BulkProcessor {
         if (this.bulkActions > 0 && pendingOperations.size() >= this.bulkActions) {
             return true;
         } else {
-            return this.bulkSize > 0L
-                    && pendingOperations.stream().mapToLong(op -> op.getEstimatedSizeInBytes()).sum() >= this.bulkSize;
+            return this.bulkSize > 0L && pendingOperations.stream().mapToLong(op -> op.getEstimatedSizeInBytes()).sum() >= this.bulkSize;
         }
     }
 
     public void flush() {
-        execute(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void execute(BulkRequest bulkRequest, long executionId) {
@@ -171,36 +154,12 @@ public class ElasticBulkProcessor implements BulkProcessor {
     }
 
     public void add(BulkOperationWithPulsarRecord bulkOperation) {
-        lock.lock();
-        try {
-            ensureOpen();
-            this.pendingOperations.add(bulkOperation);
-        } finally {
-            lock.unlock();
-        }
-        executeIfNeeded();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        try {
-            lock.lock();
-            try {
-                if (this.closed) {
-                    return;
-                }
-                if (futureFlushTask != null) {
-                    futureFlushTask.cancel(false);
-                }
-                flush();
-                bulkRequestHandler.awaitClose(5000, TimeUnit.MILLISECONDS);
-                closed = true;
-            } finally {
-                lock.unlock();
-            }
-        } catch (InterruptedException var2) {
-            Thread.currentThread().interrupt();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class BulkOperationWithPulsarRecord extends BulkOperation {
@@ -212,52 +171,51 @@ public class ElasticBulkProcessor implements BulkProcessor {
          */
         private static final int REQUEST_OVERHEAD = 50;
 
-        public static BulkOperationWithPulsarRecord indexOperation(IndexOperation indexOperation,
-                                                                   Record pulsarRecord,
-                                                                   long sourceLength) {
-            long estimatedSizeInBytes = REQUEST_OVERHEAD + sourceLength;
-            return new BulkOperationWithPulsarRecord(indexOperation, pulsarRecord, estimatedSizeInBytes);
+        public static BulkOperationWithPulsarRecord indexOperation(IndexOperation indexOperation, Record pulsarRecord, long sourceLength) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public static BulkOperationWithPulsarRecord deleteOperation(DeleteOperation indexOperation,
-                                                                    Record pulsarRecord) {
-            return new BulkOperationWithPulsarRecord(indexOperation, pulsarRecord, REQUEST_OVERHEAD);
+        public static BulkOperationWithPulsarRecord deleteOperation(DeleteOperation indexOperation, Record pulsarRecord) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private final Record pulsarRecord;
+
         private final long estimatedSizeInBytes;
 
-        public BulkOperationWithPulsarRecord(BulkOperationVariant value,
-                                             Record pulsarRecord, long estimatedSizeInBytes) {
+        public BulkOperationWithPulsarRecord(BulkOperationVariant value, Record pulsarRecord, long estimatedSizeInBytes) {
             super(value);
             this.pulsarRecord = pulsarRecord;
             this.estimatedSizeInBytes = estimatedSizeInBytes;
         }
 
         public Record getPulsarRecord() {
-            return pulsarRecord;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getEstimatedSizeInBytes() {
-            return estimatedSizeInBytes;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     class Flush implements Runnable {
+
         Flush() {
         }
 
         public void run() {
-            if (!closed) {
-                ElasticBulkProcessor.this.flush();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public final class BulkRequestHandler {
+
         private final Listener listener;
+
         private final Semaphore semaphore;
+
         private final RandomExponentialRetry retry;
+
         private final int concurrentRequests;
 
         BulkRequestHandler(RandomExponentialRetry retry, int concurrentRequests, Listener listener) {
@@ -269,85 +227,25 @@ public class ElasticBulkProcessor implements BulkProcessor {
         }
 
         public void execute(final BulkRequest bulkRequest, final long executionId) {
-            try {
-                this.semaphore.acquire();
-            } catch (InterruptedException ex) {
-                Thread.currentThread().interrupt();
-                listener.afterBulk(executionId, convertBulkRequest(bulkRequest), ex);
-                return;
-            }
-
-            CompletableFuture<BulkResponse> promise = new CompletableFuture<>();
-
-            Runnable responseCallable = () -> {
-                Callable<BulkResponse> callable = () -> client.bulk(bulkRequest);
-
-                try {
-                    if (log.isDebugEnabled()) {
-                        log.debug("Sending bulk {}", executionId);
-                    }
-                    final BulkResponse bulkResponse = retry.retry(callable, config.getMaxRetries(),
-                            config.getRetryBackoffInMs(), "bulk");
-                    if (log.isDebugEnabled()) {
-                        log.debug("Sending bulk {} completed", executionId);
-                    }
-                    promise.complete(bulkResponse);
-                } catch (Throwable ex) {
-                    log.warn("Failed to execute bulk request {}", executionId, ex);
-                    promise.completeExceptionally(ex);
-                }
-            };
-            internalExecutorService.execute(responseCallable);
-
-            CompletableFuture<Void> listenerCalledPromise = new CompletableFuture();
-
-            promise.thenApply((bulkResponse) -> {
-                this.semaphore.release();
-                listener.afterBulk(executionId, convertBulkRequest(bulkRequest), convertBulkResponse(bulkResponse));
-                listenerCalledPromise.complete(null);
-                return null;
-            }).exceptionally(ex -> {
-                this.semaphore.release();
-                listener.afterBulk(executionId, convertBulkRequest(bulkRequest), ex);
-                log.warn("Failed to execute bulk request " + executionId, ex);
-                listenerCalledPromise.complete(null);
-                return null;
-            });
-            if (config.getBulkConcurrentRequests() == 0) {
-                // keep the execution sync in case of non-concurrent bulk requests configuration
-                listenerCalledPromise.join();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean awaitClose(long timeout, TimeUnit unit) throws InterruptedException {
-            if (this.semaphore.tryAcquire(this.concurrentRequests, timeout, unit)) {
-                this.semaphore.release(this.concurrentRequests);
-                return true;
-            } else {
-                return false;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private List<BulkOperationRequest> convertBulkRequest(BulkRequest bulkRequest) {
             return bulkRequest.operations().stream().map(op -> {
-                        BulkOperationWithPulsarRecord opWithRecord = (BulkOperationWithPulsarRecord) op;
-                        return BulkOperationRequest.builder()
-                                .pulsarRecord(opWithRecord.getPulsarRecord())
-                                .build();
-                    }).collect(Collectors.toList());
+                BulkOperationWithPulsarRecord opWithRecord = (BulkOperationWithPulsarRecord) op;
+                return BulkOperationRequest.builder().pulsarRecord(opWithRecord.getPulsarRecord()).build();
+            }).collect(Collectors.toList());
         }
 
         private List<BulkOperationResult> convertBulkResponse(BulkResponse bulkResponse) {
             return bulkResponse.items().stream().map(responseItem -> {
                 final String error = responseItem.error() != null ? responseItem.error().type() : null;
-                return BulkOperationResult.builder()
-                        .error(error)
-                        .index(responseItem.index())
-                        .documentId(responseItem.id())
-                        .build();
+                return BulkOperationResult.builder().error(error).index(responseItem.index()).documentId(responseItem.id()).build();
             }).collect(Collectors.toList());
         }
     }
-
-
 }

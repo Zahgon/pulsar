@@ -30,6 +30,7 @@ import org.apache.pulsar.common.policies.data.TenantInfo;
 import org.apache.pulsar.common.policies.data.TenantInfoImpl;
 
 public class TenantsImpl extends BaseResource implements Tenants {
+
     private final WebTarget adminTenants;
 
     public TenantsImpl(WebTarget web, Authentication auth, long requestTimeoutMs) {
@@ -39,71 +40,65 @@ public class TenantsImpl extends BaseResource implements Tenants {
 
     @Override
     public List<String> getTenants() throws PulsarAdminException {
-        return sync(() -> getTenantsAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getTenantsAsync() {
-        return asyncGetRequest(this.adminTenants, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TenantInfo getTenantInfo(String tenant) throws PulsarAdminException {
-        return sync(() -> getTenantInfoAsync(tenant));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TenantInfo> getTenantInfoAsync(String tenant) {
-        WebTarget path = adminTenants.path(tenant);
-        return asyncGetRequest(path, new FutureCallback<TenantInfoImpl>(){})
-                .thenApply(tenantInfo -> tenantInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createTenant(String tenant, TenantInfo config) throws PulsarAdminException {
-        sync(() -> createTenantAsync(tenant, config));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createTenantAsync(String tenant, TenantInfo config) {
-        WebTarget path = adminTenants.path(tenant);
-        return asyncPutRequest(path, Entity.entity(config, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateTenant(String tenant, TenantInfo config) throws PulsarAdminException {
-        sync(() -> updateTenantAsync(tenant, config));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updateTenantAsync(String tenant, TenantInfo config) {
-        WebTarget path = adminTenants.path(tenant);
-        return asyncPostRequest(path, Entity.entity((TenantInfoImpl) config, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteTenant(String tenant) throws PulsarAdminException {
-        sync(() -> deleteTenantAsync(tenant));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteTenant(String tenant, boolean force) throws PulsarAdminException {
-        sync(() -> deleteTenantAsync(tenant, force));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteTenantAsync(String tenant) {
-        return deleteTenantAsync(tenant, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteTenantAsync(String tenant, boolean force) {
-        WebTarget path = adminTenants.path(tenant);
-        path = path.queryParam("force", force);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public WebTarget getWebTarget() {
-        return adminTenants;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

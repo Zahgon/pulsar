@@ -24,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ScheduledExecutorProvider extends ExecutorProvider {
+
     public ScheduledExecutorProvider(int numThreads, String poolName, boolean daemon) {
         super(numThreads, poolName, daemon);
     }
@@ -34,6 +35,6 @@ public class ScheduledExecutorProvider extends ExecutorProvider {
 
     @Override
     protected ExecutorService createExecutor(ExtendedThreadFactory threadFactory) {
-        return Executors.newSingleThreadScheduledExecutor(threadFactory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

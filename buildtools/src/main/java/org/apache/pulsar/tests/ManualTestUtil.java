@@ -24,14 +24,10 @@ import org.testng.SkipException;
 public class ManualTestUtil {
 
     public static void skipManualTestIfNotEnabled() {
-        if (!BooleanUtils.toBoolean(System.getenv("ENABLE_MANUAL_TEST")) && !isRunningInIntelliJ()) {
-            throw new SkipException("This test requires setting ENABLE_MANUAL_TEST=true environment variable.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isRunningInIntelliJ() {
-        // Check for IntelliJ-specific system properties
-        return System.getProperty("idea.test.cyclic.buffer.size") != null
-                || System.getProperty("java.class.path", "").contains("idea_rt.jar");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

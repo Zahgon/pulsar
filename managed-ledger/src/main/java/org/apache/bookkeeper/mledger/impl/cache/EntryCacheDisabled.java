@@ -37,7 +37,9 @@ import org.apache.bookkeeper.mledger.intercept.ManagedLedgerInterceptor;
  * Implementation of cache that always read from BookKeeper.
  */
 public class EntryCacheDisabled implements EntryCache {
+
     private final ManagedLedgerImpl ml;
+
     private final ManagedLedgerInterceptor interceptor;
 
     public EntryCacheDisabled(ManagedLedgerImpl ml) {
@@ -47,88 +49,41 @@ public class EntryCacheDisabled implements EntryCache {
 
     @Override
     public String getName() {
-        return ml.getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean insert(Entry entry) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void invalidateEntries(Position lastPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void invalidateAllEntries(long ledgerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncReadEntry(ReadHandle lh, long firstEntry, long lastEntry, IntSupplier expectedReadCount,
-                               final AsyncCallbacks.ReadEntriesCallback callback, Object ctx) {
-        ReadEntryUtils.readAsync(ml, lh, firstEntry, lastEntry).thenAcceptAsync(
-                ledgerEntries -> {
-                    List<Entry> entries = new ArrayList<>();
-                    long totalSize = 0;
-                    try {
-                        for (LedgerEntry e : ledgerEntries) {
-                            // Insert the entries at the end of the list (they will be unsorted for now)
-                            EntryImpl entry = EntryImpl.create(e, interceptor, 0);
-                            entry.initializeMessageMetadataIfNeeded(ml.getName());
-                            entries.add(entry);
-                            totalSize += entry.getLength();
-                        }
-                    } finally {
-                        ledgerEntries.close();
-                    }
-                    ml.getMbean().recordReadEntriesOpsCacheMisses(entries.size(), totalSize);
-                    ml.getFactory().getMbean().recordCacheMiss(entries.size(), totalSize);
-                    ml.getMbean().addReadEntriesSample(entries.size(), totalSize);
-
-                    callback.readEntriesComplete(entries, ctx);
-                }, ml.getExecutor()).exceptionally(exception -> {
-            callback.readEntriesFailed(createManagedLedgerException(exception), ctx);
-            return null;
-        });
+    public void asyncReadEntry(ReadHandle lh, long firstEntry, long lastEntry, IntSupplier expectedReadCount, final AsyncCallbacks.ReadEntriesCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncReadEntry(ReadHandle lh, Position position, AsyncCallbacks.ReadEntryCallback callback,
-                               Object ctx) {
-        ReadEntryUtils.readAsync(ml, lh, position.getEntryId(), position.getEntryId()).whenCompleteAsync(
-                (ledgerEntries, exception) -> {
-                    if (exception != null) {
-                        ml.invalidateLedgerHandle(lh);
-                        callback.readEntryFailed(createManagedLedgerException(exception), ctx);
-                        return;
-                    }
-
-                    try {
-                        Iterator<LedgerEntry> iterator = ledgerEntries.iterator();
-                        if (iterator.hasNext()) {
-                            LedgerEntry ledgerEntry = iterator.next();
-                            EntryImpl returnEntry = EntryImpl.create(ledgerEntry, interceptor, 0);
-                            returnEntry.initializeMessageMetadataIfNeeded(ml.getName());
-                            ml.getMbean().recordReadEntriesOpsCacheMisses(1, returnEntry.getLength());
-                            ml.getFactory().getMbean().recordCacheMiss(1, returnEntry.getLength());
-                            ml.getMbean().addReadEntriesSample(1, returnEntry.getLength());
-                            callback.readEntryComplete(returnEntry, ctx);
-                        } else {
-                            callback.readEntryFailed(new ManagedLedgerException("Could not read given position"),
-                                    ctx);
-                        }
-                    } finally {
-                        ledgerEntries.close();
-                    }
-                }, ml.getExecutor());
+    public void asyncReadEntry(ReadHandle lh, Position position, AsyncCallbacks.ReadEntryCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getSize() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

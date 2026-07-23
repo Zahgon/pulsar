@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.client.impl.metrics;
 
 import static org.apache.pulsar.client.impl.metrics.MetricsUtil.getDefaultAggregationLabels;
@@ -30,39 +29,35 @@ import io.opentelemetry.api.metrics.Meter;
 public class UpDownCounter {
 
     private final LongUpDownCounter counter;
+
     private final Attributes attributes;
 
     UpDownCounter(Meter meter, String name, Unit unit, String description, String topic, Attributes attributes) {
-        LongUpDownCounterBuilder builder = meter.upDownCounterBuilder(name)
-                .setDescription(description)
-                .setUnit(unit.toString());
-
+        LongUpDownCounterBuilder builder = meter.upDownCounterBuilder(name).setDescription(description).setUnit(unit.toString());
         if (topic != null) {
             if (builder instanceof ExtendedLongUpDownCounterBuilder) {
                 ExtendedLongUpDownCounterBuilder eb = (ExtendedLongUpDownCounterBuilder) builder;
                 eb.setAttributesAdvice(getDefaultAggregationLabels(attributes));
             }
-
             attributes = getTopicAttributes(topic, attributes);
         }
-
         this.counter = builder.build();
         this.attributes = attributes;
     }
 
     public void increment() {
-        add(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void decrement() {
-        add(-1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void add(long delta) {
-        counter.add(delta, attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void subtract(long diff) {
-        add(-diff);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

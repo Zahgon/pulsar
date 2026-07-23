@@ -47,112 +47,99 @@ public class ExtensibleLoadManagerWrapper implements LoadManager {
 
     @Override
     public void start() throws PulsarServerException {
-        loadManager.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean started() {
-        return loadManager.running() && loadManager.getServiceUnitStateChannel().started();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(PulsarService pulsar) {
-        loadManager.initialize(pulsar);
-        this.pulsar = pulsar;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isCentralized() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Optional<LookupResult>> findBrokerServiceUrl(
-            Optional<ServiceUnitId> topic, ServiceUnitId bundle, LookupOptions options) {
-        return loadManager.assign(topic, bundle, options)
-                .thenApply(lookupData -> lookupData.map(data -> {
-                    try {
-                        return data.toLookupResult(options);
-                    } catch (PulsarServerException ex) {
-                        throw FutureUtil.wrapToCompletionException(ex);
-                    }
-                }));
+    public CompletableFuture<Optional<LookupResult>> findBrokerServiceUrl(Optional<ServiceUnitId> topic, ServiceUnitId bundle, LookupOptions options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> checkOwnershipAsync(Optional<ServiceUnitId> topic, ServiceUnitId bundle) {
-        return loadManager.checkOwnershipAsync(topic, bundle);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void disableBroker() throws Exception {
-        this.loadManager.disableBroker();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<String> getAvailableBrokers() throws Exception {
-        return getAvailableBrokersAsync()
-                .get(pulsar.getConfiguration().getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Set<String>> getAvailableBrokersAsync() {
-        return this.loadManager.getBrokerRegistry().getAvailableBrokersAsync().thenApply(HashSet::new);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String setNamespaceBundleAffinity(String bundle, String broker) {
-        // TODO: Add namespace bundle affinity support.
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() throws PulsarServerException {
-        this.loadManager.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public Optional<ResourceUnit> getLeastLoaded(ServiceUnitId su) throws Exception {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LoadManagerReport generateLoadReport() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLoadReportForceUpdateFlag() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writeLoadReportOnZookeeper() throws Exception {
-        // No-op, this operation is not useful, the load data reporter will automatically write.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writeResourceQuotasToZooKeeper() throws Exception {
-        // No-op, this operation is not useful, the load data reporter will automatically write.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Metrics> getLoadBalancingMetrics() {
-        return loadManager.getMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void doLoadShedding() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void doNamespaceBundleSplit() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ExtensibleLoadManagerImpl get() {
-        return loadManager;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

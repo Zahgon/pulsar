@@ -30,13 +30,7 @@ public interface MessagePayload {
      */
     byte[] copiedBuffer();
 
-    /**
-     * Release the resources if necessary.
-     *
-     * NOTE: For a MessagePayload object that is created from {@link MessagePayloadFactory#DEFAULT}, this method must be
-     * called to avoid memory leak.
-     */
     default void release() {
-        // No ops
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -32,68 +32,58 @@ import org.apache.pulsar.common.allocator.PulsarByteBufAllocator;
  * The data block header in tiered storage for each data block.
  */
 public class DataBlockHeaderImpl implements DataBlockHeader {
+
     // Magic Word for data block.
     // It is a sequence of bytes used to identify the start of a block.
     static final int MAGIC_WORD = 0xFBDBABCB;
+
     // This is bigger than header size. Leaving some place for alignment and future enhancement.
     // Payload use this as the start offset.
     private static final int HEADER_MAX_SIZE = 128;
-    private static final int HEADER_BYTES_USED = 4 /* magic */
-                                               + 8 /* header len */
-                                               + 8 /* block len */
-                                               + 8 /* first entry id */;
+
+    private static final int HEADER_BYTES_USED = 4 + /* magic */
+    8 + /* header len */
+    8 + /* block len */
+    8;
+
     private static final byte[] PADDING = new byte[HEADER_MAX_SIZE - HEADER_BYTES_USED];
 
     public static DataBlockHeaderImpl of(int blockLength, long firstEntryId) {
-        return new DataBlockHeaderImpl(HEADER_MAX_SIZE, blockLength, firstEntryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Construct DataBlockHeader from InputStream, which contains `HEADER_MAX_SIZE` bytes readable.
     public static DataBlockHeader fromStream(InputStream stream) throws IOException {
-        CountingInputStream countingStream = new CountingInputStream(stream);
-        DataInputStream dis = new DataInputStream(countingStream);
-        int magic = dis.readInt();
-        if (magic != MAGIC_WORD) {
-            throw new IOException("Data block header magic word not match. read: " + magic
-                    + " expected: " + MAGIC_WORD);
-        }
-
-        long headerLen = dis.readLong();
-        long blockLen = dis.readLong();
-        long firstEntryId = dis.readLong();
-        long toSkip = headerLen - countingStream.getCount();
-        if (dis.skip(toSkip) != toSkip) {
-            throw new EOFException("Header was too small");
-        }
-
-        return new DataBlockHeaderImpl(headerLen, blockLen, firstEntryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final long headerLength;
+
     private final long blockLength;
+
     private final long firstEntryId;
 
     public static int getBlockMagicWord() {
-        return MAGIC_WORD;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static int getDataStartOffset() {
-        return HEADER_MAX_SIZE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getBlockLength() {
-        return this.blockLength;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getHeaderLength() {
-        return this.headerLength;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getFirstEntryId() {
-        return this.firstEntryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DataBlockHeaderImpl(long headerLength, long blockLength, long firstEntryId) {
@@ -102,28 +92,13 @@ public class DataBlockHeaderImpl implements DataBlockHeader {
         this.firstEntryId = firstEntryId;
     }
 
-    /**
-     * Get the content of the data block header as InputStream.
-     * Read out in format:
-     *   [ magic_word -- int ][ block_len -- int ][ first_entry_id  -- long] [padding zeros]
-     */
     @Override
     public InputStream toStream() {
-        ByteBuf out = PulsarByteBufAllocator.DEFAULT.buffer(HEADER_MAX_SIZE, HEADER_MAX_SIZE);
-        out.writeInt(MAGIC_WORD)
-            .writeLong(headerLength)
-            .writeLong(blockLength)
-            .writeLong(firstEntryId)
-            .writeBytes(PADDING);
-
-        // true means the input stream will release the ByteBuf on close
-        return new ByteBufInputStream(out, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return String.format("DataBlockHeader(len:%d,hlen:%d,firstEntry:%d)",
-                blockLength, headerLength, firstEntryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

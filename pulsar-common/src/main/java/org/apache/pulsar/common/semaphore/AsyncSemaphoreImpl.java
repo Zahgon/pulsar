@@ -40,17 +40,27 @@ import org.slf4j.LoggerFactory;
  * Implementation of AsyncSemaphore with timeout and queue size limits.
  */
 public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
+
     private static final Logger log = LoggerFactory.getLogger(AsyncSemaphoreImpl.class);
 
     private final AtomicLong availablePermits;
+
     private final Queue<PendingRequest> queue;
+
     private final long maxPermits;
+
     private final long timeoutMillis;
+
     private final ScheduledExecutorService executor;
+
     private final boolean shutdownExecutor;
+
     private final LongConsumer queueLatencyRecorder;
+
     private final AtomicBoolean closed = new AtomicBoolean(false);
+
     private final Runnable processQueueRunnable = Runnables.catchingAndLoggingThrowables(this::internalProcessQueue);
+
     private final ScheduledFuture<?> processQueueScheduledFuture;
 
     /**
@@ -73,13 +83,11 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
      * @param executor executor service to use for scheduling timeouts, it is expected to be single threaded
      * @param queueLatencyRecorder consumer to record queue latency, Long.MAX_VALUE is used for requests that timed out
      */
-    public AsyncSemaphoreImpl(long maxPermits, int maxQueueSize, long timeoutMillis,
-                              ScheduledExecutorService executor, LongConsumer queueLatencyRecorder) {
+    public AsyncSemaphoreImpl(long maxPermits, int maxQueueSize, long timeoutMillis, ScheduledExecutorService executor, LongConsumer queueLatencyRecorder) {
         this(maxPermits, maxQueueSize, timeoutMillis, executor, false, queueLatencyRecorder);
     }
 
-    AsyncSemaphoreImpl(long maxPermits, int maxQueueSize, long timeoutMillis, ScheduledExecutorService executor,
-                       boolean shutdownExecutor, LongConsumer queueLatencyRecorder) {
+    AsyncSemaphoreImpl(long maxPermits, int maxQueueSize, long timeoutMillis, ScheduledExecutorService executor, boolean shutdownExecutor, LongConsumer queueLatencyRecorder) {
         this.availablePermits = new AtomicLong(maxPermits);
         this.maxPermits = maxPermits;
         this.queue = maxQueueSize > 0 ? new ArrayBlockingQueue<>(maxQueueSize) : new LinkedBlockingQueue<>();
@@ -90,40 +98,32 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
         // scheduled task that runs the processQueue method every half of the timeout
         // this is to support cancellation in cases where the head of the queue request is blocking others
         // from proceeding and it happens to already be cancelled.
-        this.processQueueScheduledFuture = executor != null
-                ? executor.schedule(processQueueRunnable, timeoutMillis / 2, TimeUnit.MILLISECONDS) : null;
+        this.processQueueScheduledFuture = executor != null ? executor.schedule(processQueueRunnable, timeoutMillis / 2, TimeUnit.MILLISECONDS) : null;
     }
 
     private static ScheduledExecutorService createExecutor() {
-        return Executors.newSingleThreadScheduledExecutor(
-                new DefaultThreadFactory("async-semaphore-executor"));
+        return Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("async-semaphore-executor"));
     }
 
     @Override
     public CompletableFuture<AsyncSemaphorePermit> acquire(long permits, BooleanSupplier isCancelled) {
-        return internalAcquire(permits, null, isCancelled);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<AsyncSemaphorePermit> internalAcquire(long permits, SemaphorePermit previousPermit,
-                                                                    BooleanSupplier isCancelled) {
+    private CompletableFuture<AsyncSemaphorePermit> internalAcquire(long permits, SemaphorePermit previousPermit, BooleanSupplier isCancelled) {
         validatePermits(permits);
-
         // if maximum permits is <= 0, then the semaphore is unbounded
         if (isUnbounded()) {
             return CompletableFuture.completedFuture(new SemaphorePermit(permits));
         }
-
         CompletableFuture<AsyncSemaphorePermit> future = new CompletableFuture<>();
-
         if (closed.get()) {
             future.completeExceptionally(new PermitAcquireAlreadyClosedException("Semaphore is closed"));
             return future;
         }
-
         PendingRequest request = new PendingRequest(permits, previousPermit, future, isCancelled);
         if (!queue.offer(request)) {
-            future.completeExceptionally(new PermitAcquireQueueFullException(
-                    "Semaphore queue is full"));
+            future.completeExceptionally(new PermitAcquireQueueFullException("Semaphore queue is full"));
             return future;
         }
         // Schedule timeout
@@ -133,14 +133,12 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
                 recordQueueLatency(Long.MAX_VALUE);
                 // also record the time in the queue
                 recordQueueLatency(request.getAgeNanos());
-                future.completeExceptionally(new PermitAcquireTimeoutException(
-                        "Permit acquisition timed out"));
+                future.completeExceptionally(new PermitAcquireTimeoutException("Permit acquisition timed out"));
                 // the next request might have smaller permits and that might be processed
                 processQueue();
             }
         }, timeoutMillis, TimeUnit.MILLISECONDS);
         request.setTimeoutTask(timeoutTask);
-
         processQueue();
         return future;
     }
@@ -150,8 +148,7 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
             throw new IllegalArgumentException("Invalid negative permits value: " + permits);
         }
         if (!isUnbounded() && permits > maxPermits) {
-            throw new IllegalArgumentException(
-                    "Requested permits=" + permits + " is larger than maxPermits=" + maxPermits);
+            throw new IllegalArgumentException("Requested permits=" + permits + " is larger than maxPermits=" + maxPermits);
         }
     }
 
@@ -166,63 +163,28 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
     }
 
     @Override
-    public CompletableFuture<AsyncSemaphorePermit> update(AsyncSemaphorePermit permit, long newPermits,
-                                                          BooleanSupplier isCancelled) {
-        validatePermits(newPermits);
-        if (isUnbounded()) {
-            return CompletableFuture.completedFuture(new SemaphorePermit(newPermits));
-        }
-        long oldPermits = permit.getPermits();
-        long additionalPermits = newPermits - oldPermits;
-        if (additionalPermits > 0) {
-            return internalAcquire(newPermits, castToImplementation(permit), isCancelled);
-        }
-        // mark the old permits as released without adding the permits to availablePermits
-        long leftoverPermits = castToImplementation(permit).releasePermits() - newPermits;
-        if (leftoverPermits >= 0) {
-            if (leftoverPermits > 0) {
-                // new permits are less than the old ones, so we return the difference
-                availablePermits.addAndGet(leftoverPermits);
-                processQueue();
-            }
-            // return the new permits immediately
-            return CompletableFuture.completedFuture(new SemaphorePermit(newPermits));
-        } else {
-            return acquire(newPermits, isCancelled);
-        }
+    public CompletableFuture<AsyncSemaphorePermit> update(AsyncSemaphorePermit permit, long newPermits, BooleanSupplier isCancelled) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void release(AsyncSemaphorePermit permit) {
-        if (isUnbounded()) {
-            return;
-        }
-        long releasedPermits = castToImplementation(permit).releasePermits();
-        if (releasedPermits > 0) {
-            availablePermits.addAndGet(releasedPermits);
-            processQueue();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAvailablePermits() {
-        if (isUnbounded()) {
-            return Long.MAX_VALUE;
-        }
-        return availablePermits.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAcquiredPermits() {
-        if (isUnbounded()) {
-            return 0;
-        }
-        return maxPermits - availablePermits.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getQueueSize() {
-        return queue.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private SemaphorePermit castToImplementation(AsyncSemaphorePermit permit) {
@@ -246,27 +208,22 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
             if (current <= 0) {
                 break;
             }
-
             PendingRequest request = queue.peek();
             if (request == null) {
                 break;
             }
-
             if (request.isCancelled.getAsBoolean()) {
                 request.cancelTimeoutTask();
                 queue.remove(request);
-                request.future.completeExceptionally(
-                        new PermitAcquireCancelledException("Permit acquisition was cancelled"));
+                request.future.completeExceptionally(new PermitAcquireCancelledException("Permit acquisition was cancelled"));
                 continue;
             }
-
             // request future has been completed by user code cancellation, remove it from the queue
             if (request.future.isDone()) {
                 request.cancelTimeoutTask();
                 queue.remove(request);
                 continue;
             }
-
             if (request.getRequiredPermits() <= current) {
                 long requiredPermitsReusingPrevious = request.getRequiredPermitsReusingPrevious();
                 availablePermits.addAndGet(-requiredPermitsReusingPrevious);
@@ -287,31 +244,24 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
 
     @Override
     public void close() {
-        if (closed.compareAndSet(false, true)) {
-            if (processQueueScheduledFuture != null) {
-                processQueueScheduledFuture.cancel(false);
-            }
-            while (!queue.isEmpty()) {
-                PendingRequest request = queue.poll();
-                request.cancelTimeoutTask();
-                request.future.completeExceptionally(new PermitAcquireAlreadyClosedException("Semaphore is closed"));
-            }
-            if (shutdownExecutor) {
-                executor.shutdownNow();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class PendingRequest {
+
         final long permits;
+
         private final SemaphorePermit previousPermit;
+
         final CompletableFuture<AsyncSemaphorePermit> future;
+
         private final BooleanSupplier isCancelled;
+
         private volatile ScheduledFuture<?> timeoutTask;
+
         private final long requestCreatedNanos = System.nanoTime();
 
-        PendingRequest(long permits, SemaphorePermit previousPermit, CompletableFuture<AsyncSemaphorePermit> future,
-                       BooleanSupplier isCancelled) {
+        PendingRequest(long permits, SemaphorePermit previousPermit, CompletableFuture<AsyncSemaphorePermit> future, BooleanSupplier isCancelled) {
             this.permits = permits;
             this.previousPermit = previousPermit;
             this.future = future;
@@ -319,32 +269,30 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
         }
 
         void setTimeoutTask(ScheduledFuture<?> timeoutTask) {
-            this.timeoutTask = timeoutTask;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelTimeoutTask() {
-            if (timeoutTask != null) {
-                timeoutTask.cancel(false);
-                timeoutTask = null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long getAgeNanos() {
-            return System.nanoTime() - requestCreatedNanos;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long getRequiredPermits() {
-            return previousPermit == null ? permits : permits - previousPermit.getPermits();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long getRequiredPermitsReusingPrevious() {
-            return previousPermit == null ? permits : permits - previousPermit.releasePermits();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static class SemaphorePermit implements AsyncSemaphorePermit {
-        private static final AtomicLongFieldUpdater<SemaphorePermit> PERMITS_UPDATER = AtomicLongFieldUpdater
-                .newUpdater(SemaphorePermit.class, "permits");
+
+        private static final AtomicLongFieldUpdater<SemaphorePermit> PERMITS_UPDATER = AtomicLongFieldUpdater.newUpdater(SemaphorePermit.class, "permits");
+
         private volatile long permits;
 
         SemaphorePermit(long permits) {
@@ -353,16 +301,16 @@ public class AsyncSemaphoreImpl implements AsyncSemaphore, AutoCloseable {
 
         @Override
         public long getPermits() {
-            return permits;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long releasePermits() {
-            return PERMITS_UPDATER.getAndSet(this, 0);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "SemaphorePermit@" + System.identityHashCode(this) + "[permits=" + permits + "]";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

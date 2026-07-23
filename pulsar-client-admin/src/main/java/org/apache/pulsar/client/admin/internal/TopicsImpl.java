@@ -103,42 +103,75 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class TopicsImpl extends BaseResource implements Topics {
+
     private final WebTarget adminV2Topics;
+
     // CHECKSTYLE.OFF: MemberName
     private static final String BATCH_HEADER = "X-Pulsar-num-batch-message";
-    private static final String BATCH_SIZE_HEADER = "X-Pulsar-batch-size";
-    private static final String MESSAGE_ID = "X-Pulsar-Message-ID";
-    private static final String PUBLISH_TIME = "X-Pulsar-publish-time";
-    private static final String EVENT_TIME = "X-Pulsar-event-time";
-    private static final String DELIVER_AT_TIME = "X-Pulsar-deliver-at-time";
-    private static final String BROKER_ENTRY_TIMESTAMP = "X-Pulsar-Broker-Entry-METADATA-timestamp";
-    private static final String BROKER_ENTRY_INDEX = "X-Pulsar-Broker-Entry-METADATA-index";
-    private static final String PRODUCER_NAME = "X-Pulsar-producer-name";
-    private static final String SEQUENCE_ID = "X-Pulsar-sequence-id";
-    private static final String REPLICATED_FROM = "X-Pulsar-replicated-from";
-    private static final String PARTITION_KEY = "X-Pulsar-partition-key";
-    private static final String COMPRESSION = "X-Pulsar-compression";
-    private static final String UNCOMPRESSED_SIZE = "X-Pulsar-uncompressed-size";
-    private static final String ENCRYPTION_ALGO = "X-Pulsar-encryption-algo";
-    private static final String MARKER_TYPE = "X-Pulsar-marker-type";
-    private static final String TXNID_LEAST_BITS = "X-Pulsar-txnid-least-bits";
-    private static final String TXNID_MOST_BITS = "X-Pulsar-txnid-most-bits";
-    private static final String HIGHEST_SEQUENCE_ID = "X-Pulsar-highest-sequence-id";
-    private static final String UUID = "X-Pulsar-uuid";
-    private static final String NUM_CHUNKS_FROM_MSG = "X-Pulsar-num-chunks-from-msg";
-    private static final String TOTAL_CHUNK_MSG_SIZE = "X-Pulsar-total-chunk-msg-size";
-    private static final String CHUNK_ID = "X-Pulsar-chunk-id";
-    private static final String PARTITION_KEY_B64_ENCODED = "X-Pulsar-partition-key-b64-encoded";
-    private static final String NULL_PARTITION_KEY = "X-Pulsar-null-partition-key";
-    private static final String REPLICATED_TO = "X-Pulsar-replicated-to";
-    private static final String ORDERING_KEY = "X-Pulsar-Base64-ordering-key";
-    private static final String SCHEMA_VERSION = "X-Pulsar-Base64-schema-version-b64encoded";
-    private static final String ENCRYPTION_PARAM = "X-Pulsar-Base64-encryption-param";
-    private static final String ENCRYPTION_KEYS = "X-Pulsar-Base64-encryption-keys";
-    public static final String TXN_ABORTED = "X-Pulsar-txn-aborted";
-    public static final String TXN_UNCOMMITTED = "X-Pulsar-txn-uncommitted";
-    // CHECKSTYLE.ON: MemberName
 
+    private static final String BATCH_SIZE_HEADER = "X-Pulsar-batch-size";
+
+    private static final String MESSAGE_ID = "X-Pulsar-Message-ID";
+
+    private static final String PUBLISH_TIME = "X-Pulsar-publish-time";
+
+    private static final String EVENT_TIME = "X-Pulsar-event-time";
+
+    private static final String DELIVER_AT_TIME = "X-Pulsar-deliver-at-time";
+
+    private static final String BROKER_ENTRY_TIMESTAMP = "X-Pulsar-Broker-Entry-METADATA-timestamp";
+
+    private static final String BROKER_ENTRY_INDEX = "X-Pulsar-Broker-Entry-METADATA-index";
+
+    private static final String PRODUCER_NAME = "X-Pulsar-producer-name";
+
+    private static final String SEQUENCE_ID = "X-Pulsar-sequence-id";
+
+    private static final String REPLICATED_FROM = "X-Pulsar-replicated-from";
+
+    private static final String PARTITION_KEY = "X-Pulsar-partition-key";
+
+    private static final String COMPRESSION = "X-Pulsar-compression";
+
+    private static final String UNCOMPRESSED_SIZE = "X-Pulsar-uncompressed-size";
+
+    private static final String ENCRYPTION_ALGO = "X-Pulsar-encryption-algo";
+
+    private static final String MARKER_TYPE = "X-Pulsar-marker-type";
+
+    private static final String TXNID_LEAST_BITS = "X-Pulsar-txnid-least-bits";
+
+    private static final String TXNID_MOST_BITS = "X-Pulsar-txnid-most-bits";
+
+    private static final String HIGHEST_SEQUENCE_ID = "X-Pulsar-highest-sequence-id";
+
+    private static final String UUID = "X-Pulsar-uuid";
+
+    private static final String NUM_CHUNKS_FROM_MSG = "X-Pulsar-num-chunks-from-msg";
+
+    private static final String TOTAL_CHUNK_MSG_SIZE = "X-Pulsar-total-chunk-msg-size";
+
+    private static final String CHUNK_ID = "X-Pulsar-chunk-id";
+
+    private static final String PARTITION_KEY_B64_ENCODED = "X-Pulsar-partition-key-b64-encoded";
+
+    private static final String NULL_PARTITION_KEY = "X-Pulsar-null-partition-key";
+
+    private static final String REPLICATED_TO = "X-Pulsar-replicated-to";
+
+    private static final String ORDERING_KEY = "X-Pulsar-Base64-ordering-key";
+
+    private static final String SCHEMA_VERSION = "X-Pulsar-Base64-schema-version-b64encoded";
+
+    private static final String ENCRYPTION_PARAM = "X-Pulsar-Base64-encryption-param";
+
+    private static final String ENCRYPTION_KEYS = "X-Pulsar-Base64-encryption-keys";
+
+    public static final String TXN_ABORTED = "X-Pulsar-txn-aborted";
+
+    public static final String TXN_UNCOMMITTED = "X-Pulsar-txn-uncommitted";
+
+    // CHECKSTYLE.ON: MemberName
     public static final String PROPERTY_SHADOW_SOURCE_KEY = "PULSAR.SHADOW_SOURCE";
 
     public TopicsImpl(WebTarget web, Authentication auth, long requestTimeoutMs) {
@@ -148,795 +181,470 @@ public class TopicsImpl extends BaseResource implements Topics {
 
     @Override
     public List<String> getList(String namespace) throws PulsarAdminException {
-        return getList(namespace, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getList(String namespace, TopicDomain topicDomain) throws PulsarAdminException {
-        return getList(namespace, topicDomain, ListTopicsOptions.EMPTY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public List<String> getList(String namespace, TopicDomain topicDomain, Map<QueryParam, Object> params)
-            throws PulsarAdminException {
-        ListTopicsOptions options = ListTopicsOptions
-                .builder()
-                .bundle((String) params.get(QueryParam.Bundle))
-                .build();
-        return getList(namespace, topicDomain, options);
+    public List<String> getList(String namespace, TopicDomain topicDomain, Map<QueryParam, Object> params) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public List<String> getList(String namespace, TopicDomain topicDomain, ListTopicsOptions options)
-            throws PulsarAdminException {
-        return sync(() -> getListAsync(namespace, topicDomain, options));
+    public List<String> getList(String namespace, TopicDomain topicDomain, ListTopicsOptions options) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getListAsync(String namespace) {
-        return getListAsync(namespace, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getListAsync(String namespace, TopicDomain topicDomain) {
-        return getListAsync(namespace, topicDomain, ListTopicsOptions.EMPTY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<List<String>> getListAsync(String namespace, TopicDomain topicDomain,
-                                                        Map<QueryParam, Object> params) {
-        ListTopicsOptions options = ListTopicsOptions
-                .builder()
-                .bundle((String) params.get(QueryParam.Bundle))
-                .build();
-        return getListAsync(namespace, topicDomain, options);
+    public CompletableFuture<List<String>> getListAsync(String namespace, TopicDomain topicDomain, Map<QueryParam, Object> params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<List<String>> getListAsync(String namespace, TopicDomain topicDomain,
-                                                        ListTopicsOptions options) {
-        NamespaceName ns = NamespaceName.get(namespace);
-        WebTarget persistentPath = namespacePath("persistent", ns);
-        WebTarget nonPersistentPath = namespacePath("non-persistent", ns);
-
-        persistentPath = persistentPath
-                .queryParam("bundle", options.getBundle())
-                .queryParam("includeSystemTopic", options.isIncludeSystemTopic());
-        String encodedPropertiesString = toEncodedPropertiesString(options.getProperties());
-        if (StringUtils.isNotBlank(encodedPropertiesString)) {
-            persistentPath = persistentPath.queryParam("properties", encodedPropertiesString);
-        }
-        nonPersistentPath = nonPersistentPath
-                .queryParam("bundle", options.getBundle())
-                .queryParam("includeSystemTopic", options.isIncludeSystemTopic());
-        final CompletableFuture<List<String>> persistentList;
-        final CompletableFuture<List<String>> nonPersistentList;
-        if (topicDomain == null || TopicDomain.persistent.equals(topicDomain)) {
-            persistentList = asyncGetRequest(persistentPath, new FutureCallback<List<String>>() {});
-        } else {
-            persistentList = CompletableFuture.completedFuture(Collections.emptyList());
-        }
-
-        if (topicDomain == null || TopicDomain.non_persistent.equals(topicDomain)) {
-            nonPersistentList = asyncGetRequest(nonPersistentPath, new FutureCallback<List<String>>() {});
-        } else {
-            nonPersistentList = CompletableFuture.completedFuture(Collections.emptyList());
-        }
-
-        return persistentList.thenCombine(nonPersistentList,
-                (l1, l2) -> new ArrayList<>(Stream.concat(l1.stream(), l2.stream()).collect(Collectors.toSet())));
+    public CompletableFuture<List<String>> getListAsync(String namespace, TopicDomain topicDomain, ListTopicsOptions options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getPartitionedTopicList(String namespace) throws PulsarAdminException {
-        return getPartitionedTopicList(namespace, ListTopicsOptions.EMPTY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public List<String> getPartitionedTopicList(String namespace, ListTopicsOptions options)
-            throws PulsarAdminException {
-        return sync(() -> getPartitionedTopicListAsync(namespace, options));
+    public List<String> getPartitionedTopicList(String namespace, ListTopicsOptions options) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getPartitionedTopicListAsync(String namespace) {
-        return getPartitionedTopicListAsync(namespace, ListTopicsOptions.EMPTY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getPartitionedTopicListAsync(String namespace, ListTopicsOptions options) {
-        NamespaceName ns = NamespaceName.get(namespace);
-        WebTarget persistentPath = namespacePath("persistent", ns, "partitioned");
-        WebTarget nonPersistentPath = namespacePath("non-persistent", ns, "partitioned");
-        persistentPath = persistentPath.queryParam("includeSystemTopic", options.isIncludeSystemTopic());
-        nonPersistentPath = nonPersistentPath.queryParam("includeSystemTopic", options.isIncludeSystemTopic());
-        final CompletableFuture<List<String>> persistentList =
-                asyncGetRequest(persistentPath, new FutureCallback<List<String>>() {});
-        final CompletableFuture<List<String>> nonPersistentList =
-                asyncGetRequest(nonPersistentPath, new FutureCallback<List<String>>() {});
-
-        return persistentList.thenCombine(nonPersistentList,
-                (l1, l2) -> new ArrayList<>(Stream.concat(l1.stream(), l2.stream()).collect(Collectors.toSet())));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public List<String> getListInBundle(String namespace, String bundleRange) throws PulsarAdminException {
-        return sync(() -> getListInBundleAsync(namespace, bundleRange));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getListInBundleAsync(String namespace, String bundleRange) {
-        NamespaceName ns = NamespaceName.get(namespace);
-        WebTarget path = namespacePath("non-persistent", ns, bundleRange);
-        return asyncGetRequest(path, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public Map<String, Set<AuthAction>> getPermissions(String topic) throws PulsarAdminException {
-        return sync(() -> getPermissionsAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, Set<AuthAction>>> getPermissionsAsync(String topic) {
-        TopicName tn = TopicName.get(topic);
-        WebTarget path = topicPath(tn, "permissions");
-        return asyncGetRequest(path, new FutureCallback<Map<String, Set<AuthAction>>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void grantPermission(String topic, String role, Set<AuthAction> actions) throws PulsarAdminException {
-        sync(() -> grantPermissionAsync(topic, role, actions));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> grantPermissionAsync(String topic, String role, Set<AuthAction> actions) {
-        TopicName tn = TopicName.get(topic);
-        WebTarget path = topicPath(tn, "permissions", role);
-        return asyncPostRequest(path, Entity.entity(actions, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void revokePermissions(String topic, String role) throws PulsarAdminException {
-        sync(() -> revokePermissionsAsync(topic, role));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> revokePermissionsAsync(String topic, String role) {
-        TopicName tn = TopicName.get(topic);
-        WebTarget path = topicPath(tn, "permissions", role);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void createPartitionedTopic(String topic, int numPartitions, Map<String, String> metadata)
-            throws PulsarAdminException {
-        sync(() -> createPartitionedTopicAsync(topic, numPartitions, metadata));
+    public void createPartitionedTopic(String topic, int numPartitions, Map<String, String> metadata) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createNonPartitionedTopic(String topic, Map<String, String> metadata) throws PulsarAdminException {
-        sync(() -> createNonPartitionedTopicAsync(topic, metadata));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createMissedPartitions(String topic) throws PulsarAdminException {
-        sync(() -> createMissedPartitionsAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> createNonPartitionedTopicAsync(String topic, Map<String, String> properties){
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn);
-        properties = properties == null ? new HashMap<>() : properties;
-        return asyncPutRequest(path, Entity.entity(properties, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> createNonPartitionedTopicAsync(String topic, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> createPartitionedTopicAsync(String topic, int numPartitions,
-                                                               Map<String, String> properties) {
-        return createPartitionedTopicAsync(topic, numPartitions, false, properties);
+    public CompletableFuture<Void> createPartitionedTopicAsync(String topic, int numPartitions, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Void> createPartitionedTopicAsync(
-            String topic, int numPartitions, boolean createLocalTopicOnly, Map<String, String> properties) {
-        checkArgument(numPartitions > 0, "Number of partitions should be more than 0");
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "partitions")
-                .queryParam("createLocalTopicOnly", Boolean.toString(createLocalTopicOnly));
-        Entity entity;
-        if (properties != null && !properties.isEmpty()) {
-            PartitionedTopicMetadata metadata = new PartitionedTopicMetadata(numPartitions, properties);
-            entity = Entity.entity(metadata, MediaType.valueOf(PartitionedTopicMetadata.MEDIA_TYPE));
-        } else {
-            entity = Entity.entity(numPartitions, MediaType.APPLICATION_JSON);
-        }
-        return asyncPutRequest(path, entity);
+    public CompletableFuture<Void> createPartitionedTopicAsync(String topic, int numPartitions, boolean createLocalTopicOnly, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createMissedPartitionsAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "createMissedPartitions");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updatePartitionedTopic(String topic, int numPartitions)
-            throws PulsarAdminException {
-        sync(() -> updatePartitionedTopicAsync(topic, numPartitions));
+    public void updatePartitionedTopic(String topic, int numPartitions) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updatePartitionedTopicAsync(String topic, int numPartitions) {
-        return updatePartitionedTopicAsync(topic, numPartitions, false, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updatePartitionedTopic(String topic, int numPartitions, boolean updateLocalTopicOnly)
-            throws PulsarAdminException {
-        updatePartitionedTopic(topic, numPartitions, updateLocalTopicOnly, false);
+    public void updatePartitionedTopic(String topic, int numPartitions, boolean updateLocalTopicOnly) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updatePartitionedTopic(String topic, int numPartitions, boolean updateLocalTopicOnly, boolean force)
-            throws PulsarAdminException {
-        sync(() -> updatePartitionedTopicAsync(topic, numPartitions, updateLocalTopicOnly, force));
+    public void updatePartitionedTopic(String topic, int numPartitions, boolean updateLocalTopicOnly, boolean force) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updatePartitionedTopicAsync(String topic, int numPartitions,
-            boolean updateLocalTopicOnly) {
-        return updatePartitionedTopicAsync(topic, numPartitions, updateLocalTopicOnly, false);
+    public CompletableFuture<Void> updatePartitionedTopicAsync(String topic, int numPartitions, boolean updateLocalTopicOnly) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updatePartitionedTopicAsync(String topic, int numPartitions,
-            boolean updateLocalTopicOnly, boolean force) {
-        checkArgument(numPartitions > 0, "Number of partitions must be more than 0");
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "partitions");
-        path = path.queryParam("updateLocalTopicOnly", Boolean.toString(updateLocalTopicOnly)).queryParam("force",
-                force);
-        return asyncPostRequest(path, Entity.entity(numPartitions, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> updatePartitionedTopicAsync(String topic, int numPartitions, boolean updateLocalTopicOnly, boolean force) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PartitionedTopicMetadata getPartitionedTopicMetadata(String topic) throws PulsarAdminException {
-        return sync(() -> getPartitionedTopicMetadataAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadataAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "partitions");
-        return asyncGetRequest(path, new FutureCallback<PartitionedTopicMetadata>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getProperties(String topic) throws PulsarAdminException {
-        return sync(() -> getPropertiesAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, String>> getPropertiesAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "properties");
-        return asyncGetRequest(path, new FutureCallback<Map<String, String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateProperties(String topic, Map<String, String> properties) throws PulsarAdminException {
-        sync(() -> updatePropertiesAsync(topic, properties));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> updatePropertiesAsync(String topic, Map<String, String> properties) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "properties");
-        if (properties == null) {
-            properties = new HashMap<>();
-        }
-        return asyncPutRequest(path, Entity.entity(properties, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deletePartitionedTopic(String topic) throws PulsarAdminException {
-        deletePartitionedTopic(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeProperties(String topic, String key) throws PulsarAdminException {
-        sync(() -> removePropertiesAsync(topic, key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removePropertiesAsync(String topic, String key) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "properties")
-                .queryParam("key", key);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deletePartitionedTopicAsync(String topic) {
-        return deletePartitionedTopicAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deletePartitionedTopic(String topic, boolean force, boolean deleteSchema) throws PulsarAdminException {
-        sync(() -> deletePartitionedTopicAsync(topic, force, true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deletePartitionedTopicAsync(String topic, boolean force, boolean deleteSchema) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "partitions") //
-                .queryParam("force", Boolean.toString(force)) //
-                .queryParam("deleteSchema", "true");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void delete(String topic) throws PulsarAdminException {
-        delete(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteAsync(String topic) {
-        return deleteAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void delete(String topic, boolean force, boolean deleteSchema) throws PulsarAdminException {
-        sync(() -> deleteAsync(topic, force, true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteAsync(String topic, boolean force, boolean deleteSchema) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn) //
-                .queryParam("force", Boolean.toString(force)) //
-                .queryParam("deleteSchema", "true");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void unload(String topic) throws PulsarAdminException {
-        sync(() -> unloadAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> unloadAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "unload");
-        return asyncPutRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public MessageId terminateTopic(String topic) throws PulsarAdminException {
-        return sync(() -> terminateTopicAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<MessageId> terminateTopicAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-
-        final CompletableFuture<MessageId> future = new CompletableFuture<>();
-        try {
-            final WebTarget path = topicPath(tn, "terminate");
-
-            request(path).async().post(Entity.entity("", MediaType.APPLICATION_JSON),
-                    new InvocationCallback<MessageIdImpl>() {
-
-                        @Override
-                        public void completed(MessageIdImpl messageId) {
-                            future.complete(messageId);
-                        }
-
-                        @Override
-                        public void failed(Throwable throwable) {
-                            log.warn("[{}] Failed to perform http post request: {}", path.getUri(),
-                                    throwable.getMessage());
-                            future.completeExceptionally(getApiException(throwable.getCause()));
-                        }
-                    });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<Integer, MessageId> terminatePartitionedTopic(String topic) throws PulsarAdminException {
-        return sync(() -> terminatePartitionedTopicAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<Integer, MessageId>> terminatePartitionedTopicAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-
-        final CompletableFuture<Map<Integer, MessageId>> future = new CompletableFuture<>();
-        try {
-            final WebTarget path = topicPath(tn, "terminate", "partitions");
-
-            request(path).async().post(Entity.entity("", MediaType.APPLICATION_JSON),
-                    new InvocationCallback<Map<Integer, MessageIdImpl>>() {
-
-                        @Override
-                        public void completed(Map<Integer, MessageIdImpl> messageId) {
-                            Map<Integer, MessageId> messageIdImpl = new HashMap<>();
-                            for (Map.Entry<Integer, MessageIdImpl> entry: messageId.entrySet()) {
-                                messageIdImpl.put(entry.getKey(), entry.getValue());
-                            }
-                            future.complete(messageIdImpl);
-                        }
-
-                        @Override
-                        public void failed(Throwable throwable) {
-                            log.warn("[{}] Failed to perform http post request: {}", path.getUri(),
-                                    throwable.getMessage());
-                            future.completeExceptionally(getApiException(throwable.getCause()));
-                        }
-                    });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getSubscriptions(String topic) throws PulsarAdminException {
-        return sync(() -> getSubscriptionsAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getSubscriptionsAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "subscriptions");
-        return asyncGetRequest(path, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TopicStats getStats(String topic, GetStatsOptions getStatsOptions) throws PulsarAdminException {
-        return sync(() -> getStatsAsync(topic, getStatsOptions));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TopicStats> getStatsAsync(String topic, boolean getPreciseBacklog,
-                                                       boolean subscriptionBacklogSize,
-                                                       boolean getEarliestTimeInBacklog) {
-        GetStatsOptions getStatsOptions = new GetStatsOptions(getPreciseBacklog, subscriptionBacklogSize,
-                getEarliestTimeInBacklog, false, false);
-        return getStatsAsync(topic, getStatsOptions);
+    public CompletableFuture<TopicStats> getStatsAsync(String topic, boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TopicStats> getStatsAsync(String topic, GetStatsOptions getStatsOptions) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "stats")
-                .queryParam("getPreciseBacklog", getStatsOptions.isGetPreciseBacklog())
-                .queryParam("subscriptionBacklogSize", getStatsOptions.isSubscriptionBacklogSize())
-                .queryParam("getEarliestTimeInBacklog", getStatsOptions.isGetEarliestTimeInBacklog())
-                .queryParam("excludePublishers", getStatsOptions.isExcludePublishers())
-                .queryParam("excludeConsumers", getStatsOptions.isExcludeConsumers());
-        final CompletableFuture<TopicStats> future = new CompletableFuture<>();
-
-        InvocationCallback<TopicStats> persistentCB = new InvocationCallback<TopicStats>() {
-            @Override
-            public void completed(TopicStats response) {
-                future.complete(response);
-            }
-
-            @Override
-            public void failed(Throwable throwable) {
-                future.completeExceptionally(getApiException(throwable.getCause()));
-            }
-        };
-
-        InvocationCallback<NonPersistentTopicStats> nonpersistentCB =
-                new InvocationCallback<NonPersistentTopicStats>() {
-                    @Override
-                    public void completed(NonPersistentTopicStats response) {
-                        future.complete(response);
-                    }
-
-                    @Override
-                    public void failed(Throwable throwable) {
-                        future.completeExceptionally(getApiException(throwable.getCause()));
-                    }
-                };
-
-        if (topic.startsWith(TopicDomain.non_persistent.value())) {
-            asyncGetRequest(path, nonpersistentCB);
-        } else {
-            asyncGetRequest(path, persistentCB);
-        }
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PersistentTopicInternalStats getInternalStats(String topic) throws PulsarAdminException {
-        return getInternalStats(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PersistentTopicInternalStats getInternalStats(String topic, boolean metadata) throws PulsarAdminException {
-        return sync(() -> getInternalStatsAsync(topic, metadata));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PersistentTopicInternalStats> getInternalStatsAsync(String topic) {
-        return getInternalStatsAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PersistentTopicInternalStats> getInternalStatsAsync(String topic, boolean metadata) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "internalStats");
-        path = path.queryParam("metadata", metadata);
-        return asyncGetRequest(path, new FutureCallback<PersistentTopicInternalStats>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getInternalInfo(String topic) throws PulsarAdminException {
-        return sync(() -> getInternalInfoAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> getInternalInfoAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "internal-info");
-        return asyncGetRequest(path, new FutureCallback<String>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition, boolean getPreciseBacklog,
-                                                     boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog)
-            throws PulsarAdminException {
-        return sync(() -> getPartitionedStatsAsync(topic, perPartition, getPreciseBacklog,
-                subscriptionBacklogSize, getEarliestTimeInBacklog));
+    public PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition, boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition,
-                                                     GetStatsOptions getStatsOptions) throws PulsarAdminException {
-        return sync(()-> getPartitionedStatsAsync(topic, perPartition, getStatsOptions));
+    public PartitionedTopicStats getPartitionedStats(String topic, boolean perPartition, GetStatsOptions getStatsOptions) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(String topic,
-            boolean perPartition, boolean getPreciseBacklog, boolean subscriptionBacklogSize,
-                                                                             boolean getEarliestTimeInBacklog) {
-        GetStatsOptions getStatsOptions = new GetStatsOptions(getPreciseBacklog, subscriptionBacklogSize,
-                getEarliestTimeInBacklog, false, false);
-        return getPartitionedStatsAsync(topic, perPartition, getStatsOptions);
+    public CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(String topic, boolean perPartition, boolean getPreciseBacklog, boolean subscriptionBacklogSize, boolean getEarliestTimeInBacklog) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(String topic, boolean perPartition,
-                                                                             GetStatsOptions getStatsOptions) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "partitioned-stats");
-        path = path.queryParam("perPartition", perPartition)
-                .queryParam("getPreciseBacklog", getStatsOptions.isGetPreciseBacklog())
-                .queryParam("subscriptionBacklogSize", getStatsOptions.isSubscriptionBacklogSize())
-                .queryParam("getEarliestTimeInBacklog", getStatsOptions.isGetEarliestTimeInBacklog())
-                .queryParam("excludePublishers", getStatsOptions.isExcludePublishers())
-                .queryParam("excludeConsumers", getStatsOptions.isExcludeConsumers());
-        final CompletableFuture<PartitionedTopicStats> future = new CompletableFuture<>();
-
-        InvocationCallback<NonPersistentPartitionedTopicStats> nonpersistentCB =
-                new InvocationCallback<NonPersistentPartitionedTopicStats>() {
-
-                    @Override
-                    public void completed(NonPersistentPartitionedTopicStats response) {
-                        if (!perPartition) {
-                            response.getPartitions().clear();
-                        }
-                        future.complete(response);
-                    }
-
-                    @Override
-                    public void failed(Throwable throwable) {
-                        future.completeExceptionally(getApiException(throwable.getCause()));
-                    }
-                };
-
-        InvocationCallback<PartitionedTopicStats> persistentCB = new InvocationCallback<PartitionedTopicStats>() {
-
-            @Override
-            public void completed(PartitionedTopicStats response) {
-                if (!perPartition) {
-                    response.getPartitions().clear();
-                }
-                future.complete(response);
-            }
-
-            @Override
-            public void failed(Throwable throwable) {
-                future.completeExceptionally(getApiException(throwable.getCause()));
-            }
-        };
-
-        if (topic.startsWith(TopicDomain.non_persistent.value())) {
-            asyncGetRequest(path, nonpersistentCB);
-        } else {
-            asyncGetRequest(path, persistentCB);
-        }
-        return future;
+    public CompletableFuture<PartitionedTopicStats> getPartitionedStatsAsync(String topic, boolean perPartition, GetStatsOptions getStatsOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public PartitionedTopicInternalStats getPartitionedInternalStats(String topic)
-            throws PulsarAdminException {
-        return sync(() -> getPartitionedInternalStatsAsync(topic));
+    public PartitionedTopicInternalStats getPartitionedInternalStats(String topic) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PartitionedTopicInternalStats> getPartitionedInternalStatsAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "partitioned-internalStats");
-        return asyncGetRequest(path, new FutureCallback<PartitionedTopicInternalStats>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteSubscription(String topic, String subName) throws PulsarAdminException {
-        sync(() -> deleteSubscriptionAsync(topic, subName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void deleteSubscription(String topic, String subName, boolean force) throws PulsarAdminException {
-        sync(() -> deleteSubscriptionAsync(topic, subName, force));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteSubscriptionAsync(String topic, String subName) {
-        return deleteSubscriptionAsync(topic, subName, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteSubscriptionAsync(String topic, String subName, boolean force) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName);
-        path = path.queryParam("force", force);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void skipAllMessages(String topic, String subName) throws PulsarAdminException {
-        sync(() -> skipAllMessagesAsync(topic, subName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> skipAllMessagesAsync(String topic, String subName) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName, "skip_all");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void skipMessages(String topic, String subName, long numMessages) throws PulsarAdminException {
-        sync(() -> skipMessagesAsync(topic, subName, numMessages));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> skipMessagesAsync(String topic, String subName, long numMessages) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName, "skip", String.valueOf(numMessages));
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void expireMessages(String topic, String subName, long expireTimeInSeconds) throws PulsarAdminException {
-        sync(() -> expireMessagesAsync(topic, subName, expireTimeInSeconds));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> expireMessagesAsync(String topic, String subName, long expireTimeInSeconds) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName,
-                "expireMessages", String.valueOf(expireTimeInSeconds));
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void expireMessages(String topic, String subscriptionName, MessageId messageId, boolean isExcluded)
-            throws PulsarAdminException {
-        sync(() -> expireMessagesAsync(topic, subscriptionName, messageId, isExcluded));
+    public void expireMessages(String topic, String subscriptionName, MessageId messageId, boolean isExcluded) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> expireMessagesAsync(String topic, String subscriptionName,
-                                                       MessageId messageId, boolean isExcluded) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subscriptionName);
-        ResetCursorData resetCursorData = new ResetCursorData(messageId);
-        resetCursorData.setExcluded(isExcluded);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName, "expireMessages");
-        return asyncPostRequest(path, Entity.entity(resetCursorData, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> expireMessagesAsync(String topic, String subscriptionName, MessageId messageId, boolean isExcluded) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void expireMessagesForAllSubscriptions(String topic, long expireTimeInSeconds) throws PulsarAdminException {
-        sync(() -> expireMessagesForAllSubscriptionsAsync(topic, expireTimeInSeconds));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> expireMessagesForAllSubscriptionsAsync(String topic, long expireTimeInSeconds) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "all_subscription",
-                "expireMessages", String.valueOf(expireTimeInSeconds));
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private CompletableFuture<List<Message<byte[]>>> peekNthMessage(
-            String topic, String subName, int messagePosition, boolean showServerMarker,
-            TransactionIsolationLevel transactionIsolationLevel) {
+    private CompletableFuture<List<Message<byte[]>>> peekNthMessage(String topic, String subName, int messagePosition, boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel) {
         TopicName tn = validateTopic(topic);
         String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName,
-                "position", String.valueOf(messagePosition));
+        WebTarget path = topicPath(tn, "subscription", encodedSubName, "position", String.valueOf(messagePosition));
         final CompletableFuture<List<Message<byte[]>>> future = new CompletableFuture<>();
-        asyncGetRequest(path,
-                new InvocationCallback<Response>() {
+        asyncGetRequest(path, new InvocationCallback<Response>() {
 
-                    @Override
-                    public void completed(Response response) {
-                        try {
-                            future.complete(getMessagesFromHttpResponse(tn.toString(), response,
-                                    showServerMarker, transactionIsolationLevel));
-                        } catch (Exception e) {
-                            future.completeExceptionally(getApiException(e));
-                        }
-                    }
+            @Override
+            public void completed(Response response) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                    @Override
-                    public void failed(Throwable throwable) {
-                        future.completeExceptionally(getApiException(throwable.getCause()));
-                    }
-                });
+            @Override
+            public void failed(Throwable throwable) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
         return future;
     }
 
     @Override
-    public List<Message<byte[]>> peekMessages(String topic, String subName, int numMessages,
-                                              boolean showServerMarker,
-                                              TransactionIsolationLevel transactionIsolationLevel)
-            throws PulsarAdminException {
-        return sync(() -> peekMessagesAsync(topic, subName, numMessages, showServerMarker, transactionIsolationLevel));
+    public List<Message<byte[]>> peekMessages(String topic, String subName, int numMessages, boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<List<Message<byte[]>>> peekMessagesAsync(
-            String topic, String subName, int numMessages,
-            boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel) {
-        checkArgument(numMessages > 0);
-        CompletableFuture<List<Message<byte[]>>> future = new CompletableFuture<List<Message<byte[]>>>();
-        peekMessagesAsync(topic, subName, numMessages, new ArrayList<>(),
-                future, 1, showServerMarker, transactionIsolationLevel);
-        return future;
+    public CompletableFuture<List<Message<byte[]>>> peekMessagesAsync(String topic, String subName, int numMessages, boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void peekMessagesAsync(String topic, String subName, int numMessages,
-            List<Message<byte[]>> messages, CompletableFuture<List<Message<byte[]>>> future, int nthMessage,
-            boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel) {
+    private void peekMessagesAsync(String topic, String subName, int numMessages, List<Message<byte[]>> messages, CompletableFuture<List<Message<byte[]>>> future, int nthMessage, boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel) {
         if (numMessages <= 0) {
             future.complete(messages);
             return;
         }
-
         // if peeking first message succeeds, we know that the topic and subscription exists
-        peekNthMessage(topic, subName, nthMessage, showServerMarker, transactionIsolationLevel)
-                .handle((r, ex) -> {
+        peekNthMessage(topic, subName, nthMessage, showServerMarker, transactionIsolationLevel).handle((r, ex) -> {
             if (ex != null) {
                 // if we get a not found exception, it means that the position for the message we are trying to get
                 // does not exist. At this point, we can return the already found messages.
@@ -951,90 +659,39 @@ public class TopicsImpl extends BaseResource implements Topics {
             for (int i = 0; i < Math.min(r.size(), numMessages); i++) {
                 messages.add(r.get(i));
             }
-            peekMessagesAsync(topic, subName, numMessages - r.size(), messages, future,
-                    nthMessage + 1, showServerMarker, transactionIsolationLevel);
+            peekMessagesAsync(topic, subName, numMessages - r.size(), messages, future, nthMessage + 1, showServerMarker, transactionIsolationLevel);
             return null;
         });
     }
 
     @Override
-    public Message<byte[]> examineMessage(String topic, String initialPosition, long messagePosition)
-            throws PulsarAdminException {
-        return sync(() -> examineMessageAsync(topic, initialPosition, messagePosition));
+    public Message<byte[]> examineMessage(String topic, String initialPosition, long messagePosition) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Message<byte[]>> examineMessageAsync(String topic, String initialPosition,
-                                                                  long messagePosition) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "examinemessage")
-                .queryParam("initialPosition", initialPosition)
-                .queryParam("messagePosition", messagePosition);
-        final CompletableFuture<Message<byte[]>> future = new CompletableFuture<>();
-        asyncGetRequest(path,
-                new InvocationCallback<Response>() {
-                    @Override
-                    public void completed(Response response) {
-                        try {
-                            List<Message<byte[]>> messages = getMessagesFromHttpResponse(tn.toString(), response);
-                            if (messages.size() > 0) {
-                                future.complete(messages.get(0));
-                            } else {
-                                future.complete(null);
-                            }
-                        } catch (Exception e) {
-                            future.completeExceptionally(getApiException(e));
-                        }
-                    }
-
-                    @Override
-                    public void failed(Throwable throwable) {
-                        future.completeExceptionally(getApiException(throwable.getCause()));
-                    }
-                });
-        return future;
+    public CompletableFuture<Message<byte[]>> examineMessageAsync(String topic, String initialPosition, long messagePosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void truncate(String topic) throws PulsarAdminException {
-        sync(() -> truncateAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> truncateAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "truncate"); //
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<Message<byte[]>>> getMessagesByIdAsync(String topic, long ledgerId, long entryId) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "ledger", Long.toString(ledgerId), "entry", Long.toString(entryId));
-        final CompletableFuture<List<Message<byte[]>>> future = new CompletableFuture<>();
-        asyncGetRequest(path,
-                new InvocationCallback<Response>() {
-                    @Override
-                    public void completed(Response response) {
-                        try {
-                            future.complete(getMessagesFromHttpResponse(topicName.toString(), response));
-                        } catch (Exception e) {
-                            future.completeExceptionally(getApiException(e));
-                        }
-                    }
-
-                    @Override
-                    public void failed(Throwable throwable) {
-                        future.completeExceptionally(getApiException(throwable.getCause()));
-                    }
-                });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public List<Message<byte[]>> getMessagesById(String topic, long ledgerId, long entryId)
-            throws PulsarAdminException {
-        return sync(() -> getMessagesByIdAsync(topic, ledgerId, entryId));
+    public List<Message<byte[]>> getMessagesById(String topic, long ledgerId, long entryId) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -1045,211 +702,128 @@ public class TopicsImpl extends BaseResource implements Topics {
 
     @Deprecated
     @Override
-    public Message<byte[]> getMessageById(String topic, long ledgerId, long entryId)
-            throws PulsarAdminException {
+    public Message<byte[]> getMessageById(String topic, long ledgerId, long entryId) throws PulsarAdminException {
         return sync(() -> getMessageByIdAsync(topic, ledgerId, entryId));
     }
 
     @Override
     public CompletableFuture<MessageId> getMessageIdByTimestampAsync(String topic, long timestamp) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "messageid", Long.toString(timestamp));
-        return asyncGetRequest(path, new FutureCallback<MessageIdImpl>(){})
-                .thenApply(messageIdImpl -> messageIdImpl);
-    }
-
-
-    @Override
-    public MessageId getMessageIdByTimestamp(String topic, long timestamp)
-            throws PulsarAdminException {
-        return sync(() -> getMessageIdByTimestampAsync(topic, timestamp));
-    }
-
-
-    @Override
-    public void createSubscription(String topic, String subscriptionName, MessageId messageId, boolean replicated,
-                                   Map<String, String> properties)
-            throws PulsarAdminException {
-        sync(() -> createSubscriptionAsync(topic, subscriptionName, messageId, replicated, properties));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> createSubscriptionAsync(String topic, String subscriptionName,
-            MessageId messageId, boolean replicated, Map<String, String> properties) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subscriptionName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName);
-        path = path.queryParam("replicated", replicated);
-        Object payload = messageId;
-        if (properties != null && !properties.isEmpty()) {
-            ResetCursorData resetCursorData = messageId != null
-                    ? new ResetCursorData(messageId) : new ResetCursorData(MessageId.latest);
-            resetCursorData.setProperties(properties);
-            payload = resetCursorData;
-        }
-        return asyncPutRequest(path, Entity.entity(payload, MediaType.APPLICATION_JSON));
+    public MessageId getMessageIdByTimestamp(String topic, long timestamp) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void createSubscription(String topic, String subscriptionName, MessageId messageId, boolean replicated, Map<String, String> properties) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CompletableFuture<Void> createSubscriptionAsync(String topic, String subscriptionName, MessageId messageId, boolean replicated, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void resetCursor(String topic, String subName, long timestamp) throws PulsarAdminException {
-        try {
-            TopicName tn = validateTopic(topic);
-            String encodedSubName = Codec.encode(subName);
-            WebTarget path = topicPath(tn, "subscription", encodedSubName,
-                    "resetcursor", String.valueOf(timestamp));
-            request(path).post(Entity.entity("", MediaType.APPLICATION_JSON), ErrorData.class);
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> resetCursorAsync(String topic, String subName, long timestamp) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName,
-                "resetcursor", String.valueOf(timestamp));
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void resetCursor(String topic, String subName, MessageId messageId) throws PulsarAdminException {
-        sync(() -> resetCursorAsync(topic, subName, messageId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateSubscriptionProperties(String topic, String subName, Map<String, String> subscriptionProperties)
-            throws PulsarAdminException {
-        sync(() -> updateSubscriptionPropertiesAsync(topic, subName, subscriptionProperties));
+    public void updateSubscriptionProperties(String topic, String subName, Map<String, String> subscriptionProperties) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Map<String, String> getSubscriptionProperties(String topic, String subName)
-            throws PulsarAdminException {
-        return sync(() -> getSubscriptionPropertiesAsync(topic, subName));
+    public Map<String, String> getSubscriptionProperties(String topic, String subName) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateSubscriptionPropertiesAsync(String topic, String subName,
-                                                                     Map<String, String> subscriptionProperties) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName,
-                "properties");
-        if (subscriptionProperties == null) {
-            subscriptionProperties = new HashMap<>();
-        }
-        return asyncPutRequest(path, Entity.entity(subscriptionProperties, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> updateSubscriptionPropertiesAsync(String topic, String subName, Map<String, String> subscriptionProperties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<String, String>> getSubscriptionPropertiesAsync(String topic, String subName) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(tn, "subscription", encodedSubName,
-                "properties");
-        return asyncGetRequest(path, new FutureCallback<Map<String, String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void resetCursor(String topic, String subName, MessageId messageId
-            , boolean isExcluded) throws PulsarAdminException {
-        sync(() -> resetCursorAsync(topic, subName, messageId, isExcluded));
+    public void resetCursor(String topic, String subName, MessageId messageId, boolean isExcluded) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> resetCursorAsync(String topic, String subName, MessageId messageId) {
-        return resetCursorAsync(topic, subName, messageId, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> resetCursorAsync(String topic, String subName
-            , MessageId messageId, boolean isExcluded) {
-        TopicName tn = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        final WebTarget path = topicPath(tn, "subscription", encodedSubName, "resetcursor");
-        ResetCursorData resetCursorData = new ResetCursorData(messageId);
-        resetCursorData.setExcluded(isExcluded);
-        return asyncPostRequest(path, Entity.entity(resetCursorData, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> resetCursorAsync(String topic, String subName, MessageId messageId, boolean isExcluded) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void triggerCompaction(String topic) throws PulsarAdminException {
-        sync(() -> triggerCompactionAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> triggerCompactionAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "compaction");
-        return asyncPutRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void trimTopic(String topic) throws PulsarAdminException {
-        sync(() -> trimTopicAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> trimTopicAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "trim");
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public LongRunningProcessStatus compactionStatus(String topic)
-            throws PulsarAdminException {
-        return sync(() -> compactionStatusAsync(topic));
+    public LongRunningProcessStatus compactionStatus(String topic) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<LongRunningProcessStatus> compactionStatusAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "compaction");
-        return asyncGetRequest(path, new FutureCallback<LongRunningProcessStatus>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void triggerOffload(String topic, MessageId messageId) throws PulsarAdminException {
-        sync(() -> triggerOffloadAsync(topic, messageId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> triggerOffloadAsync(String topic, MessageId messageId) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "offload");
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            request(path).async().put(Entity.entity(messageId, MediaType.APPLICATION_JSON)
-                    , new InvocationCallback<MessageIdImpl>() {
-                        @Override
-                        public void completed(MessageIdImpl response) {
-                            future.complete(null);
-                        }
-
-                        @Override
-                        public void failed(Throwable throwable) {
-                            future.completeExceptionally(getApiException(throwable.getCause()));
-                        }
-                    });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public OffloadProcessStatus offloadStatus(String topic)
-            throws PulsarAdminException {
-        return sync(() -> offloadStatusAsync(topic));
+    public OffloadProcessStatus offloadStatus(String topic) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<OffloadProcessStatus> offloadStatusAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "offload");
-        return asyncGetRequest(path, new FutureCallback<OffloadProcessStatus>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private WebTarget namespacePath(String domain, NamespaceName namespace, String... parts) {
@@ -1273,20 +847,14 @@ public class TopicsImpl extends BaseResource implements Topics {
     }
 
     private List<Message<byte[]>> getMessagesFromHttpResponse(String topic, Response response) throws Exception {
-        return getMessagesFromHttpResponse(topic, response, true,
-                TransactionIsolationLevel.READ_UNCOMMITTED);
+        return getMessagesFromHttpResponse(topic, response, true, TransactionIsolationLevel.READ_UNCOMMITTED);
     }
 
-    private List<Message<byte[]>> getMessagesFromHttpResponse(
-            String topic, Response response, boolean showServerMarker,
-            TransactionIsolationLevel transactionIsolationLevel) throws Exception {
-
+    private List<Message<byte[]>> getMessagesFromHttpResponse(String topic, Response response, boolean showServerMarker, TransactionIsolationLevel transactionIsolationLevel) throws Exception {
         if (response.getStatus() != Status.OK.getStatusCode()) {
             throw getApiException(response);
         }
-
         String msgId = response.getHeaderString(MESSAGE_ID);
-
         // build broker entry metadata if exist
         String brokerEntryTimestamp = response.getHeaderString(BROKER_ENTRY_TIMESTAMP);
         String brokerEntryIndex = response.getHeaderString(BROKER_ENTRY_INDEX);
@@ -1298,17 +866,14 @@ public class TopicsImpl extends BaseResource implements Topics {
             if (brokerEntryTimestamp != null) {
                 brokerEntryMetadata.setBrokerTimestamp(DateFormatter.parse(brokerEntryTimestamp));
             }
-
             if (brokerEntryIndex != null) {
                 brokerEntryMetadata.setIndex(Long.parseLong(brokerEntryIndex));
             }
         }
-
         MessageMetadata messageMetadata = new MessageMetadata();
         try (InputStream stream = (InputStream) response.getEntity()) {
             byte[] data = new byte[stream.available()];
             stream.read(data);
-
             Map<String, String> properties = new TreeMap<>();
             MultivaluedMap<String, Object> headers = response.getHeaders();
             Object tmp = headers.getFirst(MARKER_TYPE);
@@ -1319,7 +884,6 @@ public class TopicsImpl extends BaseResource implements Topics {
                     messageMetadata.setMarkerType(Integer.parseInt(tmp.toString()));
                 }
             }
-
             tmp = headers.getFirst(TXN_ABORTED);
             if (tmp != null && Boolean.parseBoolean(tmp.toString())) {
                 properties.put(TXN_ABORTED, tmp.toString());
@@ -1327,7 +891,6 @@ public class TopicsImpl extends BaseResource implements Topics {
                     return new ArrayList<>();
                 }
             }
-
             tmp = headers.getFirst(TXN_UNCOMMITTED);
             if (tmp != null && Boolean.parseBoolean(tmp.toString())) {
                 properties.put(TXN_UNCOMMITTED, tmp.toString());
@@ -1335,27 +898,22 @@ public class TopicsImpl extends BaseResource implements Topics {
                     return new ArrayList<>();
                 }
             }
-
             tmp = headers.getFirst(PUBLISH_TIME);
             if (tmp != null) {
                 messageMetadata.setPublishTime(DateFormatter.parse(tmp.toString()));
             }
-
             tmp = headers.getFirst(EVENT_TIME);
             if (tmp != null) {
                 messageMetadata.setEventTime(DateFormatter.parse(tmp.toString()));
             }
-
             tmp = headers.getFirst(DELIVER_AT_TIME);
             if (tmp != null) {
                 messageMetadata.setDeliverAtTime(DateFormatter.parse(tmp.toString()));
             }
-
             tmp = headers.getFirst("X-Pulsar-null-value");
             if (tmp != null) {
                 messageMetadata.setNullValue(Boolean.parseBoolean(tmp.toString()));
             }
-
             tmp = headers.getFirst(PRODUCER_NAME);
             if (tmp != null) {
                 messageMetadata.setProducerName(tmp.toString());
@@ -1449,12 +1007,10 @@ public class TopicsImpl extends BaseResource implements Topics {
                     encryptionKey.parseFrom(Base64.getDecoder().decode(o.toString()));
                 }
             }
-
             tmp = headers.getFirst(BATCH_SIZE_HEADER);
             if (tmp != null) {
                 properties.put(BATCH_SIZE_HEADER, (String) tmp);
             }
-
             for (Entry<String, List<Object>> entry : headers.entrySet()) {
                 String header = entry.getKey();
                 if ("X-Pulsar-PROPERTY".equals(header)) {
@@ -1463,24 +1019,19 @@ public class TopicsImpl extends BaseResource implements Topics {
                     break;
                 }
             }
-
             tmp = headers.getFirst(BATCH_HEADER);
             if (tmp != null) {
                 properties.put(BATCH_HEADER, (String) tmp);
             }
-
             boolean isEncrypted = false;
             tmp = headers.getFirst("X-Pulsar-Is-Encrypted");
             if (tmp != null) {
                 isEncrypted = Boolean.parseBoolean(tmp.toString());
             }
-
             if (!isEncrypted && response.getHeaderString(BATCH_HEADER) != null) {
                 return getIndividualMsgsFromBatch(topic, msgId, data, properties, messageMetadata, brokerEntryMetadata);
             }
-
-            MessageImpl message = new MessageImpl(topic, msgId, properties,
-                    Unpooled.wrappedBuffer(data), Schema.BYTES, messageMetadata);
+            MessageImpl message = new MessageImpl(topic, msgId, properties, Unpooled.wrappedBuffer(data), Schema.BYTES, messageMetadata);
             if (brokerEntryMetadata != null) {
                 message.setBrokerEntryMetadata(brokerEntryMetadata);
             }
@@ -1488,9 +1039,7 @@ public class TopicsImpl extends BaseResource implements Topics {
         }
     }
 
-    private List<Message<byte[]>> getIndividualMsgsFromBatch(String topic, String msgId, byte[] data,
-                                 Map<String, String> properties, MessageMetadata msgMetadataBuilder,
-                                                             BrokerEntryMetadata brokerEntryMetadata) {
+    private List<Message<byte[]>> getIndividualMsgsFromBatch(String topic, String msgId, byte[] data, Map<String, String> properties, MessageMetadata msgMetadataBuilder, BrokerEntryMetadata brokerEntryMetadata) {
         List<Message<byte[]>> ret = new ArrayList<>();
         int batchSize = Integer.parseInt(properties.get(BATCH_HEADER));
         ByteBuf buf = Unpooled.wrappedBuffer(data);
@@ -1498,15 +1047,13 @@ public class TopicsImpl extends BaseResource implements Topics {
             String batchMsgId = msgId + ":" + i;
             SingleMessageMetadata singleMessageMetadata = new SingleMessageMetadata();
             try {
-                ByteBuf singleMessagePayload =
-                        Commands.deSerializeSingleMessageInBatch(buf, singleMessageMetadata, i, batchSize);
+                ByteBuf singleMessagePayload = Commands.deSerializeSingleMessageInBatch(buf, singleMessageMetadata, i, batchSize);
                 if (singleMessageMetadata.getPropertiesCount() > 0) {
                     for (KeyValue entry : singleMessageMetadata.getPropertiesList()) {
                         properties.put(entry.getKey(), entry.getValue());
                     }
                 }
-                MessageImpl message = new MessageImpl<>(topic, batchMsgId, properties, singleMessagePayload,
-                        Schema.BYTES, msgMetadataBuilder);
+                MessageImpl message = new MessageImpl<>(topic, batchMsgId, properties, singleMessagePayload, Schema.BYTES, msgMetadataBuilder);
                 if (brokerEntryMetadata != null) {
                     message.setBrokerEntryMetadata(brokerEntryMetadata);
                 }
@@ -1521,1455 +1068,1057 @@ public class TopicsImpl extends BaseResource implements Topics {
 
     @Override
     public MessageId getLastMessageId(String topic) throws PulsarAdminException {
-        return sync(() -> getLastMessageIdAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<MessageId> getLastMessageIdAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "lastMessageId");
-        return asyncGetRequest(path, new FutureCallback<BatchMessageIdImpl>() {})
-                .thenApply(response -> {
-                    if (response.getBatchIndex() == -1) {
-                        return new MessageIdImpl(response.getLedgerId(),
-                                response.getEntryId(), response.getPartitionIndex());
-                    }
-                    return response;
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic) throws PulsarAdminException {
-        return getBacklogQuotaMap(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Map<BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic, boolean applied)
-            throws PulsarAdminException {
-        try {
-            TopicName tn = validateTopic(topic);
-            WebTarget path = topicPath(tn, "backlogQuotaMap");
-            path = path.queryParam("applied", applied);
-            return request(path).get(new GenericType<Map<BacklogQuotaType, BacklogQuota>>() {
-            });
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
-    }
-
-
-    @Override
-    public AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic,
-                                                                       String subscriptionName,
-                                                                       Optional<MessageId> startPosition)
-            throws PulsarAdminException {
-        return sync(() -> analyzeSubscriptionBacklogAsync(topic, subscriptionName, startPosition));
+    public Map<BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic, boolean applied) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName,
-                                                                       Optional<MessageId> startPosition,
-                                                                       long backlogScanMaxEntries)
-            throws PulsarAdminException {
-        return sync(
-                () -> analyzeSubscriptionBacklogAsync(topic, subscriptionName, startPosition, backlogScanMaxEntries));
+    public AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName, Optional<MessageId> startPosition) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName,
-                                                       Optional<MessageId> startPosition,
-                                                       Predicate<AnalyzeSubscriptionBacklogResult> terminatePredicate)
-            throws PulsarAdminException {
-        return sync(() -> analyzeSubscriptionBacklogAsync(topic, subscriptionName, startPosition, terminatePredicate));
+    public AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName, Optional<MessageId> startPosition, long backlogScanMaxEntries) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic,
-                                                                                String subscriptionName,
-                                                                                Optional<MessageId> startPosition) {
-        TopicName topicName = validateTopic(topic);
-        String encodedSubName = Codec.encode(subscriptionName);
-        WebTarget path = topicPath(topicName, "subscription", encodedSubName, "analyzeBacklog");
-
-        final CompletableFuture<AnalyzeSubscriptionBacklogResult> future = new CompletableFuture<>();
-        Entity entity = null;
-        if (startPosition.isPresent()) {
-            ResetCursorData resetCursorData = new ResetCursorData(startPosition.get());
-            entity = Entity.entity(resetCursorData, MediaType.APPLICATION_JSON);
-        } else {
-            entity = null;
-        }
-
-        asyncPostRequestWithResponse(path, entity, new InvocationCallback<AnalyzeSubscriptionBacklogResult>() {
-            @Override
-            public void completed(AnalyzeSubscriptionBacklogResult res) {
-                future.complete(res);
-            }
-
-            @Override
-            public void failed(Throwable throwable) {
-                future.completeExceptionally(getApiException(throwable.getCause()));
-            }
-        });
-        return future;
+    public AnalyzeSubscriptionBacklogResult analyzeSubscriptionBacklog(String topic, String subscriptionName, Optional<MessageId> startPosition, Predicate<AnalyzeSubscriptionBacklogResult> terminatePredicate) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic,
-                                                                               String subscriptionName,
-                                                                               Optional<MessageId> startPosition,
-                                                                               long backlogScanMaxEntries) {
-        return analyzeSubscriptionBacklogAsync(topic, subscriptionName, startPosition,
-                (backlogResult) -> backlogResult.getEntries() >= backlogScanMaxEntries);
+    public CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic, String subscriptionName, Optional<MessageId> startPosition) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic,
-                                                       String subscriptionName, Optional<MessageId> startPosition,
-                                                       Predicate<AnalyzeSubscriptionBacklogResult> terminatePredicate) {
-        final CompletableFuture<AnalyzeSubscriptionBacklogResult> future = new CompletableFuture<>();
-        AtomicReference<AnalyzeSubscriptionBacklogResult> resultRef = new AtomicReference<>();
-        int partitionIndex = TopicName.get(topic).getPartitionIndex();
-        AtomicReference<Optional<MessageId>> startPositionRef = new AtomicReference<>(startPosition);
-
-        Supplier<CompletableFuture<AnalyzeSubscriptionBacklogResult>> resultSupplier =
-                () -> analyzeSubscriptionBacklogAsync(topic, subscriptionName, startPositionRef.get());
-        BiConsumer<AnalyzeSubscriptionBacklogResult, Throwable> completeAction = new BiConsumer<>() {
-            @Override
-            public void accept(AnalyzeSubscriptionBacklogResult currentResult, Throwable throwable) {
-                if (throwable != null) {
-                    future.completeExceptionally(throwable);
-                    return;
-                }
-
-                AnalyzeSubscriptionBacklogResult mergedResult = mergeBacklogResults(currentResult, resultRef.get());
-                resultRef.set(mergedResult);
-                if (!mergedResult.isAborted() || terminatePredicate.test(mergedResult)) {
-                    future.complete(mergedResult);
-                    return;
-                }
-
-                // In analyze-backlog, we treat 0 entries or null lastMessageId as scan completed for mere safety.
-                // 0 entries or a null lastMessageId indicates no entries were scanned.
-                if (currentResult.getEntries() <= 0 || StringUtils.isBlank(currentResult.getLastMessageId())) {
-                    log.info("[{}][{}] complete scan due total entry <= 0 or last message id is blank, "
-                            + "start position is: {}, current result: {}", topic, subscriptionName,
-                            startPositionRef.get(), currentResult);
-                    future.complete(mergedResult);
-                    return;
-                }
-
-                String[] messageIdSplits = mergedResult.getLastMessageId().split(":");
-                MessageIdImpl nextScanMessageId =
-                        new MessageIdImpl(Long.parseLong(messageIdSplits[0]), Long.parseLong(messageIdSplits[1]) + 1,
-                                partitionIndex);
-                startPositionRef.set(Optional.of(nextScanMessageId));
-
-                resultSupplier.get().whenComplete(this);
-            }
-        };
-
-        resultSupplier.get().whenComplete(completeAction);
-        return future;
+    public CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic, String subscriptionName, Optional<MessageId> startPosition, long backlogScanMaxEntries) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private AnalyzeSubscriptionBacklogResult mergeBacklogResults(AnalyzeSubscriptionBacklogResult current,
-                                                                 AnalyzeSubscriptionBacklogResult previous) {
+    @Override
+    public CompletableFuture<AnalyzeSubscriptionBacklogResult> analyzeSubscriptionBacklogAsync(String topic, String subscriptionName, Optional<MessageId> startPosition, Predicate<AnalyzeSubscriptionBacklogResult> terminatePredicate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private AnalyzeSubscriptionBacklogResult mergeBacklogResults(AnalyzeSubscriptionBacklogResult current, AnalyzeSubscriptionBacklogResult previous) {
         if (previous == null) {
             return current;
         }
-
         AnalyzeSubscriptionBacklogResult mergedRes = new AnalyzeSubscriptionBacklogResult();
         mergedRes.setEntries(current.getEntries() + previous.getEntries());
         mergedRes.setMessages(current.getMessages() + previous.getMessages());
         mergedRes.setMarkerMessages(current.getMarkerMessages() + previous.getMarkerMessages());
-
         mergedRes.setFilterAcceptedEntries(current.getFilterAcceptedEntries() + previous.getFilterAcceptedEntries());
         mergedRes.setFilterRejectedEntries(current.getFilterRejectedEntries() + previous.getFilterRejectedEntries());
-        mergedRes.setFilterRescheduledEntries(
-                current.getFilterRescheduledEntries() + previous.getFilterRescheduledEntries());
-
+        mergedRes.setFilterRescheduledEntries(current.getFilterRescheduledEntries() + previous.getFilterRescheduledEntries());
         mergedRes.setFilterAcceptedMessages(current.getFilterAcceptedMessages() + previous.getFilterAcceptedMessages());
         mergedRes.setFilterRejectedMessages(current.getFilterRejectedMessages() + previous.getFilterRejectedMessages());
-        mergedRes.setFilterRescheduledMessages(
-                current.getFilterRescheduledMessages() + previous.getFilterRescheduledMessages());
-
+        mergedRes.setFilterRescheduledMessages(current.getFilterRescheduledMessages() + previous.getFilterRescheduledMessages());
         mergedRes.setAborted(current.isAborted());
         mergedRes.setFirstMessageId(previous.getFirstMessageId());
         String lastMessageId = current.getLastMessageId();
         if (StringUtils.isNotBlank(lastMessageId)) {
             mergedRes.setLastMessageId(lastMessageId);
         }
-
         return mergedRes;
     }
 
     @Override
-    public Long getBacklogSizeByMessageId(String topic, MessageId messageId)
-            throws PulsarAdminException {
-        return sync(() -> getBacklogSizeByMessageIdAsync(topic, messageId));
+    public Long getBacklogSizeByMessageId(String topic, MessageId messageId) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getBacklogSizeByMessageIdAsync(String topic, MessageId messageId) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "backlogSize");
-
-        final CompletableFuture<Long> future = new CompletableFuture<>();
-        try {
-            request(path).async().put(Entity.entity(messageId, MediaType.APPLICATION_JSON),
-                    new InvocationCallback<Long>() {
-
-                @Override
-                public void completed(Long backlogSize) {
-                    future.complete(backlogSize);
-                }
-
-                @Override
-                public void failed(Throwable throwable) {
-                    future.completeExceptionally(getApiException(throwable.getCause()));
-                }
-
-            });
-        } catch (PulsarAdminException cae) {
-            future.completeExceptionally(cae);
-        }
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setBacklogQuota(String topic, BacklogQuota backlogQuota,
-                                BacklogQuotaType backlogQuotaType) throws PulsarAdminException {
-        try {
-            TopicName tn = validateTopic(topic);
-            WebTarget path = topicPath(tn, "backlogQuota");
-            request(path.queryParam("backlogQuotaType", backlogQuotaType.toString()))
-                    .post(Entity.entity(backlogQuota, MediaType.APPLICATION_JSON), ErrorData.class);
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+    public void setBacklogQuota(String topic, BacklogQuota backlogQuota, BacklogQuotaType backlogQuotaType) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeBacklogQuota(String topic, BacklogQuotaType backlogQuotaType) throws PulsarAdminException {
-        try {
-            TopicName tn = validateTopic(topic);
-            WebTarget path = topicPath(tn, "backlogQuota");
-            request(path.queryParam("backlogQuotaType", backlogQuotaType.toString()))
-                    .delete(ErrorData.class);
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxUnackedMessagesOnConsumer(String topic) throws PulsarAdminException {
-        return getMaxUnackedMessagesOnConsumer(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxUnackedMessagesOnConsumerAsync(String topic) {
-        return getMaxUnackedMessagesOnConsumerAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxUnackedMessagesOnConsumer(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getMaxUnackedMessagesOnConsumerAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxUnackedMessagesOnConsumerAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxUnackedMessagesOnConsumer");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<Integer>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setMaxUnackedMessagesOnConsumerAsync(String topic, int maxNum) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxUnackedMessagesOnConsumer");
-        return asyncPostRequest(path, Entity.entity(maxNum, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setMaxUnackedMessagesOnConsumer(String topic, int maxNum) throws PulsarAdminException {
-        sync(() -> setMaxUnackedMessagesOnConsumerAsync(topic, maxNum));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeMaxUnackedMessagesOnConsumerAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxUnackedMessagesOnConsumer");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeMaxUnackedMessagesOnConsumer(String topic) throws PulsarAdminException {
-        sync(() -> removeMaxUnackedMessagesOnConsumerAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public InactiveTopicPolicies getInactiveTopicPolicies(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getInactiveTopicPoliciesAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<InactiveTopicPolicies> getInactiveTopicPoliciesAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "inactiveTopicPolicies");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<InactiveTopicPolicies>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public InactiveTopicPolicies getInactiveTopicPolicies(String topic) throws PulsarAdminException {
-        return getInactiveTopicPolicies(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<InactiveTopicPolicies> getInactiveTopicPoliciesAsync(String topic) {
-        return getInactiveTopicPoliciesAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> setInactiveTopicPoliciesAsync(String topic
-            , InactiveTopicPolicies inactiveTopicPolicies) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "inactiveTopicPolicies");
-        return asyncPostRequest(path, Entity.entity(inactiveTopicPolicies, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> setInactiveTopicPoliciesAsync(String topic, InactiveTopicPolicies inactiveTopicPolicies) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setInactiveTopicPolicies(String topic
-            , InactiveTopicPolicies inactiveTopicPolicies) throws PulsarAdminException {
-        sync(() -> setInactiveTopicPoliciesAsync(topic, inactiveTopicPolicies));
+    public void setInactiveTopicPolicies(String topic, InactiveTopicPolicies inactiveTopicPolicies) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeInactiveTopicPoliciesAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "inactiveTopicPolicies");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeInactiveTopicPolicies(String topic) throws PulsarAdminException {
-        sync(() -> removeInactiveTopicPoliciesAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public DelayedDeliveryPolicies getDelayedDeliveryPolicy(String topic
-            , boolean applied) throws PulsarAdminException {
-        return sync(() -> getDelayedDeliveryPolicyAsync(topic, applied));
+    public DelayedDeliveryPolicies getDelayedDeliveryPolicy(String topic, boolean applied) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<DelayedDeliveryPolicies> getDelayedDeliveryPolicyAsync(String topic
-            , boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "delayedDelivery");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<DelayedDeliveryPolicies>(){});
+    public CompletableFuture<DelayedDeliveryPolicies> getDelayedDeliveryPolicyAsync(String topic, boolean applied) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DelayedDeliveryPolicies getDelayedDeliveryPolicy(String topic) throws PulsarAdminException {
-        return getDelayedDeliveryPolicy(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DelayedDeliveryPolicies> getDelayedDeliveryPolicyAsync(String topic) {
-        return getDelayedDeliveryPolicyAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeDelayedDeliveryPolicyAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "delayedDelivery");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeDelayedDeliveryPolicy(String topic) throws PulsarAdminException {
-        sync(() -> removeDelayedDeliveryPolicyAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> setDelayedDeliveryPolicyAsync(String topic
-            , DelayedDeliveryPolicies delayedDeliveryPolicies) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "delayedDelivery");
-        return asyncPostRequest(path, Entity.entity(delayedDeliveryPolicies, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> setDelayedDeliveryPolicyAsync(String topic, DelayedDeliveryPolicies delayedDeliveryPolicies) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setDelayedDeliveryPolicy(String topic
-            , DelayedDeliveryPolicies delayedDeliveryPolicies) throws PulsarAdminException {
-        sync(() -> setDelayedDeliveryPolicyAsync(topic, delayedDeliveryPolicies));
+    public void setDelayedDeliveryPolicy(String topic, DelayedDeliveryPolicies delayedDeliveryPolicies) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Boolean getDeduplicationEnabled(String topic) throws PulsarAdminException {
-        return sync(() -> getDeduplicationEnabledAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> getDeduplicationEnabledAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "deduplicationEnabled");
-        return asyncGetRequest(path, new FutureCallback<Boolean>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Boolean getDeduplicationStatus(String topic) throws PulsarAdminException {
-        return getDeduplicationStatus(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> getDeduplicationStatusAsync(String topic) {
-        return getDeduplicationStatusAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Boolean getDeduplicationStatus(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getDeduplicationStatusAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> getDeduplicationStatusAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "deduplicationEnabled");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<Boolean>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void enableDeduplication(String topic, boolean enabled) throws PulsarAdminException {
-        sync(() -> enableDeduplicationAsync(topic, enabled));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> enableDeduplicationAsync(String topic, boolean enabled) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "deduplicationEnabled");
-        return asyncPostRequest(path, Entity.entity(enabled, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setDeduplicationStatus(String topic, boolean enabled) throws PulsarAdminException {
-        sync(() -> enableDeduplicationAsync(topic, enabled));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setDeduplicationStatusAsync(String topic, boolean enabled) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "deduplicationEnabled");
-        return asyncPostRequest(path, Entity.entity(enabled, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void disableDeduplication(String topic) throws PulsarAdminException {
-        sync(() -> disableDeduplicationAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> disableDeduplicationAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "deduplicationEnabled");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeDeduplicationStatus(String topic) throws PulsarAdminException {
-        sync(() -> removeDeduplicationStatusAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeDeduplicationStatusAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "deduplicationEnabled");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadPolicies getOffloadPolicies(String topic) throws PulsarAdminException {
-        return getOffloadPolicies(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<OffloadPolicies> getOffloadPoliciesAsync(String topic) {
-        return getOffloadPoliciesAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OffloadPolicies getOffloadPolicies(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getOffloadPoliciesAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<OffloadPolicies> getOffloadPoliciesAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "offloadPolicies");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<OffloadPoliciesImpl>(){})
-                .thenApply(offloadPolicies -> offloadPolicies);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setOffloadPolicies(String topic, OffloadPolicies offloadPolicies) throws PulsarAdminException {
-
-        sync(() -> setOffloadPoliciesAsync(topic, offloadPolicies));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setOffloadPoliciesAsync(String topic, OffloadPolicies offloadPolicies) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "offloadPolicies");
-        return asyncPostRequest(path, Entity.entity((OffloadPoliciesImpl) offloadPolicies, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeOffloadPolicies(String topic) throws PulsarAdminException {
-        sync(() -> removeOffloadPoliciesAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeOffloadPoliciesAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "offloadPolicies");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxUnackedMessagesOnSubscription(String topic) throws PulsarAdminException {
-        return getMaxUnackedMessagesOnSubscription(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxUnackedMessagesOnSubscriptionAsync(String topic) {
-        return getMaxUnackedMessagesOnSubscriptionAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxUnackedMessagesOnSubscription(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getMaxUnackedMessagesOnSubscriptionAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxUnackedMessagesOnSubscriptionAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxUnackedMessagesOnSubscription");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<Integer>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setMaxUnackedMessagesOnSubscription(String topic, int maxNum) throws PulsarAdminException {
-        sync(() -> setMaxUnackedMessagesOnSubscriptionAsync(topic, maxNum));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setMaxUnackedMessagesOnSubscriptionAsync(String topic, int maxNum) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxUnackedMessagesOnSubscription");
-        return asyncPostRequest(path, Entity.entity(maxNum, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeMaxUnackedMessagesOnSubscription(String topic) throws PulsarAdminException {
-        sync(() -> removeMaxUnackedMessagesOnSubscriptionAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeMaxUnackedMessagesOnSubscriptionAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxUnackedMessagesOnSubscription");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setMessageTTL(String topic, int messageTTLInSecond) throws PulsarAdminException {
-        try {
-            TopicName topicName = validateTopic(topic);
-            WebTarget path = topicPath(topicName, "messageTTL");
-            request(path.queryParam("messageTTL", messageTTLInSecond)).
-                    post(Entity.entity("", MediaType.APPLICATION_JSON), ErrorData.class);
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMessageTTL(String topic) throws PulsarAdminException {
-        return getMessageTTL(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMessageTTL(String topic, boolean applied) throws PulsarAdminException {
-        try {
-            TopicName topicName = validateTopic(topic);
-            WebTarget path = topicPath(topicName, "messageTTL");
-            path = path.queryParam("applied", applied);
-            return request(path).get(new GenericType<Integer>() {});
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeMessageTTL(String topic) throws PulsarAdminException {
-        try {
-            TopicName topicName = validateTopic(topic);
-            WebTarget path = topicPath(topicName, "messageTTL");
-            request(path.queryParam("messageTTL", 0)).delete(ErrorData.class);
-        } catch (Exception e) {
-            throw getApiException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setRetention(String topic, RetentionPolicies retention) throws PulsarAdminException {
-        sync(() -> setRetentionAsync(topic, retention));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setRetentionAsync(String topic, RetentionPolicies retention) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "retention");
-        return asyncPostRequest(path, Entity.entity(retention, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RetentionPolicies getRetention(String topic) throws PulsarAdminException {
-        return getRetention(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<RetentionPolicies> getRetentionAsync(String topic) {
-        return getRetentionAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RetentionPolicies getRetention(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getRetentionAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<RetentionPolicies> getRetentionAsync(String topic, boolean applied) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "retention");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<RetentionPolicies>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeRetention(String topic) throws PulsarAdminException {
-        sync(() -> removeRetentionAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeRetentionAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "retention");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setPersistence(String topic, PersistencePolicies persistencePolicies) throws PulsarAdminException {
-        sync(() -> setPersistenceAsync(topic, persistencePolicies));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setPersistenceAsync(String topic, PersistencePolicies persistencePolicies) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "persistence");
-        return asyncPostRequest(path, Entity.entity(persistencePolicies, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PersistencePolicies getPersistence(String topic) throws PulsarAdminException {
-        return getPersistence(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PersistencePolicies> getPersistenceAsync(String topic) {
-        return getPersistenceAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PersistencePolicies getPersistence(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getPersistenceAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PersistencePolicies> getPersistenceAsync(String topic, boolean applied) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "persistence");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<PersistencePolicies>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removePersistence(String topic) throws PulsarAdminException {
-        sync(() -> removePersistenceAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removePersistenceAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "persistence");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRate getDispatchRate(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getDispatchRateAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DispatchRate> getDispatchRateAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "dispatchRate");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<DispatchRate>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRate getDispatchRate(String topic) throws PulsarAdminException {
-        return getDispatchRate(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DispatchRate> getDispatchRateAsync(String topic) {
-        return getDispatchRateAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setDispatchRate(String topic, DispatchRate dispatchRate) throws PulsarAdminException {
-        sync(() -> setDispatchRateAsync(topic, dispatchRate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setDispatchRateAsync(String topic, DispatchRate dispatchRate) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "dispatchRate");
-        return asyncPostRequest(path, Entity.entity(dispatchRate, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeDispatchRate(String topic) throws PulsarAdminException {
-        sync(() -> removeDispatchRateAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeDispatchRateAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "dispatchRate");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRate getSubscriptionDispatchRate(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getSubscriptionDispatchRateAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DispatchRate> getSubscriptionDispatchRateAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "subscriptionDispatchRate");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<DispatchRate>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRate getSubscriptionDispatchRate(String topic) throws PulsarAdminException {
-        return getSubscriptionDispatchRate(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DispatchRate> getSubscriptionDispatchRateAsync(String topic) {
-        return getSubscriptionDispatchRateAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setSubscriptionDispatchRate(String topic, DispatchRate dispatchRate) throws PulsarAdminException {
-        sync(() -> setSubscriptionDispatchRateAsync(topic, dispatchRate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setSubscriptionDispatchRateAsync(String topic, DispatchRate dispatchRate) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "subscriptionDispatchRate");
-        return asyncPostRequest(path, Entity.entity(dispatchRate, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeSubscriptionDispatchRate(String topic) throws PulsarAdminException {
-        sync(() -> removeSubscriptionDispatchRateAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeSubscriptionDispatchRateAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "subscriptionDispatchRate");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getCompactionThreshold(String topic) throws PulsarAdminException {
-        return getCompactionThreshold(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getCompactionThresholdAsync(String topic) {
-        return getCompactionThresholdAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getCompactionThreshold(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getCompactionThresholdAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> getCompactionThresholdAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "compactionThreshold");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<Long>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setCompactionThreshold(String topic, long compactionThreshold) throws PulsarAdminException {
-        sync(() -> setCompactionThresholdAsync(topic, compactionThreshold));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setCompactionThresholdAsync(String topic, long compactionThreshold) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "compactionThreshold");
-        return asyncPostRequest(path, Entity.entity(compactionThreshold, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeCompactionThreshold(String topic) throws PulsarAdminException {
-        sync(() -> removeCompactionThresholdAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeCompactionThresholdAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "compactionThreshold");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PublishRate getPublishRate(String topic) throws PulsarAdminException {
-        return sync(() -> getPublishRateAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PublishRate> getPublishRateAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "publishRate");
-        return asyncGetRequest(path, new FutureCallback<PublishRate>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setPublishRate(String topic, PublishRate publishRate) throws PulsarAdminException {
-        sync(() -> setPublishRateAsync(topic, publishRate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setPublishRateAsync(String topic, PublishRate publishRate) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "publishRate");
-        return asyncPostRequest(path, Entity.entity(publishRate, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removePublishRate(String topic) throws PulsarAdminException {
-        sync(() -> removePublishRateAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removePublishRateAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "publishRate");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxConsumersPerSubscription(String topic) throws PulsarAdminException {
-        return sync(() -> getMaxConsumersPerSubscriptionAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxConsumersPerSubscriptionAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxConsumersPerSubscription");
-        return asyncGetRequest(path, new FutureCallback<Integer>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setMaxConsumersPerSubscription(String topic, int maxConsumersPerSubscription)
-            throws PulsarAdminException {
-        sync(() -> setMaxConsumersPerSubscriptionAsync(topic, maxConsumersPerSubscription));
+    public void setMaxConsumersPerSubscription(String topic, int maxConsumersPerSubscription) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setMaxConsumersPerSubscriptionAsync(String topic, int maxConsumersPerSubscription) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxConsumersPerSubscription");
-        return asyncPostRequest(path, Entity.entity(maxConsumersPerSubscription, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeMaxConsumersPerSubscription(String topic) throws PulsarAdminException {
-        sync(() -> removeMaxConsumersPerSubscriptionAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeMaxConsumersPerSubscriptionAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "maxConsumersPerSubscription");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxProducers(String topic) throws PulsarAdminException {
-        return getMaxProducers(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxProducersAsync(String topic) {
-        return getMaxProducersAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxProducers(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getMaxProducersAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxProducersAsync(String topic, boolean applied) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxProducers");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<Integer>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setMaxProducers(String topic, int maxProducers) throws PulsarAdminException {
-        sync(() -> setMaxProducersAsync(topic, maxProducers));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setMaxProducersAsync(String topic, int maxProducers) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxProducers");
-        return asyncPostRequest(path, Entity.entity(maxProducers, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeMaxProducers(String topic) throws PulsarAdminException {
-        sync(() -> removeMaxProducersAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeMaxProducersAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxProducers");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxSubscriptionsPerTopic(String topic) throws PulsarAdminException {
-        return sync(() -> getMaxSubscriptionsPerTopicAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxSubscriptionsPerTopicAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxSubscriptionsPerTopic");
-        return asyncGetRequest(path, new FutureCallback<Integer>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setMaxSubscriptionsPerTopic(String topic, int maxSubscriptionsPerTopic) throws PulsarAdminException {
-        sync(() -> setMaxSubscriptionsPerTopicAsync(topic, maxSubscriptionsPerTopic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setMaxSubscriptionsPerTopicAsync(String topic, int maxSubscriptionsPerTopic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxSubscriptionsPerTopic");
-        return asyncPostRequest(path, Entity.entity(maxSubscriptionsPerTopic, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeMaxSubscriptionsPerTopic(String topic) throws PulsarAdminException {
-        sync(() -> removeMaxSubscriptionsPerTopicAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeMaxSubscriptionsPerTopicAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxSubscriptionsPerTopic");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxMessageSize(String topic) throws PulsarAdminException {
-        return sync(() -> getMaxMessageSizeAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxMessageSizeAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxMessageSize");
-        return asyncGetRequest(path, new FutureCallback<Integer>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setMaxMessageSize(String topic, int maxMessageSize) throws PulsarAdminException {
-        sync(() -> setMaxMessageSizeAsync(topic, maxMessageSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setMaxMessageSizeAsync(String topic, int maxMessageSize) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxMessageSize");
-        return asyncPostRequest(path, Entity.entity(maxMessageSize, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeMaxMessageSize(String topic) throws PulsarAdminException {
-        sync(() -> removeMaxMessageSizeAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeMaxMessageSizeAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxMessageSize");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxConsumers(String topic) throws PulsarAdminException {
-        return getMaxConsumers(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxConsumersAsync(String topic) {
-        return getMaxConsumersAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getMaxConsumers(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getMaxConsumersAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getMaxConsumersAsync(String topic, boolean applied) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxConsumers");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<Integer>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setMaxConsumers(String topic, int maxConsumers) throws PulsarAdminException {
-        sync(() -> setMaxConsumersAsync(topic, maxConsumers));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setMaxConsumersAsync(String topic, int maxConsumers) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxConsumers");
-        return asyncPostRequest(path, Entity.entity(maxConsumers, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeMaxConsumers(String topic) throws PulsarAdminException {
-        sync(() -> removeMaxConsumersAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeMaxConsumersAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "maxConsumers");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public Integer getDeduplicationSnapshotInterval(String topic) throws PulsarAdminException {
-        return sync(() -> getDeduplicationSnapshotIntervalAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Integer> getDeduplicationSnapshotIntervalAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "deduplicationSnapshotInterval");
-        return asyncGetRequest(path, new FutureCallback<Integer>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setDeduplicationSnapshotInterval(String topic, int interval) throws PulsarAdminException {
-        sync(() -> setDeduplicationSnapshotIntervalAsync(topic, interval));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setDeduplicationSnapshotIntervalAsync(String topic, int interval) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "deduplicationSnapshotInterval");
-        return asyncPostRequest(path, Entity.entity(interval, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeDeduplicationSnapshotInterval(String topic) throws PulsarAdminException {
-        sync(() -> removeDeduplicationSnapshotIntervalAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeDeduplicationSnapshotIntervalAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "deduplicationSnapshotInterval");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setSubscriptionTypesEnabled(
-            String topic, Set<SubscriptionType>
-            subscriptionTypesEnabled) throws PulsarAdminException {
-        sync(() -> setSubscriptionTypesEnabledAsync(topic, subscriptionTypesEnabled));
+    public void setSubscriptionTypesEnabled(String topic, Set<SubscriptionType> subscriptionTypesEnabled) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> setSubscriptionTypesEnabledAsync(String topic,
-                                                                    Set<SubscriptionType> subscriptionTypesEnabled) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "subscriptionTypesEnabled");
-        return asyncPostRequest(path, Entity.entity(subscriptionTypesEnabled, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> setSubscriptionTypesEnabledAsync(String topic, Set<SubscriptionType> subscriptionTypesEnabled) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<SubscriptionType> getSubscriptionTypesEnabled(String topic) throws PulsarAdminException {
-        return sync(() -> getSubscriptionTypesEnabledAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Set<SubscriptionType>> getSubscriptionTypesEnabledAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "subscriptionTypesEnabled");
-        return asyncGetRequest(path, new FutureCallback<Set<SubscriptionType>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeSubscriptionTypesEnabled(String topic) throws PulsarAdminException {
-        sync(() -> removeSubscriptionTypesEnabledAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeSubscriptionTypesEnabledAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "subscriptionTypesEnabled");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRate getReplicatorDispatchRate(String topic) throws PulsarAdminException {
-        return getReplicatorDispatchRate(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DispatchRate> getReplicatorDispatchRateAsync(String topic) {
-        return getReplicatorDispatchRateAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public DispatchRate getReplicatorDispatchRate(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getReplicatorDispatchRateAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<DispatchRate> getReplicatorDispatchRateAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "replicatorDispatchRate");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<DispatchRate>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setReplicatorDispatchRate(String topic, DispatchRate dispatchRate) throws PulsarAdminException {
-        sync(() -> setReplicatorDispatchRateAsync(topic, dispatchRate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setReplicatorDispatchRateAsync(String topic, DispatchRate dispatchRate) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "replicatorDispatchRate");
-        return asyncPostRequest(path, Entity.entity(dispatchRate, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeReplicatorDispatchRate(String topic) throws PulsarAdminException {
-        sync(() -> removeReplicatorDispatchRateAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeReplicatorDispatchRateAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "replicatorDispatchRate");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SubscribeRate getSubscribeRate(String topic) throws PulsarAdminException {
-        return getSubscribeRate(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SubscribeRate> getSubscribeRateAsync(String topic) {
-        return getSubscribeRateAsync(topic, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SubscribeRate getSubscribeRate(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getSubscribeRateAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SubscribeRate> getSubscribeRateAsync(String topic, boolean applied) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "subscribeRate");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<SubscribeRate>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setSubscribeRate(String topic, SubscribeRate subscribeRate) throws PulsarAdminException {
-        sync(() -> setSubscribeRateAsync(topic, subscribeRate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setSubscribeRateAsync(String topic, SubscribeRate subscribeRate) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "subscribeRate");
-        return asyncPostRequest(path, Entity.entity(subscribeRate, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeSubscribeRate(String topic) throws PulsarAdminException {
-        sync(() -> removeSubscribeRateAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeSubscribeRateAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "subscribeRate");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setReplicatedSubscriptionStatus(String topic, String subName, boolean enabled)
-            throws PulsarAdminException {
-        sync(() -> setReplicatedSubscriptionStatusAsync(topic, subName, enabled));
+    public void setReplicatedSubscriptionStatus(String topic, String subName, boolean enabled) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setReplicatedSubscriptionStatusAsync(String topic, String subName, boolean enabled) {
-        TopicName topicName = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(topicName, "subscription", encodedSubName, "replicatedSubscriptionStatus");
-        return asyncPostRequest(path, Entity.entity(enabled, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Map<String, Boolean> getReplicatedSubscriptionStatus(String topic,
-                                                                String subName) throws PulsarAdminException {
-        return sync(() -> getReplicatedSubscriptionStatusAsync(topic, subName));
+    public Map<String, Boolean> getReplicatedSubscriptionStatus(String topic, String subName) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Map<String, Boolean>> getReplicatedSubscriptionStatusAsync(String topic, String subName) {
-        TopicName topicName = validateTopic(topic);
-        String encodedSubName = Codec.encode(subName);
-        WebTarget path = topicPath(topicName, "subscription", encodedSubName, "replicatedSubscriptionStatus");
-        return asyncGetRequest(path, new FutureCallback<Map<String, Boolean>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean getSchemaValidationEnforced(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getSchemaValidationEnforcedAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setSchemaValidationEnforced(String topic, boolean enable) throws PulsarAdminException {
-        sync(() -> setSchemaValidationEnforcedAsync(topic, enable));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> getSchemaValidationEnforcedAsync(String topic, boolean applied) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "schemaValidationEnforced");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<Boolean>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setSchemaValidationEnforcedAsync(String topic, boolean schemaValidationEnforced) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "schemaValidationEnforced");
-        return asyncPostRequest(path, Entity.entity(schemaValidationEnforced, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<String> getReplicationClusters(String topic, boolean applied) throws PulsarAdminException {
-        return sync(() -> getReplicationClustersAsync(topic, applied));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Set<String>> getReplicationClustersAsync(String topic, boolean applied) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "replication");
-        path = path.queryParam("applied", applied);
-        return asyncGetRequest(path, new FutureCallback<Set<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setReplicationClusters(String topic, List<String> clusterIds) throws PulsarAdminException {
-        sync(() -> setReplicationClustersAsync(topic, clusterIds));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setReplicationClustersAsync(String topic, List<String> clusterIds) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "replication");
-        return asyncPostRequest(path, Entity.entity(clusterIds, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeReplicationClusters(String topic) throws PulsarAdminException {
-        sync(() -> removeReplicationClustersAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeReplicationClustersAsync(String topic) {
-        TopicName tn = validateTopic(topic);
-        WebTarget path = topicPath(tn, "replication");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setShadowTopics(String sourceTopic, List<String> shadowTopics) throws PulsarAdminException {
-        sync(() -> setShadowTopicsAsync(sourceTopic, shadowTopics));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeShadowTopics(String sourceTopic) throws PulsarAdminException {
-        sync(() -> removeShadowTopicsAsync(sourceTopic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getShadowTopics(String sourceTopic) throws PulsarAdminException {
-        return sync(() -> getShadowTopicsAsync(sourceTopic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setShadowTopicsAsync(String sourceTopic, List<String> shadowTopics) {
-        TopicName tn = validateTopic(sourceTopic);
-        WebTarget path = topicPath(tn, "shadowTopics");
-        return asyncPutRequest(path, Entity.entity(shadowTopics, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> removeShadowTopicsAsync(String sourceTopic) {
-        TopicName tn = validateTopic(sourceTopic);
-        WebTarget path = topicPath(tn, "shadowTopics");
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getShadowTopicsAsync(String sourceTopic) {
-        TopicName tn = validateTopic(sourceTopic);
-        WebTarget path = topicPath(tn, "shadowTopics");
-        return asyncGetRequest(path, new FutureCallback<List<String>>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getShadowSource(String shadowTopic) throws PulsarAdminException {
-        return sync(() -> getShadowSourceAsync(shadowTopic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<String> getShadowSourceAsync(String shadowTopic) {
-        return getPropertiesAsync(shadowTopic).thenApply(
-                properties -> properties != null ? properties.get(PROPERTY_SHADOW_SOURCE_KEY) : null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void createShadowTopic(String shadowTopic, String sourceTopic, Map<String, String> properties)
-            throws PulsarAdminException {
-        sync(() -> createShadowTopicAsync(shadowTopic, sourceTopic, properties));
+    public void createShadowTopic(String shadowTopic, String sourceTopic, Map<String, String> properties) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> createShadowTopicAsync(String shadowTopic, String sourceTopic,
-                                                          Map<String, String> properties) {
-        checkArgument(TopicName.get(shadowTopic).isPersistent(), "Shadow topic must be persistent");
-        checkArgument(TopicName.get(sourceTopic).isPersistent(), "Source topic must be persistent");
-        return getPartitionedTopicMetadataAsync(sourceTopic).thenCompose(sourceTopicMeta -> {
-            HashMap<String, String> shadowProperties = new HashMap<>();
-            if (properties != null) {
-                shadowProperties.putAll(properties);
-            }
-            shadowProperties.put(PROPERTY_SHADOW_SOURCE_KEY, sourceTopic);
-            if (sourceTopicMeta.partitions == PartitionedTopicMetadata.NON_PARTITIONED) {
-                return createNonPartitionedTopicAsync(shadowTopic, shadowProperties);
-            } else {
-                return createPartitionedTopicAsync(shadowTopic, sourceTopicMeta.partitions, shadowProperties);
-            }
-        });
+    public CompletableFuture<Void> createShadowTopicAsync(String shadowTopic, String sourceTopic, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public MessageId getMessageIdByIndex(String topicName, long index) throws PulsarAdminException {
-        return sync(() -> getMessageIdByIndexAsync(topicName, index));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<MessageId> getMessageIdByIndexAsync(String topicName, long index) {
-        final CompletableFuture<MessageId> messageIdCompletableFuture = new CompletableFuture<>();
-        TopicName topic = validateTopic(topicName);
-        WebTarget path = topicPath(topic, "getMessageIdByIndex");
-        path = path.queryParam("index", index);
-        asyncGetRequest(path, new InvocationCallback<MessageIdImpl>(){
-
-            @Override
-            public void completed(MessageIdImpl messageId) {
-                messageIdCompletableFuture.complete(messageId);
-            }
-
-            @Override
-            public void failed(Throwable throwable) {
-                messageIdCompletableFuture.completeExceptionally(throwable);
-            }
-        });
-        return messageIdCompletableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String toEncodedPropertiesString(Map<String, String> properties) {
-        if (properties == null || properties.isEmpty()) {
-            return null;
-        }
-
-        return properties.entrySet().stream()
-            .map(entry -> {
-                String encodedKey = Codec.encode(entry.getKey());
-                String encodedValue = Codec.encode(entry.getValue());
-                return encodedKey + "=" + encodedValue;
-            })
-            .collect(Collectors.joining(","));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(TopicsImpl.class);

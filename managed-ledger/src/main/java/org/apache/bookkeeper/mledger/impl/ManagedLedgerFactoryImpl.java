@@ -113,12 +113,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
+
     private final MetaStore store;
+
     private final BookkeeperFactoryForCustomEnsemblePlacementPolicy bookkeeperFactory;
+
     private final boolean isBookkeeperManaged;
+
     private final ManagedLedgerFactoryConfig config;
+
     @Getter
     protected final OrderedScheduler scheduledExecutor;
+
     @Getter
     private final ScheduledExecutorService cacheEvictionExecutor;
 
@@ -126,20 +132,26 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
     protected final ManagedLedgerFactoryMBeanImpl mbean;
 
     protected final ConcurrentHashMap<String, CompletableFuture<ManagedLedgerImpl>> ledgers = new ConcurrentHashMap<>();
-    protected final ConcurrentHashMap<String, PendingInitializeManagedLedger> pendingInitializeLedgers =
-        new ConcurrentHashMap<>();
+
+    protected final ConcurrentHashMap<String, PendingInitializeManagedLedger> pendingInitializeLedgers = new ConcurrentHashMap<>();
+
     private final EntryCacheManager entryCacheManager;
 
     private long lastStatTimestamp = System.nanoTime();
+
     private final ScheduledFuture<?> statsTask;
+
     private final ScheduledFuture<?> flushCursorsTask;
 
     private volatile long cacheEvictionTimeThresholdNanos;
+
     private final MetadataStore metadataStore;
 
     private final OpenTelemetryManagedLedgerCacheStats openTelemetryCacheStats;
+
     @Getter
     private final OpenTelemetryManagedLedgerStats openTelemetryManagedLedgerStats;
+
     private final OpenTelemetryManagedCursorStats openTelemetryManagedCursorStats;
 
     //indicate whether shutdown() is called.
@@ -150,116 +162,75 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
      */
     @Getter
     private boolean metadataServiceAvailable;
+
     private final ManagedLedgerConfig defaultManagedLedgerConfig;
 
     private static class PendingInitializeManagedLedger {
 
         private final ManagedLedgerImpl ledger;
+
         private final long createTimeMs;
 
         PendingInitializeManagedLedger(ManagedLedgerImpl ledger) {
             this.ledger = ledger;
             this.createTimeMs = System.currentTimeMillis();
         }
-
     }
 
-    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, ClientConfiguration bkClientConfiguration)
-            throws Exception {
+    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, ClientConfiguration bkClientConfiguration) throws Exception {
         this(metadataStore, bkClientConfiguration, new ManagedLedgerFactoryConfig());
     }
 
     @SuppressWarnings("deprecation")
-    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, ClientConfiguration bkClientConfiguration,
-                                    ManagedLedgerFactoryConfig config)
-            throws Exception {
-        this(metadataStore, new DefaultBkFactory(bkClientConfiguration),
-                true /* isBookkeeperManaged */, config, NullStatsLogger.INSTANCE, OpenTelemetry.noop(),
-                new ManagedLedgerConfig());
+    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, ClientConfiguration bkClientConfiguration, ManagedLedgerFactoryConfig config) throws Exception {
+        this(metadataStore, new DefaultBkFactory(bkClientConfiguration), true, /* isBookkeeperManaged */
+        config, NullStatsLogger.INSTANCE, OpenTelemetry.noop(), new ManagedLedgerConfig());
     }
 
-    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookKeeper bookKeeper)
-            throws Exception {
+    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookKeeper bookKeeper) throws Exception {
         this(metadataStore, bookKeeper, new ManagedLedgerFactoryConfig());
     }
 
-    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookKeeper bookKeeper,
-                                    ManagedLedgerFactoryConfig config)
-            throws Exception {
+    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookKeeper bookKeeper, ManagedLedgerFactoryConfig config) throws Exception {
         this(metadataStore, bookKeeper, config, new ManagedLedgerConfig());
     }
 
-    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookKeeper bookKeeper,
-                                    ManagedLedgerFactoryConfig config, ManagedLedgerConfig defaultManagedLedgerConfig)
-            throws Exception {
-        this(metadataStore, (policyConfig) -> CompletableFuture.completedFuture(bookKeeper),
-                false /* isBookkeeperManaged */, config, NullStatsLogger.INSTANCE, OpenTelemetry.noop(),
-                defaultManagedLedgerConfig);
+    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookKeeper bookKeeper, ManagedLedgerFactoryConfig config, ManagedLedgerConfig defaultManagedLedgerConfig) throws Exception {
+        this(metadataStore, (policyConfig) -> CompletableFuture.completedFuture(bookKeeper), false, /* isBookkeeperManaged */
+        config, NullStatsLogger.INSTANCE, OpenTelemetry.noop(), defaultManagedLedgerConfig);
     }
 
-    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore,
-                                    BookkeeperFactoryForCustomEnsemblePlacementPolicy bookKeeperGroupFactory,
-                                    ManagedLedgerFactoryConfig config)
-            throws Exception {
-        this(metadataStore, bookKeeperGroupFactory, false /* isBookkeeperManaged */,
-                config, NullStatsLogger.INSTANCE, OpenTelemetry.noop(), new ManagedLedgerConfig());
+    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookkeeperFactoryForCustomEnsemblePlacementPolicy bookKeeperGroupFactory, ManagedLedgerFactoryConfig config) throws Exception {
+        this(metadataStore, bookKeeperGroupFactory, false, /* isBookkeeperManaged */
+        config, NullStatsLogger.INSTANCE, OpenTelemetry.noop(), new ManagedLedgerConfig());
     }
 
-    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore,
-                                    BookkeeperFactoryForCustomEnsemblePlacementPolicy bookKeeperGroupFactory,
-                                    ManagedLedgerFactoryConfig config, StatsLogger statsLogger,
-                                    OpenTelemetry openTelemetry)
-            throws Exception {
-        this(metadataStore, bookKeeperGroupFactory, false /* isBookkeeperManaged */,
-                config, statsLogger, openTelemetry, new ManagedLedgerConfig());
+    public ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookkeeperFactoryForCustomEnsemblePlacementPolicy bookKeeperGroupFactory, ManagedLedgerFactoryConfig config, StatsLogger statsLogger, OpenTelemetry openTelemetry) throws Exception {
+        this(metadataStore, bookKeeperGroupFactory, false, /* isBookkeeperManaged */
+        config, statsLogger, openTelemetry, new ManagedLedgerConfig());
     }
 
-    private ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore,
-                                     BookkeeperFactoryForCustomEnsemblePlacementPolicy bookKeeperGroupFactory,
-                                     boolean isBookkeeperManaged,
-                                     ManagedLedgerFactoryConfig config,
-                                     StatsLogger statsLogger,
-                                     OpenTelemetry openTelemetry,
-                                     ManagedLedgerConfig defaultManagedLedgerConfig) throws Exception {
+    private ManagedLedgerFactoryImpl(MetadataStoreExtended metadataStore, BookkeeperFactoryForCustomEnsemblePlacementPolicy bookKeeperGroupFactory, boolean isBookkeeperManaged, ManagedLedgerFactoryConfig config, StatsLogger statsLogger, OpenTelemetry openTelemetry, ManagedLedgerConfig defaultManagedLedgerConfig) throws Exception {
         this.defaultManagedLedgerConfig = defaultManagedLedgerConfig;
-        MetadataCompressionConfig compressionConfigForManagedLedgerInfo =
-                config.getCompressionConfigForManagedLedgerInfo();
-        MetadataCompressionConfig compressionConfigForManagedCursorInfo =
-                config.getCompressionConfigForManagedCursorInfo();
-        scheduledExecutor = OrderedScheduler.newSchedulerBuilder()
-                .numThreads(config.getNumManagedLedgerSchedulerThreads())
-                .statsLogger(statsLogger)
-                .traceTaskExecution(config.isTraceTaskExecution())
-                .name("bookkeeper-ml-scheduler")
-                .build();
-        cacheEvictionExecutor = Executors
-                .newSingleThreadScheduledExecutor(new DefaultThreadFactory("bookkeeper-ml-cache-eviction"));
+        MetadataCompressionConfig compressionConfigForManagedLedgerInfo = config.getCompressionConfigForManagedLedgerInfo();
+        MetadataCompressionConfig compressionConfigForManagedCursorInfo = config.getCompressionConfigForManagedCursorInfo();
+        scheduledExecutor = OrderedScheduler.newSchedulerBuilder().numThreads(config.getNumManagedLedgerSchedulerThreads()).statsLogger(statsLogger).traceTaskExecution(config.isTraceTaskExecution()).name("bookkeeper-ml-scheduler").build();
+        cacheEvictionExecutor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("bookkeeper-ml-cache-eviction"));
         this.metadataServiceAvailable = true;
         this.bookkeeperFactory = bookKeeperGroupFactory;
         this.isBookkeeperManaged = isBookkeeperManaged;
         this.metadataStore = metadataStore;
-        this.store = new MetaStoreImpl(metadataStore, scheduledExecutor,
-                compressionConfigForManagedLedgerInfo,
-                compressionConfigForManagedCursorInfo);
+        this.store = new MetaStoreImpl(metadataStore, scheduledExecutor, compressionConfigForManagedLedgerInfo, compressionConfigForManagedCursorInfo);
         this.config = config;
         this.mbean = new ManagedLedgerFactoryMBeanImpl(this);
         this.entryCacheManager = new RangeEntryCacheManagerImpl(this, scheduledExecutor, openTelemetry);
-        this.statsTask = scheduledExecutor.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::refreshStats),
-                0, config.getStatsPeriodSeconds(), TimeUnit.SECONDS);
-        this.flushCursorsTask = scheduledExecutor.scheduleAtFixedRate(catchingAndLoggingThrowables(this::flushCursors),
-                config.getCursorPositionFlushSeconds(), config.getCursorPositionFlushSeconds(), TimeUnit.SECONDS);
-
-
-        this.cacheEvictionTimeThresholdNanos = TimeUnit.MILLISECONDS
-                .toNanos(config.getCacheEvictionTimeThresholdMillis());
-
+        this.statsTask = scheduledExecutor.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::refreshStats), 0, config.getStatsPeriodSeconds(), TimeUnit.SECONDS);
+        this.flushCursorsTask = scheduledExecutor.scheduleAtFixedRate(catchingAndLoggingThrowables(this::flushCursors), config.getCursorPositionFlushSeconds(), config.getCursorPositionFlushSeconds(), TimeUnit.SECONDS);
+        this.cacheEvictionTimeThresholdNanos = TimeUnit.MILLISECONDS.toNanos(config.getCacheEvictionTimeThresholdMillis());
         long evictionTaskInterval = config.getCacheEvictionIntervalMs();
-        cacheEvictionExecutor.scheduleWithFixedDelay(Runnables.catchingAndLoggingThrowables(this::doCacheEviction),
-                evictionTaskInterval, evictionTaskInterval, TimeUnit.MILLISECONDS);
+        cacheEvictionExecutor.scheduleWithFixedDelay(Runnables.catchingAndLoggingThrowables(this::doCacheEviction), evictionTaskInterval, evictionTaskInterval, TimeUnit.MILLISECONDS);
         closed = false;
-
         metadataStore.registerSessionListener(this::handleMetadataStoreNotification);
-
         openTelemetryCacheStats = new OpenTelemetryManagedLedgerCacheStats(openTelemetry, this);
         openTelemetryManagedLedgerStats = new OpenTelemetryManagedLedgerStats(openTelemetry, this);
         openTelemetryManagedCursorStats = new OpenTelemetryManagedCursorStats(openTelemetry, this);
@@ -269,19 +240,18 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
 
         private final BookKeeper bkClient;
 
-        public DefaultBkFactory(ClientConfiguration bkClientConfiguration)
-                throws InterruptedException, BKException, IOException {
+        public DefaultBkFactory(ClientConfiguration bkClientConfiguration) throws InterruptedException, BKException, IOException {
             bkClient = new BookKeeper(bkClientConfiguration);
         }
 
         @Override
         public CompletableFuture<BookKeeper> get(EnsemblePlacementPolicyConfig policy) {
-            return CompletableFuture.completedFuture(bkClient);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() throws Exception {
-            bkClient.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -304,7 +274,6 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
     private synchronized void refreshStats() {
         long now = System.nanoTime();
         long period = now - lastStatTimestamp;
-
         mbean.refreshStats(period, TimeUnit.NANOSECONDS);
         ledgers.values().forEach(mlfuture -> {
             if (mlfuture.isDone() && !mlfuture.isCompletedExceptionally()) {
@@ -314,972 +283,297 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
                 }
             }
         });
-
         lastStatTimestamp = now;
     }
 
     @VisibleForTesting
     public synchronized void doCacheEviction() {
-        entryCacheManager.doCacheEviction();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Waits for all pending cache evictions based on total cache size or entry TTL to complete.
-     * This is for testing purposes only, so that we can ensure all cache evictions are done before proceeding with
-     * further operations. Please notice that Managed Ledger level cache eviction is not handled here. There's
-     * a similar method {@link ManagedLedgerImpl#waitForPendingCacheEvictions()} that waits for pending cache evictions
-     * at the Managed Ledger level.
-     */
     @VisibleForTesting
     public void waitForPendingCacheEvictions() {
-        try {
-            cacheEvictionExecutor.submit(() -> {
-                // no-op
-            }).get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        } catch (ExecutionException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Blocks the pending cache evictions until the returned runnable is called.
-     * This is for testing purposes only, so that asynchronous cache evictions can be blocked for consistent
-     * test results.
-     *
-     * @return
-     * @throws InterruptedException
-     */
     @VisibleForTesting
     public Runnable blockPendingCacheEvictions() throws InterruptedException {
-        CountDownLatch blockedLatch = new CountDownLatch(1);
-        CountDownLatch releaseLatch = new CountDownLatch(1);
-        cacheEvictionExecutor.execute(() -> {
-            blockedLatch.countDown();
-            try {
-                releaseLatch.await();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
-        blockedLatch.await();
-        return () -> {
-            if (releaseLatch.getCount() == 0) {
-                throw new IllegalStateException("Releasing should only be called once");
-            }
-            releaseLatch.countDown();
-            waitForPendingCacheEvictions();
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Helper for getting stats.
-     *
-     * @return
-     */
     @Override
     public Map<String, ManagedLedger> getManagedLedgers() {
-        // Return a view of already created ledger by filtering futures not yet completed
-        return Maps.filterValues(Maps.transformValues(ledgers, future -> future.getNow(null)), Predicates.notNull());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedLedger open(String name) throws InterruptedException, ManagedLedgerException {
-        return open(name, defaultManagedLedgerConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ManagedLedger open(String name, ManagedLedgerConfig config)
-            throws InterruptedException, ManagedLedgerException {
-        class Result {
-            ManagedLedger l = null;
-            ManagedLedgerException e = null;
-        }
-        final Result r = new Result();
-        final CountDownLatch latch = new CountDownLatch(1);
-        asyncOpen(name, config, new OpenLedgerCallback() {
-            @Override
-            public void openLedgerComplete(ManagedLedger ledger, Object ctx) {
-                r.l = ledger;
-                latch.countDown();
-            }
-
-            @Override
-            public void openLedgerFailed(ManagedLedgerException exception, Object ctx) {
-                r.e = exception;
-                latch.countDown();
-            }
-        }, null, null);
-
-        latch.await();
-
-        if (r.e != null) {
-            throw r.e;
-        }
-        return r.l;
+    public ManagedLedger open(String name, ManagedLedgerConfig config) throws InterruptedException, ManagedLedgerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncOpen(String name, OpenLedgerCallback callback, Object ctx) {
-        asyncOpen(name, defaultManagedLedgerConfig, callback, null, ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncOpen(final String name, final ManagedLedgerConfig config, final OpenLedgerCallback callback,
-            Supplier<CompletableFuture<Boolean>> mlOwnershipChecker, final Object ctx) {
-        if (closed) {
-            callback.openLedgerFailed(new ManagedLedgerException.ManagedLedgerFactoryClosedException(), ctx);
-            return;
-        }
-
-        // If the ledger state is bad, remove it from the map.
-        CompletableFuture<ManagedLedgerImpl> existingFuture = ledgers.get(name);
-        if (existingFuture != null) {
-            if (existingFuture.isDone()) {
-                try {
-                    ManagedLedgerImpl l = existingFuture.get();
-                    if (l.getState().isFenced() || l.getState() == State.Closed) {
-                        // Managed ledger is in unusable state. Recreate it.
-                        log.warn("[{}] Attempted to open ledger in {} state. Removing from the map to recreate it",
-                                name, l.getState());
-                        ledgers.remove(name, existingFuture);
-                    }
-                } catch (Exception e) {
-                    // Unable to get the future
-                    log.warn("[{}] Got exception while trying to retrieve ledger", name, e);
-                }
-            } else {
-                PendingInitializeManagedLedger pendingLedger = pendingInitializeLedgers.get(name);
-                if (null != pendingLedger) {
-                    long pendingMs = System.currentTimeMillis() - pendingLedger.createTimeMs;
-                    if (pendingMs > TimeUnit.SECONDS.toMillis(config.getMetadataOperationsTimeoutSeconds())) {
-                        log.warn("[{}] Managed ledger has been pending in initialize state more than {} milliseconds,"
-                            + " remove it from cache to retry ...", name, pendingMs);
-                        ledgers.remove(name, existingFuture);
-                        pendingInitializeLedgers.remove(name, pendingLedger);
-                    }
-                }
-
-            }
-        }
-
-        // Ensure only one managed ledger is created and initialized
-        ledgers.computeIfAbsent(name, (mlName) -> {
-            // Create the managed ledger
-            CompletableFuture<ManagedLedgerImpl> future = new CompletableFuture<>();
-            bookkeeperFactory.get(
-                            new EnsemblePlacementPolicyConfig(config.getBookKeeperEnsemblePlacementPolicyClassName(),
-                                    config.getBookKeeperEnsemblePlacementPolicyProperties()))
-                    .thenAccept(bk -> {
-                        final ManagedLedgerImpl newledger =
-                                createManagedLedger(bk, store, name, config, mlOwnershipChecker);
-                        PendingInitializeManagedLedger pendingLedger = new PendingInitializeManagedLedger(newledger);
-                        pendingInitializeLedgers.put(name, pendingLedger);
-                        newledger.initialize(new ManagedLedgerInitializeLedgerCallback() {
-                            @Override
-                            public void initializeComplete() {
-                                log.info("[{}] Successfully initialize managed ledger", name);
-                                pendingInitializeLedgers.remove(name, pendingLedger);
-                                // May need to update the cursor position and wait them finished
-                                newledger.maybeUpdateCursorBeforeTrimmingConsumedLedger().whenComplete((__, ex) -> {
-                                    // ignore ex since it is handled in maybeUpdateCursorBeforeTrimmingConsumedLedger
-                                    future.complete(newledger);
-                                    // May need to trigger offloading
-                                    if (config.isTriggerOffloadOnTopicLoad()) {
-                                        newledger.maybeOffloadInBackground(AUTOMATIC_OFFLOAD_TRIGGER);
-                                    }
-                                });
-                            }
-
-                            @Override
-                            public void initializeFailed(ManagedLedgerException e) {
-                                if (config.isCreateIfMissing()) {
-                                    log.error("[{}] Failed to initialize managed ledger: {}", name, e.getMessage());
-                                }
-
-                                // Clean the map if initialization fails
-                                ledgers.remove(name, future);
-                                entryCacheManager.removeEntryCache(name);
-
-                                if (pendingInitializeLedgers.remove(name, pendingLedger)) {
-                                    pendingLedger.ledger.asyncClose(new CloseCallback() {
-                                        @Override
-                                        public void closeComplete(Object ctx) {
-                                            // no-op
-                                        }
-
-                                        @Override
-                                        public void closeFailed(ManagedLedgerException exception, Object ctx) {
-                                            log.warn("[{}] Failed to a pending initialization managed ledger", name,
-                                                    exception);
-                                        }
-                                    }, null);
-                                }
-
-                                future.completeExceptionally(e);
-                            }
-                        }, null);
-                    }).exceptionally(ex -> {
-                        future.completeExceptionally(ex);
-                        return null;
-                    });
-            return future;
-        }).thenAccept(ml -> callback.openLedgerComplete(ml, ctx)).exceptionally(exception -> {
-            callback.openLedgerFailed(ManagedLedgerException
-                    .getManagedLedgerException(FutureUtil.unwrapCompletionException(exception)), ctx);
-            return null;
-        });
+    public void asyncOpen(final String name, final ManagedLedgerConfig config, final OpenLedgerCallback callback, Supplier<CompletableFuture<Boolean>> mlOwnershipChecker, final Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected ManagedLedgerImpl createManagedLedger(BookKeeper bk, MetaStore store, String name,
-                                                    ManagedLedgerConfig config,
-                                                    Supplier<CompletableFuture<Boolean>> mlOwnershipChecker) {
-        return config.getShadowSource() == null
-                ? new ManagedLedgerImpl(this, bk, store, config, scheduledExecutor, name, mlOwnershipChecker) :
-                new ShadowManagedLedgerImpl(this, bk, store, config, scheduledExecutor, name, mlOwnershipChecker);
+    protected ManagedLedgerImpl createManagedLedger(BookKeeper bk, MetaStore store, String name, ManagedLedgerConfig config, Supplier<CompletableFuture<Boolean>> mlOwnershipChecker) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncOpenReadOnlyManagedLedger(String managedLedgerName,
-                              AsyncCallbacks.OpenReadOnlyManagedLedgerCallback callback,
-                              ManagedLedgerConfig config, Object ctx) {
-        if (closed) {
-            callback.openReadOnlyManagedLedgerFailed(
-                    new ManagedLedgerException.ManagedLedgerFactoryClosedException(), ctx);
-        }
-
-        bookkeeperFactory
-                .get(new EnsemblePlacementPolicyConfig(config.getBookKeeperEnsemblePlacementPolicyClassName(),
-                        config.getBookKeeperEnsemblePlacementPolicyProperties()))
-                .thenCompose(bk -> {
-                    ReadOnlyManagedLedgerImplWrapper roManagedLedger = new ReadOnlyManagedLedgerImplWrapper(this, bk,
-                            store, config, scheduledExecutor, managedLedgerName);
-                    return roManagedLedger.initialize().thenApply(v -> roManagedLedger);
-                }).thenAccept(roManagedLedger -> {
-                    log.info("[{}] Successfully initialize Read-only managed ledger", managedLedgerName);
-                    callback.openReadOnlyManagedLedgerComplete(roManagedLedger, ctx);
-                }).exceptionally(e -> {
-                    log.error("[{}] Failed to initialize Read-only managed ledger", managedLedgerName, e);
-                    callback.openReadOnlyManagedLedgerFailed(ManagedLedgerException
-                            .getManagedLedgerException(FutureUtil.unwrapCompletionException(e)), ctx);
-                    return null;
-                });
+    public void asyncOpenReadOnlyManagedLedger(String managedLedgerName, AsyncCallbacks.OpenReadOnlyManagedLedgerCallback callback, ManagedLedgerConfig config, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ReadOnlyCursor openReadOnlyCursor(String managedLedgerName, Position startPosition,
-                                             ManagedLedgerConfig config)
-            throws InterruptedException, ManagedLedgerException {
-        class Result {
-            ReadOnlyCursor c = null;
-            ManagedLedgerException e = null;
-        }
-        final Result r = new Result();
-        final CountDownLatch latch = new CountDownLatch(1);
-        asyncOpenReadOnlyCursor(managedLedgerName, startPosition, config, new OpenReadOnlyCursorCallback() {
-            @Override
-            public void openReadOnlyCursorComplete(ReadOnlyCursor cursor, Object ctx) {
-                r.c = cursor;
-                latch.countDown();
-            }
-
-            @Override
-            public void openReadOnlyCursorFailed(ManagedLedgerException exception, Object ctx) {
-                r.e = exception;
-                latch.countDown();
-            }
-        }, null);
-
-        latch.await();
-
-        if (r.e != null) {
-            throw r.e;
-        }
-        return r.c;
+    public ReadOnlyCursor openReadOnlyCursor(String managedLedgerName, Position startPosition, ManagedLedgerConfig config) throws InterruptedException, ManagedLedgerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncOpenReadOnlyCursor(String managedLedgerName, Position startPosition, ManagedLedgerConfig config,
-            OpenReadOnlyCursorCallback callback, Object ctx) {
-        if (closed) {
-            callback.openReadOnlyCursorFailed(new ManagedLedgerException.ManagedLedgerFactoryClosedException(), ctx);
-            return;
-        }
-        AsyncCallbacks.OpenReadOnlyManagedLedgerCallback openReadOnlyManagedLedgerCallback =
-                new AsyncCallbacks.OpenReadOnlyManagedLedgerCallback() {
-            @Override
-            public void openReadOnlyManagedLedgerComplete(ReadOnlyManagedLedger readOnlyManagedLedger, Object ctx) {
-                callback.openReadOnlyCursorComplete(readOnlyManagedLedger.
-                        createReadOnlyCursor(startPosition), ctx);
-            }
-
-            @Override
-            public void openReadOnlyManagedLedgerFailed(ManagedLedgerException exception, Object ctx) {
-                callback.openReadOnlyCursorFailed(exception, ctx);
-            }
-        };
-        asyncOpenReadOnlyManagedLedger(managedLedgerName, openReadOnlyManagedLedgerCallback, config, null);
+    public void asyncOpenReadOnlyCursor(String managedLedgerName, Position startPosition, ManagedLedgerConfig config, OpenReadOnlyCursorCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void close(ManagedLedger ledger) {
-        // If the future in map is not done or has exceptionally complete, it means that @param-ledger is not in the
-        // map.
-        CompletableFuture<ManagedLedgerImpl> ledgerFuture = ledgers.get(ledger.getName());
-        if (ledgerFuture == null || !ledgerFuture.isDone() || ledgerFuture.isCompletedExceptionally()){
-            return;
-        }
-        if (ledgerFuture.join() != ledger){
-            return;
-        }
-        // Remove the ledger from the internal factory cache.
-        if (ledgers.remove(ledger.getName(), ledgerFuture)) {
-            entryCacheManager.removeEntryCache(ledger.getName());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> shutdownAsync() throws ManagedLedgerException {
-        if (closed) {
-            throw new ManagedLedgerException.ManagedLedgerFactoryClosedException();
-        }
-        closed = true;
-
-        statsTask.cancel(true);
-        flushCursorsTask.cancel(true);
-        cacheEvictionExecutor.shutdownNow();
-
-        List<String> ledgerNames = new ArrayList<>(this.ledgers.keySet());
-        List<CompletableFuture<Void>> futures = new ArrayList<>(ledgerNames.size());
-        int numLedgers = ledgerNames.size();
-        log.info("Closing {} ledgers", numLedgers);
-        for (String ledgerName : ledgerNames) {
-            CompletableFuture<ManagedLedgerImpl> ledgerFuture = ledgers.remove(ledgerName);
-            if (ledgerFuture == null) {
-                continue;
-            }
-            CompletableFuture<Void> future = new CompletableFuture<>();
-            futures.add(future);
-            ledgerFuture.whenCompleteAsync((managedLedger, throwable) -> {
-                if (throwable != null || managedLedger == null) {
-                    future.complete(null);
-                    return;
-                }
-                managedLedger.asyncClose(new AsyncCallbacks.CloseCallback() {
-                    @Override
-                    public void closeComplete(Object ctx) {
-                        future.complete(null);
-                    }
-
-                    @Override
-                    public void closeFailed(ManagedLedgerException exception, Object ctx) {
-                        log.warn("[{}] Got exception when closing managed ledger: {}", managedLedger.getName(),
-                                exception);
-                        future.complete(null);
-                    }
-                }, null);
-
-            }, scheduledExecutor.chooseThread());
-            //close pendingInitializeManagedLedger directly to make sure all callbacks is called.
-            PendingInitializeManagedLedger pendingLedger = pendingInitializeLedgers.get(ledgerName);
-            if (pendingLedger != null && !ledgerFuture.isDone()) {
-                ledgerFuture.completeExceptionally(new ManagedLedgerException.ManagedLedgerFactoryClosedException());
-            }
-        }
-        CompletableFuture<BookKeeper> bookkeeperFuture = isBookkeeperManaged
-                ? bookkeeperFactory.get()
-                : CompletableFuture.completedFuture(null);
-        return bookkeeperFuture
-                .thenRun(() -> {
-                    log.info("Closing {} ledgers.", ledgers.size());
-                    //make sure all callbacks is called.
-                    ledgers.forEach(((ledgerName, ledgerFuture) -> {
-                        if (!ledgerFuture.isDone()) {
-                            ledgerFuture.completeExceptionally(
-                                    new ManagedLedgerException.ManagedLedgerFactoryClosedException());
-                        } else {
-                            ManagedLedgerImpl managedLedger = ledgerFuture.getNow(null);
-                            if (managedLedger == null) {
-                                return;
-                            }
-                            try {
-                                managedLedger.close();
-                            } catch (Throwable throwable) {
-                                log.warn("[{}] Got exception when closing managed ledger: {}", managedLedger.getName(),
-                                        throwable);
-                            }
-                        }
-                    }));
-                }).whenCompleteAsync((__, ___) -> {
-                    //wait for tasks in scheduledExecutor executed.
-                    openTelemetryManagedCursorStats.close();
-                    openTelemetryManagedLedgerStats.close();
-                    openTelemetryCacheStats.close();
-                    scheduledExecutor.shutdownNow();
-                    entryCacheManager.clear();
-                    if (bookkeeperFactory instanceof DefaultBkFactory defaultBkFactory) {
-                        try {
-                            defaultBkFactory.close();
-                        } catch (Exception e) {
-                            log.warn("Failed to close bookkeeper client", e);
-                        }
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() throws InterruptedException, ManagedLedgerException {
-        try {
-            shutdownAsync().get();
-        } catch (ExecutionException e) {
-            throw getManagedLedgerException(e.getCause());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> asyncExists(String ledgerName) {
-        return store.asyncExists(ledgerName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public org.apache.bookkeeper.mledger.ManagedLedgerInfo getManagedLedgerInfo(String name)
-            throws InterruptedException, ManagedLedgerException {
-        class Result {
-            org.apache.bookkeeper.mledger.ManagedLedgerInfo info = null;
-            ManagedLedgerException e = null;
-        }
-        final Result r = new Result();
-        final CountDownLatch latch = new CountDownLatch(1);
-        asyncGetManagedLedgerInfo(name, new ManagedLedgerInfoCallback() {
-            @Override
-            public void getInfoComplete(org.apache.bookkeeper.mledger.ManagedLedgerInfo info, Object ctx) {
-                r.info = info;
-                latch.countDown();
-            }
-
-            @Override
-            public void getInfoFailed(ManagedLedgerException exception, Object ctx) {
-                r.e = exception;
-                latch.countDown();
-            }
-        }, null);
-
-        latch.await();
-
-        if (r.e != null) {
-            throw r.e;
-        }
-        return r.info;
+    public org.apache.bookkeeper.mledger.ManagedLedgerInfo getManagedLedgerInfo(String name) throws InterruptedException, ManagedLedgerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncGetManagedLedgerInfo(String name, ManagedLedgerInfoCallback callback, Object ctx) {
-        store.getManagedLedgerInfo(name, false /* createIfMissing */,
-                new MetaStoreCallback<ManagedLedgerInfo>() {
-            @Override
-            public void operationComplete(ManagedLedgerInfo pbInfo, Stat stat) {
-                org.apache.bookkeeper.mledger.ManagedLedgerInfo info =
-                        new org.apache.bookkeeper.mledger.ManagedLedgerInfo();
-                info.version = stat.getVersion();
-                info.creationDate = DateFormatter.format(stat.getCreationTimestamp());
-                info.modificationDate = DateFormatter.format(stat.getModificationTimestamp());
-
-                info.ledgers = new ArrayList<>(pbInfo.getLedgerInfosCount());
-                if (pbInfo.hasTerminatedPosition()) {
-                    info.terminatedPosition = new org.apache.bookkeeper.mledger.ManagedLedgerInfo.PositionInfo();
-                    info.terminatedPosition.ledgerId = pbInfo.getTerminatedPosition().getLedgerId();
-                    info.terminatedPosition.entryId = pbInfo.getTerminatedPosition().getEntryId();
-                }
-
-                if (pbInfo.getPropertiesCount() > 0) {
-                    info.properties = new TreeMap();
-                    for (int i = 0; i < pbInfo.getPropertiesCount(); i++) {
-                        KeyValue property = pbInfo.getPropertyAt(i);
-                        info.properties.put(property.getKey(), property.getValue());
-                    }
-                }
-
-                for (int i = 0; i < pbInfo.getLedgerInfosCount(); i++) {
-                    LedgerInfo pbLedgerInfo = pbInfo.getLedgerInfoAt(i);
-                    org.apache.bookkeeper.mledger.ManagedLedgerInfo.LedgerInfo ledgerInfo =
-                            new org.apache.bookkeeper.mledger.ManagedLedgerInfo.LedgerInfo();
-                    ledgerInfo.ledgerId = pbLedgerInfo.getLedgerId();
-                    ledgerInfo.entries = pbLedgerInfo.hasEntries() ? pbLedgerInfo.getEntries() : null;
-                    ledgerInfo.size = pbLedgerInfo.hasSize() ? pbLedgerInfo.getSize() : null;
-                    ledgerInfo.timestamp = pbLedgerInfo.hasTimestamp() ? pbLedgerInfo.getTimestamp() : null;
-                    ledgerInfo.isOffloaded = pbLedgerInfo.hasOffloadContext();
-                    if (pbLedgerInfo.hasOffloadContext()) {
-                        OffloadContext offloadContext = pbLedgerInfo.getOffloadContext();
-                        UUID uuid = new UUID(offloadContext.getUidMsb(), offloadContext.getUidLsb());
-                        ledgerInfo.offloadedContextUuid = uuid.toString();
-                    }
-                    info.ledgers.add(ledgerInfo);
-                }
-
-                store.getCursors(name, new MetaStoreCallback<List<String>>() {
-                    @Override
-                    public void operationComplete(List<String> cursorsList, Stat stat) {
-                        // Get the info for each cursor
-                        info.cursors = new ConcurrentSkipListMap<>();
-                        List<CompletableFuture<Void>> cursorsFutures = new ArrayList<>();
-
-                        for (String cursorName : cursorsList) {
-                            CompletableFuture<Void> cursorFuture = new CompletableFuture<>();
-                            cursorsFutures.add(cursorFuture);
-                            store.asyncGetCursorInfo(name, cursorName,
-                                    new MetaStoreCallback<ManagedCursorInfo>() {
-                                        @Override
-                                        public void operationComplete(ManagedCursorInfo pbCursorInfo, Stat stat) {
-                                            CursorInfo cursorInfo = new CursorInfo();
-                                            cursorInfo.version = stat.getVersion();
-                                            cursorInfo.creationDate = DateFormatter.format(stat.getCreationTimestamp());
-                                            cursorInfo.modificationDate = DateFormatter
-                                                    .format(stat.getModificationTimestamp());
-
-                                            cursorInfo.cursorsLedgerId = pbCursorInfo.getCursorsLedgerId();
-
-                                            if (pbCursorInfo.hasMarkDeleteLedgerId()) {
-                                                cursorInfo.markDelete =
-                                                        new org.apache.bookkeeper.mledger.ManagedLedgerInfo
-                                                                .PositionInfo();
-                                                cursorInfo.markDelete.ledgerId = pbCursorInfo.getMarkDeleteLedgerId();
-                                                cursorInfo.markDelete.entryId = pbCursorInfo.getMarkDeleteEntryId();
-                                            }
-
-                                            if (pbCursorInfo.getPropertiesCount() > 0) {
-                                                cursorInfo.properties = new TreeMap();
-                                                for (int i = 0; i < pbCursorInfo.getPropertiesCount(); i++) {
-                                                    LongProperty property = pbCursorInfo.getPropertyAt(i);
-                                                    cursorInfo.properties.put(property.getName(), property.getValue());
-                                                }
-                                            }
-
-                                            if (pbCursorInfo.getIndividualDeletedMessagesCount() > 0) {
-                                                cursorInfo.individualDeletedMessages = new ArrayList<>();
-                                                for (int i = 0; i < pbCursorInfo
-                                                        .getIndividualDeletedMessagesCount(); i++) {
-                                                    MessageRange range =
-                                                            pbCursorInfo.getIndividualDeletedMessageAt(i);
-                                                    MessageRangeInfo rangeInfo = new MessageRangeInfo();
-                                                    rangeInfo.from.ledgerId = range.getLowerEndpoint().getLedgerId();
-                                                    rangeInfo.from.entryId = range.getLowerEndpoint().getEntryId();
-                                                    rangeInfo.to.ledgerId = range.getUpperEndpoint().getLedgerId();
-                                                    rangeInfo.to.entryId = range.getUpperEndpoint().getEntryId();
-                                                    cursorInfo.individualDeletedMessages.add(rangeInfo);
-                                                }
-                                            }
-
-                                            info.cursors.put(cursorName, cursorInfo);
-                                            cursorFuture.complete(null);
-                                        }
-
-                                        @Override
-                                        public void operationFailed(MetaStoreException e) {
-                                            cursorFuture.completeExceptionally(e);
-                                        }
-                                    });
-                        }
-
-                        Futures.waitForAll(cursorsFutures).thenRun(() -> {
-                            // Completed all the cursors info
-                            callback.getInfoComplete(info, ctx);
-                        }).exceptionally((ex) -> {
-                            callback.getInfoFailed(getManagedLedgerException(ex.getCause()), ctx);
-                            return null;
-                        });
-                    }
-
-                    @Override
-                    public void operationFailed(MetaStoreException e) {
-                        callback.getInfoFailed(e, ctx);
-                    }
-                });
-            }
-
-            @Override
-            public void operationFailed(MetaStoreException e) {
-                callback.getInfoFailed(e, ctx);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void delete(String name) throws InterruptedException, ManagedLedgerException {
-        delete(name, CompletableFuture.completedFuture(null));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void delete(String name, CompletableFuture<ManagedLedgerConfig> mlConfigFuture)
-            throws InterruptedException, ManagedLedgerException {
-        class Result {
-            ManagedLedgerException e = null;
-        }
-        final Result r = new Result();
-        final CountDownLatch latch = new CountDownLatch(1);
-        asyncDelete(name, mlConfigFuture, new DeleteLedgerCallback() {
-            @Override
-            public void deleteLedgerComplete(Object ctx) {
-                latch.countDown();
-            }
-
-            @Override
-            public void deleteLedgerFailed(ManagedLedgerException exception, Object ctx) {
-                r.e = exception;
-                latch.countDown();
-            }
-        }, null);
-
-        latch.await();
-
-        if (r.e != null) {
-            throw r.e;
-        }
+    public void delete(String name, CompletableFuture<ManagedLedgerConfig> mlConfigFuture) throws InterruptedException, ManagedLedgerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncDelete(String name, DeleteLedgerCallback callback, Object ctx) {
-        asyncDelete(name, CompletableFuture.completedFuture(null), callback, ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void asyncDelete(String name, CompletableFuture<ManagedLedgerConfig> mlConfigFuture,
-                            DeleteLedgerCallback callback, Object ctx) {
-        CompletableFuture<ManagedLedgerImpl> future = ledgers.get(name);
-        if (future == null) {
-            // Managed ledger does not exist and we're not currently trying to open it
-            deleteManagedLedger(name, mlConfigFuture, callback, ctx);
-        } else {
-            future.thenAccept(ml -> {
-                // If it's open, delete in the normal way
-                ml.asyncDelete(callback, ctx);
-            }).exceptionally(ex -> {
-                // If it fails to get open, it will be cleaned by managed ledger opening error handling.
-                // then retry will go to `future=null` branch.
-                final Throwable rc = FutureUtil.unwrapCompletionException(ex);
-                callback.deleteLedgerFailed(getManagedLedgerException(rc), ctx);
-                return null;
-            });
-        }
+    public void asyncDelete(String name, CompletableFuture<ManagedLedgerConfig> mlConfigFuture, DeleteLedgerCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Delete all managed ledger resources and metadata.
-     */
-    void deleteManagedLedger(String managedLedgerName, CompletableFuture<ManagedLedgerConfig> mlConfigFuture,
-                             DeleteLedgerCallback callback, Object ctx) {
-        // Read the managed ledger metadata from store
-        asyncGetManagedLedgerInfo(managedLedgerName, new ManagedLedgerInfoCallback() {
+    void deleteManagedLedger(String managedLedgerName, CompletableFuture<ManagedLedgerConfig> mlConfigFuture, DeleteLedgerCallback callback, Object ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void deleteManagedLedgerData(BookKeeper bkc, String managedLedgerName, org.apache.bookkeeper.mledger.ManagedLedgerInfo info, CompletableFuture<ManagedLedgerConfig> mlConfigFuture, DeleteLedgerCallback callback, Object ctx) {
+        final CompletableFuture<Map<Long, LedgerInfo>> ledgerInfosFuture = new CompletableFuture<>();
+        store.getManagedLedgerInfo(managedLedgerName, false, null, new MetaStoreCallback<>() {
+
             @Override
-            public void getInfoComplete(org.apache.bookkeeper.mledger.ManagedLedgerInfo info, Object ctx) {
-                getBookKeeper().thenCompose(bk -> {
-                    // First delete all cursors resources
-                    List<CompletableFuture<Void>> futures = info.cursors.entrySet().stream()
-                            .map(e -> deleteCursor(bk, managedLedgerName, e.getKey(), e.getValue()))
-                            .collect(Collectors.toList());
-                    return Futures.waitForAll(futures).thenApply(v -> bk);
-                }).thenAccept(bk -> {
-                    deleteManagedLedgerData(bk, managedLedgerName, info, mlConfigFuture, callback, ctx);
-                }).exceptionally(ex -> {
-                    callback.deleteLedgerFailed(new ManagedLedgerException(ex), ctx);
-                    return null;
-                });
+            public void operationComplete(ManagedLedgerInfo mlInfo, Stat stat) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
-            public void getInfoFailed(ManagedLedgerException exception, Object ctx) {
-                callback.deleteLedgerFailed(exception, ctx);
+            public void operationFailed(MetaStoreException e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
-        }, ctx);
-    }
-
-    private void deleteManagedLedgerData(BookKeeper bkc, String managedLedgerName,
-                                         org.apache.bookkeeper.mledger.ManagedLedgerInfo info,
-                                         CompletableFuture<ManagedLedgerConfig> mlConfigFuture,
-                                         DeleteLedgerCallback callback, Object ctx) {
-        final CompletableFuture<Map<Long, LedgerInfo>>
-                ledgerInfosFuture = new CompletableFuture<>();
-        store.getManagedLedgerInfo(managedLedgerName, false, null,
-                new MetaStoreCallback<>() {
-                    @Override
-                    public void operationComplete(ManagedLedgerInfo mlInfo, Stat stat) {
-                        Map<Long, LedgerInfo> infos = new HashMap<>();
-                        for (int i = 0; i < mlInfo.getLedgerInfosCount(); i++) {
-                            LedgerInfo ls = mlInfo.getLedgerInfoAt(i);
-                            infos.put(ls.getLedgerId(), ls);
-                        }
-                        ledgerInfosFuture.complete(infos);
+        });
+        Futures.waitForAll(info.ledgers.stream().map(li -> {
+            final CompletableFuture<Void> res;
+            if (li.isOffloaded) {
+                res = mlConfigFuture.thenCombine(ledgerInfosFuture, Pair::of).thenCompose(pair -> {
+                    ManagedLedgerConfig mlConfig = pair.getLeft();
+                    Map<Long, LedgerInfo> ledgerInfos = pair.getRight();
+                    if (mlConfig == null || ledgerInfos == null) {
+                        return CompletableFuture.completedFuture(null);
                     }
-
-                    @Override
-                    public void operationFailed(MetaStoreException e) {
-                        log.error("Failed to get managed ledger info for {}", managedLedgerName, e);
-                        ledgerInfosFuture.completeExceptionally(e);
+                    LedgerInfo ls = ledgerInfos.get(li.ledgerId);
+                    if (ls.getOffloadContext().hasUidMsb()) {
+                        LedgerInfo newInfo = new LedgerInfo();
+                        newInfo.copyFrom(ls);
+                        newInfo.setOffloadContext().setBookkeeperDeleted(true);
+                        String driverName = OffloadUtils.getOffloadDriverName(ls, mlConfig.getLedgerOffloader().getOffloadDriverName());
+                        Map<String, String> driverMetadata = OffloadUtils.getOffloadDriverMetadata(ls, mlConfig.getLedgerOffloader().getOffloadDriverMetadata());
+                        OffloadUtils.setOffloadDriverMetadata(newInfo, driverName, driverMetadata);
+                        UUID uuid = new UUID(ls.getOffloadContext().getUidMsb(), ls.getOffloadContext().getUidLsb());
+                        return OffloadUtils.cleanupOffloaded(li.ledgerId, uuid, mlConfig, OffloadUtils.getOffloadDriverMetadata(ls, mlConfig.getLedgerOffloader().getOffloadDriverMetadata()), "Deletion", managedLedgerName, scheduledExecutor);
                     }
+                    return CompletableFuture.completedFuture(null);
                 });
-
-        Futures.waitForAll(info.ledgers.stream()
-                .map(li -> {
-                    final CompletableFuture<Void> res;
-                    if (li.isOffloaded) {
-                        res = mlConfigFuture
-                                .thenCombine(ledgerInfosFuture, Pair::of)
-                                .thenCompose(pair -> {
-                            ManagedLedgerConfig mlConfig =  pair.getLeft();
-                            Map<Long, LedgerInfo> ledgerInfos = pair.getRight();
-
-                            if (mlConfig == null || ledgerInfos == null) {
-                                return CompletableFuture.completedFuture(null);
-                            }
-
-                            LedgerInfo ls = ledgerInfos.get(li.ledgerId);
-
-                            if (ls.getOffloadContext().hasUidMsb()) {
-                                LedgerInfo newInfo = new LedgerInfo();
-                                newInfo.copyFrom(ls);
-                                newInfo.setOffloadContext().setBookkeeperDeleted(true);
-                                String driverName = OffloadUtils.getOffloadDriverName(ls,
-                                        mlConfig.getLedgerOffloader().getOffloadDriverName());
-                                Map<String, String> driverMetadata = OffloadUtils.getOffloadDriverMetadata(ls,
-                                        mlConfig.getLedgerOffloader().getOffloadDriverMetadata());
-                                OffloadUtils.setOffloadDriverMetadata(newInfo, driverName, driverMetadata);
-
-                                UUID uuid = new UUID(ls.getOffloadContext().getUidMsb(),
-                                        ls.getOffloadContext().getUidLsb());
-                                return OffloadUtils.cleanupOffloaded(li.ledgerId, uuid, mlConfig,
-                                        OffloadUtils.getOffloadDriverMetadata(ls,
-                                                mlConfig.getLedgerOffloader().getOffloadDriverMetadata()),
-                                        "Deletion", managedLedgerName, scheduledExecutor);
-                            }
-
-                            return CompletableFuture.completedFuture(null);
-                        });
-                    } else {
-                        res = CompletableFuture.completedFuture(null);
+            } else {
+                res = CompletableFuture.completedFuture(null);
+            }
+            return res.thenCompose(__ -> bkc.newDeleteLedgerOp().withLedgerId(li.ledgerId).execute().handle((result, ex) -> {
+                if (ex != null) {
+                    int rc = BKException.getExceptionCode(ex);
+                    if (Errors.isNoSuchLedgerExistsException(rc)) {
+                        log.info("Ledger {} does not exist, ignoring", li.ledgerId);
+                        return null;
                     }
-                    return res.thenCompose(__ -> bkc.newDeleteLedgerOp().withLedgerId(li.ledgerId).execute()
-                            .handle((result, ex) -> {
-                                if (ex != null) {
-                                    int rc = BKException.getExceptionCode(ex);
-                                    if (Errors.isNoSuchLedgerExistsException(rc)) {
-                                        log.info("Ledger {} does not exist, ignoring", li.ledgerId);
-                                        return null;
-                                    }
-                                    throw new CompletionException(ex);
-                                }
-                                return result;
-                        }));
-                })
-                .collect(Collectors.toList()))
-                .thenRun(() -> {
-                    // Delete the metadata
-                    store.removeManagedLedger(managedLedgerName, new MetaStoreCallback<Void>() {
-                        @Override
-                        public void operationComplete(Void result, Stat stat) {
-                            callback.deleteLedgerComplete(ctx);
-                        }
+                    throw new CompletionException(ex);
+                }
+                return result;
+            }));
+        }).collect(Collectors.toList())).thenRun(() -> {
+            // Delete the metadata
+            store.removeManagedLedger(managedLedgerName, new MetaStoreCallback<Void>() {
 
-                        @Override
-                        public void operationFailed(MetaStoreException e) {
-                            callback.deleteLedgerFailed(new ManagedLedgerException(e), ctx);
-                        }
-                    });
-                }).exceptionally(ex -> {
-                    callback.deleteLedgerFailed(new ManagedLedgerException(ex), ctx);
-                    return null;
-                });
-    }
-
-    private CompletableFuture<Void> deleteCursor(BookKeeper bkc, String managedLedgerName, String cursorName,
-                                                 CursorInfo cursor) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        CompletableFuture<Void> cursorLedgerDeleteFuture;
-
-        // Delete the cursor ledger if present
-        if (cursor.cursorsLedgerId != -1) {
-            cursorLedgerDeleteFuture = bkc.newDeleteLedgerOp().withLedgerId(cursor.cursorsLedgerId)
-                    .execute()
-                    .handle((result, ex) -> {
-                        if (ex != null) {
-                            int rc = BKException.getExceptionCode(ex);
-                            if (Errors.isNoSuchLedgerExistsException(rc)) {
-                                log.info("Ledger {} does not exist, ignoring", cursor.cursorsLedgerId);
-                                return null;
-                            }
-                            throw new CompletionException(ex);
-                        }
-                        return result;
-                    });
-        } else {
-            cursorLedgerDeleteFuture = CompletableFuture.completedFuture(null);
-        }
-
-        cursorLedgerDeleteFuture.thenRun(() -> {
-            store.asyncRemoveCursor(managedLedgerName, cursorName, new MetaStoreCallback<Void>() {
                 @Override
                 public void operationComplete(Void result, Stat stat) {
-                    future.complete(null);
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void operationFailed(MetaStoreException e) {
-                   future.completeExceptionally(e);
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+            });
+        }).exceptionally(ex -> {
+            callback.deleteLedgerFailed(new ManagedLedgerException(ex), ctx);
+            return null;
+        });
+    }
+
+    private CompletableFuture<Void> deleteCursor(BookKeeper bkc, String managedLedgerName, String cursorName, CursorInfo cursor) {
+        CompletableFuture<Void> future = new CompletableFuture<>();
+        CompletableFuture<Void> cursorLedgerDeleteFuture;
+        // Delete the cursor ledger if present
+        if (cursor.cursorsLedgerId != -1) {
+            cursorLedgerDeleteFuture = bkc.newDeleteLedgerOp().withLedgerId(cursor.cursorsLedgerId).execute().handle((result, ex) -> {
+                if (ex != null) {
+                    int rc = BKException.getExceptionCode(ex);
+                    if (Errors.isNoSuchLedgerExistsException(rc)) {
+                        log.info("Ledger {} does not exist, ignoring", cursor.cursorsLedgerId);
+                        return null;
+                    }
+                    throw new CompletionException(ex);
+                }
+                return result;
+            });
+        } else {
+            cursorLedgerDeleteFuture = CompletableFuture.completedFuture(null);
+        }
+        cursorLedgerDeleteFuture.thenRun(() -> {
+            store.asyncRemoveCursor(managedLedgerName, cursorName, new MetaStoreCallback<Void>() {
+
+                @Override
+                public void operationComplete(Void result, Stat stat) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+
+                @Override
+                public void operationFailed(MetaStoreException e) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         });
-
-
-
         return future;
     }
 
     @Override
     public CompletableFuture<Map<String, String>> getManagedLedgerPropertiesAsync(String name) {
-        return store.getManagedLedgerPropertiesAsync(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MetaStore getMetaStore() {
-        return store;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedLedgerFactoryConfig getConfig() {
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EntryCacheManager getEntryCacheManager() {
-        return entryCacheManager;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateCacheEvictionTimeThreshold(long cacheEvictionTimeThresholdNanos){
-        this.cacheEvictionTimeThresholdNanos = cacheEvictionTimeThresholdNanos;
+    public void updateCacheEvictionTimeThreshold(long cacheEvictionTimeThresholdNanos) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public long getCacheEvictionTimeThreshold(){
-        return cacheEvictionTimeThresholdNanos;
+    public long getCacheEvictionTimeThreshold() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateCacheEvictionExtendTTLOfEntriesWithRemainingExpectedReadsMaxTimes(
-            int extendTTLOfEntriesWithRemainingExpectedReadsMaxTimes) {
-        entryCacheManager.updateCacheEvictionExtendTTLOfEntriesWithRemainingExpectedReadsMaxTimes(
-                extendTTLOfEntriesWithRemainingExpectedReadsMaxTimes);
+    public void updateCacheEvictionExtendTTLOfEntriesWithRemainingExpectedReadsMaxTimes(int extendTTLOfEntriesWithRemainingExpectedReadsMaxTimes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateCacheEvictionExtendTTLOfRecentlyAccessed(boolean cacheEvictionExtendTTLOfRecentlyAccessed) {
-        entryCacheManager.updateCacheEvictionExtendTTLOfRecentlyAccessed(cacheEvictionExtendTTLOfRecentlyAccessed);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ManagedLedgerFactoryMXBean getCacheStats() {
-        return this.mbean;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<BookKeeper> getBookKeeper() {
-        return bookkeeperFactory.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void estimateUnloadedTopicBacklog(PersistentOfflineTopicStats offlineTopicStats,
-                                                                    TopicName topicName, boolean accurate, Object ctx)
-            throws Exception {
-        String managedLedgerName = topicName.getPersistenceNamingEncoding();
-        long numberOfEntries = 0;
-        long totalSize = 0;
-        BookKeeper.DigestType digestType = (BookKeeper.DigestType) ((List) ctx).get(0);
-        byte[] password = (byte[]) ((List) ctx).get(1);
-        NavigableMap<Long, LedgerInfo> ledgers =
-                getManagedLedgersInfo(topicName, accurate, digestType, password);
-        for (LedgerInfo ls : ledgers.values()) {
-            numberOfEntries += ls.getEntries();
-            totalSize += ls.getSize();
-            if (accurate) {
-                offlineTopicStats.addLedgerDetails(ls.getEntries(), ls.getTimestamp(), ls.getSize(), ls.getLedgerId());
-            }
-        }
-        offlineTopicStats.totalMessages = numberOfEntries;
-        offlineTopicStats.storageSize = totalSize;
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Total number of entries - {} and size - {}", managedLedgerName, numberOfEntries, totalSize);
-        }
-
-        // calculate per cursor message backlog
-        calculateCursorBacklogs(topicName, ledgers, offlineTopicStats, accurate, digestType, password);
-        offlineTopicStats.statGeneratedAt.setTime(System.currentTimeMillis());
+    public void estimateUnloadedTopicBacklog(PersistentOfflineTopicStats offlineTopicStats, TopicName topicName, boolean accurate, Object ctx) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private NavigableMap<Long, LedgerInfo> getManagedLedgersInfo(
-            final TopicName topicName, boolean accurate, BookKeeper.DigestType digestType, byte[] password)
-            throws Exception {
+    private NavigableMap<Long, LedgerInfo> getManagedLedgersInfo(final TopicName topicName, boolean accurate, BookKeeper.DigestType digestType, byte[] password) throws Exception {
         final NavigableMap<Long, LedgerInfo> ledgers = new ConcurrentSkipListMap<>();
-
         String managedLedgerName = topicName.getPersistenceNamingEncoding();
         MetaStore store = getMetaStore();
-
         final CountDownLatch mlMetaCounter = new CountDownLatch(1);
-        store.getManagedLedgerInfo(managedLedgerName, false /* createIfMissing */,
-                new MetaStore.MetaStoreCallback<ManagedLedgerInfo>() {
-                    @Override
-                    public void operationComplete(ManagedLedgerInfo mlInfo, Stat stat) {
-                        for (int i = 0; i < mlInfo.getLedgerInfosCount(); i++) {
-                            LedgerInfo ls = mlInfo.getLedgerInfoAt(i);
-                            ledgers.put(ls.getLedgerId(), ls);
-                        }
+        store.getManagedLedgerInfo(managedLedgerName, false, /* createIfMissing */
+        new MetaStore.MetaStoreCallback<ManagedLedgerInfo>() {
 
-                        // find no of entries in last ledger
-                        if (!ledgers.isEmpty()) {
-                            final long id = ledgers.lastKey();
-                            AsyncCallback.OpenCallback opencb = (rc, lh, ctx1) -> {
-                                if (log.isDebugEnabled()) {
-                                    log.debug("[{}] Opened ledger {}: {}", managedLedgerName, id,
-                                            BKException.getMessage(rc));
-                                }
-                                if (rc == BKException.Code.OK) {
-                                    LedgerInfo info =
-                                            new LedgerInfo()
-                                                    .setLedgerId(id)
-                                                    .setEntries(lh.getLastAddConfirmed() + 1)
-                                                    .setSize(lh.getLength()).setTimestamp(System.currentTimeMillis());
-                                    ledgers.put(id, info);
-                                    mlMetaCounter.countDown();
-                                } else if (Errors.isNoSuchLedgerExistsException(rc)) {
-                                    log.warn("[{}] Ledger not found: {}", managedLedgerName, ledgers.lastKey());
-                                    ledgers.remove(ledgers.lastKey());
-                                    mlMetaCounter.countDown();
-                                } else {
-                                    log.error("[{}] Failed to open ledger {}: {}", managedLedgerName, id,
-                                            BKException.getMessage(rc));
-                                    mlMetaCounter.countDown();
-                                }
-                            };
+            @Override
+            public void operationComplete(ManagedLedgerInfo mlInfo, Stat stat) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-                            if (log.isDebugEnabled()) {
-                                log.debug("[{}] Opening ledger {}", managedLedgerName, id);
-                            }
-                            getBookKeeper()
-                                    .thenAccept(bk -> {
-                                        bk.asyncOpenLedgerNoRecovery(id, digestType, password, opencb, null);
-                                    }).exceptionally(ex -> {
-                                        log.warn("[{}] Failed to open ledger {}: {}", managedLedgerName, id, ex);
-                                        opencb.openComplete(-1, null, null);
-                                        mlMetaCounter.countDown();
-                                        return null;
-                                    });
-                        } else {
-                            log.warn("[{}] Ledger list empty", managedLedgerName);
-                            mlMetaCounter.countDown();
-                        }
-                    }
-
-                    @Override
-                    public void operationFailed(ManagedLedgerException.MetaStoreException e) {
-                        log.warn("[{}] Unable to obtain managed ledger metadata - {}", managedLedgerName, e);
-                        mlMetaCounter.countDown();
-                    }
-                });
-
+            @Override
+            public void operationFailed(ManagedLedgerException.MetaStoreException e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
         if (accurate) {
             // block until however long it takes for operation to complete
             mlMetaCounter.await();
@@ -1289,234 +583,16 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
         return ledgers;
     }
 
-    public void calculateCursorBacklogs(final TopicName topicName,
-                                         final NavigableMap<Long, LedgerInfo> ledgers,
-                                         final PersistentOfflineTopicStats offlineTopicStats, boolean accurate,
-                                        BookKeeper.DigestType digestType, byte[] password) throws Exception {
-        if (ledgers.isEmpty()) {
-            return;
-        }
-        String managedLedgerName = topicName.getPersistenceNamingEncoding();
-        MetaStore store = getMetaStore();
-        BookKeeper bk = getBookKeeper().get();
-        final CountDownLatch allCursorsCounter = new CountDownLatch(1);
-        final long errorInReadingCursor = -1;
-        final var ledgerRetryMap = new ConcurrentHashMap<String, Long>();
-
-        final LedgerInfo ledgerInfo = ledgers.lastEntry().getValue();
-        final Position lastLedgerPosition =
-                PositionFactory.create(ledgerInfo.getLedgerId(), ledgerInfo.getEntries() - 1);
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Last ledger position {}", managedLedgerName, lastLedgerPosition);
-        }
-
-        store.getCursors(managedLedgerName, new MetaStore.MetaStoreCallback<List<String>>() {
-            @Override
-            public void operationComplete(List<String> cursors, Stat v) {
-                // Load existing cursors
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Found {} cursors", managedLedgerName, cursors.size());
-                }
-
-                if (cursors.isEmpty()) {
-                    allCursorsCounter.countDown();
-                    return;
-                }
-
-                final CountDownLatch cursorCounter = new CountDownLatch(cursors.size());
-
-                for (final String cursorName : cursors) {
-                    // determine subscription position from cursor ledger
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] Loading cursor {}", managedLedgerName, cursorName);
-                    }
-
-                    AsyncCallback.OpenCallback cursorLedgerOpenCb = (rc, lh, ctx1) -> {
-                        long ledgerId = lh.getId();
-                        if (log.isDebugEnabled()) {
-                            log.debug("[{}] Opened cursor ledger {} for cursor {}. rc={}", managedLedgerName, ledgerId,
-                                    cursorName, rc);
-                        }
-                        if (rc != BKException.Code.OK) {
-                            log.warn("[{}] Error opening metadata ledger {} for cursor {}: {}", managedLedgerName,
-                                    ledgerId, cursorName, BKException.getMessage(rc));
-                            cursorCounter.countDown();
-                            return;
-                        }
-                        long lac = lh.getLastAddConfirmed();
-                        if (log.isDebugEnabled()) {
-                            log.debug("[{}] Cursor {} LAC {} read from ledger {}", managedLedgerName, cursorName, lac,
-                                    ledgerId);
-                        }
-
-                        if (lac == LedgerHandle.INVALID_ENTRY_ID) {
-                            // save the ledger id and cursor to retry outside of this call back
-                            // since we are trying to read the same cursor ledger, we will block until
-                            // this current callback completes, since an attempt to read the entry
-                            // will block behind this current operation to complete
-                            ledgerRetryMap.put(cursorName, ledgerId);
-                            log.info("[{}] Cursor {} LAC {} read from ledger {}", managedLedgerName, cursorName, lac,
-                                    ledgerId);
-                            cursorCounter.countDown();
-                            return;
-                        }
-                        final long entryId = lac;
-                        // read last acked message position for subscription
-                        lh.asyncReadEntries(entryId, entryId, new AsyncCallback.ReadCallback() {
-                            @Override
-                            public void readComplete(int rc, LedgerHandle lh, Enumeration<LedgerEntry> seq,
-                                                     Object ctx) {
-                                try {
-                                    if (log.isDebugEnabled()) {
-                                        log.debug("readComplete rc={} entryId={}", rc, entryId);
-                                    }
-                                    if (rc != BKException.Code.OK) {
-                                        log.warn("[{}] Error reading from metadata ledger {} for cursor {}: {}",
-                                                managedLedgerName, ledgerId, cursorName, BKException.getMessage(rc));
-                                        // indicate that this cursor should be excluded
-                                        offlineTopicStats.addCursorDetails(cursorName, errorInReadingCursor,
-                                                lh.getId());
-                                    } else {
-                                        LedgerEntry entry = seq.nextElement();
-                                        PositionInfo positionInfo;
-                                        try {
-                                            positionInfo = new PositionInfo();
-                                            positionInfo.parseFrom(entry.getEntry());
-                                        } catch (Exception e) {
-                                            log.warn(
-                                                    "[{}] Error reading position from metadata ledger {} for cursor "
-                                                            + "{}: {}", managedLedgerName, ledgerId, cursorName, e);
-                                            offlineTopicStats.addCursorDetails(cursorName, errorInReadingCursor,
-                                                    lh.getId());
-                                            return;
-                                        }
-                                        final Position lastAckedMessagePosition =
-                                                PositionFactory.create(positionInfo.getLedgerId(),
-                                                        positionInfo.getEntryId());
-                                        if (log.isDebugEnabled()) {
-                                            log.debug("[{}] Cursor {} MD {} read last ledger position {}",
-                                                    managedLedgerName, cursorName, lastAckedMessagePosition,
-                                                    lastLedgerPosition);
-                                        }
-                                        // calculate cursor backlog
-                                        Range<Position> range = Range.openClosed(lastAckedMessagePosition,
-                                                lastLedgerPosition);
-                                        if (log.isDebugEnabled()) {
-                                            log.debug("[{}] Calculating backlog for cursor {} using range {}",
-                                                    managedLedgerName, cursorName, range);
-                                        }
-                                        long cursorBacklog = getNumberOfEntries(range, ledgers);
-                                        offlineTopicStats.messageBacklog += cursorBacklog;
-                                        offlineTopicStats.addCursorDetails(cursorName, cursorBacklog, lh.getId());
-                                    }
-                                } finally {
-                                    cursorCounter.countDown();
-                                }
-                            }
-                        }, null);
-
-                    }; // end of cursor meta read callback
-
-                    store.asyncGetCursorInfo(managedLedgerName, cursorName,
-                            new MetaStore.MetaStoreCallback<ManagedCursorInfo>() {
-                                @Override
-                                public void operationComplete(ManagedCursorInfo info,
-                                                              Stat stat) {
-                                    long cursorLedgerId = info.getCursorsLedgerId();
-                                    if (log.isDebugEnabled()) {
-                                        log.debug("[{}] Cursor {} meta-data read ledger id {}", managedLedgerName,
-                                                cursorName, cursorLedgerId);
-                                    }
-                                    if (cursorLedgerId != -1) {
-                                        bk.asyncOpenLedgerNoRecovery(cursorLedgerId, digestType, password,
-                                                cursorLedgerOpenCb, null);
-                                    } else {
-                                        Position lastAckedMessagePosition = PositionFactory.create(
-                                                info.getMarkDeleteLedgerId(), info.getMarkDeleteEntryId());
-                                        Range<Position> range = Range.openClosed(lastAckedMessagePosition,
-                                                lastLedgerPosition);
-                                        if (log.isDebugEnabled()) {
-                                            log.debug("[{}] Calculating backlog for cursor {} using range {}",
-                                                    managedLedgerName, cursorName, range);
-                                        }
-                                        long cursorBacklog = getNumberOfEntries(range, ledgers);
-                                        offlineTopicStats.messageBacklog += cursorBacklog;
-                                        offlineTopicStats.addCursorDetails(cursorName, cursorBacklog, cursorLedgerId);
-                                        cursorCounter.countDown();
-                                    }
-
-                                }
-
-                                @Override
-                                public void operationFailed(ManagedLedgerException.MetaStoreException e) {
-                                    log.warn("[{}] Unable to obtain cursor ledger for cursor {}: {}", managedLedgerName,
-                                            cursorName, e);
-                                    cursorCounter.countDown();
-                                }
-                            });
-                } // for every cursor find backlog
-                try {
-                    if (accurate) {
-                        cursorCounter.await();
-                    } else {
-                        cursorCounter.await(META_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-                    }
-                } catch (Exception e) {
-                    log.warn("[{}] Error reading subscription positions{}", managedLedgerName, e);
-                } finally {
-                    allCursorsCounter.countDown();
-                }
-            }
-
-            @Override
-            public void operationFailed(ManagedLedgerException.MetaStoreException e) {
-                log.warn("[{}] Failed to get the cursors list", managedLedgerName, e);
-                allCursorsCounter.countDown();
-            }
-        });
-        if (accurate) {
-            allCursorsCounter.await();
-        } else {
-            allCursorsCounter.await(META_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        }
-
-        // go through ledgers where LAC was -1
-        if (accurate && ledgerRetryMap.size() > 0) {
-            ledgerRetryMap.forEach((cursorName, ledgerId) -> {
-                if (log.isDebugEnabled()) {
-                    log.debug("Cursor {} Ledger {} Trying to obtain MD from BkAdmin", cursorName, ledgerId);
-                }
-                Position lastAckedMessagePosition = tryGetMDPosition(bk, ledgerId, cursorName);
-                if (lastAckedMessagePosition == null) {
-                    log.warn("[{}] Cursor {} read from ledger {}. Unable to determine cursor position",
-                            managedLedgerName, cursorName, ledgerId);
-                } else {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] Cursor {} read from ledger using bk admin {}. position {}", managedLedgerName,
-                                cursorName, ledgerId, lastAckedMessagePosition);
-                    }
-                    // calculate cursor backlog
-                    Range<Position> range = Range.openClosed(lastAckedMessagePosition, lastLedgerPosition);
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] Calculating backlog for cursor {} using range {}", managedLedgerName,
-                                cursorName, range);
-                    }
-                    long cursorBacklog = getNumberOfEntries(range, ledgers);
-                    offlineTopicStats.messageBacklog += cursorBacklog;
-                    offlineTopicStats.addCursorDetails(cursorName, cursorBacklog, ledgerId);
-                }
-            });
-        }
+    public void calculateCursorBacklogs(final TopicName topicName, final NavigableMap<Long, LedgerInfo> ledgers, final PersistentOfflineTopicStats offlineTopicStats, boolean accurate, BookKeeper.DigestType digestType, byte[] password) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // need a better way than to duplicate the functionality below from ML
-    private long getNumberOfEntries(Range<Position> range,
-                                    NavigableMap<Long, LedgerInfo> ledgers) {
+    private long getNumberOfEntries(Range<Position> range, NavigableMap<Long, LedgerInfo> ledgers) {
         Position fromPosition = range.lowerEndpoint();
         boolean fromIncluded = range.lowerBoundType() == BoundType.CLOSED;
         Position toPosition = range.upperEndpoint();
         boolean toIncluded = range.upperBoundType() == BoundType.CLOSED;
-
         if (fromPosition.getLedgerId() == toPosition.getLedgerId()) {
             // If the 2 positions are in the same ledger
             long count = toPosition.getEntryId() - fromPosition.getEntryId() - 1;
@@ -1529,24 +605,19 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
             // 1. Add the entries in the ledger pointed by toPosition
             count += toPosition.getEntryId();
             count += toIncluded ? 1 : 0;
-
             // 2. Add the entries in the ledger pointed by fromPosition
             LedgerInfo li = ledgers.get(fromPosition.getLedgerId());
             if (li != null) {
                 count += li.getEntries() - (fromPosition.getEntryId() + 1);
                 count += fromIncluded ? 1 : 0;
             }
-
             // 3. Add the whole ledgers entries in between
-            for (LedgerInfo ls : ledgers
-                    .subMap(fromPosition.getLedgerId(), false, toPosition.getLedgerId(), false).values()) {
+            for (LedgerInfo ls : ledgers.subMap(fromPosition.getLedgerId(), false, toPosition.getLedgerId(), false).values()) {
                 count += ls.getEntries();
             }
-
             return count;
         }
     }
-
 
     private Position tryGetMDPosition(BookKeeper bookKeeper, long ledgerId, String cursorName) {
         BookKeeperAdmin bookKeeperAdmin = null;
@@ -1561,8 +632,7 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
                 }
                 PositionInfo positionInfo = new PositionInfo();
                 positionInfo.parseFrom(ledgerEntry.getEntry());
-                lastAckedMessagePosition =
-                        PositionFactory.create(positionInfo.getLedgerId(), positionInfo.getEntryId());
+                lastAckedMessagePosition = PositionFactory.create(positionInfo.getLedgerId(), positionInfo.getEntryId());
                 if (log.isDebugEnabled()) {
                     log.debug("Cursor {} read position {}", cursorName, lastAckedMessagePosition);
                 }
@@ -1577,7 +647,6 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
                     log.warn("Unable to close bk admin for ledgerId {} for cursor {}", ledgerId, cursorName, e);
                 }
             }
-
         }
         return lastAckedMessagePosition;
     }
@@ -1586,11 +655,11 @@ public class ManagedLedgerFactoryImpl implements ManagedLedgerFactory {
 
     /**
      * Factory to create Bookkeeper-client for a given ensemblePlacementPolicy.
-     *
      */
     public interface BookkeeperFactoryForCustomEnsemblePlacementPolicy {
+
         default CompletableFuture<BookKeeper> get() {
-            return get(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**

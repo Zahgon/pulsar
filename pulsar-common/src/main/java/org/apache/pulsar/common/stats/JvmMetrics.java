@@ -47,31 +47,20 @@ import org.slf4j.LoggerFactory;
 public class JvmMetrics {
 
     private static final Logger log = LoggerFactory.getLogger(JvmMetrics.class);
+
     private final JvmGCMetricsLogger gcLogger;
 
     private final String componentName;
+
     private static final Map<String, Class<? extends JvmGCMetricsLogger>> gcLoggerMap = new HashMap<>();
+
     static {
         // GC type and implementation mapping
         gcLoggerMap.put("-XX:+UseG1GC", JvmG1GCMetricsLogger.class);
     }
 
-    public static JvmMetrics create(ScheduledExecutorService executor, String componentName,
-            String jvmGCMetricsLoggerClassName) {
-        String gcLoggerImplClassName = StringUtils.isNotBlank(jvmGCMetricsLoggerClassName) ? jvmGCMetricsLoggerClassName
-                : detectGCType();
-        JvmGCMetricsLogger gcLoggerImpl = null;
-        if (StringUtils.isNotBlank(gcLoggerImplClassName)) {
-            try {
-                gcLoggerImpl = (JvmGCMetricsLogger) Class.forName(gcLoggerImplClassName)
-                        .getDeclaredConstructor().newInstance();
-            } catch (Exception e) {
-                log.error("Failed to initialize jvmGCMetricsLogger {} due to {}", jvmGCMetricsLoggerClassName,
-                        e.getMessage(), e);
-            }
-        }
-        return new JvmMetrics(executor, componentName,
-                gcLoggerImpl != null ? gcLoggerImpl : new JvmDefaultGCMetricsLogger());
+    public static JvmMetrics create(ScheduledExecutorService executor, String componentName, String jvmGCMetricsLoggerClassName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String detectGCType() {
@@ -94,76 +83,19 @@ public class JvmMetrics {
     }
 
     public List<Metrics> generate() {
-
-        Metrics m = createMetrics();
-
-        Runtime r = Runtime.getRuntime();
-
-        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-
-        m.put("jvm_start_time", runtimeMXBean.getStartTime());
-        m.put("jvm_heap_used", r.totalMemory() - r.freeMemory());
-        m.put("jvm_max_memory", r.maxMemory());
-        m.put("jvm_total_memory", r.totalMemory());
-
-        m.put("jvm_direct_memory_used", getJvmDirectMemoryUsed());
-        m.put("jvm_max_direct_memory", DirectMemoryUtils.jvmMaxDirectMemory());
-        m.put("jvm_thread_cnt", getThreadCount());
-
-        this.gcLogger.logMetrics(m);
-
-        long totalAllocated = 0;
-        long totalUsed = 0;
-
-        for (PoolArenaMetric arena : PooledByteBufAllocator.DEFAULT.metric().directArenas()) {
-            this.gcLogger.logMetrics(m);
-            for (PoolChunkListMetric list : arena.chunkLists()) {
-                for (PoolChunkMetric chunk : list) {
-                    int size = chunk.chunkSize();
-                    int used = size - chunk.freeBytes();
-
-                    totalAllocated += size;
-                    totalUsed += used;
-                }
-            }
-        }
-
-        m.put(this.componentName + "_default_pool_allocated", totalAllocated);
-        m.put(this.componentName + "_default_pool_used", totalUsed);
-
-        this.gcLogger.logMetrics(m);
-
-        return Lists.newArrayList(m);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static long getJvmDirectMemoryUsed() {
-        long usedDirectMemory = io.netty.util.internal.PlatformDependent.usedDirectMemory();
-        if (usedDirectMemory != -1L) {
-            return usedDirectMemory;
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("Failed to get netty-direct-memory used count.");
-        }
-
-        List<BufferPoolMXBean> pools = ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class);
-        for (BufferPoolMXBean pool : pools) {
-            if (pool.getName().equals("direct")) {
-                return pool.getMemoryUsed();
-            }
-        }
-
-        // Couldnt get direct memory usage
-        return -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long getThreadCount() {
         // get top level thread group to track active thread count
         ThreadGroup parentThreadGroup = Thread.currentThread().getThreadGroup();
-
         while (parentThreadGroup.getParent() != null) {
             parentThreadGroup = parentThreadGroup.getParent();
         }
-
         return parentThreadGroup.activeCount();
     }
 
@@ -175,5 +107,4 @@ public class JvmMetrics {
         // create with current version
         return Metrics.create(dimensionMap);
     }
-
 }

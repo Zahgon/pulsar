@@ -86,60 +86,55 @@ public interface DelayedDeliveryTracker extends AutoCloseable {
      */
     void close();
 
-    /**
-     * Close the subscription tracker and release all resources, completing the returned future once the
-     * tracker has finished closing. Prefer this over {@link #close()} on asynchronous paths (e.g. inside a
-     * {@link CompletableFuture} continuation) so the caller is not blocked.
-     */
     default CompletableFuture<Void> closeAsync() {
-        close();
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     DelayedDeliveryTracker DISABLE = new DelayedDeliveryTracker() {
+
         @Override
         public boolean addMessage(long ledgerId, long entryId, long deliveryAt) {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean hasMessageAvailable() {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long getNumberOfDelayedMessages() {
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long getBufferMemoryUsage() {
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public NavigableSet<Position> getScheduledMessages(int maxMessages) {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean shouldPauseAllDeliveries() {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void resetTickTime(long tickTime) {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Void> clear() {
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 }

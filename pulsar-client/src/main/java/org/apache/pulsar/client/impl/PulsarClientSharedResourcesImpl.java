@@ -39,22 +39,27 @@ import org.apache.pulsar.common.util.netty.EventLoopUtil;
 
 @Getter
 public class PulsarClientSharedResourcesImpl implements PulsarClientSharedResources {
+
     Set<SharedResource> sharedResources;
+
     protected final EventLoopGroup ioEventLoopGroup;
+
     private final ExecutorProvider internalExecutorProvider;
+
     private final ExecutorProvider externalExecutorProvider;
+
     private final ScheduledExecutorProvider scheduledExecutorProvider;
+
     private final Timer timer;
+
     private final ExecutorProvider lookupExecutorProvider;
+
     private final DnsResolverGroupImpl dnsResolverGroup;
 
-    public PulsarClientSharedResourcesImpl(Set<SharedResource> sharedResources,
-                                           Map<SharedResource, PulsarClientSharedResourcesBuilderImpl.ResourceConfig>
-                                                   resourceConfigs, boolean shareConfigured) {
+    public PulsarClientSharedResourcesImpl(Set<SharedResource> sharedResources, Map<SharedResource, PulsarClientSharedResourcesBuilderImpl.ResourceConfig> resourceConfigs, boolean shareConfigured) {
         if (shareConfigured) {
             if (resourceConfigs.isEmpty()) {
-                throw new IllegalArgumentException(
-                        "No resources have been configured while using shareConfigured mode");
+                throw new IllegalArgumentException("No resources have been configured while using shareConfigured mode");
             }
             this.sharedResources = Set.copyOf(resourceConfigs.keySet());
         } else {
@@ -64,97 +69,35 @@ public class PulsarClientSharedResourcesImpl implements PulsarClientSharedResour
                 this.sharedResources = Set.copyOf(sharedResources);
             }
         }
-        this.ioEventLoopGroup = this.sharedResources.contains(SharedResource.EventLoopGroup)
-                ? createEventLoopGroupWithResourceConfig(
-                getResourceConfig(resourceConfigs, SharedResource.EventLoopGroup))
-                : null;
-        this.externalExecutorProvider = this.sharedResources.contains(SharedResource.ListenerExecutor)
-                ? createExternalExecutorProviderWithResourceConfig(
-                getResourceConfig(resourceConfigs, SharedResource.ListenerExecutor))
-                : null;
-        this.internalExecutorProvider = this.sharedResources.contains(SharedResource.InternalExecutor)
-                ? createInternalExecutorProviderWithResourceConfig(
-                getResourceConfig(resourceConfigs, SharedResource.InternalExecutor))
-                : null;
-        this.scheduledExecutorProvider = this.sharedResources.contains(SharedResource.ScheduledExecutor)
-                ? createScheduledExecutorProviderWithResourceConfig(
-                getResourceConfig(resourceConfigs, SharedResource.ScheduledExecutor))
-                : null;
-        this.lookupExecutorProvider = this.sharedResources.contains(SharedResource.LookupExecutor)
-                ? createLookupExecutorProviderWithResourceConfig(
-                getResourceConfig(resourceConfigs, SharedResource.LookupExecutor))
-                : null;
-        this.timer = this.sharedResources.contains(SharedResource.Timer)
-                ? createTimer(getResourceConfig(resourceConfigs, SharedResource.Timer))
-                : null;
-        this.dnsResolverGroup = this.sharedResources.contains(SharedResource.DnsResolver)
-                ? createDnsResolverGroupWithResourceConfig(
-                getResourceConfig(resourceConfigs, SharedResource.DnsResolver))
-                : null;
+        this.ioEventLoopGroup = this.sharedResources.contains(SharedResource.EventLoopGroup) ? createEventLoopGroupWithResourceConfig(getResourceConfig(resourceConfigs, SharedResource.EventLoopGroup)) : null;
+        this.externalExecutorProvider = this.sharedResources.contains(SharedResource.ListenerExecutor) ? createExternalExecutorProviderWithResourceConfig(getResourceConfig(resourceConfigs, SharedResource.ListenerExecutor)) : null;
+        this.internalExecutorProvider = this.sharedResources.contains(SharedResource.InternalExecutor) ? createInternalExecutorProviderWithResourceConfig(getResourceConfig(resourceConfigs, SharedResource.InternalExecutor)) : null;
+        this.scheduledExecutorProvider = this.sharedResources.contains(SharedResource.ScheduledExecutor) ? createScheduledExecutorProviderWithResourceConfig(getResourceConfig(resourceConfigs, SharedResource.ScheduledExecutor)) : null;
+        this.lookupExecutorProvider = this.sharedResources.contains(SharedResource.LookupExecutor) ? createLookupExecutorProviderWithResourceConfig(getResourceConfig(resourceConfigs, SharedResource.LookupExecutor)) : null;
+        this.timer = this.sharedResources.contains(SharedResource.Timer) ? createTimer(getResourceConfig(resourceConfigs, SharedResource.Timer)) : null;
+        this.dnsResolverGroup = this.sharedResources.contains(SharedResource.DnsResolver) ? createDnsResolverGroupWithResourceConfig(getResourceConfig(resourceConfigs, SharedResource.DnsResolver)) : null;
     }
 
     @SuppressWarnings("unchecked")
-    private <T extends PulsarClientSharedResourcesBuilderImpl.ResourceConfig> T getResourceConfig(
-            Map<SharedResource, PulsarClientSharedResourcesBuilderImpl.ResourceConfig> resourceConfigs,
-            SharedResource resource) {
+    private <T extends PulsarClientSharedResourcesBuilderImpl.ResourceConfig> T getResourceConfig(Map<SharedResource, PulsarClientSharedResourcesBuilderImpl.ResourceConfig> resourceConfigs, SharedResource resource) {
         return (T) resourceConfigs.get(resource);
     }
 
     @Override
     public boolean contains(SharedResource sharedResource) {
-        return sharedResources.contains(sharedResource);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<SharedResource> getSharedResources() {
-        return sharedResources;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws PulsarClientException {
-        if (externalExecutorProvider != null) {
-            externalExecutorProvider.shutdownNow();
-        }
-        if (internalExecutorProvider != null) {
-            internalExecutorProvider.shutdownNow();
-        }
-        if (scheduledExecutorProvider != null) {
-            scheduledExecutorProvider.shutdownNow();
-        }
-        if (lookupExecutorProvider != null) {
-            lookupExecutorProvider.shutdownNow();
-        }
-        if (dnsResolverGroup != null) {
-            dnsResolverGroup.close();
-        }
-        if (timer != null) {
-            timer.stop();
-        }
-        if (ioEventLoopGroup != null) {
-            EventLoopUtil.shutdownGracefully(ioEventLoopGroup);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void applyTo(PulsarClientImpl.PulsarClientImplBuilder instanceBuilder) {
-        if (externalExecutorProvider != null) {
-            instanceBuilder.externalExecutorProvider(externalExecutorProvider);
-        }
-        if (internalExecutorProvider != null) {
-            instanceBuilder.internalExecutorProvider(internalExecutorProvider);
-        }
-        if (scheduledExecutorProvider != null) {
-            instanceBuilder.scheduledExecutorProvider(scheduledExecutorProvider);
-        }
-        if (lookupExecutorProvider != null) {
-            instanceBuilder.lookupExecutorProvider(lookupExecutorProvider);
-        }
-        if (dnsResolverGroup != null) {
-            instanceBuilder.dnsResolverGroup(dnsResolverGroup);
-        }
-        if (timer != null) {
-            instanceBuilder.timer(timer);
-        }
-        if (ioEventLoopGroup != null) {
-            instanceBuilder.eventLoopGroup(ioEventLoopGroup);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

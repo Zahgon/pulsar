@@ -30,11 +30,6 @@ public class HostAppenderFunction implements Function<String, String> {
 
     @Override
     public String process(String input, Context context) {
-        try {
-            return input + InetAddress.getLocalHost().getHostName();
-        } catch (UnknownHostException e) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

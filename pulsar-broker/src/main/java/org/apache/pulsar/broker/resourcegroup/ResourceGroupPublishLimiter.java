@@ -26,56 +26,44 @@ import org.apache.pulsar.common.policies.data.Policies;
 import org.apache.pulsar.common.policies.data.PublishRate;
 import org.apache.pulsar.common.policies.data.ResourceGroup;
 
-public class ResourceGroupPublishLimiter extends PublishRateLimiterImpl  {
+public class ResourceGroupPublishLimiter extends PublishRateLimiterImpl {
+
     private volatile long publishMaxMessageRate;
+
     private volatile long publishMaxByteRate;
 
     public ResourceGroupPublishLimiter(ResourceGroup resourceGroup, MonotonicClock monotonicClock) {
         super(monotonicClock, producer -> {
-            producer.getCnx().getThrottleTracker().markThrottled(
-                ServerCnxThrottleTracker.ThrottleType.ResourceGroupPublishRate);
+            producer.getCnx().getThrottleTracker().markThrottled(ServerCnxThrottleTracker.ThrottleType.ResourceGroupPublishRate);
         }, producer -> {
-            producer.getCnx().getThrottleTracker().unmarkThrottled(
-                ServerCnxThrottleTracker.ThrottleType.ResourceGroupPublishRate);
+            producer.getCnx().getThrottleTracker().unmarkThrottled(ServerCnxThrottleTracker.ThrottleType.ResourceGroupPublishRate);
         });
         update(resourceGroup);
     }
 
     @Override
     public void update(Policies policies, String clusterName) {
-      // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void update(PublishRate maxPublishRate) {
-      // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(BytesAndMessagesCount maxPublishRate) {
-        update(maxPublishRate.messages, maxPublishRate.bytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BytesAndMessagesCount getResourceGroupPublishValues() {
-        BytesAndMessagesCount bmc = new BytesAndMessagesCount();
-        bmc.bytes = this.publishMaxByteRate;
-        bmc.messages = this.publishMaxMessageRate;
-        return bmc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(ResourceGroup resourceGroup) {
-        long publishRateInMsgs = 0, publishRateInBytes = 0;
-        if (resourceGroup != null) {
-            publishRateInBytes = resourceGroup.getPublishRateInBytes() == null
-                    ? -1 : resourceGroup.getPublishRateInBytes();
-            publishRateInMsgs = resourceGroup.getPublishRateInMsgs() == null
-                    ? -1 : resourceGroup.getPublishRateInMsgs();
-        }
-        update(publishRateInMsgs, publishRateInBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(long publishRateInMsgs, long publishRateInBytes) {
-        this.publishMaxMessageRate = publishRateInMsgs;
-        this.publishMaxByteRate = publishRateInBytes;
-        updateTokenBuckets(publishRateInMsgs, publishRateInBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

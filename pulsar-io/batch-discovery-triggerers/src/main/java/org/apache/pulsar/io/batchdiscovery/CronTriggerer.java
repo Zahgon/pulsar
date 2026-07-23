@@ -31,40 +31,28 @@ import org.springframework.scheduling.support.CronTrigger;
  * This is an implementation of BatchSourceTriggerer that triggers based on a cron expression.
  * BatchSource developers using this should pass the json string of a map that contains
  * "__CRON__" key with the appropriate cron expression. The triggerer will trigger based on this expression.
- *
  */
 @Slf4j
 public class CronTriggerer implements BatchSourceTriggerer {
-  public static final String CRON_KEY = "__CRON__";
-  private String cronExpression;
-  private ThreadPoolTaskScheduler scheduler;
 
-  @Override
-  public void init(Map<String, Object> config, SourceContext sourceContext) {
-    if (config == null || config.containsKey(CRON_KEY)) {
-      cronExpression = (String) Objects.requireNonNull(config).get(CRON_KEY);
-    } else {
-      throw new IllegalArgumentException("Cron Trigger is not provided with Cron String");
+    public static final String CRON_KEY = "__CRON__";
+
+    private String cronExpression;
+
+    private ThreadPoolTaskScheduler scheduler;
+
+    @Override
+    public void init(Map<String, Object> config, SourceContext sourceContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    scheduler = new ThreadPoolTaskScheduler();
-    scheduler.setThreadNamePrefix(String.format("%s/%s/%s-cron-triggerer-",
-            sourceContext.getTenant(), sourceContext.getNamespace(), sourceContext.getSourceName()));
 
-    log.info("Initialized CronTrigger with expression: {}", cronExpression);
-  }
-
-  @Override
-  public void start(Consumer<String> trigger) {
-
-    scheduler.initialize();
-    scheduler.schedule(() -> trigger.accept("CRON"), new CronTrigger(cronExpression));
-  }
-
-  @Override
-  public void stop() {
-    if (scheduler != null) {
-      scheduler.shutdown();
+    @Override
+    public void start(Consumer<String> trigger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void stop() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
-

@@ -47,8 +47,7 @@ public interface TopicPolicies {
      * @throws PulsarAdminException.NotFoundException Topic does not exist
      * @throws PulsarAdminException Unexpected error
      */
-    Map<BacklogQuota.BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic)
-            throws PulsarAdminException;
+    Map<BacklogQuota.BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic) throws PulsarAdminException;
 
     /**
      * Get applied backlog quota map for a topic.
@@ -57,8 +56,7 @@ public interface TopicPolicies {
      * @return
      * @throws PulsarAdminException
      */
-    Map<BacklogQuota.BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic, boolean applied)
-            throws PulsarAdminException;
+    Map<BacklogQuota.BacklogQuotaType, BacklogQuota> getBacklogQuotaMap(String topic, boolean applied) throws PulsarAdminException;
 
     /**
      * Set a backlog quota for a topic.
@@ -73,11 +71,10 @@ public interface TopicPolicies {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setBacklogQuota(String topic, BacklogQuota backlogQuota,
-                         BacklogQuota.BacklogQuotaType backlogQuotaType) throws PulsarAdminException;
+    void setBacklogQuota(String topic, BacklogQuota backlogQuota, BacklogQuota.BacklogQuotaType backlogQuotaType) throws PulsarAdminException;
 
     default void setBacklogQuota(String topic, BacklogQuota backlogQuota) throws PulsarAdminException {
-        setBacklogQuota(topic, backlogQuota, BacklogQuota.BacklogQuotaType.destination_storage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -95,9 +92,8 @@ public interface TopicPolicies {
      */
     void removeBacklogQuota(String topic, BacklogQuota.BacklogQuotaType backlogQuotaType) throws PulsarAdminException;
 
-    default void removeBacklogQuota(String topic)
-            throws PulsarAdminException {
-        removeBacklogQuota(topic, BacklogQuota.BacklogQuotaType.destination_storage);
+    default void removeBacklogQuota(String topic) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -107,8 +103,7 @@ public interface TopicPolicies {
      * @return
      * @throws PulsarAdminException
      */
-    DelayedDeliveryPolicies getDelayedDeliveryPolicy(String topic
-            , boolean applied) throws PulsarAdminException;
+    DelayedDeliveryPolicies getDelayedDeliveryPolicy(String topic, boolean applied) throws PulsarAdminException;
 
     /**
      * Get the delayed delivery policy applied for a specified topic asynchronously.
@@ -116,8 +111,8 @@ public interface TopicPolicies {
      * @param applied
      * @return
      */
-    CompletableFuture<DelayedDeliveryPolicies> getDelayedDeliveryPolicyAsync(String topic
-            , boolean applied);
+    CompletableFuture<DelayedDeliveryPolicies> getDelayedDeliveryPolicyAsync(String topic, boolean applied);
+
     /**
      * Get the delayed delivery policy for a specified topic.
      * @param topic
@@ -139,8 +134,7 @@ public interface TopicPolicies {
      * @param delayedDeliveryPolicies
      * @throws PulsarAdminException
      */
-    void setDelayedDeliveryPolicy(String topic
-            , DelayedDeliveryPolicies delayedDeliveryPolicies) throws PulsarAdminException;
+    void setDelayedDeliveryPolicy(String topic, DelayedDeliveryPolicies delayedDeliveryPolicies) throws PulsarAdminException;
 
     /**
      * Set the delayed delivery policy for a specified topic asynchronously.
@@ -148,8 +142,7 @@ public interface TopicPolicies {
      * @param delayedDeliveryPolicies
      * @return
      */
-    CompletableFuture<Void> setDelayedDeliveryPolicyAsync(String topic
-            , DelayedDeliveryPolicies delayedDeliveryPolicies);
+    CompletableFuture<Void> setDelayedDeliveryPolicyAsync(String topic, DelayedDeliveryPolicies delayedDeliveryPolicies);
 
     /**
      * Remove the delayed delivery policy for a specified topic asynchronously.
@@ -175,8 +168,7 @@ public interface TopicPolicies {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setSubscriptionExpirationTime(String topic, int subscriptionExpirationTimeInMinutes)
-            throws PulsarAdminException;
+    void setSubscriptionExpirationTime(String topic, int subscriptionExpirationTimeInMinutes) throws PulsarAdminException;
 
     /**
      * Set subscription expiration time for a topic in minutes asynchronously.
@@ -525,6 +517,7 @@ public interface TopicPolicies {
      * @return
      */
     CompletableFuture<InactiveTopicPolicies> getInactiveTopicPoliciesAsync(String topic, boolean applied);
+
     /**
      * get inactive topic policies of a topic.
      * @param topic
@@ -546,8 +539,7 @@ public interface TopicPolicies {
      * @param inactiveTopicPolicies
      * @throws PulsarAdminException
      */
-    void setInactiveTopicPolicies(String topic
-            , InactiveTopicPolicies inactiveTopicPolicies) throws PulsarAdminException;
+    void setInactiveTopicPolicies(String topic, InactiveTopicPolicies inactiveTopicPolicies) throws PulsarAdminException;
 
     /**
      * set inactive topic policies of a topic asynchronously.
@@ -769,6 +761,7 @@ public interface TopicPolicies {
      * @return
      */
     CompletableFuture<Boolean> getDeduplicationStatusAsync(String topic);
+
     /**
      * get applied deduplication enabled of a topic.
      * @param topic
@@ -993,27 +986,23 @@ public interface TopicPolicies {
     /**
      * Set dispatch rate limiter for a specific subscription.
      */
-    void setSubscriptionDispatchRate(String topic, String subscriptionName, DispatchRate dispatchRate)
-            throws PulsarAdminException;
+    void setSubscriptionDispatchRate(String topic, String subscriptionName, DispatchRate dispatchRate) throws PulsarAdminException;
 
     /**
      * Async version of {@link #setSubscriptionDispatchRate(String, String, DispatchRate)}.
      */
-    CompletableFuture<Void> setSubscriptionDispatchRateAsync(String topic, String subscriptionName,
-                                                             DispatchRate dispatchRate);
+    CompletableFuture<Void> setSubscriptionDispatchRateAsync(String topic, String subscriptionName, DispatchRate dispatchRate);
 
     /**
      * If applied is true, get dispatch rate limiter for a specific subscription.
      * Or else, return subscription level setting.
      */
-    DispatchRate getSubscriptionDispatchRate(String topic, String subscriptionName, boolean applied)
-            throws PulsarAdminException;
+    DispatchRate getSubscriptionDispatchRate(String topic, String subscriptionName, boolean applied) throws PulsarAdminException;
 
     /**
      * Async version of {@link #getSubscriptionDispatchRate(String, String, boolean)}.
      */
-    CompletableFuture<DispatchRate> getSubscriptionDispatchRateAsync(String topic, String subscriptionName,
-                                                                     boolean applied);
+    CompletableFuture<DispatchRate> getSubscriptionDispatchRateAsync(String topic, String subscriptionName, boolean applied);
 
     /**
      * Get subscription level dispatch rate limiter setting for a specific subscription.
@@ -1411,7 +1400,6 @@ public interface TopicPolicies {
      */
     CompletableFuture<Integer> getMaxProducersAsync(String topic, boolean applied);
 
-
     /**
      * Set the max number of producer for specified topic.
      *
@@ -1463,7 +1451,6 @@ public interface TopicPolicies {
      */
     CompletableFuture<Integer> getMaxSubscriptionsPerTopicAsync(String topic);
 
-
     /**
      * Set the max number of subscriptions for specified topic.
      *
@@ -1514,7 +1501,6 @@ public interface TopicPolicies {
      * @throws PulsarAdminException Unexpected error
      */
     CompletableFuture<Integer> getMaxMessageSizeAsync(String topic);
-
 
     /**
      * Set the max message size for specified topic.
@@ -1671,8 +1657,7 @@ public interface TopicPolicies {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setSubscriptionTypesEnabled(String topic,
-                                     Set<SubscriptionType> subscriptionTypesEnabled) throws PulsarAdminException;
+    void setSubscriptionTypesEnabled(String topic, Set<SubscriptionType> subscriptionTypesEnabled) throws PulsarAdminException;
 
     /**
      * Set is enable sub types asynchronously.
@@ -1681,8 +1666,7 @@ public interface TopicPolicies {
      * @param subscriptionTypesEnabled
      *            is enable subTypes
      */
-    CompletableFuture<Void> setSubscriptionTypesEnabledAsync(String topic,
-                                                             Set<SubscriptionType> subscriptionTypesEnabled);
+    CompletableFuture<Void> setSubscriptionTypesEnabledAsync(String topic, Set<SubscriptionType> subscriptionTypesEnabled);
 
     /**
      * Get is enable sub types.
@@ -1803,8 +1787,7 @@ public interface TopicPolicies {
      * @param topic   The topic in whose policy we are interested
      * @param applied Get the current applied schema compatibility strategy
      */
-    SchemaCompatibilityStrategy getSchemaCompatibilityStrategy(String topic, boolean applied)
-            throws PulsarAdminException;
+    SchemaCompatibilityStrategy getSchemaCompatibilityStrategy(String topic, boolean applied) throws PulsarAdminException;
 
     /**
      * Get schema compatibility strategy on a topic asynchronously.
@@ -1892,7 +1875,6 @@ public interface TopicPolicies {
      */
     CompletableFuture<Void> removeEntryFiltersPerTopicAsync(String topic);
 
-
     /**
      * Sets the autoSubscriptionCreation policy for a given topic, overriding namespace settings.
      * <p/>
@@ -1921,9 +1903,7 @@ public interface TopicPolicies {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setAutoSubscriptionCreation(
-            String topic, AutoSubscriptionCreationOverride autoSubscriptionCreationOverride)
-            throws PulsarAdminException;
+    void setAutoSubscriptionCreation(String topic, AutoSubscriptionCreationOverride autoSubscriptionCreationOverride) throws PulsarAdminException;
 
     /**
      * Sets the autoSubscriptionCreation policy for a given topic, overriding namespace settings asynchronously.
@@ -1946,8 +1926,7 @@ public interface TopicPolicies {
      * @param autoSubscriptionCreationOverride
      *            Override policies for auto subscription creation
      */
-    CompletableFuture<Void> setAutoSubscriptionCreationAsync(
-            String topic, AutoSubscriptionCreationOverride autoSubscriptionCreationOverride);
+    CompletableFuture<Void> setAutoSubscriptionCreationAsync(String topic, AutoSubscriptionCreationOverride autoSubscriptionCreationOverride);
 
     /**
      * Get the autoSubscriptionCreation info within a topic.
@@ -1957,8 +1936,7 @@ public interface TopicPolicies {
      * @return
      * @throws PulsarAdminException
      */
-    AutoSubscriptionCreationOverride getAutoSubscriptionCreation(String topic,
-                                                                 boolean applied) throws PulsarAdminException;
+    AutoSubscriptionCreationOverride getAutoSubscriptionCreation(String topic, boolean applied) throws PulsarAdminException;
 
     /**
      * Get the autoSubscriptionCreation info within a topic asynchronously.

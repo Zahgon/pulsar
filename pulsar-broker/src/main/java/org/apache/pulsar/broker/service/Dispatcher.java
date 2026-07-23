@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.broker.service;
 
 import java.util.List;
@@ -30,6 +29,7 @@ import org.apache.pulsar.common.api.proto.CommandSubscribe.SubType;
 import org.apache.pulsar.common.api.proto.MessageMetadata;
 
 public interface Dispatcher {
+
     CompletableFuture<Void> addConsumer(Consumer consumer);
 
     void removeConsumer(Consumer consumer) throws BrokerServiceException;
@@ -47,13 +47,8 @@ public interface Dispatcher {
 
     boolean canUnsubscribe(Consumer consumer);
 
-    /**
-     * mark dispatcher closed to stop new incoming requests and disconnect all consumers.
-     *
-     * @return
-     */
     default CompletableFuture<Void> close() {
-        return close(true, Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableFuture<Void> close(boolean disconnectClients, Optional<BrokerLookupData> assignedBrokerLookupData);
@@ -65,21 +60,15 @@ public interface Dispatcher {
      */
     CompletableFuture<Void> disconnectActiveConsumers(boolean isResetCursor);
 
-    /**
-     * disconnect all consumers.
-     *
-     * @return
-     */
     default CompletableFuture<Void> disconnectAllConsumers(boolean isResetCursor) {
-        return disconnectAllConsumers(isResetCursor, Optional.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default CompletableFuture<Void> disconnectAllConsumers() {
-        return disconnectAllConsumers(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    CompletableFuture<Void> disconnectAllConsumers(boolean isResetCursor,
-                                                   Optional<BrokerLookupData> assignedBrokerLookupData);
+    CompletableFuture<Void> disconnectAllConsumers(boolean isResetCursor, Optional<BrokerLookupData> assignedBrokerLookupData);
 
     void resetCloseFuture();
 
@@ -99,139 +88,86 @@ public interface Dispatcher {
     RedeliveryTracker getRedeliveryTracker();
 
     default Optional<DispatchRateLimiter> getRateLimiter() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default void updateRateLimiter() {
-        initializeDispatchRateLimiterIfNeeded();
-        getRateLimiter().ifPresent(DispatchRateLimiter::updateDispatchRate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default boolean initializeDispatchRateLimiterIfNeeded() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check with dispatcher if the message should be added to the delayed delivery tracker.
-     * Return true if the message should be delayed and ignored at this point.
-     */
     default boolean trackDelayedDelivery(long ledgerId, long entryId, MessageMetadata msgMetadata) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long getNumberOfDelayedMessages() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default CompletableFuture<Void> clearDelayedMessages() {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default void cursorIsReset() {
-        //No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This hook is invoked after cursor mark-delete operations triggered by
-     * message removal flows such as expiry, skip, or clear backlog, but not for
-     * regular ack-driven mark-delete operations due to their higher frequency.
-     *
-     * <p>Since the cursor ack set may no longer be available after mark-delete,
-     * the cleanup logic relies on the remaining unacked count stored in
-     * {@code PendingAcksMap} entries.
-     */
     default void markDeletePositionMoveForward() {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if dispatcher is stuck and unblocks the dispatch if needed.
-     */
     default boolean checkAndUnblockIfStuck() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * A callback hook after acknowledge messages.
-     * @param exOfDeletion the ex of {@link org.apache.bookkeeper.mledger.ManagedCursor#asyncDelete},
-     *              {@link ManagedCursor#asyncClearBacklog} or {@link ManagedCursor#asyncSkipEntries)}.
-     * @param ctxOfDeletion the param ctx of calling {@link org.apache.bookkeeper.mledger.ManagedCursor#asyncDelete},
-     *              {@link ManagedCursor#asyncClearBacklog} or {@link ManagedCursor#asyncSkipEntries)}.
-     */
-    default void afterAckMessages(Throwable exOfDeletion, Object ctxOfDeletion){}
+    default void afterAckMessages(Throwable exOfDeletion, Object ctxOfDeletion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Trigger a new "readMoreEntries" if the dispatching has been paused before. This method is only implemented in
-     * {@link org.apache.pulsar.broker.service.persistent.AbstractPersistentDispatcherMultipleConsumers} right now,
-     * other implementations do not necessary implement this method.
-     * @return did a resume.
-     */
-    default boolean checkAndResumeIfPaused(){
-        return false;
+    default boolean checkAndResumeIfPaused() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long getFilterProcessedMsgCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long getFilterAcceptedMsgCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long getFilterRejectedMsgCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long getFilterRescheduledMsgCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the total number of times message dispatching was throttled on a subscription due to broker rate limits.
-     * @return the count of throttled message events by subscription limit, default is 0.
-     */
     default long getDispatchThrottledMsgEventsBySubscriptionLimit() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the total number of times bytes dispatching was throttled on a subscription due to broker rate limits.
-     * @return the count of throttled bytes by subscription limit, default is 0.
-     */
     default long getDispatchThrottledBytesBySubscriptionLimit() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the total number of times message dispatching was throttled on a subscription due to topic rate limits.
-     * @return the count of throttled message events by topic limit, default is 0.
-     */
     default long getDispatchThrottledMsgEventsByTopicLimit() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the total number of times bytes dispatching was throttled on a subscription due to topic rate limits.
-     * @return the count of throttled bytes events by topic limit, default is 0.
-     */
     default long getDispatchThrottledBytesEventsByTopicLimit() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the total number of times message dispatching was throttled on a subscription due to broker rate limits.
-     * @return the count of throttled message events by broker limit, default is 0.
-     */
     default long getDispatchThrottledMsgEventsByBrokerLimit() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the total number of times bytes dispatching was throttled on a subscription due to broker rate limits.
-     * @return the count of throttled bytes count by broker limit, default is 0.
-     */
     default long getDispatchThrottledBytesEventsByBrokerLimit() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -23,25 +23,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class Runnables {
+
     private static final Logger LOGGER = LoggerFactory.getLogger(Runnables.class);
 
-    private Runnables() {}
+    private Runnables() {
+    }
 
-    /**
-     * Wraps a Runnable so that throwables are caught and logged when a Runnable is run.
-     *
-     * The main usecase for this method is to be used in
-     * {@link java.util.concurrent.ScheduledExecutorService#scheduleAtFixedRate(Runnable, long, long, TimeUnit)}
-     * calls to ensure that the scheduled task doesn't get cancelled as a result of an uncaught exception.
-     *
-     * @param runnable The runnable to wrap
-     * @return a wrapped Runnable
-     */
     public static Runnable catchingAndLoggingThrowables(Runnable runnable) {
-        return new CatchingAndLoggingRunnable(runnable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final class CatchingAndLoggingRunnable implements Runnable {
+
         private final Runnable runnable;
 
         private CatchingAndLoggingRunnable(Runnable runnable) {
@@ -50,11 +43,7 @@ public final class Runnables {
 
         @Override
         public void run() {
-            try {
-                runnable.run();
-            } catch (Throwable t) {
-                LOGGER.error("Unexpected throwable caught", t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

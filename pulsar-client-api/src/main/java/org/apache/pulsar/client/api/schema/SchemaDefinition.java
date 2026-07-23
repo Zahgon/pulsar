@@ -31,13 +31,8 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceStability.Stable
 public interface SchemaDefinition<T> {
 
-    /**
-     * Get a new builder instance that can used to configure and build a {@link SchemaDefinition} instance.
-     *
-     * @return the {@link SchemaDefinition}
-     */
     static <T> SchemaDefinitionBuilder<T> builder() {
-        return DefaultImplementation.getDefaultImplementation().newSchemaDefinitionBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

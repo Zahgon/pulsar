@@ -34,128 +34,72 @@ public class OpenTelemetryReplicatorStats implements AutoCloseable {
 
     // Replaces pulsar_replication_rate_in
     public static final String MESSAGE_IN_COUNTER = "pulsar.broker.replication.message.incoming.count";
+
     private final ObservableLongMeasurement messageInCounter;
 
     // Replaces pulsar_replication_rate_out
     public static final String MESSAGE_OUT_COUNTER = "pulsar.broker.replication.message.outgoing.count";
+
     private final ObservableLongMeasurement messageOutCounter;
 
     // Replaces pulsar_replication_throughput_in
     public static final String BYTES_IN_COUNTER = "pulsar.broker.replication.message.incoming.size";
+
     private final ObservableLongMeasurement bytesInCounter;
 
     // Replaces pulsar_replication_throughput_out
     public static final String BYTES_OUT_COUNTER = "pulsar.broker.replication.message.outgoing.size";
+
     private final ObservableLongMeasurement bytesOutCounter;
 
     // Replaces pulsar_replication_backlog
     public static final String BACKLOG_COUNTER = "pulsar.broker.replication.message.backlog.count";
+
     private final ObservableLongMeasurement backlogCounter;
 
     // Replaces pulsar_replication_delay_in_seconds
     public static final String DELAY_GAUGE = "pulsar.broker.replication.message.backlog.age";
+
     private final ObservableDoubleMeasurement delayGauge;
 
     // Replaces pulsar_replication_rate_expired
     public static final String EXPIRED_COUNTER = "pulsar.broker.replication.message.expired.count";
+
     private final ObservableLongMeasurement expiredCounter;
 
     public static final String DROPPED_COUNTER = "pulsar.broker.replication.message.dropped.count";
+
     private final ObservableLongMeasurement droppedCounter;
 
     private final BatchCallback batchCallback;
 
     public OpenTelemetryReplicatorStats(PulsarService pulsar) {
         var meter = pulsar.getOpenTelemetry().getMeter();
-
-        messageInCounter = meter
-                .upDownCounterBuilder(MESSAGE_IN_COUNTER)
-                .setUnit("{message}")
-                .setDescription(
-                        "The total number of messages received from the remote cluster through this replicator.")
-                .buildObserver();
-
-        messageOutCounter = meter
-                .upDownCounterBuilder(MESSAGE_OUT_COUNTER)
-                .setUnit("{message}")
-                .setDescription("The total number of messages sent to the remote cluster through this replicator.")
-                .buildObserver();
-
-        bytesInCounter = meter
-                .upDownCounterBuilder(BYTES_IN_COUNTER)
-                .setUnit("{By}")
-                .setDescription(
-                        "The total number of messages bytes received from the remote cluster through this replicator.")
-                .buildObserver();
-
-        bytesOutCounter = meter
-                .upDownCounterBuilder(BYTES_OUT_COUNTER)
-                .setUnit("{By}")
-                .setDescription(
-                        "The total number of messages bytes sent to the remote cluster through this replicator.")
-                .buildObserver();
-
-        backlogCounter = meter
-                .upDownCounterBuilder(BACKLOG_COUNTER)
-                .setUnit("{message}")
-                .setDescription("The total number of messages in the backlog for this replicator.")
-                .buildObserver();
-
-        delayGauge = meter
-                .gaugeBuilder(DELAY_GAUGE)
-                .setUnit("s")
-                .setDescription("The age of the oldest message in the replicator backlog.")
-                .buildObserver();
-
-        expiredCounter = meter
-                .upDownCounterBuilder(EXPIRED_COUNTER)
-                .setUnit("{message}")
-                .setDescription("The total number of messages that expired for this replicator.")
-                .buildObserver();
-
-        droppedCounter = meter
-                .upDownCounterBuilder(DROPPED_COUNTER)
-                .setUnit("{message}")
-                .setDescription("The total number of messages dropped by this replicator.")
-                .buildObserver();
-
-        batchCallback = meter.batchCallback(() -> pulsar.getBrokerService()
-                        .getTopics()
-                        .values()
-                        .stream()
-                        .filter(topicFuture -> topicFuture.isDone() && !topicFuture.isCompletedExceptionally())
-                        .map(CompletableFuture::join)
-                        .filter(Optional::isPresent)
-                        .map(Optional::get)
-                        .flatMap(topic -> topic.getReplicators().values().stream())
-                        .map(AbstractReplicator.class::cast)
-                        .forEach(this::recordMetricsForReplicator),
-                messageInCounter,
-                messageOutCounter,
-                bytesInCounter,
-                bytesOutCounter,
-                backlogCounter,
-                delayGauge,
-                expiredCounter,
-                droppedCounter);
+        messageInCounter = meter.upDownCounterBuilder(MESSAGE_IN_COUNTER).setUnit("{message}").setDescription("The total number of messages received from the remote cluster through this replicator.").buildObserver();
+        messageOutCounter = meter.upDownCounterBuilder(MESSAGE_OUT_COUNTER).setUnit("{message}").setDescription("The total number of messages sent to the remote cluster through this replicator.").buildObserver();
+        bytesInCounter = meter.upDownCounterBuilder(BYTES_IN_COUNTER).setUnit("{By}").setDescription("The total number of messages bytes received from the remote cluster through this replicator.").buildObserver();
+        bytesOutCounter = meter.upDownCounterBuilder(BYTES_OUT_COUNTER).setUnit("{By}").setDescription("The total number of messages bytes sent to the remote cluster through this replicator.").buildObserver();
+        backlogCounter = meter.upDownCounterBuilder(BACKLOG_COUNTER).setUnit("{message}").setDescription("The total number of messages in the backlog for this replicator.").buildObserver();
+        delayGauge = meter.gaugeBuilder(DELAY_GAUGE).setUnit("s").setDescription("The age of the oldest message in the replicator backlog.").buildObserver();
+        expiredCounter = meter.upDownCounterBuilder(EXPIRED_COUNTER).setUnit("{message}").setDescription("The total number of messages that expired for this replicator.").buildObserver();
+        droppedCounter = meter.upDownCounterBuilder(DROPPED_COUNTER).setUnit("{message}").setDescription("The total number of messages dropped by this replicator.").buildObserver();
+        batchCallback = meter.batchCallback(() -> pulsar.getBrokerService().getTopics().values().stream().filter(topicFuture -> topicFuture.isDone() && !topicFuture.isCompletedExceptionally()).map(CompletableFuture::join).filter(Optional::isPresent).map(Optional::get).flatMap(topic -> topic.getReplicators().values().stream()).map(AbstractReplicator.class::cast).forEach(this::recordMetricsForReplicator), messageInCounter, messageOutCounter, bytesInCounter, bytesOutCounter, backlogCounter, delayGauge, expiredCounter, droppedCounter);
     }
 
     @Override
     public void close() {
-        batchCallback.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void recordMetricsForReplicator(AbstractReplicator replicator) {
         var attributes = replicator.getAttributes();
         var stats = replicator.getStats();
-
         messageInCounter.record(stats.getMsgInCount(), attributes);
         messageOutCounter.record(stats.getMsgOutCount(), attributes);
         bytesInCounter.record(stats.getBytesInCount(), attributes);
         bytesOutCounter.record(stats.getBytesOutCount(), attributes);
         var delaySeconds = MetricsUtil.convertToSeconds(replicator.getReplicationDelayMs(), TimeUnit.MILLISECONDS);
         delayGauge.record(delaySeconds, attributes);
-
         if (replicator instanceof PersistentReplicator persistentReplicator) {
             expiredCounter.record(persistentReplicator.getMessageExpiredCount(), attributes);
             backlogCounter.record(persistentReplicator.getNumberOfEntriesInBacklog(), attributes);

@@ -26,16 +26,19 @@ import org.apache.bookkeeper.mledger.Position;
  * Recyclable implementation of Position that is used to reduce the overhead of creating new Position objects.
  */
 public class PositionRecyclable implements Position {
+
     private final Handle<PositionRecyclable> recyclerHandle;
 
     private static final Recycler<PositionRecyclable> RECYCLER = new Recycler<PositionRecyclable>() {
+
         @Override
         protected PositionRecyclable newObject(Recycler.Handle<PositionRecyclable> recyclerHandle) {
-            return new PositionRecyclable(recyclerHandle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     private long ledgerId;
+
     private long entryId;
 
     private PositionRecyclable(Handle<PositionRecyclable> recyclerHandle) {
@@ -44,34 +47,29 @@ public class PositionRecyclable implements Position {
 
     @Override
     public long getLedgerId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEntryId() {
-        return entryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recycle() {
-        ledgerId = -1;
-        entryId = -1;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return hashCodeForPosition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof Position && compareTo((Position) obj) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PositionRecyclable get(long ledgerId, long entryId) {
-        PositionRecyclable position = RECYCLER.get();
-        position.ledgerId = ledgerId;
-        position.entryId = entryId;
-        return position;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

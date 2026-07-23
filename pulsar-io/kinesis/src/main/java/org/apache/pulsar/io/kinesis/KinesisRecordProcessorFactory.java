@@ -25,15 +25,16 @@ import software.amazon.kinesis.processor.ShardRecordProcessor;
 import software.amazon.kinesis.processor.ShardRecordProcessorFactory;
 
 public class KinesisRecordProcessorFactory implements ShardRecordProcessorFactory {
+
     private final LinkedBlockingQueue<KinesisRecord> queue;
+
     private final KinesisSourceConfig kinesisSourceConfig;
+
     private final SourceContext sourceContext;
+
     private final ScheduledExecutorService checkpointExecutor;
 
-    public KinesisRecordProcessorFactory(LinkedBlockingQueue<KinesisRecord> queue,
-                                         KinesisSourceConfig kinesisSourceConfig,
-                                         SourceContext sourceContext,
-                                         ScheduledExecutorService checkpointExecutor) {
+    public KinesisRecordProcessorFactory(LinkedBlockingQueue<KinesisRecord> queue, KinesisSourceConfig kinesisSourceConfig, SourceContext sourceContext, ScheduledExecutorService checkpointExecutor) {
         this.queue = queue;
         this.kinesisSourceConfig = kinesisSourceConfig;
         this.sourceContext = sourceContext;
@@ -42,6 +43,6 @@ public class KinesisRecordProcessorFactory implements ShardRecordProcessorFactor
 
     @Override
     public ShardRecordProcessor shardRecordProcessor() {
-        return new KinesisRecordProcessor(queue, kinesisSourceConfig, sourceContext, checkpointExecutor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

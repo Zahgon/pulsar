@@ -56,9 +56,13 @@ public class InMemTransactionBuffer implements TransactionBuffer {
     private static class TxnBuffer implements TransactionMeta, AutoCloseable {
 
         private final TxnID txnid;
+
         private final SortedMap<Long, ByteBuf> entries;
+
         private TxnStatus status;
+
         private long committedAtLedgerId = -1L;
+
         private long committedAtEntryId = -1L;
 
         TxnBuffer(TxnID txnid) {
@@ -69,151 +73,92 @@ public class InMemTransactionBuffer implements TransactionBuffer {
 
         @Override
         public TxnID id() {
-            return txnid;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public synchronized TxnStatus status() {
-            return status;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int numEntries() {
-            synchronized (entries) {
-                return entries.size();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int numMessageInTxn() throws TransactionBufferException.TransactionStatusException {
-            return -1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long committedAtLedgerId() {
-            return committedAtLedgerId;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long committedAtEntryId() {
-            return committedAtEntryId;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long lastSequenceId() {
-            return entries.lastKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<SortedMap<Long, Position>> readEntries(int num, long startSequenceId) {
-            return FutureUtil.failedFuture(new UnsupportedOperationException());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<Position> appendEntry(long sequenceId, Position position, int batchSize) {
-            return FutureUtil.failedFuture(new UnsupportedOperationException());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<TransactionMeta> committingTxn() {
-            status = TxnStatus.COMMITTING;
-            return CompletableFuture.completedFuture(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<TransactionMeta> commitTxn(long committedAtLedgerId, long committedAtEntryId) {
-            try {
-                return CompletableFuture.completedFuture(commitAt(committedAtLedgerId, committedAtEntryId));
-            } catch (TransactionBufferException.TransactionStatusException e) {
-                return FutureUtil.failedFuture(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public CompletableFuture<TransactionMeta> abortTxn() {
-            try {
-                return CompletableFuture.completedFuture(abort());
-            } catch (TransactionBufferException.TransactionStatusException e) {
-                return FutureUtil.failedFuture(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         synchronized TxnBuffer abort() throws TransactionBufferException.TransactionStatusException {
-            if (TxnStatus.OPEN != status) {
-                throw new TransactionBufferException.TransactionStatusException(txnid, TxnStatus.OPEN, status);
-            }
-            this.status = TxnStatus.ABORTED;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        synchronized TxnBuffer commitAt(long committedAtLedgerId, long committedAtEntryId)
-                throws TransactionBufferException.TransactionStatusException {
-            if (TxnStatus.OPEN != status) {
-                throw new TransactionBufferException.TransactionStatusException(txnid, TxnStatus.OPEN, status);
-            }
-
-            this.committedAtLedgerId = committedAtLedgerId;
-            this.committedAtEntryId = committedAtEntryId;
-            this.status = TxnStatus.COMMITTED;
-
-            return this;
+        synchronized TxnBuffer commitAt(long committedAtLedgerId, long committedAtEntryId) throws TransactionBufferException.TransactionStatusException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-            synchronized (entries) {
-                entries.forEach((sequenceId, buffer) -> {
-                    buffer.release();
-                });
-                entries.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public void appendEntry(long sequenceId, ByteBuf entry) throws
-                TransactionBufferException.TransactionSealedException {
-            synchronized (this) {
-                if (TxnStatus.OPEN != status) {
-                    // the transaction is not open anymore, reject the append operations
-                    throw new TransactionBufferException
-                            .TransactionSealedException("Transaction `" + txnid + "` is already sealed");
-                }
-            }
-
-            synchronized (this.entries) {
-                this.entries.put(sequenceId, entry);
-            }
+        public void appendEntry(long sequenceId, ByteBuf entry) throws TransactionBufferException.TransactionSealedException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public TransactionBufferReader newReader(long sequenceId) throws
-                TransactionBufferException.TransactionNotSealedException {
-            synchronized (this) {
-                if (TxnStatus.COMMITTED != status) {
-                    // the transaction is not committed yet, hence the buffer is not sealed
-                    throw new TransactionBufferException
-                            .TransactionNotSealedException("Transaction `" + txnid + "` is not sealed yet");
-                }
-            }
-
-            final SortedMap<Long, ByteBuf> entriesToRead = new TreeMap<>();
-            synchronized (entries) {
-                SortedMap<Long, ByteBuf> subEntries = entries.tailMap(sequenceId);
-                subEntries.values().forEach(value -> value.retain());
-                entriesToRead.putAll(subEntries);
-            }
-
-            return new InMemTransactionBufferReader(
-                txnid,
-                entriesToRead.entrySet().iterator(),
-                committedAtLedgerId,
-                committedAtEntryId
-            );
+        public TransactionBufferReader newReader(long sequenceId) throws TransactionBufferException.TransactionNotSealedException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     final ConcurrentMap<TxnID, TxnBuffer> buffers;
+
     final Map<Long, Set<TxnID>> txnIndex;
+
     private final Topic topic;
+
     private final TopicTransactionBuffer.MaxReadPositionCallBack maxReadPositionCallBack;
 
     public InMemTransactionBuffer(Topic topic) {
@@ -229,21 +174,13 @@ public class InMemTransactionBuffer implements TransactionBuffer {
 
     @Override
     public CompletableFuture<TransactionMeta> getTransactionMeta(TxnID txnID) {
-        CompletableFuture<TransactionMeta> getFuture = new CompletableFuture<>();
-        try {
-            getFuture.complete(getTxnBufferOrThrowNotFoundException(txnID));
-        } catch (TransactionBufferException.TransactionNotFoundException e) {
-            getFuture.completeExceptionally(e);
-        }
-        return getFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private TxnBuffer getTxnBufferOrThrowNotFoundException(TxnID txnID)
-            throws TransactionBufferException.TransactionNotFoundException {
+    private TxnBuffer getTxnBufferOrThrowNotFoundException(TxnID txnID) throws TransactionBufferException.TransactionNotFoundException {
         TxnBuffer buffer = buffers.get(txnID);
         if (null == buffer) {
-            throw new TransactionBufferException.TransactionNotFoundException(
-                "Transaction `" + txnID + "` doesn't exist in the transaction buffer");
+            throw new TransactionBufferException.TransactionNotFoundException("Transaction `" + txnID + "` doesn't exist in the transaction buffer");
         }
         return buffer;
     }
@@ -265,184 +202,104 @@ public class InMemTransactionBuffer implements TransactionBuffer {
     }
 
     @Override
-    public CompletableFuture<Position> appendBufferToTxn(TxnID txnId,
-                                                     long sequenceId,
-                                                     ByteBuf buffer) {
-        TxnBuffer txnBuffer = getTxnBufferOrCreateIfNotExist(txnId);
-
-        CompletableFuture<Position> appendFuture = new CompletableFuture<>();
-        try {
-            txnBuffer.appendEntry(sequenceId, buffer);
-            appendFuture.complete(PositionFactory.EARLIEST);
-        } catch (TransactionBufferException.TransactionSealedException e) {
-            appendFuture.completeExceptionally(e);
-        }
-        return appendFuture;
+    public CompletableFuture<Position> appendBufferToTxn(TxnID txnId, long sequenceId, ByteBuf buffer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TransactionBufferReader> openTransactionBufferReader(
-            TxnID txnID, long startSequenceId) {
-        CompletableFuture<TransactionBufferReader> openFuture = new CompletableFuture<>();
-        try {
-            TxnBuffer txnBuffer = getTxnBufferOrThrowNotFoundException(txnID);
-            TransactionBufferReader reader = txnBuffer.newReader(startSequenceId);
-            openFuture.complete(reader);
-        } catch (TransactionBufferException.TransactionNotFoundException
-                | TransactionBufferException.TransactionNotSealedException e) {
-            openFuture.completeExceptionally(e);
-        }
-        return openFuture;
+    public CompletableFuture<TransactionBufferReader> openTransactionBufferReader(TxnID txnID, long startSequenceId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> commitTxn(TxnID txnID, long lowWaterMark) {
-        CompletableFuture<Void> commitFuture = new CompletableFuture<>();
-        try {
-            TxnBuffer txnBuffer = getTxnBufferOrThrowNotFoundException(txnID);
-            synchronized (txnBuffer) {
-                // the committed position should be generated
-                long committedAtLedgerId = -1L;
-                long committedAtEntryId = -1L;
-                txnBuffer.commitAt(committedAtLedgerId, committedAtEntryId);
-                addTxnToTxnIdex(txnID, committedAtLedgerId);
-            }
-            commitFuture.complete(null);
-        } catch (TransactionBufferException.TransactionNotFoundException
-                | TransactionBufferException.TransactionStatusException e) {
-            commitFuture.completeExceptionally(e);
-        }
-        return commitFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void addTxnToTxnIdex(TxnID txnId, long committedAtLedgerId) {
         synchronized (txnIndex) {
-            txnIndex
-                .computeIfAbsent(committedAtLedgerId, ledgerId -> new HashSet<>())
-                .add(txnId);
+            txnIndex.computeIfAbsent(committedAtLedgerId, ledgerId -> new HashSet<>()).add(txnId);
         }
     }
 
     @Override
     public CompletableFuture<Void> abortTxn(TxnID txnID, long lowWaterMark) {
-        CompletableFuture<Void> abortFuture = new CompletableFuture<>();
-
-        try {
-            TxnBuffer txnBuffer = getTxnBufferOrThrowNotFoundException(txnID);
-            txnBuffer.abort();
-            buffers.remove(txnID, txnBuffer);
-            abortFuture.complete(null);
-        } catch (TransactionBufferException.TransactionNotFoundException
-                | TransactionBufferException.TransactionStatusException e) {
-            abortFuture.completeExceptionally(e);
-        }
-
-        return abortFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> purgeTxns(List<Long> dataLedgers) {
-        List<TxnBuffer> buffersToPurge = new ArrayList<>();
-        synchronized (txnIndex) {
-            dataLedgers.forEach(ledger -> {
-                Set<TxnID> txns = txnIndex.remove(ledger);
-                txns.forEach(txnId -> {
-                    TxnBuffer tb = buffers.remove(txnId);
-                    if (null != tb) {
-                        buffersToPurge.add(tb);
-                    }
-                });
-            });
-        }
-
-        buffersToPurge.forEach(TxnBuffer::close);
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> clearSnapshot() {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> clearSnapshotAndClose() {
-        return clearSnapshot().thenCompose(__ -> closeAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        buffers.values().forEach(TxnBuffer::close);
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isTxnAborted(TxnID txnID, Position readPosition) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void syncMaxReadPositionForNormalPublish(Position position, boolean isMarkerMessage) {
-        if (!isMarkerMessage) {
-            updateLastDispatchablePosition(position);
-            if (maxReadPositionCallBack != null) {
-                maxReadPositionCallBack.maxReadPositionMovedForward(null, position);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getMaxReadPosition() {
-        return topic.getLastPosition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AbortedTxnProcessor.SnapshotType getSnapshotType() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionInBufferStats getTransactionInBufferStats(TxnID txnID) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBufferStats getStats(boolean lowWaterMarks, boolean segmentStats) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBufferStats getStats(boolean lowWaterMarks) {
-        return getStats(lowWaterMarks, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public CompletableFuture<Void> checkIfTBRecoverCompletely() {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getOngoingTxnCount() {
-        return this.buffers.values().stream()
-                .filter(txnBuffer -> txnBuffer.status.equals(TxnStatus.OPEN)
-                        || txnBuffer.status.equals(TxnStatus.COMMITTING)
-                        || txnBuffer.status.equals(TxnStatus.ABORTING)
-                )
-                .count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAbortedTxnCount() {
-        return this.buffers.values().stream()
-                .filter(txnBuffer -> txnBuffer.status.equals(TxnStatus.ABORTED))
-                .count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCommittedTxnCount() {
-        return this.buffers.values().stream()
-                .filter(txnBuffer -> txnBuffer.status.equals(TxnStatus.COMMITTED))
-                .count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ThreadSafe

@@ -48,6 +48,7 @@ import org.apache.pulsar.common.api.proto.CommandWatchTopicListSuccess;
 @Slf4j
 @SuppressFBWarnings("EI_EXPOSE_REP2")
 public class PatternConsumerUpdateQueue {
+
     private final LinkedBlockingQueue<UpdateTask> pendingTasks;
 
     private final PatternMultiTopicsConsumerImpl<?> patternConsumer;
@@ -55,6 +56,7 @@ public class PatternConsumerUpdateQueue {
     private final PatternMultiTopicsConsumerImpl.TopicsChangedListener topicsChangeListener;
 
     static class UpdateTask {
+
         private final UpdateSubscriptionType type;
 
         UpdateTask(UpdateSubscriptionType type) {
@@ -63,36 +65,42 @@ public class PatternConsumerUpdateQueue {
     }
 
     static class RecheckTask extends UpdateTask {
+
         public static final RecheckTask INSTANCE = new RecheckTask();
+
         private RecheckTask() {
             super(UpdateSubscriptionType.RECHECK);
         }
 
         @Override
         public String toString() {
-            return "RecheckTask";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class InitTask extends UpdateTask {
+
         public static final InitTask INSTANCE = new InitTask();
+
         private InitTask() {
             super(UpdateSubscriptionType.CONSUMER_INIT);
         }
 
         @Override
         public String toString() {
-            return "InitTask";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class TopicsAddedOrRemovedTask extends UpdateTask {
+
         private final Collection<String> addedTopics;
+
         private final Collection<String> removedTopics;
+
         private final String topicsHash;
 
-        public TopicsAddedOrRemovedTask(Collection<String> addedTopics, Collection<String> removedTopics,
-                                        String topicsHash) {
+        public TopicsAddedOrRemovedTask(Collection<String> addedTopics, Collection<String> removedTopics, String topicsHash) {
             super(UpdateSubscriptionType.TOPICS_CHANGED);
             this.addedTopics = addedTopics;
             this.removedTopics = removedTopics;
@@ -101,14 +109,16 @@ public class PatternConsumerUpdateQueue {
 
         @Override
         public String toString() {
-            return "TopicsAddedOrRemovedTask{" + "addedTopics=" + addedTopics + ", removedTopics=" + removedTopics
-                    + ", topicsHash='" + topicsHash + '\'' + '}';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class WatchTopicListSuccessTask extends UpdateTask {
+
         private final CommandWatchTopicListSuccess response;
+
         private final String localStateTopicsHash;
+
         private final int epoch;
 
         WatchTopicListSuccessTask(CommandWatchTopicListSuccess response, String localStateTopicsHash, int epoch) {
@@ -141,11 +151,12 @@ public class PatternConsumerUpdateQueue {
         this(patternConsumer, patternConsumer.topicsChangeListener);
     }
 
-    /** This constructor is only for test. **/
+    /**
+     * This constructor is only for test. *
+     */
     @VisibleForTesting
     @SuppressWarnings("this-escape")
-    public PatternConsumerUpdateQueue(PatternMultiTopicsConsumerImpl<?> patternConsumer,
-                                      PatternMultiTopicsConsumerImpl.TopicsChangedListener topicsChangeListener) {
+    public PatternConsumerUpdateQueue(PatternMultiTopicsConsumerImpl<?> patternConsumer, PatternMultiTopicsConsumerImpl.TopicsChangedListener topicsChangeListener) {
         this.patternConsumer = patternConsumer;
         this.topicsChangeListener = topicsChangeListener;
         this.pendingTasks = new LinkedBlockingQueue<>();
@@ -154,183 +165,47 @@ public class PatternConsumerUpdateQueue {
         doAppend(InitTask.INSTANCE);
     }
 
-    synchronized void appendTopicsChangedOp(Collection<String> addedTopics, Collection<String> deletedTopics,
-                                            String topicsHash) {
-        doAppend(new TopicsAddedOrRemovedTask(addedTopics, deletedTopics, topicsHash));
+    synchronized void appendTopicsChangedOp(Collection<String> addedTopics, Collection<String> deletedTopics, String topicsHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     synchronized void appendRecheckOp() {
-        doAppend(RecheckTask.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    synchronized void appendWatchTopicListSuccessOp(CommandWatchTopicListSuccess response, String localStateTopicsHash,
-                                              int epoch) {
-        doAppend(new WatchTopicListSuccessTask(response, localStateTopicsHash, epoch));
+    synchronized void appendWatchTopicListSuccessOp(CommandWatchTopicListSuccess response, String localStateTopicsHash, int epoch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     synchronized void doAppend(UpdateTask task) {
-        if (log.isDebugEnabled()) {
-            log.debug("Pattern consumer [{}] try to append task. {}", patternConsumer.getSubscription(), task);
-        }
-        // Once there is a recheck task in queue, it means other tasks can be skipped.
-        if (recheckTaskInQueue) {
-            return;
-        }
-
-        // Once there are too many tasks in queue, compress them as a recheck task.
-        if (pendingTasks.size() >= 30 && task.type != UpdateSubscriptionType.RECHECK) {
-            appendRecheckOp();
-            return;
-        }
-
-        pendingTasks.add(task);
-        if (task.type == UpdateSubscriptionType.RECHECK) {
-            recheckTaskInQueue = true;
-        }
-
-        // If no task is in-progress, trigger a task execution.
-        if (taskInProgress == null) {
-            triggerNextTask();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     synchronized void triggerNextTask() {
-        if (closed) {
-            return;
-        }
-
-        final UpdateTask task = pendingTasks.poll();
-
-        // No pending task.
-        if (task == null) {
-            taskInProgress = null;
-            return;
-        }
-
-        // If there is a recheck task in queue, skip others and only call the recheck task.
-        if (recheckTaskInQueue && task.type != UpdateSubscriptionType.RECHECK) {
-            triggerNextTask();
-            return;
-        }
-
-        // Execute pending task.
-        CompletableFuture<Void> newTaskFuture = null;
-        switch (task.type) {
-            case CONSUMER_INIT: {
-                newTaskFuture = patternConsumer.getSubscribeFuture().thenAccept(__ -> {}).exceptionally(ex -> {
-                    // If the subscribe future was failed, the consumer will be closed.
-                    synchronized (PatternConsumerUpdateQueue.this) {
-                        this.closed = true;
-                        patternConsumer.closeAsync().exceptionally(ex2 -> {
-                            log.error("Pattern consumer failed to close, this error may left orphan consumers."
-                                    + " Subscription: {}", patternConsumer.getSubscription());
-                            return null;
-                        });
-                    }
-                    return null;
-                });
-                break;
-            }
-            case TOPICS_CHANGED: {
-                TopicsAddedOrRemovedTask topicsAddedOrRemovedTask = (TopicsAddedOrRemovedTask) task;
-                newTaskFuture = topicsChangeListener.onTopicsRemoved(topicsAddedOrRemovedTask.removedTopics)
-                        .thenCompose(__ ->
-                                topicsChangeListener.onTopicsAdded(topicsAddedOrRemovedTask.addedTopics))
-                        .thenRun(() -> {
-                            if (!patternConsumer.supportsTopicListWatcherReconcile()) {
-                                // Ignore the topics hash until topic-list watcher reconciliation is supported.
-                                // Broker-side state can be stale, which would trigger unnecessary reconciliation.
-                                // The client will reconcile later when it fetches the topic list after the next
-                                // patternAutoDiscoveryPeriod interval.
-                                // Brokers that support watcher reconciliation also refresh broker-side state
-                                // when reconciliation is requested.
-                                // Older brokers have known topic-listing bugs (issue 25192: system topics included),
-                                // so their hash is not reliable anyway.
-                                return;
-                            }
-                            String localHash = patternConsumer.getLocalStateTopicsHash();
-                            String brokerHash = topicsAddedOrRemovedTask.topicsHash;
-                            if (brokerHash != null && brokerHash.length() > 0 && !brokerHash.equals(localHash)) {
-                                log.info("[{}][{}] Hash mismatch detected (local: {}, broker: {}). Triggering "
-                                                + "reconciliation.", patternConsumer.getPattern().inputPattern(),
-                                        patternConsumer.getSubscription(), localHash, brokerHash);
-                                appendRecheckOp();
-                            }
-                        });
-                break;
-            }
-            case RECHECK: {
-                recheckTaskInQueue = false;
-                lastRecheckTaskStartingTimestamp = System.currentTimeMillis();
-                newTaskFuture = patternConsumer.recheckTopicsChange();
-                break;
-            }
-            case WATCH_TOPIC_LIST_SUCCESS: {
-                WatchTopicListSuccessTask watchTopicListSuccessTask = (WatchTopicListSuccessTask) task;
-                newTaskFuture = patternConsumer.handleWatchTopicListSuccess(watchTopicListSuccessTask.response,
-                        watchTopicListSuccessTask.localStateTopicsHash, watchTopicListSuccessTask.epoch);
-                break;
-            }
-            default: {
-                throw new RuntimeException("Un-support UpdateSubscriptionType");
-            }
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("Pattern consumer [{}] starting task. {}", patternConsumer.getSubscription(), task);
-        }
-        // Trigger next pending task.
-        taskInProgress = Pair.of(task.type, newTaskFuture);
-        newTaskFuture.thenAccept(ignore -> {
-            if (log.isDebugEnabled()) {
-                log.debug("Pattern consumer [{}] task finished. {}", patternConsumer.getSubscription(), task);
-            }
-            triggerNextTask();
-        }).exceptionally(ex -> {
-            /**
-             * Once a updating fails, trigger a delayed new recheck task to guarantee all things is correct.
-             * - Skip if there is already a recheck task in queue.
-             * - Skip if the last recheck task has been executed after the current time.
-             */
-            log.error("Pattern consumer [{}] task finished. {}. But it failed", patternConsumer.getSubscription(),
-                    task, ex);
-            // Skip if there is already a recheck task in queue.
-            synchronized (PatternConsumerUpdateQueue.this) {
-                if (recheckTaskInQueue || PatternConsumerUpdateQueue.this.closed) {
-                    return null;
-                }
-            }
-            // Skip if the last recheck task has been executed after the current time.
-            long failedTime = System.currentTimeMillis();
-            patternConsumer.getClient().timer().newTimeout(timeout -> {
-                if (lastRecheckTaskStartingTimestamp <= failedTime) {
-                    appendRecheckOp();
-                }
-            }, 10, TimeUnit.SECONDS);
-            triggerNextTask();
-            return null;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized CompletableFuture<Void> cancelAllAndWaitForTheRunningTask() {
-        this.closed = true;
-        if (taskInProgress == null) {
-            return CompletableFuture.completedFuture(null);
-        }
-        // If the in-progress task is consumer init task, it means nothing is in-progress.
-        if (taskInProgress.getLeft().equals(UpdateSubscriptionType.CONSUMER_INIT)) {
-            return CompletableFuture.completedFuture(null);
-        }
-        return taskInProgress.getRight().thenAccept(__ -> {}).exceptionally(ex -> null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private enum UpdateSubscriptionType {
-        /** A marker that indicates the consumer's subscribe task. **/
+
+        /**
+         * A marker that indicates the consumer's subscribe task. *
+         */
         CONSUMER_INIT,
-        /** Triggered by topic list watcher when topics changed. **/
+        /**
+         * Triggered by topic list watcher when topics changed. *
+         */
         TOPICS_CHANGED,
-        /** A fully check for pattern consumer. **/
+        /**
+         * A fully check for pattern consumer. *
+         */
         RECHECK,
-        /** Handle initial watch topic list success response. **/
-        WATCH_TOPIC_LIST_SUCCESS;
+        /**
+         * Handle initial watch topic list success response. *
+         */
+        WATCH_TOPIC_LIST_SUCCESS
     }
 }

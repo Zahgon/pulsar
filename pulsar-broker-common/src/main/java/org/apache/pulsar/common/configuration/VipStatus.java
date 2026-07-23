@@ -44,19 +44,24 @@ import org.apache.pulsar.common.util.ThreadDumpUtil;
 public class VipStatus {
 
     public static final String ATTRIBUTE_STATUS_FILE_PATH = "statusFilePath";
+
     public static final String ATTRIBUTE_IS_READY_PROBE = "isReadyProbe";
 
     // log a full thread dump when a deadlock is detected in status check once every 10 minutes
     // to prevent excessive logging
     private static final long LOG_THREADDUMP_INTERVAL_WHEN_DEADLOCK_DETECTED = 600000L;
+
     // Rate limit status checks to every 500ms to prevent DoS
     private static final long CHECK_STATUS_INTERVAL = 500L;
 
     private static volatile long lastCheckStatusTimestamp;
+
     private static volatile long lastPrintThreadDumpTimestamp;
+
     private static volatile boolean lastCheckStatusResult;
 
     private long printThreadDumpIntervalMs;
+
     private Clock clock;
 
     @Context
@@ -76,62 +81,11 @@ public class VipStatus {
 
     @VisibleForTesting
     static void reset() {
-        lastCheckStatusTimestamp = 0L;
-        lastPrintThreadDumpTimestamp = 0L;
-        lastCheckStatusResult = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @GET
     public String checkStatus() {
-        // Locking classes to avoid deadlock detection in multi-thread concurrent requests.
-        synchronized (VipStatus.class) {
-            if (clock.millis() - lastCheckStatusTimestamp < CHECK_STATUS_INTERVAL) {
-                if (lastCheckStatusResult) {
-                    return "OK";
-                } else {
-                    throw new WebApplicationException(Status.SERVICE_UNAVAILABLE);
-                }
-            }
-            lastCheckStatusTimestamp = clock.millis();
-
-            String statusFilePath = (String) servletContext.getAttribute(ATTRIBUTE_STATUS_FILE_PATH);
-            @SuppressWarnings("unchecked")
-            Supplier<Boolean> isReadyProbe = (Supplier<Boolean>) servletContext.getAttribute(ATTRIBUTE_IS_READY_PROBE);
-            boolean isReady = isReadyProbe != null ? isReadyProbe.get() : true;
-
-            if (statusFilePath != null) {
-                File statusFile = new File(statusFilePath);
-                if (isReady && statusFile.exists() && statusFile.isFile()) {
-                    // check deadlock
-                    ThreadMXBean threadBean = ManagementFactory.getThreadMXBean();
-                    long[] threadIds = threadBean.findDeadlockedThreads();
-                    if (threadIds != null && threadIds.length > 0) {
-                        ThreadInfo[] threadInfos = threadBean.getThreadInfo(threadIds, false,
-                                false);
-                        String threadNames = Arrays.stream(threadInfos)
-                                .map(threadInfo -> threadInfo.getThreadName()
-                                        + "(tid=" + threadInfo.getThreadId() + ")")
-                                .collect(Collectors.joining(", "));
-                        if (clock.millis() - lastPrintThreadDumpTimestamp > printThreadDumpIntervalMs) {
-                            String diagnosticResult = ThreadDumpUtil.buildThreadDiagnosticString();
-                            log.error("Deadlocked threads detected. {}. Service may be unavailable, "
-                                    + "thread stack details are as follows:\n{}", threadNames, diagnosticResult);
-                            lastPrintThreadDumpTimestamp = clock.millis();
-                        } else {
-                            log.error("Deadlocked threads detected. {}", threadNames);
-                        }
-                        lastCheckStatusResult = false;
-                        throw new WebApplicationException(Status.SERVICE_UNAVAILABLE);
-                    } else {
-                        lastCheckStatusResult = true;
-                        return "OK";
-                    }
-                }
-            }
-            lastCheckStatusResult = false;
-            log.warn("Status file '{}' doesn't exist or ready probe value ({}) isn't true. The service is not ready",
-                    statusFilePath, isReady);
-            throw new WebApplicationException(Status.NOT_FOUND);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -23,80 +23,49 @@ import org.apache.bookkeeper.mledger.Position;
 import org.apache.bookkeeper.mledger.impl.AckSetPositionImpl;
 import org.apache.pulsar.common.util.collections.BitSetRecyclable;
 
-/***
+/**
  * The difference with {@link AckSetPositionImpl} is that there are two more parameters:
  * {@link #batchSize}, {@link #batchIndex}.
  */
 public class TxnBatchedPositionImpl extends AckSetPositionImpl {
 
-    /** The data length of current batch. **/
+    /**
+     * The data length of current batch. *
+     */
     @Getter
     private final int batchSize;
 
-    /** The position of current batch. **/
+    /**
+     * The position of current batch. *
+     */
     @Getter
     private final int batchIndex;
 
-    public TxnBatchedPositionImpl(long ledgerId, long entryId, int batchSize, int batchIndex){
+    public TxnBatchedPositionImpl(long ledgerId, long entryId, int batchSize, int batchIndex) {
         super(ledgerId, entryId, null);
         this.batchIndex = batchIndex;
         this.batchSize = batchSize;
     }
 
-    public TxnBatchedPositionImpl(Position position, int batchSize, int batchIndex){
+    public TxnBatchedPositionImpl(Position position, int batchSize, int batchIndex) {
         this(position.getLedgerId(), position.getEntryId(), batchSize, batchIndex);
     }
 
-    /**
-     * It's exactly the same as {@link Position}，make sure that when {@link TxnBatchedPositionImpl} used as the key
-     * of map same as {@link Position}. {@link #batchSize} and {@link #batchIndex} should not be involved in
-     * calculate, just like the included {@link #ackSet} is not involved in calculate.
-     * Note: In {@link java.util.concurrent.ConcurrentSkipListMap}, it use the {@link Comparable#compareTo(Object)} to
-     *   determine whether the keys are the same. In {@link java.util.HashMap}, it use the
-     *   {@link Object#hashCode()} & {@link  Object#equals(Object)} to determine whether the keys are the same.
-     */
     @Override
     public boolean equals(Object o) {
-        return super.equals(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It's exactly the same as {@link Position}，make sure that when {@link TxnBatchedPositionImpl} used as the key
-     * of map same as {@link Position}. {@link #batchSize} and {@link #batchIndex} should not be involved in
-     * calculate, just like the included {@link #ackSet} is not involved in calculate.
-     * Note: In {@link java.util.concurrent.ConcurrentSkipListMap}, it use the {@link Comparable#compareTo(Object)} to
-     *   determine whether the keys are the same. In {@link java.util.HashMap}, it use the
-     *   {@link Object#hashCode()} & {@link  Object#equals(Object)} to determine whether the keys are the same.
-     */
     @Override
     public int hashCode() {
-        return super.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It's exactly the same as {@link Position}，to make sure that when compare to the "markDeletePosition", it
-     * looks like {@link Position}. {@link #batchSize} and {@link #batchIndex} should not be involved in calculate,
-     * just like the included {@link #ackSet} is not involved in calculate.
-     * Note: In {@link java.util.concurrent.ConcurrentSkipListMap}, it use the {@link Comparable#compareTo(Object)} to
-     *    determine whether the keys are the same. In {@link java.util.HashMap}, it use the
-     *    {@link Object#hashCode()} & {@link  Object#equals(Object)} to determine whether the keys are the same.
-     */
     public int compareTo(Position that) {
-        return super.compareTo(that);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build the attribute ackSet to that {@link #batchIndex} is false and others is true.
-     */
-    public void setAckSetByIndex(){
-        if (batchSize == 1){
-            return;
-        }
-        BitSetRecyclable bitSetRecyclable = BitSetRecyclable.create();
-        bitSetRecyclable.set(0, batchSize, true);
-        bitSetRecyclable.clear(batchIndex);
-        long[] ackSet = bitSetRecyclable.toLongArray();
-        bitSetRecyclable.recycle();
-        setAckSet(ackSet);
+    public void setAckSetByIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

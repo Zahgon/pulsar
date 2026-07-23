@@ -45,9 +45,13 @@ import org.apache.pulsar.common.protocol.Commands;
  * [(k1, v1), (k2, v1), (k3, v1), (k1, v2), (k2, v2), (k3, v2), (k1, v3), (k2, v3), (k3, v3)]
  */
 public class RawBatchMessageContainerImpl extends BatchMessageContainerImpl {
+
     private MessageCrypto<MessageMetadata, MessageMetadata> msgCrypto;
+
     private Set<String> encryptionKeys;
+
     private CryptoKeyReader cryptoKeyReader;
+
     private MessageIdAdv lastAddedMessageId;
 
     public RawBatchMessageContainerImpl() {
@@ -63,10 +67,8 @@ public class RawBatchMessageContainerImpl extends BatchMessageContainerImpl {
         int maxSize = msgCrypto.getMaxOutputSize(compressedPayload.readableBytes());
         ByteBuf encryptedPayload = allocator.buffer(maxSize);
         ByteBuffer targetBuffer = encryptedPayload.nioBuffer(0, maxSize);
-
         try {
-            msgCrypto.encrypt(encryptionKeys, cryptoKeyReader, () -> messageMetadata,
-                    compressedPayload.nioBuffer(), targetBuffer);
+            msgCrypto.encrypt(encryptionKeys, cryptoKeyReader, () -> messageMetadata, compressedPayload.nioBuffer(), targetBuffer);
         } catch (PulsarClientException e) {
             encryptedPayload.release();
             compressedPayload.release();
@@ -80,122 +82,34 @@ public class RawBatchMessageContainerImpl extends BatchMessageContainerImpl {
 
     @Override
     public ProducerImpl.OpSendMsg createOpSendMsg() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets a CryptoKeyReader instance to encrypt batched messages during serialization, `toByteBuf()`.
-     * @param cryptoKeyReader a CryptoKeyReader instance
-     */
     public void setCryptoKeyReader(CryptoKeyReader cryptoKeyReader) {
-        this.cryptoKeyReader = cryptoKeyReader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean add(MessageImpl<?> msg, SendCallback callback) {
-        this.lastAddedMessageId = (MessageIdAdv) msg.getMessageId();
-        return super.add(msg, callback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected boolean isBatchFull() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean haveEnoughSpace(MessageImpl<?> msg) {
-        if (lastAddedMessageId == null) {
-            return true;
-        }
-        // Keep same batch compact to same batch.
-        MessageIdAdv msgId = (MessageIdAdv) msg.getMessageId();
-        return msgId.getLedgerId() == lastAddedMessageId.getLedgerId()
-                && msgId.getEntryId() == lastAddedMessageId.getEntryId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Serializes the batched messages and return the ByteBuf.
-     * It sets the CompressionType and Encryption Keys from the batched messages.
-     * If successful, it calls `clear()` at the end to release buffers from this container.
-     *
-     * The returned byte buffer follows this format:
-     * [IdSize][Id][metadataAndPayloadSize][metadataAndPayload].
-     * This format is the same as RawMessage.serialize()'s format
-     * as the compacted messages is deserialized as RawMessage in broker.
-     *
-     * It throws the following runtime exceptions from encryption:
-     * IllegalStateException if cryptoKeyReader is not set for encrypted messages.
-     * IllegalArgumentException if encryption key init fails.
-     * RuntimeException if message encryption fails.
-     *
-     * @return a ByteBuf instance
-     */
     public ByteBuf toByteBuf() {
-        if (numMessagesInBatch > 1) {
-            messageMetadata.setNumMessagesInBatch(numMessagesInBatch);
-            messageMetadata.setSequenceId(lowestSequenceId);
-            messageMetadata.setHighestSequenceId(highestSequenceId);
-        }
-        MessageImpl lastMessage = messages.get(messages.size() - 1);
-        MessageIdImpl lastMessageId = (MessageIdImpl) lastMessage.getMessageId();
-        MessageMetadata lastMessageMetadata = lastMessage.getMessageBuilder();
-
-        this.compressionType = lastMessageMetadata.getCompression();
-        this.compressor = CompressionCodecProvider.getCompressionCodec(lastMessageMetadata.getCompression());
-
-        if (!lastMessage.getEncryptionCtx().isEmpty()) {
-            EncryptionContext encryptionContext = (EncryptionContext) lastMessage.getEncryptionCtx().get();
-
-            if (cryptoKeyReader == null) {
-                IllegalStateException ex =
-                        new IllegalStateException("Messages are encrypted but no cryptoKeyReader is provided.");
-                discard(ex);
-                throw ex;
-            }
-
-            encryptionKeys = encryptionContext.getKeys().keySet();
-            if (msgCrypto == null) {
-                msgCrypto =
-                        new MessageCryptoBc(String.format(
-                                "[%s] [%s]", topicName, "RawBatchMessageContainer"), true);
-                try {
-                    msgCrypto.addPublicKeyCipher(encryptionKeys, cryptoKeyReader);
-                } catch (PulsarClientException.CryptoException e) {
-                    discard(e);
-                    throw new IllegalArgumentException("Failed to set encryption keys", e);
-                }
-            }
-        }
-
-        ByteBuf encryptedPayload = encrypt(getCompressedBatchMetadataAndPayload(false));
-        updateAndReserveBatchAllocatedSize(encryptedPayload.capacity());
-        ByteBuf metadataAndPayload = Commands.serializeMetadataAndPayload(Commands.ChecksumType.Crc32c,
-                messageMetadata, encryptedPayload);
-
-        MessageIdData idData = new MessageIdData();
-        idData.setLedgerId(lastMessageId.getLedgerId());
-        idData.setEntryId(lastMessageId.getEntryId());
-        idData.setPartition(lastMessageId.getPartitionIndex());
-
-        // Format: [IdSize][Id][metadataAndPayloadSize][metadataAndPayload]
-        // Following RawMessage.serialize() format as the compacted messages will be parsed as RawMessage in broker
-        int idSize = idData.getSerializedSize();
-        int headerSize = 4 /* IdSize */ + idSize + 4 /* metadataAndPayloadSize */;
-        int totalSize = headerSize + metadataAndPayload.readableBytes();
-        ByteBuf buf = PulsarByteBufAllocator.DEFAULT.buffer(totalSize);
-        buf.writeInt(idSize);
-        idData.writeTo(buf);
-        buf.writeInt(metadataAndPayload.readableBytes());
-        buf.writeBytes(metadataAndPayload);
-        metadataAndPayload.release();
-        encryptedPayload.release();
-        clear();
-        return buf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        this.lastAddedMessageId = null;
-        super.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -58,22 +58,33 @@ import org.apache.pulsar.metadata.api.extended.SessionEvent;
 public class PulsarRegistrationClient implements RegistrationClient {
 
     private final MetadataStoreExtended store;
+
     private final String ledgersRootPath;
+
     // registration paths
     private final String bookieRegistrationPath;
+
     private final String bookieAllRegistrationPath;
+
     private final String bookieReadonlyRegistrationPath;
+
     private final Set<RegistrationListener> writableBookiesWatchers = new CopyOnWriteArraySet<>();
+
     private final Set<RegistrationListener> readOnlyBookiesWatchers = new CopyOnWriteArraySet<>();
+
     private final MetadataCache<BookieServiceInfo> bookieServiceInfoMetadataCache;
+
     private final ScheduledExecutorService executor;
+
     private final Map<BookieId, Versioned<BookieServiceInfo>> writableBookieInfo;
+
     private final Map<BookieId, Versioned<BookieServiceInfo>> readOnlyBookieInfo;
+
     private final FutureUtil.Sequencer<Void> sequencer;
+
     private SessionEvent lastMetadataSessionEvent;
 
-    public PulsarRegistrationClient(MetadataStore store,
-                                    String ledgersRootPath) {
+    public PulsarRegistrationClient(MetadataStore store, String ledgersRootPath) {
         this.store = (MetadataStoreExtended) store;
         this.ledgersRootPath = ledgersRootPath;
         this.bookieServiceInfoMetadataCache = store.getMetadataCache(BookieServiceInfoSerde.INSTANCE);
@@ -87,48 +98,42 @@ public class PulsarRegistrationClient implements RegistrationClient {
         this.bookieRegistrationPath = ledgersRootPath + "/" + AVAILABLE_NODE;
         this.bookieAllRegistrationPath = ledgersRootPath + "/" + COOKIE_NODE;
         this.bookieReadonlyRegistrationPath = this.bookieRegistrationPath + "/" + READONLY;
-        this.executor = Executors
-                .newSingleThreadScheduledExecutor(new DefaultThreadFactory("pulsar-registration-client"));
-
+        this.executor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("pulsar-registration-client"));
         store.registerListener(this::updatedBookies);
         this.store.registerSessionListener(this::refreshBookies);
     }
 
     @Override
     public void close() {
-        executor.shutdownNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void refreshBookies(SessionEvent sessionEvent) {
         lastMetadataSessionEvent = sessionEvent;
-        if (!SessionEvent.Reconnected.equals(sessionEvent) && !SessionEvent.SessionReestablished.equals(sessionEvent)){
+        if (!SessionEvent.Reconnected.equals(sessionEvent) && !SessionEvent.SessionReestablished.equals(sessionEvent)) {
             return;
         }
         // Clean caches.
         store.invalidateCaches(bookieRegistrationPath, bookieAllRegistrationPath, bookieReadonlyRegistrationPath);
         bookieServiceInfoMetadataCache.invalidateAll();
         // Refresh caches of the listeners.
-        getReadOnlyBookies().thenAccept(bookies ->
-                readOnlyBookiesWatchers.forEach(w -> executor.execute(() -> w.onBookiesChanged(bookies))));
-        getWritableBookies().thenAccept(bookies ->
-                writableBookiesWatchers.forEach(w -> executor.execute(() -> w.onBookiesChanged(bookies))));
+        getReadOnlyBookies().thenAccept(bookies -> readOnlyBookiesWatchers.forEach(w -> executor.execute(() -> w.onBookiesChanged(bookies))));
+        getWritableBookies().thenAccept(bookies -> writableBookiesWatchers.forEach(w -> executor.execute(() -> w.onBookiesChanged(bookies))));
     }
 
     @Override
     public CompletableFuture<Versioned<Set<BookieId>>> getWritableBookies() {
-        return getBookiesThenFreshCache(bookieRegistrationPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Versioned<Set<BookieId>>> getAllBookies() {
-        // this method is meant to return all the known bookies, even the bookies
-        // that are not in a running state
-        return getBookiesThenFreshCache(bookieAllRegistrationPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Versioned<Set<BookieId>>> getReadOnlyBookies() {
-        return getBookiesThenFreshCache(bookieReadonlyRegistrationPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -136,80 +141,58 @@ public class PulsarRegistrationClient implements RegistrationClient {
      */
     private CompletableFuture<Versioned<Set<BookieId>>> getBookiesThenFreshCache(String path) {
         if (path == null || path.isEmpty()) {
-            return failedFuture(
-                    new IllegalArgumentException("parameter [path] can not be null or empty."));
+            return failedFuture(new IllegalArgumentException("parameter [path] can not be null or empty."));
         }
-        return store.getChildren(path)
-                .thenComposeAsync(children -> {
-                    final Set<BookieId> bookieIds = PulsarRegistrationClient.convertToBookieAddresses(children);
-                    final List<CompletableFuture<?>> bookieInfoUpdated = new ArrayList<>(bookieIds.size());
-                    for (BookieId id : bookieIds) {
-                        // update the cache for new bookies
-                        if (path.equals(bookieReadonlyRegistrationPath) && readOnlyBookieInfo.get(id) == null) {
-                            bookieInfoUpdated.add(readBookieInfoAsReadonlyBookie(id));
-                            continue;
-                        }
-                        if (path.equals(bookieRegistrationPath) && writableBookieInfo.get(id) == null) {
-                            bookieInfoUpdated.add(readBookieInfoAsWritableBookie(id));
-                            continue;
-                        }
-                        if (path.equals(bookieAllRegistrationPath)) {
-                            if (writableBookieInfo.get(id) != null || readOnlyBookieInfo.get(id) != null) {
-                                // jump to next bookie id
-                                continue;
-                            }
-                            // check writable first
-                            final CompletableFuture<?> revalidateAllBookiesFuture = readBookieInfoAsWritableBookie(id)
-                                    .thenCompose(writableBookieInfo -> writableBookieInfo
-                                                .<CompletableFuture<Optional<CacheGetResult<BookieServiceInfo>>>>map(
-                                                        bookieServiceInfo -> completedFuture(null))
-                                                // check read-only then
-                                                .orElseGet(() -> readBookieInfoAsReadonlyBookie(id)));
-                            bookieInfoUpdated.add(revalidateAllBookiesFuture);
-                        }
+        return store.getChildren(path).thenComposeAsync(children -> {
+            final Set<BookieId> bookieIds = PulsarRegistrationClient.convertToBookieAddresses(children);
+            final List<CompletableFuture<?>> bookieInfoUpdated = new ArrayList<>(bookieIds.size());
+            for (BookieId id : bookieIds) {
+                // update the cache for new bookies
+                if (path.equals(bookieReadonlyRegistrationPath) && readOnlyBookieInfo.get(id) == null) {
+                    bookieInfoUpdated.add(readBookieInfoAsReadonlyBookie(id));
+                    continue;
+                }
+                if (path.equals(bookieRegistrationPath) && writableBookieInfo.get(id) == null) {
+                    bookieInfoUpdated.add(readBookieInfoAsWritableBookie(id));
+                    continue;
+                }
+                if (path.equals(bookieAllRegistrationPath)) {
+                    if (writableBookieInfo.get(id) != null || readOnlyBookieInfo.get(id) != null) {
+                        // jump to next bookie id
+                        continue;
                     }
-                    if (bookieInfoUpdated.isEmpty()) {
-                        return completedFuture(bookieIds);
-                    } else {
-                        return waitForAll(bookieInfoUpdated)
-                                .thenApply(___ -> bookieIds);
-                    }
-                })
-                .thenApply(s -> new Versioned<>(s, Version.NEW));
+                    // check writable first
+                    final CompletableFuture<?> revalidateAllBookiesFuture = readBookieInfoAsWritableBookie(id).thenCompose(writableBookieInfo -> writableBookieInfo.<CompletableFuture<Optional<CacheGetResult<BookieServiceInfo>>>>map(bookieServiceInfo -> completedFuture(null)).// check read-only then
+                    orElseGet(() -> readBookieInfoAsReadonlyBookie(id)));
+                    bookieInfoUpdated.add(revalidateAllBookiesFuture);
+                }
+            }
+            if (bookieInfoUpdated.isEmpty()) {
+                return completedFuture(bookieIds);
+            } else {
+                return waitForAll(bookieInfoUpdated).thenApply(___ -> bookieIds);
+            }
+        }).thenApply(s -> new Versioned<>(s, Version.NEW));
     }
 
     @Override
     public CompletableFuture<Void> watchWritableBookies(RegistrationListener registrationListener) {
-        writableBookiesWatchers.add(registrationListener);
-        // trigger all listeners in writableBookiesWatchers one by one. It aims to keep a sync way
-        // to make sure the previous listener has finished when a new listener is register.
-        // Though it would bring duplicate trigger listener problem, but since watchWritableBookies
-        // is only executed when bookieClient construct, the duplicate problem is acceptable.
-        return getWritableBookies()
-                .thenAcceptAsync(bookies ->
-                        writableBookiesWatchers.forEach(w -> w.onBookiesChanged(bookies)), executor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void unwatchWritableBookies(RegistrationListener registrationListener) {
-        writableBookiesWatchers.remove(registrationListener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> watchReadOnlyBookies(RegistrationListener registrationListener) {
-        readOnlyBookiesWatchers.add(registrationListener);
-        // trigger all listeners in readOnlyBookiesWatchers one by one. It aims to keep a sync way
-        // to make sure the previous listener has finished when a new listener is register.
-        // Though it would bring duplicate trigger listener problem, but since watchReadOnlyBookies
-        // is only executed when bookieClient construct, the duplicate problem is acceptable.
-        return getReadOnlyBookies()
-                .thenAcceptAsync(bookies ->
-                        readOnlyBookiesWatchers.forEach(w -> w.onBookiesChanged(bookies)), executor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void unwatchReadOnlyBookies(RegistrationListener registrationListener) {
-        readOnlyBookiesWatchers.remove(registrationListener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -229,17 +212,13 @@ public class PulsarRegistrationClient implements RegistrationClient {
         }
         final BookieId bookieId = stripBookieIdFromPath(n.getPath());
         sequencer.sequential(() -> {
-            switch (n.getType()) {
+            switch(n.getType()) {
                 case Created:
                     log.info("Bookie {} created. path: {}", bookieId, n.getPath());
                     if (path.startsWith(bookieReadonlyRegistrationPath)) {
-                        return getReadOnlyBookies().thenAccept(bookies ->
-                                readOnlyBookiesWatchers.forEach(w ->
-                                        executor.execute(() -> w.onBookiesChanged(bookies))));
+                        return getReadOnlyBookies().thenAccept(bookies -> readOnlyBookiesWatchers.forEach(w -> executor.execute(() -> w.onBookiesChanged(bookies))));
                     }
-                    return getWritableBookies().thenAccept(bookies ->
-                            writableBookiesWatchers.forEach(w ->
-                                    executor.execute(() -> w.onBookiesChanged(bookies))));
+                    return getWritableBookies().thenAccept(bookies -> writableBookiesWatchers.forEach(w -> executor.execute(() -> w.onBookiesChanged(bookies))));
                 case Modified:
                     if (bookieId == null) {
                         return completedFuture(null);
@@ -257,15 +236,13 @@ public class PulsarRegistrationClient implements RegistrationClient {
                     if (path.startsWith(bookieReadonlyRegistrationPath)) {
                         readOnlyBookieInfo.remove(bookieId);
                         return getReadOnlyBookies().thenAccept(bookies -> {
-                            readOnlyBookiesWatchers.forEach(w ->
-                                    executor.execute(() -> w.onBookiesChanged(bookies)));
+                            readOnlyBookiesWatchers.forEach(w -> executor.execute(() -> w.onBookiesChanged(bookies)));
                         });
                     }
                     if (path.startsWith(bookieRegistrationPath)) {
                         writableBookieInfo.remove(bookieId);
                         return getWritableBookies().thenAccept(bookies -> {
-                            writableBookiesWatchers.forEach(w ->
-                                    executor.execute(() -> w.onBookiesChanged(bookies)));
+                            writableBookiesWatchers.forEach(w -> executor.execute(() -> w.onBookiesChanged(bookies)));
                         });
                     }
                     return completedFuture(null);
@@ -290,7 +267,6 @@ public class PulsarRegistrationClient implements RegistrationClient {
         return null;
     }
 
-
     private static Set<BookieId> convertToBookieAddresses(List<String> children) {
         // Read the bookie addresses into a set for efficient lookup
         HashSet<BookieId> newBookieAddrs = new HashSet<>();
@@ -306,53 +282,14 @@ public class PulsarRegistrationClient implements RegistrationClient {
 
     @Override
     public CompletableFuture<Versioned<BookieServiceInfo>> getBookieServiceInfo(BookieId bookieId) {
-        // this method cannot perform blocking calls to the MetadataStore
-        // or return a CompletableFuture that is completed on the MetadataStore main thread
-        // this is because there are a few cases in which some operations on the main thread
-        // wait for the result. This is due to the fact that resolving the address of a bookie
-        // is needed in many code paths.
-        Versioned<BookieServiceInfo> info;
-        if ((info = writableBookieInfo.get(bookieId)) == null) {
-            info = readOnlyBookieInfo.get(bookieId);
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("getBookieServiceInfo {} -> {}", bookieId, info);
-        }
-        if (info != null) {
-            return completedFuture(info);
-        } else {
-            return FutureUtils.exception(new BKException.BKBookieHandleNotAvailableException());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public CompletableFuture<Optional<CacheGetResult<BookieServiceInfo>>> readBookieInfoAsWritableBookie(
-            BookieId bookieId) {
-        final String asWritable = bookieRegistrationPath + "/" + bookieId;
-        return bookieServiceInfoMetadataCache.getWithStats(asWritable)
-                .thenApply((Optional<CacheGetResult<BookieServiceInfo>> bkInfoWithStats) -> {
-                            if (bkInfoWithStats.isPresent()) {
-                                final CacheGetResult<BookieServiceInfo> r = bkInfoWithStats.get();
-                                log.info("Update BookieInfoCache (writable bookie) {} -> {}", bookieId, r.getValue());
-                                writableBookieInfo.put(bookieId,
-                                        new Versioned<>(r.getValue(), new LongVersion(r.getStat().getVersion())));
-                            }
-                            return bkInfoWithStats;
-                        }
-                );
+    public CompletableFuture<Optional<CacheGetResult<BookieServiceInfo>>> readBookieInfoAsWritableBookie(BookieId bookieId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    final CompletableFuture<Optional<CacheGetResult<BookieServiceInfo>>> readBookieInfoAsReadonlyBookie(
-            BookieId bookieId) {
-        final String asReadonly = bookieReadonlyRegistrationPath + "/" + bookieId;
-        return bookieServiceInfoMetadataCache.getWithStats(asReadonly)
-                .thenApply((Optional<CacheGetResult<BookieServiceInfo>> bkInfoWithStats) -> {
-                    if (bkInfoWithStats.isPresent()) {
-                        final CacheGetResult<BookieServiceInfo> r = bkInfoWithStats.get();
-                        log.info("Update BookieInfoCache (readonly bookie) {} -> {}", bookieId, r.getValue());
-                        readOnlyBookieInfo.put(bookieId,
-                                new Versioned<>(r.getValue(), new LongVersion(r.getStat().getVersion())));
-                    }
-                    return bkInfoWithStats;
-                });
+    final CompletableFuture<Optional<CacheGetResult<BookieServiceInfo>>> readBookieInfoAsReadonlyBookie(BookieId bookieId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

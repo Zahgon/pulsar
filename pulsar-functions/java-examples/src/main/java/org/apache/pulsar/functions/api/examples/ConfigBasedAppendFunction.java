@@ -26,11 +26,9 @@ import org.apache.pulsar.functions.api.Function;
  * Function that appends something to incoming input based on config supplied.
  */
 public class ConfigBasedAppendFunction implements Function<String, String> {
+
     @Override
     public String process(String input, Context context) {
-        String key = "config-key";
-        Optional<Object> appendValue = context.getUserConfigValue(key);
-
-        return appendValue.map(o -> input + (String) o).orElseGet(() -> input + "!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

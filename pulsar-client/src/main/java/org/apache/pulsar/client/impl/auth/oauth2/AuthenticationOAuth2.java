@@ -74,11 +74,18 @@ import org.apache.pulsar.common.util.Backoff;
 public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticationParameterSupport {
 
     public static final String CONFIG_PARAM_TYPE = "type";
+
     public static final String CONFIG_PARAM_TOKEN_ENDPOINT_AUTH_METHOD = "tokenEndpointAuthMethod";
+
     public static final String CONFIG_PARAM_EARLY_TOKEN_REFRESH_PERCENT = "earlyTokenRefreshPercent";
+
     public static final String TYPE_CLIENT_CREDENTIALS = "client_credentials";
-    public static final int EARLY_TOKEN_REFRESH_PERCENT_DEFAULT = 1; // feature disabled by default
+
+    // feature disabled by default
+    public static final int EARLY_TOKEN_REFRESH_PERCENT_DEFAULT = 1;
+
     public static final String AUTH_METHOD_NAME = "token";
+
     private static final long serialVersionUID = 1L;
 
     // Shared executor used when the caller does not supply one. Uses daemon threads and scales down to
@@ -89,15 +96,17 @@ public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticati
         // corePoolSize=0 allows the pool to scale down to zero idle threads (Java 9+).
         // On Java 8 a corePoolSize of 0 means tasks may never execute, so fall back to 1.
         int corePoolSize = SystemUtils.isJavaVersionAtLeast(JavaVersion.JAVA_9) ? 0 : 1;
-        return Executors.newScheduledThreadPool(corePoolSize,
-                new DefaultThreadFactory("oauth2-token-refresher", true));
+        return Executors.newScheduledThreadPool(corePoolSize, new DefaultThreadFactory("oauth2-token-refresher", true));
     }
 
     private transient ScheduledExecutorService scheduler;
+
     double earlyTokenRefreshPercent;
 
     final Clock clock;
+
     volatile Flow flow;
+
     private transient volatile CachedToken cachedToken;
 
     // Only ever updated in synchronized block on class.
@@ -105,6 +114,7 @@ public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticati
 
     // Only ever updated on the single scheduler thread. Do not need to be volatile.
     private transient Backoff backoff;
+
     private transient ScheduledFuture<?> nextRefreshAttempt;
 
     // No args constructor used when creating class with reflection
@@ -116,16 +126,11 @@ public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticati
         this(flow, clock, EARLY_TOKEN_REFRESH_PERCENT_DEFAULT, null);
     }
 
-    AuthenticationOAuth2(Flow flow,
-                         double earlyTokenRefreshPercent,
-                         ScheduledExecutorService scheduler) {
+    AuthenticationOAuth2(Flow flow, double earlyTokenRefreshPercent, ScheduledExecutorService scheduler) {
         this(flow, Clock.systemDefaultZone(), earlyTokenRefreshPercent, scheduler);
     }
 
-    AuthenticationOAuth2(Flow flow,
-                         Clock clock,
-                         double earlyTokenRefreshPercent,
-                         ScheduledExecutorService scheduler) {
+    AuthenticationOAuth2(Flow flow, Clock clock, double earlyTokenRefreshPercent, ScheduledExecutorService scheduler) {
         this(clock, earlyTokenRefreshPercent, scheduler);
         this.flow = flow;
     }
@@ -152,79 +157,20 @@ public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticati
 
     @Override
     public String getAuthMethodName() {
-        return AUTH_METHOD_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(String encodedAuthParamString) {
-        Map<String, String> params = parseAuthParameters(encodedAuthParamString);
-        String type = params.getOrDefault(CONFIG_PARAM_TYPE, TYPE_CLIENT_CREDENTIALS);
-        if (TYPE_CLIENT_CREDENTIALS.equals(type)) {
-            TokenEndpointAuthMethod authMethod = TokenEndpointAuthMethod.fromValue(
-                    params.getOrDefault(CONFIG_PARAM_TOKEN_ENDPOINT_AUTH_METHOD,
-                            TokenEndpointAuthMethod.CLIENT_SECRET_POST.value()));
-            if (authMethod == TokenEndpointAuthMethod.CLIENT_SECRET_POST) {
-                this.flow = ClientCredentialsFlow.fromParameters(params);
-            } else if (authMethod == TokenEndpointAuthMethod.TLS_CLIENT_AUTH) {
-                this.flow = TlsClientAuthFlow.fromParameters(params);
-            } else {
-                throw new IllegalArgumentException("Unsupported auth method: " + authMethod);
-            }
-        } else {
-            throw new IllegalArgumentException("Unsupported authentication type: " + type);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Map<String, String> parseAuthParameters(String encodedAuthParamString) {
-        if (StringUtils.isBlank(encodedAuthParamString)) {
-            throw new IllegalArgumentException("No authentication parameters were provided");
-        }
-        Map<String, String> params;
-        try {
-            params = AuthenticationUtil.configureFromJsonString(encodedAuthParamString);
-        } catch (IOException e) {
-            throw new IllegalArgumentException("Malformed authentication parameters", e);
-        }
-
-        String earlyRefreshPercentStr = params.get(CONFIG_PARAM_EARLY_TOKEN_REFRESH_PERCENT);
-        if (earlyRefreshPercentStr != null) {
-            double percent = parseEarlyRefreshPercent(earlyRefreshPercentStr);
-            this.earlyTokenRefreshPercent = percent;
-            if (percent < 1 && this.scheduler == null) {
-                this.scheduler = INTERNAL_SCHEDULER;
-            }
-        }
-        return params;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Parses the {@code earlyRefreshPercent} configuration value.
-     *
-     * <p>If the string contains a decimal point it is interpreted as a fractional value in [0, 1]
-     * and used directly (e.g. {@code "0.8"} → 0.8). Otherwise the string is treated as an integer
-     * percentage and divided by 100 (e.g. {@code "80"} → 0.8, {@code "100"} → 1.0).
-     *
-     * @param value the raw string from the configuration map
-     * @return the resolved fractional percent, must be &gt; 0
-     * @throws IllegalArgumentException if the value cannot be parsed or is ≤ 0
-     */
     static double parseEarlyRefreshPercent(String value) {
-        try {
-            double percent;
-            if (value.contains(".")) {
-                percent = Double.parseDouble(value);
-            } else {
-                percent = Integer.parseInt(value) / 100.0;
-            }
-            if (percent <= 0) {
-                throw new IllegalArgumentException(
-                        CONFIG_PARAM_EARLY_TOKEN_REFRESH_PERCENT + " must be greater than 0, got: " + value);
-            }
-            return percent;
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(
-                    "Malformed configuration parameter: " + CONFIG_PARAM_EARLY_TOKEN_REFRESH_PERCENT, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -235,26 +181,12 @@ public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticati
 
     @Override
     public void start() throws PulsarClientException {
-        flow.initialize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The first time that this method is called, it retrieves a token. All subsequent
-     * calls should get a cached value. However, if there is an issue with the Identity
-     * Provider, there is a chance that the background thread responsible for keeping
-     * the refresh token hot will
-     * @return The authentication data identifying this client that will be sent to the broker
-     * @throws PulsarClientException
-     */
     @Override
     public synchronized AuthenticationDataProvider getAuthData() throws PulsarClientException {
-        if (isClosed) {
-            throw new PulsarClientException.AlreadyClosedException("Authentication already closed.");
-        }
-        if (this.cachedToken == null || this.cachedToken.isExpired()) {
-            this.authenticate();
-        }
-        return this.cachedToken.getAuthData();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -278,9 +210,9 @@ public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticati
     private void handleSuccessfulTokenRefresh() {
         if (scheduler != null && earlyTokenRefreshPercent < 1) {
             scheduler.execute(() -> {
-                  backoff = buildBackoff(cachedToken.latest.getExpiresIn());
-                  long expiresInMillis = TimeUnit.SECONDS.toMillis(cachedToken.latest.getExpiresIn());
-                  scheduleRefresh((long) (expiresInMillis * earlyTokenRefreshPercent));
+                backoff = buildBackoff(cachedToken.latest.getExpiresIn());
+                long expiresInMillis = TimeUnit.SECONDS.toMillis(cachedToken.latest.getExpiresIn());
+                scheduleRefresh((long) (expiresInMillis * earlyTokenRefreshPercent));
             });
         }
     }
@@ -311,43 +243,22 @@ public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticati
     }
 
     private Backoff buildBackoff(int expiresInSeconds) {
-        return Backoff.builder()
-                .initialDelay(Duration.ofSeconds(1))
-                .maxBackoff(Duration.ofMinutes(10))
-                // Attempt a final token refresh attempt 2 seconds before the token actually expires, if necessary.
-                .mandatoryStop(Duration.ofSeconds(Math.max(0, expiresInSeconds - 2)))
-                .build();
+        return Backoff.builder().initialDelay(Duration.ofSeconds(1)).maxBackoff(Duration.ofMinutes(10)).// Attempt a final token refresh attempt 2 seconds before the token actually expires, if necessary.
+        mandatoryStop(Duration.ofSeconds(Math.max(0, expiresInSeconds - 2))).build();
     }
 
     @Override
     public synchronized void close() throws IOException {
-        try {
-            isClosed = true;
-            if (flow != null) {
-                flow.close();
-            }
-        } catch (Exception e) {
-            throw new IOException(e);
-        } finally {
-            if (scheduler != null) {
-                // Cancel all subsequent refresh attempts by canceling the next token refresh attempt. By running
-                // this command on the single scheduler thread, we remove the chance for a race condition that could
-                // allow a currently executing refresh attempt to schedule another refresh attempt.
-                // We never shut down the scheduler here because either it is the shared INTERNAL_SCHEDULER,
-                // or it was provided by the caller who manages its own lifecycle.
-                scheduler.execute(() -> {
-                    if (nextRefreshAttempt != null) {
-                        nextRefreshAttempt.cancel(false);
-                    }
-                });
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     class CachedToken {
+
         private final TokenResult latest;
+
         private final Instant expiresAt;
+
         private final AuthenticationDataOAuth2 authData;
 
         public CachedToken(TokenResult latest) {
@@ -357,8 +268,7 @@ public class AuthenticationOAuth2 implements Authentication, EncodedAuthenticati
         }
 
         public boolean isExpired() {
-            return AuthenticationOAuth2.this.clock.instant().isAfter(this.expiresAt);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }
-

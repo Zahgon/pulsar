@@ -48,163 +48,43 @@ import org.apache.pulsar.metadata.api.Stat;
  */
 @Slf4j
 public class ShadowManagedLedgerImpl extends ManagedLedgerImpl {
+
     private final String sourceMLName;
+
     private volatile Stat sourceLedgersStat;
 
-    public ShadowManagedLedgerImpl(ManagedLedgerFactoryImpl factory, BookKeeper bookKeeper,
-                                   MetaStore store, ManagedLedgerConfig config,
-                                   OrderedScheduler scheduledExecutor,
-                                   String name, final Supplier<CompletableFuture<Boolean>> mlOwnershipChecker) {
+    public ShadowManagedLedgerImpl(ManagedLedgerFactoryImpl factory, BookKeeper bookKeeper, MetaStore store, ManagedLedgerConfig config, OrderedScheduler scheduledExecutor, String name, final Supplier<CompletableFuture<Boolean>> mlOwnershipChecker) {
         super(factory, bookKeeper, store, config, scheduledExecutor, name, mlOwnershipChecker);
         this.sourceMLName = config.getShadowSourceName();
         // ShadowManagedLedgerImpl does not implement add entry timeout yet, so this variable will always be false.
         this.currentLedgerTimeoutTriggered = new AtomicBoolean(false);
     }
 
-    /**
-     * ShadowManagedLedger init steps:
-     * 1. this.initialize : read source managedLedgerInfo
-     * 2. super.initialize : read its own read source managedLedgerInfo
-     * 3. this.initializeBookKeeper
-     * 4. super.initializeCursors
-     */
     @Override
     synchronized void initialize(ManagedLedgerInitializeLedgerCallback callback, Object ctx) {
-        log.info("Opening shadow managed ledger {} with source={}", name, sourceMLName);
-        executor.execute(() -> doInitialize(callback, ctx));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void doInitialize(ManagedLedgerInitializeLedgerCallback callback, Object ctx) {
         // Fetch the list of existing ledgers in the source managed ledger
-        store.watchManagedLedgerInfo(sourceMLName, (managedLedgerInfo, stat) ->
-                executor.execute(() -> processSourceManagedLedgerInfo(managedLedgerInfo, stat))
-        );
+        store.watchManagedLedgerInfo(sourceMLName, (managedLedgerInfo, stat) -> executor.execute(() -> processSourceManagedLedgerInfo(managedLedgerInfo, stat)));
         store.getManagedLedgerInfo(sourceMLName, false, null, new MetaStore.MetaStoreCallback<>() {
+
             @Override
             public void operationComplete(ManagedLedgerInfo mlInfo, Stat stat) {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}][{}] Source ML info:{}", name, sourceMLName, mlInfo);
-                }
-                if (sourceLedgersStat != null && sourceLedgersStat.getVersion() >= stat.getVersion()) {
-                    log.warn("Newer version of mlInfo is already processed. Previous stat={}, current stat={}",
-                            sourceLedgersStat, stat);
-                    return;
-                }
-                sourceLedgersStat = stat;
-                if (mlInfo.getLedgerInfosCount() == 0) {
-                    // Small chance here, since shadow topic is created after source topic exists.
-                    log.warn("[{}] Source topic ledger list is empty! source={},mlInfo={},stat={}", name, sourceMLName,
-                            mlInfo, stat);
-                    ShadowManagedLedgerImpl.super.initialize(callback, ctx);
-                    return;
-                }
-
-                if (mlInfo.hasTerminatedPosition()) {
-                    NestedPositionInfo terminatedPosition = mlInfo.getTerminatedPosition();
-                    lastConfirmedEntry =
-                            PositionFactory.create(terminatedPosition.getLedgerId(), terminatedPosition.getEntryId());
-                    log.info("[{}][{}] Recovering managed ledger terminated at {}", name, sourceMLName,
-                            lastConfirmedEntry);
-                }
-
-                for (int i = 0; i < mlInfo.getLedgerInfosCount(); i++) {
-                    LedgerInfo ls = mlInfo.getLedgerInfoAt(i);
-                    ledgers.put(ls.getLedgerId(), ls);
-                }
-
-                final long lastLedgerId = ledgers.lastKey();
-                mbean.startDataLedgerOpenOp();
-                AsyncCallback.OpenCallback opencb = (rc, lh, ctx1) -> executor.execute(() -> {
-                    mbean.endDataLedgerOpenOp();
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] Opened source ledger {}", name, lastLedgerId);
-                    }
-                    if (rc == BKException.Code.OK) {
-                        LedgerInfo info =
-                                new LedgerInfo()
-                                        .setLedgerId(lastLedgerId)
-                                        .setEntries(lh.getLastAddConfirmed() + 1)
-                                        .setSize(lh.getLength())
-                                        .setTimestamp(clock.millis());
-                        ledgers.put(lastLedgerId, info);
-
-                        //Always consider the last ledger is opened in source.
-                        STATE_UPDATER.set(ShadowManagedLedgerImpl.this, State.LedgerOpened);
-                        currentLedger = lh;
-
-                        if (managedLedgerInterceptor != null) {
-                            managedLedgerInterceptor
-                                    .onManagedLedgerLastLedgerInitialize(name, createLastEntryHandle(lh))
-                                    .thenRun(() -> ShadowManagedLedgerImpl.super.initialize(callback, ctx))
-                                    .exceptionally(ex -> {
-                                        callback.initializeFailed(
-                                                new ManagedLedgerException.ManagedLedgerInterceptException(
-                                                        ex.getCause()));
-                                        return null;
-                                    });
-                        } else {
-                            ShadowManagedLedgerImpl.super.initialize(callback, ctx);
-                        }
-                    } else if (isNoSuchLedgerExistsException(rc)) {
-                        log.warn("[{}] Source ledger not found: {}", name, lastLedgerId);
-                        ledgers.remove(lastLedgerId);
-                        ShadowManagedLedgerImpl.super.initialize(callback, ctx);
-                    } else {
-                        log.error("[{}] Failed to open source ledger {}: {}", name, lastLedgerId,
-                                BKException.getMessage(rc));
-                        callback.initializeFailed(createManagedLedgerException(rc));
-                    }
-                });
-                //open ledger in readonly mode.
-                bookKeeper.asyncOpenLedgerNoRecovery(lastLedgerId, digestType, config.getPassword(), opencb, null);
-
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void operationFailed(ManagedLedgerException.MetaStoreException e) {
-                if (e instanceof ManagedLedgerException.MetadataNotFoundException) {
-                    callback.initializeFailed(new ManagedLedgerException.ManagedLedgerNotFoundException(e));
-                } else {
-                    callback.initializeFailed(new ManagedLedgerException(e));
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
     }
 
     @Override
     protected synchronized void initializeBookKeeper(ManagedLedgerInitializeLedgerCallback callback) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] initializing bookkeeper for shadowManagedLedger; ledgers {}", name, ledgers);
-        }
-
-        // Calculate total entries and size
-        Iterator<LedgerInfo> iterator = ledgers.values().iterator();
-        while (iterator.hasNext()) {
-            LedgerInfo li = iterator.next();
-            if (li.getEntries() > 0) {
-                NUMBER_OF_ENTRIES_UPDATER.addAndGet(this, li.getEntries());
-                TOTAL_SIZE_UPDATER.addAndGet(this, li.getSize());
-            } else if (li.getLedgerId() != currentLedger.getId()) {
-                //do not remove the last empty ledger.
-                iterator.remove();
-            }
-        }
-
-        initLastConfirmedEntry();
-        // Save it back to ensure all nodes exist and properties are persisted.
-        store.asyncUpdateLedgerIds(name, getManagedLedgerInfo(), ledgersStat, new MetaStore.MetaStoreCallback<>() {
-            @Override
-            public void operationComplete(Void result, Stat stat) {
-                ledgersStat = stat;
-                initializeCursors(callback);
-            }
-
-            @Override
-            public void operationFailed(ManagedLedgerException.MetaStoreException e) {
-                handleBadVersion(e);
-                callback.initializeFailed(new ManagedLedgerException(e));
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initLastConfirmedEntry() {
@@ -226,44 +106,12 @@ public class ShadowManagedLedgerImpl extends ManagedLedgerImpl {
 
     @Override
     protected synchronized void internalAsyncAddEntry(OpAddEntry addOperation) {
-        if (!beforeAddEntry(addOperation)) {
-            return;
-        }
-        if (state != State.LedgerOpened) {
-            addOperation.failed(new ManagedLedgerException("Managed ledger is not opened"));
-            return;
-        }
-
-        if (addOperation.getCtx() == null || !(addOperation.getCtx() instanceof Position position)) {
-            addOperation.failed(new ManagedLedgerException("Illegal addOperation context object."));
-            return;
-        }
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Add entry into shadow ledger lh={} entries={}, pos=({},{})",
-                    name, currentLedger.getId(), currentLedgerEntries, position.getLedgerId(), position.getEntryId());
-        }
-        pendingAddEntries.add(addOperation);
-        if (position.getLedgerId() <= currentLedger.getId()) {
-            // Write into lastLedger
-            if (position.getLedgerId() == currentLedger.getId()) {
-                addOperation.setLedger(currentLedger);
-            }
-            currentLedgerEntries = position.getEntryId();
-            currentLedgerSize += addOperation.data.readableBytes();
-            addOperation.initiateShadowWrite();
-        } // for addOperation with ledgerId > currentLedger, will be processed in `updateLedgersIdsComplete`
-        lastAddEntryTimeMs = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * terminate is not allowed on shadow topic.
-     * @param callback
-     * @param ctx
-     */
     @Override
     public synchronized void asyncTerminate(AsyncCallbacks.TerminateCallback callback, Object ctx) {
-        callback.terminateFailed(new ManagedLedgerException("Terminate is not allowed on shadow topic."), ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -274,31 +122,24 @@ public class ShadowManagedLedgerImpl extends ManagedLedgerImpl {
      * 3. old ledger offload info updated (including ledger deleted from bookie by offloader)
      */
     private synchronized void processSourceManagedLedgerInfo(ManagedLedgerInfo mlInfo, Stat stat) {
-
         if (log.isDebugEnabled()) {
-            log.debug("[{}][{}] new SourceManagedLedgerInfo:{}, prevStat={},stat={}", name, sourceMLName, mlInfo,
-                    sourceLedgersStat, stat);
+            log.debug("[{}][{}] new SourceManagedLedgerInfo:{}, prevStat={},stat={}", name, sourceMLName, mlInfo, sourceLedgersStat, stat);
         }
         if (sourceLedgersStat != null && sourceLedgersStat.getVersion() >= stat.getVersion()) {
-            log.warn("Newer version of mlInfo is already processed. Previous stat={}, current stat={}",
-                    sourceLedgersStat, stat);
+            log.warn("Newer version of mlInfo is already processed. Previous stat={}, current stat={}", sourceLedgersStat, stat);
             return;
         }
         sourceLedgersStat = stat;
-
         if (mlInfo.hasTerminatedPosition()) {
             NestedPositionInfo terminatedPosition = mlInfo.getTerminatedPosition();
-            lastConfirmedEntry =
-                    PositionFactory.create(terminatedPosition.getLedgerId(), terminatedPosition.getEntryId());
+            lastConfirmedEntry = PositionFactory.create(terminatedPosition.getLedgerId(), terminatedPosition.getEntryId());
             log.info("[{}][{}] Process managed ledger terminated at {}", name, sourceMLName, lastConfirmedEntry);
         }
-
         TreeMap<Long, LedgerInfo> newLedgerInfos = new TreeMap<>();
         for (int i = 0; i < mlInfo.getLedgerInfosCount(); i++) {
             LedgerInfo ls = mlInfo.getLedgerInfoAt(i);
             newLedgerInfos.put(ls.getLedgerId(), ls);
         }
-
         for (Map.Entry<Long, LedgerInfo> ledgerInfoEntry : newLedgerInfos.entrySet()) {
             Long ledgerId = ledgerInfoEntry.getKey();
             LedgerInfo ledgerInfo = ledgerInfoEntry.getValue();
@@ -310,12 +151,8 @@ public class ShadowManagedLedgerImpl extends ManagedLedgerImpl {
                     if (!oldLedgerInfo.equals(ledgerInfo)) {
                         log.info("[{}] Old ledger info updated in source,ledgerId={}", name, ledgerId);
                         // ledger deleted from bookkeeper by offloader.
-                        if (ledgerInfo.hasOffloadContext()
-                                && ledgerInfo.getOffloadContext().isBookkeeperDeleted()
-                                && (!oldLedgerInfo.hasOffloadContext() || !oldLedgerInfo.getOffloadContext()
-                                .isBookkeeperDeleted())) {
-                            log.info("[{}] Old ledger removed from bookkeeper by offloader in source,ledgerId={}", name,
-                                    ledgerId);
+                        if (ledgerInfo.hasOffloadContext() && ledgerInfo.getOffloadContext().isBookkeeperDeleted() && (!oldLedgerInfo.hasOffloadContext() || !oldLedgerInfo.getOffloadContext().isBookkeeperDeleted())) {
+                            log.info("[{}] Old ledger removed from bookkeeper by offloader in source,ledgerId={}", name, ledgerId);
                             invalidateReadHandle(ledgerId);
                         }
                     }
@@ -328,35 +165,28 @@ public class ShadowManagedLedgerImpl extends ManagedLedgerImpl {
             ledgers.put(lastLedgerId, newLedgerInfos.get(lastLedgerId));
             mbean.startDataLedgerOpenOp();
             //open ledger in readonly mode.
-            bookKeeper.asyncOpenLedgerNoRecovery(lastLedgerId, digestType, config.getPassword(),
-                    (rc, lh, ctx1) -> executor.execute(() -> {
-                        mbean.endDataLedgerOpenOp();
-                        if (log.isDebugEnabled()) {
-                            log.debug("[{}] Opened new source ledger {}", name, lastLedgerId);
-                        }
-                        if (rc == BKException.Code.OK) {
-                            LedgerInfo info = new LedgerInfo()
-                                    .setLedgerId(lastLedgerId)
-                                    .setEntries(lh.getLastAddConfirmed() + 1)
-                                    .setSize(lh.getLength())
-                                    .setTimestamp(clock.millis());
-                            ledgers.put(lastLedgerId, info);
-                            currentLedger = lh;
-                            currentLedgerEntries = 0;
-                            currentLedgerSize = 0;
-                            initLastConfirmedEntry();
-                            updateLedgersIdsComplete(null);
-                            maybeUpdateCursorBeforeTrimmingConsumedLedger();
-                        } else if (isNoSuchLedgerExistsException(rc)) {
-                            log.warn("[{}] Source ledger not found: {}", name, lastLedgerId);
-                            ledgers.remove(lastLedgerId);
-                        } else {
-                            log.error("[{}] Failed to open source ledger {}: {}", name, lastLedgerId,
-                                    BKException.getMessage(rc));
-                        }
-                    }), null);
+            bookKeeper.asyncOpenLedgerNoRecovery(lastLedgerId, digestType, config.getPassword(), (rc, lh, ctx1) -> executor.execute(() -> {
+                mbean.endDataLedgerOpenOp();
+                if (log.isDebugEnabled()) {
+                    log.debug("[{}] Opened new source ledger {}", name, lastLedgerId);
+                }
+                if (rc == BKException.Code.OK) {
+                    LedgerInfo info = new LedgerInfo().setLedgerId(lastLedgerId).setEntries(lh.getLastAddConfirmed() + 1).setSize(lh.getLength()).setTimestamp(clock.millis());
+                    ledgers.put(lastLedgerId, info);
+                    currentLedger = lh;
+                    currentLedgerEntries = 0;
+                    currentLedgerSize = 0;
+                    initLastConfirmedEntry();
+                    updateLedgersIdsComplete(null);
+                    maybeUpdateCursorBeforeTrimmingConsumedLedger();
+                } else if (isNoSuchLedgerExistsException(rc)) {
+                    log.warn("[{}] Source ledger not found: {}", name, lastLedgerId);
+                    ledgers.remove(lastLedgerId);
+                } else {
+                    log.error("[{}] Failed to open source ledger {}: {}", name, lastLedgerId, BKException.getMessage(rc));
+                }
+            }), null);
         }
-
         //handle old ledgers deleted.
         List<LedgerInfo> ledgersToDelete = new ArrayList<>(ledgers.headMap(newLedgerInfos.firstKey(), false).values());
         if (!ledgersToDelete.isEmpty()) {
@@ -370,49 +200,23 @@ public class ShadowManagedLedgerImpl extends ManagedLedgerImpl {
         }
     }
 
-
     @Override
     public synchronized void asyncClose(AsyncCallbacks.CloseCallback callback, Object ctx) {
-        store.unwatchManagedLedgerInfo(sourceMLName);
-        super.asyncClose(callback, ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected synchronized void updateLedgersIdsComplete(LedgerHandle originalCurrentLedger) {
-        STATE_UPDATER.set(this, State.LedgerOpened);
-        updateLastLedgerCreatedTimeAndScheduleRolloverTask();
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Resending {} pending messages", name, pendingAddEntries.size());
-        }
-
-        createNewOpAddEntryForNewLedger();
-
-        // Process all the pending addEntry requests
-        for (OpAddEntry op : pendingAddEntries) {
-            Position position = (Position) op.getCtx();
-            if (position.getLedgerId() <= currentLedger.getId()) {
-                if (position.getLedgerId() == currentLedger.getId()) {
-                    op.setLedger(currentLedger);
-                } else {
-                    op.setLedger(null);
-                }
-                currentLedgerEntries = position.getEntryId();
-                currentLedgerSize += op.data.readableBytes();
-                op.initiateShadowWrite();
-            } else {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void updateLastLedgerCreatedTimeAndScheduleRolloverTask() {
-        this.lastLedgerCreatedTimestamp = clock.millis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     boolean shouldCacheAddedEntry() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

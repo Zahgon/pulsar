@@ -29,78 +29,35 @@ import org.apache.pulsar.common.util.ObjectMapperFactory;
 public class JsonRecordBuilderImpl implements GenericRecordBuilder {
 
     private final GenericSchemaImpl genericSchema;
+
     private Map<String, Object> map = new HashMap<>();
 
     public JsonRecordBuilderImpl(GenericSchemaImpl genericSchema) {
         this.genericSchema = genericSchema;
     }
 
-    /**
-     * Sets the value of a field.
-     *
-     * @param fieldName the name of the field to set.
-     * @param value     the value to set.
-     * @return a reference to the RecordBuilder.
-     */
     @Override
     public GenericRecordBuilder set(String fieldName, Object value) {
-        if (value instanceof GenericRecord) {
-            if (!(value instanceof GenericJsonRecord)) {
-                throw new IllegalArgumentException("JSON Record Builder doesn't support non-JSON record as a field");
-            }
-            GenericJsonRecord genericJsonRecord = (GenericJsonRecord) value;
-            value = genericJsonRecord.getJsonNode();
-        }
-
-        map.put(fieldName, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the value of a field.
-     *
-     * @param field the field to set.
-     * @param value the value to set.
-     * @return a reference to the RecordBuilder.
-     */
     @Override
     public GenericRecordBuilder set(Field field, Object value) {
-        set(field.getName(), value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the value of the given field.
-     *
-     * @param fieldName the name of the field to clear.
-     * @return a reference to the RecordBuilder.
-     */
     @Override
     public GenericRecordBuilder clear(String fieldName) {
-        map.remove(fieldName);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the value of the given field.
-     *
-     * @param field the field to clear.
-     * @return a reference to the RecordBuilder.
-     */
     @Override
     public GenericRecordBuilder clear(Field field) {
-        clear(field.getName());
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public GenericRecord build() {
-        JsonNode jn = ObjectMapperFactory.getMapperWithIncludeAlways().getObjectMapper().valueToTree(map);
-        return new GenericJsonRecord(
-                null,
-                genericSchema.getFields(),
-                jn,
-                null
-                );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

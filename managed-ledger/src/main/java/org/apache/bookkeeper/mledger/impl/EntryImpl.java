@@ -40,152 +40,80 @@ import org.apache.pulsar.common.api.proto.MessageMetadata;
 import org.apache.pulsar.common.protocol.Commands;
 
 @Slf4j
-public final class EntryImpl extends AbstractCASReferenceCounted
-        implements ReferenceCountedEntry, Comparable<EntryImpl> {
+public final class EntryImpl extends AbstractCASReferenceCounted implements ReferenceCountedEntry, Comparable<EntryImpl> {
 
     private static final Recycler<EntryImpl> RECYCLER = new Recycler<EntryImpl>() {
+
         @Override
         protected EntryImpl newObject(Handle<EntryImpl> handle) {
-            return new EntryImpl(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     private final Handle<EntryImpl> recyclerHandle;
+
     private long ledgerId;
+
     private long entryId;
+
     private Position position;
+
     ByteBuf data;
+
     private EntryReadCountHandler readCountHandler;
+
     private boolean decreaseReadCountOnRelease = true;
-    @Getter @Setter
+
+    @Getter
+    @Setter
     private MessageMetadata messageMetadata;
 
     private Runnable onDeallocate;
 
     public static EntryImpl create(LedgerEntry ledgerEntry, int expectedReadCount) {
-        EntryImpl entry = RECYCLER.get();
-        entry.ledgerId = ledgerEntry.getLedgerId();
-        entry.entryId = ledgerEntry.getEntryId();
-        entry.data = ledgerEntry.getEntryBuffer();
-        entry.data.retain();
-        entry.readCountHandler = EntryReadCountHandlerImpl.maybeCreate(expectedReadCount);
-        entry.setRefCnt(1);
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static EntryImpl create(LedgerEntry ledgerEntry, ManagedLedgerInterceptor interceptor,
-                                   int expectedReadCount) {
-        ManagedLedgerInterceptor.PayloadProcessorHandle processorHandle = null;
-        if (interceptor != null) {
-            ByteBuf duplicateBuffer = ledgerEntry.getEntryBuffer().retainedDuplicate();
-            processorHandle = interceptor
-                    .processPayloadBeforeEntryCache(duplicateBuffer);
-            if (processorHandle != null) {
-                ledgerEntry  = LedgerEntryImpl.create(ledgerEntry.getLedgerId(), ledgerEntry.getEntryId(),
-                        ledgerEntry.getLength(), processorHandle.getProcessedPayload());
-            } else {
-                duplicateBuffer.release();
-            }
-        }
-        EntryImpl returnEntry = create(ledgerEntry, expectedReadCount);
-        if (processorHandle != null) {
-            processorHandle.release();
-            ledgerEntry.close();
-        }
-        return returnEntry;
+    public static EntryImpl create(LedgerEntry ledgerEntry, ManagedLedgerInterceptor interceptor, int expectedReadCount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public static EntryImpl create(long ledgerId, long entryId, byte[] data) {
-        return create(ledgerId, entryId, data, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public static EntryImpl create(long ledgerId, long entryId, byte[] data, int expectedReadCount) {
-        EntryImpl entry = RECYCLER.get();
-        entry.ledgerId = ledgerId;
-        entry.entryId = entryId;
-        entry.data = Unpooled.wrappedBuffer(data);
-        entry.readCountHandler = EntryReadCountHandlerImpl.maybeCreate(expectedReadCount);
-        entry.setRefCnt(1);
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static EntryImpl create(long ledgerId, long entryId, ByteBuf data) {
-        return create(ledgerId, entryId, data, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static EntryImpl create(long ledgerId, long entryId, ByteBuf data, int expectedReadCount) {
-        EntryImpl entry = RECYCLER.get();
-        entry.ledgerId = ledgerId;
-        entry.entryId = entryId;
-        entry.data = data;
-        entry.data.retain();
-        entry.readCountHandler = EntryReadCountHandlerImpl.maybeCreate(expectedReadCount);
-        entry.setRefCnt(1);
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static EntryImpl create(Position position, ByteBuf data, int expectedReadCount) {
-        EntryImpl entry = RECYCLER.get();
-        entry.position = PositionFactory.create(position);
-        entry.ledgerId = position.getLedgerId();
-        entry.entryId = position.getEntryId();
-        entry.data = data;
-        entry.data.retain();
-        entry.readCountHandler = EntryReadCountHandlerImpl.maybeCreate(expectedReadCount);
-        entry.setRefCnt(1);
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static EntryImpl createWithRetainedDuplicate(Position position, ByteBuf data, int expectedReadCount) {
-        EntryImpl entry = RECYCLER.get();
-        entry.position = PositionFactory.create(position);
-        entry.ledgerId = position.getLedgerId();
-        entry.entryId = position.getEntryId();
-        entry.data = data.retainedDuplicate();
-        entry.readCountHandler = EntryReadCountHandlerImpl.maybeCreate(expectedReadCount);
-        entry.setRefCnt(1);
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static EntryImpl createWithRetainedDuplicate(Position position, ByteBuf data,
-                                                        EntryReadCountHandler entryReadCountHandler,
-                                                        MessageMetadata messageMetadata) {
-        EntryImpl entry = RECYCLER.get();
-        entry.position = PositionFactory.create(position);
-        entry.ledgerId = position.getLedgerId();
-        entry.entryId = position.getEntryId();
-        entry.data = data.retainedDuplicate();
-        entry.readCountHandler = entryReadCountHandler;
-        entry.messageMetadata = messageMetadata;
-        entry.setRefCnt(1);
-        return entry;
+    public static EntryImpl createWithRetainedDuplicate(Position position, ByteBuf data, EntryReadCountHandler entryReadCountHandler, MessageMetadata messageMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static EntryImpl create(EntryImpl other) {
-        EntryImpl entry = RECYCLER.get();
-        // handle case where other.position is null due to lazy initialization
-        entry.position = other.position != null ? PositionFactory.create(other.position) : null;
-        entry.ledgerId = other.ledgerId;
-        entry.entryId = other.entryId;
-        entry.data = other.data.retainedDuplicate();
-        entry.readCountHandler = other.readCountHandler;
-        entry.messageMetadata = other.messageMetadata;
-        entry.setRefCnt(1);
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static EntryImpl create(Entry other) {
-        EntryImpl entry = RECYCLER.get();
-        entry.position = PositionFactory.create(other.getPosition());
-        entry.ledgerId = other.getLedgerId();
-        entry.entryId = other.getEntryId();
-        entry.data = other.getDataBuffer().retainedDuplicate();
-        entry.readCountHandler = other.getReadCountHandler();
-        entry.messageMetadata = other.getMessageMetadata();
-        entry.setRefCnt(1);
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private EntryImpl(Recycler.Handle<EntryImpl> recyclerHandle) {
@@ -193,136 +121,80 @@ public final class EntryImpl extends AbstractCASReferenceCounted
     }
 
     public void onDeallocate(Runnable r) {
-        if (this.onDeallocate == null) {
-            this.onDeallocate = r;
-        } else {
-            // this is not expected to happen
-            Runnable previous = this.onDeallocate;
-            this.onDeallocate = () -> {
-                try {
-                    previous.run();
-                } finally {
-                    r.run();
-                }
-            };
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf getDataBuffer() {
-        return data;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getData() {
-        byte[] array = new byte[data.readableBytes()];
-        data.getBytes(data.readerIndex(), array);
-        return array;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Only for test
     @Override
     public byte[] getDataAndRelease() {
-        byte[] array = getData();
-        release();
-        return array;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getLength() {
-        return data.readableBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getPosition() {
-        if (position == null) {
-            position = PositionFactory.create(ledgerId, entryId);
-        }
-        return position;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLedgerId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEntryId() {
-        return entryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(EntryImpl other) {
-        if (this.ledgerId != other.ledgerId) {
-            return this.ledgerId < other.ledgerId ? -1 : 1;
-        }
-
-        if (this.entryId != other.entryId) {
-            return this.entryId < other.entryId ? -1 : 1;
-        }
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ReferenceCounted touch(Object hint) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void deallocate() {
-        if (decreaseReadCountOnRelease && readCountHandler != null) {
-            readCountHandler.markRead();
-        }
-        // This method is called whenever the ref-count of the EntryImpl reaches 0, so that now we can recycle it
-        if (onDeallocate != null) {
-            try {
-                onDeallocate.run();
-            } finally {
-                onDeallocate = null;
-            }
-        }
-        data.release();
-        data = null;
-        ledgerId = -1;
-        entryId = -1;
-        position = null;
-        readCountHandler = null;
-        decreaseReadCountOnRelease = true;
-        messageMetadata = null;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean matchesPosition(Position key) {
-        return key != null && key.compareTo(ledgerId, entryId) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EntryReadCountHandler getReadCountHandler() {
-        return readCountHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDecreaseReadCountOnRelease(boolean enabled) {
-        decreaseReadCountOnRelease = enabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void initializeMessageMetadataIfNeeded(String managedLedgerName) {
-        if (messageMetadata == null) {
-            try {
-                MessageMetadata msgMetadata = new MessageMetadata();
-                Commands.parseMessageMetadata(data.duplicate(), msgMetadata);
-                this.messageMetadata = msgMetadata;
-            } catch (Throwable t) {
-                log.warn("[{}] Failed to parse message metadata for entry {}:{}", managedLedgerName, ledgerId, entryId,
-                        t);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return getClass().getName() + "@" + System.identityHashCode(this)
-                + "{ledgerId=" + ledgerId + ", entryId=" + entryId + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

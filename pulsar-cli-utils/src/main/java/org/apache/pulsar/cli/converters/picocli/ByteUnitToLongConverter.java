@@ -23,12 +23,9 @@ import picocli.CommandLine.ITypeConverter;
 import picocli.CommandLine.TypeConversionException;
 
 public class ByteUnitToLongConverter implements ITypeConverter<Long> {
+
     @Override
     public Long convert(String value) throws Exception {
-        try {
-            return validateSizeString(value);
-        } catch (Exception e) {
-            throw new TypeConversionException(e.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -56,22 +56,28 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedgerHandle {
+
     private static final Logger log = LoggerFactory.getLogger(BlobStoreBackedReadHandleImpl.class);
 
-    protected static final AtomicIntegerFieldUpdater<BlobStoreBackedReadHandleImpl> PENDING_READ_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(BlobStoreBackedReadHandleImpl.class, "pendingRead");
+    protected static final AtomicIntegerFieldUpdater<BlobStoreBackedReadHandleImpl> PENDING_READ_UPDATER = AtomicIntegerFieldUpdater.newUpdater(BlobStoreBackedReadHandleImpl.class, "pendingRead");
 
     private final long ledgerId;
+
     private final OffloadIndexBlock index;
+
     private final BackedInputStream inputStream;
+
     private final DataInputStream dataStream;
+
     private final ExecutorService executor;
+
     private final OffsetsCache entryOffsetsCache;
+
     private final AtomicReference<CompletableFuture<Void>> closeFuture = new AtomicReference<>();
 
     enum State {
-        Opened,
-        Closed
+
+        Opened, Closed
     }
 
     private volatile State state = null;
@@ -81,9 +87,7 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
     private volatile long lastAccessTimestamp = System.currentTimeMillis();
 
     @VisibleForTesting
-    BlobStoreBackedReadHandleImpl(long ledgerId, OffloadIndexBlock index,
-                                          BackedInputStream inputStream, ExecutorService executor,
-                                          OffsetsCache entryOffsetsCache) {
+    BlobStoreBackedReadHandleImpl(long ledgerId, OffloadIndexBlock index, BackedInputStream inputStream, ExecutorService executor, OffsetsCache entryOffsetsCache) {
         this.ledgerId = ledgerId;
         this.index = index;
         this.inputStream = inputStream;
@@ -95,38 +99,27 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
 
     @Override
     public long getId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LedgerMetadata getLedgerMetadata() {
-        return index.getLedgerMetadata();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        if (closeFuture.get() != null || !closeFuture.compareAndSet(null, new CompletableFuture<>())) {
-            return closeFuture.get();
-        }
-
-        CompletableFuture<Void> promise = closeFuture.get();
-        executor.execute(() -> {
-            try {
-                index.close();
-                inputStream.close();
-                state = State.Closed;
-                promise.complete(null);
-            } catch (IOException t) {
-                promise.completeExceptionally(t);
-            }
-        });
-        return promise;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class ReadTask implements Runnable {
+
         private final long firstEntry;
+
         private final long lastEntry;
+
         private final CompletableFuture<LedgerEntries> promise;
+
         private int seekedAndTryTimes = 0;
 
         public ReadTask(long firstEntry, long lastEntry, CompletableFuture<LedgerEntries> promise) {
@@ -137,59 +130,7 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
 
         @Override
         public void run() {
-            if (state == State.Closed) {
-                log.warn("Reading a closed read handler. Ledger ID: {}, Read range: {}-{}",
-                        ledgerId, firstEntry, lastEntry);
-                promise.completeExceptionally(new ManagedLedgerException.OffloadReadHandleClosedException());
-                return;
-            }
-
-            List<LedgerEntry> entryCollector = new ArrayList<LedgerEntry>();
-            try {
-                if (firstEntry > lastEntry
-                        || firstEntry < 0
-                        || lastEntry > getLastAddConfirmed()) {
-                    promise.completeExceptionally(new BKException.BKIncorrectParameterException());
-                    return;
-                }
-                long entriesToRead = (lastEntry - firstEntry) + 1;
-                long expectedEntryId = firstEntry;
-                seekToEntryOffset(firstEntry);
-                seekedAndTryTimes++;
-
-                while (entriesToRead > 0) {
-                    long currentPosition = inputStream.getCurrentPosition();
-                    int length = dataStream.readInt();
-                    if (length < 0) { // hit padding or new block
-                        seekToEntryOffset(expectedEntryId);
-                        continue;
-                    }
-                    long entryId = dataStream.readLong();
-                    if (entryId == expectedEntryId) {
-                        entryOffsetsCache.put(ledgerId, entryId, currentPosition);
-                        ByteBuf buf = PulsarByteBufAllocator.DEFAULT.buffer(length, length);
-                        entryCollector.add(LedgerEntryImpl.create(ledgerId, entryId, length, buf));
-                        int toWrite = length;
-                        while (toWrite > 0) {
-                            toWrite -= buf.writeBytes(dataStream, toWrite);
-                        }
-                        entriesToRead--;
-                        expectedEntryId++;
-                    } else {
-                        handleUnexpectedEntryId(expectedEntryId, entryId);
-                    }
-                }
-                promise.complete(LedgerEntriesImpl.create(entryCollector));
-            } catch (Throwable t) {
-                log.error("Failed to read entries {} - {} from the offloader in ledger {}, current position of input"
-                        + " stream is {}", firstEntry, lastEntry, ledgerId, inputStream.getCurrentPosition(), t);
-                if (t instanceof KeyNotFoundException) {
-                    promise.completeExceptionally(new BKException.BKNoSuchLedgerExistsException());
-                } else {
-                    promise.completeExceptionally(t);
-                }
-                entryCollector.forEach(LedgerEntry::close);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // in the normal case, the entry id should increment in order. But if there has random access in
@@ -198,17 +139,8 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
         private void handleUnexpectedEntryId(long expectedId, long actEntryId) throws Exception {
             LedgerMetadata ledgerMetadata = getLedgerMetadata();
             OffloadIndexEntry offsetOfExpectedId = index.getIndexEntryForEntry(expectedId);
-            OffloadIndexEntry offsetOfActId = actEntryId <= getLedgerMetadata().getLastEntryId() && actEntryId >= 0
-                    ? index.getIndexEntryForEntry(actEntryId) : null;
-            String logLine = String.format("Failed to read [ %s ~ %s ] of the ledger %s."
-                    + " Because got a incorrect entry id %s, the offset is %s."
-                    + " The expected entry id is %s, the offset is %s."
-                    + " Have seeked and retry read times: %s. LAC is %s.",
-                    firstEntry, lastEntry, ledgerId,
-                    actEntryId, offsetOfActId == null ? "null because it does not exist"
-                            : String.valueOf(offsetOfActId),
-                    expectedId, String.valueOf(offsetOfExpectedId),
-                    seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
+            OffloadIndexEntry offsetOfActId = actEntryId <= getLedgerMetadata().getLastEntryId() && actEntryId >= 0 ? index.getIndexEntryForEntry(actEntryId) : null;
+            String logLine = String.format("Failed to read [ %s ~ %s ] of the ledger %s." + " Because got a incorrect entry id %s, the offset is %s." + " The expected entry id is %s, the offset is %s." + " Have seeked and retry read times: %s. LAC is %s.", firstEntry, lastEntry, ledgerId, actEntryId, offsetOfActId == null ? "null because it does not exist" : String.valueOf(offsetOfActId), expectedId, String.valueOf(offsetOfExpectedId), seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
             // If it still fails after tried entries count times, throw the exception.
             long maxTryTimes = Math.max(3, (lastEntry - firstEntry + 1) >> 2);
             if (seekedAndTryTimes > maxTryTimes) {
@@ -229,14 +161,7 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
                 if (len < 0) {
                     LedgerMetadata ledgerMetadata = getLedgerMetadata();
                     OffloadIndexEntry offsetOfExpectedId = index.getIndexEntryForEntry(expectedEntryId);
-                    log.error("Failed to read [ {} ~ {} ] of the ledger {}."
-                        + " Because failed to skip a previous entry {}, len: {}, got a negative len."
-                        + " The expected entry id is {}, the offset is {}."
-                        + " Have seeked and retry read times: {}. LAC is {}.",
-                        firstEntry, lastEntry, ledgerId,
-                        nextExpectedEntryId, len,
-                        expectedEntryId, String.valueOf(offsetOfExpectedId),
-                        seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
+                    log.error("Failed to read [ {} ~ {} ] of the ledger {}." + " Because failed to skip a previous entry {}, len: {}, got a negative len." + " The expected entry id is {}, the offset is {}." + " Have seeked and retry read times: {}. LAC is {}.", firstEntry, lastEntry, ledgerId, nextExpectedEntryId, len, expectedEntryId, String.valueOf(offsetOfExpectedId), seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
                     throw new BKException.BKUnexpectedConditionException();
                 }
                 long entryId = dataStream.readLong();
@@ -245,27 +170,14 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
                     if (skipped != len) {
                         LedgerMetadata ledgerMetadata = getLedgerMetadata();
                         OffloadIndexEntry offsetOfExpectedId = index.getIndexEntryForEntry(expectedEntryId);
-                        log.error("Failed to read [ {} ~ {} ] of the ledger {}."
-                            + " Because failed to skip a previous entry {}, offset: {}, len: {}, there is no more data."
-                            + " The expected entry id is {}, the offset is {}."
-                            + " Have seeked and retry read times: {}. LAC is {}.",
-                            firstEntry, lastEntry, ledgerId,
-                            entryId, offset, len,
-                            expectedEntryId, String.valueOf(offsetOfExpectedId),
-                            seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
+                        log.error("Failed to read [ {} ~ {} ] of the ledger {}." + " Because failed to skip a previous entry {}, offset: {}, len: {}, there is no more data." + " The expected entry id is {}, the offset is {}." + " Have seeked and retry read times: {}. LAC is {}.", firstEntry, lastEntry, ledgerId, entryId, offset, len, expectedEntryId, String.valueOf(offsetOfExpectedId), seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
                         throw new BKException.BKUnexpectedConditionException();
                     }
                     nextExpectedEntryId++;
                 } else {
                     LedgerMetadata ledgerMetadata = getLedgerMetadata();
                     OffloadIndexEntry offsetOfExpectedId = index.getIndexEntryForEntry(expectedEntryId);
-                    log.error("Failed to read [ {} ~ {} ] of the ledger {}."
-                        + " Because got a incorrect entry id {},."
-                        + " The expected entry id is {}, the offset is {}."
-                        + " Have seeked and retry read times: {}. LAC is {}.",
-                        firstEntry, lastEntry, ledgerId,
-                        entryId, expectedEntryId, String.valueOf(offsetOfExpectedId),
-                        seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
+                    log.error("Failed to read [ {} ~ {} ] of the ledger {}." + " Because got a incorrect entry id {},." + " The expected entry id is {}, the offset is {}." + " Have seeked and retry read times: {}. LAC is {}.", firstEntry, lastEntry, ledgerId, entryId, expectedEntryId, String.valueOf(offsetOfExpectedId), seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
                     throw new BKException.BKUnexpectedConditionException();
                 }
             }
@@ -300,12 +212,7 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
                 skipPreviousEntry(indexOfNearestEntry.getEntryId(), expectedEntryId);
             } else {
                 LedgerMetadata ledgerMetadata = getLedgerMetadata();
-                log.error("Failed to read [ {} ~ {} ] of the ledger {}."
-                    + " Because got a incorrect index {} of the entry {}, which is greater than expected."
-                    + " Have seeked and retry read times: {}. LAC is {}.",
-                    firstEntry, lastEntry, ledgerId,
-                    String.valueOf(indexOfNearestEntry), expectedEntryId,
-                    seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
+                log.error("Failed to read [ {} ~ {} ] of the ledger {}." + " Because got a incorrect index {} of the entry {}, which is greater than expected." + " Have seeked and retry read times: {}. LAC is {}.", firstEntry, lastEntry, ledgerId, String.valueOf(indexOfNearestEntry), expectedEntryId, seekedAndTryTimes, ledgerMetadata != null ? ledgerMetadata.getLastEntryId() : "unknown");
                 throw new BKException.BKUnexpectedConditionException();
             }
         }
@@ -313,23 +220,7 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
 
     @Override
     public CompletableFuture<LedgerEntries> readAsync(long firstEntry, long lastEntry) {
-        if (log.isDebugEnabled()) {
-            log.debug("Ledger {}: reading {} - {} ({} entries}",
-                    getId(), firstEntry, lastEntry, (1 + lastEntry - firstEntry));
-        }
-        CompletableFuture<LedgerEntries> promise = new CompletableFuture<>();
-
-        // Ledger handles will be only marked idle when "pendingRead" is "0", it is not needed to update
-        // "lastAccessTimestamp" if "pendingRead" is larger than "0".
-        // Rather than update "lastAccessTimestamp" when starts a reading, updating it when a reading task is finished
-        // is better.
-        PENDING_READ_UPDATER.incrementAndGet(this);
-        promise.whenComplete((__, ex) -> {
-            lastAccessTimestamp = System.currentTimeMillis();
-            PENDING_READ_UPDATER.decrementAndGet(BlobStoreBackedReadHandleImpl.this);
-        });
-        executor.execute(new ReadTask(firstEntry, lastEntry, promise));
-        return promise;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void seekToEntry(long nextExpectedId) throws IOException {
@@ -351,105 +242,56 @@ public class BlobStoreBackedReadHandleImpl implements ReadHandle, OffloadedLedge
 
     @Override
     public CompletableFuture<LedgerEntries> readUnconfirmedAsync(long firstEntry, long lastEntry) {
-        return readAsync(firstEntry, lastEntry);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> readLastAddConfirmedAsync() {
-        return CompletableFuture.completedFuture(getLastAddConfirmed());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> tryReadLastAddConfirmedAsync() {
-        return CompletableFuture.completedFuture(getLastAddConfirmed());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLastAddConfirmed() {
-        return getLedgerMetadata().getLastEntryId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLength() {
-        return getLedgerMetadata().getLength();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isClosed() {
-        return getLedgerMetadata().isClosed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<LastConfirmedAndEntry> readLastAddConfirmedAndEntryAsync(long entryId,
-                                                                                      long timeOutInMillis,
-                                                                                      boolean parallel) {
-        CompletableFuture<LastConfirmedAndEntry> promise = new CompletableFuture<>();
-        promise.completeExceptionally(new UnsupportedOperationException());
-        return promise;
+    public CompletableFuture<LastConfirmedAndEntry> readLastAddConfirmedAndEntryAsync(long entryId, long timeOutInMillis, boolean parallel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static ReadHandle open(ScheduledExecutorService executor,
-                                  BlobStore blobStore, String bucket, String key, String indexKey,
-                                  VersionCheck versionCheck,
-                                  long ledgerId, int readBufferSize,
-                                  LedgerOffloaderStats offloaderStats, String managedLedgerName,
-                                  OffsetsCache entryOffsetsCache)
-            throws IOException, BKException.BKNoSuchLedgerExistsException {
-        int retryCount = 3;
-        OffloadIndexBlock index = null;
-        IOException lastException = null;
-        String topicName = TopicName.fromPersistenceNamingEncoding(managedLedgerName);
-        // The following retry is used to avoid to some network issue cause read index file failure.
-        // If it can not recovery in the retry, we will throw the exception and the dispatcher will schedule to
-        // next read.
-        // If we use a backoff to control the retry, it will introduce a concurrent operation.
-        // We don't want to make it complicated, because in the most of case it shouldn't in the retry loop.
-        while (retryCount-- > 0) {
-            long readIndexStartTime = System.nanoTime();
-            Blob blob = blobStore.getBlob(bucket, indexKey);
-            if (blob == null) {
-                log.error("{} not found in container {}", indexKey, bucket);
-                throw new BKException.BKNoSuchLedgerExistsException();
-            }
-            offloaderStats.recordReadOffloadIndexLatency(topicName,
-                    System.nanoTime() - readIndexStartTime, TimeUnit.NANOSECONDS);
-            versionCheck.check(indexKey, blob);
-            OffloadIndexBlockBuilder indexBuilder = OffloadIndexBlockBuilder.create();
-            try (InputStream payLoadStream = blob.getPayload().openStream()) {
-                index = (OffloadIndexBlock) indexBuilder.fromStream(payLoadStream);
-            } catch (IOException e) {
-                // retry to avoid the network issue caused read failure
-                log.warn("Failed to get index block from the offoaded index file {}, still have {} times to retry",
-                    indexKey, retryCount, e);
-                lastException = e;
-                continue;
-            }
-            lastException = null;
-            break;
-        }
-        if (lastException != null) {
-            throw lastException;
-        }
-
-        BackedInputStream inputStream = new BlobStoreBackedInputStreamImpl(blobStore, bucket, key,
-                versionCheck, index.getDataObjectLength(), readBufferSize, offloaderStats, managedLedgerName);
-
-        return new BlobStoreBackedReadHandleImpl(ledgerId, index, inputStream, executor, entryOffsetsCache);
+    public static ReadHandle open(ScheduledExecutorService executor, BlobStore blobStore, String bucket, String key, String indexKey, VersionCheck versionCheck, long ledgerId, int readBufferSize, LedgerOffloaderStats offloaderStats, String managedLedgerName, OffsetsCache entryOffsetsCache) throws IOException, BKException.BKNoSuchLedgerExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // for testing
     @VisibleForTesting
     State getState() {
-        return this.state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long lastAccessTimestamp() {
-        return lastAccessTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPendingRead() {
-        return PENDING_READ_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

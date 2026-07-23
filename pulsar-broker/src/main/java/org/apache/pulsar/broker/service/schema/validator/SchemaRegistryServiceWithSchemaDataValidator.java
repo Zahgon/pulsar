@@ -33,117 +33,94 @@ import org.apache.pulsar.common.util.FutureUtil;
 public class SchemaRegistryServiceWithSchemaDataValidator implements SchemaRegistryService {
 
     public static SchemaRegistryServiceWithSchemaDataValidator of(SchemaRegistryService service) {
-        return new SchemaRegistryServiceWithSchemaDataValidator(service, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static SchemaRegistryServiceWithSchemaDataValidator of(SchemaRegistryService service,
-                                                                   boolean allowLegacyJacksonFormat) {
-        return new SchemaRegistryServiceWithSchemaDataValidator(service, allowLegacyJacksonFormat);
+    public static SchemaRegistryServiceWithSchemaDataValidator of(SchemaRegistryService service, boolean allowLegacyJacksonFormat) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final SchemaRegistryService service;
+
     private final boolean allowLegacyJacksonFormat;
 
-    private SchemaRegistryServiceWithSchemaDataValidator(SchemaRegistryService service,
-                                                         boolean allowLegacyJacksonFormat) {
+    private SchemaRegistryServiceWithSchemaDataValidator(SchemaRegistryService service, boolean allowLegacyJacksonFormat) {
         this.service = service;
         this.allowLegacyJacksonFormat = allowLegacyJacksonFormat;
     }
 
     @Override
     public void close() throws Exception {
-        this.service.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaAndMetadata> getSchema(String schemaId) {
-        return this.service.getSchema(schemaId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaAndMetadata> getSchema(String schemaId, SchemaVersion version) {
-        return this.service.getSchema(schemaId, version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<CompletableFuture<SchemaAndMetadata>>> getAllSchemas(String schemaId) {
-        return this.service.getAllSchemas(schemaId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<SchemaAndMetadata>> trimDeletedSchemaAndGetList(String schemaId) {
-        return this.service.trimDeletedSchemaAndGetList(schemaId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Long> findSchemaVersion(String schemaId, SchemaData schemaData) {
-        return this.service.findSchemaVersion(schemaId, schemaData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> checkConsumerCompatibility(String schemaId, SchemaData schemaData,
-                                                              SchemaCompatibilityStrategy strategy) {
-        return this.service.checkConsumerCompatibility(schemaId, schemaData, strategy);
+    public CompletableFuture<Void> checkConsumerCompatibility(String schemaId, SchemaData schemaData, SchemaCompatibilityStrategy strategy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<SchemaVersion> getSchemaVersionBySchemaData(List<SchemaAndMetadata> schemaAndMetadataList,
-                                                                         SchemaData schemaData) {
-        return this.service.getSchemaVersionBySchemaData(schemaAndMetadataList, schemaData);
+    public CompletableFuture<SchemaVersion> getSchemaVersionBySchemaData(List<SchemaAndMetadata> schemaAndMetadataList, SchemaData schemaData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<SchemaVersion> putSchemaIfAbsent(String schemaId,
-                                                              SchemaData schema,
-                                                              SchemaCompatibilityStrategy strategy) {
-        try {
-            SchemaDataValidator.validateSchemaData(schema, allowLegacyJacksonFormat);
-        } catch (InvalidSchemaDataException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        return service.putSchemaIfAbsent(schemaId, schema, strategy);
+    public CompletableFuture<SchemaVersion> putSchemaIfAbsent(String schemaId, SchemaData schema, SchemaCompatibilityStrategy strategy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaVersion> deleteSchema(String schemaId, String user, boolean force) {
-        return service.deleteSchema(schemaId, user, force);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaVersion> deleteSchemaStorage(String schemaId) {
-        return deleteSchemaStorage(schemaId, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaVersion> deleteSchemaStorage(String schemaId, boolean forcefully) {
-        return service.deleteSchemaStorage(schemaId, forcefully);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Boolean> isCompatible(String schemaId, SchemaData schema,
-                                                   SchemaCompatibilityStrategy strategy) {
-        try {
-            SchemaDataValidator.validateSchemaData(schema, allowLegacyJacksonFormat);
-        } catch (InvalidSchemaDataException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        return service.isCompatible(schemaId, schema, strategy);
+    public CompletableFuture<Boolean> isCompatible(String schemaId, SchemaData schema, SchemaCompatibilityStrategy strategy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> checkCompatible(String schemaId,
-                                                   SchemaData schema,
-                                                   SchemaCompatibilityStrategy strategy) {
-        try {
-            SchemaDataValidator.validateSchemaData(schema, allowLegacyJacksonFormat);
-        } catch (InvalidSchemaDataException e) {
-            return FutureUtil.failedFuture(e);
-        }
-        return service.checkCompatible(schemaId, schema, strategy);
+    public CompletableFuture<Void> checkCompatible(String schemaId, SchemaData schema, SchemaCompatibilityStrategy strategy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaVersion versionFromBytes(byte[] version) {
-        return service.versionFromBytes(version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

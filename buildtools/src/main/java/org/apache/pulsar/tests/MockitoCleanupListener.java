@@ -33,25 +33,16 @@ import org.testng.ITestClass;
  * for parallel test execution and that is fine.
  */
 public class MockitoCleanupListener extends BetweenTestClassesListenerAdapter {
-    private static final Logger LOG = LoggerFactory.getLogger(MockitoCleanupListener.class);
-    private static final boolean MOCKITO_CLEANUP_ENABLED = Boolean.parseBoolean(
-            System.getProperty("testMockitoCleanup", "true"));
 
-    private static final String MOCKITO_CLEANUP_INFO =
-            "Cleaning up Mockito's ThreadSafeMockingProgress.MOCKING_PROGRESS_PROVIDER thread local state.";
+    private static final Logger LOG = LoggerFactory.getLogger(MockitoCleanupListener.class);
+
+    private static final boolean MOCKITO_CLEANUP_ENABLED = Boolean.parseBoolean(System.getProperty("testMockitoCleanup", "true"));
+
+    private static final String MOCKITO_CLEANUP_INFO = "Cleaning up Mockito's ThreadSafeMockingProgress.MOCKING_PROGRESS_PROVIDER thread local state.";
 
     @Override
     protected void onBetweenTestClasses(List<ITestClass> testClasses) {
-        if (MOCKITO_CLEANUP_ENABLED) {
-            try {
-                if (MockitoThreadLocalStateCleaner.INSTANCE.isEnabled()) {
-                    LOG.info(MOCKITO_CLEANUP_INFO);
-                    MockitoThreadLocalStateCleaner.INSTANCE.cleanup();
-                }
-            } finally {
-                cleanupMockitoInline();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

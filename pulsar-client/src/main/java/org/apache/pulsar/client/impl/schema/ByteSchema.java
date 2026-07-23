@@ -29,63 +29,45 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class ByteSchema extends AbstractSchema<Byte> {
 
     private static final ByteSchema INSTANCE;
+
     private static final SchemaInfo SCHEMA_INFO;
 
     static {
-        SCHEMA_INFO = SchemaInfoImpl.builder()
-            .name("INT8")
-            .type(SchemaType.INT8)
-            .schema(new byte[0]).build();
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("INT8").type(SchemaType.INT8).schema(new byte[0]).build();
         INSTANCE = new ByteSchema();
     }
 
     public static ByteSchema of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(byte[] message) {
-        if (message.length != 1) {
-            throw new SchemaSerializationException("Size of data received by ByteSchema is not 1");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(ByteBuf message) {
-        if (message.readableBytes() != 1) {
-            throw new SchemaSerializationException("Size of data received by ByteSchema is not 1");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] encode(Byte message) {
-        if (null == message) {
-            return null;
-        } else {
-            return new byte[]{message};
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Byte decode(byte[] bytes) {
-        if (null == bytes) {
-            return null;
-        }
-        validate(bytes);
-        return bytes[0];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Byte decode(ByteBuf byteBuf) {
-        if (null == byteBuf) {
-            return null;
-        }
-        validate(byteBuf);
-        return byteBuf.getByte(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return SCHEMA_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

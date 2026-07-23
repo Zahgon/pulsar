@@ -26,30 +26,14 @@ import java.nio.ByteBuffer;
 public class SchemaIdUtil {
 
     public static final byte MAGIC_BYTE_VALUE = -1;
+
     public static final byte MAGIC_BYTE_KEY_VALUE = -2;
 
     public static byte[] addMagicHeader(byte[] data, boolean isKeyValue) {
-        if (data == null || data.length == 0) {
-            return null;
-        }
-        ByteBuffer buffer = ByteBuffer.allocate(1 + data.length);
-        buffer.put(isKeyValue ? MAGIC_BYTE_KEY_VALUE : MAGIC_BYTE_VALUE);
-        buffer.put(data);
-        return buffer.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static byte[] removeMagicHeader(byte[] schemaId) {
-        if (schemaId == null || schemaId.length == 0) {
-            return null;
-        }
-        ByteBuffer buffer = ByteBuffer.wrap(schemaId);
-        byte magicByte = buffer.get();
-        if (magicByte != MAGIC_BYTE_VALUE && magicByte != MAGIC_BYTE_KEY_VALUE) {
-            return schemaId;
-        }
-        byte[] id = new byte[buffer.remaining()];
-        buffer.get(id);
-        return id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

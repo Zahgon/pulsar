@@ -37,51 +37,39 @@ public class RateLimitingFilter implements Filter {
 
     private final RateLimiter limiter;
 
-    public static final String RATE_LIMIT_REQUEST_COUNT_METRIC_NAME =
-            "pulsar.web.filter.rate_limit.request.count";
+    public static final String RATE_LIMIT_REQUEST_COUNT_METRIC_NAME = "pulsar.web.filter.rate_limit.request.count";
+
     private final LongCounter rateLimitRequestCounter;
 
-    public static final AttributeKey<String> RATE_LIMIT_RESULT =
-            AttributeKey.stringKey("pulsar.web.filter.rate_limit.result");
+    public static final AttributeKey<String> RATE_LIMIT_RESULT = AttributeKey.stringKey("pulsar.web.filter.rate_limit.result");
+
     public enum Result {
-        ACCEPTED,
-        REJECTED;
+
+        ACCEPTED, REJECTED;
+
         public final Attributes attributes = Attributes.of(RATE_LIMIT_RESULT, name().toLowerCase());
     }
 
     @Deprecated
-    private static final Counter httpRejectedRequests = Counter.build()
-            .name("pulsar_broker_http_rejected_requests")
-            .help("Counter of HTTP requests rejected by rate limiting")
-            .register();
+    private static final Counter httpRejectedRequests = Counter.build().name("pulsar_broker_http_rejected_requests").help("Counter of HTTP requests rejected by rate limiting").register();
 
     public RateLimitingFilter(double rateLimit, Meter meter) {
         limiter = RateLimiter.create(rateLimit);
-        rateLimitRequestCounter = meter.counterBuilder(RATE_LIMIT_REQUEST_COUNT_METRIC_NAME)
-                .setDescription("Counter of HTTP requests processed by the rate limiting filter.")
-                .setUnit("{request}")
-                .build();
+        rateLimitRequestCounter = meter.counterBuilder(RATE_LIMIT_REQUEST_COUNT_METRIC_NAME).setDescription("Counter of HTTP requests processed by the rate limiting filter.").setUnit("{request}").build();
     }
 
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
-        if (limiter.tryAcquire()) {
-            rateLimitRequestCounter.add(1, Result.ACCEPTED.attributes);
-            chain.doFilter(request, response);
-        } else {
-            httpRejectedRequests.inc();
-            rateLimitRequestCounter.add(1, Result.REJECTED.attributes);
-            HttpServletResponse httpResponse = (HttpServletResponse) response;
-            httpResponse.sendError(429, "Too Many Requests");
-        }
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void destroy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

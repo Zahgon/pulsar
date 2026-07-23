@@ -19,8 +19,8 @@
 package org.apache.pulsar.client.impl.auth.oauth2.protocol;
 
 public enum TokenEndpointAuthMethod {
-    CLIENT_SECRET_POST("client_secret_post"),
-    TLS_CLIENT_AUTH("tls_client_auth");
+
+    CLIENT_SECRET_POST("client_secret_post"), TLS_CLIENT_AUTH("tls_client_auth");
 
     private final String value;
 
@@ -29,15 +29,10 @@ public enum TokenEndpointAuthMethod {
     }
 
     public String value() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TokenEndpointAuthMethod fromValue(String value) {
-        for (TokenEndpointAuthMethod method : values()) {
-            if (method.value.equalsIgnoreCase(value)) {
-                return method;
-            }
-        }
-        throw new IllegalArgumentException("Unsupported token endpoint auth method: " + value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

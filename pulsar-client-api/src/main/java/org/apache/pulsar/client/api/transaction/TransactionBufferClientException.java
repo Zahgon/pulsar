@@ -67,26 +67,6 @@ public class TransactionBufferClientException extends IOException {
     }
 
     public static TransactionBufferClientException unwrap(Throwable t) {
-        if (t instanceof TransactionBufferClientException) {
-            return (TransactionBufferClientException) t;
-        } else if (t instanceof RuntimeException) {
-            throw (RuntimeException) t;
-        } else if (t instanceof InterruptedException) {
-            Thread.currentThread().interrupt();
-            return new TransactionBufferClientException(t);
-        }  else if (!(t instanceof ExecutionException)) {
-            // Generic exception
-            return new TransactionBufferClientException(t);
-        }
-
-        Throwable cause = t.getCause();
-        String msg = cause.getMessage();
-
-        if (cause instanceof TransactionBufferClientException.RequestTimeoutException) {
-            return new TransactionBufferClientException.RequestTimeoutException(msg);
-        } else {
-            return new TransactionBufferClientException(t);
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

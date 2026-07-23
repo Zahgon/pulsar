@@ -43,67 +43,43 @@ public class DataBlockUtils {
      * Version checking marker interface.
      */
     public interface VersionCheck {
+
         void check(String key, Blob blob) throws IOException;
     }
 
     public static final String METADATA_FORMAT_VERSION_KEY = "S3ManagedLedgerOffloaderFormatVersion";
+
     static final String CURRENT_VERSION = String.valueOf(1);
 
     public static String dataBlockOffloadKey(long ledgerId, UUID uuid) {
-        return String.format("%s-ledger-%d", uuid.toString(), ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String indexBlockOffloadKey(long ledgerId, UUID uuid) {
-        return String.format("%s-ledger-%d-index", uuid.toString(), ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String indexBlockOffloadKey(UUID uuid) {
-        return String.format("%s-index", uuid.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void addVersionInfo(BlobBuilder blobBuilder, Map<String, String> userMetadata) {
-        ImmutableMap.Builder<String, String> metadataBuilder = ImmutableMap.builder();
-        metadataBuilder.putAll(userMetadata);
-        metadataBuilder.put(METADATA_FORMAT_VERSION_KEY.toLowerCase(), CURRENT_VERSION);
-        blobBuilder.userMetadata(metadataBuilder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final VersionCheck VERSION_CHECK = (key, blob) -> {
         // NOTE all metadata in jclouds comes out as lowercase, in an effort to normalize the providers
         String version = blob.getMetadata().getUserMetadata().get(METADATA_FORMAT_VERSION_KEY.toLowerCase());
         if (version == null || !version.equals(CURRENT_VERSION)) {
-            throw new IOException(String.format("Invalid object version %s for %s, expect %s",
-                version, key, CURRENT_VERSION));
+            throw new IOException(String.format("Invalid object version %s for %s, expect %s", version, key, CURRENT_VERSION));
         }
     };
 
     public static Long parseLedgerId(String name) {
-        if (name == null || name.isEmpty()) {
-            return null;
-        }
-        if (name.endsWith("-index")) {
-            name = name.substring(0, name.length() - "-index".length());
-        }
-        int pos = name.indexOf("-ledger-");
-        if (pos < 0) {
-            return null;
-        }
-        try {
-            return Long.parseLong(name.substring(pos + 8));
-        } catch (NumberFormatException err) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String parseContextUuid(String name, Long ledgerId) {
-        if (ledgerId == null || name == null) {
-            return null;
-        }
-        int pos = name.indexOf("-ledger-" + ledgerId);
-        if (pos <= 0) {
-            return null;
-        }
-        return name.substring(0, pos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

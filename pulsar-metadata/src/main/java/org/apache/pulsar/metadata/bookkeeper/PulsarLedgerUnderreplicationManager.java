@@ -75,6 +75,7 @@ import org.apache.zookeeper.KeeperException;
 
 @Slf4j
 public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicationManager {
+
     static final String LAYOUT = "BASIC";
 
     static final int LAYOUT_VERSION = 1;
@@ -82,7 +83,9 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
     private static final byte[] LOCK_DATA = getLockData();
 
     private static class Lock {
+
         private final String lockPath;
+
         private final long ledgerNodeVersion;
 
         Lock(String lockPath, long ledgerNodeVersion) {
@@ -91,11 +94,11 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
         }
 
         String getLockPath() {
-            return lockPath;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long getLedgerNodeVersion() {
-            return ledgerNodeVersion;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -104,47 +107,53 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
     private static final Pattern ID_EXTRACTION_PATTERN = Pattern.compile("urL(\\d+)$");
 
     private final AbstractConfiguration conf;
+
     private final String basePath;
+
     private final String urLedgerPath;
+
     private final String urLockPath;
+
     private final String layoutPath;
+
     private final String lostBookieRecoveryDelayPath;
+
     private final String replicationDisablePath;
+
     private final String checkAllLedgersCtimePath;
+
     private final String placementPolicyCheckCtimePath;
+
     private final String replicasCheckCtimePath;
 
     private final MetadataStoreExtended store;
 
-    private final List<BookkeeperInternalCallbacks.GenericCallback<Void>> replicationEnabledCallbacks =
-            new ArrayList<>();
-    private final List<BookkeeperInternalCallbacks.GenericCallback<Void>> lostBookieRecoveryDelayCallbacks =
-            new ArrayList<>();
+    private final List<BookkeeperInternalCallbacks.GenericCallback<Void>> replicationEnabledCallbacks = new ArrayList<>();
+
+    private final List<BookkeeperInternalCallbacks.GenericCallback<Void>> lostBookieRecoveryDelayCallbacks = new ArrayList<>();
 
     // Registered callbacks can perform synchronous metadata-store reads, so run them on a dedicated
     // single-threaded executor instead of the metadata-store notification thread (and outside the lock).
-    private final ExecutorService notificationCallbackExecutor =
-            Executors.newSingleThreadExecutor(new DefaultThreadFactory("pulsar-underreplication-notification"));
+    private final ExecutorService notificationCallbackExecutor = Executors.newSingleThreadExecutor(new DefaultThreadFactory("pulsar-underreplication-notification"));
 
     private static class PulsarUnderreplicatedLedger extends UnderreplicatedLedger {
+
         PulsarUnderreplicatedLedger(long ledgerId) {
             super(ledgerId);
         }
 
         @Override
         protected void setCtime(long ctime) {
-            super.setCtime(ctime);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected void setReplicaList(List<String> replicaList) {
-            super.setReplicaList(replicaList);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public PulsarLedgerUnderreplicationManager(AbstractConfiguration<?> conf, MetadataStoreExtended store,
-                                               String ledgerRootPath)
-            throws ReplicationException.CompatibilityException {
+    public PulsarLedgerUnderreplicationManager(AbstractConfiguration<?> conf, MetadataStoreExtended store, String ledgerRootPath) throws ReplicationException.CompatibilityException {
         this.conf = conf;
         this.basePath = getBasePath(ledgerRootPath);
         layoutPath = basePath + '/' + BookKeeperConstants.LAYOUT_ZNODE;
@@ -155,30 +164,21 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
         checkAllLedgersCtimePath = basePath + '/' + BookKeeperConstants.CHECK_ALL_LEDGERS_CTIME;
         placementPolicyCheckCtimePath = basePath + '/' + BookKeeperConstants.PLACEMENT_POLICY_CHECK_CTIME;
         replicasCheckCtimePath = basePath + '/' + BookKeeperConstants.REPLICAS_CHECK_CTIME;
-
         this.store = store;
         store.registerListener(this::handleNotification);
-
         checkLayout();
     }
 
     static String getBasePath(String rootPath) {
-        return String.format("%s/%s", rootPath, BookKeeperConstants.UNDER_REPLICATION_NODE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String getUrLockPath(String rootPath) {
-        return String.format("%s/%s", getBasePath(rootPath), BookKeeperConstants.UNDER_REPLICATION_LOCK);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static byte[] getLockData() {
-        DataFormats.LockDataFormat.Builder lockDataBuilder = DataFormats.LockDataFormat.newBuilder();
-        try {
-            lockDataBuilder.setBookieId(DNS.getDefaultHost("default"));
-        } catch (UnknownHostException uhe) {
-            // if we cant get the address, ignore. it's optional
-            // in the data structure in any case
-        }
-        return lockDataBuilder.build().toString().getBytes(UTF_8);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkLayout() throws ReplicationException.CompatibilityException {
@@ -195,20 +195,15 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
                 }
             } else {
                 byte[] layoutData = store.get(layoutPath).join().get().getValue();
-
                 LedgerRereplicationLayoutFormat.Builder builder = LedgerRereplicationLayoutFormat.newBuilder();
-
                 try {
                     TextFormat.merge(new String(layoutData, UTF_8), builder);
                     LedgerRereplicationLayoutFormat layout = builder.build();
-                    if (!layout.getType().equals(LAYOUT)
-                            || layout.getVersion() != LAYOUT_VERSION) {
-                        throw new ReplicationException.CompatibilityException(
-                                "Incompatible layout found (" + LAYOUT + ":" + LAYOUT_VERSION + ")");
+                    if (!layout.getType().equals(LAYOUT) || layout.getVersion() != LAYOUT_VERSION) {
+                        throw new ReplicationException.CompatibilityException("Incompatible layout found (" + LAYOUT + ":" + LAYOUT_VERSION + ")");
                     }
                 } catch (TextFormat.ParseException pe) {
-                    throw new ReplicationException.CompatibilityException(
-                            "Invalid data found", pe);
+                    throw new ReplicationException.CompatibilityException("Invalid data found", pe);
                 }
                 break;
             }
@@ -229,17 +224,15 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
         String subdir2 = String.format("%04x", ledgerId >> 32 & 0xffff);
         String subdir3 = String.format("%04x", ledgerId >> 16 & 0xffff);
         String subdir4 = String.format("%04x", ledgerId & 0xffff);
-
-        return String.format("%s/%s/%s/%s/%s",
-                base, subdir1, subdir2, subdir3, subdir4);
+        return String.format("%s/%s/%s/%s/%s", base, subdir1, subdir2, subdir3, subdir4);
     }
 
     public static String getUrLedgerPath(String base, long ledgerId) {
-        return String.format("%s/urL%010d", getParentPath(base, ledgerId), ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getUrLedgerLockPath(String base, long ledgerId) {
-        return String.format("%s/urL%010d", base, ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String getUrLedgerPath(long ledgerId) {
@@ -269,8 +262,7 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
                     return;
                 }
                 if (replicationDisablePath.equals(n.getPath()) && n.getType() == NotificationType.Deleted) {
-                    log.info("LedgerReplication is enabled externally through MetadataStore, "
-                            + "since DISABLE_NODE ZNode is deleted");
+                    log.info("LedgerReplication is enabled externally through MetadataStore, " + "since DISABLE_NODE ZNode is deleted");
                     final List<BookkeeperInternalCallbacks.GenericCallback<Void>> callbackList;
                     synchronized (replicationEnabledCallbacks) {
                         callbackList = new ArrayList<>(replicationEnabledCallbacks);
@@ -291,98 +283,50 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
     }
 
     @Override
-    public UnderreplicatedLedger getLedgerUnreplicationInfo(long ledgerId)
-            throws ReplicationException.UnavailableException {
-        try {
-            String path = getUrLedgerPath(ledgerId);
-
-            Optional<GetResult> optRes = store.get(path).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            if (!optRes.isPresent()) {
-                if (log.isDebugEnabled()) {
-                    log.debug("Ledger: {} is not marked underreplicated", ledgerId);
-                }
-                return null;
-            }
-
-            byte[] data = optRes.get().getValue();
-
-            UnderreplicatedLedgerFormat.Builder builder = UnderreplicatedLedgerFormat.newBuilder();
-
-            TextFormat.merge(new String(data, UTF_8), builder);
-            UnderreplicatedLedgerFormat underreplicatedLedgerFormat = builder.build();
-            PulsarUnderreplicatedLedger underreplicatedLedger = new PulsarUnderreplicatedLedger(ledgerId);
-            List<String> replicaList = underreplicatedLedgerFormat.getReplicaList();
-            long ctime = (underreplicatedLedgerFormat.hasCtime() ? underreplicatedLedgerFormat.getCtime()
-                    : UnderreplicatedLedger.UNASSIGNED_CTIME);
-            underreplicatedLedger.setCtime(ctime);
-            underreplicatedLedger.setReplicaList(replicaList);
-            return underreplicatedLedger;
-        } catch (ExecutionException | TimeoutException ee) {
-            throw new ReplicationException.UnavailableException("Error contacting with metadata store", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while connecting metadata store", ie);
-        } catch (TextFormat.ParseException pe) {
-            throw new ReplicationException.UnavailableException("Error parsing proto message", pe);
-        }
+    public UnderreplicatedLedger getLedgerUnreplicationInfo(long ledgerId) throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> markLedgerUnderreplicatedAsync(long ledgerId, Collection<String> missingReplicas) {
-        if (log.isDebugEnabled()) {
-            log.debug("markLedgerUnderreplicated(ledgerId={}, missingReplica={})", ledgerId, missingReplicas);
-        }
-        final String path = getUrLedgerPath(ledgerId);
-        final CompletableFuture<Void> createFuture = new CompletableFuture<>();
-        tryMarkLedgerUnderreplicatedAsync(path, missingReplicas, createFuture);
-        return createFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void tryMarkLedgerUnderreplicatedAsync(final String path,
-                                                   final Collection<String> missingReplicas,
-                                                   final CompletableFuture<Void> finalFuture) {
+    private void tryMarkLedgerUnderreplicatedAsync(final String path, final Collection<String> missingReplicas, final CompletableFuture<Void> finalFuture) {
         final UnderreplicatedLedgerFormat.Builder builder = UnderreplicatedLedgerFormat.newBuilder();
         if (conf.getStoreSystemTimeAsLedgerUnderreplicatedMarkTime()) {
             builder.setCtime(System.currentTimeMillis());
         }
         missingReplicas.forEach(builder::addReplica);
         final byte[] urLedgerData = builder.build().toString().getBytes(UTF_8);
-        store.put(path, urLedgerData, Optional.of(-1L))
-                .thenRun(() -> {
-                    FutureUtils.complete(finalFuture, null);
-                }).exceptionally(ex -> {
-                    if (ex.getCause() instanceof MetadataStoreException.BadVersionException) {
-                        // we need to handle the case where the ledger has been marked as underreplicated
-                        handleLedgerUnderreplicatedAlreadyMarked(path, missingReplicas, finalFuture);
-                    } else {
-                        FutureUtils.completeExceptionally(finalFuture, ex);
-                    }
-                    return null;
-                });
+        store.put(path, urLedgerData, Optional.of(-1L)).thenRun(() -> {
+            FutureUtils.complete(finalFuture, null);
+        }).exceptionally(ex -> {
+            if (ex.getCause() instanceof MetadataStoreException.BadVersionException) {
+                // we need to handle the case where the ledger has been marked as underreplicated
+                handleLedgerUnderreplicatedAlreadyMarked(path, missingReplicas, finalFuture);
+            } else {
+                FutureUtils.completeExceptionally(finalFuture, ex);
+            }
+            return null;
+        });
     }
 
-
-    private void handleLedgerUnderreplicatedAlreadyMarked(final String path,
-                                                          final Collection<String> missingReplicas,
-                                                          final CompletableFuture<Void> finalFuture) {
+    private void handleLedgerUnderreplicatedAlreadyMarked(final String path, final Collection<String> missingReplicas, final CompletableFuture<Void> finalFuture) {
         // get the existing underreplicated ledger data
         store.get(path).thenAccept(optRes -> {
             if (!optRes.isPresent()) {
                 tryMarkLedgerUnderreplicatedAsync(path, missingReplicas, finalFuture);
                 return;
             }
-
             byte[] existingUrLedgerData = optRes.get().getValue();
-
             // deserialize existing underreplicated ledger data
             final UnderreplicatedLedgerFormat.Builder builder = UnderreplicatedLedgerFormat.newBuilder();
             try {
                 TextFormat.merge(new String(existingUrLedgerData, UTF_8), builder);
             } catch (TextFormat.ParseException e) {
                 // corrupted metadata in zookeeper
-                FutureUtils.completeExceptionally(finalFuture,
-                        new ReplicationException.UnavailableException(
-                                "Invalid underreplicated ledger data for ledger " + path, e));
+                FutureUtils.completeExceptionally(finalFuture, new ReplicationException.UnavailableException("Invalid underreplicated ledger data for ledger " + path, e));
                 return;
             }
             UnderreplicatedLedgerFormat existingUrLedgerFormat = builder.build();
@@ -395,7 +339,8 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
                     replicaAdded = true;
                 }
             }
-            if (!replicaAdded) { // no new missing replica is added
+            if (!replicaAdded) {
+                // no new missing replica is added
                 FutureUtils.complete(finalFuture, null);
                 return;
             }
@@ -403,14 +348,12 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
                 builder.setCtime(System.currentTimeMillis());
             }
             final byte[] newUrLedgerData = builder.build().toString().getBytes(UTF_8);
-
-            store.put(path, newUrLedgerData, Optional.of(optRes.get().getStat().getVersion()))
-                    .thenRun(() -> {
-                        FutureUtils.complete(finalFuture, null);
-                    }).exceptionally(ex -> {
-                        FutureUtils.completeExceptionally(finalFuture, ex);
-                        return null;
-                    });
+            store.put(path, newUrLedgerData, Optional.of(optRes.get().getStat().getVersion())).thenRun(() -> {
+                FutureUtils.complete(finalFuture, null);
+            }).exceptionally(ex -> {
+                FutureUtils.completeExceptionally(finalFuture, ex);
+                return null;
+            });
         }).exceptionally(ex -> {
             FutureUtils.completeExceptionally(finalFuture, ex);
             return null;
@@ -419,151 +362,28 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
 
     @Override
     public void acquireUnderreplicatedLedger(long ledgerId) throws ReplicationException {
-        try {
-            internalAcquireUnderreplicatedLedger(ledgerId);
-        } catch (ExecutionException | TimeoutException | InterruptedException e) {
-            throw new ReplicationException.UnavailableException("Failed to acuire under-replicated ledger", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void internalAcquireUnderreplicatedLedger(long ledgerId) throws ExecutionException,
-            InterruptedException, TimeoutException {
+    private void internalAcquireUnderreplicatedLedger(long ledgerId) throws ExecutionException, InterruptedException, TimeoutException {
         String lockPath = getUrLedgerLockPath(urLockPath, ledgerId);
-        store.put(lockPath, LOCK_DATA, Optional.of(-1L), EnumSet.of(CreateOption.Ephemeral))
-                .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
+        store.put(lockPath, LOCK_DATA, Optional.of(-1L), EnumSet.of(CreateOption.Ephemeral)).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
     }
 
     @Override
     public void markLedgerReplicated(long ledgerId) throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("markLedgerReplicated(ledgerId={})", ledgerId);
-        }
-        try {
-            Lock l = heldLocks.get(ledgerId);
-            if (l != null) {
-                store.delete(getUrLedgerPath(ledgerId), Optional.of(l.getLedgerNodeVersion()))
-                        .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-                if (store instanceof ZKMetadataStore
-                        || store instanceof DualMetadataStore) {
-                    try {
-                        // clean up the hierarchy
-                        String[] parts = getUrLedgerPath(ledgerId).split("/");
-                        for (int i = 1; i <= 4; i++) {
-                            String[] p = Arrays.copyOf(parts, parts.length - i);
-                            String path = Joiner.on("/").join(p);
-                            Optional<GetResult> getResult = store.get(path).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-                            if (getResult.isPresent()) {
-                                store.delete(path, Optional.of(getResult.get().getStat().getVersion()))
-                                        .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-                            }
-                        }
-                    } catch (ExecutionException ee) {
-                        // This can happen when cleaning up the hierarchy.
-                        // It's safe to ignore, it simply means another
-                        // ledger in the same hierarchy has been marked as
-                        // underreplicated.
-                        if (ee.getCause() instanceof MetadataStoreException && ee.getCause().getCause()
-                                instanceof KeeperException.NotEmptyException) {
-                            //do nothing.
-                        } else {
-                            log.warn("Error deleting underrepcalited ledger parent node", ee);
-                        }
-                    }
-                }
-            }
-        } catch (ExecutionException ee) {
-            if (ee.getCause() instanceof MetadataStoreException.NotFoundException) {
-                // this is ok
-            } else if (ee.getCause() instanceof MetadataStoreException.BadVersionException) {
-                // if this is the case, some has marked the ledger
-                // for rereplication again. Leave the underreplicated
-                // znode in place, so the ledger is checked.
-            } else {
-                log.error("Error deleting underreplicated ledger node", ee);
-                throw new ReplicationException.UnavailableException("Error contacting metadata store", ee);
-            }
-        } catch (TimeoutException ex) {
-            throw new ReplicationException.UnavailableException("Error contacting metadata store", ex);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting metadata store", ie);
-        } finally {
-            releaseUnderreplicatedLedger(ledgerId);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a list of all the underreplicated ledgers which have been
-     * marked for rereplication, filtered by the predicate on the replicas list.
-     *
-     * <p>Replicas list of an underreplicated ledger is the list of the bookies which are part of
-     * the ensemble of this ledger and are currently unavailable/down.
-     *
-     * @param predicate filter to use while listing under replicated ledgers. 'null' if filtering is not required.
-     * @return an iterator which returns underreplicated ledgers.
-     */
     @Override
     public Iterator<UnderreplicatedLedger> listLedgersToRereplicate(final Predicate<List<String>> predicate) {
-        final Queue<String> queue = new LinkedList<>();
-        queue.add(urLedgerPath);
-
-        return new Iterator<UnderreplicatedLedger>() {
-            final Queue<UnderreplicatedLedger> curBatch = new LinkedList<>();
-
-            @Override
-            public void remove() {
-                throw new UnsupportedOperationException();
-            }
-
-            @Override
-            public boolean hasNext() {
-                if (curBatch.size() > 0) {
-                    return true;
-                }
-
-                while (queue.size() > 0 && curBatch.size() == 0) {
-                    String parent = queue.remove();
-                    try {
-                        for (String c : store.getChildren(parent).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS)) {
-                            String child = parent + "/" + c;
-                            if (c.startsWith("urL")) {
-                                long ledgerId = getLedgerId(child);
-                                UnderreplicatedLedger underreplicatedLedger = getLedgerUnreplicationInfo(ledgerId);
-                                if (underreplicatedLedger != null) {
-                                    List<String> replicaList = underreplicatedLedger.getReplicaList();
-                                    if ((predicate == null) || predicate.test(replicaList)) {
-                                        curBatch.add(underreplicatedLedger);
-                                    }
-                                }
-                            } else {
-                                queue.add(child);
-                            }
-                        }
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                        return false;
-                    } catch (Exception e) {
-                        throw new RuntimeException("Error reading list", e);
-                    }
-                }
-                return curBatch.size() > 0;
-            }
-
-            @Override
-            public UnderreplicatedLedger next() {
-                assert curBatch.size() > 0;
-                return curBatch.remove();
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private long getLedgerToRereplicateFromHierarchy(String parent, long depth)
-            throws ExecutionException, InterruptedException, TimeoutException {
+    private long getLedgerToRereplicateFromHierarchy(String parent, long depth) throws ExecutionException, InterruptedException, TimeoutException {
         if (depth == 4) {
-            List<String> children = new ArrayList<>(store.getChildren(parent)
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS));
+            List<String> children = new ArrayList<>(store.getChildren(parent).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS));
             Collections.shuffle(children);
-
             while (!children.isEmpty()) {
                 String tryChild = children.get(0);
                 try {
@@ -572,9 +392,7 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
                         children.remove(tryChild);
                         continue;
                     }
-
-                    Optional<GetResult> optRes = store.get(parent + "/" + tryChild)
-                            .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
+                    Optional<GetResult> optRes = store.get(parent + "/" + tryChild).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
                     if (!optRes.isPresent()) {
                         if (log.isDebugEnabled()) {
                             log.debug("{}/{} doesn't exist", parent, tryChild);
@@ -582,7 +400,6 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
                         children.remove(tryChild);
                         continue;
                     }
-
                     long ledgerId = getLedgerId(tryChild);
                     internalAcquireUnderreplicatedLedger(ledgerId);
                     String lockPath = getUrLedgerLockPath(urLockPath, ledgerId);
@@ -602,10 +419,8 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
             }
             return -1;
         }
-
         List<String> children = new ArrayList<>(store.getChildren(parent).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS));
         Collections.shuffle(children);
-
         while (children.size() > 0) {
             String tryChild = children.get(0);
             String tryPath = parent + "/" + tryChild;
@@ -618,51 +433,17 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
         return -1;
     }
 
-
     @Override
     public long pollLedgerToRereplicate() throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("pollLedgerToRereplicate()");
-        }
-        try {
-            return getLedgerToRereplicateFromHierarchy(urLedgerPath, 0);
-        } catch (ExecutionException | TimeoutException ee) {
-            throw new ReplicationException.UnavailableException("Error contacting metadata store", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while connecting metadata store", ie);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLedgerToRereplicate() throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("getLedgerToRereplicate()");
-        }
-        while (true) {
-            try {
-                waitIfLedgerReplicationDisabled();
-
-                long ledger = getLedgerToRereplicateFromHierarchy(urLedgerPath, 0);
-                if (ledger != -1) {
-                    return ledger;
-                }
-
-                synchronized (this) {
-                    // nothing found, wait for a watcher to trigger
-                    this.wait(1000);
-                }
-            } catch (ExecutionException | TimeoutException ee) {
-                throw new ReplicationException.UnavailableException("Error contacting metadata store", ee);
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-                throw new ReplicationException.UnavailableException("Interrupted while connecting metadata store", ie);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void waitIfLedgerReplicationDisabled() throws ReplicationException.UnavailableException,
-            InterruptedException {
+    private void waitIfLedgerReplicationDisabled() throws ReplicationException.UnavailableException, InterruptedException {
         ReplicationEnableCb cb = new ReplicationEnableCb();
         if (!this.isLedgerReplicationEnabled()) {
             this.notifyLedgerReplicationEnabled(cb);
@@ -672,418 +453,96 @@ public class PulsarLedgerUnderreplicationManager implements LedgerUnderreplicati
 
     @Override
     public void releaseUnderreplicatedLedger(long ledgerId) throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("releaseLedger(ledgerId={})", ledgerId);
-        }
-        try {
-            Lock l = heldLocks.get(ledgerId);
-            if (l != null) {
-                store.delete(l.getLockPath(), Optional.empty())
-                            .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            }
-        } catch (ExecutionException ee) {
-            if (ee.getCause() instanceof MetadataStoreException.NotFoundException) {
-                // this is ok
-            } else {
-                log.error("Error deleting underreplicated ledger lock", ee);
-                throw new ReplicationException.UnavailableException("Error contacting metadata store", ee);
-            }
-        } catch (TimeoutException ex) {
-            throw new ReplicationException.UnavailableException("Error contacting metadata store", ex);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while connecting metadata store", ie);
-        }
-        heldLocks.remove(ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("close()");
-        }
-        notificationCallbackExecutor.shutdownNow();
-        try {
-            for (Map.Entry<Long, Lock> e : heldLocks.entrySet()) {
-                store.delete(e.getValue().getLockPath(), Optional.empty())
-                        .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            }
-        } catch (ExecutionException ee) {
-            if (ee.getCause() instanceof MetadataStoreException.NotFoundException) {
-                // this is ok
-            } else {
-                log.error("Error deleting underreplicated ledger lock", ee);
-                throw new ReplicationException.UnavailableException("Error contacting metadata store", ee);
-            }
-        } catch (TimeoutException ex) {
-            throw new ReplicationException.UnavailableException("Error contacting metadata store", ex);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while connecting metadata store", ie);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void disableLedgerReplication()
-            throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("disableLedegerReplication()");
-        }
-        try {
-            store.put(replicationDisablePath, "".getBytes(UTF_8), Optional.of(-1L))
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            log.info("Auto ledger re-replication is disabled!");
-        } catch (ExecutionException | TimeoutException ee) {
-            log.error("Exception while stopping auto ledger re-replication", ee);
-            throw new ReplicationException.UnavailableException(
-                    "Exception while stopping auto ledger re-replication", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException(
-                    "Interrupted while stopping auto ledger re-replication", ie);
-        }
+    public void disableLedgerReplication() throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void enableLedgerReplication()
-            throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("enableLedegerReplication()");
-        }
-        try {
-            store.delete(replicationDisablePath, Optional.empty())
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            log.info("Resuming automatic ledger re-replication");
-        } catch (ExecutionException | TimeoutException ee) {
-            log.error("Exception while resuming ledger replication", ee);
-            throw new ReplicationException.UnavailableException(
-                    "Exception while resuming auto ledger re-replication", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException(
-                    "Interrupted while resuming auto ledger re-replication", ie);
-        }
+    public void enableLedgerReplication() throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean isLedgerReplicationEnabled()
-            throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("isLedgerReplicationEnabled()");
-        }
-        try {
-            return !store.exists(replicationDisablePath)
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-        } catch (ExecutionException | TimeoutException ee) {
-            log.error("Error while checking the state of "
-                    + "ledger re-replication", ee);
-            throw new ReplicationException.UnavailableException(
-                    "Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException(
-                    "Interrupted while contacting zookeeper", ie);
-        }
+    public boolean isLedgerReplicationEnabled() throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void notifyLedgerReplicationEnabled(final BookkeeperInternalCallbacks.GenericCallback<Void> cb)
-            throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("notifyLedgerReplicationEnabled()");
-        }
-        synchronized (replicationEnabledCallbacks) {
-            replicationEnabledCallbacks.add(cb);
-        }
-        try {
-            if (!store.exists(replicationDisablePath)
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS)) {
-                log.info("LedgerReplication is enabled externally through metadata store, "
-                        + "since DISABLE_NODE node is deleted");
-                cb.operationComplete(0, null);
-                return;
-            }
-        } catch (ExecutionException | TimeoutException ee) {
-            log.error("Error while checking the state of "
-                    + "ledger re-replication", ee);
-            throw new ReplicationException.UnavailableException(
-                    "Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException(
-                    "Interrupted while contacting zookeeper", ie);
-        }
+    public void notifyLedgerReplicationEnabled(final BookkeeperInternalCallbacks.GenericCallback<Void> cb) throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check whether the ledger is being replicated by any bookie.
-     */
     @Override
     public boolean isLedgerBeingReplicated(long ledgerId) throws ReplicationException {
-        try {
-            return store.exists(getUrLedgerLockPath(urLockPath, ledgerId)).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-        } catch (Exception e) {
-            throw new ReplicationException.UnavailableException("Failed to check if ledger is beinge replicated", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean initializeLostBookieRecoveryDelay(int lostBookieRecoveryDelay) throws
-            ReplicationException.UnavailableException {
-        log.debug("initializeLostBookieRecoveryDelay()");
-        try {
-            store.put(lostBookieRecoveryDelayPath, Integer.toString(lostBookieRecoveryDelay).getBytes(UTF_8),
-                    Optional.of(-1L)).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-        } catch (ExecutionException ee) {
-            if (ee.getCause() instanceof MetadataStoreException.BadVersionException) {
-                log.info("lostBookieRecoveryDelay node is already present, so using "
-                        + "existing lostBookieRecoveryDelay node value");
-                return false;
-            } else {
-                log.error("Error while initializing LostBookieRecoveryDelay", ee);
-                throw new ReplicationException.UnavailableException("Error contacting zookeeper", ee);
-            }
-        } catch (TimeoutException ex) {
-            log.error("Error while initializing LostBookieRecoveryDelay", ex);
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ex);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        }
-        return true;
+    public boolean initializeLostBookieRecoveryDelay(int lostBookieRecoveryDelay) throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setLostBookieRecoveryDelay(int lostBookieRecoveryDelay) throws
-            ReplicationException.UnavailableException {
-        log.debug("setLostBookieRecoveryDelay()");
-        try {
-            store.put(lostBookieRecoveryDelayPath, Integer.toString(lostBookieRecoveryDelay).getBytes(UTF_8),
-                    Optional.empty()).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-
-        } catch (ExecutionException | TimeoutException ee) {
-            log.error("Error while setting LostBookieRecoveryDelay ", ee);
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        }
+    public void setLostBookieRecoveryDelay(int lostBookieRecoveryDelay) throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getLostBookieRecoveryDelay() throws ReplicationException.UnavailableException {
-        log.debug("getLostBookieRecoveryDelay()");
-        try {
-            byte[] data = store.get(lostBookieRecoveryDelayPath).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS)
-                    .get().getValue();
-            return Integer.parseInt(new String(data, UTF_8));
-        } catch (ExecutionException | TimeoutException ee) {
-            log.error("Error while getting LostBookieRecoveryDelay ", ee);
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void notifyLostBookieRecoveryDelayChanged(BookkeeperInternalCallbacks.GenericCallback<Void> cb) throws
-            ReplicationException.UnavailableException {
-        log.debug("notifyLostBookieRecoveryDelayChanged()");
-        synchronized (lostBookieRecoveryDelayCallbacks) {
-            lostBookieRecoveryDelayCallbacks.add(cb);
-        }
-        try {
-            if (!store.exists(lostBookieRecoveryDelayPath).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS)) {
-                cb.operationComplete(0, null);
-                return;
-            }
-
-        } catch (ExecutionException | TimeoutException ee) {
-            log.error("Error while checking the state of lostBookieRecoveryDelay", ee);
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        }
+    public void notifyLostBookieRecoveryDelayChanged(BookkeeperInternalCallbacks.GenericCallback<Void> cb) throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String getReplicationWorkerIdRereplicatingLedger(long ledgerId)
-            throws ReplicationException.UnavailableException {
-
-        try {
-            Optional<GetResult> optRes = store.get(getUrLedgerLockPath(urLockPath, ledgerId))
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            if (!optRes.isPresent()) {
-                // this is ok.
-                return null;
-            }
-
-            byte[] lockData = optRes.get().getValue();
-            LockDataFormat.Builder lockDataBuilder = LockDataFormat.newBuilder();
-            TextFormat.merge(new String(lockData, UTF_8), lockDataBuilder);
-            LockDataFormat lock = lockDataBuilder.build();
-            return lock.getBookieId();
-        } catch (ExecutionException | TimeoutException e) {
-            log.error("Error while getting ReplicationWorkerId rereplicating Ledger", e);
-            throw new ReplicationException.UnavailableException(
-                    "Error while getting ReplicationWorkerId rereplicating Ledger", e);
-        } catch (InterruptedException e) {
-            log.error("Got interrupted while getting ReplicationWorkerId rereplicating Ledger", e);
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", e);
-        } catch (TextFormat.ParseException e) {
-            log.error("Error while parsing ZK data of lock", e);
-            throw new ReplicationException.UnavailableException("Error while parsing ZK data of lock", e);
-        }
+    public String getReplicationWorkerIdRereplicatingLedger(long ledgerId) throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setCheckAllLedgersCTime(long checkAllLedgersCTime) throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("setCheckAllLedgersCTime");
-        }
-        try {
-            CheckAllLedgersFormat.Builder builder = CheckAllLedgersFormat.newBuilder();
-            builder.setCheckAllLedgersCTime(checkAllLedgersCTime);
-            byte[] checkAllLedgersFormatByteArray = builder.build().toByteArray();
-
-            store.put(checkAllLedgersCtimePath, checkAllLedgersFormatByteArray, Optional.empty())
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-        } catch (ExecutionException | TimeoutException ee) {
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCheckAllLedgersCTime() throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("setCheckAllLedgersCTime");
-        }
-        try {
-            Optional<GetResult> optRes = store.get(checkAllLedgersCtimePath).get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            if (!optRes.isPresent()) {
-                log.warn("checkAllLedgersCtimeZnode is not yet available");
-                return -1;
-            }
-            byte[] data = optRes.get().getValue();
-            CheckAllLedgersFormat checkAllLedgersFormat = CheckAllLedgersFormat.parseFrom(data);
-            return checkAllLedgersFormat.hasCheckAllLedgersCTime() ? checkAllLedgersFormat.getCheckAllLedgersCTime()
-                    : -1;
-        } catch (ExecutionException | TimeoutException ee) {
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        } catch (InvalidProtocolBufferException ipbe) {
-            throw new ReplicationException.UnavailableException("Error while parsing ZK protobuf binary data", ipbe);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setPlacementPolicyCheckCTime(long placementPolicyCheckCTime) throws
-            ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("setPlacementPolicyCheckCTime");
-        }
-        try {
-            PlacementPolicyCheckFormat.Builder builder = PlacementPolicyCheckFormat.newBuilder();
-            builder.setPlacementPolicyCheckCTime(placementPolicyCheckCTime);
-            byte[] placementPolicyCheckFormatByteArray = builder.build().toByteArray();
-            store.put(placementPolicyCheckCtimePath, placementPolicyCheckFormatByteArray, Optional.empty())
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-        } catch (ExecutionException | TimeoutException ke) {
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ke);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        }
+    public void setPlacementPolicyCheckCTime(long placementPolicyCheckCTime) throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getPlacementPolicyCheckCTime() throws ReplicationException.UnavailableException {
-        if (log.isDebugEnabled()) {
-            log.debug("getPlacementPolicyCheckCTime");
-        }
-        try {
-            Optional<GetResult> optRes = store.get(placementPolicyCheckCtimePath)
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            if (!optRes.isPresent()) {
-                log.warn("placementPolicyCheckCtimeZnode is not yet available");
-                return -1;
-            }
-            byte[] data = optRes.get().getValue();
-            PlacementPolicyCheckFormat placementPolicyCheckFormat = PlacementPolicyCheckFormat.parseFrom(data);
-            return placementPolicyCheckFormat.hasPlacementPolicyCheckCTime()
-                    ? placementPolicyCheckFormat.getPlacementPolicyCheckCTime() : -1;
-        } catch (ExecutionException | TimeoutException ee) {
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        } catch (InvalidProtocolBufferException ipbe) {
-            throw new ReplicationException.UnavailableException("Error while parsing ZK protobuf binary data", ipbe);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setReplicasCheckCTime(long replicasCheckCTime) throws ReplicationException.UnavailableException {
-        try {
-            ReplicasCheckFormat.Builder builder = ReplicasCheckFormat.newBuilder();
-            builder.setReplicasCheckCTime(replicasCheckCTime);
-            byte[] replicasCheckFormatByteArray = builder.build().toByteArray();
-            store.put(replicasCheckCtimePath, replicasCheckFormatByteArray, Optional.empty())
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            if (log.isDebugEnabled()) {
-                log.debug("setReplicasCheckCTime completed successfully");
-            }
-        } catch (ExecutionException | TimeoutException ke) {
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ke);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getReplicasCheckCTime() throws ReplicationException.UnavailableException {
-        try {
-            Optional<GetResult> optRes = store.get(replicasCheckCtimePath)
-                    .get(BLOCKING_CALL_TIMEOUT, MILLISECONDS);
-            if (!optRes.isPresent()) {
-                log.warn("placementPolicyCheckCtimeZnode is not yet available");
-                return -1;
-            }
-            byte[] data = optRes.get().getValue();
-            ReplicasCheckFormat replicasCheckFormat = ReplicasCheckFormat.parseFrom(data);
-            if (log.isDebugEnabled()) {
-                log.debug("getReplicasCheckCTime completed successfully");
-            }
-            return replicasCheckFormat.hasReplicasCheckCTime() ? replicasCheckFormat.getReplicasCheckCTime() : -1;
-        } catch (ExecutionException | TimeoutException ee) {
-            throw new ReplicationException.UnavailableException("Error contacting zookeeper", ee);
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new ReplicationException.UnavailableException("Interrupted while contacting zookeeper", ie);
-        } catch (InvalidProtocolBufferException ipbe) {
-            throw new ReplicationException.UnavailableException("Error while parsing ZK protobuf binary data", ipbe);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void notifyUnderReplicationLedgerChanged(BookkeeperInternalCallbacks.GenericCallback<Void> cb)
-            throws ReplicationException.UnavailableException {
-        //The store listener callback executor is metadata-store executor,
-        //in cb.operationComplete(0, null), it will get all underreplication ledgers from metadata-store, it's sync
-        //operation. So it's a deadlock.
-//        store.registerListener(e -> {
-//            if (e.getType() == NotificationType.Deleted && ID_EXTRACTION_PATTERN.matcher(e.getPath()).find()) {
-//                cb.operationComplete(0, null);
-//            }
-//        });
+    public void notifyUnderReplicationLedgerChanged(BookkeeperInternalCallbacks.GenericCallback<Void> cb) throws ReplicationException.UnavailableException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

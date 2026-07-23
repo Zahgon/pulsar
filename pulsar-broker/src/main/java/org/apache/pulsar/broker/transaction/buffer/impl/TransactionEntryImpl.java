@@ -31,19 +31,20 @@ import org.apache.pulsar.client.api.transaction.TxnID;
 public class TransactionEntryImpl implements TransactionEntry {
 
     private final TxnID txnId;
+
     private final long sequenceId;
+
     private final long committedAtLedgerId;
+
     private final long committedAtEntryId;
+
     private final Entry entry;
+
     private final int numMessageInTxn;
+
     private int startBatchIndex;
 
-    public TransactionEntryImpl(TxnID txnId,
-                                long sequenceId,
-                                Entry entry,
-                                long committedAtLedgerId,
-                                long committedAtEntryId,
-                                int numMessageInTxn) {
+    public TransactionEntryImpl(TxnID txnId, long sequenceId, Entry entry, long committedAtLedgerId, long committedAtEntryId, int numMessageInTxn) {
         this.txnId = txnId;
         this.sequenceId = sequenceId;
         this.entry = entry;
@@ -54,92 +55,89 @@ public class TransactionEntryImpl implements TransactionEntry {
 
     @Override
     public TxnID txnId() {
-        return txnId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long sequenceId() {
-        return sequenceId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numMessageInTxn() {
-        return numMessageInTxn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long committedAtLedgerId() {
-        return committedAtLedgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long committedAtEntryId() {
-        return committedAtEntryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Entry getEntry() {
-        return entry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setStartBatchIndex(int startBatchIndex) {
-        this.startBatchIndex = startBatchIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getStartBatchIndex() {
-        return startBatchIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (null != entry) {
-            entry.getDataBuffer().release();
-            entry.release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getData() {
-        return entry.getData();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getDataAndRelease() {
-        return entry.getDataAndRelease();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getLength() {
-        return entry.getLength();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf getDataBuffer() {
-        return entry.getDataBuffer();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getPosition() {
-        return entry.getPosition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLedgerId() {
-        return committedAtLedgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEntryId() {
-        return committedAtEntryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean release() {
-        return this.entry.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EntryReadCountHandler getReadCountHandler() {
-        return entry.getReadCountHandler();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

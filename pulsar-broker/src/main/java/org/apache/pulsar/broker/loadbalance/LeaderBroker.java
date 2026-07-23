@@ -30,16 +30,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class LeaderBroker {
+
     private String brokerId;
+
     private String serviceUrl;
 
     public String getBrokerId() {
-        if (brokerId != null) {
-            return brokerId;
-        } else {
-            // for backward compatibility at runtime with older versions of Pulsar
-            return parseHostAndPort(serviceUrl);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String parseHostAndPort(String serviceUrl) {

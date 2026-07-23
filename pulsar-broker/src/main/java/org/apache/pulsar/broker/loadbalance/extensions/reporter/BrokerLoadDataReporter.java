@@ -66,9 +66,7 @@ public class BrokerLoadDataReporter implements LoadDataReporter<BrokerLoadData>,
 
     private long tombstoneDelayInMillis;
 
-    public BrokerLoadDataReporter(PulsarService pulsar,
-                                  String brokerId,
-                                  LoadDataStore<BrokerLoadData> brokerLoadDataStore) {
+    public BrokerLoadDataReporter(PulsarService pulsar, String brokerId, LoadDataStore<BrokerLoadData> brokerLoadDataStore) {
         this.brokerLoadDataStore = brokerLoadDataStore;
         this.brokerId = brokerId;
         this.pulsar = pulsar;
@@ -81,85 +79,35 @@ public class BrokerLoadDataReporter implements LoadDataReporter<BrokerLoadData>,
         this.localData = new BrokerLoadData();
         this.lastData = new BrokerLoadData();
         this.tombstoneDelayInMillis = TOMBSTONE_DELAY_IN_MILLIS;
-
     }
 
     @Override
     public BrokerLoadData generateLoadData() {
-        final SystemResourceUsage systemResourceUsage = LoadManagerShared.getSystemResourceUsage(brokerHostUsage);
-        final var pulsarStats = pulsar.getBrokerService().getPulsarStats();
-        synchronized (pulsarStats) {
-            var brokerStats = pulsarStats.getBrokerStats();
-            localData.update(systemResourceUsage,
-                    brokerStats.msgThroughputIn,
-                    brokerStats.msgThroughputOut,
-                    brokerStats.msgRateIn,
-                    brokerStats.msgRateOut,
-                    brokerStats.bundleCount,
-                    brokerStats.topics,
-                    pulsar.getConfiguration());
-        }
-        return this.localData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> reportAsync(boolean force) {
-        BrokerLoadData newLoadData = this.generateLoadData();
-        boolean debug = ExtensibleLoadManagerImpl.debug(conf, log);
-        if (force || needBrokerDataUpdate()) {
-            if (debug) {
-                log.info("publishing load report:{}", localData.toString(conf));
-            }
-            CompletableFuture<Void> future =
-                    this.brokerLoadDataStore.pushAsync(this.brokerId, newLoadData);
-            future.whenComplete((__, ex) -> {
-                if (ex == null) {
-                    localData.setReportedAt(System.currentTimeMillis());
-                    lastData.update(localData);
-                } else {
-                    log.error("Failed to report the broker load data.", ex);
-                }
-            });
-            return future;
-        } else {
-            if (debug) {
-                log.info("skipping load report:{}", localData.toString(conf));
-            }
-        }
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean needBrokerDataUpdate() {
         int loadBalancerReportUpdateMaxIntervalMinutes = conf.getLoadBalancerReportUpdateMaxIntervalMinutes();
         int loadBalancerReportUpdateThresholdPercentage = conf.getLoadBalancerReportUpdateThresholdPercentage();
-        final long updateMaxIntervalMillis = TimeUnit.MINUTES
-                .toMillis(loadBalancerReportUpdateMaxIntervalMinutes);
+        final long updateMaxIntervalMillis = TimeUnit.MINUTES.toMillis(loadBalancerReportUpdateMaxIntervalMinutes);
         long timeSinceLastReportWrittenToStore = System.currentTimeMillis() - localData.getReportedAt();
         boolean debug = ExtensibleLoadManagerImpl.debug(conf, log);
         if (timeSinceLastReportWrittenToStore > updateMaxIntervalMillis) {
             if (debug) {
-                log.info("Writing local data to metadata store because time since last"
-                                + " update exceeded threshold of {} minutes",
-                        loadBalancerReportUpdateMaxIntervalMinutes);
+                log.info("Writing local data to metadata store because time since last" + " update exceeded threshold of {} minutes", loadBalancerReportUpdateMaxIntervalMinutes);
             }
             // Always update after surpassing the maximum interval.
             return true;
         }
-        final double maxChange = Math
-                .max(100.0 * (Math.abs(lastData.getMaxResourceUsage() - localData.getMaxResourceUsage())),
-                        Math.max(percentChange(lastData.getMsgRateIn() + lastData.getMsgRateOut(),
-                                        localData.getMsgRateIn() + localData.getMsgRateOut()),
-                            Math.max(
-                                percentChange(lastData.getMsgThroughputIn() + lastData.getMsgThroughputOut(),
-                                        localData.getMsgThroughputIn() + localData.getMsgThroughputOut()),
-                                percentChange(lastData.getBundleCount(), localData.getBundleCount()))));
+        final double maxChange = Math.max(100.0 * (Math.abs(lastData.getMaxResourceUsage() - localData.getMaxResourceUsage())), Math.max(percentChange(lastData.getMsgRateIn() + lastData.getMsgRateOut(), localData.getMsgRateIn() + localData.getMsgRateOut()), Math.max(percentChange(lastData.getMsgThroughputIn() + lastData.getMsgThroughputOut(), localData.getMsgThroughputIn() + localData.getMsgThroughputOut()), percentChange(lastData.getBundleCount(), localData.getBundleCount()))));
         if (maxChange > loadBalancerReportUpdateThresholdPercentage) {
             if (debug) {
-                log.info(String.format("Writing local data to metadata store "
-                                + "because maximum change %.2f%% exceeded threshold %d%%. "
-                                + "Time since last report written is %.2f%% seconds", maxChange,
-                        loadBalancerReportUpdateThresholdPercentage,
-                        timeSinceLastReportWrittenToStore / 1000.0));
+                log.info(String.format("Writing local data to metadata store " + "because maximum change %.2f%% exceeded threshold %d%%. " + "Time since last report written is %.2f%% seconds", maxChange, loadBalancerReportUpdateThresholdPercentage, timeSinceLastReportWrittenToStore / 1000.0));
             }
             return true;
         }
@@ -167,59 +115,16 @@ public class BrokerLoadDataReporter implements LoadDataReporter<BrokerLoadData>,
     }
 
     protected double percentChange(final double oldValue, final double newValue) {
-        if (oldValue == 0) {
-            if (newValue == 0) {
-                // Avoid NaN
-                return 0;
-            }
-            return Double.POSITIVE_INFINITY;
-        }
-        return 100 * Math.abs((oldValue - newValue) / oldValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     protected void tombstone() {
-        var now = System.currentTimeMillis();
-        if (now - lastTombstonedAt < tombstoneDelayInMillis) {
-            return;
-        }
-        var lastSuccessfulTombstonedAt = lastTombstonedAt;
-        lastTombstonedAt = now; // dedup first
-        brokerLoadDataStore.removeAsync(brokerId)
-                .whenComplete((__, e) -> {
-                            if (e != null) {
-                                log.error("Failed to clean broker load data.", e);
-                                lastTombstonedAt = lastSuccessfulTombstonedAt;
-                            } else {
-                                boolean debug = ExtensibleLoadManagerImpl.debug(conf, log);
-                                if (debug) {
-                                    log.info("Cleaned broker load data.");
-                                }
-                            }
-                        }
-                );
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handleEvent(String serviceUnit, ServiceUnitStateData data, Throwable t) {
-        if (t != null) {
-            return;
-        }
-        ServiceUnitState state = ServiceUnitStateData.state(data);
-        switch (state) {
-            case Releasing, Splitting -> {
-                if (StringUtils.equals(data.sourceBroker(), brokerId)) {
-                    localData.clear();
-                    tombstone();
-                }
-            }
-            case Owned -> {
-                if (StringUtils.equals(data.dstBroker(), brokerId)) {
-                    localData.clear();
-                    tombstone();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

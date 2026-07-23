@@ -32,24 +32,13 @@ public class EnvironmentBasedSecretsProvider implements SecretsProvider {
      */
     private static final Pattern interpolationPattern = Pattern.compile("\\$\\{(.+?)}");
 
-    /**
-     * Fetches a secret.
-     *
-     * @return The actual secret
-     */
     @Override
     public String provideSecret(String secretName, Object pathToSecret) {
-        return System.getenv(secretName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String interpolateSecretForValue(String value) {
-        Matcher m = interpolationPattern.matcher(value);
-        if (m.matches()) {
-            String secretName = m.group(1);
-            // If the secret doesn't exist, we return null and don't override the current value.
-            return provideSecret(secretName, null);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

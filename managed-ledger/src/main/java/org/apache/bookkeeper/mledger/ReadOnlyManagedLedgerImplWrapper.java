@@ -30,34 +30,31 @@ public class ReadOnlyManagedLedgerImplWrapper implements ReadOnlyManagedLedger {
 
     private final ReadOnlyManagedLedgerImpl readOnlyManagedLedger;
 
-    public ReadOnlyManagedLedgerImplWrapper(ManagedLedgerFactoryImpl factory, BookKeeper bookKeeper, MetaStore store,
-                                            ManagedLedgerConfig config, OrderedScheduler scheduledExecutor,
-                                            String name) {
-        this.readOnlyManagedLedger =
-                new ReadOnlyManagedLedgerImpl(factory, bookKeeper, store, config, scheduledExecutor, name);
+    public ReadOnlyManagedLedgerImplWrapper(ManagedLedgerFactoryImpl factory, BookKeeper bookKeeper, MetaStore store, ManagedLedgerConfig config, OrderedScheduler scheduledExecutor, String name) {
+        this.readOnlyManagedLedger = new ReadOnlyManagedLedgerImpl(factory, bookKeeper, store, config, scheduledExecutor, name);
     }
 
     public CompletableFuture<Void> initialize() {
-        return readOnlyManagedLedger.initialize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void asyncReadEntry(Position position, AsyncCallbacks.ReadEntryCallback callback, Object ctx) {
-        readOnlyManagedLedger.asyncReadEntry(position, callback, ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfEntries() {
-        return readOnlyManagedLedger.getNumberOfEntries();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ReadOnlyCursor createReadOnlyCursor(Position position) {
-        return readOnlyManagedLedger.createReadOnlyCursor(position);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<String, String> getProperties() {
-        return readOnlyManagedLedger.getProperties();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

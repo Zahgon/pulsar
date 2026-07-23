@@ -43,35 +43,12 @@ public class NamespaceIsolationPolicies {
         policies = policiesMap;
     }
 
-    /**
-     * Access method to get the namespace isolation policy by the policy name.
-     *
-     * @param policyName
-     * @return
-     */
     public NamespaceIsolationPolicy getPolicyByName(String policyName) {
-        if (policies.get(policyName) == null) {
-            return null;
-        }
-        return new NamespaceIsolationPolicyImpl(policies.get(policyName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the namespace isolation policy for the specified namespace.
-     *
-     * <p>There should only be one namespace isolation policy defined for the specific namespace. If multiple policies
-     * match, the first one will be returned.
-     *
-     * @param namespace
-     * @return
-     */
     public NamespaceIsolationPolicy getPolicyByNamespace(NamespaceName namespace) {
-        for (NamespaceIsolationData nsPolicyData : policies.values()) {
-            if (this.namespaceMatches(namespace, nsPolicyData)) {
-                return new NamespaceIsolationPolicyImpl(nsPolicyData);
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean namespaceMatches(NamespaceName namespace, NamespaceIsolationData nsPolicyData) {
@@ -83,50 +60,20 @@ public class NamespaceIsolationPolicies {
         return false;
     }
 
-    /**
-     * Set the policy data for a single policy.
-     *
-     * @param policyName
-     * @param policyData
-     */
     public void setPolicy(String policyName, NamespaceIsolationData policyData) {
-        policyData.validate();
-        policies.put(policyName, (NamespaceIsolationDataImpl) policyData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Delete a policy.
-     *
-     * @param policyName
-     */
     public void deletePolicy(String policyName) {
-        policies.remove(policyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the full policy map.
-     *
-     * @return All policy data in a map
-     */
     public Map<String, NamespaceIsolationDataImpl> getPolicies() {
-        return this.policies;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check to see whether a broker is in the shared broker pool or not.
-     *
-     * @param host
-     * @return
-     */
     public boolean isSharedBroker(String host) {
-        for (NamespaceIsolationData policyData : this.policies.values()) {
-            NamespaceIsolationPolicyImpl policy = new NamespaceIsolationPolicyImpl(policyData);
-            if (policy.isPrimaryBroker(host)) {
-                // not free for sharing, this is some properties' primary broker
-                return false;
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -145,30 +92,16 @@ public class NamespaceIsolationPolicies {
             } else if (nsPolicy.isSecondaryBroker(brokerAddress)) {
                 return BrokerAssignment.secondary;
             }
-            throw new IllegalArgumentException("The broker " + brokerAddress
-                    + " is not among the assigned broker pools for the controlled namespace.");
+            throw new IllegalArgumentException("The broker " + brokerAddress + " is not among the assigned broker pools for the controlled namespace.");
         }
         // Only uncontrolled namespace will be assigned to the shared pool
         if (!this.isSharedBroker(brokerAddress)) {
-            throw new IllegalArgumentException("The broker " + brokerAddress
-                    + " is not among the shared broker pools for the uncontrolled namespace.");
+            throw new IllegalArgumentException("The broker " + brokerAddress + " is not among the shared broker pools for the uncontrolled namespace.");
         }
         return BrokerAssignment.shared;
     }
 
-    public void assignBroker(NamespaceName nsname, BrokerStatus brkStatus, SortedSet<BrokerStatus> primaryCandidates,
-            SortedSet<BrokerStatus> secondaryCandidates, SortedSet<BrokerStatus> sharedCandidates) {
-        NamespaceIsolationPolicy nsPolicy = this.getPolicyByNamespace(nsname);
-        BrokerAssignment brokerAssignment = this.getBrokerAssignment(nsPolicy, brkStatus.getBrokerAddress());
-        if (brokerAssignment == BrokerAssignment.primary) {
-            // Only add to candidates if allowed by policy
-            if (nsPolicy != null && nsPolicy.isPrimaryBrokerAvailable(brkStatus)) {
-                primaryCandidates.add(brkStatus);
-            }
-        } else if (brokerAssignment == BrokerAssignment.secondary) {
-            secondaryCandidates.add(brkStatus);
-        } else if (brokerAssignment == BrokerAssignment.shared) {
-            sharedCandidates.add(brkStatus);
-        }
+    public void assignBroker(NamespaceName nsname, BrokerStatus brkStatus, SortedSet<BrokerStatus> primaryCandidates, SortedSet<BrokerStatus> secondaryCandidates, SortedSet<BrokerStatus> sharedCandidates) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

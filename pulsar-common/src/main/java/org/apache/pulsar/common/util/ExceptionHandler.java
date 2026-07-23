@@ -31,18 +31,7 @@ public class ExceptionHandler {
     private ExceptionHandler() {
     }
 
-    /**
-     * If the throwable is InterruptedException, reset the thread interrupted flag.
-     * We can use it in catching block when we need catch the InterruptedException
-     * and reset the thread interrupted flag no matter whether the throwable being caught is InterruptedException.
-     *
-     * @param throwable the throwable being caught
-     */
     public static void handleInterruptedException(Throwable throwable) {
-        if (throwable instanceof InterruptedException) {
-            Thread.currentThread().interrupt();
-        } else if (throwable instanceof ExecutionException) {
-            handleInterruptedException(throwable.getCause());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

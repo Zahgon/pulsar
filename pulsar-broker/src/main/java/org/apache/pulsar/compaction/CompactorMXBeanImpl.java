@@ -28,40 +28,40 @@ public class CompactorMXBeanImpl implements CompactorMXBean {
     private final ConcurrentHashMap<String, CompactionRecord> compactionRecordOps = new ConcurrentHashMap<>();
 
     public void addCompactionRemovedEvent(String topic) {
-        compactionRecordOps.computeIfAbsent(topic, k -> new CompactionRecord()).addCompactionRemovedEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionStartOp(String topic) {
-        compactionRecordOps.computeIfAbsent(topic, k -> new CompactionRecord()).addCompactionStartOp();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionEndOp(String topic, boolean succeed) {
-        compactionRecordOps.computeIfAbsent(topic, k -> new CompactionRecord()).addCompactionEndOp(succeed);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeTopic(String topic) {
-        compactionRecordOps.remove(topic);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<CompactionRecord> getCompactionRecordForTopic(String topic) {
-        return Optional.ofNullable(compactionRecordOps.get(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<String> getTopics() {
-        return compactionRecordOps.keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionReadOp(String topic, long readableBytes) {
-        compactionRecordOps.computeIfAbsent(topic, k -> new CompactionRecord()).addCompactionReadOp(readableBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionWriteOp(String topic, long writeableBytes) {
-        compactionRecordOps.computeIfAbsent(topic, k -> new CompactionRecord()).addCompactionWriteOp(writeableBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionLatencyOp(String topic, long latency, TimeUnit unit) {
-        compactionRecordOps.computeIfAbsent(topic, k -> new CompactionRecord()).addCompactionLatencyOp(latency, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

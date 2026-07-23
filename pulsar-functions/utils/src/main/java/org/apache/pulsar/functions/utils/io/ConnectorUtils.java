@@ -55,203 +55,48 @@ import org.apache.pulsar.io.core.annotations.FieldDoc;
 @Slf4j
 public class ConnectorUtils {
 
-    /**
-     * Computes MD5 digest of a file as lower-case hex (for connector archive identity on reload).
-     */
     public static String computeArchiveMd5Hex(Path path) throws IOException {
-        return calculateMd5Hex(path.toAbsolutePath().normalize().toFile());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String calculateMd5Hex(File file) throws IOException {
         return HexFormat.of().formatHex(FileUtils.calculateMd5sum(file));
     }
 
-    /**
-     * Extract the Pulsar IO Source class from a connector archive.
-     */
     public static String getIOSourceClass(NarClassLoader narClassLoader) throws IOException {
-        ConnectorDefinition conf = getConnectorDefinition(narClassLoader);
-        if (StringUtils.isEmpty(conf.getSourceClass())) {
-            throw new IOException(
-                    String.format("The '%s' connector does not provide a source implementation", conf.getName()));
-        }
-
-        try {
-            // Try to load source class and check it implements Source interface
-            Class sourceClass = narClassLoader.loadClass(conf.getSourceClass());
-            if (!(Source.class.isAssignableFrom(sourceClass) || BatchSource.class.isAssignableFrom(sourceClass))) {
-                throw new IOException(String.format("Class %s does not implement interface %s or %s",
-                        conf.getSourceClass(), Source.class.getName(), BatchSource.class.getName()));
-            }
-        } catch (Throwable t) {
-            Exceptions.rethrowIOException(t);
-        }
-
-        return conf.getSourceClass();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Extract the Pulsar IO Sink class from a connector archive.
-     */
     public static String getIOSinkClass(NarClassLoader narClassLoader) throws IOException {
-        ConnectorDefinition conf = getConnectorDefinition(narClassLoader);
-        if (StringUtils.isEmpty(conf.getSinkClass())) {
-            throw new IOException(
-                    String.format("The '%s' connector does not provide a sink implementation", conf.getName()));
-        }
-
-        try {
-            // Try to load sink class and check it implements Sink interface
-            Class sinkClass = narClassLoader.loadClass(conf.getSinkClass());
-            if (!(Sink.class.isAssignableFrom(sinkClass))) {
-                throw new IOException(
-                        "Class " + conf.getSinkClass() + " does not implement interface " + Sink.class.getName());
-            }
-        } catch (Throwable t) {
-            Exceptions.rethrowIOException(t);
-        }
-
-        return conf.getSinkClass();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ConnectorDefinition getConnectorDefinition(File narFile) throws IOException {
-        return FunctionUtils.getPulsarIOServiceConfig(narFile, ConnectorDefinition.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ConnectorDefinition getConnectorDefinition(NarClassLoader narClassLoader) throws IOException {
-        return FunctionUtils.getPulsarIOServiceConfig(narClassLoader, ConnectorDefinition.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static List<ConfigFieldDefinition> getConnectorConfigDefinition(
-            ValidatableFunctionPackage connectorFunctionPackage,
-            String configClassName) {
-        List<ConfigFieldDefinition> retval = new LinkedList<>();
-        TypeDefinition configClass = connectorFunctionPackage.resolveType(configClassName);
-
-        for (FieldDescription field : getAllFields(configClass)) {
-            if (field.isStatic()) {
-                // We don't want static fields
-                continue;
-            }
-            ConfigFieldDefinition configFieldDefinition = new ConfigFieldDefinition();
-            configFieldDefinition.setFieldName(field.getName());
-            configFieldDefinition.setTypeName(field.getType().getActualName());
-            Map<String, String> attributes = new HashMap<>();
-            for (AnnotationDescription annotation : field.getDeclaredAnnotations()) {
-                if (annotation.getAnnotationType().represents(FieldDoc.class)) {
-                    for (MethodDescription.InDefinedShape method : annotation.getAnnotationType()
-                            .getDeclaredMethods()) {
-                        AnnotationValue<?, ?> value = annotation.getValue(method.getName());
-                        attributes.put(method.getName(),
-                                value == null || value.resolve() == null ? "" : value.resolve().toString());
-                    }
-                }
-            }
-            configFieldDefinition.setAttributes(attributes);
-            retval.add(configFieldDefinition);
-        }
-
-        return retval;
+    public static List<ConfigFieldDefinition> getConnectorConfigDefinition(ValidatableFunctionPackage connectorFunctionPackage, String configClassName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static List<FieldDescription> getAllFields(TypeDefinition type) {
         List<FieldDescription> fields = new LinkedList<>();
         fields.addAll(type.getDeclaredFields());
-
         if (type.getSuperClass() != null) {
             fields.addAll(getAllFields(type.getSuperClass()));
         }
-
         return fields;
     }
 
-    public static Map<String, Connector> searchForConnectors(String connectorsDirectory,
-                                                                 String narExtractionDirectory,
-                                                                 boolean enableClassloading) throws IOException {
-        Path path = Paths.get(connectorsDirectory).toAbsolutePath().normalize();
-        log.info("Searching for connectors in {}", path);
-
-        TreeMap<String, Connector> connectors = new TreeMap<>();
-
-        if (!path.toFile().exists()) {
-            log.warn("Connectors archive directory not found");
-            return connectors;
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, "*.nar")) {
-            for (Path archive : stream) {
-                try {
-                    ConnectorDefinition cntDef = ConnectorUtils.getConnectorDefinition(archive.toFile());
-                    log.info("Found connector {} from {}", cntDef, archive);
-                    Connector connector = new Connector(archive, cntDef, narExtractionDirectory,
-                            enableClassloading);
-                    connectors.put(cntDef.getName(), connector);
-                } catch (Throwable t) {
-                    log.warn("Failed to load connector from {}", archive, t);
-                }
-            }
-        }
-        return connectors;
+    public static Map<String, Connector> searchForConnectors(String connectorsDirectory, String narExtractionDirectory, boolean enableClassloading) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reloads connectors from disk against {@code previous}, reusing {@link Connector} instances when path and
-     * archive MD5 are unchanged (keeps class loaders open). New or changed archives get new instances.
-     * <p>
-     * {@link ReloadConnectorsResult#connectorsToClose()} lists connectors evicted from the active set (replaced or
-     * no longer present on disk); the caller must {@link Connector#close()} each (typically via
-     * {@code ConnectorsManager}).
-     *
-     * @param previous                 connectors from the previous scan (may be empty, never null)
-     * @param connectorsDirectory      same semantics as {@link #searchForConnectors}
-     * @param narExtractionDirectory   same semantics as {@link #searchForConnectors}
-     * @param enableClassloading       same semantics as {@link #searchForConnectors}
-     * @return new map keyed by connector name (reused values are identical instances from {@code previous}) and
-     *         connectors the caller should close
-     */
-    public static ReloadConnectorsResult reloadConnectors(
-            Map<String, Connector> previous,
-            String connectorsDirectory,
-            String narExtractionDirectory,
-            boolean enableClassloading) throws IOException {
-
-        TreeMap<String, Connector> remaining = new TreeMap<>(previous);
-        TreeMap<String, Connector> next = new TreeMap<>();
-        List<Connector> toClose = new ArrayList<>();
-
-        Path dir = Paths.get(connectorsDirectory).toAbsolutePath().normalize();
-        if (!dir.toFile().exists()) {
-            toClose.addAll(remaining.values());
-            return new ReloadConnectorsResult(next, toClose);
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.nar")) {
-            for (Path archive : stream) {
-                try {
-                    ConnectorDefinition cntDef = ConnectorUtils.getConnectorDefinition(archive.toFile());
-                    String name = cntDef.getName();
-                    String md5Hex = computeArchiveMd5Hex(archive);
-                    Connector prev = remaining.remove(name);
-                    if (prev != null
-                            && prev.getArchivePath() != null
-                            && archive.equals(prev.getArchivePath())
-                            && md5Hex.equals(prev.getArchiveMd5Hex())) {
-                        next.put(name, prev);
-                    } else {
-                        if (prev != null) {
-                            log.info("Reloading changed connector name={} archive={} previousArchive={}", name, archive,
-                                    prev.getArchivePath());
-                            toClose.add(prev);
-                        }
-                        next.put(name, new Connector(archive, cntDef, narExtractionDirectory, enableClassloading,
-                                md5Hex));
-                    }
-                } catch (Throwable t) {
-                    log.warn("Failed to load connector archive={}", archive, t);
-                }
-            }
-        }
-        toClose.addAll(remaining.values());
-        return new ReloadConnectorsResult(next, toClose);
+    public static ReloadConnectorsResult reloadConnectors(Map<String, Connector> previous, String connectorsDirectory, String narExtractionDirectory, boolean enableClassloading) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

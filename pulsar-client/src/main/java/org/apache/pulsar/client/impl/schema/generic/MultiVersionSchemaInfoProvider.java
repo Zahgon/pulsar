@@ -42,23 +42,16 @@ public class MultiVersionSchemaInfoProvider implements SchemaInfoProvider {
     private static final Logger LOG = LoggerFactory.getLogger(MultiVersionSchemaInfoProvider.class);
 
     private final TopicName topicName;
+
     private final PulsarClientImpl pulsarClient;
 
-    private final LoadingCache<BytesSchemaVersion, CompletableFuture<SchemaInfo>> cache = CacheBuilder.newBuilder()
-        .maximumSize(100000)
-        .expireAfterAccess(30, TimeUnit.MINUTES)
-        .build(new CacheLoader<BytesSchemaVersion, CompletableFuture<SchemaInfo>>() {
-            @Override
-            public CompletableFuture<SchemaInfo> load(BytesSchemaVersion schemaVersion) {
-                CompletableFuture<SchemaInfo> siFuture = loadSchema(schemaVersion.get());
-                siFuture.whenComplete((si, cause) -> {
-                    if (null != cause) {
-                        cache.asMap().remove(schemaVersion, siFuture);
-                    }
-                });
-                return siFuture;
-            }
-        });
+    private final LoadingCache<BytesSchemaVersion, CompletableFuture<SchemaInfo>> cache = CacheBuilder.newBuilder().maximumSize(100000).expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<BytesSchemaVersion, CompletableFuture<SchemaInfo>>() {
+
+        @Override
+        public CompletableFuture<SchemaInfo> load(BytesSchemaVersion schemaVersion) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    });
 
     public MultiVersionSchemaInfoProvider(TopicName topicName, PulsarClientImpl pulsarClient) {
         this.topicName = topicName;
@@ -67,37 +60,24 @@ public class MultiVersionSchemaInfoProvider implements SchemaInfoProvider {
 
     @Override
     public CompletableFuture<SchemaInfo> getSchemaByVersion(byte[] schemaVersion) {
-        try {
-            if (null == schemaVersion) {
-                return CompletableFuture.completedFuture(null);
-            }
-            return cache.get(BytesSchemaVersion.of(schemaVersion));
-        } catch (ExecutionException e) {
-            LOG.error("Can't get schema for topic {} schema version {}",
-                    topicName.toString(), new String(schemaVersion, StandardCharsets.UTF_8), e);
-            return FutureUtil.failedFuture(e.getCause());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<SchemaInfo> getLatestSchema() {
-        return pulsarClient.getLookup()
-            .getSchema(topicName)
-            .thenApply(o -> o.orElse(null));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getTopicName() {
-        return topicName.getLocalName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<SchemaInfo> loadSchema(byte[] schemaVersion) {
-        return pulsarClient.getLookup()
-                .getSchema(topicName, schemaVersion)
-                .thenApply(o -> o.orElse(null));
+        return pulsarClient.getLookup().getSchema(topicName, schemaVersion).thenApply(o -> o.orElse(null));
     }
 
     public PulsarClientImpl getPulsarClient() {
-        return pulsarClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

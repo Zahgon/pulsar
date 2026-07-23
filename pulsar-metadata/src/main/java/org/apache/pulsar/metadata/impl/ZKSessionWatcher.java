@@ -41,9 +41,11 @@ import org.apache.zookeeper.ZooKeeper;
  */
 @Slf4j
 public class ZKSessionWatcher implements AutoCloseable, Watcher {
+
     private final ZooKeeper zk;
 
     private SessionEvent currentStatus;
+
     private final Consumer<SessionEvent> sessionListener;
 
     // Maximum time to wait for ZK session to be re-connected to quorum (set to 5/6 of SessionTimeout)
@@ -53,6 +55,7 @@ public class ZKSessionWatcher implements AutoCloseable, Watcher {
     private final long tickTimeMillis;
 
     private final ScheduledExecutorService scheduler;
+
     private final ScheduledFuture<?> task;
 
     private long disconnectedAt = 0;
@@ -62,22 +65,14 @@ public class ZKSessionWatcher implements AutoCloseable, Watcher {
         this.monitorTimeoutMillis = zk.getSessionTimeout() * 5 / 6;
         this.tickTimeMillis = zk.getSessionTimeout() / 15;
         this.sessionListener = sessionListener;
-
-        this.scheduler = Executors
-                .newSingleThreadScheduledExecutor(new DefaultThreadFactory("metadata-store-zk-session-watcher"));
-        this.task =
-                scheduler.scheduleWithFixedDelay(
-                        catchingAndLoggingThrowables(this::checkConnectionStatus), tickTimeMillis,
-                        tickTimeMillis,
-                        TimeUnit.MILLISECONDS);
+        this.scheduler = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("metadata-store-zk-session-watcher"));
+        this.task = scheduler.scheduleWithFixedDelay(catchingAndLoggingThrowables(this::checkConnectionStatus), tickTimeMillis, tickTimeMillis, TimeUnit.MILLISECONDS);
         this.currentStatus = SessionEvent.SessionReestablished;
     }
 
     @Override
     public void close() throws Exception {
-        task.cancel(true);
-        scheduler.shutdownNow();
-        scheduler.awaitTermination(10, TimeUnit.SECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // task that runs every TICK_TIME to check zk connection
@@ -90,21 +85,18 @@ public class ZKSessionWatcher implements AutoCloseable, Watcher {
             long checkedSessionId = zk.getSessionId();
             CompletableFuture<Watcher.Event.KeeperState> future = new CompletableFuture<>();
             zk.exists("/", false, (StatCallback) (rc, path, ctx, stat) -> {
-                switch (KeeperException.Code.get(rc)) {
-                case CONNECTIONLOSS:
-                    future.complete(Watcher.Event.KeeperState.Disconnected);
-                    break;
-
-                case SESSIONEXPIRED:
-                    future.complete(Watcher.Event.KeeperState.Expired);
-                    break;
-
-                case OK:
-                default:
-                    future.complete(Watcher.Event.KeeperState.SyncConnected);
+                switch(KeeperException.Code.get(rc)) {
+                    case CONNECTIONLOSS:
+                        future.complete(Watcher.Event.KeeperState.Disconnected);
+                        break;
+                    case SESSIONEXPIRED:
+                        future.complete(Watcher.Event.KeeperState.Expired);
+                        break;
+                    case OK:
+                    default:
+                        future.complete(Watcher.Event.KeeperState.SyncConnected);
                 }
             }, null);
-
             Watcher.Event.KeeperState zkClientState;
             try {
                 zkClientState = future.get(tickTimeMillis, TimeUnit.MILLISECONDS);
@@ -112,7 +104,6 @@ public class ZKSessionWatcher implements AutoCloseable, Watcher {
                 // Consider zk disconnection if zk operation takes more than TICK_TIME
                 zkClientState = Watcher.Event.KeeperState.Disconnected;
             }
-
             checkStateIfSameSession(checkedSessionId, zkClientState);
         } catch (RejectedExecutionException | InterruptedException e) {
             task.cancel(true);
@@ -123,76 +114,66 @@ public class ZKSessionWatcher implements AutoCloseable, Watcher {
 
     @Override
     public synchronized void process(WatchedEvent event) {
-        log.info("Got ZK session watch event: {}", event);
-        checkState(event.getState());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     synchronized void setSessionInvalid() {
-        currentStatus = SessionEvent.SessionLost;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // PulsarZooKeeperClient publishes the new ZooKeeper instance before forwarding the corresponding session event to
     // watcherManager, so zk.set(newZk) happens-before this watcher observes the new-session event. Keep the session-id
     // check and state transition in the same synchronized section to prevent stale async probes from racing with that
     // event and overwriting the state of the newly established session.
-    private synchronized void checkStateIfSameSession(long checkedSessionId,
-                                                      Watcher.Event.KeeperState zkClientState) {
+    private synchronized void checkStateIfSameSession(long checkedSessionId, Watcher.Event.KeeperState zkClientState) {
         long currentSessionId = zk.getSessionId();
         if (checkedSessionId != currentSessionId) {
-            log.warn("Ignoring ZooKeeper session state from a stale session. checkedSessionId: {},"
-                            + " currentSessionId: {}, zkClientState: {}",
-                    checkedSessionId, currentSessionId, zkClientState);
+            log.warn("Ignoring ZooKeeper session state from a stale session. checkedSessionId: {}," + " currentSessionId: {}, zkClientState: {}", checkedSessionId, currentSessionId, zkClientState);
             return;
         }
         checkState(zkClientState);
     }
 
     private synchronized void checkState(Watcher.Event.KeeperState zkClientState) {
-        switch (zkClientState) {
-        case Expired:
-            if (currentStatus != SessionEvent.SessionLost) {
-                log.error("ZooKeeper session expired");
-                currentStatus = SessionEvent.SessionLost;
-                sessionListener.accept(currentStatus);
-            }
-            break;
-
-        case Disconnected:
-            if (disconnectedAt == 0) {
-                // this is the first disconnect event, we should monitor the time out from now, so we record the
-                // time of disconnect
-                disconnectedAt = System.nanoTime();
-            }
-
-            long timeRemainingMillis = monitorTimeoutMillis
-                    - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - disconnectedAt);
-            if (timeRemainingMillis <= 0 && currentStatus != SessionEvent.SessionLost) {
-                log.error("ZooKeeper session reconnection timeout. Notifying session is lost.");
-                currentStatus = SessionEvent.SessionLost;
-                sessionListener.accept(currentStatus);
-            } else if (currentStatus != SessionEvent.SessionLost) {
-                log.warn("[{}] ZooKeeper client is disconnected. Waiting to reconnect, time remaining = {} seconds",
-                        zk.getSessionId(), timeRemainingMillis / 1000.0);
-                if (currentStatus == SessionEvent.SessionReestablished) {
-                    currentStatus = SessionEvent.ConnectionLost;
+        switch(zkClientState) {
+            case Expired:
+                if (currentStatus != SessionEvent.SessionLost) {
+                    log.error("ZooKeeper session expired");
+                    currentStatus = SessionEvent.SessionLost;
                     sessionListener.accept(currentStatus);
                 }
-            }
-            break;
-
-        default:
-            if (currentStatus != SessionEvent.SessionReestablished) {
-                // since it reconnected to zoo keeper, we reset the disconnected time
-                log.info("ZooKeeper client reconnection with server quorum. Current status: {}", currentStatus);
-                disconnectedAt = 0;
-
-                sessionListener.accept(SessionEvent.Reconnected);
-                if (currentStatus == SessionEvent.SessionLost) {
-                    sessionListener.accept(SessionEvent.SessionReestablished);
+                break;
+            case Disconnected:
+                if (disconnectedAt == 0) {
+                    // this is the first disconnect event, we should monitor the time out from now, so we record the
+                    // time of disconnect
+                    disconnectedAt = System.nanoTime();
                 }
-                currentStatus = SessionEvent.SessionReestablished;
-            }
-            break;
+                long timeRemainingMillis = monitorTimeoutMillis - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - disconnectedAt);
+                if (timeRemainingMillis <= 0 && currentStatus != SessionEvent.SessionLost) {
+                    log.error("ZooKeeper session reconnection timeout. Notifying session is lost.");
+                    currentStatus = SessionEvent.SessionLost;
+                    sessionListener.accept(currentStatus);
+                } else if (currentStatus != SessionEvent.SessionLost) {
+                    log.warn("[{}] ZooKeeper client is disconnected. Waiting to reconnect, time remaining = {} seconds", zk.getSessionId(), timeRemainingMillis / 1000.0);
+                    if (currentStatus == SessionEvent.SessionReestablished) {
+                        currentStatus = SessionEvent.ConnectionLost;
+                        sessionListener.accept(currentStatus);
+                    }
+                }
+                break;
+            default:
+                if (currentStatus != SessionEvent.SessionReestablished) {
+                    // since it reconnected to zoo keeper, we reset the disconnected time
+                    log.info("ZooKeeper client reconnection with server quorum. Current status: {}", currentStatus);
+                    disconnectedAt = 0;
+                    sessionListener.accept(SessionEvent.Reconnected);
+                    if (currentStatus == SessionEvent.SessionLost) {
+                        sessionListener.accept(SessionEvent.SessionReestablished);
+                    }
+                    currentStatus = SessionEvent.SessionReestablished;
+                }
+                break;
         }
     }
 }

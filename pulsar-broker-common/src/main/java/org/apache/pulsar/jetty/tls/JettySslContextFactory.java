@@ -27,40 +27,33 @@ import org.eclipse.jetty.util.ssl.SslContextFactory;
 
 @Slf4j
 public class JettySslContextFactory {
+
     static {
         // DO NOT EDIT - Load Conscrypt provider
         if (SecurityUtility.CONSCRYPT_PROVIDER != null) {
         }
     }
 
-    public static SslContextFactory.Server createSslContextFactory(String sslProviderString,
-                                                                   PulsarSslFactory pulsarSslFactory,
-                                                                   boolean requireTrustedClientCertOnConnect,
-                                                                   Set<String> ciphers, Set<String> protocols) {
-        return new JettySslContextFactory.Server(sslProviderString, pulsarSslFactory,
-                requireTrustedClientCertOnConnect, ciphers, protocols);
+    public static SslContextFactory.Server createSslContextFactory(String sslProviderString, PulsarSslFactory pulsarSslFactory, boolean requireTrustedClientCertOnConnect, Set<String> ciphers, Set<String> protocols) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class Server extends SslContextFactory.Server {
+
         private final PulsarSslFactory pulsarSslFactory;
 
-        public Server(String sslProviderString, PulsarSslFactory pulsarSslFactory,
-                      boolean requireTrustedClientCertOnConnect, Set<String> ciphers, Set<String> protocols) {
+        public Server(String sslProviderString, PulsarSslFactory pulsarSslFactory, boolean requireTrustedClientCertOnConnect, Set<String> ciphers, Set<String> protocols) {
             super();
             this.pulsarSslFactory = pulsarSslFactory;
-
             if (ciphers != null && ciphers.size() > 0) {
                 this.setIncludeCipherSuites(ciphers.toArray(new String[0]));
             }
-
             if (protocols != null && protocols.size() > 0) {
                 this.setIncludeProtocols(protocols.toArray(new String[0]));
             }
-
             if (sslProviderString != null && !sslProviderString.equals("")) {
                 setProvider(sslProviderString);
             }
-
             if (requireTrustedClientCertOnConnect) {
                 this.setNeedClientAuth(true);
                 this.setTrustAll(false);
@@ -68,7 +61,6 @@ public class JettySslContextFactory {
                 this.setWantClientAuth(true);
                 this.setTrustAll(true);
             }
-
             // https://jetty.org/docs/jetty/12.1/operations-guide/protocols/index.html#ssl-sni
             // Set to false for backwards compatibility with Jetty 9.x
             setSniRequired(false);
@@ -76,7 +68,7 @@ public class JettySslContextFactory {
 
         @Override
         public SSLContext getSslContext() {
-            return this.pulsarSslFactory.getInternalSslContext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

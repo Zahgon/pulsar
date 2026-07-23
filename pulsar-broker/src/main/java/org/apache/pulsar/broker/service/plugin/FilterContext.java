@@ -25,14 +25,15 @@ import org.apache.pulsar.common.api.proto.MessageMetadata;
 
 @Data
 public class FilterContext {
+
     private Subscription subscription;
+
     private MessageMetadata msgMetadata;
+
     private Consumer consumer;
 
     public void reset() {
-        subscription = null;
-        msgMetadata = null;
-        consumer = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final FilterContext FILTER_CONTEXT_DISABLED = new FilterContext();

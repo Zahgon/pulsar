@@ -39,60 +39,52 @@ public class ResourceQuotasImpl extends BaseResource implements ResourceQuotas {
 
     @Override
     public ResourceQuota getDefaultResourceQuota() throws PulsarAdminException {
-        return sync(() -> getDefaultResourceQuotaAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ResourceQuota> getDefaultResourceQuotaAsync() {
-        return asyncGetRequest(adminV2Quotas, new FutureCallback<ResourceQuota>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setDefaultResourceQuota(ResourceQuota quota) throws PulsarAdminException {
-        sync(() -> setDefaultResourceQuotaAsync(quota));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> setDefaultResourceQuotaAsync(ResourceQuota quota) {
-        return asyncPostRequest(adminV2Quotas, Entity.entity(quota, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceQuota getNamespaceBundleResourceQuota(String namespace, String bundle) throws PulsarAdminException {
-        return sync(() -> getNamespaceBundleResourceQuotaAsync(namespace, bundle));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<ResourceQuota> getNamespaceBundleResourceQuotaAsync(String namespace, String bundle) {
-        NamespaceName ns = NamespaceName.get(namespace);
-        WebTarget path = namespacePath(ns, bundle);
-        return asyncGetRequest(path, new FutureCallback<ResourceQuota>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setNamespaceBundleResourceQuota(String namespace, String bundle, ResourceQuota quota)
-            throws PulsarAdminException {
-        sync(() -> setNamespaceBundleResourceQuotaAsync(namespace, bundle, quota));
+    public void setNamespaceBundleResourceQuota(String namespace, String bundle, ResourceQuota quota) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> setNamespaceBundleResourceQuotaAsync(
-            String namespace, String bundle, ResourceQuota quota) {
-        NamespaceName ns = NamespaceName.get(namespace);
-        WebTarget path = namespacePath(ns, bundle);
-        return asyncPostRequest(path, Entity.entity(quota, MediaType.APPLICATION_JSON));
+    public CompletableFuture<Void> setNamespaceBundleResourceQuotaAsync(String namespace, String bundle, ResourceQuota quota) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void resetNamespaceBundleResourceQuota(String namespace, String bundle) throws PulsarAdminException {
-        sync(() -> resetNamespaceBundleResourceQuotaAsync(namespace, bundle));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> resetNamespaceBundleResourceQuotaAsync(String namespace, String bundle) {
-        NamespaceName ns = NamespaceName.get(namespace);
-        WebTarget path = namespacePath(ns, bundle);
-        return asyncDeleteRequest(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private WebTarget namespacePath(NamespaceName namespace, String... parts) {
@@ -101,4 +93,3 @@ public class ResourceQuotasImpl extends BaseResource implements ResourceQuotas {
         return namespacePath;
     }
 }
-

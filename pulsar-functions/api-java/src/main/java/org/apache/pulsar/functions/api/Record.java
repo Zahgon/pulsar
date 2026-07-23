@@ -33,22 +33,16 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceStability.Stable
 public interface Record<T> {
 
-    /**
-     * If the record originated from a topic, report the topic name.
-     */
     default Optional<String> getTopicName() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return a key if the key has one associated.
-     */
     default Optional<String> getKey() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default Schema<T> getSchema() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -58,73 +52,39 @@ public interface Record<T> {
      */
     T getValue();
 
-    /**
-     * Retrieves the event time of the record from the source.
-     *
-     * @return millis since epoch
-     */
     default Optional<Long> getEventTime() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves the partition information if any of the record.
-     *
-     * @return The partition id where the
-     */
     default Optional<String> getPartitionId() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves the partition index if any of the record.
-     *
-     * @return The partition index
-     */
     default Optional<Integer> getPartitionIndex() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves the sequence of the record from a source partition.
-     *
-     * @return Sequence Id associated with the record
-     */
     default Optional<Long> getRecordSequence() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves user-defined properties attached to record.
-     *
-     * @return Map of user-properties
-     */
     default Map<String, String> getProperties() {
-        return Collections.emptyMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Acknowledge that this record is fully processed.
-     */
     default void ack() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * To indicate that this record has failed to be processed.
-     */
     default void fail() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * To support message routing on a per message basis.
-     *
-     * @return The topic this message should be written to
-     */
     default Optional<String> getDestinationTopic() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default Optional<Message<T>> getMessage() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

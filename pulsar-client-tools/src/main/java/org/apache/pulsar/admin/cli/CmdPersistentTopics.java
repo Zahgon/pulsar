@@ -42,14 +42,13 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
-@Command(description = "Operations on persistent topics. The persistent-topics "
-        + "has been deprecated in favor of topics", hidden = true)
+@Command(description = "Operations on persistent topics. The persistent-topics " + "has been deprecated in favor of topics", hidden = true)
 public class CmdPersistentTopics extends CmdBase {
+
     private Topics persistentTopics;
 
     public CmdPersistentTopics(Supplier<PulsarAdmin> admin) {
         super("persistent", admin);
-
         addCommand("list", new ListCmd());
         addCommand("list-partitioned-topics", new PartitionedTopicListCmd());
         addCommand("permissions", new Permissions());
@@ -94,52 +93,49 @@ public class CmdPersistentTopics extends CmdBase {
 
     @Command(description = "Get the list of topics under a namespace.")
     private class ListCmd extends CliCommand {
+
         @Parameters(description = "tenant/namespace", arity = "1")
         private String namespaceName;
 
         @Override
         void run() throws PulsarAdminException {
-            String namespace = validateNamespace(namespaceName);
-            print(getPersistentTopics().getList(namespace));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the list of partitioned topics under a namespace.")
     private class PartitionedTopicListCmd extends CliCommand {
+
         @Parameters(description = "tenant/namespace", arity = "1")
         private String namespaceName;
 
         @Override
         void run() throws PulsarAdminException {
-            String namespace = validateNamespace(namespaceName);
-            print(getPersistentTopics().getPartitionedTopicList(namespace));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Grant a new permission to a client role on a single topic.")
     private class GrantPermissions extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Option(names = "--role", description = "Client role to which grant permissions", required = true)
         private String role;
 
-        @Option(names = "--actions", description = "Actions to be granted (produce,consume,sources,sinks,"
-                + "functions,packages)", required = true)
+        @Option(names = "--actions", description = "Actions to be granted (produce,consume,sources,sinks," + "functions,packages)", required = true)
         private List<String> actions;
 
         @Override
         void run() throws PulsarAdminException {
-            String topic = validateTopicName(topicName);
-            getPersistentTopics().grantPermission(topic, role, getAuthActions(actions));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Revoke permissions on a topic. "
-            + "Revoke permissions to a client role on a single topic. If the permission "
-            + "was not set at the topic level, but rather at the namespace level, this "
-            + "operation will return an error (HTTP status code 412).")
+    @Command(description = "Revoke permissions on a topic. " + "Revoke permissions to a client role on a single topic. If the permission " + "was not set at the topic level, but rather at the namespace level, this " + "operation will return an error (HTTP status code 412).")
     private class RevokePermissions extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
@@ -148,88 +144,77 @@ public class CmdPersistentTopics extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            String topic = validateTopicName(topicName);
-            getPersistentTopics().revokePermissions(topic, role);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Get the permissions on a topic. "
-            + "Retrieve the effective permissions for a topic. These permissions are defined "
-            + "by the permissions set at the namespace level combined (union) with any eventual "
-            + "specific permission set on the topic.")
+    @Command(description = "Get the permissions on a topic. " + "Retrieve the effective permissions for a topic. These permissions are defined " + "by the permissions set at the namespace level combined (union) with any eventual " + "specific permission set on the topic.")
     private class Permissions extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String topic = validateTopicName(topicName);
-            print(getPersistentTopics().getPermissions(topic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Lookup a topic from the current serving broker")
     private class Lookup extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String topic = validateTopicName(topicName);
-            print(getAdmin().lookups().lookupTopic(topic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get Namespace bundle range of a topic")
     private class GetBundleRange extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String topic = validateTopicName(topicName);
-            print(getAdmin().lookups().getBundleRange(topic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Create a partitioned topic. "
-            + "The partitioned topic has to be created before creating a producer on it.")
+    @Command(description = "Create a partitioned topic. " + "The partitioned topic has to be created before creating a producer on it.")
     private class CreatePartitionedCmd extends CliCommand {
 
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-p",
-                "--partitions" }, description = "Number of partitions for the topic", required = true)
+        @Option(names = { "-p", "--partitions" }, description = "Number of partitions for the topic", required = true)
         private int numPartitions;
 
         @Override
         void run() throws Exception {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().createPartitionedTopic(persistentTopic, numPartitions);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Update existing partitioned topic. "
-            + "New updating number of partitions must be greater than existing number of partitions.")
+    @Command(description = "Update existing partitioned topic. " + "New updating number of partitions must be greater than existing number of partitions.")
     private class UpdatePartitionedCmd extends CliCommand {
 
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-p",
-                "--partitions" }, description = "Number of partitions for the topic", required = true)
+        @Option(names = { "-p", "--partitions" }, description = "Number of partitions for the topic", required = true)
         private int numPartitions;
 
         @Override
         void run() throws Exception {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().updatePartitionedTopic(persistentTopic, numPartitions);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Get the partitioned topic metadata. "
-            + "If the topic is not created or is a non-partitioned topic, it returns empty topic with 0 partitions")
+    @Command(description = "Get the partitioned topic metadata. " + "If the topic is not created or is a non-partitioned topic, it returns empty topic with 0 partitions")
     private class GetPartitionedTopicMetadataCmd extends CliCommand {
 
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
@@ -237,91 +222,83 @@ public class CmdPersistentTopics extends CmdBase {
 
         @Override
         void run() throws Exception {
-            String persistentTopic = validatePersistentTopic(topicName);
-            print(getPersistentTopics().getPartitionedTopicMetadata(persistentTopic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Delete a partitioned topic. "
-            + "It will also delete all the partitions of the topic if it exists.")
+    @Command(description = "Delete a partitioned topic. " + "It will also delete all the partitions of the topic if it exists.")
     private class DeletePartitionedCmd extends CliCommand {
 
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = "--force",
-                description = "Close all producer/consumer/replicator and delete topic forcefully")
+        @Option(names = "--force", description = "Close all producer/consumer/replicator and delete topic forcefully")
         private boolean force = false;
 
         @Override
         void run() throws Exception {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().deletePartitionedTopic(persistentTopic, force);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Delete a topic. "
-            + "The topic cannot be deleted if there's any active subscription or producers connected to it.")
+    @Command(description = "Delete a topic. " + "The topic cannot be deleted if there's any active subscription or producers connected to it.")
     private class DeleteCmd extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = "--force",
-                description = "Close all producer/consumer/replicator and delete topic forcefully")
+        @Option(names = "--force", description = "Close all producer/consumer/replicator and delete topic forcefully")
         private boolean force = false;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().delete(persistentTopic, force);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Unload a topic.")
     private class UnloadCmd extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().unload(persistentTopic);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Truncate a topic. \n\t\tThe truncate operation will move all cursors to the end "
-            + "of the topic and delete all inactive ledgers. ")
+    @Command(description = "Truncate a topic. \n\t\tThe truncate operation will move all cursors to the end " + "of the topic and delete all inactive ledgers. ")
     private class TruncateCmd extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String topic = validateTopicName(topicName);
-            getPersistentTopics().truncate(topic);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the list of subscriptions on the topic")
     private class ListSubscriptions extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws Exception {
-            String persistentTopic = validatePersistentTopic(topicName);
-            print(getPersistentTopics().getSubscriptions(persistentTopic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Delete a durable subscriber from a topic. "
-            + "The subscription cannot be deleted if there are any active consumers attached to it")
+    @Command(description = "Delete a durable subscriber from a topic. " + "The subscription cannot be deleted if there are any active consumers attached to it")
     private class DeleteSubscription extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-f",
-            "--force" }, description = "Disconnect and close all consumers and delete subscription forcefully")
+        @Option(names = { "-f", "--force" }, description = "Disconnect and close all consumers and delete subscription forcefully")
         private boolean force = false;
 
         @Option(names = { "-s", "--subscription" }, description = "Subscription to be deleted", required = true)
@@ -329,14 +306,13 @@ public class CmdPersistentTopics extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().deleteSubscription(persistentTopic, subName, force);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Get the stats for the topic and its connected producers and consumers. "
-            + "All the rates are computed over a 1 minute window and are relative the last completed 1 minute period.")
+    @Command(description = "Get the stats for the topic and its connected producers and consumers. " + "All the rates are computed over a 1 minute window and are relative the last completed 1 minute period.")
     private class GetStats extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
@@ -345,45 +321,40 @@ public class CmdPersistentTopics extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            print(getPersistentTopics().getStats(persistentTopic, getPreciseBacklog));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the internal stats for the topic")
     private class GetInternalStats extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-m",
-        "--metadata" }, description = "Flag to include ledger metadata")
+        @Option(names = { "-m", "--metadata" }, description = "Flag to include ledger metadata")
         private boolean metadata = false;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            print(getPersistentTopics().getInternalStats(persistentTopic, metadata));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get the internal metadata info for the topic")
     private class GetInternalInfo extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            String result = getPersistentTopics().getInternalInfo(persistentTopic);
-            Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            System.out.println(gson.toJson(result));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Get the stats for the partitioned topic and "
-            + "its connected producers and consumers. All the rates are computed over a 1 minute window and "
-            + "are relative the last completed 1 minute period.")
+    @Command(description = "Get the stats for the partitioned topic and " + "its connected producers and consumers. All the rates are computed over a 1 minute window and " + "are relative the last completed 1 minute period.")
     private class GetPartitionedStats extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
@@ -392,27 +363,25 @@ public class CmdPersistentTopics extends CmdBase {
 
         @Override
         void run() throws Exception {
-            String persistentTopic = validatePersistentTopic(topicName);
-            print(getPersistentTopics().getPartitionedStats(persistentTopic, perPartition));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Get the stats-internal for the partitioned topic and "
-            + "its connected producers and consumers. All the rates are computed over a 1 minute window and "
-            + "are relative the last completed 1 minute period.")
+    @Command(description = "Get the stats-internal for the partitioned topic and " + "its connected producers and consumers. All the rates are computed over a 1 minute window and " + "are relative the last completed 1 minute period.")
     private class GetPartitionedStatsInternal extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws Exception {
-            String persistentTopic = validatePersistentTopic(topicName);
-            print(getPersistentTopics().getPartitionedInternalStats(persistentTopic));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Skip all the messages for the subscription")
     private class SkipAll extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
@@ -421,18 +390,17 @@ public class CmdPersistentTopics extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().skipAllMessages(persistentTopic, subName);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Skip some messages for the subscription")
     private class Skip extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-s",
-                "--subscription" }, description = "Subscription to be skip messages on", required = true)
+        @Option(names = { "-s", "--subscription" }, description = "Subscription to be skip messages on", required = true)
         private String subName;
 
         @Option(names = { "-n", "--count" }, description = "Number of messages to skip", required = true)
@@ -440,145 +408,104 @@ public class CmdPersistentTopics extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().skipMessages(persistentTopic, subName, numMessages);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Expire messages that older than given expiry time (in seconds) "
-            + "for the subscription")
+    @Command(description = "Expire messages that older than given expiry time (in seconds) " + "for the subscription")
     private class ExpireMessages extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-s",
-                "--subscription" }, description = "Subscription to be skip messages on", required = true)
+        @Option(names = { "-s", "--subscription" }, description = "Subscription to be skip messages on", required = true)
         private String subName;
 
-        @Option(names = { "-t", "--expireTime" }, description = "Expire messages older than time in seconds "
-                + "(or minutes, hours, days, weeks eg: 100m, 3h, 2d, 5w)", required = true,
-                converter = TimeUnitToSecondsConverter.class)
+        @Option(names = { "-t", "--expireTime" }, description = "Expire messages older than time in seconds " + "(or minutes, hours, days, weeks eg: 100m, 3h, 2d, 5w)", required = true, converter = TimeUnitToSecondsConverter.class)
         private Long expireTimeInSeconds;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().expireMessages(persistentTopic, subName, expireTimeInSeconds);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    @Command(description = "Expire messages that older than given expiry time (in seconds) "
-            + "for all subscriptions")
+    @Command(description = "Expire messages that older than given expiry time (in seconds) " + "for all subscriptions")
     private class ExpireMessagesForAllSubscriptions extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = {"-t", "--expireTime"}, description = "Expire messages older than time in seconds "
-                + "(or minutes, hours, days, weeks eg: 100m, 3h, 2d, 5w)", required = true,
-                converter = TimeUnitToSecondsConverter.class)
+        @Option(names = { "-t", "--expireTime" }, description = "Expire messages older than time in seconds " + "(or minutes, hours, days, weeks eg: 100m, 3h, 2d, 5w)", required = true, converter = TimeUnitToSecondsConverter.class)
         private Long expireTimeInSeconds;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            getPersistentTopics().expireMessagesForAllSubscriptions(persistentTopic, expireTimeInSeconds);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Create a new subscription on a topic")
     private class CreateSubscription extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-s",
-                "--subscription" }, description = "Subscription name", required = true)
+        @Option(names = { "-s", "--subscription" }, description = "Subscription name", required = true)
         private String subscriptionName;
 
-        @Option(names = { "--messageId",
-                "-m" }, description = "messageId where to create the subscription. "
-                + "It can be either 'latest', 'earliest' or (ledgerId:entryId)", required = false)
+        @Option(names = { "--messageId", "-m" }, description = "messageId where to create the subscription. " + "It can be either 'latest', 'earliest' or (ledgerId:entryId)", required = false)
         private String messageIdStr = "latest";
 
-        @Option(names = {"--property", "-p"}, description = "key value pair properties(-p a=b -p c=d)",
-                required = false)
+        @Option(names = { "--property", "-p" }, description = "key value pair properties(-p a=b -p c=d)", required = false)
         private Map<String, String> properties;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            MessageId messageId;
-            if (messageIdStr.equals("latest")) {
-                messageId = MessageId.latest;
-            } else if (messageIdStr.equals("earliest")) {
-                messageId = MessageId.earliest;
-            } else {
-                messageId = validateMessageIdString(messageIdStr);
-            }
-            getPersistentTopics().createSubscription(persistentTopic, subscriptionName, messageId, false, properties);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Reset position for subscription to position closest to timestamp or messageId")
     private class ResetCursor extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-s",
-                "--subscription" }, description = "Subscription to reset position on", required = true)
+        @Option(names = { "-s", "--subscription" }, description = "Subscription to reset position on", required = true)
         private String subName;
 
-        @Option(names = { "--time",
-                "-t" }, description = "time in minutes to reset back to "
-                + "(or minutes, hours,days,weeks eg: 100m, 3h, 2d, 5w)", required = false,
-                converter = TimeUnitToMillisConverter.class)
+        @Option(names = { "--time", "-t" }, description = "time in minutes to reset back to " + "(or minutes, hours,days,weeks eg: 100m, 3h, 2d, 5w)", required = false, converter = TimeUnitToMillisConverter.class)
         private Long resetTimeInMillis = null;
 
-        @Option(names = { "--messageId",
-                "-m" }, description = "messageId to reset back to (ledgerId:entryId)", required = false)
+        @Option(names = { "--messageId", "-m" }, description = "messageId to reset back to (ledgerId:entryId)", required = false)
         private String resetMessageIdStr;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            if (isNotBlank(resetMessageIdStr)) {
-                MessageId messageId = validateMessageIdString(resetMessageIdStr);
-                getPersistentTopics().resetCursor(persistentTopic, subName, messageId);
-            } else if (Objects.nonNull(resetTimeInMillis)) {
-                // now - go back time
-                long timestamp = System.currentTimeMillis() - resetTimeInMillis;
-                getPersistentTopics().resetCursor(persistentTopic, subName, timestamp);
-            } else {
-                throw new PulsarAdminException(
-                        "Either Timestamp (--time) or Position (--position) has to be provided to reset cursor");
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Terminate a topic and don't allow any more messages to be published")
     private class Terminate extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-
-            try {
-                MessageId lastMessageId = getPersistentTopics().terminateTopicAsync(persistentTopic).get();
-                System.out.println("Topic successfully terminated at " + lastMessageId);
-            } catch (InterruptedException | ExecutionException e) {
-                throw new PulsarAdminException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Peek some messages for the subscription")
     private class PeekMessages extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-s",
-                "--subscription" }, description = "Subscription to get messages from", required = true)
+        @Option(names = { "-s", "--subscription" }, description = "Subscription to get messages from", required = true)
         private String subName;
 
         @Option(names = { "-n", "--count" }, description = "Number of messages (default 1)", required = false)
@@ -586,104 +513,64 @@ public class CmdPersistentTopics extends CmdBase {
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            List<Message<byte[]>> messages = getPersistentTopics().peekMessages(persistentTopic, subName, numMessages);
-            printMessages(messages, false, this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Get message by its ledgerId and entryId")
     private class GetMessageById extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = { "-l", "--ledgerId" },
-            description = "ledger id pointing to the desired ledger",
-            required = true)
+        @Option(names = { "-l", "--ledgerId" }, description = "ledger id pointing to the desired ledger", required = true)
         private long ledgerId;
 
-        @Option(names = { "-e", "--entryId" },
-            description = "entry id pointing to the desired entry",
-            required = true)
+        @Option(names = { "-e", "--entryId" }, description = "entry id pointing to the desired entry", required = true)
         private long entryId;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-
-            Message<byte[]> message = getPersistentTopics().getMessageById(persistentTopic, ledgerId, entryId);
-
-            ByteBuf date = Unpooled.wrappedBuffer(message.getData());
-            System.out.println(ByteBufUtil.prettyHexDump(date));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-
     @Command(description = "Get last message Id of the topic")
     private class GetLastMessageId extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-            MessageId messageId = getPersistentTopics().getLastMessageId(persistentTopic);
-            print(messageId);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Compact a topic")
     private class Compact extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-
-            getPersistentTopics().triggerCompaction(persistentTopic);
-            System.out.println("Topic compaction requested for " + persistentTopic);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Command(description = "Status of compaction on a topic")
     private class CompactionStatusCmd extends CliCommand {
+
         @Parameters(description = "persistent://tenant/namespace/topic", arity = "1")
         private String topicName;
 
-        @Option(names = {"-w", "--wait-complete"},
-                description = "Wait for compaction to complete", required = false)
+        @Option(names = { "-w", "--wait-complete" }, description = "Wait for compaction to complete", required = false)
         private boolean wait = false;
 
         @Override
         void run() throws PulsarAdminException {
-            String persistentTopic = validatePersistentTopic(topicName);
-
-            try {
-                LongRunningProcessStatus status = getPersistentTopics().compactionStatus(persistentTopic);
-                while (wait && status.status == LongRunningProcessStatus.Status.RUNNING) {
-                    Thread.sleep(1000);
-                    status = getPersistentTopics().compactionStatus(persistentTopic);
-                }
-
-                switch (status.status) {
-                case NOT_RUN:
-                    System.out.println("Compaction has not been run for " + persistentTopic
-                                       + " since broker startup");
-                    break;
-                case RUNNING:
-                    System.out.println("Compaction is currently running");
-                    break;
-                case SUCCESS:
-                    System.out.println("Compaction was a success");
-                    break;
-                case ERROR:
-                    System.out.println("Error in compaction");
-                    throw new PulsarAdminException("Error compacting: " + status.lastError);
-                }
-            } catch (InterruptedException e) {
-                throw new PulsarAdminException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

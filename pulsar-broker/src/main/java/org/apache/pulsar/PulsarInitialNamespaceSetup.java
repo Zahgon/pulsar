@@ -40,18 +40,13 @@ public class PulsarInitialNamespaceSetup {
         @Option(names = { "-c", "--cluster" }, description = "Cluster name", required = true)
         private String cluster;
 
-        @Option(names = { "-cs",
-                "--configuration-store" }, description = "Configuration Store connection string", required = true)
+        @Option(names = { "-cs", "--configuration-store" }, description = "Configuration Store connection string", required = true)
         private String configurationStore;
 
-        @Option(names = {"-cmscp",
-                "--configuration-metadata-store-config-path"}, description = "Configuration Metadata Store config path",
-                hidden = false)
+        @Option(names = { "-cmscp", "--configuration-metadata-store-config-path" }, description = "Configuration Metadata Store config path", hidden = false)
         private String configurationStoreConfigPath;
 
-        @Option(names = {
-                "--zookeeper-session-timeout-ms"
-        }, description = "Local zookeeper session timeout ms")
+        @Option(names = { "--zookeeper-session-timeout-ms" }, description = "Local zookeeper session timeout ms")
         private int zkSessionTimeoutMillis = 30000;
 
         @Parameters(description = "tenant/namespace", arity = "1")
@@ -60,65 +55,15 @@ public class PulsarInitialNamespaceSetup {
         @Option(names = { "-h", "--help" }, description = "Show this help message")
         private boolean help = false;
 
-        @Option(names = {"-g", "--generate-docs"}, description = "Generate docs")
+        @Option(names = { "-g", "--generate-docs" }, description = "Generate docs")
         private boolean generateDocs = false;
     }
 
     public static int doMain(String[] args) throws Exception {
-        Arguments arguments = new Arguments();
-        CommandLine commander = new CommandLine(arguments);
-        try {
-            commander.parseArgs(args);
-            if (arguments.help) {
-                commander.usage(commander.getOut());
-                return 0;
-            }
-            if (arguments.generateDocs) {
-                CmdGenerateDocs cmd = new CmdGenerateDocs("pulsar");
-                cmd.addCommand("initialize-namespace", commander);
-                cmd.run(null);
-                return 0;
-            }
-        } catch (Exception e) {
-            commander.getErr().println(e);
-            return 1;
-        }
-
-        if (arguments.configurationStore == null) {
-            System.err.println("Configuration store address argument is required (--configuration-store)");
-            commander.usage(commander.getOut());
-            return 1;
-        }
-
-        try (MetadataStore configStore = PulsarClusterMetadataSetup.initConfigMetadataStore(
-                arguments.configurationStore,
-                arguments.configurationStoreConfigPath,
-                arguments.zkSessionTimeoutMillis)) {
-            PulsarResources pulsarResources = new PulsarResources(null, configStore);
-            for (String namespace : arguments.namespaces) {
-                NamespaceName namespaceName = null;
-                try {
-                    namespaceName = NamespaceName.get(namespace);
-                } catch (Exception e) {
-                    System.out.println("Invalid namespace name.");
-                    return 1;
-                }
-
-                // Create specified tenant
-                PulsarClusterMetadataSetup
-                        .createTenantIfAbsent(pulsarResources, namespaceName.getTenant(), arguments.cluster);
-
-                // Create specified namespace
-                PulsarClusterMetadataSetup.createNamespaceIfAbsent(pulsarResources, namespaceName,
-                        arguments.cluster);
-            }
-        }
-
-        System.out.println("Initial namespace setup success");
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) throws Exception {
-        System.exit(doMain(args));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

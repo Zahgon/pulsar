@@ -35,26 +35,23 @@ public class NonPersistentReplicatorStatsImpl extends ReplicatorStatsImpl implem
 
     /**
      * for non-persistent topic: broker drops msg for replicator if replicator connection is not writable.
-     **/
+     */
     public double msgDropRate;
 
     @JsonIgnore
     private final LongAdder msgDropCount = new LongAdder();
 
     public NonPersistentReplicatorStatsImpl add(NonPersistentReplicatorStatsImpl stats) {
-        Objects.requireNonNull(stats);
-        super.add(stats);
-        this.msgDropRate += stats.msgDropRate;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @JsonProperty
     public long getMsgDropCount() {
-        return msgDropCount.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void incrementMsgDropCount() {
-        msgDropCount.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

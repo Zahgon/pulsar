@@ -50,17 +50,21 @@ import java.util.concurrent.locks.StampedLock;
 public class ConcurrentLongPairSet implements LongPairSet {
 
     private static final long EmptyItem = -1L;
+
     private static final long DeletedItem = -2L;
 
     private static final float SetFillFactor = 0.66f;
 
     private static final int DefaultExpectedItems = 256;
+
     private static final int DefaultConcurrencyLevel = 16;
 
     private static final float DefaultMapFillFactor = 0.66f;
+
     private static final float DefaultMapIdleFactor = 0.15f;
 
     private static final float DefaultExpandFactor = 2;
+
     private static final float DefaultShrinkFactor = 2;
 
     private static final boolean DefaultAutoShrink = false;
@@ -68,67 +72,66 @@ public class ConcurrentLongPairSet implements LongPairSet {
     private final Section[] sections;
 
     public static Builder newBuilder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Builder of ConcurrentLongPairSet.
      */
     public static class Builder {
+
         int expectedItems = DefaultExpectedItems;
+
         int concurrencyLevel = DefaultConcurrencyLevel;
+
         float mapFillFactor = DefaultMapFillFactor;
+
         float mapIdleFactor = DefaultMapIdleFactor;
+
         float expandFactor = DefaultExpandFactor;
+
         float shrinkFactor = DefaultShrinkFactor;
+
         boolean autoShrink = DefaultAutoShrink;
 
         public Builder expectedItems(int expectedItems) {
-            this.expectedItems = expectedItems;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder concurrencyLevel(int concurrencyLevel) {
-            this.concurrencyLevel = concurrencyLevel;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder mapFillFactor(float mapFillFactor) {
-            this.mapFillFactor = mapFillFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder mapIdleFactor(float mapIdleFactor) {
-            this.mapIdleFactor = mapIdleFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder expandFactor(float expandFactor) {
-            this.expandFactor = expandFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder shrinkFactor(float shrinkFactor) {
-            this.shrinkFactor = shrinkFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder autoShrink(boolean autoShrink) {
-            this.autoShrink = autoShrink;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ConcurrentLongPairSet build() {
-            return new ConcurrentLongPairSet(expectedItems, concurrencyLevel,
-                    mapFillFactor, mapIdleFactor, autoShrink, expandFactor, shrinkFactor);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     /**
      * Represents a function that accepts an object of the {@code LongPair} type.
      */
     public interface ConsumerLong {
+
         void accept(LongPair item);
     }
 
@@ -136,6 +139,7 @@ public class ConcurrentLongPairSet implements LongPairSet {
      * Represents a function that accepts two long arguments.
      */
     public interface LongPairConsumer {
+
         void accept(long v1, long v2);
     }
 
@@ -151,13 +155,10 @@ public class ConcurrentLongPairSet implements LongPairSet {
 
     @Deprecated
     public ConcurrentLongPairSet(int expectedItems, int concurrencyLevel) {
-        this(expectedItems, concurrencyLevel, DefaultMapFillFactor, DefaultMapIdleFactor,
-                DefaultAutoShrink, DefaultExpandFactor, DefaultShrinkFactor);
+        this(expectedItems, concurrencyLevel, DefaultMapFillFactor, DefaultMapIdleFactor, DefaultAutoShrink, DefaultExpandFactor, DefaultShrinkFactor);
     }
 
-    public ConcurrentLongPairSet(int expectedItems, int concurrencyLevel,
-                                 float mapFillFactor, float mapIdleFactor,
-                                 boolean autoShrink, float expandFactor, float shrinkFactor) {
+    public ConcurrentLongPairSet(int expectedItems, int concurrencyLevel, float mapFillFactor, float mapIdleFactor, boolean autoShrink, float expandFactor, float shrinkFactor) {
         checkArgument(expectedItems > 0);
         checkArgument(concurrencyLevel > 0);
         checkArgument(expectedItems >= concurrencyLevel);
@@ -166,75 +167,43 @@ public class ConcurrentLongPairSet implements LongPairSet {
         checkArgument(mapFillFactor > mapIdleFactor);
         checkArgument(expandFactor > 1);
         checkArgument(shrinkFactor > 1);
-
         int numSections = concurrencyLevel;
         int perSectionExpectedItems = expectedItems / numSections;
         int perSectionCapacity = (int) (perSectionExpectedItems / SetFillFactor);
         this.sections = new Section[numSections];
-
         for (int i = 0; i < numSections; i++) {
-            sections[i] = new Section(perSectionCapacity, mapFillFactor, mapIdleFactor,
-                    autoShrink, expandFactor, shrinkFactor);
+            sections[i] = new Section(perSectionCapacity, mapFillFactor, mapIdleFactor, autoShrink, expandFactor, shrinkFactor);
         }
     }
 
     @Override
     public long size() {
-        long size = 0;
-        for (int i = 0; i < sections.length; i++) {
-            size += sections[i].size;
-        }
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long capacity() {
-        long capacity = 0;
-        for (int i = 0; i < sections.length; i++) {
-            capacity += sections[i].capacity;
-        }
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEmpty() {
-        for (int i = 0; i < sections.length; i++) {
-            if (sections[i].size != 0) {
-                return false;
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getUsedBucketCount() {
-        long usedBucketCount = 0;
-        for (int i = 0; i < sections.length; i++) {
-            usedBucketCount += sections[i].usedBuckets;
-        }
-        return usedBucketCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean contains(long item1, long item2) {
-        checkBiggerEqualZero(item1);
-        long h = hash(item1, item2);
-        return getSection(h).contains(item1, item2, (int) h);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean add(long item1, long item2) {
-        checkBiggerEqualZero(item1);
-        long h = hash(item1, item2);
-        return getSection(h).add(item1, item2, (int) h);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove an existing entry if found.
-     *
-     * @param item1
-     * @return true if removed or false if item was not present
-     */
     public boolean remove(long item1, long item2) {
-        checkBiggerEqualZero(item1);
-        long h = hash(item1, item2);
-        return getSection(h).remove(item1, item2, (int) h);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Section getSection(long hash) {
@@ -244,74 +213,34 @@ public class ConcurrentLongPairSet implements LongPairSet {
     }
 
     public void clear() {
-        for (Section s : sections) {
-            s.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Iterate over all the elements in the set and apply the provided function.
-     * <p>
-     * <b>Warning: Do Not Guarantee Thread-Safety.</b>
-     * @param processor the processor to process the elements
-     */
     public void forEach(LongPairConsumer processor) {
-        for (int i = 0; i < sections.length; i++) {
-            sections[i].forEach(processor);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes all of the elements of this collection that satisfy the given predicate.
-     *
-     * @param filter
-     *            a predicate which returns {@code true} for elements to be removed
-     *
-     * @return number of removed values
-     */
     public int removeIf(LongPairPredicate filter) {
-        int removedValues = 0;
-        for (int i = 0; i < sections.length; i++) {
-            removedValues += sections[i].removeIf(filter);
-        }
-        return removedValues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a new set of all keys (makes a copy)
-     */
     public Set<LongPair> items() {
-        Set<LongPair> items = new HashSet<>();
-        forEach((item1, item2) -> items.add(new LongPair(item1, item2)));
-        return items;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a new list of keys with max provided numberOfItems (makes a copy)
-     */
     public Set<LongPair> items(int numberOfItems) {
-        return items(numberOfItems, (item1, item2) -> new LongPair(item1, item2));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> Set<T> items(int numberOfItems, LongPairFunction<T> longPairConverter) {
-        Set<T> items = new HashSet<>();
-        for (int i = 0; i < sections.length; i++) {
-            sections[i].forEach((item1, item2) -> {
-                if (items.size() < numberOfItems) {
-                    items.add(longPairConverter.apply(item1, item2));
-                }
-            });
-            if (items.size() >= numberOfItems) {
-                return items;
-            }
-        }
-        return items;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // A section is a portion of the hash map that is covered by a single
     @SuppressWarnings("serial")
     private static final class Section extends StampedLock {
+
         // Each item take up 2 continuous array space.
         private static final int ITEM_SIZE = 2;
 
@@ -319,21 +248,30 @@ public class ConcurrentLongPairSet implements LongPairSet {
         private volatile long[] table;
 
         private volatile int capacity;
+
         private final int initCapacity;
-        private static final AtomicIntegerFieldUpdater<Section> SIZE_UPDATER = AtomicIntegerFieldUpdater
-                .newUpdater(Section.class, "size");
+
+        private static final AtomicIntegerFieldUpdater<Section> SIZE_UPDATER = AtomicIntegerFieldUpdater.newUpdater(Section.class, "size");
+
         private volatile int size;
+
         private int usedBuckets;
+
         private int resizeThresholdUp;
+
         private int resizeThresholdBelow;
+
         private final float mapFillFactor;
+
         private final float mapIdleFactor;
+
         private final float expandFactor;
+
         private final float shrinkFactor;
+
         private final boolean autoShrink;
 
-        Section(int capacity, float mapFillFactor, float mapIdleFactor, boolean autoShrink,
-                float expandFactor, float shrinkFactor) {
+        Section(int capacity, float mapFillFactor, float mapIdleFactor, boolean autoShrink, float expandFactor, float shrinkFactor) {
             this.capacity = alignToPowerOfTwo(capacity);
             this.initCapacity = this.capacity;
             this.table = new long[ITEM_SIZE * this.capacity];
@@ -350,128 +288,27 @@ public class ConcurrentLongPairSet implements LongPairSet {
         }
 
         boolean contains(long item1, long item2, int hash) {
-            long stamp = tryOptimisticRead();
-            boolean acquiredLock = false;
-
-            // add local variable here, so OutOfBound won't happen
-            long[] table = this.table;
-            // calculate table.length / 2 as capacity to avoid rehash changing capacity
-            int bucket = signSafeMod(hash, table.length / ITEM_SIZE);
-
-            try {
-                while (true) {
-                    // First try optimistic locking
-                    long storedItem1 = table[bucket];
-                    long storedItem2 = table[bucket + 1];
-
-                    if (!acquiredLock && validate(stamp)) {
-                        // The values we have read are consistent
-                        if (item1 == storedItem1 && item2 == storedItem2) {
-                            return true;
-                        } else if (storedItem1 == EmptyItem) {
-                            // Not found
-                            return false;
-                        }
-                    } else {
-                        // Fallback to acquiring read lock
-                        if (!acquiredLock) {
-                            stamp = readLock();
-                            acquiredLock = true;
-
-                            // update local variable
-                            table = this.table;
-                            bucket = signSafeMod(hash, table.length / ITEM_SIZE);
-                            storedItem1 = table[bucket];
-                            storedItem2 = table[bucket + 1];
-                        }
-
-                        if (item1 == storedItem1 && item2 == storedItem2) {
-                            return true;
-                        } else if (storedItem1 == EmptyItem) {
-                            // Not found
-                            return false;
-                        }
-                    }
-
-                    bucket = (bucket + ITEM_SIZE) & (table.length - 1);
-                }
-            } finally {
-                if (acquiredLock) {
-                    unlockRead(stamp);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean add(long item1, long item2, long hash) {
-            long stamp = writeLock();
-            int bucket = signSafeMod(hash, capacity);
-
-            // Remember where we find the first available spot
-            int firstDeletedItem = -1;
-
-            try {
-                while (true) {
-                    long storedItem1 = table[bucket];
-                    long storedItem2 = table[bucket + 1];
-
-                    if (item1 == storedItem1 && item2 == storedItem2) {
-                        // Item was already in set
-                        return false;
-                    } else if (storedItem1 == EmptyItem) {
-                        // Found an empty bucket. This means the key is not in the set. If we've already seen a deleted
-                        // key, we should write at that position
-                        if (firstDeletedItem != -1) {
-                            bucket = firstDeletedItem;
-                        } else {
-                            ++usedBuckets;
-                        }
-
-                        table[bucket] = item1;
-                        table[bucket + 1] = item2;
-                        SIZE_UPDATER.incrementAndGet(this);
-                        return true;
-                    } else if (storedItem1 == DeletedItem) {
-                        // The bucket contained a different deleted key
-                        if (firstDeletedItem == -1) {
-                            firstDeletedItem = bucket;
-                        }
-                    }
-
-                    bucket = (bucket + ITEM_SIZE) & (table.length - 1);
-                }
-            } finally {
-                if (usedBuckets > resizeThresholdUp) {
-                    try {
-                        // Expand the hashmap
-                        int newCapacity = alignToPowerOfTwo((int) (capacity * expandFactor));
-                        rehash(newCapacity);
-                    } finally {
-                        unlockWrite(stamp);
-                    }
-                } else {
-                    unlockWrite(stamp);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private boolean remove(long item1, long item2, int hash) {
             long stamp = writeLock();
             int bucket = signSafeMod(hash, capacity);
-
             try {
                 while (true) {
                     long storedItem1 = table[bucket];
                     long storedItem2 = table[bucket + 1];
                     if (item1 == storedItem1 && item2 == storedItem2) {
                         SIZE_UPDATER.decrementAndGet(this);
-
                         cleanBucket(bucket);
                         return true;
-
                     } else if (storedItem1 == EmptyItem) {
                         return false;
                     }
-
                     bucket = (bucket + ITEM_SIZE) & (table.length - 1);
                 }
             } finally {
@@ -482,7 +319,6 @@ public class ConcurrentLongPairSet implements LongPairSet {
         private int removeIf(LongPairPredicate filter) {
             Objects.requireNonNull(filter);
             int removedItems = 0;
-
             // Go through all the buckets for this section
             long stamp = writeLock();
             try {
@@ -530,7 +366,6 @@ public class ConcurrentLongPairSet implements LongPairSet {
                 table[bucket] = EmptyItem;
                 table[bucket + 1] = EmptyItem;
                 --usedBuckets;
-
                 // Cleanup all the buckets that were in `DeletedItem` state,
                 // so that we can reduce unnecessary expansions
                 int lastBucket = (bucket - ITEM_SIZE) & (table.length - 1);
@@ -538,7 +373,6 @@ public class ConcurrentLongPairSet implements LongPairSet {
                     table[lastBucket] = EmptyItem;
                     table[lastBucket + 1] = EmptyItem;
                     --usedBuckets;
-
                     lastBucket = (lastBucket - ITEM_SIZE) & (table.length - 1);
                 }
             } else {
@@ -548,60 +382,17 @@ public class ConcurrentLongPairSet implements LongPairSet {
         }
 
         void clear() {
-            long stamp = writeLock();
-
-            try {
-                if (autoShrink && capacity > initCapacity) {
-                    shrinkToInitCapacity();
-                } else {
-                    Arrays.fill(table, EmptyItem);
-                    this.size = 0;
-                    this.usedBuckets = 0;
-                }
-            } finally {
-                unlockWrite(stamp);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void forEach(LongPairConsumer processor) {
-            long[] table = this.table;
-
-            // Go through all the buckets for this section. We try to renew the stamp only after a validation
-            // error, otherwise we keep going with the same.
-            long stamp = 0;
-            for (int bucket = 0; bucket < table.length; bucket += ITEM_SIZE) {
-                if (stamp == 0) {
-                    stamp = tryOptimisticRead();
-                }
-
-                long storedItem1 = table[bucket];
-                long storedItem2 = table[bucket + 1];
-
-                if (!validate(stamp)) {
-                    // Fallback to acquiring read lock
-                    stamp = readLock();
-
-                    try {
-                        storedItem1 = table[bucket];
-                        storedItem2 = table[bucket + 1];
-                    } finally {
-                        unlockRead(stamp);
-                    }
-
-                    stamp = 0;
-                }
-
-                if (storedItem1 != DeletedItem && storedItem1 != EmptyItem) {
-                    processor.accept(storedItem1, storedItem2);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void rehash(int newCapacity) {
             // Expand the hashmap
             long[] newTable = new long[ITEM_SIZE * newCapacity];
             Arrays.fill(newTable, EmptyItem);
-
             // Re-hash table
             for (int i = 0; i < table.length; i += ITEM_SIZE) {
                 long storedItem1 = table[i];
@@ -610,7 +401,6 @@ public class ConcurrentLongPairSet implements LongPairSet {
                     insertKeyValueNoLock(newTable, newCapacity, storedItem1, storedItem2);
                 }
             }
-
             table = newTable;
             usedBuckets = size;
             // Capacity needs to be updated after the values, so that we won't see
@@ -624,7 +414,6 @@ public class ConcurrentLongPairSet implements LongPairSet {
             // Expand the hashmap
             long[] newTable = new long[ITEM_SIZE * initCapacity];
             Arrays.fill(newTable, EmptyItem);
-
             table = newTable;
             size = 0;
             usedBuckets = 0;
@@ -637,39 +426,29 @@ public class ConcurrentLongPairSet implements LongPairSet {
 
         private static void insertKeyValueNoLock(long[] table, int capacity, long item1, long item2) {
             int bucket = signSafeMod(hash(item1, item2), capacity);
-
             while (true) {
                 long storedKey = table[bucket];
-
                 if (storedKey == EmptyItem) {
                     // The bucket is empty, so we can use it
                     table[bucket] = item1;
                     table[bucket + 1] = item2;
                     return;
                 }
-
                 bucket = (bucket + ITEM_SIZE) & (table.length - 1);
             }
         }
     }
 
     private static final long HashMixer = 0xc6a4a7935bd1e995L;
+
     private static final int R = 47;
 
     static final long hash(long key1, long key2) {
-        long hash = key1 * HashMixer;
-        hash ^= hash >>> R;
-        hash *= HashMixer;
-        hash += 31 + (key2 * HashMixer);
-        hash ^= hash >>> R;
-        hash *= HashMixer;
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final int signSafeMod(long n, int max) {
-        // as the ITEM_SIZE of Section is 2, so the index is the multiple of 2
-        // that is to left shift 1 bit
-        return (int) (n & (max - 1)) << 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int alignToPowerOfTwo(int n) {
@@ -686,7 +465,9 @@ public class ConcurrentLongPairSet implements LongPairSet {
      * Class representing two long values.
      */
     public static class LongPair implements Comparable<LongPair> {
+
         public final long first;
+
         public final long second;
 
         public LongPair(long first, long second) {
@@ -696,45 +477,22 @@ public class ConcurrentLongPairSet implements LongPairSet {
 
         @Override
         public boolean equals(Object obj) {
-            if (obj instanceof LongPair) {
-                LongPair other = (LongPair) obj;
-                return first == other.first && second == other.second;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return (int) hash(first, second);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int compareTo(LongPair o) {
-            if (first != o.first) {
-                return Long.compare(first, o.first);
-            } else {
-                return Long.compare(second, o.second);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append('{');
-        final AtomicBoolean first = new AtomicBoolean(true);
-        forEach((item1, item2) -> {
-            if (!first.getAndSet(false)) {
-                sb.append(", ");
-            }
-            sb.append('[');
-            sb.append(item1);
-            sb.append(':');
-            sb.append(item2);
-            sb.append(']');
-        });
-        sb.append('}');
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

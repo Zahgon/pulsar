@@ -36,8 +36,9 @@ import org.slf4j.LoggerFactory;
 public class AvroReader<T> implements SchemaReader<T> {
 
     private ReflectDatumReader<T> reader;
-    private static final ThreadLocal<BinaryDecoder> decoders =
-            new ThreadLocal<>();
+
+    private static final ThreadLocal<BinaryDecoder> decoders = new ThreadLocal<>();
+
     private final Schema schema;
 
     @VisibleForTesting
@@ -49,8 +50,7 @@ public class AvroReader<T> implements SchemaReader<T> {
         this(schema, schema, classLoader, jsr310ConversionEnabled);
     }
 
-    public AvroReader(Schema writerSchema, Schema readerSchema, ClassLoader classLoader,
-        boolean jsr310ConversionEnabled) {
+    public AvroReader(Schema writerSchema, Schema readerSchema, ClassLoader classLoader, boolean jsr310ConversionEnabled) {
         this.schema = readerSchema;
         ReflectData reflectData = classLoader != null ? new ReflectData(classLoader) : new ReflectData();
         AvroSchema.addLogicalTypeConversions(reflectData, jsr310ConversionEnabled);
@@ -59,43 +59,18 @@ public class AvroReader<T> implements SchemaReader<T> {
 
     @Override
     public T read(byte[] bytes, int offset, int length) {
-        try {
-            BinaryDecoder decoderFromCache = decoders.get();
-            BinaryDecoder decoder = DecoderFactory.get().binaryDecoder(bytes, offset, length, decoderFromCache);
-            if (decoderFromCache == null) {
-                decoders.set(decoder);
-            }
-            return reader.read(null, DecoderFactory.get().binaryDecoder(bytes, offset, length, decoder));
-        } catch (IOException e) {
-            throw new SchemaSerializationException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T read(InputStream inputStream) {
-        try {
-            BinaryDecoder decoderFromCache = decoders.get();
-            BinaryDecoder decoder = DecoderFactory.get().binaryDecoder(inputStream, decoderFromCache);
-            if (decoderFromCache == null) {
-                decoders.set(decoder);
-            }
-            return reader.read(null, DecoderFactory.get().binaryDecoder(inputStream, decoder));
-        } catch (Exception e) {
-            throw new SchemaSerializationException(e);
-        } finally {
-            try {
-                inputStream.close();
-            } catch (IOException e) {
-                log.error("AvroReader close inputStream close error", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getNativeSchema() {
-        return Optional.of(schema);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(AvroReader.class);
-
 }

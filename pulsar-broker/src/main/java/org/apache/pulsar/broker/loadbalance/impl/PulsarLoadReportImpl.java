@@ -34,8 +34,11 @@ import org.slf4j.LoggerFactory;
 public class PulsarLoadReportImpl implements LoadReport {
 
     private static final Logger log = LoggerFactory.getLogger(PulsarLoadReportImpl.class);
+
     public Map<ServiceUnit, ServiceRequest> requestPerServiceUnit;
+
     private SimpleResourceUnit resourceUnit = null;
+
     private PulsarResourceDescription resourceDescription = null;
 
     private PulsarLoadReportImpl() {
@@ -44,48 +47,22 @@ public class PulsarLoadReportImpl implements LoadReport {
 
     @Override
     public Map<ServiceUnit, ServiceRequest> getServiceUnitRequests() {
-        return requestPerServiceUnit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static final ObjectReader LOAD_REPORT_READER = ObjectMapperFactory.getMapper().reader()
-            .forType(org.apache.pulsar.policies.data.loadbalancer.LoadReport.class);
-    public static LoadReport parse(String loadReportJson) {
-        PulsarLoadReportImpl pulsarLoadReport = new PulsarLoadReportImpl();
-        try {
-            org.apache.pulsar.policies.data.loadbalancer.LoadReport report =
-                    LOAD_REPORT_READER.readValue(loadReportJson);
-            SystemResourceUsage sru = report.getSystemResourceUsage();
-            String resourceUnitName = report.getName();
-            pulsarLoadReport.resourceDescription = new PulsarResourceDescription();
-            if (sru.bandwidthIn != null) {
-                pulsarLoadReport.resourceDescription.put("bandwidthIn", sru.bandwidthIn);
-            }
-            if (sru.bandwidthOut != null) {
-                pulsarLoadReport.resourceDescription.put("bandwidthOut", sru.bandwidthOut);
-            }
-            if (sru.memory != null) {
-                pulsarLoadReport.resourceDescription.put("memory", sru.memory);
-            }
-            if (sru.cpu != null) {
-                pulsarLoadReport.resourceDescription.put("cpu", sru.cpu);
-            }
-            pulsarLoadReport.resourceUnit = new SimpleResourceUnit(resourceUnitName,
-                    pulsarLoadReport.resourceDescription);
+    private static final ObjectReader LOAD_REPORT_READER = ObjectMapperFactory.getMapper().reader().forType(org.apache.pulsar.policies.data.loadbalancer.LoadReport.class);
 
-        } catch (Exception e) {
-            log.warn("Failed Parsing Load Report from JSON string", e);
-        }
-        return pulsarLoadReport;
+    public static LoadReport parse(String loadReportJson) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceUnit getResourceUnit() {
-        return resourceUnit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ResourceDescription getResourceUnitDescription() {
-        return resourceDescription;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

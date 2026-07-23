@@ -23,7 +23,9 @@ import org.apache.pulsar.broker.ShutdownService;
 
 @Slf4j
 public class ErrorNotifierShutdownServiceImpl implements ErrorNotifier {
+
     private static final long serialVersionUID = 1L;
+
     private final ShutdownService shutdownService;
 
     public ErrorNotifierShutdownServiceImpl(ShutdownService shutdownService) {
@@ -32,17 +34,16 @@ public class ErrorNotifierShutdownServiceImpl implements ErrorNotifier {
 
     @Override
     public void triggerError(Throwable th) {
-        log.error("Encountered fatal error. Shutting down.", th);
-        shutdownService.shutdownNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void waitForError() throws Exception {
-        throw new IllegalArgumentException("Invalid operation for implementation");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        //no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

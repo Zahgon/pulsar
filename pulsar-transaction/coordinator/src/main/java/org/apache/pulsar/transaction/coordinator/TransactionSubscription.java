@@ -30,32 +30,21 @@ import lombok.Data;
 public class TransactionSubscription implements Comparable<TransactionSubscription> {
 
     private String topic;
+
     private String subscription;
 
     @Override
     public int hashCode() {
-        return Objects.hash(topic, subscription);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        TransactionSubscription that = (TransactionSubscription) o;
-        return topic.equals(that.topic)
-                && subscription.equals(that.subscription);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(TransactionSubscription o) {
-        int topicCompare = topic.compareTo(o.topic);
-        if (topicCompare == 0) {
-            return subscription.compareTo(o.subscription);
-        }
-        return topicCompare;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -26,6 +26,7 @@ import org.apache.pulsar.broker.service.BrokerServiceException;
 public class SchemaException extends BrokerServiceException {
 
     private static final long serialVersionUID = -6587520779026691815L;
+
     private boolean recoverable;
 
     public SchemaException(boolean recoverable, String message) {
@@ -46,6 +47,6 @@ public class SchemaException extends BrokerServiceException {
     }
 
     public boolean isRecoverable() {
-        return recoverable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

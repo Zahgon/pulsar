@@ -33,86 +33,58 @@ public final class PulsarStandaloneBuilder {
     }
 
     public static PulsarStandaloneBuilder instance() {
-        return new PulsarStandaloneBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withConfig(ServiceConfiguration config) {
-        pulsarStandalone.setConfig(config);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withWipeData(boolean wipeData) {
-        pulsarStandalone.setWipeData(wipeData);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withNumOfBk(int numOfBk) {
-        pulsarStandalone.setNumOfBk(numOfBk);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withZkPort(int zkPort) {
-        pulsarStandalone.setZkPort(zkPort);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withBkPort(int bkPort) {
-        pulsarStandalone.setBkPort(bkPort);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withZkDir(String zkDir) {
-        pulsarStandalone.setZkDir(zkDir);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withBkDir(String bkDir) {
-        pulsarStandalone.setBkDir(bkDir);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withNoBroker(boolean noBroker) {
-        pulsarStandalone.setNoBroker(noBroker);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withOnlyBroker(boolean onlyBroker) {
-        pulsarStandalone.setOnlyBroker(onlyBroker);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withNoStreamStorage(boolean noStreamStorage) {
-        pulsarStandalone.setNoStreamStorage(noStreamStorage);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withStreamStoragePort(int streamStoragePort) {
-        pulsarStandalone.setStreamStoragePort(streamStoragePort);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandaloneBuilder withAdvertisedAddress(String advertisedAddress) {
-        pulsarStandalone.setAdvertisedAddress(advertisedAddress);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PulsarStandalone build() {
-        ServiceConfiguration config = new ServiceConfiguration();
-        config.setClusterName("standalone");
-        pulsarStandalone.setConfig(config);
-
-        if (pulsarStandalone.getAdvertisedAddress() != null) {
-            // Use advertised address from command line
-            pulsarStandalone.getConfig().setAdvertisedAddress(pulsarStandalone.getAdvertisedAddress());
-        } else if (isBlank(pulsarStandalone.getConfig().getAdvertisedAddress())) {
-            // Use advertised address as local hostname
-            pulsarStandalone.getConfig().setAdvertisedAddress(ServiceConfigurationUtils.unsafeLocalhostResolve());
-        } else {
-            // Use advertised address from config file
-        }
-
-        pulsarStandalone.getConfig().setRunningStandalone(true);
-        return pulsarStandalone;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

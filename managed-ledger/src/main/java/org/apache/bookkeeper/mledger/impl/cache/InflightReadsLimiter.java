@@ -36,37 +36,34 @@ import org.apache.pulsar.opentelemetry.annotations.PulsarDeprecatedMetric;
 @Slf4j
 public class InflightReadsLimiter implements AutoCloseable {
 
-    public static final String INFLIGHT_READS_LIMITER_LIMIT_METRIC_NAME =
-            "pulsar.broker.managed_ledger.inflight.read.limit";
+    public static final String INFLIGHT_READS_LIMITER_LIMIT_METRIC_NAME = "pulsar.broker.managed_ledger.inflight.read.limit";
+
     private final ObservableLongCounter inflightReadsLimitCounter;
 
     @PulsarDeprecatedMetric(newMetricName = INFLIGHT_READS_LIMITER_LIMIT_METRIC_NAME)
     @Deprecated
     @VisibleForTesting
-    static final Gauge PULSAR_ML_READS_BUFFER_SIZE = Gauge
-            .build()
-            .name("pulsar_ml_reads_inflight_bytes")
-            .help("Estimated number of bytes retained by data read from storage or cache")
-            .register();
+    static final Gauge PULSAR_ML_READS_BUFFER_SIZE = Gauge.build().name("pulsar_ml_reads_inflight_bytes").help("Estimated number of bytes retained by data read from storage or cache").register();
 
-    public static final String INFLIGHT_READS_LIMITER_USAGE_METRIC_NAME =
-            "pulsar.broker.managed_ledger.inflight.read.usage";
+    public static final String INFLIGHT_READS_LIMITER_USAGE_METRIC_NAME = "pulsar.broker.managed_ledger.inflight.read.usage";
+
     private final ObservableLongCounter inflightReadsUsageCounter;
+
     private final int maxReadsInFlightAcquireQueueSize;
 
     @PulsarDeprecatedMetric(newMetricName = INFLIGHT_READS_LIMITER_USAGE_METRIC_NAME)
     @Deprecated
     @VisibleForTesting
-    static final Gauge PULSAR_ML_READS_AVAILABLE_BUFFER_SIZE = Gauge
-            .build()
-            .name("pulsar_ml_reads_available_inflight_bytes")
-            .help("Available space for inflight data read from storage or cache")
-            .register();
+    static final Gauge PULSAR_ML_READS_AVAILABLE_BUFFER_SIZE = Gauge.build().name("pulsar_ml_reads_available_inflight_bytes").help("Available space for inflight data read from storage or cache").register();
 
     private final long maxReadsInFlightSize;
+
     private long remainingBytes;
+
     private final long acquireTimeoutMillis;
+
     private final ScheduledExecutorService timeOutExecutor;
+
     private final boolean enabled;
 
     record Handle(long permits, long creationTime, boolean success) {
@@ -76,11 +73,10 @@ public class InflightReadsLimiter implements AutoCloseable {
     }
 
     private final Queue<QueuedHandle> queuedHandles;
+
     private boolean timeoutCheckRunning = false;
 
-    public InflightReadsLimiter(long maxReadsInFlightSize, int maxReadsInFlightAcquireQueueSize,
-                                long acquireTimeoutMillis, ScheduledExecutorService timeOutExecutor,
-                                OpenTelemetry openTelemetry) {
+    public InflightReadsLimiter(long maxReadsInFlightSize, int maxReadsInFlightAcquireQueueSize, long acquireTimeoutMillis, ScheduledExecutorService timeOutExecutor, OpenTelemetry openTelemetry) {
         this.maxReadsInFlightSize = maxReadsInFlightSize;
         this.remainingBytes = maxReadsInFlightSize;
         this.acquireTimeoutMillis = acquireTimeoutMillis;
@@ -98,65 +94,37 @@ public class InflightReadsLimiter implements AutoCloseable {
             PULSAR_ML_READS_AVAILABLE_BUFFER_SIZE.set(-1);
         }
         var meter = openTelemetry.getMeter(Constants.BROKER_INSTRUMENTATION_SCOPE_NAME);
-        inflightReadsLimitCounter = meter.counterBuilder(INFLIGHT_READS_LIMITER_LIMIT_METRIC_NAME)
-                .setDescription("Maximum number of bytes that can be retained by managed ledger data read from storage "
-                        + "or cache.")
-                .setUnit("By")
-                .buildWithCallback(measurement -> {
-                    if (!isDisabled()) {
-                        measurement.record(maxReadsInFlightSize);
-                    }
-                });
-        inflightReadsUsageCounter = meter.counterBuilder(INFLIGHT_READS_LIMITER_USAGE_METRIC_NAME)
-                .setDescription("Estimated number of bytes retained by managed ledger data read from storage or cache.")
-                .setUnit("By")
-                .buildWithCallback(measurement -> {
-                    if (!isDisabled()) {
-                        var freeBytes = getRemainingBytes();
-                        var usedBytes = maxReadsInFlightSize - freeBytes;
-                        measurement.record(freeBytes, InflightReadLimiterUtilization.FREE.attributes);
-                        measurement.record(usedBytes, InflightReadLimiterUtilization.USED.attributes);
-                    }
-                });
+        inflightReadsLimitCounter = meter.counterBuilder(INFLIGHT_READS_LIMITER_LIMIT_METRIC_NAME).setDescription("Maximum number of bytes that can be retained by managed ledger data read from storage " + "or cache.").setUnit("By").buildWithCallback(measurement -> {
+            if (!isDisabled()) {
+                measurement.record(maxReadsInFlightSize);
+            }
+        });
+        inflightReadsUsageCounter = meter.counterBuilder(INFLIGHT_READS_LIMITER_USAGE_METRIC_NAME).setDescription("Estimated number of bytes retained by managed ledger data read from storage or cache.").setUnit("By").buildWithCallback(measurement -> {
+            if (!isDisabled()) {
+                var freeBytes = getRemainingBytes();
+                var usedBytes = maxReadsInFlightSize - freeBytes;
+                measurement.record(freeBytes, InflightReadLimiterUtilization.FREE.attributes);
+                measurement.record(usedBytes, InflightReadLimiterUtilization.USED.attributes);
+            }
+        });
     }
 
     @VisibleForTesting
     public synchronized long getRemainingBytes() {
-        return remainingBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        inflightReadsLimitCounter.close();
-        inflightReadsUsageCounter.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Handle DISABLED = new Handle(0, 0, true);
+
     private static final Optional<Handle> DISABLED_OPTIONAL = Optional.of(DISABLED);
 
-    /**
-     * Acquires permits from the limiter. If the limiter is disabled, it will immediately return a successful handle.
-     * If permits are available, it will return a handle with the acquired permits. If no permits are available,
-     * it will return an empty optional and the callback will be called when permits become available or when the
-     * acquire timeout is reached. The success field in the handle passed to the callback will be false if the acquire
-     * operation times out. The callback should be non-blocking and run on a desired executor handled within the
-     * callback itself.
-     *
-     * A successful handle will have the success field set to true, and the caller must call release with the handle
-     * when the permits are no longer needed.
-     *
-     * If an unsuccessful handle is returned immediately, it means that the queue limit has been reached and the
-     * callback will not be called. The caller should fail the read operation in this case to apply backpressure.
-     *
-     * @param permits  the number of permits to acquire
-     * @param callback the callback to be called when the permits are acquired or timed out
-     * @return an optional handle that contains the permits if acquired, otherwise an empty optional
-     */
     public Optional<Handle> acquire(long permits, Consumer<Handle> callback) {
-        if (isDisabled()) {
-            return DISABLED_OPTIONAL;
-        }
-        return internalAcquire(permits, callback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized Optional<Handle> internalAcquire(long permits, Consumer<Handle> callback) {
@@ -164,29 +132,20 @@ public class InflightReadsLimiter implements AutoCloseable {
         if (remainingBytes >= permits) {
             remainingBytes -= permits;
             if (log.isDebugEnabled()) {
-                log.debug("acquired permits: {}, creationTime: {}, remainingBytes:{}", permits, handle.creationTime,
-                        remainingBytes);
+                log.debug("acquired permits: {}, creationTime: {}, remainingBytes:{}", permits, handle.creationTime, remainingBytes);
             }
             updateMetrics();
             return Optional.of(handle);
         } else if (permits > maxReadsInFlightSize && remainingBytes == maxReadsInFlightSize) {
             remainingBytes = 0;
             if (log.isInfoEnabled()) {
-                log.info("Requested permits {} exceeded maxReadsInFlightSize {}, creationTime: {}, remainingBytes:{}. "
-                                + "Allowing request with permits set to maxReadsInFlightSize.",
-                        permits, maxReadsInFlightSize, handle.creationTime, remainingBytes);
+                log.info("Requested permits {} exceeded maxReadsInFlightSize {}, creationTime: {}, remainingBytes:{}. " + "Allowing request with permits set to maxReadsInFlightSize.", permits, maxReadsInFlightSize, handle.creationTime, remainingBytes);
             }
             updateMetrics();
             return Optional.of(new Handle(maxReadsInFlightSize, handle.creationTime, true));
         } else {
             if (queuedHandles.size() >= maxReadsInFlightAcquireQueueSize) {
-                log.warn("Failed to queue handle for acquiring permits: {}, creationTime: {}, remainingBytes:{},"
-                    + " maxReadsInFlightAcquireQueueSize:{}, pending-queue-size: {}, please increase broker"
-                    + " config managedLedgerMaxReadsInFlightPermitsAcquireQueueSize and confirm the configuration of"
-                    + " managedLedgerMaxReadsInFlightSizeInMB and"
-                    + " managedLedgerMaxReadsInFlightPermitsAcquireTimeoutMillis are suitable.",
-                    permits, handle.creationTime, remainingBytes, maxReadsInFlightAcquireQueueSize,
-                    queuedHandles.size());
+                log.warn("Failed to queue handle for acquiring permits: {}, creationTime: {}, remainingBytes:{}," + " maxReadsInFlightAcquireQueueSize:{}, pending-queue-size: {}, please increase broker" + " config managedLedgerMaxReadsInFlightPermitsAcquireQueueSize and confirm the configuration of" + " managedLedgerMaxReadsInFlightSizeInMB and" + " managedLedgerMaxReadsInFlightPermitsAcquireTimeoutMillis are suitable.", permits, handle.creationTime, remainingBytes, maxReadsInFlightAcquireQueueSize, queuedHandles.size());
                 return Optional.of(new Handle(0, handle.creationTime, false));
             } else {
                 queuedHandles.offer(new QueuedHandle(handle, callback));
@@ -231,50 +190,32 @@ public class InflightReadsLimiter implements AutoCloseable {
     }
 
     private void handleTimeout(QueuedHandle queuedHandle) {
-        log.warn("timed out queued permits: {}, creationTime: {}, remainingBytes:{}, acquireTimeoutMillis: {}. Please"
-                + " review whether the BK read requests is fast enough or broker config"
-                + " managedLedgerMaxReadsInFlightSizeInMB and managedLedgerMaxReadsInFlightPermitsAcquireTimeoutMillis"
-                + " are suitable",
-                queuedHandle.handle.permits, queuedHandle.handle.creationTime, remainingBytes, acquireTimeoutMillis);
+        log.warn("timed out queued permits: {}, creationTime: {}, remainingBytes:{}, acquireTimeoutMillis: {}. Please" + " review whether the BK read requests is fast enough or broker config" + " managedLedgerMaxReadsInFlightSizeInMB and managedLedgerMaxReadsInFlightPermitsAcquireTimeoutMillis" + " are suitable", queuedHandle.handle.permits, queuedHandle.handle.creationTime, remainingBytes, acquireTimeoutMillis);
         try {
             queuedHandle.callback.accept(new Handle(0, queuedHandle.handle.creationTime, false));
         } catch (Exception e) {
-            log.error("Error in callback of timed out queued permits: {}, creationTime: {}, remainingBytes:{},"
-                + " acquireTimeoutMillis: {}",
-                queuedHandle.handle.permits, queuedHandle.handle.creationTime, remainingBytes, acquireTimeoutMillis, e);
+            log.error("Error in callback of timed out queued permits: {}, creationTime: {}, remainingBytes:{}," + " acquireTimeoutMillis: {}", queuedHandle.handle.permits, queuedHandle.handle.creationTime, remainingBytes, acquireTimeoutMillis, e);
         }
     }
 
-    /**
-     * Releases permits back to the limiter. If the handle is disabled, this method will be a no-op.
-     *
-     * @param handle the handle containing the permits to release
-     */
     public void release(Handle handle) {
-        if (handle == DISABLED) {
-            return;
-        }
-        internalRelease(handle);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void internalRelease(Handle handle) {
         if (log.isDebugEnabled()) {
-            log.debug("release permits: {}, creationTime: {}, remainingBytes:{}", handle.permits,
-                    handle.creationTime, getRemainingBytes());
+            log.debug("release permits: {}, creationTime: {}, remainingBytes:{}", handle.permits, handle.creationTime, getRemainingBytes());
         }
         remainingBytes += handle.permits;
         while (true) {
             QueuedHandle queuedHandle = queuedHandles.peek();
             if (queuedHandle != null) {
-                boolean timedOut = acquireTimeoutMillis > 0
-                        && System.currentTimeMillis() - queuedHandle.handle.creationTime > acquireTimeoutMillis;
+                boolean timedOut = acquireTimeoutMillis > 0 && System.currentTimeMillis() - queuedHandle.handle.creationTime > acquireTimeoutMillis;
                 if (timedOut) {
                     // remove the peeked handle from the queue
                     queuedHandles.poll();
                     handleTimeout(queuedHandle);
-                } else if (remainingBytes >= queuedHandle.handle.permits
-                        || queuedHandle.handle.permits > maxReadsInFlightSize
-                        && remainingBytes == maxReadsInFlightSize) {
+                } else if (remainingBytes >= queuedHandle.handle.permits || queuedHandle.handle.permits > maxReadsInFlightSize && remainingBytes == maxReadsInFlightSize) {
                     // remove the peeked handle from the queue
                     queuedHandles.poll();
                     handleQueuedHandle(queuedHandle);
@@ -294,23 +235,19 @@ public class InflightReadsLimiter implements AutoCloseable {
         if (permits > maxReadsInFlightSize && remainingBytes == maxReadsInFlightSize) {
             remainingBytes = 0;
             if (log.isInfoEnabled()) {
-                log.info("Requested permits {} exceeded maxReadsInFlightSize {}, creationTime: {}, remainingBytes:{}. "
-                                + "Allowing request with permits set to maxReadsInFlightSize.",
-                        permits, maxReadsInFlightSize, queuedHandle.handle.creationTime, remainingBytes);
+                log.info("Requested permits {} exceeded maxReadsInFlightSize {}, creationTime: {}, remainingBytes:{}. " + "Allowing request with permits set to maxReadsInFlightSize.", permits, maxReadsInFlightSize, queuedHandle.handle.creationTime, remainingBytes);
             }
             handleForCallback = new Handle(maxReadsInFlightSize, queuedHandle.handle.creationTime, true);
         } else {
             remainingBytes -= permits;
             if (log.isDebugEnabled()) {
-                log.debug("acquired queued permits: {}, creationTime: {}, remainingBytes:{}",
-                        permits, queuedHandle.handle.creationTime, remainingBytes);
+                log.debug("acquired queued permits: {}, creationTime: {}, remainingBytes:{}", permits, queuedHandle.handle.creationTime, remainingBytes);
             }
         }
         try {
             queuedHandle.callback.accept(handleForCallback);
         } catch (Exception e) {
-            log.error("Error in callback of acquired queued permits: {}, creationTime: {}, remainingBytes:{}",
-                    handleForCallback.permits, handleForCallback.creationTime, remainingBytes, e);
+            log.error("Error in callback of acquired queued permits: {}, creationTime: {}, remainingBytes:{}", handleForCallback.permits, handleForCallback.creationTime, remainingBytes, e);
         }
     }
 
@@ -320,6 +257,6 @@ public class InflightReadsLimiter implements AutoCloseable {
     }
 
     public boolean isDisabled() {
-        return !enabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

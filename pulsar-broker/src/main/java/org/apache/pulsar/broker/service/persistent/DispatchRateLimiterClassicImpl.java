@@ -27,7 +27,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class DispatchRateLimiterClassicImpl extends DispatchRateLimiter {
+
     private volatile RateLimiter dispatchRateLimiterOnMessage;
+
     private volatile RateLimiter dispatchRateLimiterOnByte;
 
     public DispatchRateLimiterClassicImpl(PersistentTopic topic, Type type) {
@@ -42,173 +44,52 @@ public class DispatchRateLimiterClassicImpl extends DispatchRateLimiter {
         super(brokerService);
     }
 
-    /**
-     * returns available msg-permit if msg-dispatch-throttling is enabled else it returns -1.
-     *
-     * @return
-     */
     @Override
     public long getAvailableDispatchRateLimitOnMsg() {
-        RateLimiter localDispatchRateLimiterOnMessage = dispatchRateLimiterOnMessage;
-        return localDispatchRateLimiterOnMessage == null ? -1 :
-                Math.max(localDispatchRateLimiterOnMessage.getAvailablePermits(), 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * returns available byte-permit if msg-dispatch-throttling is enabled else it returns -1.
-     *
-     * @return
-     */
     @Override
     public long getAvailableDispatchRateLimitOnByte() {
-        RateLimiter localDispatchRateLimiterOnByte = dispatchRateLimiterOnByte;
-        return localDispatchRateLimiterOnByte == null ? -1 :
-                Math.max(localDispatchRateLimiterOnByte.getAvailablePermits(), 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It acquires msg and bytes permits from rate-limiter and returns if acquired permits succeed.
-     *
-     * @param numberOfMessages
-     * @param byteSize
-     */
     @Override
     public void consumeDispatchQuota(long numberOfMessages, long byteSize) {
-        RateLimiter localDispatchRateLimiterOnMessage = dispatchRateLimiterOnMessage;
-        if (numberOfMessages > 0 && localDispatchRateLimiterOnMessage != null) {
-            localDispatchRateLimiterOnMessage.tryAcquire(numberOfMessages);
-        }
-        RateLimiter localDispatchRateLimiterOnByte = dispatchRateLimiterOnByte;
-        if (byteSize > 0 && localDispatchRateLimiterOnByte != null) {
-            localDispatchRateLimiterOnByte.tryAcquire(byteSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if dispatch-rate limiting is enabled.
-     *
-     * @return
-     */
     @Override
     public boolean isDispatchRateLimitingEnabled() {
-        return dispatchRateLimiterOnMessage != null || dispatchRateLimiterOnByte != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update dispatch rate by updating msg and byte rate-limiter. If dispatch-rate is configured &lt; 0 then it closes
-     * the rate-limiter and disables appropriate rate-limiter.
-     *
-     * @param dispatchRate
-     */
     @Override
     public synchronized void updateDispatchRate(DispatchRate dispatchRate) {
-        // synchronized to prevent race condition from concurrent zk-watch
-        log.info("setting message-dispatch-rate {}", dispatchRate);
-
-        long msgRate = dispatchRate.getDispatchThrottlingRateInMsg();
-        long byteRate = dispatchRate.getDispatchThrottlingRateInByte();
-        long ratePeriod = dispatchRate.getRatePeriodInSecond();
-
-        Supplier<Long> permitUpdaterMsg = dispatchRate.isRelativeToPublishRate()
-                ? () -> getRelativeDispatchRateInMsg(dispatchRate)
-                : null;
-        // update msg-rateLimiter
-        if (msgRate > 0) {
-            if (this.dispatchRateLimiterOnMessage == null) {
-                this.dispatchRateLimiterOnMessage =
-                        RateLimiter.builder()
-                                .scheduledExecutorService(brokerService.pulsar().getExecutor())
-                                .permits(msgRate)
-                                .rateTime(ratePeriod)
-                                .timeUnit(TimeUnit.SECONDS)
-                                .permitUpdater(permitUpdaterMsg)
-                                .isDispatchOrPrecisePublishRateLimiter(true)
-                                .build();
-            } else {
-                this.dispatchRateLimiterOnMessage.setRate(msgRate, dispatchRate.getRatePeriodInSecond(),
-                        TimeUnit.SECONDS, permitUpdaterMsg);
-            }
-        } else {
-            // message-rate should be disable and close
-            if (this.dispatchRateLimiterOnMessage != null) {
-                this.dispatchRateLimiterOnMessage.close();
-                this.dispatchRateLimiterOnMessage = null;
-            }
-        }
-
-        Supplier<Long> permitUpdaterByte = dispatchRate.isRelativeToPublishRate()
-                ? () -> getRelativeDispatchRateInByte(dispatchRate)
-                : null;
-        // update byte-rateLimiter
-        if (byteRate > 0) {
-            if (this.dispatchRateLimiterOnByte == null) {
-                this.dispatchRateLimiterOnByte =
-                        RateLimiter.builder()
-                                .scheduledExecutorService(brokerService.pulsar().getExecutor())
-                                .permits(byteRate)
-                                .rateTime(ratePeriod)
-                                .timeUnit(TimeUnit.SECONDS)
-                                .permitUpdater(permitUpdaterByte)
-                                .isDispatchOrPrecisePublishRateLimiter(true)
-                                .build();
-            } else {
-                this.dispatchRateLimiterOnByte.setRate(byteRate, dispatchRate.getRatePeriodInSecond(),
-                        TimeUnit.SECONDS, permitUpdaterByte);
-            }
-        } else {
-            // message-rate should be disable and close
-            if (this.dispatchRateLimiterOnByte != null) {
-                this.dispatchRateLimiterOnByte.close();
-                this.dispatchRateLimiterOnByte = null;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long getRelativeDispatchRateInMsg(DispatchRate dispatchRate) {
-        return (topic != null && dispatchRate != null)
-                ? (long) topic.getLastUpdatedAvgPublishRateInMsg() + dispatchRate.getDispatchThrottlingRateInMsg()
-                : 0;
+        return (topic != null && dispatchRate != null) ? (long) topic.getLastUpdatedAvgPublishRateInMsg() + dispatchRate.getDispatchThrottlingRateInMsg() : 0;
     }
 
     private long getRelativeDispatchRateInByte(DispatchRate dispatchRate) {
-        return (topic != null && dispatchRate != null)
-                ? (long) topic.getLastUpdatedAvgPublishRateInByte() + dispatchRate.getDispatchThrottlingRateInByte()
-                : 0;
+        return (topic != null && dispatchRate != null) ? (long) topic.getLastUpdatedAvgPublishRateInByte() + dispatchRate.getDispatchThrottlingRateInByte() : 0;
     }
 
-    /**
-     * Get configured msg dispatch-throttling rate. Returns -1 if not configured
-     *
-     * @return
-     */
     @Override
     public long getDispatchRateOnMsg() {
-        RateLimiter localDispatchRateLimiterOnMessage = dispatchRateLimiterOnMessage;
-        return localDispatchRateLimiterOnMessage != null ? localDispatchRateLimiterOnMessage.getRate() : -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get configured byte dispatch-throttling rate. Returns -1 if not configured
-     *
-     * @return
-     */
     @Override
     public long getDispatchRateOnByte() {
-        RateLimiter localDispatchRateLimiterOnByte = dispatchRateLimiterOnByte;
-        return localDispatchRateLimiterOnByte != null ? localDispatchRateLimiterOnByte.getRate() : -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        // close rate-limiter
-        if (dispatchRateLimiterOnMessage != null) {
-            dispatchRateLimiterOnMessage.close();
-            dispatchRateLimiterOnMessage = null;
-        }
-        if (dispatchRateLimiterOnByte != null) {
-            dispatchRateLimiterOnByte.close();
-            dispatchRateLimiterOnByte = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(DispatchRateLimiterClassicImpl.class);

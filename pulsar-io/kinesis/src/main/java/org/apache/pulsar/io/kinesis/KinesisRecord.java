@@ -28,23 +28,32 @@ import software.amazon.awssdk.services.kinesis.model.EncryptionType;
 import software.amazon.kinesis.retrieval.KinesisClientRecord;
 
 public class KinesisRecord implements Record<byte[]> {
+
     public static final String ARRIVAL_TIMESTAMP = "kinesis.arrival.timestamp";
+
     public static final String ENCRYPTION_TYPE = "kinesis.encryption.type";
+
     public static final String PARTITION_KEY = "kinesis.partition.key";
+
     public static final String SEQUENCE_NUMBER = "kinesis.sequence.number";
+
     public static final String SHARD_ID = "kinesis.shard.id";
+
     public static final String MILLIS_BEHIND_LATEST = "kinesis.millis.behind.latest";
 
     private final Optional<String> key;
+
     private final byte[] value;
+
     private final HashMap<String, String> userProperties = new HashMap<>();
 
     private final String sequenceNumber;
+
     private final long subSequenceNumber;
+
     private final KinesisRecordProcessor recordProcessor;
 
-    public KinesisRecord(KinesisClientRecord record, String shardId, long millisBehindLatest,
-                         Set<String> propertiesToInclude, KinesisRecordProcessor recordProcessor) {
+    public KinesisRecord(KinesisClientRecord record, String shardId, long millisBehindLatest, Set<String> propertiesToInclude, KinesisRecordProcessor recordProcessor) {
         this.key = Optional.of(record.partitionKey());
         this.sequenceNumber = record.sequenceNumber();
         this.subSequenceNumber = record.subSequenceNumber();
@@ -72,7 +81,6 @@ public class KinesisRecord implements Record<byte[]> {
         if (propertiesToInclude.contains(MILLIS_BEHIND_LATEST)) {
             setProperty(MILLIS_BEHIND_LATEST, String.valueOf(millisBehindLatest));
         }
-
         if (encType == EncryptionType.NONE) {
             String s = StandardCharsets.UTF_8.decode(record.data()).toString();
             this.value = (s != null) ? s.getBytes() : null;
@@ -85,31 +93,32 @@ public class KinesisRecord implements Record<byte[]> {
             this.value = null;
         }
     }
+
     @Override
     public Optional<String> getKey() {
-        return key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getValue() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void ack() {
-        this.recordProcessor.updateSequenceNumberToCheckpoint(this.sequenceNumber, this.subSequenceNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void fail() {
-        this.recordProcessor.failed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> getProperties() {
-        return userProperties;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProperty(String key, String value) {
-        userProperties.put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

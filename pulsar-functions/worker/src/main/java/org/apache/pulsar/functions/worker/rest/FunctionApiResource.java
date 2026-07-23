@@ -31,30 +31,27 @@ import org.apache.pulsar.functions.worker.WorkerService;
 public class FunctionApiResource implements Supplier<WorkerService> {
 
     public static final String ATTRIBUTE_FUNCTION_WORKER = "function-worker";
+
     public static final String ORIGINAL_PRINCIPAL_HEADER = "X-Original-Principal";
 
     private WorkerService workerService;
+
     @Context
     protected ServletContext servletContext;
+
     @Context
     protected HttpServletRequest httpRequest;
+
     @Context
     protected UriInfo uri;
 
     @Override
     public synchronized WorkerService get() {
-        if (this.workerService == null) {
-            this.workerService = (WorkerService) servletContext.getAttribute(ATTRIBUTE_FUNCTION_WORKER);
-        }
-        return this.workerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AuthenticationParameters authParams() {
-        return AuthenticationParameters.builder()
-                .originalPrincipal(httpRequest.getHeader(ORIGINAL_PRINCIPAL_HEADER))
-                .clientRole(clientAppId())
-                .clientAuthenticationDataSource(clientAuthData())
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -62,9 +59,7 @@ public class FunctionApiResource implements Supplier<WorkerService> {
      */
     @Deprecated
     public String clientAppId() {
-        return httpRequest != null
-                ? (String) httpRequest.getAttribute(AuthenticationFilter.AuthenticatedRoleAttributeName)
-                : null;
+        return httpRequest != null ? (String) httpRequest.getAttribute(AuthenticationFilter.AuthenticatedRoleAttributeName) : null;
     }
 
     /**

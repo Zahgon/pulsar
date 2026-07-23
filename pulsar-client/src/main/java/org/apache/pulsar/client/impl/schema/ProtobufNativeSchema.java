@@ -48,10 +48,15 @@ public class ProtobufNativeSchema<T extends Message> extends AbstractStructSchem
     @Getter
     @AllArgsConstructor
     public static class ProtoBufParsingInfo {
+
         private final int number;
+
         private final String name;
+
         private final String type;
+
         private final String label;
+
         // For future nested fields
         private final Map<String, Object> definition;
     }
@@ -80,14 +85,12 @@ public class ProtobufNativeSchema<T extends Message> extends AbstractStructSchem
     private String getParsingInfo(T protoMessageInstance) {
         List<ProtoBufParsingInfo> protoBufParsingInfos = new LinkedList<>();
         protoMessageInstance.getDescriptorForType().getFields().forEach(new Consumer<Descriptors.FieldDescriptor>() {
+
             @Override
             public void accept(Descriptors.FieldDescriptor fieldDescriptor) {
-                protoBufParsingInfos.add(new ProtoBufParsingInfo(fieldDescriptor.getNumber(),
-                        fieldDescriptor.getName(), fieldDescriptor.getType().name(),
-                        fieldDescriptor.toProto().getLabel().name(), null));
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
-
         try {
             return ObjectMapperFactory.getMapperWithIncludeAlways().writer().writeValueAsString(protoBufParsingInfos);
         } catch (JsonProcessingException e) {
@@ -96,48 +99,27 @@ public class ProtobufNativeSchema<T extends Message> extends AbstractStructSchem
     }
 
     public Descriptors.Descriptor getProtobufNativeSchema() {
-        return ProtobufNativeSchemaUtils.deserialize(this.schemaInfo.getSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Object> getNativeSchema() {
-        return Optional.of(getProtobufNativeSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T extends Message> ProtobufNativeSchema<T> of(Class<T> pojo) {
-        return of(pojo, new HashMap<>());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ProtobufNativeSchema ofGenericClass(Class<T> pojo, Map<String, String> properties) {
-        SchemaDefinition<T> schemaDefinition = SchemaDefinition.<T>builder().withPojo(pojo)
-                .withProperties(properties).build();
-        return ProtobufNativeSchema.of(schemaDefinition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ProtobufNativeSchema of(SchemaDefinition<T> schemaDefinition) {
-        Class<T> pojo = schemaDefinition.getPojo();
-
-        if (!Message.class.isAssignableFrom(pojo)) {
-            throw new IllegalArgumentException(Message.class.getName()
-                    + " is not assignable from " + pojo.getName());
-        }
-        Descriptors.Descriptor descriptor = createProtobufNativeSchema(schemaDefinition.getPojo());
-
-        SchemaInfo schemaInfo = SchemaInfoImpl.builder()
-                .schema(ProtobufNativeSchemaUtils.serialize(descriptor))
-                .type(SchemaType.PROTOBUF_NATIVE)
-                .name("")
-                .properties(schemaDefinition.getProperties())
-                .build();
-        try {
-            return new ProtobufNativeSchema(schemaInfo,
-                    (Message) pojo.getMethod("getDefaultInstance").invoke(null));
-        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
-            throw new IllegalArgumentException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T extends Message> ProtobufNativeSchema<T> of(Class<T> pojo, Map<String, String> properties) {
-        return ofGenericClass(pojo, properties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

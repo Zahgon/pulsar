@@ -39,26 +39,8 @@ public class MultiVersionGenericAvroReader extends AbstractMultiVersionGenericRe
 
     @Override
     protected SchemaReader<GenericRecord> loadReader(BytesSchemaVersion schemaVersion) {
-        SchemaInfo schemaInfo = getSchemaInfoByVersion(schemaVersion.get());
-        if (schemaInfo != null) {
-            LOG.info("Load schema reader for version({}), schema is : {}",
-                    SchemaUtils.getStringSchemaVersion(schemaVersion.get()),
-                    schemaInfo);
-            Schema writerSchema = parseAvroSchema(schemaInfo.getSchemaDefinition());
-            Schema readerSchema = useProvidedSchemaAsReaderSchema ? this.readerSchema : writerSchema;
-            readerSchema.addProp(GenericAvroSchema.OFFSET_PROP,
-                    schemaInfo.getProperties().getOrDefault(GenericAvroSchema.OFFSET_PROP, "0"));
-
-            return new GenericAvroReader(
-                    writerSchema,
-                    readerSchema,
-                    schemaVersion.get());
-        } else {
-            LOG.warn("No schema found for version({}), use latest schema : {}",
-                    SchemaUtils.getStringSchemaVersion(schemaVersion.get()),
-                    this.readerSchema);
-            return providerSchemaReader;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     protected static final Logger LOG = LoggerFactory.getLogger(MultiVersionGenericAvroReader.class);
 }

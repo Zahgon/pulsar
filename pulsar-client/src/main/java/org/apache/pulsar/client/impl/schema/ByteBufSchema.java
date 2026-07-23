@@ -30,45 +30,35 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class ByteBufSchema extends AbstractSchema<ByteBuf> {
 
     private static final ByteBufSchema INSTANCE;
+
     private static final SchemaInfo SCHEMA_INFO;
 
     static {
-        SCHEMA_INFO = SchemaInfoImpl.builder()
-            .name("ByteBuf")
-            .type(SchemaType.BYTES)
-            .schema(new byte[0]).build();
+        SCHEMA_INFO = SchemaInfoImpl.builder().name("ByteBuf").type(SchemaType.BYTES).schema(new byte[0]).build();
         INSTANCE = new ByteBufSchema();
     }
 
     public static ByteBufSchema of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] encode(ByteBuf message) {
-        if (message == null) {
-            return null;
-        }
-
-        return ByteBufUtil.getBytes(message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf decode(byte[] bytes) {
-        if (null == bytes) {
-            return null;
-        } else {
-            return Unpooled.wrappedBuffer(bytes);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf decode(ByteBuf byteBuf) {
-        return byteBuf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaInfo getSchemaInfo() {
-        return SCHEMA_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

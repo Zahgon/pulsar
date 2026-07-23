@@ -27,14 +27,6 @@ public class FunctionCollectorRegistryImpl extends FunctionCollectorRegistry {
     private final Map<String, Collector> namesToCollectors = new HashMap<String, Collector>();
 
     public Collector registerIfNotExist(String metricName, Collector collector) {
-        synchronized (this) {
-            Collector existingCollector = namesToCollectors.get(metricName);
-            if (existingCollector == null) {
-                namesToCollectors.put(metricName, collector);
-                super.register(collector);
-                return collector;
-            }
-            return existingCollector;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

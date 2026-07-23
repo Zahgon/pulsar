@@ -38,13 +38,12 @@ import org.apache.pulsar.io.core.SourceContext;
 public class MultiConsumerPulsarSource<T> extends PushPulsarSource<T> implements MessageListener<T> {
 
     private final MultiConsumerPulsarSourceConfig pulsarSourceConfig;
+
     private final ClassLoader functionClassLoader;
+
     private final List<Consumer<T>> inputConsumers = new LinkedList<>();
 
-    public MultiConsumerPulsarSource(PulsarClient pulsarClient,
-                                     MultiConsumerPulsarSourceConfig pulsarSourceConfig,
-                                     Map<String, String> properties,
-                                     ClassLoader functionClassLoader) {
+    public MultiConsumerPulsarSource(PulsarClient pulsarClient, MultiConsumerPulsarSourceConfig pulsarSourceConfig, Map<String, String> properties, ClassLoader functionClassLoader) {
         super(pulsarClient, pulsarSourceConfig, properties, functionClassLoader);
         this.pulsarSourceConfig = pulsarSourceConfig;
         this.functionClassLoader = functionClassLoader;
@@ -52,67 +51,33 @@ public class MultiConsumerPulsarSource<T> extends PushPulsarSource<T> implements
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) throws Exception {
-        log.info("Opening pulsar source with config: {}", pulsarSourceConfig);
-        Map<String, PulsarSourceConsumerConfig<T>> configs = setupConsumerConfigs();
-
-        for (Map.Entry<String, PulsarSourceConsumerConfig<T>> e : configs.entrySet()) {
-            String topic = e.getKey();
-            PulsarSourceConsumerConfig<T> conf = e.getValue();
-            log.info("Creating consumers for topic : {}, schema : {}, schemaInfo: {}",
-                    topic, conf.getSchema(), conf.getSchema().getSchemaInfo());
-
-            ConsumerBuilder<T> cb = createConsumeBuilder(topic, conf);
-
-            //messageListener is annotated with @JsonIgnore,so setting messageListener should be put behind loadConf
-            cb.messageListener(this);
-
-            Consumer<T> consumer = cb.subscribeAsync().join();
-
-            if (pulsarSourceConfig.getSkipToLatest() != null && pulsarSourceConfig.getSkipToLatest()) {
-                consumer.seek(MessageId.latest);
-            }
-
-            inputConsumers.add(consumer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void received(Consumer<T> consumer, Message<T> message) {
-        consume(buildRecord(consumer, message));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (inputConsumers != null) {
-            inputConsumers.forEach(consumer -> {
-                try {
-                    consumer.close();
-                } catch (PulsarClientException e) {
-                }
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     private Map<String, PulsarSourceConsumerConfig<T>> setupConsumerConfigs() throws ClassNotFoundException {
         Map<String, PulsarSourceConsumerConfig<T>> configs = new TreeMap<>();
-
-        Class<?> typeArg = Reflections.loadClass(this.pulsarSourceConfig.getTypeClassName(),
-                this.functionClassLoader);
-
+        Class<?> typeArg = Reflections.loadClass(this.pulsarSourceConfig.getTypeClassName(), this.functionClassLoader);
         checkArgument(!Void.class.equals(typeArg), "Input type of Pulsar Function cannot be Void");
-
         // Check new config with schema types or classnames
         pulsarSourceConfig.getTopicSchema().forEach((topic, conf) -> {
             configs.put(topic, buildPulsarSourceConsumerConfig(topic, conf, typeArg));
         });
-
         return configs;
     }
 
     @Override
     public List<Consumer<T>> getInputConsumers() {
-        return inputConsumers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

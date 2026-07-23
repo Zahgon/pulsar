@@ -23,14 +23,13 @@ import org.apache.pulsar.functions.api.Record;
 import org.apache.pulsar.functions.api.WindowContext;
 import org.apache.pulsar.functions.api.WindowFunction;
 
-
 /**
  * This Function simulates a pulsar function encountering runtime errors.
  */
 public class UserExceptionWindowFunction implements WindowFunction<String, String> {
+
     @Override
     public String process(Collection<Record<String>> input, WindowContext context) throws Exception {
-        throw new RuntimeException("This wont work");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

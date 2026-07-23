@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.client.impl.metrics;
 
 import io.opentelemetry.api.GlobalOpenTelemetry;
@@ -33,6 +32,7 @@ public class InstrumentProvider {
     public static final InstrumentProvider NOOP = new InstrumentProvider(OpenTelemetry.noop());
 
     private final Meter meter;
+
     private final Tracer tracer;
 
     public InstrumentProvider(OpenTelemetry otel) {
@@ -41,36 +41,27 @@ public class InstrumentProvider {
             // This allows to enable metrics without any code change.
             otel = GlobalOpenTelemetry.get();
         }
-        this.meter = otel.getMeterProvider()
-                .meterBuilder("org.apache.pulsar.client")
-                .setInstrumentationVersion(PulsarVersion.getVersion())
-                .build();
-        this.tracer = otel.getTracerProvider()
-                .tracerBuilder("org.apache.pulsar.client")
-                .setInstrumentationVersion(PulsarVersion.getVersion())
-                .build();
+        this.meter = otel.getMeterProvider().meterBuilder("org.apache.pulsar.client").setInstrumentationVersion(PulsarVersion.getVersion()).build();
+        this.tracer = otel.getTracerProvider().tracerBuilder("org.apache.pulsar.client").setInstrumentationVersion(PulsarVersion.getVersion()).build();
     }
 
     public Counter newCounter(String name, Unit unit, String description, String topic, Attributes attributes) {
-        return new Counter(meter, name, unit, description, topic, attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public UpDownCounter newUpDownCounter(String name, Unit unit, String description, String topic,
-                                          Attributes attributes) {
-        return new UpDownCounter(meter, name, unit, description, topic, attributes);
+    public UpDownCounter newUpDownCounter(String name, Unit unit, String description, String topic, Attributes attributes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public LatencyHistogram newLatencyHistogram(String name, String description, String topic, Attributes attributes) {
-        return new LatencyHistogram(meter, name, description, topic, attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public ObservableUpDownCounter newObservableUpDownCounter(String name, Unit unit, String description,
-                                                            String topic, Attributes attributes,
-                                                            Consumer<ObservableLongMeasurement> callback) {
-        return new ObservableUpDownCounter(meter, name, unit, description, topic, attributes, callback);
+    public ObservableUpDownCounter newObservableUpDownCounter(String name, Unit unit, String description, String topic, Attributes attributes, Consumer<ObservableLongMeasurement> callback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Tracer getTracer() {
-        return tracer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

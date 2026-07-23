@@ -29,12 +29,17 @@ import org.apache.pulsar.policies.data.loadbalancer.TimeAverageBrokerData;
 
 @Getter
 public class LoadBalanceResources {
+
     public static final String BUNDLE_DATA_BASE_PATH = "/loadbalance/bundle-data";
+
     public static final String BROKER_TIME_AVERAGE_BASE_PATH = "/loadbalance/broker-time-average";
+
     public static final String RESOURCE_QUOTA_BASE_PATH = "/loadbalance/resource-quota";
 
     private final BundleDataResources bundleDataResources;
+
     private final BrokerTimeAverageDataResources brokerTimeAverageDataResources;
+
     private final QuotaResources quotaResources;
 
     public LoadBalanceResources(MetadataStore store, int operationTimeoutSec) {
@@ -44,32 +49,31 @@ public class LoadBalanceResources {
     }
 
     public static class BundleDataResources extends BaseResources<BundleData> {
+
         public BundleDataResources(MetadataStore store, int operationTimeoutSec) {
             super(store, BundleData.class, operationTimeoutSec);
         }
 
         public CompletableFuture<Optional<BundleData>> getBundleData(String bundle) {
-            return getAsync(getBundleDataPath(bundle));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> updateBundleData(String bundle, BundleData data) {
-            return setWithCreateAsync(getBundleDataPath(bundle), __ -> data);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> deleteBundleData(String bundle) {
-            return deleteAsync(getBundleDataPath(bundle));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // clear resource of `/loadbalance/bundle-data/{tenant}/{namespace}/` in metadata-store
         public CompletableFuture<Void> deleteBundleDataAsync(NamespaceName ns) {
-            final String namespaceBundlePath = joinPath(BUNDLE_DATA_BASE_PATH, ns.toString());
-            return getStore().deleteRecursive(namespaceBundlePath);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // clear resource of `/loadbalance/bundle-data/{tenant}/` in metadata-store
         public CompletableFuture<Void> deleteBundleDataTenantAsync(String tenant) {
-            final String tenantBundlePath = joinPath(BUNDLE_DATA_BASE_PATH, tenant);
-            return getStore().deleteRecursive(tenantBundlePath);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // Get the metadata store path for the given bundle full name.
@@ -79,17 +83,17 @@ public class LoadBalanceResources {
     }
 
     public static class BrokerTimeAverageDataResources extends BaseResources<TimeAverageBrokerData> {
+
         public BrokerTimeAverageDataResources(MetadataStore store, int operationTimeoutSec) {
             super(store, TimeAverageBrokerData.class, operationTimeoutSec);
         }
 
-        public CompletableFuture<Void> updateTimeAverageBrokerData(String brokerLookupAddress,
-                TimeAverageBrokerData data) {
-            return setWithCreateAsync(getTimeAverageBrokerDataPath(brokerLookupAddress), __ -> data);
+        public CompletableFuture<Void> updateTimeAverageBrokerData(String brokerLookupAddress, TimeAverageBrokerData data) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> deleteTimeAverageBrokerData(String brokerLookupAddress) {
-            return deleteAsync(getTimeAverageBrokerDataPath(brokerLookupAddress));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private String getTimeAverageBrokerDataPath(final String brokerLookupAddress) {
@@ -98,28 +102,29 @@ public class LoadBalanceResources {
     }
 
     public static class QuotaResources extends BaseResources<ResourceQuota> {
+
         public QuotaResources(MetadataStore store, int operationTimeoutSec) {
             super(store, ResourceQuota.class, operationTimeoutSec);
         }
 
         public CompletableFuture<Optional<ResourceQuota>> getQuota(String bundle) {
-            return getAsync(getBundleQuotaPath(bundle));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Optional<ResourceQuota>> getDefaultQuota() {
-            return getAsync(getDefaultBundleQuotaPath());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> setWithCreateQuotaAsync(String bundle, ResourceQuota quota) {
-            return setWithCreateAsync(getBundleQuotaPath(bundle), __ -> quota);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> setWithCreateDefaultQuotaAsync(ResourceQuota quota) {
-            return setWithCreateAsync(getDefaultBundleQuotaPath(), __ -> quota);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CompletableFuture<Void> deleteQuota(String bundle) {
-            return deleteAsync(getBundleQuotaPath(bundle));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private String getBundleQuotaPath(String bundle) {

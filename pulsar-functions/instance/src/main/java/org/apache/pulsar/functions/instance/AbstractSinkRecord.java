@@ -43,78 +43,33 @@ public abstract class AbstractSinkRecord<T> implements Record<T> {
     public abstract boolean shouldSetSchema();
 
     public Record<?> getSourceRecord() {
-        return sourceRecord;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<String> getTopicName() {
-        return sourceRecord.getTopicName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void ack() {
-        sourceRecord.ack();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Some sink sometimes wants to control the ack type.
-     */
     public void cumulativeAck() {
-        if (sourceRecord instanceof PulsarRecord) {
-            PulsarRecord pulsarRecord = (PulsarRecord) sourceRecord;
-            pulsarRecord.cumulativeAck();
-        } else {
-            throw new RuntimeException("SourceRecord class type must be PulsarRecord");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Some sink sometimes wants to control the ack type.
-     */
     public void individualAck() {
-        if (sourceRecord instanceof PulsarRecord) {
-            PulsarRecord pulsarRecord = (PulsarRecord) sourceRecord;
-            pulsarRecord.individualAck();
-        } else {
-            throw new RuntimeException("SourceRecord class type must be PulsarRecord");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void fail() {
-        sourceRecord.fail();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected static <T> Schema<T> getRecordSchema(Record<T> record) {
-        if (record == null) {
-            return null;
-        }
-
-        if (record.getSchema() != null) {
-            // unwrap actual schema
-            Schema<T> schema = record.getSchema();
-            // AutoConsumeSchema is a special schema, that comes into play
-            // when the Sink is going to handle any Schema
-            // usually you see Sink<GenericObject> or Sink<GenericRecord> in this case
-            if (schema instanceof AutoConsumeSchema) {
-                // extract the Schema from the message, this is the most accurate schema we have
-                // see PIP-85
-                if (record.getMessage().isPresent()
-                        && record.getMessage().get().getReaderSchema().isPresent()) {
-                    schema = (Schema<T>) record.getMessage().get().getReaderSchema().get();
-                } else {
-                    schema = (Schema<T>) ((AutoConsumeSchema) schema).getInternalSchema();
-                }
-            }
-            return schema;
-        }
-
-        if (record instanceof KVRecord) {
-            KVRecord kvRecord = (KVRecord) record;
-            return KeyValueSchemaImpl.of(kvRecord.getKeySchema(), kvRecord.getValueSchema(),
-                    kvRecord.getKeyValueEncodingType());
-        }
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

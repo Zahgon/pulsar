@@ -25,6 +25,7 @@ import org.apache.pulsar.client.api.Authentication;
 import org.apache.pulsar.common.migration.MigrationState;
 
 public class MetadataMigrationImpl extends BaseResource implements MetadataMigration {
+
     private final WebTarget adminPath;
 
     public MetadataMigrationImpl(WebTarget web, Authentication auth, long requestTimeoutMs) {
@@ -34,13 +35,11 @@ public class MetadataMigrationImpl extends BaseResource implements MetadataMigra
 
     @Override
     public CompletableFuture<Void> start(String targetUrl) {
-
-        return asyncPostRequest(adminPath.path("start")
-                .queryParam("target", targetUrl), null).thenApply(x -> null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<MigrationState> status() {
-        return asyncGetRequest(adminPath.path("status"), new FutureCallback<>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

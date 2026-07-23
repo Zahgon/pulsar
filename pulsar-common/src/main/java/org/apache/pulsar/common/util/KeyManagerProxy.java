@@ -51,11 +51,12 @@ import lombok.extern.slf4j.Slf4j;
 public class KeyManagerProxy extends X509ExtendedKeyManager {
 
     private static final char[] KEYSTORE_PASSWORD = "secret".toCharArray();
+
     private volatile X509ExtendedKeyManager keyManager;
+
     private FileModifiedTimeUpdater certFile, keyFile;
 
-    public KeyManagerProxy(String certFilePath, String keyFilePath, int refreshDurationSec,
-            ScheduledExecutorService executor) {
+    public KeyManagerProxy(String certFilePath, String keyFilePath, int refreshDurationSec, ScheduledExecutorService executor) {
         this.certFile = new FileModifiedTimeUpdater(certFilePath);
         this.keyFile = new FileModifiedTimeUpdater(keyFilePath);
         try {
@@ -70,8 +71,7 @@ public class KeyManagerProxy extends X509ExtendedKeyManager {
             log.warn("Failed to update key Manager", e);
             throw new IllegalArgumentException(e);
         }
-        executor.scheduleWithFixedDelay(() -> updateKeyManagerSafely(), refreshDurationSec, refreshDurationSec,
-                TimeUnit.SECONDS);
+        executor.scheduleWithFixedDelay(() -> updateKeyManagerSafely(), refreshDurationSec, refreshDurationSec, TimeUnit.SECONDS);
     }
 
     private void updateKeyManagerSafely() {
@@ -85,17 +85,14 @@ public class KeyManagerProxy extends X509ExtendedKeyManager {
         }
     }
 
-    private void updateKeyManager()
-            throws CertificateException, KeyStoreException, NoSuchAlgorithmException, UnrecoverableKeyException {
+    private void updateKeyManager() throws CertificateException, KeyStoreException, NoSuchAlgorithmException, UnrecoverableKeyException {
         if (keyManager != null && !certFile.checkAndRefresh() && !keyFile.checkAndRefresh()) {
             return;
         }
-
         final KeyStore keyStore;
         try (InputStream publicCertStream = new FileInputStream(certFile.getFileName())) {
             final CertificateFactory cf = CertificateFactory.getInstance("X.509");
-            final List<X509Certificate> certificateList = cf.generateCertificates(publicCertStream)
-                    .stream().map(o -> (X509Certificate) o).collect(Collectors.toList());
+            final List<X509Certificate> certificateList = cf.generateCertificates(publicCertStream).stream().map(o -> (X509Certificate) o).collect(Collectors.toList());
             keyStore = KeyStore.getInstance("JKS");
             final String alias = certificateList.get(0).getSubjectX500Principal().getName();
             final PrivateKey privateKey = SecurityUtility.loadPrivateKeyFromPemFile(keyFile.getFileName());
@@ -104,51 +101,48 @@ public class KeyManagerProxy extends X509ExtendedKeyManager {
         } catch (IOException | KeyManagementException e) {
             throw new IllegalArgumentException(e);
         }
-
-        final KeyManagerFactory keyManagerFactory = KeyManagerFactory
-                .getInstance(KeyManagerFactory.getDefaultAlgorithm());
+        final KeyManagerFactory keyManagerFactory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
         keyManagerFactory.init(keyStore, KEYSTORE_PASSWORD);
         this.keyManager = (X509ExtendedKeyManager) keyManagerFactory.getKeyManagers()[0];
     }
 
     @Override
     public String[] getClientAliases(String s, Principal[] principals) {
-        return keyManager.getClientAliases(s, principals);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String chooseClientAlias(String[] strings, Principal[] principals, Socket socket) {
-        return keyManager.chooseClientAlias(strings, principals, socket);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String[] getServerAliases(String s, Principal[] principals) {
-        return keyManager.getServerAliases(s, principals);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String chooseServerAlias(String s, Principal[] principals, Socket socket) {
-        return keyManager.chooseServerAlias(s, principals, socket);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public X509Certificate[] getCertificateChain(String s) {
-        return keyManager.getCertificateChain(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PrivateKey getPrivateKey(String s) {
-        return keyManager.getPrivateKey(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String chooseEngineClientAlias(String[] keyType, Principal[] issuers, SSLEngine engine) {
-        return keyManager.chooseEngineClientAlias(keyType, issuers, engine);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String chooseEngineServerAlias(String keyType, Principal[] issuers, SSLEngine engine) {
-        return keyManager.chooseEngineServerAlias(keyType, issuers, engine);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

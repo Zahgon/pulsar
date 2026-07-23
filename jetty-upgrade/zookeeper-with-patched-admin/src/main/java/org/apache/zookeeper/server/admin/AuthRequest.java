@@ -25,10 +25,11 @@ import org.apache.zookeeper.ZooDefs;
  *
  * For example, SnapshotCommand requires {@link ZooDefs.Perms.ALL} permission on
  * the root node.
- *
  */
 public class AuthRequest {
+
     private final int permission;
+
     private final String path;
 
     /**
@@ -40,25 +41,16 @@ public class AuthRequest {
         this.path = path;
     }
 
-    /**
-     * @return permission
-     */
     public int getPermission() {
-        return permission;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return ZNode path
-     */
     public String getPath() {
-        return path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "AuthRequest{"
-                + "permission=" + permission
-                + ", path='" + path + '\''
-                + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

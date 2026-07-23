@@ -31,12 +31,10 @@ import picocli.CommandLine.Option;
  */
 @Command(name = "gen-doc", description = "Generate documents of broker-tool")
 public class GenerateDocsCommand implements Callable<Integer> {
-    @Option(
-            names = {"-n", "--command-names"},
-            description = "List of command names",
-            arity = "0..1"
-    )
+
+    @Option(names = { "-n", "--command-names" }, description = "List of command names", arity = "0..1")
     private List<String> commandNames = new ArrayList<>();
+
     private final CommandLine rootCmd;
 
     public GenerateDocsCommand(CommandLine rootCmd) {
@@ -45,15 +43,6 @@ public class GenerateDocsCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        CmdGenerateDocs cmd = new CmdGenerateDocs("pulsar");
-        cmd.addCommand("broker-tool", rootCmd);
-        if (commandNames.isEmpty()) {
-            cmd.run(null);
-        } else {
-            ArrayList<String> args = new ArrayList(commandNames);
-            args.add(0, "-n");
-            cmd.run(args.toArray(new String[0]));
-        }
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -47,79 +47,17 @@ public class MLPendingAckReplyCallBack implements PendingAckReplyCallBack {
 
     @Override
     public void replayComplete() {
-        pendingAckHandle.getInternalPinnedExecutor().execute(() -> {
-            log.info("Topic name : [{}], SubName : [{}] pending ack state reply success!",
-                    pendingAckHandle.getTopicName(), pendingAckHandle.getSubName());
-
-            if (pendingAckHandle.changeToReadyState()) {
-                pendingAckHandle.completeHandleFuture();
-                log.info("Topic name : [{}], SubName : [{}] pending ack handle cache request success!",
-                        pendingAckHandle.getTopicName(), pendingAckHandle.getSubName());
-            } else {
-                log.error("Topic name : [{}], SubName : [{}] pending ack state reply fail! current state: {}",
-                        pendingAckHandle.getTopicName(), pendingAckHandle.getSubName(), pendingAckHandle.state);
-                replayFailed(new BrokerServiceException.ServiceUnitNotReadyException("Failed"
-                        + " to change PendingAckHandle state to Ready, current state is : " + pendingAckHandle.state));
-            }
-            pendingAckHandle.handleCacheRequest();
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void replayFailed(Throwable t) {
-        synchronized (pendingAckHandle) {
-            pendingAckHandle.exceptionHandleFuture(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handleMetadataEntry(PendingAckMetadataEntry pendingAckMetadataEntry) {
-        TxnID txnID = new TxnID(pendingAckMetadataEntry.getTxnidMostBits(),
-                pendingAckMetadataEntry.getTxnidLeastBits());
-        AckType ackType = pendingAckMetadataEntry.getAckType();
-        switch (pendingAckMetadataEntry.getPendingAckOp()) {
-            case ABORT:
-                pendingAckHandle.handleAbort(txnID, ackType);
-                break;
-            case COMMIT:
-                pendingAckHandle.handleCommit(txnID, ackType, Collections.emptyMap());
-                break;
-            case ACK:
-                if (ackType == AckType.Cumulative) {
-                    PendingAckMetadata pendingAckMetadata =
-                            pendingAckMetadataEntry.getPendingAckMetadatasList().get(0);
-                    pendingAckHandle.handleCumulativeAckRecover(txnID,
-                            PositionFactory.create(pendingAckMetadata.getLedgerId(), pendingAckMetadata.getEntryId()));
-                } else {
-                    List<MutablePair<Position, Integer>> positions = new ArrayList<>();
-                    pendingAckMetadataEntry.getPendingAckMetadatasList().forEach(pendingAckMetadata -> {
-                        if (pendingAckMetadata.getAckSetsCount() == 0) {
-                            positions.add(new MutablePair<>(PositionFactory.create(pendingAckMetadata.getLedgerId(),
-                                    pendingAckMetadata.getEntryId()), pendingAckMetadata.getBatchSize()));
-                        } else {
-                            long[] ackSets = null;
-                            if (pendingAckMetadata.getAckSetsCount() > 0) {
-                                ackSets = new long[pendingAckMetadata.getAckSetsCount()];
-                                for (int i = 0; i < pendingAckMetadata.getAckSetsCount(); i++) {
-                                    ackSets[i] = pendingAckMetadata.getAckSetAt(i);
-                                }
-                            } else {
-                                ackSets = new long[0];
-                            }
-                            Position position =
-                                    AckSetStateUtil.createPositionWithAckSet(pendingAckMetadata.getLedgerId(),
-                                            pendingAckMetadata.getEntryId(), ackSets);
-                            positions.add(new MutablePair<>(position, pendingAckMetadata.getBatchSize()));
-                        }
-                    });
-                    pendingAckHandle.handleIndividualAckRecover(txnID, positions);
-                }
-                break;
-            default:
-                throw new IllegalStateException("Transaction pending ack replay "
-                        + "error with illegal state : " + pendingAckMetadataEntry.getPendingAckOp());
-
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(MLPendingAckReplyCallBack.class);

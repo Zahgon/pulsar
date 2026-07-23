@@ -41,58 +41,31 @@ import org.apache.pulsar.functions.api.Record;
  * is "logs-%{+yyyy-MM-dd}", then the formatted index name would be "logs-2022-02-18".
  */
 public class IndexNameFormatter {
+
     private static final Pattern PATTERN_FIELD_REF = Pattern.compile("%\\{\\+(.+?)}");
 
     private final String indexNameFormat;
+
     private final List<String> segments;
+
     private final List<DateTimeFormatter> dateTimeFormatters;
 
     public IndexNameFormatter(String indexNameFormat) {
         this.indexNameFormat = indexNameFormat;
-
         Pair<List<String>, List<DateTimeFormatter>> parsed = parseFormat(indexNameFormat);
         this.segments = parsed.getKey();
         this.dateTimeFormatters = parsed.getRight();
     }
 
     static Pair<List<String>, List<DateTimeFormatter>> parseFormat(String format) {
-        List<String> segments = new ArrayList<>();
-        List<DateTimeFormatter> formatters = new ArrayList<>();
-        Matcher matcher = PATTERN_FIELD_REF.matcher(format);
-        int pos = 0;
-        while (matcher.find()) {
-            segments.add(format.substring(pos, matcher.start()));
-            formatters.add(DateTimeFormatter.ofPattern(matcher.group(1))
-                    .withLocale(Locale.ENGLISH)
-                    .withZone(ZoneId.of("UTC")));
-            pos = matcher.end();
-        }
-        segments.add(format.substring(pos));
-        return Pair.of(segments, formatters);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void validate(String format) {
-        Pair<List<String>, List<DateTimeFormatter>> parsed = parseFormat(format);
-        for (String s : parsed.getLeft()) {
-            if (!s.toLowerCase(Locale.ROOT).equals(s)) {
-                throw new IllegalArgumentException("indexName should be lowercase only.");
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String indexName(Record<GenericObject> record) {
-        if (this.dateTimeFormatters.isEmpty()) {
-            return this.indexNameFormat;
-        }
-        Instant eventTime = Instant.ofEpochMilli(record.getEventTime()
-                .orElseThrow(() -> new IllegalStateException("No event time in record")));
-        StringBuilder builder = new StringBuilder(this.segments.get(0));
-
-        for (int i = 0; i < dateTimeFormatters.size(); i++) {
-            builder.append(dateTimeFormatters.get(i).format(eventTime));
-            builder.append(this.segments.get(i + 1));
-        }
-
-        return builder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

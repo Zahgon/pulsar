@@ -38,27 +38,28 @@ import org.slf4j.LoggerFactory;
 public class NettyUDPServerHandler extends SimpleChannelInboundHandler<DatagramPacket> {
 
     private static final Logger logger = LoggerFactory.getLogger(NettyUDPServerHandler.class);
+
     private NettySource nettySource;
 
     public NettyUDPServerHandler(NettySource nettySource) {
         this.nettySource = nettySource;
     }
+
     @Override
     protected void channelRead0(ChannelHandlerContext channelHandlerContext, DatagramPacket packet) throws Exception {
-        byte[] bytes = ByteBufUtil.getBytes(packet.content());
-        nettySource.consume(new NettyUDPRecord(Optional.of(""), bytes));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
-        logger.error("Error when processing incoming data", cause);
-        ctx.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Data
     private static class NettyUDPRecord implements Record<byte[]>, Serializable {
+
         private final Optional<String> key;
+
         private final byte[] value;
     }
-
 }

@@ -27,15 +27,11 @@ import org.apache.pulsar.io.core.annotations.IOType;
  * Cassandra sink that treats incoming messages on the input topic as Strings
  * and write identical key/value pairs.
  */
-@Connector(
-    name = "cassandra",
-    type = IOType.SINK,
-    help = "The CassandraStringSink is used for moving messages from Pulsar to Cassandra.",
-    configClass = CassandraSinkConfig.class)
+@Connector(name = "cassandra", type = IOType.SINK, help = "The CassandraStringSink is used for moving messages from Pulsar to Cassandra.", configClass = CassandraSinkConfig.class)
 public class CassandraStringSink extends CassandraAbstractSink<String, String> {
+
     @Override
     public KeyValue<String, String> extractKeyValue(Record<byte[]> record) {
-        String key = record.getKey().orElseGet(() -> new String(record.getValue()));
-        return new KeyValue<>(key, new String(record.getValue()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

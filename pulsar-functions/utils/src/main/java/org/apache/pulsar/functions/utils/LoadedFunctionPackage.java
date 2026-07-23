@@ -35,55 +35,55 @@ import org.apache.pulsar.functions.utils.functions.FunctionUtils;
  * the unit tests.
  */
 public class LoadedFunctionPackage implements ValidatableFunctionPackage {
+
     private final ClassLoader classLoader;
+
     private final Object configMetadata;
+
     private final TypePool typePool;
 
     public <T> LoadedFunctionPackage(ClassLoader classLoader, Class<T> configMetadataClass, T configMetadata) {
         this.classLoader = classLoader;
         this.configMetadata = configMetadata;
-        typePool = TypePool.Default.of(
-                ClassFileLocator.ForClassLoader.of(classLoader));
+        typePool = TypePool.Default.of(ClassFileLocator.ForClassLoader.of(classLoader));
     }
 
     public LoadedFunctionPackage(ClassLoader classLoader, Class<?> configMetadataClass) {
         this.classLoader = classLoader;
         if (classLoader instanceof NarClassLoader) {
             try {
-                configMetadata = FunctionUtils.getPulsarIOServiceConfig((NarClassLoader) classLoader,
-                        configMetadataClass);
+                configMetadata = FunctionUtils.getPulsarIOServiceConfig((NarClassLoader) classLoader, configMetadataClass);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
         } else {
             configMetadata = null;
         }
-        typePool = TypePool.Default.of(
-                ClassFileLocator.ForClassLoader.of(classLoader));
+        typePool = TypePool.Default.of(ClassFileLocator.ForClassLoader.of(classLoader));
     }
 
     @Override
     public TypeDescription resolveType(String className) {
-        return typePool.describe(className).resolve();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TypePool getTypePool() {
-        return typePool;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> T getFunctionMetaData(Class<T> clazz) {
-        return configMetadata != null ? clazz.cast(configMetadata) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEnableClassloading() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ClassLoader getClassLoader() {
-        return classLoader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -53,22 +53,29 @@ import org.apache.pulsar.io.core.SinkContext;
 public abstract class JdbcAbstractSink<T> implements Sink<T> {
 
     private enum State {
+
         OPEN, FAILED, CLOSED
     }
 
     // ----- Runtime fields
     protected JdbcSinkConfig jdbcSinkConfig;
+
     @Getter
     private Connection connection;
+
     private String jdbcUrl;
+
     private String tableName;
 
     private JdbcUtils.TableId tableId;
-    private PreparedStatement insertStatement;
-    private PreparedStatement updateStatement;
-    private PreparedStatement upsertStatement;
-    private PreparedStatement deleteStatement;
 
+    private PreparedStatement insertStatement;
+
+    private PreparedStatement updateStatement;
+
+    private PreparedStatement upsertStatement;
+
+    private PreparedStatement deleteStatement;
 
     protected static final String ACTION_PROPERTY = "ACTION";
 
@@ -76,65 +83,30 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
 
     // for flush
     private Deque<Record<T>> incomingList;
+
     private AtomicBoolean isFlushing;
+
     private int batchSize;
+
     private ScheduledExecutorService flushExecutor;
+
     private SinkContext sinkContext;
+
     private final AtomicReference<State> state = new AtomicReference<>(State.OPEN);
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        this.sinkContext = sinkContext;
-        jdbcSinkConfig = JdbcSinkConfig.load(config, sinkContext);
-        jdbcSinkConfig.validate();
-
-        jdbcUrl = jdbcSinkConfig.getJdbcUrl();
-        if (jdbcSinkConfig.getJdbcUrl() == null) {
-            throw new IllegalArgumentException("Required jdbc Url not set.");
-        }
-
-        Properties properties = new Properties();
-        String username = jdbcSinkConfig.getUserName();
-        String password = jdbcSinkConfig.getPassword();
-        if (username != null) {
-            properties.setProperty("user", username);
-        }
-        if (password != null) {
-            properties.setProperty("password", password);
-        }
-
-        connection = DriverManager.getConnection(jdbcSinkConfig.getJdbcUrl(), properties);
-        connection.setAutoCommit(!jdbcSinkConfig.isUseTransactions());
-        log.info("Opened jdbc connection: {}, autoCommit: {}", jdbcUrl, connection.getAutoCommit());
-
-        tableName = jdbcSinkConfig.getTableName();
-        tableId = JdbcUtils.getTableId(connection, tableName);
-        // Init PreparedStatement include insert, delete, update
-        initStatement();
-
-        int timeoutMs = jdbcSinkConfig.getTimeoutMs();
-        batchSize = jdbcSinkConfig.getBatchSize();
-        incomingList = new LinkedList<>();
-        isFlushing = new AtomicBoolean(false);
-
-        flushExecutor = Executors.newScheduledThreadPool(1);
-        if (timeoutMs > 0) {
-            flushExecutor.scheduleAtFixedRate(this::flush, timeoutMs, timeoutMs, TimeUnit.MILLISECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void initStatement()  throws Exception {
+    private void initStatement() throws Exception {
         List<String> keyList = getListFromConfig(jdbcSinkConfig.getKey());
         List<String> nonKeyList = getListFromConfig(jdbcSinkConfig.getNonKey());
-
-        tableDefinition = JdbcUtils.getTableDefinition(connection, tableId,
-                keyList, nonKeyList, jdbcSinkConfig.isExcludeNonDeclaredFields());
+        tableDefinition = JdbcUtils.getTableDefinition(connection, tableId, keyList, nonKeyList, jdbcSinkConfig.isExcludeNonDeclaredFields());
         insertStatement = connection.prepareStatement(generateInsertQueryStatement());
-
         if (jdbcSinkConfig.getInsertMode() == JdbcSinkConfig.InsertMode.UPSERT) {
             if (nonKeyList.isEmpty() || keyList.isEmpty()) {
-                throw new IllegalStateException("UPSERT mode is not configured if 'key' and 'nonKey' "
-                        + "config are not set.");
+                throw new IllegalStateException("UPSERT mode is not configured if 'key' and 'nonKey' " + "config are not set.");
             }
             upsertStatement = connection.prepareStatement(generateUpsertQueryStatement());
         }
@@ -157,56 +129,20 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
 
     @Override
     public void close() throws Exception {
-        state.set(State.CLOSED);
-        if (flushExecutor != null) {
-            int timeoutMs = jdbcSinkConfig.getTimeoutMs() * 2;
-            flushExecutor.shutdown();
-            flushExecutor.awaitTermination(timeoutMs, TimeUnit.MILLISECONDS);
-            flushExecutor = null;
-        }
-        if (insertStatement != null) {
-            insertStatement.close();
-        }
-        if (updateStatement != null) {
-            updateStatement.close();
-        }
-        if (upsertStatement != null) {
-            upsertStatement.close();
-        }
-        if (deleteStatement != null) {
-            deleteStatement.close();
-        }
-        if (connection != null && jdbcSinkConfig.isUseTransactions()) {
-            connection.commit();
-        }
-        if (connection != null) {
-            connection.close();
-            connection = null;
-        }
-        log.info("Closed jdbc connection: {}", jdbcUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<T> record) throws Exception {
-        int number;
-        synchronized (incomingList) {
-            incomingList.add(record);
-            number = incomingList.size();
-        }
-        if (batchSize > 0 && number >= batchSize) {
-            if (log.isDebugEnabled()) {
-                log.debug("flushing by batches, hit batch size {}", batchSize);
-            }
-            flushExecutor.schedule(this::flush, 0, TimeUnit.MILLISECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String generateInsertQueryStatement() {
-        return JdbcUtils.buildInsertSql(tableDefinition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String generateUpdateQueryStatement() {
-        return JdbcUtils.buildUpdateSql(tableDefinition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public abstract String generateUpsertQueryStatement();
@@ -214,60 +150,51 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
     public abstract List<JdbcUtils.ColumnId> getColumnsForUpsert();
 
     public String generateDeleteQueryStatement() {
-        return JdbcUtils.buildDeleteSql(tableDefinition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // bind value with a PreparedStetement
-    public abstract void bindValue(
-        PreparedStatement statement,
-        Mutation mutation) throws Exception;
+    public abstract void bindValue(PreparedStatement statement, Mutation mutation) throws Exception;
 
     public abstract Mutation createMutation(Record<T> message);
 
     @Data
     @AllArgsConstructor
     protected static class Mutation {
+
         private MutationType type;
+
         private Function<String, Object> values;
     }
-    protected enum MutationType {
-        INSERT,
-        UPDATE,
-        UPSERT,
-        DELETE
-    }
 
+    protected enum MutationType {
+
+        INSERT, UPDATE, UPSERT, DELETE
+    }
 
     private void flush() {
         if (incomingList.size() > 0 && isFlushing.compareAndSet(false, true)) {
             boolean needAnotherRound;
             final Deque<Record<T>> swapList = new LinkedList<>();
-
             synchronized (incomingList) {
                 if (log.isDebugEnabled()) {
                     log.debug("Starting flush, queue size: {}", incomingList.size());
                 }
-                final int actualBatchSize = batchSize > 0 ? Math.min(incomingList.size(), batchSize) :
-                        incomingList.size();
-
+                final int actualBatchSize = batchSize > 0 ? Math.min(incomingList.size(), batchSize) : incomingList.size();
                 for (int i = 0; i < actualBatchSize; i++) {
                     swapList.add(incomingList.removeFirst());
                 }
                 needAnotherRound = batchSize > 0 && !incomingList.isEmpty() && incomingList.size() >= batchSize;
             }
             long start = System.nanoTime();
-
             int count = 0;
             try {
                 PreparedStatement currentBatch = null;
-                final List<Mutation> mutations = swapList
-                        .stream()
-                        .map(this::createMutation)
-                        .collect(Collectors.toList());
+                final List<Mutation> mutations = swapList.stream().map(this::createMutation).collect(Collectors.toList());
                 // bind each record value
                 PreparedStatement statement;
                 for (Mutation mutation : mutations) {
-                    switch (mutation.getType()) {
+                    switch(mutation.getType()) {
                         case DELETE:
                             statement = deleteStatement;
                             break;
@@ -281,9 +208,7 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
                             statement = upsertStatement;
                             break;
                         default:
-                            String msg = String.format(
-                                    "Unsupported action %s, can be one of %s, or not set which indicate %s",
-                                    mutation.getType(), Arrays.toString(MutationType.values()), MutationType.INSERT);
+                            String msg = String.format("Unsupported action %s, can be one of %s, or not set which indicate %s", mutation.getType(), Arrays.toString(MutationType.values()), MutationType.INSERT);
                             throw new IllegalArgumentException(msg);
                     }
                     bindValue(statement, mutation);
@@ -302,18 +227,13 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
                         }
                     }
                 }
-
                 if (jdbcSinkConfig.isUseJdbcBatch()) {
                     internalFlushBatch(swapList, currentBatch, count, start);
                 } else {
                     internalFlush(swapList);
                 }
             } catch (Exception e) {
-                log.error("Got exception {} after {} ms, failing {} messages",
-                        e.getMessage(),
-                        (System.nanoTime() - start) / 1000 / 1000,
-                        swapList.size(),
-                        e);
+                log.error("Got exception {} after {} ms, failing {} messages", e.getMessage(), (System.nanoTime() - start) / 1000 / 1000, swapList.size(), e);
                 swapList.forEach(Record::fail);
                 try {
                     if (jdbcSinkConfig.isUseTransactions()) {
@@ -324,7 +244,6 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
                 }
                 fatal(e);
             }
-
             isFlushing.set(false);
             if (needAnotherRound) {
                 flush();
@@ -343,12 +262,7 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
         }
     }
 
-    private void internalFlushBatch(
-            Deque<Record<T>> swapList,
-            PreparedStatement currentBatch,
-            int count,
-            long start
-    ) throws SQLException {
+    private void internalFlushBatch(Deque<Record<T>> swapList, PreparedStatement currentBatch, int count, long start) throws SQLException {
         executeBatch(swapList, currentBatch);
         if (log.isDebugEnabled()) {
             log.debug("Flushed {} messages in {} ms", count, (System.nanoTime() - start) / 1000 / 1000);
@@ -359,8 +273,7 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
         final int[] results = statement.executeBatch();
         Map<Integer, Integer> failuresMapping = null;
         final boolean useTransactions = jdbcSinkConfig.isUseTransactions();
-
-        for (int r: results) {
+        for (int r : results) {
             if (isBatchItemFailed(r)) {
                 if (failuresMapping == null) {
                     failuresMapping = new HashMap<>();
@@ -373,14 +286,14 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
             if (useTransactions) {
                 connection.commit();
             }
-            for (int r: results) {
+            for (int r : results) {
                 swapList.removeFirst().ack();
             }
         } else {
             if (useTransactions) {
                 connection.rollback();
             }
-            for (int r: results) {
+            for (int r : results) {
                 swapList.removeFirst().fail();
             }
             String msg = "Batch failed, got error results (error_code->count): " + failuresMapping;
@@ -407,5 +320,4 @@ public abstract class JdbcAbstractSink<T> implements Sink<T> {
             sinkContext.fatal(e);
         }
     }
-
 }

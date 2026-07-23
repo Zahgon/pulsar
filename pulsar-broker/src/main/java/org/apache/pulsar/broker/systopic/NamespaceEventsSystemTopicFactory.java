@@ -39,54 +39,23 @@ public class NamespaceEventsSystemTopicFactory {
     }
 
     public TopicPoliciesSystemTopicClient createTopicPoliciesSystemTopicClient(NamespaceName namespaceName) {
-        TopicName topicName = getEventsTopicName(namespaceName);
-        log.info("Create topic policies system topic client {}", topicName.toString());
-        return new TopicPoliciesSystemTopicClient(client, topicName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TopicName getEventsTopicName(NamespaceName namespaceName) {
-        return TopicName.get(TopicDomain.persistent.value(), namespaceName,
-                SystemTopicNames.NAMESPACE_EVENTS_LOCAL_NAME);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompletableFuture<Boolean> checkSystemTopicExists(NamespaceName namespaceName, EventType eventType,
-                                                             PulsarService pulsar) {
-        // To check whether partitioned topic exists.
-        // Instead of checking partitioned metadata, we check the first partition, because there is a case
-        // does not work if we choose checking partitioned metadata.
-        // The case's details:
-        // 1. Start 2 clusters: c1 and c2.
-        // 2. Enable replication between c1 and c2 with a global ZK.
-        // 3. The partitioned metadata was shared using by c1 and c2.
-        // 4. Pulsar only delete partitions when the topic is deleting from c1, because c2 is still using
-        //    partitioned metadata.
-        TopicName topicName = getSystemTopicName(namespaceName, eventType);
-        CompletableFuture<Boolean> nonPartitionedExists =
-                pulsar.getPulsarResources().getTopicResources().persistentTopicExists(topicName);
-        CompletableFuture<Boolean> partition0Exists =
-                pulsar.getPulsarResources().getTopicResources().persistentTopicExists(topicName.getPartition(0));
-        return nonPartitionedExists.thenCombine(partition0Exists, (a, b) -> a | b);
+    public static CompletableFuture<Boolean> checkSystemTopicExists(NamespaceName namespaceName, EventType eventType, PulsarService pulsar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public <T> TransactionBufferSnapshotBaseSystemTopicClient<T> createTransactionBufferSystemTopicClient(
-            TopicName systemTopicName, SystemTopicTxnBufferSnapshotService<T>
-            systemTopicTxnBufferSnapshotService, Class<T> schemaType) {
-        log.info("Create transaction buffer snapshot client, topicName : {}", systemTopicName.toString());
-        return new TransactionBufferSnapshotBaseSystemTopicClient(client, systemTopicName,
-                systemTopicTxnBufferSnapshotService, schemaType);
+    public <T> TransactionBufferSnapshotBaseSystemTopicClient<T> createTransactionBufferSystemTopicClient(TopicName systemTopicName, SystemTopicTxnBufferSnapshotService<T> systemTopicTxnBufferSnapshotService, Class<T> schemaType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TopicName getSystemTopicName(NamespaceName namespaceName, EventType eventType) {
-        return switch (eventType) {
-            case TOPIC_POLICY -> TopicName.get(TopicDomain.persistent.value(), namespaceName,
-                    SystemTopicNames.NAMESPACE_EVENTS_LOCAL_NAME);
-            case TRANSACTION_BUFFER_SNAPSHOT -> TopicName.get(TopicDomain.persistent.value(), namespaceName,
-                    SystemTopicNames.TRANSACTION_BUFFER_SNAPSHOT);
-            case TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS -> TopicName.get(TopicDomain.persistent.value(), namespaceName,
-                    SystemTopicNames.TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS);
-            case TRANSACTION_BUFFER_SNAPSHOT_INDEXES -> TopicName.get(TopicDomain.persistent.value(), namespaceName,
-                    SystemTopicNames.TRANSACTION_BUFFER_SNAPSHOT_INDEXES);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(NamespaceEventsSystemTopicFactory.class);

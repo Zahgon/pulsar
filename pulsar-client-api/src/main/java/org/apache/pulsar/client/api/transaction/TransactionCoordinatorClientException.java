@@ -57,6 +57,7 @@ public class TransactionCoordinatorClientException extends IOException {
      * Thrown when transaction coordinator not found in broker side.
      */
     public static class CoordinatorNotFoundException extends TransactionCoordinatorClientException {
+
         public CoordinatorNotFoundException(String message) {
             super(message);
         }
@@ -66,13 +67,13 @@ public class TransactionCoordinatorClientException extends IOException {
      * Thrown when transaction switch to a invalid status.
      */
     public static class InvalidTxnStatusException extends TransactionCoordinatorClientException {
+
         public InvalidTxnStatusException(String message) {
             super(message);
         }
 
         public InvalidTxnStatusException(String txnId, String actualState, String expectState) {
-            super("[" + txnId + "] with unexpected state : "
-                    + actualState + ", expect " + expectState + " state!");
+            super("[" + txnId + "] with unexpected state : " + actualState + ", expect " + expectState + " state!");
         }
     }
 
@@ -80,6 +81,7 @@ public class TransactionCoordinatorClientException extends IOException {
      * Thrown when transaction not found in transaction coordinator.
      */
     public static class TransactionNotFoundException extends TransactionCoordinatorClientException {
+
         public TransactionNotFoundException(String message) {
             super(message);
         }
@@ -103,6 +105,7 @@ public class TransactionCoordinatorClientException extends IOException {
      * Thrown when send request to transaction meta store but the transaction meta store handler not ready.
      */
     public static class MetaStoreHandlerNotReadyException extends TransactionCoordinatorClientException {
+
         public MetaStoreHandlerNotReadyException(long tcId) {
             super("Transaction meta store handler for transaction meta store {} not ready now.");
         }
@@ -113,23 +116,6 @@ public class TransactionCoordinatorClientException extends IOException {
     }
 
     public static TransactionCoordinatorClientException unwrap(Throwable t) {
-        if (t instanceof TransactionCoordinatorClientException) {
-            return (TransactionCoordinatorClientException) t;
-        } else if (t instanceof RuntimeException) {
-            throw (RuntimeException) t;
-        } else if (t instanceof InterruptedException) {
-            Thread.currentThread().interrupt();
-            return new TransactionCoordinatorClientException(t);
-        } else if (t instanceof CoordinatorNotFoundException) {
-            return (CoordinatorNotFoundException) t;
-        } else if (t instanceof InvalidTxnStatusException) {
-            return (InvalidTxnStatusException) t;
-        } else if (t instanceof ExecutionException | t instanceof CompletionException) {
-            // Generic exception
-            return unwrap(t.getCause());
-        } else {
-            return new TransactionCoordinatorClientException(t);
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

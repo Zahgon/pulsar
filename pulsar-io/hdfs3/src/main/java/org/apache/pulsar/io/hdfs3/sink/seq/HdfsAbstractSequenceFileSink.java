@@ -41,55 +41,38 @@ import org.slf4j.LoggerFactory;
  * @param <HdfsK> - The HDFS Key type
  * @param <HdfsV> - The HDFS Value type
  */
-public abstract class HdfsAbstractSequenceFileSink<K, V, HdfsK, HdfsV>
-    extends HdfsAbstractSink<K, V> implements Sink<V> {
+public abstract class HdfsAbstractSequenceFileSink<K, V, HdfsK, HdfsV> extends HdfsAbstractSink<K, V> implements Sink<V> {
 
     private static final Logger LOG = LoggerFactory.getLogger(HdfsAbstractSequenceFileSink.class);
 
     protected AtomicLong counter;
+
     protected FSDataOutputStream hdfsStream;
+
     protected Writer writer = null;
 
     public abstract KeyValue<HdfsK, HdfsV> convert(KeyValue<K, V> kv);
 
     @Override
     public void close() throws Exception {
-       writer.close();
-       super.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void createWriter() throws IOException {
-       writer = getWriter();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<V> record) {
-       try {
-            KeyValue<K, V> kv = extractKeyValue(record);
-            KeyValue<HdfsK, HdfsV> keyValue = convert(kv);
-            writer.append(keyValue.getKey(), keyValue.getValue());
-            unackedRecords.put(record);
-        } catch (IOException | InterruptedException e) {
-            LOG.error("Unable to write to file " + getPath(), e);
-            record.fail();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Writer getWriter() throws IOException {
-        counter = new AtomicLong(0);
-        List<Option> options = getOptions();
-        return SequenceFile.createWriter(getConfiguration(),
-                options.toArray(new Option[options.size()]));
-     }
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     protected List<Option> getOptions() throws IllegalArgumentException, IOException {
-        List<Option> list = new ArrayList<Option>();
-        list.add(Writer.stream(getHdfsStream()));
-
-        if (getCompressionCodec() != null) {
-            list.add(Writer.compression(SequenceFile.CompressionType.RECORD, getCompressionCodec()));
-        }
-        return list;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -26,9 +26,11 @@ import java.nio.CharBuffer;
  * Format strings and numbers into a ByteBuf without any memory allocation.
  */
 public class SimpleTextOutputStream {
+
     private final ByteBuf buffer;
-    private static final char[] hexChars = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e',
-            'f'};
+
+    private static final char[] hexChars = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
+
     private final CharBuffer singleCharBuffer = CharBuffer.allocate(1);
 
     public SimpleTextOutputStream(ByteBuf buffer) {
@@ -36,125 +38,54 @@ public class SimpleTextOutputStream {
     }
 
     public SimpleTextOutputStream write(byte[] a) {
-        buffer.writeBytes(a, 0, a.length);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream write(byte[] a, int offset, int len) {
-        buffer.writeBytes(a, offset, len);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream write(char c) {
-        //  In UTF-8, any character from U+0000 to U+007F is encoded in one byte
-        if (c <= '\u007F') {
-            buffer.writeByte((byte) c);
-            return this;
-        }
-        singleCharBuffer.put(0, c);
-        buffer.writeCharSequence(singleCharBuffer, CharsetUtil.UTF_8);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream write(String s) {
-        if (s == null) {
-            return this;
-        }
-
-        buffer.writeCharSequence(s, CharsetUtil.UTF_8);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream write(CharSequence s) {
-        if (s == null) {
-            return this;
-        }
-
-        buffer.writeCharSequence(s, CharsetUtil.UTF_8);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream write(Number n) {
-        if (n instanceof Integer) {
-            return write(n.intValue());
-        } else if (n instanceof Long) {
-            return write(n.longValue());
-        } else if (n instanceof Double) {
-            return write(n.doubleValue());
-        } else {
-            return write(n.toString());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream writeEncoded(String s) {
-        if (s == null) {
-            return this;
-        }
-
-        int len = s.length();
-        for (int i = 0; i < len; i++) {
-
-            char c = s.charAt(i);
-            if (c < 32 || c > 126) { // below 32 and above 126 in ascii table
-                buffer.writeByte((byte) '\\');
-                buffer.writeByte((byte) 'u');
-                buffer.writeByte(hexChars[(c & 0xf000) >> 12]);
-                buffer.writeByte(hexChars[(c & 0x0f00) >> 8]);
-                buffer.writeByte(hexChars[(c & 0x00f0) >> 4]);
-                buffer.writeByte(hexChars[c & 0x000f]);
-                continue;
-            }
-
-            if (c == '\\' || c == '"') {
-                buffer.writeByte((byte) '\\');
-            }
-            buffer.writeByte((byte) c);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream write(boolean b) {
-        write(b ? "true" : "false");
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream write(long n) {
-        NumberFormat.format(this.buffer, n);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleTextOutputStream write(double d) {
-        long i = (long) d;
-        write(i);
-
-        long r = Math.abs((long) (1000 * (d - i)));
-        write('.');
-        if (r == 0) {
-            write('0');
-            return this;
-        }
-
-        if (r < 100) {
-            write('0');
-        }
-
-        if (r < 10) {
-            write('0');
-        }
-
-        write(r);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void write(ByteBuf byteBuf) {
-        buffer.writeBytes(byteBuf);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ByteBuf getBuffer() {
-        return buffer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void writeByte(int b) {
-        buffer.writeByte(b);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

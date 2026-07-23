@@ -60,140 +60,57 @@ public interface BrokerInterceptor extends AutoCloseable {
      * @param msgMetadata message metadata. The message metadata will be recycled after this call.
      */
     @Deprecated
-    default void beforeSendMessage(Subscription subscription,
-                                   Entry entry,
-                                   long[] ackSet,
-                                   MessageMetadata msgMetadata) {
+    default void beforeSendMessage(Subscription subscription, Entry entry, long[] ackSet, MessageMetadata msgMetadata) {
     }
 
-    /**
-     * Intercept messages before sending them to the consumers.
-     *
-     * @param subscription pulsar subscription
-     * @param entry entry
-     * @param ackSet entry ack bitset. it is either <tt>null</tt> or an array of long-based bitsets.
-     * @param msgMetadata message metadata. The message metadata will be recycled after this call.
-     * @param consumer consumer. Consumer which entry are sent to.
-     */
-    default void beforeSendMessage(Subscription subscription,
-                                   Entry entry,
-                                   long[] ackSet,
-                                   MessageMetadata msgMetadata,
-                                   Consumer consumer) {
+    default void beforeSendMessage(Subscription subscription, Entry entry, long[] ackSet, MessageMetadata msgMetadata, Consumer consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called by the broker when a new connection is created.
-     */
-    default void onConnectionCreated(ServerCnx cnx){
+    default void onConnectionCreated(ServerCnx cnx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called by the broker when a new connection is created.
-     */
-    default void producerCreated(ServerCnx cnx, Producer producer,
-                                 Map<String, String> metadata){
+    default void producerCreated(ServerCnx cnx, Producer producer, Map<String, String> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called by the broker when a producer is closed.
-     *
-     * @param cnx      client Connection
-     * @param producer Producer object
-     * @param metadata A map of metadata
-     */
-    default void producerClosed(ServerCnx cnx,
-                                Producer producer,
-                                Map<String, String> metadata) {
+    default void producerClosed(ServerCnx cnx, Producer producer, Map<String, String> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intercept after a consumer is created.
-     *
-     * @param cnx client Connection
-     * @param consumer Consumer object
-     * @param metadata A map of metadata
-     */
-    default void consumerCreated(ServerCnx cnx,
-                                 Consumer consumer,
-                                 Map<String, String> metadata) {
+    default void consumerCreated(ServerCnx cnx, Consumer consumer, Map<String, String> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *  Called by the broker when a consumer is closed.
-     *
-     * @param cnx client Connection
-     * @param consumer Consumer object
-     * @param metadata A map of metadata
-     */
-    default void consumerClosed(ServerCnx cnx,
-                                Consumer consumer,
-                                Map<String, String> metadata) {
+    default void consumerClosed(ServerCnx cnx, Consumer consumer, Map<String, String> metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intercept message when broker receive a send request.
-     *
-     * @param headersAndPayload entry's header and payload
-     * @param publishContext Publish Context
-     */
-    default void onMessagePublish(Producer producer,
-                                  ByteBuf headersAndPayload,
-                                  Topic.PublishContext publishContext) {
-
+    default void onMessagePublish(Producer producer, ByteBuf headersAndPayload, Topic.PublishContext publishContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intercept after a message is produced.
-     *
-     * @param cnx client Connection
-     * @param producer Producer object
-     * @param publishContext Publish Context
-     */
-    default void messageProduced(ServerCnx cnx, Producer producer, long startTimeNs, long ledgerId,
-                                 long entryId, Topic.PublishContext publishContext) {
+    default void messageProduced(ServerCnx cnx, Producer producer, long startTimeNs, long ledgerId, long entryId, Topic.PublishContext publishContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intercept after a message is dispatched to consumer.
-     *
-     * @param cnx client Connection
-     * @param consumer Consumer object
-     * @param ledgerId Ledger ID
-     * @param entryId Entry ID
-     * @param headersAndPayload Data
-     */
-    default void messageDispatched(ServerCnx cnx, Consumer consumer, long ledgerId,
-                                   long entryId, ByteBuf headersAndPayload) {
+    default void messageDispatched(ServerCnx cnx, Consumer consumer, long ledgerId, long entryId, ByteBuf headersAndPayload) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intercept after a message ack is processed.
-     *
-     * @param cnx client Connection
-     * @param ackCmd Command object
-     */
-    default void messageAcked(ServerCnx cnx, Consumer consumer,
-                              CommandAck ackCmd) {
+    default void messageAcked(ServerCnx cnx, Consumer consumer, CommandAck ackCmd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intercept when a transaction begins.
-     *
-     * @param tcId Transaction Coordinator Id
-     * @param txnID Transaction ID
-     */
     default void txnOpened(long tcId, String txnID) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intercept when a transaction ends.
-     *
-     * @param txnID Transaction ID
-     * @param txnAction Transaction Action
-     */
     default void txnEnded(String txnID, long txnAction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     /**
      * Called by the broker while new command incoming.
      */
@@ -214,14 +131,8 @@ public interface BrokerInterceptor extends AutoCloseable {
      */
     void onWebserviceResponse(ServletRequest request, ServletResponse response) throws IOException, ServletException;
 
-    /**
-     * The interception of web processing, as same as `Filter.onFilter`.
-     * So In this method, we must call `chain.doFilter` to continue the chain.
-     */
-    default void onFilter(ServletRequest request, ServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
-        // Just continue the chain by default.
-        chain.doFilter(request, response);
+    default void onFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

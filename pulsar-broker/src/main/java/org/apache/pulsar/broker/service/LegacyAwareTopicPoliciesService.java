@@ -42,101 +42,78 @@ import org.jspecify.annotations.NonNull;
 public class LegacyAwareTopicPoliciesService implements TopicPoliciesService {
 
     private final AsyncLoadingCache<NamespaceName, Boolean> isLegacyNamespace;
+
     @VisibleForTesting
     final SystemTopicBasedTopicPoliciesService systemTopicService;
+
     private final TopicPoliciesService configuredService;
 
-    public LegacyAwareTopicPoliciesService(PulsarService pulsar,
-                                           SystemTopicBasedTopicPoliciesService systemTopicService,
-                                           TopicPoliciesService configuredService) {
+    public LegacyAwareTopicPoliciesService(PulsarService pulsar, SystemTopicBasedTopicPoliciesService systemTopicService, TopicPoliciesService configuredService) {
         // Generally, we only need to check if the __change_events topic exists once because the __change_events topic
         // should only be created by broker before the upgrade, where `SystemTopicBasedTopicPoliciesService` is
         // configured as the topic policies service.
-        this.isLegacyNamespace = Caffeine.newBuilder().expireAfterWrite(Duration.ofHours(1))
-                .buildAsync(new AsyncCacheLoader<>() {
-                    @NonNull
-                    @Override
-                    public CompletableFuture<? extends Boolean> asyncLoad(NamespaceName key,
-                                                                          @NonNull Executor executor) {
-                        return NamespaceEventsSystemTopicFactory.checkSystemTopicExists(key, EventType.TOPIC_POLICY,
-                                pulsar);
-                    }
-                });
+        this.isLegacyNamespace = Caffeine.newBuilder().expireAfterWrite(Duration.ofHours(1)).buildAsync(new AsyncCacheLoader<>() {
+
+            @NonNull
+            @Override
+            public CompletableFuture<? extends Boolean> asyncLoad(NamespaceName key, @NonNull Executor executor) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
         this.systemTopicService = systemTopicService;
         this.configuredService = configuredService;
         if (configuredService instanceof SystemTopicBasedTopicPoliciesService) {
-            throw new IllegalArgumentException(
-                    "configuredService should not be an instance of SystemTopicBasedTopicPoliciesService");
+            throw new IllegalArgumentException("configuredService should not be an instance of SystemTopicBasedTopicPoliciesService");
         }
     }
 
     @Override
     public void start(PulsarService pulsarService) {
-        // We should not call `systemTopicService.start()`, which just registers a namespace bundle listener to create
-        // a reader on `<namespace>/__change_events` when the namespace's bundle is loaded firstly. It's just an
-        // optimization to create the reader before loading any topic. However, it could create a reader on a namespace
-        // that does not even have the __change_events topic.
-        configuredService.start(pulsarService);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        try {
-            configuredService.close();
-        } finally {
-            systemTopicService.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Optional<TopicPolicies>> getTopicPoliciesAsync(TopicName topicName, GetType type) {
-        return resolveService(topicName.getNamespaceObject())
-                .thenCompose(service -> service.getTopicPoliciesAsync(topicName, type));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, boolean isGlobalPolicy,
-                                                            boolean skipUpdateWhenTopicPolicyDoesntExist,
-                                                            Consumer<TopicPolicies> policyUpdater) {
-        return resolveService(topicName.getNamespaceObject())
-                .thenCompose(service -> service.updateTopicPoliciesAsync(topicName, isGlobalPolicy,
-                        skipUpdateWhenTopicPolicyDoesntExist, policyUpdater));
+    public CompletableFuture<Void> updateTopicPoliciesAsync(TopicName topicName, boolean isGlobalPolicy, boolean skipUpdateWhenTopicPolicyDoesntExist, Consumer<TopicPolicies> policyUpdater) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName) {
-        return resolveService(topicName.getNamespaceObject())
-                .thenCompose(service -> service.deleteTopicPoliciesAsync(topicName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName,
-                                                            boolean keepGlobalPoliciesAfterDeleting) {
-        return resolveService(topicName.getNamespaceObject())
-                .thenCompose(service -> service.deleteTopicPoliciesAsync(topicName,
-                        keepGlobalPoliciesAfterDeleting));
+    public CompletableFuture<Void> deleteTopicPoliciesAsync(TopicName topicName, boolean keepGlobalPoliciesAfterDeleting) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Boolean> registerListenerAsync(TopicName topicName, TopicPolicyListener listener) {
-        return resolveService(topicName.getNamespaceObject())
-                .thenCompose(service -> service.registerListenerAsync(topicName, listener));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean registerListener(TopicName topicName, TopicPolicyListener listener) {
-        throw new RuntimeException("should not be called");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void unregisterListener(TopicName topicName, TopicPolicyListener listener) {
-        configuredService.unregisterListener(topicName, listener);
-        systemTopicService.unregisterListener(topicName, listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     CompletableFuture<TopicPoliciesService> resolveService(NamespaceName namespace) {
-        return isLegacyNamespace.get(namespace)
-                .thenApply(isLegacy -> isLegacy ? systemTopicService : configuredService);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

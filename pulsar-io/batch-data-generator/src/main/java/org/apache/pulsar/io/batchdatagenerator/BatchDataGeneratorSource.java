@@ -31,44 +31,35 @@ import org.apache.pulsar.io.core.SourceContext;
 public class BatchDataGeneratorSource implements BatchSource<Person> {
 
     private Fairy fairy;
+
     private SourceContext sourceContext;
+
     int iteration;
+
     int maxRecordsPerCycle = 10;
 
     @Override
     public void open(Map<String, Object> config, SourceContext sourceContext) {
-       this.fairy = Fairy.create();
-       this.sourceContext = sourceContext;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void discover(Consumer<byte[]> taskEater) {
-        log.info("Generating one task for each instance");
-        for (int i = 0; i < sourceContext.getNumInstances(); ++i) {
-            taskEater.accept("something".getBytes(StandardCharsets.UTF_8));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void prepare(byte[] instanceSplit) {
-        log.info("Instance " + sourceContext.getInstanceId() + " got a new discovered task");
-        final String str = new String(instanceSplit, StandardCharsets.UTF_8);
-        final String expected = "something";
-        assert str.equals(expected);
-        iteration = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Record<Person> readNext() throws Exception {
-        if (iteration++ < maxRecordsPerCycle) {
-            Thread.sleep(50);
-            return () -> new Person(fairy.person());
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

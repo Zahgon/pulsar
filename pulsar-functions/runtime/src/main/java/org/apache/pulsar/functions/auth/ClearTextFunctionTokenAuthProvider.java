@@ -26,47 +26,24 @@ import org.apache.pulsar.functions.instance.AuthenticationConfig;
 import org.apache.pulsar.functions.proto.Function;
 
 public class ClearTextFunctionTokenAuthProvider implements FunctionAuthProvider {
+
     @Override
-    public void configureAuthenticationConfig(AuthenticationConfig authConfig,
-                                              Optional<FunctionAuthData> functionAuthData) {
-        if (!functionAuthData.isPresent()) {
-            // if auth data is not present maybe user is trying to use anonymous role thus don't pass in any auth config
-            authConfig.setClientAuthenticationPlugin(null);
-            authConfig.setClientAuthenticationParameters(null);
-        } else {
-            authConfig.setClientAuthenticationPlugin(AuthenticationToken.class.getName());
-            authConfig.setClientAuthenticationParameters("token:" + new String(functionAuthData.get().getData()));
-        }
+    public void configureAuthenticationConfig(AuthenticationConfig authConfig, Optional<FunctionAuthData> functionAuthData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Optional<FunctionAuthData> cacheAuthData(Function.FunctionDetails funcDetails,
-                                                    AuthenticationDataSource authenticationDataSource)
-            throws Exception {
-        String token = null;
-        try {
-            token = getToken(authenticationDataSource);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-        if (token != null) {
-            return Optional.of(FunctionAuthData.builder().data(token.getBytes()).build());
-        }
-        return Optional.empty();
+    public Optional<FunctionAuthData> cacheAuthData(Function.FunctionDetails funcDetails, AuthenticationDataSource authenticationDataSource) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Optional<FunctionAuthData> updateAuthData(Function.FunctionDetails funcDetails,
-                                                     Optional<FunctionAuthData> existingFunctionAuthData,
-                                                     AuthenticationDataSource authenticationDataSource)
-            throws Exception {
-        return cacheAuthData(funcDetails, authenticationDataSource);
+    public Optional<FunctionAuthData> updateAuthData(Function.FunctionDetails funcDetails, Optional<FunctionAuthData> existingFunctionAuthData, AuthenticationDataSource authenticationDataSource) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void cleanUpAuthData(Function.FunctionDetails funcDetails,
-                                Optional<FunctionAuthData> functionAuthData) throws Exception {
-        //no-op
+    public void cleanUpAuthData(Function.FunctionDetails funcDetails, Optional<FunctionAuthData> functionAuthData) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

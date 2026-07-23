@@ -30,8 +30,11 @@ import org.apache.pulsar.client.api.schema.SchemaWriter;
 import org.apache.pulsar.client.impl.schema.AvroSchema;
 
 public class AvroWriter<T> implements SchemaWriter<T> {
+
     private final ReflectDatumWriter<T> writer;
+
     private final BinaryEncoder encoder;
+
     private final ByteArrayOutputStream byteArrayOutputStream;
 
     public AvroWriter(Schema schema) {
@@ -48,25 +51,11 @@ public class AvroWriter<T> implements SchemaWriter<T> {
 
     @VisibleForTesting
     public BinaryEncoder getEncoder() {
-        return this.encoder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized byte[] write(T message) {
-        byte[] outputBytes = null;
-        try {
-            writer.write(message, this.encoder);
-        } catch (Exception e) {
-            throw new SchemaSerializationException(e);
-        } finally {
-            try {
-                this.encoder.flush();
-                outputBytes = this.byteArrayOutputStream.toByteArray();
-            } catch (Exception ex) {
-                throw new SchemaSerializationException(ex);
-            }
-            this.byteArrayOutputStream.reset();
-        }
-        return outputBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

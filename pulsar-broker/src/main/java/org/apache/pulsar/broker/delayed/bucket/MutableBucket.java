@@ -42,196 +42,52 @@ class MutableBucket extends Bucket implements AutoCloseable {
 
     private final TripleLongPriorityQueue priorityQueue;
 
-    MutableBucket(String dispatcherName, ManagedCursor cursor, FutureUtil.Sequencer<Void> sequencer,
-                  BucketSnapshotStorage bucketSnapshotStorage) {
+    MutableBucket(String dispatcherName, ManagedCursor cursor, FutureUtil.Sequencer<Void> sequencer, BucketSnapshotStorage bucketSnapshotStorage) {
         super(dispatcherName, cursor, sequencer, bucketSnapshotStorage, -1L, -1L);
         this.priorityQueue = new TripleLongPriorityQueue();
     }
 
-    Pair<ImmutableBucket, DelayedIndex> sealBucketAndAsyncPersistent(
-            long timeStepPerBucketSnapshotSegment,
-            int maxIndexesPerBucketSnapshotSegment,
-            TripleLongPriorityQueue sharedQueue) {
-        return createImmutableBucketAndAsyncPersistent(timeStepPerBucketSnapshotSegment,
-                maxIndexesPerBucketSnapshotSegment, sharedQueue,
-                TripleLongPriorityDelayedIndexQueue.wrap(priorityQueue), startLedgerId, endLedgerId);
+    Pair<ImmutableBucket, DelayedIndex> sealBucketAndAsyncPersistent(long timeStepPerBucketSnapshotSegment, int maxIndexesPerBucketSnapshotSegment, TripleLongPriorityQueue sharedQueue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Pair<ImmutableBucket, DelayedIndex> createImmutableBucketAndAsyncPersistent(
-            final long timeStepPerBucketSnapshotSegment, final int maxIndexesPerBucketSnapshotSegment,
-            TripleLongPriorityQueue sharedQueue, DelayedIndexQueue delayedIndexQueue, final long startLedgerId,
-            final long endLedgerId) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Creating bucket snapshot, startLedgerId: {}, endLedgerId: {}", dispatcherName,
-                    startLedgerId, endLedgerId);
-        }
-
-        if (delayedIndexQueue.isEmpty()) {
-            return null;
-        }
-        long numMessages = 0;
-
-        List<SnapshotSegment> bucketSnapshotSegments = new ArrayList<>();
-        List<SnapshotSegmentMetadata> segmentMetadataList = new ArrayList<>();
-        Map<Long, RoaringBitmap> immutableBucketBitMap = new HashMap<>();
-
-        Map<Long, RoaringBitmap> bitMap = new HashMap<>();
-        SnapshotSegment snapshotSegment = new SnapshotSegment();
-        SnapshotSegmentMetadata segmentMetadata = new SnapshotSegmentMetadata();
-
-        List<Long> firstScheduleTimestamps = new ArrayList<>();
-        long currentTimestampUpperLimit = 0;
-        long currentFirstTimestamp = 0L;
-        while (!delayedIndexQueue.isEmpty()) {
-            final long timestamp = delayedIndexQueue.peekTimestamp();
-            if (currentTimestampUpperLimit == 0) {
-                currentFirstTimestamp = timestamp;
-                firstScheduleTimestamps.add(currentFirstTimestamp);
-                currentTimestampUpperLimit = timestamp + timeStepPerBucketSnapshotSegment - 1;
-            }
-
-            DelayedIndex delayedIndex = snapshotSegment.addIndexe();
-            delayedIndexQueue.popToObject(delayedIndex);
-
-            final long ledgerId = delayedIndex.getLedgerId();
-            final long entryId = delayedIndex.getEntryId();
-
-            removeIndexBit(ledgerId, entryId);
-
-            checkArgument(ledgerId >= startLedgerId && ledgerId <= endLedgerId);
-
-            // Move first segment of bucket snapshot to sharedBucketPriorityQueue
-            if (segmentMetadataList.size() == 0) {
-                sharedQueue.add(timestamp, ledgerId, entryId);
-            }
-
-            bitMap.computeIfAbsent(ledgerId, k -> new RoaringBitmap()).add(entryId, entryId + 1);
-
-            numMessages++;
-
-            if (delayedIndexQueue.isEmpty() || delayedIndexQueue.peekTimestamp() > currentTimestampUpperLimit
-                    || (maxIndexesPerBucketSnapshotSegment != -1
-                    && snapshotSegment.getIndexesCount() >= maxIndexesPerBucketSnapshotSegment)) {
-                segmentMetadata.setMaxScheduleTimestamp(timestamp);
-                segmentMetadata.setMinScheduleTimestamp(currentFirstTimestamp);
-                currentTimestampUpperLimit = 0;
-
-                Iterator<Map.Entry<Long, RoaringBitmap>> iterator = bitMap.entrySet().iterator();
-                while (iterator.hasNext()) {
-                    final var entry = iterator.next();
-                    final var lId = entry.getKey();
-                    final var bm = entry.getValue();
-                    bm.runOptimize();
-                    ByteBuffer byteBuffer = ByteBuffer.allocate(bm.serializedSizeInBytes());
-                    bm.serialize(byteBuffer);
-                    byteBuffer.flip();
-                    segmentMetadata.putDelayedIndexBitMap(lId, byteBuffer.array());
-                    immutableBucketBitMap.compute(lId, (__, bm0) -> {
-                        if (bm0 == null) {
-                            return bm;
-                        }
-                        bm0.or(bm);
-                        return bm0;
-                    });
-                    iterator.remove();
-                }
-
-                segmentMetadataList.add(segmentMetadata);
-                segmentMetadata = new SnapshotSegmentMetadata();
-
-                bucketSnapshotSegments.add(snapshotSegment);
-                snapshotSegment = new SnapshotSegment();
-            }
-        }
-
-        // optimize bm
-        immutableBucketBitMap.values().forEach(RoaringBitmap::runOptimize);
-        this.delayedIndexBitMap.values().forEach(RoaringBitmap::runOptimize);
-
-        SnapshotMetadata bucketSnapshotMetadata = new SnapshotMetadata();
-        for (SnapshotSegmentMetadata sm : segmentMetadataList) {
-            bucketSnapshotMetadata.addMetadata().copyFrom(sm);
-        }
-
-        final int lastSegmentEntryId = segmentMetadataList.size();
-
-        ImmutableBucket bucket = new ImmutableBucket(dispatcherName, cursor, sequencer, bucketSnapshotStorage,
-                startLedgerId, endLedgerId);
-        bucket.setCurrentSegmentEntryId(1);
-        bucket.setNumberBucketDelayedMessages(numMessages);
-        bucket.setLastSegmentEntryId(lastSegmentEntryId);
-        bucket.setFirstScheduleTimestamps(firstScheduleTimestamps);
-        bucket.setDelayedIndexBitMap(immutableBucketBitMap);
-
-        // Skip first segment, because it has already been loaded
-        List<SnapshotSegment> snapshotSegments = bucketSnapshotSegments.subList(1, bucketSnapshotSegments.size());
-        bucket.setSnapshotSegments(snapshotSegments);
-
-        // Add the first snapshot segment last message to snapshotSegmentLastMessageTable
-        checkArgument(!bucketSnapshotSegments.isEmpty());
-        SnapshotSegment firstSnapshotSegment = bucketSnapshotSegments.get(0);
-        DelayedIndex lastDelayedIndex = firstSnapshotSegment.getIndexeAt(firstSnapshotSegment.getIndexesCount() - 1);
-        Pair<ImmutableBucket, DelayedIndex> result = Pair.of(bucket, lastDelayedIndex);
-
-        CompletableFuture<Long> future = asyncSaveBucketSnapshot(bucket,
-                bucketSnapshotMetadata, bucketSnapshotSegments);
-        bucket.setSnapshotCreateFuture(future);
-
-        return result;
+    Pair<ImmutableBucket, DelayedIndex> createImmutableBucketAndAsyncPersistent(final long timeStepPerBucketSnapshotSegment, final int maxIndexesPerBucketSnapshotSegment, TripleLongPriorityQueue sharedQueue, DelayedIndexQueue delayedIndexQueue, final long startLedgerId, final long endLedgerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void moveScheduledMessageToSharedQueue(long cutoffTime, TripleLongPriorityQueue sharedBucketPriorityQueue) {
-        while (!priorityQueue.isEmpty()) {
-            long timestamp = priorityQueue.peekN1();
-            if (timestamp > cutoffTime) {
-                break;
-            }
-
-            long ledgerId = priorityQueue.peekN2();
-            long entryId = priorityQueue.peekN3();
-            sharedBucketPriorityQueue.add(timestamp, ledgerId, entryId);
-
-            priorityQueue.pop();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void resetLastMutableBucketRange() {
-        this.startLedgerId = -1L;
-        this.endLedgerId = -1L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void clear() {
-        this.resetLastMutableBucketRange();
-        this.delayedIndexBitMap.clear();
-        this.priorityQueue.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() {
-        priorityQueue.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getBufferMemoryUsage() {
-        return priorityQueue.bytesCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isEmpty() {
-        return priorityQueue.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long nextDeliveryTime() {
-        return priorityQueue.peekN1();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long size() {
-        return priorityQueue.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void addMessage(long ledgerId, long entryId, long deliverAt) {
-        priorityQueue.add(deliverAt, ledgerId, entryId);
-        if (startLedgerId == -1L) {
-            this.startLedgerId = ledgerId;
-        }
-        this.endLedgerId = ledgerId;
-        putIndexBit(ledgerId, entryId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

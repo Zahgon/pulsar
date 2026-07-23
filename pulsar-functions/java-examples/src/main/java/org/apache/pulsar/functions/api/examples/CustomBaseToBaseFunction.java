@@ -28,7 +28,6 @@ public class CustomBaseToBaseFunction implements Function<CustomBaseObject, Cust
 
     @Override
     public CustomBaseObject process(CustomBaseObject input, Context context) {
-        return new CustomBaseObject(input.getBaseValue() + 100);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

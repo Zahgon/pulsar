@@ -39,20 +39,29 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class PrometheusMetricsServlet extends HttpServlet {
+
     public static final String DEFAULT_METRICS_PATH = "/metrics";
+
     // Prometheus uses version 0.0.4 of the text format for metrics.
     // This content-type value ensures compatibility with Prometheus 3.x and later versions.
     // For details, refer to the Prometheus 3.x migration guide:
     // https://prometheus.io/docs/prometheus/latest/migration/#scrape-protocols
     public static final String PROMETHEUS_CONTENT_TYPE_004 = "text/plain; version=0.0.4; charset=utf-8";
+
     private static final long serialVersionUID = 1L;
+
     static final int HTTP_STATUS_OK_200 = 200;
+
     static final int HTTP_STATUS_INTERNAL_SERVER_ERROR_500 = 500;
+
     protected final long metricsServletTimeoutMs;
+
     protected final String cluster;
+
     protected List<PrometheusRawMetricsProvider> metricsProviders;
 
     protected ExecutorService executor = null;
+
     protected final int executorMaxThreads;
 
     public PrometheusMetricsServlet(long metricsServletTimeoutMs, String cluster) {
@@ -67,71 +76,12 @@ public class PrometheusMetricsServlet extends HttpServlet {
 
     @Override
     public void init() throws ServletException {
-        if (executorMaxThreads > 0) {
-            executor =
-                    Executors.newScheduledThreadPool(executorMaxThreads, new DefaultThreadFactory("prometheus-stats"));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) {
-        AsyncContext context = request.startAsync();
-        // set hard timeout to 2 * timeout
-        if (metricsServletTimeoutMs > 0) {
-            context.setTimeout(metricsServletTimeoutMs * 2);
-        }
-        long startNanos = System.nanoTime();
-        AtomicBoolean taskStarted = new AtomicBoolean(false);
-        Future<?> future = executor.submit(() -> {
-            taskStarted.set(true);
-            long elapsedNanos = System.nanoTime() - startNanos;
-            // check if the request has been timed out, implement a soft timeout
-            // so that response writing can continue to up to 2 * timeout
-            if (metricsServletTimeoutMs > 0 && elapsedNanos > TimeUnit.MILLISECONDS.toNanos(metricsServletTimeoutMs)) {
-                log.warn("Prometheus metrics request was too long in queue ({}ms). Skipping sending metrics.",
-                        TimeUnit.NANOSECONDS.toMillis(elapsedNanos));
-                if (!response.isCommitted()) {
-                    response.setStatus(HTTP_STATUS_INTERNAL_SERVER_ERROR_500);
-                }
-                context.complete();
-                return;
-            }
-            handleAsyncMetricsRequest(context);
-        });
-        context.addListener(new AsyncListener() {
-            @Override
-            public void onComplete(AsyncEvent asyncEvent) throws IOException {
-                if (!taskStarted.get()) {
-                    future.cancel(false);
-                }
-            }
-
-            @Override
-            public void onTimeout(AsyncEvent asyncEvent) throws IOException {
-                if (!taskStarted.get()) {
-                    future.cancel(false);
-                }
-                log.warn("Prometheus metrics request timed out");
-                HttpServletResponse res = (HttpServletResponse) context.getResponse();
-                if (!res.isCommitted()) {
-                    res.setStatus(HTTP_STATUS_INTERNAL_SERVER_ERROR_500);
-                }
-                context.complete();
-            }
-
-            @Override
-            public void onError(AsyncEvent asyncEvent) throws IOException {
-                if (!taskStarted.get()) {
-                    future.cancel(false);
-                }
-            }
-
-            @Override
-            public void onStartAsync(AsyncEvent asyncEvent) throws IOException {
-
-            }
-        });
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleAsyncMetricsRequest(AsyncContext context) {
@@ -144,9 +94,7 @@ public class PrometheusMetricsServlet extends HttpServlet {
             long time = end - start;
             if (e instanceof EOFException) {
                 // NO STACKTRACE
-                log.error("Failed to send metrics, "
-                        + "likely the client or this server closed "
-                        + "the connection due to a timeout ({} ms elapsed): {}", time, e + "");
+                log.error("Failed to send metrics, " + "likely the client or this server closed " + "the connection due to a timeout ({} ms elapsed): {}", time, e + "");
             } else {
                 log.error("Failed to generate prometheus stats, {} ms elapsed", time, e);
             }
@@ -161,8 +109,7 @@ public class PrometheusMetricsServlet extends HttpServlet {
             } catch (IllegalStateException e) {
                 // this happens when metricsServletTimeoutMs expires
                 // java.lang.IllegalStateException: AsyncContext completed and/or Request lifecycle recycled
-                log.error("Failed to generate prometheus stats, "
-                        + "this is likely due to metricsServletTimeoutMs: {} ms elapsed: {}", time, e + "");
+                log.error("Failed to generate prometheus stats, " + "this is likely due to metricsServletTimeoutMs: {} ms elapsed: {}", time, e + "");
             }
         }
     }
@@ -175,16 +122,11 @@ public class PrometheusMetricsServlet extends HttpServlet {
 
     @Override
     public void destroy() {
-        if (executor != null) {
-            executor.shutdownNow();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addRawMetricsProvider(PrometheusRawMetricsProvider metricsProvider) {
-        if (metricsProviders == null) {
-            metricsProviders = new LinkedList<>();
-        }
-        metricsProviders.add(metricsProvider);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(PrometheusMetricsServlet.class);

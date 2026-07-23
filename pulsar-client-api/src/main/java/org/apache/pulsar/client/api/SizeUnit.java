@@ -22,6 +22,7 @@ package org.apache.pulsar.client.api;
  * Size unit converter.
  */
 public enum SizeUnit {
+
     BYTES(1L), KILO_BYTES(1024L), MEGA_BYTES(1024L * 1024L), GIGA_BYTES(1024L * 1024L * 1024L);
 
     private final long bytes;
@@ -31,18 +32,18 @@ public enum SizeUnit {
     }
 
     public long toBytes(long value) {
-        return value * bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long toKiloBytes(long value) {
-        return toBytes(value) / KILO_BYTES.bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long toMegaBytes(long value) {
-        return toBytes(value) / MEGA_BYTES.bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long toGigaBytes(long value) {
-        return toBytes(value) / GIGA_BYTES.bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

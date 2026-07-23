@@ -28,64 +28,43 @@ import java.util.Set;
  */
 public enum ServiceUnitState {
 
-    Init, // initializing the state. no previous state(terminal state)
-
-    Free, // not owned by any broker (semi-terminal state)
-
-    Owned, // owned by a broker (terminal state)
-
-    Assigning, // the ownership is being assigned (e.g. the new ownership is being notified to the target broker)
-
-    Releasing, // the source broker's ownership is being released (e.g. the topic connections are being closed)
-
-    Splitting, // the service unit is in the process of splitting. (e.g. the metadata store is being updated)
-
-    Deleted; // deleted in the system (semi-terminal state)
-
+    // initializing the state. no previous state(terminal state)
+    Init,
+    // not owned by any broker (semi-terminal state)
+    Free,
+    // owned by a broker (terminal state)
+    Owned,
+    // the ownership is being assigned (e.g. the new ownership is being notified to the target broker)
+    Assigning,
+    // the source broker's ownership is being released (e.g. the topic connections are being closed)
+    Releasing,
+    // the service unit is in the process of splitting. (e.g. the metadata store is being updated)
+    Splitting,
+    // deleted in the system (semi-terminal state)
+    Deleted;
 
     public enum StorageType {
-        SystemTopic,
-        MetadataStore;
+
+        SystemTopic, MetadataStore
     }
 
-    private static final Map<ServiceUnitState, Set<ServiceUnitState>> validTransitionsOverSystemTopic = Map.of(
-            // (Init -> all states) transitions are required
-            // when the topic is compacted in the middle of assign, transfer or split.
-            Init, Set.of(Free, Owned, Assigning, Releasing, Splitting, Deleted),
-            Free, Set.of(Assigning, Init),
-            Owned, Set.of(Splitting, Releasing),
-            Assigning, Set.of(Owned),
-            Releasing, Set.of(Assigning, Free),
-            Splitting, Set.of(Deleted),
-            Deleted, Set.of(Init)
-    );
+    private static final Map<ServiceUnitState, Set<ServiceUnitState>> validTransitionsOverSystemTopic = Map.of(// (Init -> all states) transitions are required
+    // when the topic is compacted in the middle of assign, transfer or split.
+    Init, Set.of(Free, Owned, Assigning, Releasing, Splitting, Deleted), Free, Set.of(Assigning, Init), Owned, Set.of(Splitting, Releasing), Assigning, Set.of(Owned), Releasing, Set.of(Assigning, Free), Splitting, Set.of(Deleted), Deleted, Set.of(Init));
 
-    private static final Map<ServiceUnitState, Set<ServiceUnitState>> validTransitionsOverMetadataStore = Map.of(
-            Init, Set.of(Assigning),
-            Free, Set.of(Assigning),
-            Owned, Set.of(Splitting, Releasing),
-            Assigning, Set.of(Owned),
-            Releasing, Set.of(Assigning, Free),
-            Splitting, Set.of(Deleted),
-            Deleted, Set.of(Init)
-    );
+    private static final Map<ServiceUnitState, Set<ServiceUnitState>> validTransitionsOverMetadataStore = Map.of(Init, Set.of(Assigning), Free, Set.of(Assigning), Owned, Set.of(Splitting, Releasing), Assigning, Set.of(Owned), Releasing, Set.of(Assigning, Free), Splitting, Set.of(Deleted), Deleted, Set.of(Init));
 
-    private static final Set<ServiceUnitState> inFlightStates = Set.of(
-            Assigning, Releasing, Splitting
-    );
+    private static final Set<ServiceUnitState> inFlightStates = Set.of(Assigning, Releasing, Splitting);
 
     public static boolean isValidTransition(ServiceUnitState from, ServiceUnitState to, StorageType storageType) {
-        Set<ServiceUnitState> transitions =
-                (storageType == StorageType.SystemTopic) ? validTransitionsOverSystemTopic.get(from)
-                        : validTransitionsOverMetadataStore.get(from);
-        return transitions.contains(to);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isInFlightState(ServiceUnitState state) {
-        return inFlightStates.contains(state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isActiveState(ServiceUnitState state) {
-        return inFlightStates.contains(state) || state == Owned;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

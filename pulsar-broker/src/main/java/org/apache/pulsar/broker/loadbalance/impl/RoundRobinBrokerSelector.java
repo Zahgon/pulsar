@@ -34,37 +34,11 @@ import org.apache.pulsar.policies.data.loadbalancer.BundleData;
 public class RoundRobinBrokerSelector implements ModularLoadManagerStrategy {
 
     final AtomicInteger count = new AtomicInteger();
+
     final AtomicReference<List<String>> ref = new AtomicReference<>(List.of());
 
     @Override
-    public Optional<String> selectBroker(Set<String> candidates, BundleData bundleToAssign, LoadData loadData,
-                                         ServiceConfiguration conf) {
-        int candidateSize = candidates.size();
-        if (candidateSize == 0) {
-            return Optional.empty();
-        }
-
-        var cache = ref.get();
-        int cacheSize = cache.size();
-        int index = count.getAndUpdate(i -> i == Integer.MAX_VALUE ? 0 : i + 1) % candidateSize;
-        boolean updateCacheRef = false;
-
-        if (cacheSize <= index || candidateSize != cacheSize) {
-            cache = List.copyOf(candidates);
-            updateCacheRef = true;
-        }
-
-        var selected = cache.get(index);
-        if (!candidates.contains(selected)) {
-            cache = List.copyOf(candidates);
-            updateCacheRef = true;
-            selected = cache.get(index);
-        }
-
-        if (updateCacheRef) {
-            ref.set(cache);
-        }
-
-        return Optional.of(selected);
+    public Optional<String> selectBroker(Set<String> candidates, BundleData bundleToAssign, LoadData loadData, ServiceConfiguration conf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

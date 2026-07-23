@@ -29,22 +29,17 @@ public class InitializableFunction extends TypedMessageBuilderPublish {
 
     @Override
     public void initialize(Context context) throws Exception {
-        log.info("function initialize start");
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        log.info("function close start");
-        initialized = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SneakyThrows
     @Override
     public Void process(String input, Context context) {
-        if (!initialized) {
-            throw new Exception("function not initialized");
-        }
-        return super.process(input, context);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

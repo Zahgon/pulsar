@@ -33,41 +33,19 @@ import org.apache.pulsar.broker.service.Topic;
 public class RestMessagePublishContext implements Topic.PublishContext {
 
     private Topic topic;
+
     private long startTimeNs;
+
     private CompletableFuture<Position> positionFuture;
 
-    /**
-     * Executed from managed ledger thread when the message is persisted.
-     */
     @Override
     public void completed(Exception exception, long ledgerId, long entryId) {
-        if (exception != null) {
-            positionFuture.completeExceptionally(exception);
-            if (log.isInfoEnabled()) {
-                log.info("Failed to write entry for rest produce request: ledgerId: {}, entryId: {}. "
-                                + "triggered send callback.",
-                        ledgerId, entryId);
-            }
-        } else {
-            if (log.isInfoEnabled()) {
-                log.info("Success write topic for rest produce request: {}, ledgerId: {}, entryId: {}. "
-                                + "triggered send callback.",
-                        topic.getName(), ledgerId, entryId);
-            }
-            topic.recordAddLatency(System.nanoTime() - startTimeNs, TimeUnit.NANOSECONDS);
-            positionFuture.complete(PositionFactory.create(ledgerId, entryId));
-        }
-        recycle();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // recycler
-    public static RestMessagePublishContext get(CompletableFuture<Position> positionFuture, Topic topic,
-                                                     long startTimeNs) {
-        RestMessagePublishContext callback = RECYCLER.get();
-        callback.positionFuture = positionFuture;
-        callback.topic = topic;
-        callback.startTimeNs = startTimeNs;
-        return callback;
+    public static RestMessagePublishContext get(CompletableFuture<Position> positionFuture, Topic topic, long startTimeNs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final Recycler.Handle<RestMessagePublishContext> recyclerHandle;
@@ -77,14 +55,13 @@ public class RestMessagePublishContext implements Topic.PublishContext {
     }
 
     private static final Recycler<RestMessagePublishContext> RECYCLER = new Recycler<RestMessagePublishContext>() {
+
         protected RestMessagePublishContext newObject(Handle<RestMessagePublishContext> handle) {
-            return new RestMessagePublishContext(handle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
     public void recycle() {
-        topic = null;
-        startTimeNs = -1;
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

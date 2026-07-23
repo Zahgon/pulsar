@@ -33,7 +33,9 @@ import org.apache.pulsar.client.admin.internal.PulsarAdminImpl;
 import picocli.CommandLine;
 
 public abstract class CmdBase {
+
     private final CommandLine commander;
+
     private final Supplier<PulsarAdmin> adminSupplier;
 
     /**
@@ -49,66 +51,40 @@ public abstract class CmdBase {
     }
 
     public boolean run(String[] args) {
-        return commander.execute(args) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected PulsarAdmin getAdmin() {
-        return adminSupplier.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected long getRequestTimeoutMs() {
-        PulsarAdmin pulsarAdmin = getAdmin();
-        if (pulsarAdmin instanceof PulsarAdminImpl) {
-            return ((PulsarAdminImpl) pulsarAdmin).getClientConfigData().getRequestTimeoutMs();
-        }
-        return DEFAULT_REQUEST_TIMEOUT_MILLIS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected <T> T sync(Supplier<CompletableFuture<T>> executor) throws PulsarAdminException {
-        try {
-            return executor.get().get(getRequestTimeoutMs(), TimeUnit.MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new PulsarAdminException(e);
-        } catch (TimeoutException e) {
-            throw new PulsarAdminException.TimeoutException(e);
-        } catch (ExecutionException e) {
-            throw PulsarAdminException.wrap(getApiException(e.getCause()));
-        } catch (Exception e) {
-            throw PulsarAdminException.wrap(getApiException(e));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Map<String, String> parseListKeyValueMap(List<String> metadata) {
-        Map<String, String> map = null;
-        if (metadata != null && !metadata.isEmpty()) {
-            map = new HashMap<>();
-            for (String property : metadata) {
-                int pos = property.indexOf('=');
-                if (pos <= 0) {
-                    throw new ParameterException(String.format("Invalid key value pair '%s', "
-                            + "valid format like 'a=b'.", property));
-                }
-                map.put(property.substring(0, pos), property.substring(pos + 1));
-            }
-        }
-        return map;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Used to register the subcomand.
     protected CommandLine getCommander() {
-        return commander;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void addCommand(String name, Object cmd) {
-        commander.addSubcommand(name, cmd);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void addCommand(String name, Object cmd, String... aliases) {
-        commander.addSubcommand(name, cmd, aliases);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected class ParameterException extends CommandLine.ParameterException {
+
         public ParameterException(String msg) {
             super(commander, msg);
         }

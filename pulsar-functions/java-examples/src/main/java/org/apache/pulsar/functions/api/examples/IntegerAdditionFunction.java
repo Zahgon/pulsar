@@ -28,7 +28,6 @@ public class IntegerAdditionFunction implements Function<Integer, Integer> {
 
     @Override
     public Integer process(Integer input, Context context) {
-        return input + 100;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

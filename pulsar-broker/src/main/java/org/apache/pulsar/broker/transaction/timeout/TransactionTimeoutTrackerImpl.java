@@ -36,91 +36,53 @@ import org.apache.pulsar.transaction.coordinator.TransactionTimeoutTracker;
 public class TransactionTimeoutTrackerImpl implements TransactionTimeoutTracker, TimerTask {
 
     private final Timer timer;
+
     private final TripleLongPriorityQueue priorityQueue = new TripleLongPriorityQueue();
+
     private final long tickTimeMillis;
+
     private final Clock clock;
+
     private Timeout currentTimeout;
+
     private static final long INITIAL_TIMEOUT = 1L;
 
     private volatile long nowTaskTimeoutTime = INITIAL_TIMEOUT;
+
     private final long tcId;
+
     private final TransactionMetadataStoreService transactionMetadataStoreService;
 
-    TransactionTimeoutTrackerImpl(long tcId, Timer timer, long tickTimeMillis,
-                                  TransactionMetadataStoreService transactionMetadataStoreService) {
+    TransactionTimeoutTrackerImpl(long tcId, Timer timer, long tickTimeMillis, TransactionMetadataStoreService transactionMetadataStoreService) {
         this.tcId = tcId;
         this.transactionMetadataStoreService = transactionMetadataStoreService;
         this.timer = timer;
-        this.tickTimeMillis  = tickTimeMillis;
+        this.tickTimeMillis = tickTimeMillis;
         this.clock = Clock.systemUTC();
     }
 
     @Override
     public void addTransaction(long sequenceId, long timeout) {
-        if (timeout < tickTimeMillis) {
-            this.transactionMetadataStoreService.endTransactionForTimeout(new TxnID(tcId, sequenceId));
-            return;
-        }
-        synchronized (this){
-            long nowTime = clock.millis();
-            long transactionTimeoutTime = nowTime + timeout;
-            priorityQueue.add(transactionTimeoutTime, tcId, sequenceId);
-            if (this.currentTimeout == null) {
-                currentTimeout = timer.newTimeout(this, timeout, TimeUnit.MILLISECONDS);
-                nowTaskTimeoutTime = transactionTimeoutTime;
-            } else if (nowTaskTimeoutTime > transactionTimeoutTime) {
-                if (currentTimeout.cancel() || currentTimeout.isExpired()) {
-                    currentTimeout = timer.newTimeout(this, timeout, TimeUnit.MILLISECONDS);
-                    nowTaskTimeoutTime = transactionTimeoutTime;
-                }
-            } else if (currentTimeout.isExpired()) {
-                currentTimeout = timer.newTimeout(this, timeout, TimeUnit.MILLISECONDS);
-                nowTaskTimeoutTime = transactionTimeoutTime;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void replayAddTransaction(long sequenceId, long timeout) {
-        priorityQueue.add(timeout, tcId, sequenceId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() {
-        synchronized (this) {
-            if (currentTimeout == null && !priorityQueue.isEmpty()) {
-                this.currentTimeout = this.timer.newTimeout(this,
-                        priorityQueue.peekN1() - this.clock.millis(), TimeUnit.MILLISECONDS);
-                this.nowTaskTimeoutTime = priorityQueue.peekN1();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        priorityQueue.close();
-        if (this.currentTimeout != null) {
-            this.currentTimeout.cancel();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void run(Timeout timeout) {
-        synchronized (this){
-            while (!priorityQueue.isEmpty()){
-                long timeoutTime = priorityQueue.peekN1();
-                long nowTime = clock.millis();
-                if (timeoutTime < nowTime){
-                    transactionMetadataStoreService.endTransactionForTimeout(new TxnID(priorityQueue.peekN2(),
-                            priorityQueue.peekN3()));
-                    priorityQueue.pop();
-                } else {
-                    currentTimeout = timer
-                            .newTimeout(this, timeoutTime - clock.millis(), TimeUnit.MILLISECONDS);
-                    nowTaskTimeoutTime = timeoutTime;
-                    break;
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -37,34 +37,37 @@ import org.apache.pulsar.client.impl.ConsumerImpl;
 public class LeaderService implements AutoCloseable, ConsumerEventListener {
 
     private final String consumerName;
+
     private final FunctionAssignmentTailer functionAssignmentTailer;
+
     private final ErrorNotifier errorNotifier;
+
     private final SchedulerManager schedulerManager;
+
     private final FunctionRuntimeManager functionRuntimeManager;
+
     private final FunctionMetaDataManager functionMetaDataManager;
+
     private final MembershipManager membershipManager;
+
     private ConsumerImpl<byte[]> consumer;
+
     private final WorkerConfig workerConfig;
+
     private final PulsarClient pulsarClient;
+
     private volatile boolean isLeader = false;
+
     // The consumer event listener callbacks (becameActive/becameInactive) run the blocking
     // leader-election routines on this dedicated single-threaded executor so that the Pulsar client's
     // shared consumer-listener thread is not blocked. The single thread also preserves event ordering.
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor(new DefaultThreadFactory("function-worker-leader"));
+    private final ExecutorService executor = Executors.newSingleThreadExecutor(new DefaultThreadFactory("function-worker-leader"));
 
     static final String COORDINATION_TOPIC_SUBSCRIPTION = "participants";
 
     private static final String WORKER_IDENTIFIER = "id";
 
-    public LeaderService(WorkerService workerService,
-                         PulsarClient pulsarClient,
-                         FunctionAssignmentTailer functionAssignmentTailer,
-                         SchedulerManager schedulerManager,
-                         FunctionRuntimeManager functionRuntimeManager,
-                         FunctionMetaDataManager functionMetaDataManager,
-                         MembershipManager membershipManager,
-                         ErrorNotifier errorNotifier) {
+    public LeaderService(WorkerService workerService, PulsarClient pulsarClient, FunctionAssignmentTailer functionAssignmentTailer, SchedulerManager schedulerManager, FunctionRuntimeManager functionRuntimeManager, FunctionMetaDataManager functionMetaDataManager, MembershipManager membershipManager, ErrorNotifier errorNotifier) {
         this.workerConfig = workerService.getWorkerConfig();
         this.pulsarClient = pulsarClient;
         this.functionAssignmentTailer = functionAssignmentTailer;
@@ -73,35 +76,16 @@ public class LeaderService implements AutoCloseable, ConsumerEventListener {
         this.functionMetaDataManager = functionMetaDataManager;
         this.membershipManager = membershipManager;
         this.errorNotifier = errorNotifier;
-        consumerName = String.format(
-                "%s:%s:%d",
-                workerConfig.getWorkerId(),
-                workerConfig.getWorkerHostname(),
-                workerConfig.getTlsEnabled() ? workerConfig.getWorkerPortTls() : workerConfig.getWorkerPort()
-        );
-
+        consumerName = String.format("%s:%s:%d", workerConfig.getWorkerId(), workerConfig.getWorkerHostname(), workerConfig.getTlsEnabled() ? workerConfig.getWorkerPortTls() : workerConfig.getWorkerPort());
     }
 
     public void start() throws PulsarClientException {
-        // the leaders service is using a `coordination` topic for leader election.
-        // we don't produce any messages into this topic, we only use the `failover` subscription
-        // to elect an active consumer as the leader worker. The leader worker will be responsible
-        // for scheduling snapshots for FMT and doing task assignment.
-        consumer = (ConsumerImpl<byte[]>) pulsarClient.newConsumer()
-                .topic(workerConfig.getClusterCoordinationTopic())
-                .subscriptionName(COORDINATION_TOPIC_SUBSCRIPTION)
-                .subscriptionType(SubscriptionType.Failover)
-                .consumerEventListener(this)
-                .property(WORKER_IDENTIFIER, consumerName)
-                .consumerName(consumerName)
-                .subscribe();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void becameActive(Consumer<?> consumer, int partitionId) {
-        // Run the (blocking) become-leader routine on a dedicated executor so the consumer
-        // event-listener thread, which is shared with the Pulsar client, is not blocked.
-        executor.execute(() -> becameActiveInternal(consumer, partitionId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void becameActiveInternal(Consumer<?> consumer, int partitionId) {
@@ -111,23 +95,19 @@ public class LeaderService implements AutoCloseable, ConsumerEventListener {
             }
             log.info("Worker {} became the leader.", consumerName);
             try {
-
                 // Wait for worker to be initialized.
                 // We need to do this because LeaderService is started
                 // before FunctionMetadataManager and FunctionRuntimeManager is done initializing
                 functionMetaDataManager.getIsInitialized().get();
                 functionRuntimeManager.getIsInitialized().get();
-
                 // attempt to acquire exclusive publishers to both the metadata topic and assignments topic
                 // we should keep trying to acquire exclusive producers as long as we are still the leader
-                Supplier<Boolean> checkIsStillLeader = WorkerUtils.getIsStillLeaderSupplier(membershipManager,
-                        workerConfig.getWorkerId());
+                Supplier<Boolean> checkIsStillLeader = WorkerUtils.getIsStillLeaderSupplier(membershipManager, workerConfig.getWorkerId());
                 Producer<byte[]> scheduleManagerExclusiveProducer = null;
                 Producer<byte[]> functionMetaDataManagerExclusiveProducer = null;
                 try {
                     scheduleManagerExclusiveProducer = schedulerManager.acquireExclusiveWrite(checkIsStillLeader);
-                    functionMetaDataManagerExclusiveProducer = functionMetaDataManager
-                            .acquireExclusiveWrite(checkIsStillLeader);
+                    functionMetaDataManagerExclusiveProducer = functionMetaDataManager.acquireExclusiveWrite(checkIsStillLeader);
                 } catch (WorkerUtils.NotLeaderAnymore e) {
                     log.info("Worker {} is not leader anymore. Exiting becoming leader routine.", consumer);
                     if (scheduleManagerExclusiveProducer != null) {
@@ -138,34 +118,29 @@ public class LeaderService implements AutoCloseable, ConsumerEventListener {
                     }
                     return;
                 }
-
                 // make sure scheduler is initialized because this worker
                 // is the leader and may need to start computing and writing assignments
                 // also creates exclusive producer for assignment topic
                 schedulerManager.initialize(scheduleManagerExclusiveProducer);
-
                 // trigger read to the end of the topic and exit
                 // Since the leader can just update its in memory assignments cache directly
                 functionAssignmentTailer.triggerReadToTheEndAndExit().get();
                 functionAssignmentTailer.close();
-
                 // need to move function meta data manager into leader mode
                 functionMetaDataManager.acquireLeadership(functionMetaDataManagerExclusiveProducer);
-
                 isLeader = true;
             } catch (Throwable th) {
                 log.error("Encountered error when initializing to become leader", th);
                 errorNotifier.triggerError(th);
             }
         }
-
         // Once we become leader we need to schedule
         schedulerManager.schedule();
     }
 
     @Override
     public void becameInactive(Consumer<?> consumer, int partitionId) {
-        executor.execute(() -> becameInactiveInternal(consumer, partitionId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void becameInactiveInternal(Consumer<?> consumer, int partitionId) {
@@ -177,7 +152,6 @@ public class LeaderService implements AutoCloseable, ConsumerEventListener {
                 // stop scheduler manager since we are not the leader anymore
                 // will block if a schedule invocation is in process
                 schedulerManager.close();
-
                 // starting reading from assignment topic from the last published message of the scheduler
                 if (schedulerManager.getLastMessageProduced() == null) {
                     functionAssignmentTailer.start();
@@ -193,19 +167,16 @@ public class LeaderService implements AutoCloseable, ConsumerEventListener {
     }
 
     public boolean isLeader() {
-        return isLeader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     void joinPendingEventTasks() throws InterruptedException, ExecutionException {
-        executor.submit(() -> { }).get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws PulsarClientException {
-        if (consumer != null) {
-            consumer.close();
-        }
-        executor.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

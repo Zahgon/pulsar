@@ -33,81 +33,25 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceStability.Stable
 public final class AuthenticationFactory {
 
-    /**
-     * Create an authentication provider for token based authentication.
-     *
-     * @param token
-     *            the client auth token
-     * @return the Authentication object initialized with the token credentials
-     */
     public static Authentication token(String token) {
-        return DefaultImplementation.getDefaultImplementation().newAuthenticationToken(token);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create an authentication provider for token based authentication.
-     *
-     * @param tokenSupplier
-     *            a supplier of the client auth token
-     * @return the Authentication object initialized with the token credentials
-     */
     public static Authentication token(Supplier<String> tokenSupplier) {
-        return DefaultImplementation.getDefaultImplementation().newAuthenticationToken(tokenSupplier);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // CHECKSTYLE.OFF: MethodName
-
-    /**
-     * Create an authentication provider for TLS based authentication.
-     *
-     * @param certFilePath
-     *            the path to the TLS client public key
-     * @param keyFilePath
-     *            the path to the TLS client private key
-     * @return the Authentication object initialized with the TLS credentials
-     */
     public static Authentication TLS(String certFilePath, String keyFilePath) {
-        return DefaultImplementation.getDefaultImplementation().newAuthenticationTLS(certFilePath, keyFilePath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // CHECKSTYLE.ON: MethodName
-
-    /**
-     * Create an instance of the {@link Authentication} object by using
-     * the plugin class name.
-     *
-     * @param authPluginClassName
-     *            name of the Authentication-Plugin you want to use
-     * @param authParamsString
-     *            string which represents parameters for the Authentication-Plugin, e.g., "key1:val1,key2:val2"
-     * @return instance of the Authentication object
-     * @throws UnsupportedAuthenticationException
-     */
-    public static Authentication create(String authPluginClassName, String authParamsString)
-            throws UnsupportedAuthenticationException {
-        try {
-            return DefaultImplementation.getDefaultImplementation()
-                    .createAuthentication(authPluginClassName, authParamsString);
-        } catch (Throwable t) {
-            throw new UnsupportedAuthenticationException(t);
-        }
+    public static Authentication create(String authPluginClassName, String authParamsString) throws UnsupportedAuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create an instance of the Authentication-Plugin.
-     *
-     * @param authPluginClassName name of the Authentication-Plugin you want to use
-     * @param authParams          map which represents parameters for the Authentication-Plugin
-     * @return instance of the Authentication-Plugin
-     * @throws UnsupportedAuthenticationException
-     */
-    public static Authentication create(String authPluginClassName, Map<String, String> authParams)
-            throws UnsupportedAuthenticationException {
-        try {
-            return DefaultImplementation.getDefaultImplementation()
-                    .createAuthentication(authPluginClassName, authParams);
-        } catch (Throwable t) {
-            throw new UnsupportedAuthenticationException(t);
-        }
+    public static Authentication create(String authPluginClassName, Map<String, String> authParams) throws UnsupportedAuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

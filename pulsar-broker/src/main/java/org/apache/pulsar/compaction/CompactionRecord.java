@@ -26,110 +26,103 @@ import org.apache.pulsar.common.stats.Rate;
 
 public class CompactionRecord {
 
-    public static final long[] WRITE_LATENCY_BUCKETS_USEC = { 500, 1_000, 5_000, 10_000, 20_000, 50_000, 100_000,
-            200_000, 1000_000 };
+    public static final long[] WRITE_LATENCY_BUCKETS_USEC = { 500, 1_000, 5_000, 10_000, 20_000, 50_000, 100_000, 200_000, 1000_000 };
 
     @Getter
     private volatile long lastCompactionRemovedEventCount = 0L;
+
     @Getter
     private volatile long lastCompactionSucceedTimestamp = 0L;
+
     @Getter
     private volatile long lastCompactionFailedTimestamp = 0L;
+
     @Getter
     private volatile long lastCompactionDurationTimeInMills = 0L;
 
     private LongAdder lastCompactionRemovedEventCountOp = new LongAdder();
+
     private volatile long lastCompactionStartTimeOp;
 
     private final LongAdder compactionRemovedEventCount = new LongAdder();
+
     private final LongAdder compactionSucceedCount = new LongAdder();
+
     private final LongAdder compactionFailedCount = new LongAdder();
+
     private final LongAdder compactionDurationTimeInMills = new LongAdder();
+
     private final LongAdder compactionReadBytes = new LongAdder();
+
     private final LongAdder compactionWriteBytes = new LongAdder();
+
     public final StatsBuckets writeLatencyStats = new StatsBuckets(WRITE_LATENCY_BUCKETS_USEC);
+
     public final Rate writeRate = new Rate();
+
     public final Rate readRate = new Rate();
 
     public void addCompactionRemovedEvent() {
-        lastCompactionRemovedEventCountOp.increment();
-        compactionRemovedEventCount.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionStartOp() {
-        lastCompactionRemovedEventCountOp.reset();
-        lastCompactionStartTimeOp = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionEndOp(boolean succeed) {
-        lastCompactionDurationTimeInMills = System.currentTimeMillis()
-                - lastCompactionStartTimeOp;
-        compactionDurationTimeInMills.add(lastCompactionDurationTimeInMills);
-        lastCompactionRemovedEventCount = lastCompactionRemovedEventCountOp.longValue();
-        if (succeed) {
-            lastCompactionSucceedTimestamp = System.currentTimeMillis();
-            compactionSucceedCount.increment();
-        } else {
-            lastCompactionFailedTimestamp = System.currentTimeMillis();
-            compactionFailedCount.increment();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionReadOp(long readableBytes) {
-        readRate.recordEvent(readableBytes);
-        compactionReadBytes.add(readableBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionWriteOp(long writeableBytes) {
-        writeRate.recordEvent(writeableBytes);
-        compactionWriteBytes.add(writeableBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addCompactionLatencyOp(long latency, TimeUnit unit) {
-        writeLatencyStats.addValue(unit.toMicros(latency));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCompactionRemovedEventCount() {
-        return compactionRemovedEventCount.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCompactionSucceedCount() {
-        return compactionSucceedCount.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCompactionFailedCount() {
-        return compactionFailedCount.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCompactionDurationTimeInMills() {
-        return compactionDurationTimeInMills.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long[] getCompactionLatencyBuckets() {
-        writeLatencyStats.refresh();
-        return writeLatencyStats.getBuckets();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsBuckets getCompactionLatencyStats() {
-        writeLatencyStats.refresh();
-        return writeLatencyStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getCompactionReadThroughput() {
-        readRate.calculateRate();
-        return readRate.getValueRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCompactionReadBytes() {
-        return compactionReadBytes.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getCompactionWriteThroughput() {
-        writeRate.calculateRate();
-        return writeRate.getValueRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCompactionWriteBytes() {
-        return compactionWriteBytes.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

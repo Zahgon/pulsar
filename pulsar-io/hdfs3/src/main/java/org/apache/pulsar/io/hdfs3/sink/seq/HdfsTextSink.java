@@ -29,25 +29,20 @@ import org.apache.pulsar.io.core.KeyValue;
 /**
  * A Simple Sink class for Hdfs Sequence File.
  */
-public class HdfsTextSink extends
-     HdfsAbstractSequenceFileSink<String, String, Text, Text> {
+public class HdfsTextSink extends HdfsAbstractSequenceFileSink<String, String, Text, Text> {
 
     @Override
     protected List<Option> getOptions() throws IllegalArgumentException, IOException {
-        List<Option> opts = super.getOptions();
-        opts.add(Writer.keyClass(Text.class));
-        opts.add(Writer.valueClass(Text.class));
-        return opts;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public KeyValue<String, String> extractKeyValue(Record<String> record) {
-       String key = record.getKey().orElseGet(() -> record.getValue());
-       return new KeyValue<>(key, record.getValue());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public KeyValue<Text, Text> convert(KeyValue<String, String> kv) {
-       return new KeyValue<>(new Text(kv.getKey()), new Text(kv.getValue()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

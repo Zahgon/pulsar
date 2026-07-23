@@ -59,13 +59,8 @@ public interface ServiceUrlProvider extends AutoCloseable {
      */
     String getServiceUrl();
 
-    /**
-     * Close the resource that the provider allocated. The owning Pulsar client invokes this method when
-     * it is closed.
-     *
-     */
     @Override
     default void close() throws Exception {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

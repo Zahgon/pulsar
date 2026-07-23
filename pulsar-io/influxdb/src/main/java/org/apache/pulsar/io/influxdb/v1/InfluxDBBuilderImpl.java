@@ -29,30 +29,6 @@ public class InfluxDBBuilderImpl implements InfluxDBBuilder {
 
     @Override
     public InfluxDB build(InfluxDBSinkConfig config) {
-        InfluxDB influxDB;
-
-        boolean enableAuth = !Strings.isNullOrEmpty(config.getUsername());
-        if (enableAuth) {
-            log.info("Authenticating to {} as {}", config.getInfluxdbUrl(), config.getUsername());
-            influxDB = InfluxDBFactory.connect(config.getInfluxdbUrl(), config.getUsername(), config.getPassword());
-        } else {
-            log.info("Connecting to {}", config.getInfluxdbUrl());
-            influxDB = InfluxDBFactory.connect(config.getInfluxdbUrl());
-        }
-
-        if (config.isGzipEnable()) {
-            influxDB.enableGzip();
-        }
-
-        InfluxDB.LogLevel logLevel;
-        try {
-            logLevel = InfluxDB.LogLevel.valueOf(config.getLogLevel().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Illegal Log Level, valid values are: "
-                + Arrays.asList(InfluxDB.LogLevel.values()));
-        }
-        influxDB.setLogLevel(logLevel);
-
-        return influxDB;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

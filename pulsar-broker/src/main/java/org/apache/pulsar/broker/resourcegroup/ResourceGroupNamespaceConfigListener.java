@@ -37,19 +37,22 @@ import org.slf4j.LoggerFactory;
  * <P>Listens to namespace(policy) config changes and updates internal data structures.
  *
  * @see <a href="https://github.com/apache/pulsar/wiki/PIP-82%3A-Tenant-and-namespace-level-rate-limiting">Global-quotas</a>
- *
  */
 public class ResourceGroupNamespaceConfigListener implements Consumer<Notification> {
 
     private static final Logger LOG = LoggerFactory.getLogger(ResourceGroupNamespaceConfigListener.class);
+
     private final ResourceGroupService rgService;
+
     private final PulsarService pulsarService;
+
     private final NamespaceResources namespaceResources;
+
     private final TenantResources tenantResources;
+
     private final ResourceGroupConfigListener rgConfigListener;
 
-    public ResourceGroupNamespaceConfigListener(ResourceGroupService rgService, PulsarService pulsarService,
-            ResourceGroupConfigListener rgConfigListener) {
+    public ResourceGroupNamespaceConfigListener(ResourceGroupService rgService, PulsarService pulsarService, ResourceGroupConfigListener rgConfigListener) {
         this.rgService = rgService;
         this.pulsarService = pulsarService;
         this.namespaceResources = pulsarService.getPulsarResources().getNamespaceResources();
@@ -76,19 +79,18 @@ public class ResourceGroupNamespaceConfigListener implements Consumer<Notificati
                 LOG.error("Exception when fetching tenants", ex);
                 return;
             }
-            for (String ts: tenantList) {
+            for (String ts : tenantList) {
                 namespaceResources.listNamespacesAsync(ts).whenComplete((nsList, ex1) -> {
                     if (ex1 != null) {
                         LOG.error("Exception when fetching namespaces", ex1);
                     } else {
                         for (String ns : nsList) {
                             NamespaceName nsn = NamespaceName.get(ts, ns);
-                            namespaceResources.namespaceExistsAsync(nsn)
-                                    .thenAccept(exists -> {
-                                        if (exists) {
-                                            updateNamespaceResourceGroup(NamespaceName.get(ts, ns));
-                                        }
-                                    });
+                            namespaceResources.namespaceExistsAsync(nsn).thenAccept(exists -> {
+                                if (exists) {
+                                    updateNamespaceResourceGroup(NamespaceName.get(ts, ns));
+                                }
+                            });
                         }
                     }
                 });
@@ -97,81 +99,15 @@ public class ResourceGroupNamespaceConfigListener implements Consumer<Notificati
     }
 
     public void reloadAllNamespaceResourceGroups() {
-        loadAllNamespaceResourceGroups();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reconcileNamespaceResourceGroup(NamespaceName ns, Policies policy) {
-        boolean delete = false, add = false;
-        org.apache.pulsar.broker.resourcegroup.ResourceGroup current = rgService
-                .getNamespaceResourceGroup(ns);
-
-        if (policy == null || policy.resource_group_name == null) {
-            if (current != null) {
-                delete = true;
-            }
-        } else {
-            if (current == null) {
-                add = true;
-            }
-            if (current != null && !policy.resource_group_name.equals(current.resourceGroupName)) {
-                delete = true;
-            }
-        }
-        try {
-            if (delete) {
-                LOG.info("Unregistering namespace {} from resource group {}", ns, current.resourceGroupName);
-                rgService.unRegisterNameSpace(current.resourceGroupName, ns);
-            }
-            if (add) {
-                LOG.info("Registering namespace {} with resource group {}", ns, policy.resource_group_name);
-                rgService.registerNameSpace(policy.resource_group_name, ns);
-            }
-        } catch (PulsarAdminException e) {
-            LOG.error("Failed to {} namespace {} with resource group {}",
-                    delete ? "unregister" : "register", ns, policy.resource_group_name, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void accept(Notification notification) {
-        String notifyPath = notification.getPath();
-
-        if (!NamespaceResources.pathIsFromNamespace(notifyPath)) {
-            return;
-        }
-        String[] parts = notifyPath.split("/");
-        if (parts.length < 4) {
-            // We are only interested in the tenant and namespace level notifications
-            return;
-        }
-        LOG.info("Metadata store notification: Path {}, Type {}", notifyPath, notification.getType());
-
-        if (parts.length == 4 && notification.getType() == NotificationType.ChildrenChanged) {
-            // Namespace add/delete
-            reloadAllNamespaceResourceGroups();
-        } else if (parts.length == 5) {
-            switch (notification.getType()) {
-                case Modified: {
-                    NamespaceName nsName = NamespaceResources.namespaceFromPath(notifyPath);
-                    updateNamespaceResourceGroup(nsName);
-                    break;
-                }
-                case Deleted: {
-                    NamespaceName nsName = NamespaceResources.namespaceFromPath(notifyPath);
-                    ResourceGroup rg = rgService
-                            .getNamespaceResourceGroup(nsName);
-                    if (rg != null) {
-                        try {
-                            rgService.unRegisterNameSpace(rg.resourceGroupName, nsName);
-                        } catch (PulsarAdminException e) {
-                            LOG.error("Failed to unregister namespace", e);
-                        }
-                    }
-                    break;
-                }
-            default:
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

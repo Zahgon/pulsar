@@ -44,6 +44,7 @@ import org.apache.commons.lang3.StringUtils;
 public class OpenTelemetryService implements Closeable {
 
     public static final String OTEL_SDK_DISABLED_KEY = "otel.sdk.disabled";
+
     static final int MAX_CARDINALITY_LIMIT = 10000;
 
     private final AtomicReference<OpenTelemetrySdk> openTelemetrySdkReference = new AtomicReference<>();
@@ -64,82 +65,52 @@ public class OpenTelemetryService implements Closeable {
      *      Allows customizing the SDK builder; for testing purposes only.
      */
     @Builder
-    public OpenTelemetryService(String clusterName,
-                                String serviceName,
-                                String serviceVersion,
-                                @VisibleForTesting Consumer<AutoConfiguredOpenTelemetrySdkBuilder> builderCustomizer) {
+    public OpenTelemetryService(String clusterName, String serviceName, String serviceVersion, @VisibleForTesting Consumer<AutoConfiguredOpenTelemetrySdkBuilder> builderCustomizer) {
         checkArgument(StringUtils.isNotBlank(clusterName), "Cluster name cannot be empty");
         var sdkBuilder = AutoConfiguredOpenTelemetrySdk.builder();
-
-        sdkBuilder.addPropertiesSupplier(() -> Map.of(
-                OTEL_SDK_DISABLED_KEY, "true",
-                // Cardinality limit includes the overflow attribute set, so we need to add 1.
-                "otel.java.metrics.cardinality.limit", Integer.toString(MAX_CARDINALITY_LIMIT + 1),
-                // Reduce number of allocations by using reusable data mode.
-                "otel.java.exporter.memory_mode", MemoryMode.REUSABLE_DATA.name()
-        ));
-
-        sdkBuilder.addResourceCustomizer(
-                (resource, __) -> {
-                    var resourceBuilder = Resource.builder();
-                    // Do not override attributes if already set (via system properties or environment variables).
-                    if (resource.getAttribute(OpenTelemetryAttributes.PULSAR_CLUSTER) == null) {
-                        resourceBuilder.put(OpenTelemetryAttributes.PULSAR_CLUSTER, clusterName);
-                    }
-                    if (StringUtils.isNotBlank(serviceName)
-                            && Objects.equals(Resource.getDefault().getAttribute(ServiceAttributes.SERVICE_NAME),
-                                              resource.getAttribute(ServiceAttributes.SERVICE_NAME))) {
-                        resourceBuilder.put(ServiceAttributes.SERVICE_NAME, serviceName);
-                    }
-                    if (StringUtils.isNotBlank(serviceVersion)
-                            && resource.getAttribute(ServiceAttributes.SERVICE_VERSION) == null) {
-                        resourceBuilder.put(ServiceAttributes.SERVICE_VERSION, serviceVersion);
-                    }
-                    return resource.merge(resourceBuilder.build());
-                });
-
+        sdkBuilder.addPropertiesSupplier(() -> Map.of(OTEL_SDK_DISABLED_KEY, "true", // Cardinality limit includes the overflow attribute set, so we need to add 1.
+        "otel.java.metrics.cardinality.limit", Integer.toString(MAX_CARDINALITY_LIMIT + 1), // Reduce number of allocations by using reusable data mode.
+        "otel.java.exporter.memory_mode", MemoryMode.REUSABLE_DATA.name()));
+        sdkBuilder.addResourceCustomizer((resource, __) -> {
+            var resourceBuilder = Resource.builder();
+            // Do not override attributes if already set (via system properties or environment variables).
+            if (resource.getAttribute(OpenTelemetryAttributes.PULSAR_CLUSTER) == null) {
+                resourceBuilder.put(OpenTelemetryAttributes.PULSAR_CLUSTER, clusterName);
+            }
+            if (StringUtils.isNotBlank(serviceName) && Objects.equals(Resource.getDefault().getAttribute(ServiceAttributes.SERVICE_NAME), resource.getAttribute(ServiceAttributes.SERVICE_NAME))) {
+                resourceBuilder.put(ServiceAttributes.SERVICE_NAME, serviceName);
+            }
+            if (StringUtils.isNotBlank(serviceVersion) && resource.getAttribute(ServiceAttributes.SERVICE_VERSION) == null) {
+                resourceBuilder.put(ServiceAttributes.SERVICE_VERSION, serviceVersion);
+            }
+            return resource.merge(resourceBuilder.build());
+        });
         sdkBuilder.addMetricReaderCustomizer((metricReader, configProperties) -> {
             if (metricReader instanceof PrometheusHttpServer prometheusHttpServer) {
                 // At this point, the server is already started. We need to close it and create a new one with the
                 // correct resource attributes filter.
                 prometheusHttpServer.close();
-
                 // Allow all resource attributes to be exposed.
-                return prometheusHttpServer.toBuilder()
-                        .setAllowedResourceAttributesFilter(s -> true)
-                        .build();
+                return prometheusHttpServer.toBuilder().setAllowedResourceAttributesFilter(s -> true).build();
             }
             return metricReader;
         });
-
         if (builderCustomizer != null) {
             builderCustomizer.accept(sdkBuilder);
         }
-
         openTelemetrySdkReference.set(sdkBuilder.build().getOpenTelemetrySdk());
-
         // For a list of exposed metrics, see https://opentelemetry.io/docs/specs/semconv/runtime/jvm-metrics/
-        runtimeMetricsReference.set(RuntimeMetrics.builder(openTelemetrySdkReference.get())
-                // disable JFR based telemetry and use only JMX telemetry
-                .disableAllFeatures()
-                // enable experimental JMX telemetry in addition
-                .emitExperimentalTelemetry()
-                .build());
+        runtimeMetricsReference.set(RuntimeMetrics.builder(openTelemetrySdkReference.get()).// disable JFR based telemetry and use only JMX telemetry
+        disableAllFeatures().// enable experimental JMX telemetry in addition
+        emitExperimentalTelemetry().build());
     }
 
     public OpenTelemetry getOpenTelemetry() {
-        return openTelemetrySdkReference.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        RuntimeMetrics runtimeMetrics = runtimeMetricsReference.getAndSet(null);
-        if (runtimeMetrics != null) {
-            runtimeMetrics.close();
-        }
-        OpenTelemetrySdk openTelemetrySdk = openTelemetrySdkReference.getAndSet(null);
-        if (openTelemetrySdk != null) {
-            openTelemetrySdk.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

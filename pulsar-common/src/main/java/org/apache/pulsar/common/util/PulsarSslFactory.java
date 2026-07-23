@@ -63,14 +63,8 @@ public interface PulsarSslFactory extends AutoCloseable {
      */
     boolean needsUpdate();
 
-    /**
-     * Update the internal {@link SSLContext} or {@link SslContext}.
-     * @throws Exception if there are any issues generating the new {@link SSLContext} or {@link SslContext}
-     */
     default void update() throws Exception {
-        if (this.needsUpdate()) {
-            this.createInternalSslContext();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -102,5 +96,4 @@ public interface PulsarSslFactory extends AutoCloseable {
      * @throws RuntimeException if the {@link SslContext} object has not yet been initialized.
      */
     SslContext getInternalNettySslContext();
-
 }

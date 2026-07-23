@@ -22,32 +22,25 @@ import io.prometheus.client.Histogram;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class BatchMetadataStoreStats implements AutoCloseable {
-    private static final double[] BUCKETS = new double[]{1, 5, 10, 20, 50, 100, 200, 500, 1000};
+
+    private static final double[] BUCKETS = new double[] { 1, 5, 10, 20, 50, 100, 200, 500, 1000 };
+
     private static final String NAME = "name";
 
-    private static final Histogram OPS_WAITING = Histogram
-            .build("pulsar_batch_metadata_store_queue_wait_time", "-")
-            .unit("ms")
-            .labelNames(NAME)
-            .buckets(BUCKETS)
-            .register();
-    private static final Histogram BATCH_EXECUTE_TIME = Histogram
-            .build("pulsar_batch_metadata_store_batch_execute_time", "-")
-            .unit("ms")
-            .labelNames(NAME)
-            .buckets(BUCKETS)
-            .register();
-    private static final Histogram OPS_PER_BATCH = Histogram
-            .build("pulsar_batch_metadata_store_batch_size", "-")
-            .labelNames(NAME)
-            .buckets(BUCKETS)
-            .register();
+    private static final Histogram OPS_WAITING = Histogram.build("pulsar_batch_metadata_store_queue_wait_time", "-").unit("ms").labelNames(NAME).buckets(BUCKETS).register();
+
+    private static final Histogram BATCH_EXECUTE_TIME = Histogram.build("pulsar_batch_metadata_store_batch_execute_time", "-").unit("ms").labelNames(NAME).buckets(BUCKETS).register();
+
+    private static final Histogram OPS_PER_BATCH = Histogram.build("pulsar_batch_metadata_store_batch_size", "-").labelNames(NAME).buckets(BUCKETS).register();
 
     private final AtomicBoolean closed = new AtomicBoolean(false);
+
     private final String metadataStoreName;
 
     private final Histogram.Child batchOpsWaitingChild;
+
     private final Histogram.Child batchExecuteTimeChild;
+
     private final Histogram.Child opsPerBatchChild;
 
     public BatchMetadataStoreStats(String metadataStoreName) {
@@ -58,23 +51,19 @@ public final class BatchMetadataStoreStats implements AutoCloseable {
     }
 
     public void recordOpWaiting(long millis) {
-        this.batchOpsWaitingChild.observe(millis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordBatchExecuteTime(long millis) {
-        this.batchExecuteTimeChild.observe(millis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordOpsInBatch(int ops) {
-        this.opsPerBatchChild.observe(ops);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (closed.compareAndSet(false, true)) {
-            OPS_WAITING.remove(this.metadataStoreName);
-            BATCH_EXECUTE_TIME.remove(this.metadataStoreName);
-            OPS_PER_BATCH.remove(metadataStoreName);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

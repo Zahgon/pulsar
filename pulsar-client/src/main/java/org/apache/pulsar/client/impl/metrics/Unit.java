@@ -16,44 +16,18 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.client.impl.metrics;
 
 public enum Unit {
+
     Bytes,
-
     Messages,
-
     Seconds,
-
     Connections,
-
     Sessions,
-
-    None,
-
-    ;
+    None;
 
     public String toString() {
-        switch (this) {
-            case Bytes:
-                return "By";
-
-            case Messages:
-                return "{message}";
-
-            case Seconds:
-                return "s";
-
-            case Connections:
-                return "{connection}";
-
-            case Sessions:
-                return "{session}";
-
-            case None:
-            default:
-                return "1";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

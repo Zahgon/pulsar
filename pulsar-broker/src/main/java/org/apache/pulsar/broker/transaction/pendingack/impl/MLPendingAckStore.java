@@ -74,7 +74,6 @@ import org.slf4j.LoggerFactory;
  */
 public class MLPendingAckStore implements PendingAckStore {
 
-
     private final ManagedLedger managedLedger;
 
     private final ManagedCursor cursor;
@@ -87,9 +86,11 @@ public class MLPendingAckStore implements PendingAckStore {
     private Position currentLoadPosition;
 
     private final AtomicLong currentIndexLag = new AtomicLong(0);
+
     private volatile long maxIndexLag;
 
     protected Position maxAckPosition = PositionFactory.EARLIEST;
+
     private final LogIndexLagBackoff logIndexBackoff;
 
     /**
@@ -119,10 +120,7 @@ public class MLPendingAckStore implements PendingAckStore {
 
     private TxnLogBufferedWriter<PendingAckMetadataEntry> bufferedWriter;
 
-    public MLPendingAckStore(ManagedLedger managedLedger, ManagedCursor cursor,
-                             ManagedCursor subManagedCursor, long transactionPendingAckLogIndexMinLag,
-                             TxnLogBufferedWriterConfig bufferedWriterConfig,
-                             Timer timer, TxnLogBufferedWriterMetricsStats bufferedWriterMetrics, Executor executor) {
+    public MLPendingAckStore(ManagedLedger managedLedger, ManagedCursor cursor, ManagedCursor subManagedCursor, long transactionPendingAckLogIndexMinLag, TxnLogBufferedWriterConfig bufferedWriterConfig, Timer timer, TxnLogBufferedWriterMetricsStats bufferedWriterMetrics, Executor executor) {
         this.managedLedger = managedLedger;
         this.cursor = cursor;
         this.currentLoadPosition = this.cursor.getMarkDeletedPosition();
@@ -132,118 +130,43 @@ public class MLPendingAckStore implements PendingAckStore {
         this.subManagedCursor = subManagedCursor;
         this.logIndexBackoff = new LogIndexLagBackoff(transactionPendingAckLogIndexMinLag, Long.MAX_VALUE, 1);
         this.maxIndexLag = logIndexBackoff.next(0);
-        this.bufferedWriter = new TxnLogBufferedWriter(managedLedger, executor,
-                timer, PendingAckLogSerializer.INSTANCE,
-                bufferedWriterConfig.getBatchedWriteMaxRecords(), bufferedWriterConfig.getBatchedWriteMaxSize(),
-                bufferedWriterConfig.getBatchedWriteMaxDelayInMillis(), bufferedWriterConfig.isBatchEnabled(),
-                bufferedWriterMetrics);
+        this.bufferedWriter = new TxnLogBufferedWriter(managedLedger, executor, timer, PendingAckLogSerializer.INSTANCE, bufferedWriterConfig.getBatchedWriteMaxRecords(), bufferedWriterConfig.getBatchedWriteMaxSize(), bufferedWriterConfig.getBatchedWriteMaxDelayInMillis(), bufferedWriterConfig.isBatchEnabled(), bufferedWriterMetrics);
         this.batchedPendingAckLogsWaitingForHandle = new ArrayList<>();
     }
 
     @Override
     public void replayAsync(PendingAckHandleImpl pendingAckHandle, ExecutorService transactionReplayExecutor) {
-        transactionReplayExecutor
-                .execute(new PendingAckReplay(new MLPendingAckReplyCallBack(pendingAckHandle)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //TODO can control the number of entry to read
-    private void readAsync(int numberOfEntriesToRead,
-                           AsyncCallbacks.ReadEntriesCallback readEntriesCallback) {
+    private void readAsync(int numberOfEntriesToRead, AsyncCallbacks.ReadEntriesCallback readEntriesCallback) {
         cursor.asyncReadEntries(numberOfEntriesToRead, readEntriesCallback, System.nanoTime(), PositionFactory.LATEST);
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-        cursor.asyncClose(new AsyncCallbacks.CloseCallback() {
-            @Override
-            public void closeComplete(Object ctx) {
-                managedLedger.asyncClose(new AsyncCallbacks.CloseCallback() {
-
-                    @Override
-                    public void closeComplete(Object ctx) {
-                        if (log.isDebugEnabled()) {
-                            log.debug("[{}][{}] MLPendingAckStore closed successfully！", managedLedger.getName(), ctx);
-                        }
-                        bufferedWriter.close();
-                        completableFuture.complete(null);
-                    }
-
-                    @Override
-                    public void closeFailed(ManagedLedgerException exception, Object ctx) {
-                        log.error("[{}][{}] MLPendingAckStore closed failed,exception={}", managedLedger.getName(),
-                                ctx, exception);
-                        completableFuture.completeExceptionally(exception);
-                    }
-                }, ctx);
-            }
-
-            @Override
-            public void closeFailed(ManagedLedgerException exception, Object ctx) {
-                completableFuture.completeExceptionally(exception);
-            }
-        }, null);
-        return completableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> appendIndividualAck(TxnID txnID,
-                                                       List<MutablePair<Position, Integer>> positions) {
-        PendingAckMetadataEntry pendingAckMetadataEntry = new PendingAckMetadataEntry();
-        pendingAckMetadataEntry.setPendingAckOp(PendingAckOp.ACK);
-        pendingAckMetadataEntry.setAckType(AckType.Individual);
-        List<PendingAckMetadata> pendingAckMetadataList = new ArrayList<>();
-        positions.forEach(positionIntegerMutablePair -> {
-            PendingAckMetadata pendingAckMetadata = new PendingAckMetadata();
-            Position position = positionIntegerMutablePair.getLeft();
-            int batchSize = positionIntegerMutablePair.getRight();
-            long[] positionAckSet = AckSetStateUtil.getAckSetArrayOrNull(position);
-            if (positionAckSet != null) {
-                for (long l : positionAckSet) {
-                    pendingAckMetadata.addAckSet(l);
-                }
-            }
-            pendingAckMetadata.setLedgerId(position.getLedgerId());
-            pendingAckMetadata.setEntryId(position.getEntryId());
-            pendingAckMetadata.setBatchSize(batchSize);
-            pendingAckMetadataList.add(pendingAckMetadata);
-        });
-        pendingAckMetadataEntry.addAllPendingAckMetadatas(pendingAckMetadataList);
-        return appendCommon(pendingAckMetadataEntry, txnID);
+    public CompletableFuture<Void> appendIndividualAck(TxnID txnID, List<MutablePair<Position, Integer>> positions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> appendCumulativeAck(TxnID txnID, Position position) {
-        PendingAckMetadataEntry pendingAckMetadataEntry = new PendingAckMetadataEntry();
-        pendingAckMetadataEntry.setPendingAckOp(PendingAckOp.ACK);
-        pendingAckMetadataEntry.setAckType(AckType.Cumulative);
-        PendingAckMetadata pendingAckMetadata = new PendingAckMetadata();
-        long[] positionAckSet = AckSetStateUtil.getAckSetArrayOrNull(position);
-        if (positionAckSet != null) {
-            for (long l : positionAckSet) {
-                pendingAckMetadata.addAckSet(l);
-            }
-        }
-        pendingAckMetadata.setLedgerId(position.getLedgerId());
-        pendingAckMetadata.setEntryId(position.getEntryId());
-        pendingAckMetadataEntry.addAllPendingAckMetadatas(Collections.singleton(pendingAckMetadata));
-        return appendCommon(pendingAckMetadataEntry, txnID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> appendCommitMark(TxnID txnID, AckType ackType) {
-        PendingAckMetadataEntry pendingAckMetadataEntry = new PendingAckMetadataEntry();
-        pendingAckMetadataEntry.setPendingAckOp(PendingAckOp.COMMIT);
-        pendingAckMetadataEntry.setAckType(ackType);
-        return appendCommon(pendingAckMetadataEntry, txnID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> appendAbortMark(TxnID txnID, AckType ackType) {
-        PendingAckMetadataEntry pendingAckMetadataEntry = new PendingAckMetadataEntry();
-        pendingAckMetadataEntry.setPendingAckOp(PendingAckOp.ABORT);
-        pendingAckMetadataEntry.setAckType(ackType);
-        return appendCommon(pendingAckMetadataEntry, txnID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> appendCommon(PendingAckMetadataEntry pendingAckMetadataEntry, TxnID txnID) {
@@ -254,42 +177,12 @@ public class MLPendingAckStore implements PendingAckStore {
 
             @Override
             public void addComplete(Position position, Object ctx) {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}][{}] MLPendingAckStore message append success at {} txnId: {}, operation : {}",
-                            managedLedger.getName(), ctx, position, txnID, pendingAckMetadataEntry.getPendingAckOp());
-                }
-                currentIndexLag.incrementAndGet();
-                /**
-                 * If the Batch feature is enabled by {@link #bufferedWriter},
-                 * {@link #handleMetadataEntry(Position, List)} is executed after all data in the batch is written,
-                 * instead of {@link #handleMetadataEntry(Position, PendingAckMetadataEntry)} after each data is
-                 * written. This is because method {@link #clearUselessLogData()} deletes the data in the unit of Entry.
-                 * {@link TxnLogBufferedWriter.AddDataCallback#addComplete} for elements in a batch is executed
-                 * simultaneously and in strict order, so when the last element in a batch is complete, the whole
-                 * batch is complete.
-                 */
-                if (position instanceof TxnBatchedPositionImpl batchedPosition){
-                    batchedPendingAckLogsWaitingForHandle.add(pendingAckMetadataEntry);
-                    if (batchedPosition.getBatchIndex() == batchedPosition.getBatchSize() - 1){
-                        handleMetadataEntry(position, batchedPendingAckLogsWaitingForHandle);
-                        batchedPendingAckLogsWaitingForHandle.clear();
-                    }
-                } else {
-                    handleMetadataEntry(position, pendingAckMetadataEntry);
-                }
-                completableFuture.complete(null);
-                clearUselessLogData();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void addFailed(ManagedLedgerException exception, Object ctx) {
-                log.error("[{}][{}] MLPendingAckStore message append fail exception : {}, operation : {}",
-                        managedLedger.getName(), ctx, exception, pendingAckMetadataEntry.getPendingAckOp());
-
-                if (exception instanceof ManagedLedgerException.ManagedLedgerAlreadyClosedException) {
-                    managedLedger.readyToCreateNewLedger();
-                }
-                completableFuture.completeExceptionally(new PersistenceException(exception));
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }, null);
         return completableFuture;
@@ -305,20 +198,14 @@ public class MLPendingAckStore implements PendingAckStore {
      * @param logPosition The position of batch log Entry.
      * @param logList Pending ack log records in a batch log Entry.
      */
-    private void handleMetadataEntry(Position logPosition,
-                                     List<PendingAckMetadataEntry> logList) {
-        Stream<PendingAckMetadata> pendingAckMetaStream = logList.stream()
-                .filter(log -> bothNotAbortAndCommitPredicate.test(log))
-                .flatMap(log -> log.getPendingAckMetadatasList().stream());
+    private void handleMetadataEntry(Position logPosition, List<PendingAckMetadataEntry> logList) {
+        Stream<PendingAckMetadata> pendingAckMetaStream = logList.stream().filter(log -> bothNotAbortAndCommitPredicate.test(log)).flatMap(log -> log.getPendingAckMetadatasList().stream());
         handleMetadataEntry(logPosition, pendingAckMetaStream);
     }
 
-    private final Predicate<PendingAckMetadataEntry> bothNotAbortAndCommitPredicate = (pendingAckLog) ->
-            pendingAckLog.getPendingAckOp() != PendingAckOp.ABORT
-            && pendingAckLog.getPendingAckOp() != PendingAckOp.COMMIT;
+    private final Predicate<PendingAckMetadataEntry> bothNotAbortAndCommitPredicate = (pendingAckLog) -> pendingAckLog.getPendingAckOp() != PendingAckOp.ABORT && pendingAckLog.getPendingAckOp() != PendingAckOp.COMMIT;
 
-    private void handleMetadataEntry(Position logPosition,
-                                     PendingAckMetadataEntry pendingAckMetadataEntry) {
+    private void handleMetadataEntry(Position logPosition, PendingAckMetadataEntry pendingAckMetadataEntry) {
         // store the persistent position in to memory
         // store the max position of this entry retain
         if (bothNotAbortAndCommitPredicate.test(pendingAckMetadataEntry)) {
@@ -329,18 +216,14 @@ public class MLPendingAckStore implements PendingAckStore {
     private void handleMetadataEntry(Position logPosition, Stream<PendingAckMetadata> pendingAckListStream) {
         // store the persistent position in to memory
         // store the max position of this entry retain
-        Optional<PendingAckMetadata> optional = pendingAckListStream
-                .max((o1, o2) -> ComparisonChain.start().compare(o1.getLedgerId(),
-                        o2.getLedgerId()).compare(o1.getEntryId(), o2.getEntryId()).result());
+        Optional<PendingAckMetadata> optional = pendingAckListStream.max((o1, o2) -> ComparisonChain.start().compare(o1.getLedgerId(), o2.getLedgerId()).compare(o1.getEntryId(), o2.getEntryId()).result());
         optional.ifPresent(pendingAckMetadata -> {
-            Position nowPosition = PositionFactory.create(pendingAckMetadata.getLedgerId(),
-                    pendingAckMetadata.getEntryId());
+            Position nowPosition = PositionFactory.create(pendingAckMetadata.getLedgerId(), pendingAckMetadata.getEntryId());
             if (nowPosition.compareTo(maxAckPosition) > 0) {
                 maxAckPosition = nowPosition;
             }
             if (currentIndexLag.get() >= maxIndexLag) {
-                pendingAckLogIndex.compute(maxAckPosition,
-                        (thisPosition, otherPosition) -> logPosition);
+                pendingAckLogIndex.compute(maxAckPosition, (thisPosition, otherPosition) -> logPosition);
                 maxIndexLag = logIndexBackoff.next(pendingAckLogIndex.size());
                 currentIndexLag.set(0);
             }
@@ -349,44 +232,13 @@ public class MLPendingAckStore implements PendingAckStore {
 
     @VisibleForTesting
     void clearUselessLogData() {
-        if (!pendingAckLogIndex.isEmpty()) {
-            Position deletePosition = null;
-            while (!pendingAckLogIndex.isEmpty()
-                    && pendingAckLogIndex.firstKey() != null
-                    && subManagedCursor.getPersistentMarkDeletedPosition() != null
-                    && pendingAckLogIndex.firstEntry().getKey()
-                    .compareTo(subManagedCursor.getPersistentMarkDeletedPosition()) <= 0) {
-                deletePosition = pendingAckLogIndex.remove(pendingAckLogIndex.firstKey());
-            }
-
-            if (deletePosition != null) {
-                maxIndexLag = logIndexBackoff.next(pendingAckLogIndex.size());
-                Position finalDeletePosition = deletePosition;
-                cursor.asyncMarkDelete(deletePosition,
-                        new AsyncCallbacks.MarkDeleteCallback() {
-                            @Override
-                            public void markDeleteComplete(Object ctx) {
-                                if (log.isDebugEnabled()) {
-                                    log.debug("[{}] Transaction pending ack store mark delete position : "
-                                                    + "[{}] success", managedLedger.getName(),
-                                            finalDeletePosition);
-                                }
-                            }
-
-                            @Override
-                            public void markDeleteFailed(ManagedLedgerException exception, Object ctx) {
-                                log.error("[{}] Transaction pending ack store mark delete position : "
-                                                + "[{}] fail!", managedLedger.getName(),
-                                        finalDeletePosition, exception);
-                            }
-                        }, null);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     class PendingAckReplay implements Runnable {
 
         private final FillEntryQueueCallback fillEntryQueueCallback;
+
         private final PendingAckReplyCallBack pendingAckReplyCallBack;
 
         PendingAckReplay(PendingAckReplyCallBack pendingAckReplyCallBack) {
@@ -396,64 +248,17 @@ public class MLPendingAckStore implements PendingAckStore {
 
         @Override
         public void run() {
-            try {
-                if (cursor.isClosed()) {
-                    pendingAckReplyCallBack.replayFailed(new ManagedLedgerException
-                            .CursorAlreadyClosedException("MLPendingAckStore cursor have been closed."));
-                    log.warn("[{}] MLPendingAckStore cursor have been closed, close replay thread.",
-                            cursor.getManagedLedger().getName());
-                    return;
-                }
-                while (lastConfirmedEntry.compareTo(currentLoadPosition) > 0 && fillEntryQueueCallback.fillQueue()) {
-                    Entry entry = entryQueue.poll();
-                    if (entry != null) {
-                        currentLoadPosition = PositionFactory.create(entry.getLedgerId(), entry.getEntryId());
-                        List<PendingAckMetadataEntry> logs = deserializeEntry(entry);
-                        if (logs.isEmpty()){
-                            continue;
-                        } else if (logs.size() == 1){
-                            currentIndexLag.incrementAndGet();
-                            PendingAckMetadataEntry log = logs.get(0);
-                            handleMetadataEntry(PositionFactory.create(entry.getLedgerId(), entry.getEntryId()), log);
-                            pendingAckReplyCallBack.handleMetadataEntry(log);
-                        } else {
-                            int batchSize = logs.size();
-                            for (int batchIndex = 0; batchIndex < batchSize; batchIndex++){
-                                PendingAckMetadataEntry log = logs.get(batchIndex);
-                                pendingAckReplyCallBack.handleMetadataEntry(log);
-                            }
-                            currentIndexLag.addAndGet(batchSize);
-                            handleMetadataEntry(PositionFactory.create(entry.getLedgerId(), entry.getEntryId()), logs);
-                        }
-                        entry.release();
-                        clearUselessLogData();
-                    } else {
-                        try {
-                            Thread.sleep(1);
-                        } catch (InterruptedException e) {
-                            if (Thread.interrupted()) {
-                                log.error("[{}]Transaction pending "
-                                        + "replay thread interrupt!", managedLedger.getName(), e);
-                            }
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                pendingAckReplyCallBack.replayFailed(e);
-                log.error("[{}] Pending ack recover fail!", subManagedCursor.getManagedLedger().getName(), e);
-                return;
-            }
-            pendingAckReplyCallBack.replayComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    private List<PendingAckMetadataEntry> deserializeEntry(Entry entry){
+    private List<PendingAckMetadataEntry> deserializeEntry(Entry entry) {
         ByteBuf buffer = entry.getDataBuffer();
         // Check whether it is batched Entry.
         buffer.markReaderIndex();
         short magicNum = buffer.readShort();
         buffer.resetReaderIndex();
-        if (magicNum == BATCHED_ENTRY_DATA_PREFIX_MAGIC_NUMBER){
+        if (magicNum == BATCHED_ENTRY_DATA_PREFIX_MAGIC_NUMBER) {
             // skip version
             buffer.skipBytes(BATCHED_ENTRY_DATA_PREFIX_MAGIC_NUMBER_LEN + BATCHED_ENTRY_DATA_PREFIX_VERSION_LEN);
             BatchedPendingAckMetadataEntry batchedPendingAckMetadataEntry = new BatchedPendingAckMetadataEntry();
@@ -469,65 +274,36 @@ public class MLPendingAckStore implements PendingAckStore {
     class FillEntryQueueCallback implements AsyncCallbacks.ReadEntriesCallback {
 
         private volatile boolean isReadable = true;
+
         private final AtomicLong outstandingReadsRequests = new AtomicLong(0);
+
         private static final int NUMBER_OF_PER_READ_ENTRY = 100;
 
         boolean fillQueue() {
-            if (entryQueue.size() + NUMBER_OF_PER_READ_ENTRY < entryQueue.capacity()
-                    && outstandingReadsRequests.get() == 0) {
-                if (cursor.hasMoreEntries()) {
-                    outstandingReadsRequests.incrementAndGet();
-                    readAsync(NUMBER_OF_PER_READ_ENTRY, this);
-                }
-            }
-            return isReadable;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void readEntriesComplete(List<Entry> entries, Object ctx) {
-            entryQueue.fill(new MessagePassingQueue.Supplier<Entry>() {
-                private int i = 0;
-                @Override
-                public Entry get() {
-                    Entry entry = entries.get(i);
-                    i++;
-                    return entry;
-                }
-            }, entries.size());
-
-            outstandingReadsRequests.decrementAndGet();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void readEntriesFailed(ManagedLedgerException exception, Object ctx) {
-            if (managedLedger.getConfig().isAutoSkipNonRecoverableData()
-                    && exception instanceof ManagedLedgerException.NonRecoverableLedgerException
-                    || exception instanceof ManagedLedgerException.ManagedLedgerFencedException
-                    || exception instanceof ManagedLedgerException.CursorAlreadyClosedException) {
-                isReadable = false;
-            }
-            log.error("MLPendingAckStore of topic [{}] stat reply fail!", managedLedger.getName(), exception);
-            outstandingReadsRequests.decrementAndGet();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     public CompletableFuture<ManagedLedger> getManagedLedger() {
-        return CompletableFuture.completedFuture(this.managedLedger);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getTransactionPendingAckStoreSuffix(String originTopicName, String subName) {
-        // URL-encode the subscription name so that any '/' characters it contains do not create
-        // extra path segments when the resulting string is parsed as a topic name.  TopicName
-        // always decodes the local-name component on parse (via Codec.decode) and re-encodes it
-        // on output (via getEncodedLocalName / getPersistenceNamingEncoding), so encoding here
-        // produces a valid round-trip with no double-encoding.
-        String encodedSubName = Codec.encode(subName);
-        return TopicName.get(originTopicName) + "-" + encodedSubName + SystemTopicNames.PENDING_ACK_STORE_SUFFIX;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getTransactionPendingAckStoreCursorName() {
-        return SystemTopicNames.PENDING_ACK_STORE_CURSOR_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(MLPendingAckStore.class);
@@ -538,42 +314,31 @@ public class MLPendingAckStore implements PendingAckStore {
      * Because {@link BatchedPendingAckMetadataEntry#clear()} will modifies the elements in the attribute
      * {@link BatchedPendingAckMetadataEntry#getPendingAckLogsList()}, this will cause problems by multi-thread write.
      */
-    private static final FastThreadLocal<BatchedPendingAckMetadataEntry> batchedMetaThreadLocalForBufferedWriter =
-            new FastThreadLocal<>() {
-                @Override
-                protected BatchedPendingAckMetadataEntry initialValue() throws Exception {
-                    return new BatchedPendingAckMetadataEntry();
-                }
-            };
+    private static final FastThreadLocal<BatchedPendingAckMetadataEntry> batchedMetaThreadLocalForBufferedWriter = new FastThreadLocal<>() {
 
-    private static class PendingAckLogSerializer
-            implements TxnLogBufferedWriter.DataSerializer<PendingAckMetadataEntry>{
+        @Override
+        protected BatchedPendingAckMetadataEntry initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
+
+    private static class PendingAckLogSerializer implements TxnLogBufferedWriter.DataSerializer<PendingAckMetadataEntry> {
 
         private static final PendingAckLogSerializer INSTANCE = new PendingAckLogSerializer();
 
         @Override
         public int getSerializedSize(PendingAckMetadataEntry data) {
-            return data.getSerializedSize();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ByteBuf serialize(PendingAckMetadataEntry data) {
-            int batchSize = data.getSerializedSize();
-            ByteBuf buf = PulsarByteBufAllocator.DEFAULT.buffer(batchSize, batchSize);
-            data.writeTo(buf);
-            return buf;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ByteBuf serialize(ArrayList<PendingAckMetadataEntry> dataArray) {
-            // Since all writes are in the same thread, so we can use threadLocal variables here.
-            BatchedPendingAckMetadataEntry batch = batchedMetaThreadLocalForBufferedWriter.get();
-            batch.clear();
-            batch.addAllPendingAckLogs(dataArray);
-            int batchSize = batch.getSerializedSize();
-            ByteBuf buf = PulsarByteBufAllocator.DEFAULT.buffer(batchSize, batchSize);
-            batch.writeTo(buf);
-            return buf;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -30,10 +30,13 @@ import org.apache.pulsar.common.api.proto.MessageIdData;
 import org.apache.pulsar.common.naming.TopicName;
 
 public class MessageIdImpl implements MessageIdAdv, TraceableMessageId {
+
     private static final long serialVersionUID = 1L;
 
     protected final long ledgerId;
+
     protected final long entryId;
+
     protected final int partitionIndex;
 
     /**
@@ -56,157 +59,76 @@ public class MessageIdImpl implements MessageIdAdv, TraceableMessageId {
 
     @Override
     public long getLedgerId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEntryId() {
-        return entryId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPartitionIndex() {
-        return partitionIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return MessageIdAdvUtils.hashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        return MessageIdAdvUtils.equals(this, o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return ledgerId + ":" + entryId + ":" + partitionIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // / Serialization
-
     private static final FastThreadLocal<MessageIdData> LOCAL_MESSAGE_ID = new FastThreadLocal<MessageIdData>() {
+
         protected MessageIdData initialValue() throws Exception {
-            return new MessageIdData();
-        };
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     };
 
     public static MessageId fromByteArray(byte[] data) throws IOException {
-        Objects.requireNonNull(data);
-
-        MessageIdData idData = LOCAL_MESSAGE_ID.get();
-        try {
-            idData.parseFrom(Unpooled.wrappedBuffer(data, 0, data.length), data.length);
-        } catch (Exception e) {
-            throw new IOException(e);
-        }
-
-        MessageIdImpl messageId;
-        if (idData.hasBatchIndex()) {
-            if (idData.hasBatchSize()) {
-                messageId = new BatchMessageIdImpl(idData.getLedgerId(), idData.getEntryId(), idData.getPartition(),
-                    idData.getBatchIndex(), idData.getBatchSize(), BatchMessageIdImpl.newAckSet(idData.getBatchSize()));
-            } else {
-                messageId = new BatchMessageIdImpl(idData.getLedgerId(), idData.getEntryId(), idData.getPartition(),
-                    idData.getBatchIndex());
-            }
-        } else if (idData.hasFirstChunkMessageId()) {
-            MessageIdData firstChunkIdData = idData.getFirstChunkMessageId();
-            messageId = new ChunkMessageIdImpl(
-                    new MessageIdImpl(firstChunkIdData.getLedgerId(), firstChunkIdData.getEntryId(),
-                            firstChunkIdData.getPartition()),
-                    new MessageIdImpl(idData.getLedgerId(), idData.getEntryId(), idData.getPartition()));
-        } else {
-            messageId = new MessageIdImpl(idData.getLedgerId(), idData.getEntryId(), idData.getPartition());
-        }
-
-        return messageId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static MessageId fromByteArrayWithTopic(byte[] data, String topicName) throws IOException {
-        return fromByteArrayWithTopic(data, TopicName.get(topicName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static MessageId fromByteArrayWithTopic(byte[] data, TopicName topicName) throws IOException {
-        Objects.requireNonNull(data);
-        MessageIdData idData = LOCAL_MESSAGE_ID.get();
-        try {
-            idData.parseFrom(Unpooled.wrappedBuffer(data, 0, data.length), data.length);
-        } catch (Exception e) {
-            throw new IOException(e);
-        }
-
-        MessageIdAdv messageId;
-        if (idData.hasBatchIndex()) {
-            if (idData.hasBatchSize()) {
-                messageId = new BatchMessageIdImpl(idData.getLedgerId(), idData.getEntryId(), idData.getPartition(),
-                        idData.getBatchIndex(), idData.getBatchSize(),
-                        BatchMessageIdImpl.newAckSet(idData.getBatchSize()));
-            } else {
-                messageId = new BatchMessageIdImpl(idData.getLedgerId(), idData.getEntryId(), idData.getPartition(),
-                        idData.getBatchIndex(), 0, null);
-            }
-        } else {
-            messageId = new MessageIdImpl(idData.getLedgerId(), idData.getEntryId(), idData.getPartition());
-        }
-        if (idData.getPartition() > -1 && topicName != null) {
-            messageId = new TopicMessageIdImpl(
-                    topicName.getPartition(idData.getPartition()).toString(), messageId);
-        }
-
-        return messageId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected MessageIdData writeMessageIdData(MessageIdData msgId, int batchIndex, int batchSize) {
-        if (msgId == null) {
-            msgId = LOCAL_MESSAGE_ID.get()
-                    .clear();
-        }
-
-        msgId.setLedgerId(ledgerId).setEntryId(entryId);
-
-        if (partitionIndex >= 0) {
-            msgId.setPartition(partitionIndex);
-        }
-
-        if (batchIndex != -1) {
-            msgId.setBatchIndex(batchIndex);
-        }
-
-        if (batchSize > -1) {
-            msgId.setBatchSize(batchSize);
-        }
-
-        return msgId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // batchIndex is -1 if message is non-batched message and has the batchIndex for a batch message
     protected byte[] toByteArray(int batchIndex, int batchSize) {
-        MessageIdData msgId = writeMessageIdData(null, batchIndex, batchSize);
-
-        int size = msgId.getSerializedSize();
-        ByteBuf serialized = Unpooled.buffer(size, size);
-        msgId.writeTo(serialized);
-
-        return serialized.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] toByteArray() {
-        // there is no message batch so we pass -1
-        return toByteArray(-1, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // TraceableMessageId implementation for OpenTelemetry support
-
     @Override
     public void setTracingSpan(io.opentelemetry.api.trace.Span span) {
-        this.tracingSpan = span;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public io.opentelemetry.api.trace.Span getTracingSpan() {
-        return this.tracingSpan;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

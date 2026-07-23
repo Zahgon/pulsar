@@ -30,23 +30,24 @@ import org.apache.pulsar.client.api.Reader;
 import org.apache.pulsar.client.api.ReaderBuilder;
 
 @Slf4j
-public class FunctionMetaDataTopicTailer
-        implements Runnable, AutoCloseable {
+public class FunctionMetaDataTopicTailer implements Runnable, AutoCloseable {
 
     private final FunctionMetaDataManager functionMetaDataManager;
+
     @Getter
     private final Reader<byte[]> reader;
+
     private final Thread tailerThread;
+
     private volatile boolean isRunning;
+
     private ErrorNotifier errorNotifier;
+
     private volatile boolean exitOnEndOfTopic;
+
     private CompletableFuture<Void> exitFuture = new CompletableFuture<>();
 
-    public FunctionMetaDataTopicTailer(FunctionMetaDataManager functionMetaDataManager,
-                                       ReaderBuilder readerBuilder, WorkerConfig workerConfig,
-                                       MessageId lastMessageSeen,
-                                       ErrorNotifier errorNotifier)
-            throws PulsarClientException {
+    public FunctionMetaDataTopicTailer(FunctionMetaDataManager functionMetaDataManager, ReaderBuilder readerBuilder, WorkerConfig workerConfig, MessageId lastMessageSeen, ErrorNotifier errorNotifier) throws PulsarClientException {
         this.functionMetaDataManager = functionMetaDataManager;
         this.reader = createReader(workerConfig, readerBuilder, lastMessageSeen);
         tailerThread = new Thread(this);
@@ -56,81 +57,24 @@ public class FunctionMetaDataTopicTailer
     }
 
     public void start() {
-        isRunning = true;
-        tailerThread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void run() {
-        while (isRunning) {
-            try {
-                Message<byte[]> msg = reader.readNext(1, TimeUnit.SECONDS);
-                if (msg == null) {
-                    if (exitOnEndOfTopic && !reader.hasMessageAvailableAsync().get(10, TimeUnit.SECONDS)) {
-                        break;
-                    }
-                } else {
-                    functionMetaDataManager.processMetaDataTopicMessage(msg);
-                }
-            } catch (Throwable th) {
-                if (isRunning) {
-                    log.error("Encountered error in metadata tailer", th);
-                    // trigger fatal error
-                    isRunning = false;
-                    errorNotifier.triggerError(th);
-                } else {
-                    if (!(th instanceof InterruptedException || th.getCause() instanceof InterruptedException)) {
-                        log.warn("Encountered error when metadata tailer is not running", th);
-                    }
-                }
-            }
-        }
-        log.info("metadata tailer thread exiting");
-        exitFuture.complete(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> stopWhenNoMoreMessages() {
-        exitOnEndOfTopic = true;
-        return exitFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        log.info("Stopping function metadata tailer");
-        try {
-            isRunning = false;
-            while (true) {
-                tailerThread.interrupt();
-                try {
-                    tailerThread.join(5000, 0);
-                } catch (InterruptedException e) {
-                    log.warn("Waiting for metadata tailer thread to stop is interrupted", e);
-                }
-
-                if (tailerThread.isAlive()) {
-                    log.warn("metadata tailer thread is still alive.  Will attempt to interrupt again.");
-                } else {
-                    break;
-                }
-            }
-
-            reader.close();
-        } catch (IOException e) {
-            log.error("Failed to stop function metadata tailer", e);
-        }
-        log.info("Stopped function metadata tailer");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Reader createReader(WorkerConfig workerConfig, ReaderBuilder readerBuilder,
-                                      MessageId startMessageId) throws PulsarClientException {
-        ReaderBuilder builder = readerBuilder
-                .topic(workerConfig.getFunctionMetadataTopic())
-                .startMessageId(startMessageId)
-                .readerName(workerConfig.getWorkerId() + "-function-metadata-tailer")
-                .subscriptionRolePrefix(workerConfig.getWorkerId() + "-function-metadata-tailer");
-        if (workerConfig.getUseCompactedMetadataTopic()) {
-            builder = builder.readCompacted(true);
-        }
-        return builder.create();
+    public static Reader createReader(WorkerConfig workerConfig, ReaderBuilder readerBuilder, MessageId startMessageId) throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

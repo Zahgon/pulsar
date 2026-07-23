@@ -107,6 +107,7 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
      * </p>
      */
     private final LinkedMap<TxnID, TxnID> aborts = new LinkedMap<>();
+
     /**
      * This map stores the indexes of the snapshot segment.
      * <p>
@@ -128,6 +129,7 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
      * This is calculated according to the configured memory size.
      */
     private final int snapshotSegmentCapacity;
+
     /**
      * Responsible for executing the persistent tasks.
      * <p>Including:</p>
@@ -153,64 +155,23 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
                topic.getName().length() + 3 * aborted transaction ID size.
            </p>
          */
-        this.snapshotSegmentCapacity = (topic.getBrokerService().getPulsar()
-                .getConfiguration().getTransactionBufferSnapshotSegmentSize() - 8 - topic.getName().length()) / 3;
+        this.snapshotSegmentCapacity = (topic.getBrokerService().getPulsar().getConfiguration().getTransactionBufferSnapshotSegmentSize() - 8 - topic.getName().length()) / 3;
         this.unsealedTxnIds = new LinkedList<>();
     }
 
     @Override
     public void putAbortedTxnAndPosition(TxnID txnID, Position position) {
-        unsealedTxnIds.add(txnID);
-        aborts.put(txnID, txnID);
-        /*
-           The size of lastAbortedTxns reaches the configuration of the size of snapshot segment.
-           Append a task to persistent the segment with the aborted transaction IDs and the latest
-           transaction mark persistent position passed by param.
-         */
-        if (unsealedTxnIds.size() >= snapshotSegmentCapacity) {
-            LinkedList<TxnID> abortedSegment = unsealedTxnIds;
-            segmentIndex.put(position, txnID);
-            persistentWorker.appendTask(PersistentWorker.OperationType.WriteSegment,
-                    () -> persistentWorker.takeSnapshotSegmentAsync(abortedSegment, position));
-            this.unsealedTxnIds = new LinkedList<>();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean checkAbortedTransaction(TxnID txnID) {
-        return aborts.containsKey(txnID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check whether the position in segmentIndex {@link SnapshotSegmentAbortedTxnProcessorImpl#segmentIndex}
-     * is expired. If the position is not exist in the original topic, the according transaction is an invalid
-     * transaction. And the according segment is invalid, too. The transaction IDs before the transaction ID
-     * in the aborts are invalid, too.
-     */
     @Override
     public void trimExpiredAbortedTxns() {
-        //Checking whether there are some segment expired.
-        List<Position> positionsNeedToDelete = new ArrayList<>();
-        while (!segmentIndex.isEmpty() && !topic.getManagedLedger().getLedgersInfo()
-                .containsKey(segmentIndex.firstKey().getLedgerId())) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Topic transaction buffer clear aborted transactions, maxReadPosition : {}",
-                        topic.getName(), segmentIndex.firstKey());
-            }
-            Position positionNeedToDelete = segmentIndex.firstKey();
-            positionsNeedToDelete.add(positionNeedToDelete);
-
-            TxnID theLatestDeletedTxnID = segmentIndex.remove(0);
-            while (!aborts.firstKey().equals(theLatestDeletedTxnID)) {
-                aborts.remove(0);
-            }
-            aborts.remove(0);
-        }
-        //Batch delete the expired segment
-        if (!positionsNeedToDelete.isEmpty()) {
-            persistentWorker.appendTask(PersistentWorker.OperationType.DeleteSegment,
-                    () -> persistentWorker.deleteSnapshotSegment(positionsNeedToDelete));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String buildKey(long sequenceId) {
@@ -219,47 +180,12 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
 
     @Override
     public CompletableFuture<Void> takeAbortedTxnsSnapshot(Position maxReadPosition) {
-        //Store the latest aborted transaction IDs in unsealedTxnIDs and the according the latest max read position.
-        TransactionBufferSnapshotIndexesMetadata metadata = new TransactionBufferSnapshotIndexesMetadata(
-                maxReadPosition.getLedgerId(), maxReadPosition.getEntryId(),
-                convertTypeToTxnIDData(unsealedTxnIds));
-        return persistentWorker.appendTask(PersistentWorker.OperationType.UpdateIndex,
-                () -> persistentWorker.updateSnapshotIndex(metadata));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Position> recoverFromSnapshot() {
-        final var pulsar = topic.getBrokerService().getPulsar();
-        final var future = new CompletableFuture<Position>();
-        pulsar.getTransactionSnapshotRecoverExecutorProvider().getExecutor(this).execute(() -> {
-            try {
-                final var indexes = pulsar.getTransactionBufferSnapshotServiceFactory()
-                        .getTxnBufferSnapshotIndexService().getTableView().readLatest(topic.getName());
-                if (indexes == null) {
-                    // Try recovering from the old format snapshot
-                    future.complete(recoverOldSnapshot());
-                    return;
-                }
-                final var snapshot = indexes.getSnapshot();
-                final var startReadCursorPosition = PositionFactory.create(snapshot.getMaxReadPositionLedgerId(),
-                        snapshot.getMaxReadPositionEntryId());
-                this.unsealedTxnIds = convertTypeToTxnID(snapshot.getAborts());
-                // Read snapshot segment to recover aborts
-                final var snapshotSegmentTopicName = TopicName.get(TopicDomain.persistent.toString(),
-                        TopicName.get(topic.getName()).getNamespaceObject(),
-                        SystemTopicNames.TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS);
-                readSegmentEntries(snapshotSegmentTopicName, indexes);
-                if (!this.indexes.isEmpty()) {
-                    // If there is no segment index, the persistent worker will write segment begin from 0.
-                    persistentWorker.sequenceID.set(this.indexes.get(this.indexes.lastKey()).sequenceID + 1);
-                }
-                unsealedTxnIds.forEach(txnID -> aborts.put(txnID, txnID));
-                future.complete(startReadCursorPosition);
-            } catch (Throwable throwable) {
-                future.completeExceptionally(throwable);
-            }
-        });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void readSegmentEntries(TopicName topicName, TransactionBufferSnapshotIndexes indexes) throws Exception {
@@ -277,11 +203,8 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
                     entry.release();
                 }
             } catch (Throwable throwable) {
-                if (topic.getManagedLedger().getLedgersInfo()
-                        .containsKey(index.getAbortedMarkLedgerID())) {
-                    log.error("[{}] Failed to read snapshot segment [{}:{}]",
-                            topic.getName(), index.segmentLedgerID,
-                            index.segmentEntryID, throwable);
+                if (topic.getManagedLedger().getLedgersInfo().containsKey(index.getAbortedMarkLedgerID())) {
+                    log.error("[{}] Failed to read snapshot segment [{}:{}]", topic.getName(), index.segmentLedgerID, index.segmentEntryID, throwable);
                     throw throwable;
                 } else {
                     hasInvalidIndex = true;
@@ -290,51 +213,48 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
         }
         if (hasInvalidIndex) {
             // Update the snapshot segment index if there exist invalid indexes.
-            persistentWorker.appendTask(PersistentWorker.OperationType.UpdateIndex,
-                    () -> persistentWorker.updateSnapshotIndex(indexes.getSnapshot()));
+            persistentWorker.appendTask(PersistentWorker.OperationType.UpdateIndex, () -> persistentWorker.updateSnapshotIndex(indexes.getSnapshot()));
         }
     }
 
     private ReadOnlyManagedLedger openReadOnlyManagedLedger(TopicName topicName) throws Exception {
         final var future = new CompletableFuture<ReadOnlyManagedLedger>();
         final var callback = new AsyncCallbacks.OpenReadOnlyManagedLedgerCallback() {
+
             @Override
             public void openReadOnlyManagedLedgerComplete(ReadOnlyManagedLedger managedLedger, Object ctx) {
-                future.complete(managedLedger);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void openReadOnlyManagedLedgerFailed(ManagedLedgerException exception, Object ctx) {
-                future.completeExceptionally(exception);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String toString() {
-                return String.format("Transaction buffer [%s] recover from snapshot",
-                        SnapshotSegmentAbortedTxnProcessorImpl.this.topic.getName());
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
-        topic.getBrokerService().getManagedLedgerFactoryForTopic(topicName).thenAccept(managedLedgerFactory ->
-                        managedLedgerFactory.asyncOpenReadOnlyManagedLedger(topicName.getPersistenceNamingEncoding(),
-                                callback, topic.getManagedLedger().getConfig(), null))
-                .exceptionally(e -> {
-                    future.completeExceptionally(e);
-                    return null;
-                });
+        topic.getBrokerService().getManagedLedgerFactoryForTopic(topicName).thenAccept(managedLedgerFactory -> managedLedgerFactory.asyncOpenReadOnlyManagedLedger(topicName.getPersistenceNamingEncoding(), callback, topic.getManagedLedger().getConfig(), null)).exceptionally(e -> {
+            future.completeExceptionally(e);
+            return null;
+        });
         return wait(future, "open read only ml for " + topicName);
     }
 
     private Entry readEntry(ReadOnlyManagedLedger managedLedger, Position position) throws Exception {
         final var future = new CompletableFuture<Entry>();
         managedLedger.asyncReadEntry(position, new AsyncCallbacks.ReadEntryCallback() {
+
             @Override
             public void readEntryComplete(Entry entry, Object ctx) {
-                future.complete(entry);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void readEntryFailed(ManagedLedgerException exception, Object ctx) {
-                future.completeExceptionally(exception);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }, null);
         return wait(future, "read entry from " + position);
@@ -344,14 +264,11 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
     private Position recoverOldSnapshot() throws Exception {
         final var pulsar = topic.getBrokerService().getPulsar();
         final var topicName = TopicName.get(topic.getName());
-        final var topics = wait(pulsar.getPulsarResources().getTopicResources().listPersistentTopicsAsync(
-                NamespaceName.get(topicName.getNamespace())), "list persistent topics");
-        if (!topics.contains(TopicDomain.persistent + "://" + topicName.getNamespace() + "/"
-                + SystemTopicNames.TRANSACTION_BUFFER_SNAPSHOT)) {
+        final var topics = wait(pulsar.getPulsarResources().getTopicResources().listPersistentTopicsAsync(NamespaceName.get(topicName.getNamespace())), "list persistent topics");
+        if (!topics.contains(TopicDomain.persistent + "://" + topicName.getNamespace() + "/" + SystemTopicNames.TRANSACTION_BUFFER_SNAPSHOT)) {
             return null;
         }
-        final var snapshot = pulsar.getTransactionBufferSnapshotServiceFactory().getTxnBufferSnapshotService()
-                .getTableView().readLatest(topic.getName());
+        final var snapshot = pulsar.getTransactionBufferSnapshotServiceFactory().getTxnBufferSnapshotService().getTableView().readLatest(topic.getName());
         if (snapshot == null) {
             return null;
         }
@@ -363,8 +280,7 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
     private void handleOldSnapshot(TransactionBufferSnapshot snapshot) {
         if (snapshot.getAborts() != null) {
             snapshot.getAborts().forEach(abortTxnMetadata -> {
-                TxnID txnID = new TxnID(abortTxnMetadata.getTxnIdMostBits(),
-                        abortTxnMetadata.getTxnIdLeastBits());
+                TxnID txnID = new TxnID(abortTxnMetadata.getTxnIdMostBits(), abortTxnMetadata.getTxnIdLeastBits());
                 aborts.put(txnID, txnID);
                 //The old data will be written into the first segment.
                 unsealedTxnIds.add(txnID);
@@ -374,34 +290,16 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
 
     @Override
     public CompletableFuture<Void> clearAbortedTxnSnapshot() {
-        return persistentWorker.appendTask(PersistentWorker.OperationType.Clear,
-                persistentWorker::clearSnapshotSegmentAndIndexes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBufferStats generateSnapshotStats(boolean segmentStats) {
-        TransactionBufferStats transactionBufferStats = new TransactionBufferStats();
-        transactionBufferStats.totalAbortedTransactions = this.aborts.size();
-        transactionBufferStats.lastSnapshotTimestamps = this.lastSnapshotTimestamps;
-        SegmentsStats segmentsStats = new SegmentsStats();
-        segmentsStats.currentSegmentCapacity = this.snapshotSegmentCapacity;
-        segmentsStats.lastTookSnapshotSegmentTimestamp = this.lastTakedSnapshotSegmentTimestamp;
-        segmentsStats.unsealedAbortTxnIDSize = this.unsealedTxnIds.size();
-        segmentsStats.segmentsSize = indexes.size();
-        if (segmentStats) {
-            List<SegmentStats> statsList = new ArrayList<>();
-            segmentIndex.forEach((position, txnID) -> {
-                SegmentStats stats = new SegmentStats(txnID.toString(), position.toString());
-                statsList.add(stats);
-            });
-            segmentsStats.segmentStats = statsList;
-        }
-        transactionBufferStats.segmentsStats = segmentsStats;
-        return transactionBufferStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        return persistentWorker.closeAsync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleSnapshotSegmentEntry(Entry entry) {
@@ -409,13 +307,9 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
         ByteBuf headersAndPayload = entry.getDataBuffer();
         //skip metadata
         Commands.skipMessageMetadata(headersAndPayload);
-        TransactionBufferSnapshotSegment snapshotSegment = Schema.AVRO(TransactionBufferSnapshotSegment.class)
-                .decode(Unpooled.wrappedBuffer(headersAndPayload).nioBuffer());
-
+        TransactionBufferSnapshotSegment snapshotSegment = Schema.AVRO(TransactionBufferSnapshotSegment.class).decode(Unpooled.wrappedBuffer(headersAndPayload).nioBuffer());
         TxnIDData lastTxn = snapshotSegment.getAborts().get(snapshotSegment.getAborts().size() - 1);
-        segmentIndex.put(PositionFactory.create(snapshotSegment.getPersistentPositionLedgerId(),
-                snapshotSegment.getPersistentPositionEntryId()),
-                new TxnID(lastTxn.getMostSigBits(), lastTxn.getLeastSigBits()));
+        segmentIndex.put(PositionFactory.create(snapshotSegment.getPersistentPositionLedgerId(), snapshotSegment.getPersistentPositionEntryId()), new TxnID(lastTxn.getMostSigBits(), lastTxn.getLeastSigBits()));
         convertTypeToTxnID(snapshotSegment.getAborts()).forEach(txnID -> aborts.put(txnID, txnID));
     }
 
@@ -456,135 +350,59 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
      * If there are race conditions, throw an Exception to let users try again.
      */
     public class PersistentWorker {
+
         protected final AtomicLong sequenceID = new AtomicLong(0);
 
         private final PersistentTopic topic;
 
         //Persistent snapshot segment and index at the single thread.
         private final ReferenceCountedWriter<TransactionBufferSnapshotSegment> snapshotSegmentsWriter;
+
         private final ReferenceCountedWriter<TransactionBufferSnapshotIndexes> snapshotIndexWriter;
 
         private volatile boolean closed = false;
 
         private enum OperationState {
-            None,
-            Operating,
-            Closed
+
+            None, Operating, Closed
         }
-        private static final AtomicReferenceFieldUpdater<PersistentWorker, PersistentWorker.OperationState>
-                STATE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(PersistentWorker.class,
-                PersistentWorker.OperationState.class, "operationState");
+
+        private static final AtomicReferenceFieldUpdater<PersistentWorker, PersistentWorker.OperationState> STATE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(PersistentWorker.class, PersistentWorker.OperationState.class, "operationState");
 
         public enum OperationType {
-            UpdateIndex,
-            WriteSegment,
-            DeleteSegment,
-            Clear
+
+            UpdateIndex, WriteSegment, DeleteSegment, Clear
         }
 
         private volatile OperationState operationState = OperationState.None;
 
-        ConcurrentLinkedDeque<Pair<OperationType, Pair<CompletableFuture<Void>,
-                Supplier<CompletableFuture<Void>>>>> taskQueue = new ConcurrentLinkedDeque<>();
+        ConcurrentLinkedDeque<Pair<OperationType, Pair<CompletableFuture<Void>, Supplier<CompletableFuture<Void>>>>> taskQueue = new ConcurrentLinkedDeque<>();
 
         public PersistentWorker(PersistentTopic topic) {
             this.topic = topic;
-            this.snapshotSegmentsWriter = this.topic.getBrokerService().getPulsar()
-                    .getTransactionBufferSnapshotServiceFactory()
-                    .getTxnBufferSnapshotSegmentService()
-                    .getReferenceWriter(TopicName.get(topic.getName()).getNamespaceObject());
+            this.snapshotSegmentsWriter = this.topic.getBrokerService().getPulsar().getTransactionBufferSnapshotServiceFactory().getTxnBufferSnapshotSegmentService().getReferenceWriter(TopicName.get(topic.getName()).getNamespaceObject());
             this.snapshotSegmentsWriter.getFuture().exceptionally(ex -> {
-                        log.error("{} Failed to create snapshot index writer", topic.getName());
-                        topic.close();
-                        return null;
-                    });
-            this.snapshotIndexWriter =  this.topic.getBrokerService().getPulsar()
-                    .getTransactionBufferSnapshotServiceFactory()
-                    .getTxnBufferSnapshotIndexService()
-                    .getReferenceWriter(TopicName.get(topic.getName()).getNamespaceObject());
+                log.error("{} Failed to create snapshot index writer", topic.getName());
+                topic.close();
+                return null;
+            });
+            this.snapshotIndexWriter = this.topic.getBrokerService().getPulsar().getTransactionBufferSnapshotServiceFactory().getTxnBufferSnapshotIndexService().getReferenceWriter(TopicName.get(topic.getName()).getNamespaceObject());
             this.snapshotIndexWriter.getFuture().exceptionally((ex) -> {
-                        log.error("{} Failed to create snapshot writer", topic.getName());
-                        topic.close();
-                        return null;
-                    });
+                log.error("{} Failed to create snapshot writer", topic.getName());
+                topic.close();
+                return null;
+            });
         }
 
-        public CompletableFuture<Void> appendTask(OperationType operationType,
-                                                  Supplier<CompletableFuture<Void>> task) {
-            CompletableFuture<Void> taskExecutedResult = new CompletableFuture<>();
-            switch (operationType) {
-                case UpdateIndex -> {
-                    /*
-                      The update index operation can be canceled when the task queue is not empty,
-                      so it should be executed immediately instead of appending to the task queue.
-                      If the taskQueue is not empty, the worker will execute the tasks in the queue.
-                     */
-                    if (!taskQueue.isEmpty()) {
-                        executeTask();
-                        return cancelUpdateIndexTask();
-                    } else if (STATE_UPDATER.compareAndSet(this, OperationState.None, OperationState.Operating)) {
-                        return task.get().whenComplete((ignore, throwable) -> {
-                            if (throwable != null && log.isDebugEnabled()) {
-                                log.debug("[{}] Failed to update index snapshot", topic.getName(), throwable);
-                            }
-                            STATE_UPDATER.compareAndSet(this, OperationState.Operating, OperationState.None);
-                        });
-                    } else {
-                        return cancelUpdateIndexTask();
-                    }
-                }
-                /*
-                  Only the operations of WriteSegment and DeleteSegment will be appended into the taskQueue.
-                  The operation will be canceled when the worker is close which means the topic is deleted.
-                 */
-                case WriteSegment, DeleteSegment -> {
-                    if (!STATE_UPDATER.get(this).equals(OperationState.Closed)) {
-                        taskQueue.add(new MutablePair<>(operationType, new MutablePair<>(taskExecutedResult, task)));
-                        executeTask();
-                        return taskExecutedResult;
-                    } else {
-                        return CompletableFuture.completedFuture(null);
-                    }
-                }
-                case Clear -> {
-                    /*
-                      Do not clear the snapshots if the topic is used.
-                      If the users want to delete a topic, they should stop the usage of the topic.
-                     */
-                    if (STATE_UPDATER.compareAndSet(this, OperationState.None, OperationState.Closed)) {
-                        taskQueue.forEach(pair ->
-                                pair.getRight().getRight().get().completeExceptionally(
-                                        new BrokerServiceException.ServiceUnitNotReadyException(
-                                                String.format("Cancel the operation [%s] due to the"
-                                                                + " transaction buffer of the topic[%s] already closed",
-                                                        pair.getLeft().name(), this.topic.getName()))));
-                        taskQueue.clear();
-                        /*
-                          The task of clear all snapshot segments and indexes is executed immediately.
-                         */
-                        return task.get();
-                    } else {
-                        return FutureUtil.failedFuture(
-                                new BrokerServiceException.NotAllowedException(
-                                        String.format("Failed to clear the snapshot of topic [%s] due to "
-                                                + "the topic is used. Please stop the using of the topic "
-                                                + "and try it again", this.topic.getName())));
-                    }
-                }
-                default -> {
-                    return FutureUtil.failedFuture(new BrokerServiceException
-                            .NotAllowedException(String.format("Th operation [%s] is unsupported",
-                            operationType.name())));
-                }
-            }
+        public CompletableFuture<Void> appendTask(OperationType operationType, Supplier<CompletableFuture<Void>> task) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private CompletableFuture<Void> cancelUpdateIndexTask() {
             if (log.isDebugEnabled()) {
                 log.debug("The operation of updating index is canceled due there is other operation executing");
             }
-            return FutureUtil.failedFuture(new BrokerServiceException
-                    .ServiceUnitNotReadyException("The operation of updating index is canceled"));
+            return FutureUtil.failedFuture(new BrokerServiceException.ServiceUnitNotReadyException("The operation of updating index is canceled"));
         }
 
         private void executeTask() {
@@ -596,13 +414,11 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
                 if (taskQueue.isEmpty()) {
                     return;
                 }
-                Pair<OperationType, Pair<CompletableFuture<Void>, Supplier<CompletableFuture<Void>>>> firstTask =
-                        taskQueue.getFirst();
+                Pair<OperationType, Pair<CompletableFuture<Void>, Supplier<CompletableFuture<Void>>>> firstTask = taskQueue.getFirst();
                 firstTask.getValue().getRight().get().whenComplete((ignore, throwable) -> {
                     if (throwable != null) {
                         if (log.isDebugEnabled()) {
-                            log.debug("[{}] Failed to do operation do operation of [{}]",
-                                    topic.getName(), firstTask.getKey().name(), throwable);
+                            log.debug("[{}] Failed to do operation do operation of [{}]", topic.getName(), firstTask.getKey().name(), throwable);
                         }
                         //Do not execute the tasks in the task queue until the next task is appended to the task queue.
                         firstTask.getRight().getKey().completeExceptionally(throwable);
@@ -610,48 +426,35 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
                         firstTask.getRight().getKey().complete(null);
                         taskQueue.removeFirst();
                         //Execute the next task in the other thread.
-                        topic.getBrokerService().getPulsar().getTransactionExecutorProvider()
-                                .getExecutor(this).submit(this::executeTask);
+                        topic.getBrokerService().getPulsar().getTransactionExecutorProvider().getExecutor(this).submit(this::executeTask);
                     }
-                    STATE_UPDATER.compareAndSet(this, OperationState.Operating,
-                            OperationState.None);
+                    STATE_UPDATER.compareAndSet(this, OperationState.Operating, OperationState.None);
                 });
             }
         }
 
-        private CompletableFuture<Void> takeSnapshotSegmentAsync(LinkedList<TxnID> sealedAbortedTxnIdSegment,
-                                                                 Position abortedMarkerPersistentPosition) {
-            CompletableFuture<Void> res =  writeSnapshotSegmentAsync(sealedAbortedTxnIdSegment,
-                    abortedMarkerPersistentPosition).thenRun(() -> {
-                        if (log.isDebugEnabled()) {
-                            log.debug("Successes to take snapshot segment [{}] at maxReadPosition [{}] "
-                                            + "for the topic [{}], and the size of the segment is [{}]",
-                                    this.sequenceID, abortedMarkerPersistentPosition, topic.getName(),
-                                    sealedAbortedTxnIdSegment.size());
-                        }
-                        this.sequenceID.getAndIncrement();
-                    });
+        private CompletableFuture<Void> takeSnapshotSegmentAsync(LinkedList<TxnID> sealedAbortedTxnIdSegment, Position abortedMarkerPersistentPosition) {
+            CompletableFuture<Void> res = writeSnapshotSegmentAsync(sealedAbortedTxnIdSegment, abortedMarkerPersistentPosition).thenRun(() -> {
+                if (log.isDebugEnabled()) {
+                    log.debug("Successes to take snapshot segment [{}] at maxReadPosition [{}] " + "for the topic [{}], and the size of the segment is [{}]", this.sequenceID, abortedMarkerPersistentPosition, topic.getName(), sealedAbortedTxnIdSegment.size());
+                }
+                this.sequenceID.getAndIncrement();
+            });
             res.exceptionally(e -> {
                 //Just log the error, and the processor will try to take snapshot again when the transactionBuffer
                 //append aborted txn next time.
-                log.error("Failed to take snapshot segment [{}] at maxReadPosition [{}] "
-                                + "for the topic [{}], and the size of the segment is [{}]",
-                        this.sequenceID, abortedMarkerPersistentPosition, topic.getName(),
-                        sealedAbortedTxnIdSegment.size(), e);
+                log.error("Failed to take snapshot segment [{}] at maxReadPosition [{}] " + "for the topic [{}], and the size of the segment is [{}]", this.sequenceID, abortedMarkerPersistentPosition, topic.getName(), sealedAbortedTxnIdSegment.size(), e);
                 return null;
             });
             return res;
         }
 
-        private CompletableFuture<Void> writeSnapshotSegmentAsync(LinkedList<TxnID> segment,
-                                                                  Position abortedMarkerPersistentPosition) {
+        private CompletableFuture<Void> writeSnapshotSegmentAsync(LinkedList<TxnID> segment, Position abortedMarkerPersistentPosition) {
             TransactionBufferSnapshotSegment transactionBufferSnapshotSegment = new TransactionBufferSnapshotSegment();
             transactionBufferSnapshotSegment.setAborts(convertTypeToTxnIDData(segment));
             transactionBufferSnapshotSegment.setTopicName(this.topic.getName());
             transactionBufferSnapshotSegment.setPersistentPositionEntryId(abortedMarkerPersistentPosition.getEntryId());
-            transactionBufferSnapshotSegment.setPersistentPositionLedgerId(
-                    abortedMarkerPersistentPosition.getLedgerId());
-
+            transactionBufferSnapshotSegment.setPersistentPositionLedgerId(abortedMarkerPersistentPosition.getLedgerId());
             return snapshotSegmentsWriter.getFuture().thenCompose(segmentWriter -> {
                 transactionBufferSnapshotSegment.setSequenceId(this.sequenceID.get());
                 return segmentWriter.writeAsync(buildKey(this.sequenceID.get()), transactionBufferSnapshotSegment);
@@ -664,7 +467,6 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
                 index.setAbortedMarkEntryID(abortedMarkerPersistentPosition.getEntryId());
                 index.setSegmentLedgerID(((MessageIdImpl) messageId).getLedgerId());
                 index.setSegmentEntryID(((MessageIdImpl) messageId).getEntryId());
-
                 indexes.put(abortedMarkerPersistentPosition, index);
                 //update snapshot segment index.
                 //If the index can not be written successfully, the snapshot segment wil be overwritten
@@ -680,8 +482,7 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
             if (taskQueue.size() != 1) {
                 return CompletableFuture.completedFuture(null);
             } else {
-                return updateSnapshotIndex(new TransactionBufferSnapshotIndexesMetadata(
-                        maxReadPosition.getLedgerId(), maxReadPosition.getEntryId(), aborts));
+                return updateSnapshotIndex(new TransactionBufferSnapshotIndexesMetadata(maxReadPosition.getLedgerId(), maxReadPosition.getEntryId(), aborts));
             }
         }
 
@@ -690,24 +491,18 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
             List<CompletableFuture<Void>> results = new ArrayList<>();
             for (Position positionNeedToDelete : positionNeedToDeletes) {
                 long sequenceIdNeedToDelete = indexes.get(positionNeedToDelete).getSequenceID();
-                CompletableFuture<Void> res = snapshotSegmentsWriter.getFuture()
-                        .thenCompose(writer -> writer.deleteAsync(buildKey(sequenceIdNeedToDelete), null))
-                        .thenCompose(messageId -> {
-                            if (log.isDebugEnabled()) {
-                                log.debug("[{}] Successes to delete the snapshot segment, "
-                                                + "whose sequenceId is [{}] and maxReadPosition is [{}]",
-                                        this.topic.getName(), this.sequenceID, positionNeedToDelete);
-                            }
-                            //The index may fail to update but the processor will check
-                            //whether the snapshot segment is null, and update the index when recovering.
-                            //And if the task is not the newest in the queue, it is no need to update the index.
-                            indexes.remove(positionNeedToDelete);
-                            return updateIndexWhenExecuteTheLatestTask();
-                        });
+                CompletableFuture<Void> res = snapshotSegmentsWriter.getFuture().thenCompose(writer -> writer.deleteAsync(buildKey(sequenceIdNeedToDelete), null)).thenCompose(messageId -> {
+                    if (log.isDebugEnabled()) {
+                        log.debug("[{}] Successes to delete the snapshot segment, " + "whose sequenceId is [{}] and maxReadPosition is [{}]", this.topic.getName(), this.sequenceID, positionNeedToDelete);
+                    }
+                    //The index may fail to update but the processor will check
+                    //whether the snapshot segment is null, and update the index when recovering.
+                    //And if the task is not the newest in the queue, it is no need to update the index.
+                    indexes.remove(positionNeedToDelete);
+                    return updateIndexWhenExecuteTheLatestTask();
+                });
                 res.exceptionally(e -> {
-                    log.warn("[{}] Failed to delete the snapshot segment, "
-                                    + "whose sequenceId is [{}] and maxReadPosition is [{}]",
-                            this.topic.getName(), this.sequenceID, positionNeedToDelete, e);
+                    log.warn("[{}] Failed to delete the snapshot segment, " + "whose sequenceId is [{}] and maxReadPosition is [{}]", this.topic.getName(), this.sequenceID, positionNeedToDelete, e);
                     return null;
                 });
                 results.add(res);
@@ -717,14 +512,12 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
 
         private CompletableFuture<Void> updateSnapshotIndex(TransactionBufferSnapshotIndexesMetadata snapshotSegment) {
             TransactionBufferSnapshotIndexes snapshotIndexes = new TransactionBufferSnapshotIndexes();
-            CompletableFuture<Void> res = snapshotIndexWriter.getFuture()
-                    .thenCompose((indexesWriter) -> {
-                        snapshotIndexes.setIndexList(indexes.values().stream().toList());
-                        snapshotIndexes.setSnapshot(snapshotSegment);
-                        snapshotIndexes.setTopicName(topic.getName());
-                        return indexesWriter.writeAsync(topic.getName(), snapshotIndexes)
-                                .thenCompose(messageId -> CompletableFuture.completedFuture(null));
-                    });
+            CompletableFuture<Void> res = snapshotIndexWriter.getFuture().thenCompose((indexesWriter) -> {
+                snapshotIndexes.setIndexList(indexes.values().stream().toList());
+                snapshotIndexes.setSnapshot(snapshotSegment);
+                snapshotIndexes.setTopicName(topic.getName());
+                return indexesWriter.writeAsync(topic.getName(), snapshotIndexes).thenCompose(messageId -> CompletableFuture.completedFuture(null));
+            });
             res.thenRun(() -> lastSnapshotTimestamps = System.currentTimeMillis()).exceptionally(e -> {
                 log.error("[{}] Failed to update snapshot segment index", snapshotIndexes.getTopicName(), e);
                 return null;
@@ -735,29 +528,20 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
         private CompletableFuture<Void> clearSnapshotSegmentAndIndexes() {
             NamespaceName namespaceName = TopicName.get(topic.getName()).getNamespaceObject();
             PulsarService pulsar = topic.getBrokerService().getPulsar();
-            CompletableFuture<Void> deleteSegmentFuture = NamespaceEventsSystemTopicFactory.checkSystemTopicExists(
-                            namespaceName, EventType.TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS, pulsar)
-                    .thenCompose(exists -> {
-                        if (exists) {
-                            return persistentWorker.clearAllSnapshotSegments();
-                        }
-                        return CompletableFuture.completedFuture(null);
-                    });
-            CompletableFuture<Void> res = deleteSegmentFuture.thenCompose(ignore ->
-                    NamespaceEventsSystemTopicFactory.checkSystemTopicExists(
-                            namespaceName, EventType.TRANSACTION_BUFFER_SNAPSHOT_INDEXES, pulsar)
-                    .thenCompose(exists -> {
-                        if (exists) {
-                            return snapshotIndexWriter.getFuture()
-                                .thenCompose(writer -> writer.writeAsync(topic.getName(), null))
-                                .thenRun(() -> log.debug("Successes to clear the snapshot segment and indexes for"
-                                        + " the topic [{}]", topic.getName()));
-                        }
-                        return CompletableFuture.completedFuture(null);
-                    }));
+            CompletableFuture<Void> deleteSegmentFuture = NamespaceEventsSystemTopicFactory.checkSystemTopicExists(namespaceName, EventType.TRANSACTION_BUFFER_SNAPSHOT_SEGMENTS, pulsar).thenCompose(exists -> {
+                if (exists) {
+                    return persistentWorker.clearAllSnapshotSegments();
+                }
+                return CompletableFuture.completedFuture(null);
+            });
+            CompletableFuture<Void> res = deleteSegmentFuture.thenCompose(ignore -> NamespaceEventsSystemTopicFactory.checkSystemTopicExists(namespaceName, EventType.TRANSACTION_BUFFER_SNAPSHOT_INDEXES, pulsar).thenCompose(exists -> {
+                if (exists) {
+                    return snapshotIndexWriter.getFuture().thenCompose(writer -> writer.writeAsync(topic.getName(), null)).thenRun(() -> log.debug("Successes to clear the snapshot segment and indexes for" + " the topic [{}]", topic.getName()));
+                }
+                return CompletableFuture.completedFuture(null);
+            }));
             res.exceptionally(e -> {
-                log.error("Failed to clear the snapshot segment and indexes for the topic [{}]",
-                        topic.getName(), e);
+                log.error("Failed to clear the snapshot segment and indexes for the topic [{}]", topic.getName(), e);
                 return null;
             });
             return res;
@@ -781,9 +565,7 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
             final var pulsar = topic.getBrokerService().getPulsar();
             pulsar.getTransactionExecutorProvider().getExecutor(this).execute(() -> {
                 try {
-                    final var reader = wait(pulsar.getTransactionBufferSnapshotServiceFactory()
-                            .getTxnBufferSnapshotSegmentService().createReader(TopicName.get(topic.getName()))
-                            , "create reader");
+                    final var reader = wait(pulsar.getTransactionBufferSnapshotServiceFactory().getTxnBufferSnapshotSegmentService().createReader(TopicName.get(topic.getName())), "create reader");
                     try {
                         while (wait(reader.hasMoreEventsAsync(), "has more events")) {
                             final var message = wait(reader.readNextAsync(), "read next");
@@ -819,19 +601,13 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
         }
 
         synchronized CompletableFuture<Void> closeAsync() {
-            if (!closed) {
-                closed = true;
-                snapshotSegmentsWriter.release();
-                snapshotIndexWriter.release();
-            }
-            return CompletableFuture.completedFuture(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private LinkedList<TxnID> convertTypeToTxnID(List<TxnIDData> snapshotSegment) {
         LinkedList<TxnID> abortedTxns = new LinkedList<>();
-        snapshotSegment.forEach(txnIDData ->
-                abortedTxns.add(new TxnID(txnIDData.getMostSigBits(), txnIDData.getLeastSigBits())));
+        snapshotSegment.forEach(txnIDData -> abortedTxns.add(new TxnID(txnIDData.getMostSigBits(), txnIDData.getLeastSigBits())));
         return abortedTxns;
     }
 
@@ -840,5 +616,4 @@ public class SnapshotSegmentAbortedTxnProcessorImpl implements AbortedTxnProcess
         abortedTxns.forEach(txnID -> segment.add(new TxnIDData(txnID.getMostSigBits(), txnID.getLeastSigBits())));
         return segment;
     }
-
 }

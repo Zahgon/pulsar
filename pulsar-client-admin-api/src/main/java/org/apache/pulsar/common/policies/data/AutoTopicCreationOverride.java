@@ -24,6 +24,7 @@ import org.apache.pulsar.common.policies.data.impl.AutoTopicCreationOverrideImpl
  * Override of autoTopicCreation settings on a namespace level.
  */
 public interface AutoTopicCreationOverride {
+
     boolean isAllowAutoTopicCreation();
 
     String getTopicType();
@@ -31,6 +32,7 @@ public interface AutoTopicCreationOverride {
     Integer getDefaultNumPartitions();
 
     interface Builder {
+
         Builder allowAutoTopicCreation(boolean allowTopicCreation);
 
         Builder topicType(String topicType);
@@ -41,6 +43,6 @@ public interface AutoTopicCreationOverride {
     }
 
     static Builder builder() {
-        return AutoTopicCreationOverrideImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

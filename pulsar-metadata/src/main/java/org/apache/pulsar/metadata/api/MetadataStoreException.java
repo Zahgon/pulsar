@@ -43,6 +43,7 @@ public class MetadataStoreException extends IOException {
      * Implementation is invalid.
      */
     public static class InvalidImplementationException extends MetadataStoreException {
+
         public InvalidImplementationException() {
             super((Throwable) null);
         }
@@ -60,6 +61,7 @@ public class MetadataStoreException extends IOException {
      * Key not found in store.
      */
     public static class NotFoundException extends MetadataStoreException {
+
         public NotFoundException() {
             super((Throwable) null);
         }
@@ -77,6 +79,7 @@ public class MetadataStoreException extends IOException {
      * Key was already in store.
      */
     public static class AlreadyExistsException extends MetadataStoreException {
+
         public AlreadyExistsException(Throwable t) {
             super(t);
         }
@@ -90,6 +93,7 @@ public class MetadataStoreException extends IOException {
      * Unsuccessful update due to mismatched expected version.
      */
     public static class BadVersionException extends MetadataStoreException {
+
         public BadVersionException(Throwable t) {
             super(t);
         }
@@ -103,6 +107,7 @@ public class MetadataStoreException extends IOException {
      * Failed to de-serialize the metadata.
      */
     public static class ContentDeserializationException extends MetadataStoreException {
+
         public ContentDeserializationException(String msg, Throwable t) {
             super(msg, t);
         }
@@ -120,6 +125,7 @@ public class MetadataStoreException extends IOException {
      * A resource lock is already taken by a different instance.
      */
     public static class LockBusyException extends MetadataStoreException {
+
         public LockBusyException() {
             super((Throwable) null);
         }
@@ -141,6 +147,7 @@ public class MetadataStoreException extends IOException {
         public AlreadyClosedException() {
             super("The metadata store is closed");
         }
+
         public AlreadyClosedException(Throwable t) {
             super(t);
         }
@@ -151,49 +158,17 @@ public class MetadataStoreException extends IOException {
     }
 
     public static class InvalidPathException extends MetadataStoreException {
+
         public InvalidPathException(String path) {
             super("Path(" + path + ") is invalid");
         }
     }
 
     public static MetadataStoreException unwrap(Throwable t) {
-        if (t instanceof MetadataStoreException) {
-            return (MetadataStoreException) t;
-        } else if (t instanceof RuntimeException) {
-            throw (RuntimeException) t;
-        } else if (t instanceof InterruptedException) {
-            return new MetadataStoreException(t);
-        } else if (!(t instanceof ExecutionException) && !(t instanceof CompletionException)) {
-            // Generic exception
-            return new MetadataStoreException(t);
-        }
-
-        // Unwrap the exception to keep the same exception type but a stack trace that includes the application calling
-        // site
-        Throwable cause = t.getCause();
-        String msg = cause.getMessage();
-        if (cause instanceof NotFoundException) {
-            return new NotFoundException(msg);
-        } else if (cause instanceof AlreadyExistsException) {
-            return new AlreadyExistsException(msg);
-        } else if (cause instanceof BadVersionException) {
-            return new BadVersionException(msg);
-        } else if (cause instanceof ContentDeserializationException) {
-            return new ContentDeserializationException(msg);
-        } else if (cause instanceof InvalidImplementationException) {
-            return new InvalidImplementationException(msg);
-        } else if (cause instanceof LockBusyException) {
-            return new LockBusyException(msg);
-        } else {
-            return new MetadataStoreException(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static MetadataStoreException wrap(Throwable t) {
-        if (t instanceof MetadataStoreException) {
-            return (MetadataStoreException) t;
-        } else {
-            return new MetadataStoreException(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

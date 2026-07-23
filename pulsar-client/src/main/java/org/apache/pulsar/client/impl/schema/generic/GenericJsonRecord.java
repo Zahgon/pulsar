@@ -37,75 +37,32 @@ import org.apache.pulsar.common.util.ObjectMapperFactory;
 public class GenericJsonRecord extends VersionedGenericRecord {
 
     private final JsonNode jn;
+
     private final SchemaInfo schemaInfo;
 
-    GenericJsonRecord(byte[] schemaVersion,
-                      List<Field> fields,
-                      JsonNode jn) {
+    GenericJsonRecord(byte[] schemaVersion, List<Field> fields, JsonNode jn) {
         this(schemaVersion, fields, jn, null);
     }
 
-    public GenericJsonRecord(byte[] schemaVersion,
-                      List<Field> fields,
-                      JsonNode jn, SchemaInfo schemaInfo) {
+    public GenericJsonRecord(byte[] schemaVersion, List<Field> fields, JsonNode jn, SchemaInfo schemaInfo) {
         super(schemaVersion, fields);
         this.jn = jn;
         this.schemaInfo = schemaInfo;
     }
 
     public JsonNode getJsonNode() {
-        return jn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getField(String fieldName) {
-        JsonNode fn = jn.get(fieldName);
-        if (fn == null) {
-            return null;
-        }
-        if (fn.isContainerNode()) {
-            AtomicInteger idx = new AtomicInteger(0);
-            List<Field> fields = Lists.newArrayList(fn.fieldNames())
-                .stream()
-                .map(f -> new Field(f, idx.getAndIncrement()))
-                .collect(Collectors.toList());
-            return new GenericJsonRecord(schemaVersion, fields, fn, schemaInfo);
-        } else if (fn.isBoolean()) {
-            return fn.asBoolean();
-        } else if (fn.isFloatingPointNumber()) {
-            return fn.asDouble();
-        } else if (fn.isBigInteger()) {
-            if (fn.canConvertToLong()) {
-                return fn.asLong();
-            } else {
-                return fn.asText();
-            }
-        } else if (fn.isNumber()) {
-            return fn.numberValue();
-        } else if (fn.isBinary()) {
-            try {
-                return fn.binaryValue();
-            } catch (IOException e) {
-                return fn.asText();
-            }
-        } else if (isBinaryValue(fieldName)) {
-            try {
-                return fn.binaryValue();
-            } catch (IOException e) {
-                return fn.asText();
-            }
-        } else if (fn.isNull()) {
-            return null;
-        } else {
-            return fn.asText();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isBinaryValue(String fieldName) {
         if (schemaInfo == null) {
             return false;
         }
-
         boolean isBinary = false;
         try {
             org.apache.avro.Schema schema = parseAvroSchema(schemaInfo.getSchemaDefinition());
@@ -135,11 +92,11 @@ public class GenericJsonRecord extends VersionedGenericRecord {
 
     @Override
     public Object getNativeObject() {
-        return jn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaType getSchemaType() {
-        return SchemaType.JSON;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

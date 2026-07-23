@@ -31,9 +31,13 @@ import org.apache.pulsar.common.api.AuthData;
  */
 @Slf4j
 public class SaslAuthenticationState implements AuthenticationState {
+
     private final long stateId;
+
     private static final AtomicLong stateIdGenerator = new AtomicLong(0L);
+
     private final SaslAuthenticationDataSource authenticationDataSource;
+
     private PulsarSaslServer pulsarSaslServer;
 
     public SaslAuthenticationState(PulsarSaslServer server) {
@@ -44,32 +48,26 @@ public class SaslAuthenticationState implements AuthenticationState {
 
     @Override
     public String getAuthRole() {
-        return pulsarSaslServer.getAuthorizationID();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataSource getAuthDataSource() {
-        return authenticationDataSource;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isComplete() {
-        return pulsarSaslServer.isComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns null if authentication has completed, and no auth data is required to send back to client.
-     * Do auth and Returns the auth data back to client, if authentication has not completed.
-     */
     @Override
     public AuthData authenticate(AuthData authData) throws AuthenticationException {
-        return pulsarSaslServer.response(authData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getStateId() {
-        return stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-
 }

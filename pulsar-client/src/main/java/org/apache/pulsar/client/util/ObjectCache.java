@@ -25,10 +25,13 @@ import java.util.function.Supplier;
 public class ObjectCache<T> implements Supplier<T> {
 
     private final Supplier<T> supplier;
+
     private T cachedInstance;
 
     private final long cacheDurationMillis;
+
     private long lastRefreshTimestamp;
+
     private final Clock clock;
 
     public ObjectCache(Supplier<T> supplier, long cacheDuration, TimeUnit unit) {
@@ -43,12 +46,6 @@ public class ObjectCache<T> implements Supplier<T> {
     }
 
     public synchronized T get() {
-        long now = clock.millis();
-        if (cachedInstance == null || (now - lastRefreshTimestamp) >= cacheDurationMillis) {
-            cachedInstance = supplier.get();
-            lastRefreshTimestamp = now;
-        }
-
-        return cachedInstance;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

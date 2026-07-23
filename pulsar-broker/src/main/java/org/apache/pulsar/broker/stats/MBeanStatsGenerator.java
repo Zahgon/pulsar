@@ -34,10 +34,11 @@ import org.apache.pulsar.broker.PulsarService;
 import org.apache.pulsar.common.stats.Metrics;
 
 public class MBeanStatsGenerator {
+
     private MBeanServer mbs;
 
     public static Collection<Metrics> generate(PulsarService pulsar) {
-        return new MBeanStatsGenerator(pulsar).generate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // hide
@@ -47,49 +48,37 @@ public class MBeanStatsGenerator {
 
     private Collection<Metrics> generate() {
         List<Metrics> metricsCollection = new ArrayList<Metrics>();
-
         @SuppressWarnings("unchecked")
         Set<ObjectInstance> instances = mbs.queryMBeans(null, null);
-
         for (ObjectInstance instance : instances) {
             String beanName = instance.getObjectName().toString();
-
             // skip GC MBean to avoid recursion
             if (beanName.startsWith("java.lang:type=GarbageCollector")) {
                 continue;
             }
-
             Metrics metrics = convert(instance);
             if (metrics != null) {
                 metricsCollection.add(metrics);
             }
         }
-
         return metricsCollection;
     }
 
     private Metrics convert(ObjectInstance instance) {
-
         ObjectName objName = instance.getObjectName();
-
         MBeanInfo info = null;
-
         try {
             info = mbs.getMBeanInfo(objName);
         } catch (Exception e) {
             // [Bug 6158364] skipping MBean if access failed
             return null;
         }
-
         Metrics metrics = null;
-
         // create a metrics instance by MBean dimension
         metrics = createMetricsByDimension(objName);
-
         // get each of attribute,value from the MBean
         for (MBeanAttributeInfo attr : info.getAttributes()) {
             Object value;
-
             try {
                 value = mbs.getAttribute(instance.getObjectName(), attr.getName());
                 metrics.put(attr.getName(), value);
@@ -97,7 +86,6 @@ public class MBeanStatsGenerator {
                 // skip
             }
         }
-
         return metrics;
     }
 
@@ -109,9 +97,7 @@ public class MBeanStatsGenerator {
      */
     private Metrics createMetricsByDimension(ObjectName objectName) {
         Map<String, String> dimensionMap = new HashMap<>();
-
         dimensionMap.put("MBean", objectName.toString());
-
         // create with current version
         return Metrics.create(dimensionMap);
     }

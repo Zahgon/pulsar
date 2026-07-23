@@ -29,7 +29,9 @@ import java.util.Map;
  * protocol handlers.
  */
 public class PulsarURLStreamHandlerFactory implements URLStreamHandlerFactory {
+
     private static final Map<String, Class<? extends URLStreamHandler>> handlers;
+
     static {
         handlers = new HashMap<>();
         handlers.put("data", DataURLStreamHandler.class);
@@ -37,19 +39,6 @@ public class PulsarURLStreamHandlerFactory implements URLStreamHandlerFactory {
 
     @Override
     public URLStreamHandler createURLStreamHandler(String protocol) {
-        URLStreamHandler urlStreamHandler;
-        try {
-            Class<? extends URLStreamHandler> handler = handlers.get(protocol);
-            if (handler != null) {
-                urlStreamHandler = handler.getDeclaredConstructor().newInstance();
-            } else {
-                urlStreamHandler = null;
-            }
-        } catch (InstantiationException | IllegalAccessException
-                | InvocationTargetException | NoSuchMethodException e) {
-            urlStreamHandler = null;
-        }
-        return urlStreamHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

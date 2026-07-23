@@ -43,7 +43,9 @@ import org.apache.pulsar.common.util.FutureUtil;
 public class TransactionBufferDisable implements TransactionBuffer {
 
     private final Topic topic;
+
     private final TopicTransactionBuffer.MaxReadPositionCallBack maxReadPositionCallBack;
+
     public TransactionBufferDisable(Topic topic) {
         this.topic = topic;
         if (topic instanceof PersistentTopic) {
@@ -55,106 +57,102 @@ public class TransactionBufferDisable implements TransactionBuffer {
 
     @Override
     public CompletableFuture<TransactionMeta> getTransactionMeta(TxnID txnID) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Position> appendBufferToTxn(TxnID txnId, long sequenceId, ByteBuf buffer) {
-        return FutureUtil.failedFuture(new BrokerServiceException.NotAllowedException("Transaction buffer disable!"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TransactionBufferReader> openTransactionBufferReader(TxnID txnID, long startSequenceId) {
-        return FutureUtil.failedFuture(new BrokerServiceException.NotAllowedException("Transaction buffer disable!"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     @Override
     public CompletableFuture<Void> commitTxn(TxnID txnID, long lowWaterMark) {
-        return FutureUtil.failedFuture(new BrokerServiceException.NotAllowedException("Transaction buffer disable!"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> abortTxn(TxnID txnID, long lowWaterMark) {
-        return FutureUtil.failedFuture(new BrokerServiceException.NotAllowedException("Transaction buffer disable!"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> purgeTxns(List<Long> dataLedgers) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> clearSnapshot() {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> clearSnapshotAndClose() {
-        return clearSnapshot().thenCompose(__ -> closeAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isTxnAborted(TxnID txnID, Position readPosition) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void syncMaxReadPositionForNormalPublish(Position position, boolean isMarkerMessage) {
-        if (!isMarkerMessage) {
-            updateLastDispatchablePosition(position);
-            if (maxReadPositionCallBack != null) {
-                maxReadPositionCallBack.maxReadPositionMovedForward(null, position);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getMaxReadPosition() {
-        return PositionFactory.LATEST;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AbortedTxnProcessor.SnapshotType getSnapshotType() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionInBufferStats getTransactionInBufferStats(TxnID txnID) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBufferStats getStats(boolean lowWaterMarks, boolean segmentStats) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBufferStats getStats(boolean lowWaterMarks) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> checkIfTBRecoverCompletely() {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getOngoingTxnCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAbortedTxnCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCommittedTxnCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ThreadSafe

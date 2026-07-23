@@ -36,45 +36,21 @@ public class InstanceStateManager implements StateManager {
 
     @VisibleForTesting
     boolean isEmpty() {
-        return stores.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerStore(StateStore store) {
-        final String storeName = store.fqsn();
-
-        checkArgument(!stores.containsKey(storeName),
-            String.format("Store %s has already been registered.", storeName));
-
-        stores.put(storeName, store);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StateStore getStore(String tenant, String namespace, String name) {
-        String storeName = FunctionCommon.getFullyQualifiedName(tenant, namespace, name);
-        return stores.get(storeName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        RuntimeException firstException = null;
-        for (Map.Entry<String, StateStore> entry : stores.entrySet()) {
-            final StateStore store = entry.getValue();
-            if (log.isDebugEnabled()) {
-                log.debug("Closing store {}", store.fqsn());
-            }
-            try {
-                store.close();
-            } catch (RuntimeException e) {
-                if (firstException == null) {
-                    firstException = e;
-                }
-                log.error("Failed to close state store {}: ", store.fqsn(), e);
-            }
-        }
-        stores.clear();
-        if (null != firstException) {
-            throw firstException;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

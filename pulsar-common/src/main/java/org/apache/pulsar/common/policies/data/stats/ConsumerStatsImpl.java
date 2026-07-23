@@ -31,22 +31,35 @@ import org.apache.pulsar.common.util.DateFormatter;
  */
 @Data
 public class ConsumerStatsImpl implements ConsumerStats {
-    /** the app id. */
+
+    /**
+     * the app id.
+     */
     public String appId;
 
-    /** Total rate of messages delivered to the consumer (msg/s). */
+    /**
+     * Total rate of messages delivered to the consumer (msg/s).
+     */
     public double msgRateOut;
 
-    /** Total throughput delivered to the consumer (bytes/s). */
+    /**
+     * Total throughput delivered to the consumer (bytes/s).
+     */
     public double msgThroughputOut;
 
-    /** Total bytes delivered to consumer (bytes). */
+    /**
+     * Total bytes delivered to consumer (bytes).
+     */
     public long bytesOutCounter;
 
-    /** Total messages delivered to consumer (msg). */
+    /**
+     * Total messages delivered to consumer (msg).
+     */
     public long msgOutCounter;
 
-    /** Total rate of messages redelivered by this consumer (msg/s). */
+    /**
+     * Total rate of messages redelivered by this consumer (msg/s).
+     */
     public double msgRateRedeliver;
 
     /**
@@ -54,13 +67,19 @@ public class ConsumerStatsImpl implements ConsumerStats {
      */
     public double messageAckRate;
 
-    /** The total rate of chunked messages delivered to this consumer. */
+    /**
+     * The total rate of chunked messages delivered to this consumer.
+     */
     public double chunkedMessageRate;
 
-    /** Name of the consumer. */
+    /**
+     * Name of the consumer.
+     */
     public String consumerName;
 
-    /** Number of available message permits for the consumer. */
+    /**
+     * Number of available message permits for the consumer.
+     */
     public int availablePermits;
 
     /**
@@ -72,13 +91,19 @@ public class ConsumerStatsImpl implements ConsumerStats {
      */
     public int unackedMessages;
 
-    /** Number of average messages per entry for the consumer consumed. */
+    /**
+     * Number of average messages per entry for the consumer consumed.
+     */
     public int avgMessagesPerEntry;
 
-    /** Flag to verify if consumer is blocked due to reaching threshold of unacked messages. */
+    /**
+     * Flag to verify if consumer is blocked due to reaching threshold of unacked messages.
+     */
     public boolean blockedConsumerOnUnackedMsgs;
 
-    /** The read position of the cursor when the consumer joining. */
+    /**
+     * The read position of the cursor when the consumer joining.
+     */
     public String readPositionWhenJoining;
 
     /**
@@ -105,26 +130,36 @@ public class ConsumerStatsImpl implements ConsumerStats {
      */
     public List<DrainingHash> drainingHashes;
 
-    /** Address of this consumer. */
+    /**
+     * Address of this consumer.
+     */
     private String address;
-    /** Timestamp of connection. */
+
+    /**
+     * Timestamp of connection.
+     */
     private String connectedSince;
-    /** Client library version. */
+
+    /**
+     * Client library version.
+     */
     private String clientVersion;
 
     // ignore this json field to skip from stats in future release. replaced with readable #getLastAckedTime().
     @Deprecated
     public long lastAckedTimestamp;
+
     // ignore this json field to skip from stats in future release. replaced with readable #getLastConsumedTime().
     @Deprecated
     public long lastConsumedTimestamp;
 
     // The first timestamp of successfully sending a message to the consumer
     public long firstMessagesSentTimestamp;
+
     public long lastConsumedFlowTimestamp;
+
     // The first timestamp of consumer flow request
     public long firstConsumedFlowTimestamp;
-
 
     /**
      * Hash ranges assigned to this consumer if in Key_Shared subscription mode.
@@ -139,66 +174,48 @@ public class ConsumerStatsImpl implements ConsumerStats {
      */
     public List<String> keyHashRanges;
 
-    /** Metadata (key/value strings) associated with this consumer. */
+    /**
+     * Metadata (key/value strings) associated with this consumer.
+     */
     public Map<String, String> metadata;
 
     public ConsumerStatsImpl add(ConsumerStatsImpl stats) {
-        Objects.requireNonNull(stats);
-        this.msgRateOut += stats.msgRateOut;
-        this.messageAckRate += stats.messageAckRate;
-        this.msgThroughputOut += stats.msgThroughputOut;
-        this.bytesOutCounter += stats.bytesOutCounter;
-        this.msgOutCounter += stats.msgOutCounter;
-        this.msgRateRedeliver += stats.msgRateRedeliver;
-        this.availablePermits += stats.availablePermits;
-        this.unackedMessages += stats.unackedMessages;
-        this.blockedConsumerOnUnackedMsgs = stats.blockedConsumerOnUnackedMsgs;
-        this.readPositionWhenJoining = stats.readPositionWhenJoining;
-        this.drainingHashesCount = stats.drainingHashesCount;
-        this.drainingHashesClearedTotal += stats.drainingHashesClearedTotal;
-        this.drainingHashesUnackedMessages = stats.drainingHashesUnackedMessages;
-        this.drainingHashes = stats.drainingHashes;
-        this.keyHashRanges = stats.keyHashRanges;
-        this.keyHashRangeArrays = stats.keyHashRangeArrays;
-        this.consumerName = stats.consumerName;
-        this.firstMessagesSentTimestamp = stats.firstMessagesSentTimestamp;
-        this.firstConsumedFlowTimestamp = stats.firstConsumedFlowTimestamp;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getAddress() {
-        return address;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAddress(String address) {
-        this.address = address;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getConnectedSince() {
-        return connectedSince;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setConnectedSince(String connectedSince) {
-        this.connectedSince = connectedSince;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getClientVersion() {
-        return clientVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setClientVersion(String clientVersion) {
-        this.clientVersion = clientVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getReadPositionWhenJoining() {
-        return readPositionWhenJoining;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getLastAckedTime() {
-        return DateFormatter.format(lastAckedTimestamp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getLastConsumedTime() {
-        return DateFormatter.format(lastConsumedTimestamp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

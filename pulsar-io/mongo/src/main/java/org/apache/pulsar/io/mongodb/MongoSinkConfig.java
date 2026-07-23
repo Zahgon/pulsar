@@ -44,31 +44,20 @@ public class MongoSinkConfig extends MongoAbstractConfig {
     private static final long serialVersionUID = 8805978990904614084L;
 
     @JsonCreator
-    public MongoSinkConfig(
-            @JsonProperty("mongoUri") String mongoUri,
-            @JsonProperty("database") String database,
-            @JsonProperty("collection") String collection,
-            @JsonProperty("batchSize") int batchSize,
-            @JsonProperty("batchTimeMs") long batchTimeMs
-    ) {
+    public MongoSinkConfig(@JsonProperty("mongoUri") String mongoUri, @JsonProperty("database") String database, @JsonProperty("collection") String collection, @JsonProperty("batchSize") int batchSize, @JsonProperty("batchTimeMs") long batchTimeMs) {
         super(mongoUri, database, collection, batchSize, batchTimeMs);
     }
 
     public static MongoSinkConfig load(String yamlFile) throws IOException {
-        final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        final MongoSinkConfig cfg = mapper.readValue(new File(yamlFile), MongoSinkConfig.class);
-
-        return cfg;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static MongoSinkConfig load(Map<String, Object> map, SinkContext sinkContext) throws IOException {
-        return IOConfigUtils.loadWithSecrets(map, MongoSinkConfig.class, sinkContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate() {
-        super.validate();
-        checkArgument(!StringUtils.isEmpty(getDatabase()), "Required MongoDB database name is not set.");
-        checkArgument(!StringUtils.isEmpty(getCollection()), "Required MongoDB collection name is not set.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

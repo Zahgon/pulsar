@@ -23,8 +23,11 @@ import lombok.Data;
 
 @Data
 public class SendMessageInfo {
+
     private int totalMessages;
+
     private long totalBytes;
+
     private int totalChunkedMessages;
 
     private SendMessageInfo() {
@@ -32,17 +35,13 @@ public class SendMessageInfo {
     }
 
     public static SendMessageInfo getThreadLocal() {
-        SendMessageInfo smi = THREAD_LOCAL.get();
-        smi.totalMessages = 0;
-        smi.totalBytes = 0;
-        smi.totalChunkedMessages = 0;
-        return smi;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final FastThreadLocal<SendMessageInfo> THREAD_LOCAL = new FastThreadLocal<SendMessageInfo>() {
-        protected SendMessageInfo initialValue() throws Exception {
-            return new SendMessageInfo();
-        };
-    };
 
+        protected SendMessageInfo initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 }

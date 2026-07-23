@@ -25,7 +25,6 @@ import org.apache.zookeeper.server.ZooKeeperServer;
 /**
  * Command that represents HTTP GET request.
  */
-
 public abstract class GetCommand extends CommandBase {
 
     protected GetCommand(List<String> names) {
@@ -42,6 +41,6 @@ public abstract class GetCommand extends CommandBase {
 
     @Override
     public CommandResponse runPost(ZooKeeperServer zkServer, InputStream inputStream) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

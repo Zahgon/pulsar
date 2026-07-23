@@ -43,49 +43,9 @@ public class ProxyExtensions implements AutoCloseable {
 
     @Getter
     private final Map<SocketAddress, String> endpoints = new ConcurrentHashMap<>();
-    /**
-     * Load the extensions for the given <tt>extensions</tt> list.
-     *
-     * @param conf the pulsar broker service configuration
-     * @return the collection of extensions
-     */
+
     public static ProxyExtensions load(ProxyConfiguration conf) throws IOException {
-        if (conf.getProxyExtensions().isEmpty()) {
-            return new ProxyExtensions(Collections.emptyMap());
-        }
-        ExtensionsDefinitions definitions =
-                ProxyExtensionsUtils.searchForExtensions(
-                        conf.getProxyExtensionsDirectory(), conf.getNarExtractionDirectory());
-
-        ImmutableMap.Builder<String, ProxyExtensionWithClassLoader> extensionsBuilder = ImmutableMap.builder();
-
-        conf.getProxyExtensions().forEach(extensionName -> {
-
-            ProxyExtensionMetadata definition = definitions.extensions().get(extensionName);
-            if (null == definition) {
-                throw new RuntimeException("No extension is found for extension name `" + extensionName
-                    + "`. Available extensions are : " + definitions.extensions());
-            }
-
-            ProxyExtensionWithClassLoader extension;
-            try {
-                extension = ProxyExtensionsUtils.load(definition, conf.getNarExtractionDirectory());
-            } catch (IOException e) {
-                log.error("Failed to load the extension for extension `" + extensionName + "`", e);
-                throw new RuntimeException("Failed to load the extension for extension name `" + extensionName + "`");
-            }
-
-            if (!extension.accept(extensionName)) {
-                extension.close();
-                log.error("Malformed extension found for extensionName `" + extensionName + "`");
-                throw new RuntimeException("Malformed extension found for extension name `" + extensionName + "`");
-            }
-
-            extensionsBuilder.put(extensionName, extension);
-            log.info("Successfully loaded extension for extension name `{}`", extensionName);
-        });
-
-        return new ProxyExtensions(extensionsBuilder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final Map<String, ProxyExtensionWithClassLoader> extensions;
@@ -94,57 +54,24 @@ public class ProxyExtensions implements AutoCloseable {
         this.extensions = extensions;
     }
 
-    /**
-     * Return the handler for the provided <tt>extension</tt>.
-     *
-     * @param extension the extension to use
-     * @return the extension to handle the provided extension
-     */
     public ProxyExtension extension(String extension) {
-        ProxyExtensionWithClassLoader h = extensions.get(extension);
-        if (null == h) {
-            return null;
-        } else {
-            return h.getExtension();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void initialize(ProxyConfiguration conf) throws Exception {
-        for (ProxyExtension extension : extensions.values()) {
-            extension.initialize(conf);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, Map<InetSocketAddress, ChannelInitializer<SocketChannel>>> newChannelInitializers() {
-        Map<String, Map<InetSocketAddress, ChannelInitializer<SocketChannel>>> channelInitializers = new HashMap<>();
-        Set<InetSocketAddress> addresses = new HashSet<>();
-
-        for (Map.Entry<String, ProxyExtensionWithClassLoader> extension : extensions.entrySet()) {
-            Map<InetSocketAddress, ChannelInitializer<SocketChannel>> initializers =
-                extension.getValue().newChannelInitializers();
-            initializers.forEach((address, initializer) -> {
-                if (!addresses.add(address)) {
-                    log.error("extension for `{}` attempts to use {} for its listening port."
-                        + " But it is already occupied by other extensions.",
-                        extension.getKey(), address);
-                    throw new RuntimeException("extension for `" + extension.getKey()
-                        + "` attempts to use " + address + " for its listening port. But it is"
-                        + " already occupied by other messaging extensions");
-                }
-                endpoints.put(address, extension.getKey());
-                channelInitializers.put(extension.getKey(), initializers);
-            });
-        }
-
-        return channelInitializers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void start(ProxyService service) {
-        extensions.values().forEach(extension -> extension.start(service));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        extensions.values().forEach(ProxyExtension::close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -71,18 +71,24 @@ import org.apache.pulsar.common.util.SimpleTextOutputStream;
  */
 @Slf4j
 public class PrometheusMetricsGenerator implements AutoCloseable {
-    private static final int DEFAULT_INITIAL_BUFFER_SIZE = 1024 * 1024; // 1MB
+
+    // 1MB
+    private static final int DEFAULT_INITIAL_BUFFER_SIZE = 1024 * 1024;
+
     private static final int MINIMUM_FOR_MAX_COMPONENTS = 64;
 
     private volatile MetricsBuffer metricsBuffer;
-    private static AtomicReferenceFieldUpdater<PrometheusMetricsGenerator, MetricsBuffer> metricsBufferFieldUpdater =
-            AtomicReferenceFieldUpdater.newUpdater(PrometheusMetricsGenerator.class, MetricsBuffer.class,
-                    "metricsBuffer");
+
+    private static AtomicReferenceFieldUpdater<PrometheusMetricsGenerator, MetricsBuffer> metricsBufferFieldUpdater = AtomicReferenceFieldUpdater.newUpdater(PrometheusMetricsGenerator.class, MetricsBuffer.class, "metricsBuffer");
+
     private volatile boolean closed;
 
     public static class MetricsBuffer {
+
         private final CompletableFuture<ResponseBuffer> bufferFuture;
+
         private final long createTimeslot;
+
         private final AtomicInteger refCnt = new AtomicInteger(2);
 
         MetricsBuffer(long timeslot) {
@@ -91,34 +97,19 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
         }
 
         public CompletableFuture<ResponseBuffer> getBufferFuture() {
-            return bufferFuture;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long getCreateTimeslot() {
-            return createTimeslot;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Retain the buffer. This is allowed, only when the buffer is not already released.
-         *
-         * @return true if the buffer is retained successfully, false otherwise.
-         */
         boolean retain() {
-            return refCnt.updateAndGet(x -> x > 0 ? x + 1 : x) > 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Release the buffer.
-         */
         public void release() {
-            int newValue = refCnt.decrementAndGet();
-            if (newValue == 0) {
-                bufferFuture.whenComplete((byteBuf, throwable) -> {
-                    if (byteBuf != null) {
-                        byteBuf.release();
-                    }
-                });
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -126,8 +117,11 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
      * A wraps the response buffer and asynchronously provides a gzip compressed buffer when requested.
      */
     public static class ResponseBuffer {
+
         private final ByteBuf uncompressedBuffer;
+
         private boolean released = false;
+
         private CompletableFuture<ByteBuf> compressedBuffer;
 
         private ResponseBuffer(final ByteBuf uncompressedBuffer) {
@@ -135,45 +129,20 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
         }
 
         public ByteBuf getUncompressedBuffer() {
-            return uncompressedBuffer;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public synchronized CompletableFuture<ByteBuf> getCompressedBuffer(Executor executor) {
-            if (released) {
-                return FutureUtil.failedFuture(new IllegalStateException("Already released!"));
-            }
-            if (compressedBuffer == null) {
-                compressedBuffer = new CompletableFuture<>();
-                ByteBuf retainedDuplicate = uncompressedBuffer.retainedDuplicate();
-                executor.execute(() -> {
-                    try {
-                        compressedBuffer.complete(compress(retainedDuplicate));
-                    } catch (Exception e) {
-                        compressedBuffer.completeExceptionally(e);
-                    } finally {
-                        retainedDuplicate.release();
-                    }
-                });
-            }
-            return compressedBuffer;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private ByteBuf compress(ByteBuf uncompressedBuffer) {
-            GzipByteBufferWriter gzipByteBufferWriter = new GzipByteBufferWriter(uncompressedBuffer.alloc(),
-                    uncompressedBuffer.readableBytes());
+            GzipByteBufferWriter gzipByteBufferWriter = new GzipByteBufferWriter(uncompressedBuffer.alloc(), uncompressedBuffer.readableBytes());
             return gzipByteBufferWriter.compress(uncompressedBuffer);
         }
 
         public synchronized void release() {
-            released = true;
-            uncompressedBuffer.release();
-            if (compressedBuffer != null) {
-                compressedBuffer.whenComplete((byteBuf, throwable) -> {
-                    if (byteBuf != null) {
-                        byteBuf.release();
-                    }
-                });
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -181,14 +150,21 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
      * Compress input nio buffers into gzip format with output in a Netty composite ByteBuf.
      */
     private static class GzipByteBufferWriter {
-        private static final byte[] GZIP_HEADER =
-                new byte[] {(byte) 0x1f, (byte) 0x8b, Deflater.DEFLATED, 0, 0, 0, 0, 0, 0, 0};
+
+        private static final byte[] GZIP_HEADER = new byte[] { (byte) 0x1f, (byte) 0x8b, Deflater.DEFLATED, 0, 0, 0, 0, 0, 0, 0 };
+
         private final ByteBufAllocator bufAllocator;
+
         private final Deflater deflater;
+
         private final CRC32 crc;
+
         private final int bufferSize;
+
         private final CompositeByteBuf resultBuffer;
+
         private ByteBuf backingCompressBuffer;
+
         private ByteBuffer compressBuffer;
 
         GzipByteBufferWriter(ByteBufAllocator bufAllocator, int readableBytes) {
@@ -200,21 +176,8 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
             allocateCompressBuffer();
         }
 
-        /**
-         * Compress the input Netty buffer and append it to the result buffer in gzip format.
-         * @param uncompressedBuffer
-         */
         public ByteBuf compress(ByteBuf uncompressedBuffer) {
-            try {
-                ByteBuffer[] nioBuffers = uncompressedBuffer.nioBuffers();
-                for (int i = 0, nioBuffersLength = nioBuffers.length; i < nioBuffersLength; i++) {
-                    ByteBuffer nioBuffer = nioBuffers[i];
-                    compressAndAppend(nioBuffer, i == 0, i == nioBuffersLength - 1);
-                }
-                return resultBuffer;
-            } finally {
-                close();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void compressAndAppend(ByteBuffer nioBuffer, boolean isFirst, boolean isLast) {
@@ -246,8 +209,7 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
                         allocateCompressBuffer();
                     } else {
                         // this is an unexpected case, throw an exception to prevent an infinite loop
-                        throw new IllegalStateException(
-                                "Deflater didn't write any bytes while the compress buffer is empty.");
+                        throw new IllegalStateException("Deflater didn't write any bytes while the compress buffer is empty.");
                     }
                 }
                 written = deflater.deflate(compressBuffer);
@@ -262,7 +224,6 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
                 }
                 backingCompressBuffer = null;
                 compressBuffer = null;
-
                 // write gzip trailer, 2 integers (CRC32 checksum and uncompressed size)
                 ByteBuffer trailerBuf = ByteBuffer.allocate(2 * Integer.BYTES);
                 // integer values are in little endian byte order
@@ -297,17 +258,20 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
     }
 
     private final PulsarService pulsar;
+
     private final boolean includeTopicMetrics;
+
     private final boolean includeConsumerMetrics;
+
     private final boolean includeProducerMetrics;
+
     private final boolean splitTopicAndPartitionIndexLabel;
+
     private final Clock clock;
 
     private volatile int initialBufferSize = DEFAULT_INITIAL_BUFFER_SIZE;
 
-    public PrometheusMetricsGenerator(PulsarService pulsar, boolean includeTopicMetrics,
-                                      boolean includeConsumerMetrics, boolean includeProducerMetrics,
-                                      boolean splitTopicAndPartitionIndexLabel, Clock clock) {
+    public PrometheusMetricsGenerator(PulsarService pulsar, boolean includeTopicMetrics, boolean includeConsumerMetrics, boolean includeProducerMetrics, boolean splitTopicAndPartitionIndexLabel, Clock clock) {
         this.pulsar = pulsar;
         this.includeTopicMetrics = includeTopicMetrics;
         this.includeConsumerMetrics = includeConsumerMetrics;
@@ -317,75 +281,11 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
     }
 
     protected ByteBuf generateMetrics(List<PrometheusRawMetricsProvider> metricsProviders) {
-        ByteBuf buf = allocateMultipartCompositeDirectBuffer();
-        boolean exceptionHappens = false;
-        //Used in namespace/topic and transaction aggregators as share metric names
-        PrometheusMetricStreams metricStreams = new PrometheusMetricStreams();
-        try {
-            SimpleTextOutputStream stream = new SimpleTextOutputStream(buf);
-
-            generateSystemMetrics(stream, pulsar.getConfiguration().getClusterName());
-
-            NamespaceStatsAggregator.generate(pulsar, includeTopicMetrics, includeConsumerMetrics,
-                    includeProducerMetrics, splitTopicAndPartitionIndexLabel, metricStreams);
-
-            if (pulsar.getWorkerServiceOpt().isPresent()) {
-                pulsar.getWorkerService().generateFunctionsStats(stream);
-            }
-
-            if (pulsar.getConfiguration().isTransactionCoordinatorEnabled()) {
-                TransactionAggregator.generate(pulsar, metricStreams, includeTopicMetrics);
-            }
-
-            metricStreams.flushAllToStream(stream);
-
-            generateBrokerBasicMetrics(pulsar, stream);
-
-            generateManagedLedgerBookieClientMetrics(pulsar, stream);
-
-            if (metricsProviders != null) {
-                for (PrometheusRawMetricsProvider metricsProvider : metricsProviders) {
-                    metricsProvider.generate(stream);
-                }
-            }
-
-            return buf;
-        } catch (Throwable t) {
-            exceptionHappens = true;
-            throw t;
-        } finally {
-            //release all the metrics buffers
-            metricStreams.releaseAll();
-            //if exception happens, release buffer
-            if (exceptionHappens) {
-                buf.release();
-            } else {
-                // for the next time, the initial buffer size will be suggested by the last buffer size
-                initialBufferSize = Math.max(DEFAULT_INITIAL_BUFFER_SIZE, buf.readableBytes());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     ByteBuf allocateMultipartCompositeDirectBuffer() {
-        // use composite buffer with pre-allocated buffers to ensure that the pooled allocator can be used
-        // for allocating the buffers
-        ByteBufAllocator byteBufAllocator = PulsarByteBufAllocator.DEFAULT;
-        ByteBuf buf;
-        if (PlatformDependent.hasUnsafe()) {
-            int chunkSize = resolveChunkSize(byteBufAllocator);
-            buf = byteBufAllocator.compositeDirectBuffer(
-                Math.max(MINIMUM_FOR_MAX_COMPONENTS, (initialBufferSize / chunkSize) + 1));
-            int totalLen = 0;
-            while (totalLen < initialBufferSize) {
-                totalLen += chunkSize;
-                // increase the capacity in increments of chunkSize to preallocate the buffers
-                // in the composite buffer
-                buf.capacity(totalLen);
-            }
-        } else {
-            buf = byteBufAllocator.directBuffer(initialBufferSize);
-        }
-        return buf;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int resolveChunkSize(ByteBufAllocator byteBufAllocator) {
@@ -402,32 +302,21 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
     private static void generateBrokerBasicMetrics(PulsarService pulsar, SimpleTextOutputStream stream) {
         String clusterName = pulsar.getConfiguration().getClusterName();
         // generate managedLedgerCache metrics
-        parseMetricsToPrometheusMetrics(new ManagedLedgerCacheMetrics(pulsar).generate(),
-                clusterName, Collector.Type.GAUGE, stream);
-
+        parseMetricsToPrometheusMetrics(new ManagedLedgerCacheMetrics(pulsar).generate(), clusterName, Collector.Type.GAUGE, stream);
         if (pulsar.getConfiguration().isExposeManagedLedgerMetricsInPrometheus()) {
             // generate managedLedger metrics
-            parseMetricsToPrometheusMetrics(new ManagedLedgerMetrics(pulsar).generate(),
-                    clusterName, Collector.Type.GAUGE, stream);
+            parseMetricsToPrometheusMetrics(new ManagedLedgerMetrics(pulsar).generate(), clusterName, Collector.Type.GAUGE, stream);
         }
-
         if (pulsar.getConfiguration().isExposeManagedCursorMetricsInPrometheus()) {
             // generate managedCursor metrics
-            parseMetricsToPrometheusMetrics(new ManagedCursorMetrics(pulsar).generate(),
-                    clusterName, Collector.Type.GAUGE, stream);
+            parseMetricsToPrometheusMetrics(new ManagedCursorMetrics(pulsar).generate(), clusterName, Collector.Type.GAUGE, stream);
         }
-
-        parseMetricsToPrometheusMetrics(pulsar.getBrokerService()
-                        .getPulsarStats().getBrokerOperabilityMetrics().getMetrics(),
-                clusterName, Collector.Type.GAUGE, stream);
-
+        parseMetricsToPrometheusMetrics(pulsar.getBrokerService().getPulsarStats().getBrokerOperabilityMetrics().getMetrics(), clusterName, Collector.Type.GAUGE, stream);
         // generate loadBalance metrics
-        parseMetricsToPrometheusMetrics(pulsar.getLoadManager().get().getLoadBalancingMetrics(),
-                clusterName, Collector.Type.GAUGE, stream);
+        parseMetricsToPrometheusMetrics(pulsar.getLoadManager().get().getLoadBalancingMetrics(), clusterName, Collector.Type.GAUGE, stream);
     }
 
-    private static void parseMetricsToPrometheusMetrics(Collection<Metrics> metrics, String cluster,
-                                                        Collector.Type metricType, SimpleTextOutputStream stream) {
+    private static void parseMetricsToPrometheusMetrics(Collection<Metrics> metrics, String cluster, Collector.Type metricType, SimpleTextOutputStream stream) {
         Set<String> names = new HashSet<>();
         for (Metrics metrics1 : metrics) {
             for (Map.Entry<String, Object> entry : metrics1.getMetrics().entrySet()) {
@@ -440,7 +329,6 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
                         if (nameIndex == -1) {
                             continue;
                         }
-
                         String name = key.substring(0, nameIndex);
                         value = key.substring(nameIndex + 1);
                         if (!names.contains(name)) {
@@ -455,8 +343,6 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
                         continue;
                     }
                 } else {
-
-
                     String name = entry.getKey();
                     if (!names.contains(name)) {
                         stream.write("# TYPE ");
@@ -467,7 +353,6 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
                     writeNameReplacingBrkPrefix(stream, name);
                     stream.write("{cluster=\"").write(cluster).write('"');
                 }
-
                 //to avoid quantile label duplicated
                 boolean appendedQuantile = false;
                 for (Map.Entry<String, String> metric : metrics1.getDimensions().entrySet()) {
@@ -500,16 +385,16 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
             if (statsProvider instanceof NullStatsProvider) {
                 return;
             }
-
             try (Writer writer = new OutputStreamWriter(new BufferedOutputStream(new OutputStream() {
+
                 @Override
                 public void write(int b) throws IOException {
-                    stream.writeByte(b);
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
-                public void write(byte b[], int off, int len) throws IOException {
-                    stream.write(b, off, len);
+                public void write(byte[] b, int off, int len) throws IOException {
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             }), StandardCharsets.UTF_8)) {
                 statsProvider.writeAllMetrics(writer);
@@ -520,46 +405,7 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
     }
 
     public MetricsBuffer renderToBuffer(Executor executor, List<PrometheusRawMetricsProvider> metricsProviders) {
-        boolean cacheMetricsResponse = pulsar.getConfiguration().isMetricsBufferResponse();
-        while (!closed && !Thread.currentThread().isInterrupted()) {
-            long currentTimeSlot = cacheMetricsResponse ? calculateCurrentTimeSlot() : 0;
-            MetricsBuffer currentMetricsBuffer = metricsBuffer;
-            if (currentMetricsBuffer == null || currentMetricsBuffer.getBufferFuture().isCompletedExceptionally()
-                    || (currentMetricsBuffer.getBufferFuture().isDone()
-                    && (currentMetricsBuffer.getCreateTimeslot() != 0
-                    && currentTimeSlot > currentMetricsBuffer.getCreateTimeslot()))) {
-                MetricsBuffer newMetricsBuffer = new MetricsBuffer(currentTimeSlot);
-                if (metricsBufferFieldUpdater.compareAndSet(this, currentMetricsBuffer, newMetricsBuffer)) {
-                    if (currentMetricsBuffer != null) {
-                        currentMetricsBuffer.release();
-                    }
-                    CompletableFuture<ResponseBuffer> bufferFuture = newMetricsBuffer.getBufferFuture();
-                    executor.execute(() -> {
-                        try {
-                            bufferFuture.complete(new ResponseBuffer(generateMetrics(metricsProviders)));
-                        } catch (Exception e) {
-                            bufferFuture.completeExceptionally(e);
-                        } finally {
-                            if (currentTimeSlot == 0) {
-                                // if the buffer is not cached, release it after the future is completed
-                                metricsBufferFieldUpdater.compareAndSet(this, newMetricsBuffer, null);
-                                newMetricsBuffer.release();
-                            }
-                        }
-                    });
-                    // no need to retain before returning since the new buffer starts with refCnt 2
-                    return newMetricsBuffer;
-                } else {
-                    currentMetricsBuffer = metricsBuffer;
-                }
-            }
-            // retain the buffer before returning
-            // if the buffer is already released, retaining won't succeed, retry in that case
-            if (currentMetricsBuffer != null && currentMetricsBuffer.retain()) {
-                return currentMetricsBuffer;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -568,18 +414,13 @@ public class PrometheusMetricsGenerator implements AutoCloseable {
      * time.
      */
     private long calculateCurrentTimeSlot() {
-        long cacheTimeoutMillis =
-                TimeUnit.SECONDS.toMillis(Math.max(1, pulsar.getConfiguration().getManagedLedgerStatsPeriodSeconds()));
+        long cacheTimeoutMillis = TimeUnit.SECONDS.toMillis(Math.max(1, pulsar.getConfiguration().getManagedLedgerStatsPeriodSeconds()));
         long now = clock.millis();
         return now / cacheTimeoutMillis;
     }
 
     @Override
     public void close() {
-        closed = true;
-        MetricsBuffer buffer = metricsBufferFieldUpdater.getAndSet(this, null);
-        if (buffer != null) {
-            buffer.release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

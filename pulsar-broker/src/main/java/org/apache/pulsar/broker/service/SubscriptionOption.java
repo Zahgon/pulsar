@@ -34,29 +34,42 @@ import org.apache.pulsar.common.schema.SchemaType;
 @Getter
 @Builder
 public class SubscriptionOption {
+
     private final TransportCnx cnx;
+
     private String subscriptionName;
+
     private long consumerId;
+
     private CommandSubscribe.SubType subType;
+
     private int priorityLevel;
+
     private String consumerName;
+
     private boolean isDurable;
+
     private MessageId startMessageId;
+
     private Map<String, String> metadata;
+
     private boolean readCompacted;
+
     private CommandSubscribe.InitialPosition initialPosition;
+
     private long startMessageRollbackDurationSec;
+
     private Boolean replicatedSubscriptionStateArg;
+
     private KeySharedMeta keySharedMeta;
+
     private Optional<Map<String, String>> subscriptionProperties;
+
     private long consumerEpoch;
+
     private SchemaType schemaType;
 
     public static Optional<Map<String, String>> getPropertiesMap(List<KeyValue> list) {
-        if (list == null) {
-            return Optional.of(Collections.emptyMap());
-        }
-        return Optional.of(list.stream().collect(Collectors.toMap(
-                KeyValue::getKey, KeyValue::getValue, (key1, key2) -> key1)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

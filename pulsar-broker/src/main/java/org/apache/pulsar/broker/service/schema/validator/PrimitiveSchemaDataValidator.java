@@ -27,19 +27,16 @@ import org.apache.pulsar.common.protocol.schema.SchemaData;
 class PrimitiveSchemaDataValidator implements SchemaDataValidator {
 
     public static PrimitiveSchemaDataValidator of() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final PrimitiveSchemaDataValidator INSTANCE = new PrimitiveSchemaDataValidator();
 
-    private PrimitiveSchemaDataValidator() {}
+    private PrimitiveSchemaDataValidator() {
+    }
 
     @Override
     public void validate(SchemaData schemaData) throws InvalidSchemaDataException {
-        byte[] data = schemaData.getData();
-        if (null != data && data.length > 0) {
-            throw new InvalidSchemaDataException("Invalid schema definition data for primitive schemas :"
-                + "length of schema data should be zero, but " + data.length + " bytes is found");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

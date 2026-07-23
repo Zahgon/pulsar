@@ -44,16 +44,25 @@ import org.apache.pulsar.common.util.Backoff;
 public class PulsarServiceNameResolver implements ServiceNameResolver {
 
     private volatile ServiceURI serviceUri;
+
     private volatile String serviceUrl;
-    private static final AtomicIntegerFieldUpdater<PulsarServiceNameResolver> CURRENT_INDEX_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(PulsarServiceNameResolver.class, "currentIndex");
+
+    private static final AtomicIntegerFieldUpdater<PulsarServiceNameResolver> CURRENT_INDEX_UPDATER = AtomicIntegerFieldUpdater.newUpdater(PulsarServiceNameResolver.class, "currentIndex");
+
     private volatile int currentIndex;
+
     private volatile List<InetSocketAddress> allAddressList;
+
     private volatile Set<InetSocketAddress> allAddressSet;
+
     private volatile List<InetSocketAddress> availableAddressList;
+
     private final Map<InetSocketAddress, EndpointStatus> hostAvailabilityMap = new ConcurrentHashMap<>();
+
     private final long serviceUrlQuarantineInitDurationMs;
+
     private final long serviceUrlQuarantineMaxDurationMs;
+
     private final boolean enableServiceUrlQuarantine;
 
     public PulsarServiceNameResolver() {
@@ -63,152 +72,46 @@ public class PulsarServiceNameResolver implements ServiceNameResolver {
     public PulsarServiceNameResolver(long serviceUrlQuarantineInitDurationMs, long serviceUrlQuarantineMaxDurationMs) {
         this.serviceUrlQuarantineInitDurationMs = serviceUrlQuarantineInitDurationMs;
         this.serviceUrlQuarantineMaxDurationMs = serviceUrlQuarantineMaxDurationMs;
-        this.enableServiceUrlQuarantine =
-                serviceUrlQuarantineInitDurationMs > 0 && serviceUrlQuarantineMaxDurationMs > 0;
+        this.enableServiceUrlQuarantine = serviceUrlQuarantineInitDurationMs > 0 && serviceUrlQuarantineMaxDurationMs > 0;
     }
 
     @Override
     public InetSocketAddress resolveHost() {
-        final List<InetSocketAddress> list;
-        List<InetSocketAddress> availableAddresses = availableAddressList;
-        if (availableAddresses != null && !availableAddresses.isEmpty()) {
-            list = availableAddresses;
-        } else {
-            // if no available address, use the original address list
-            list = allAddressList;
-            if (availableAddressList != null) {
-                log.warn("No available hosts found for service url: {}", serviceUrl);
-            }
-        }
-        checkState(
-            list != null, "No service url is provided yet");
-        checkState(
-            !list.isEmpty(), "No hosts found for service url : " + serviceUrl);
-        if (list.size() == 1) {
-            return list.get(0);
-        } else {
-            int originalIndex = CURRENT_INDEX_UPDATER.getAndUpdate(this, last -> (last + 1) % list.size());
-            return list.get((originalIndex + 1) % list.size());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public URI resolveHostUri() {
-        InetSocketAddress host = resolveHost();
-        String hostUrl = serviceUri.getServiceScheme() + "://" + host.getHostString() + ":" + host.getPort();
-        return URI.create(hostUrl);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getServiceUrl() {
-        return serviceUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ServiceURI getServiceUri() {
-        return serviceUri;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void updateServiceUrl(String serviceUrl) throws InvalidServiceURL {
-        ServiceURI uri;
-        try {
-            uri = ServiceURI.create(serviceUrl);
-        } catch (IllegalArgumentException iae) {
-            log.error("Invalid service-url {} provided {}", serviceUrl, iae.getMessage(), iae);
-            throw new InvalidServiceURL(iae);
-        }
-
-        String[] hosts = uri.getServiceHosts();
-        List<InetSocketAddress> addresses = new ArrayList<>(hosts.length);
-        for (String host : hosts) {
-            String hostUrl = uri.getServiceScheme() + "://" + host;
-            try {
-                URI hostUri = new URI(hostUrl);
-                addresses.add(InetSocketAddress.createUnresolved(hostUri.getHost(), hostUri.getPort()));
-            } catch (URISyntaxException e) {
-                log.error("Invalid host provided {}", hostUrl, e);
-                throw new InvalidServiceURL(e);
-            }
-        }
-        this.allAddressList = addresses;
-        this.allAddressSet = Set.copyOf(addresses);
-        this.serviceUrl = serviceUrl;
-        this.serviceUri = uri;
-        this.currentIndex = randomIndex(addresses.size());
-        if (enableServiceUrlQuarantine) {
-            hostAvailabilityMap.keySet().retainAll(allAddressSet);
-            allAddressSet.forEach(
-                    address -> hostAvailabilityMap.putIfAbsent(address, createEndpointStatus(true, address)));
-            // inherited availability status
-            availableAddressList = hostAvailabilityMap.entrySet()
-                    .stream()
-                    .filter(entry -> entry.getValue().isAvailable() && allAddressSet.contains(entry.getKey()))
-                    .map(Map.Entry::getKey)
-                    .collect(Collectors.toList());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int randomIndex(int numAddresses) {
-        return numAddresses == 1
-                ?
-                0 : io.netty.util.internal.PlatformDependent.threadLocalRandom().nextInt(numAddresses);
+        return numAddresses == 1 ? 0 : io.netty.util.internal.PlatformDependent.threadLocalRandom().nextInt(numAddresses);
     }
 
-    /**
-     * The method is executed under a synchronized lock and cannot execute code that may block, such as network io.
-     * @param address the host address to mark availability for
-     * @param isAvailable true if the host is available, false otherwise
-     */
     @Override
     public synchronized void markHostAvailability(InetSocketAddress address, boolean isAvailable) {
-        if (!enableServiceUrlQuarantine) {
-            return;
-        }
-
-        if (!allAddressSet.contains(address)) {
-            // If the address is not part of the original service URL, we ignore it.
-            log.debug("Address {} is not part of the original service URL, ignoring availability update", address);
-            return;
-        }
-
-        AtomicBoolean availableHostsChanged = new AtomicBoolean(false);
-        hostAvailabilityMap.compute(address, (key, oldStatus) -> {
-            if (oldStatus == null) {
-                EndpointStatus endpointStatus = createEndpointStatus(isAvailable, key);
-                availableHostsChanged.set(true);
-                return endpointStatus;
-            }
-            if (oldStatus.isAvailable() != isAvailable) {
-                availableHostsChanged.set(true);
-            }
-            computeEndpointStatus(isAvailable, oldStatus);
-            return oldStatus;
-        });
-
-        hostAvailabilityMap.forEach((__, endpointStatus) -> {
-            if (!endpointStatus.isAvailable()) {
-                computeEndpointStatus(false, endpointStatus);
-                if (!availableHostsChanged.get() && endpointStatus.isAvailable()) {
-                    availableHostsChanged.set(true);
-                }
-            }
-        });
-
-        if (availableHostsChanged.get()) {
-            availableAddressList = hostAvailabilityMap.entrySet()
-                    .stream()
-                    .filter(entry -> entry.getValue().isAvailable() && allAddressSet.contains(entry.getKey()))
-                    .map(Map.Entry::getKey)
-                    .collect(Collectors.toList());
-            log.info("service name resolver available hosts changed, current available hosts: {}",
-                    availableAddressList);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     List<InetSocketAddress> getAvailableAddressList() {
-        return availableAddressList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -218,13 +121,8 @@ public class PulsarServiceNameResolver implements ServiceNameResolver {
      * @return a new {@link EndpointStatus} instance
      */
     private EndpointStatus createEndpointStatus(boolean isAvailable, InetSocketAddress inetSocketAddress) {
-        Backoff backoff = Backoff.builder()
-                .initialDelay(Duration.ofMillis(serviceUrlQuarantineInitDurationMs))
-                .maxBackoff(Duration.ofMillis(serviceUrlQuarantineMaxDurationMs))
-                .build();
-        EndpointStatus endpointStatus =
-                new EndpointStatus(inetSocketAddress, backoff, System.currentTimeMillis(), 0,
-                        isAvailable);
+        Backoff backoff = Backoff.builder().initialDelay(Duration.ofMillis(serviceUrlQuarantineInitDurationMs)).maxBackoff(Duration.ofMillis(serviceUrlQuarantineMaxDurationMs)).build();
+        EndpointStatus endpointStatus = new EndpointStatus(inetSocketAddress, backoff, System.currentTimeMillis(), 0, isAvailable);
         if (!isAvailable) {
             computeEndpointStatus(false, endpointStatus);
         }
@@ -255,8 +153,7 @@ public class PulsarServiceNameResolver implements ServiceNameResolver {
                 long elapsedTimeMsSinceLast = System.currentTimeMillis() - status.getLastUpdateTimeStampMs();
                 boolean needTryRecover = elapsedTimeMsSinceLast >= status.getNextDelayMsToRecover();
                 if (needTryRecover) {
-                    log.info("service name resolver try to recover host {} after {}", status.getSocketAddress(),
-                            Duration.ofMillis(elapsedTimeMsSinceLast));
+                    log.info("service name resolver try to recover host {} after {}", status.getSocketAddress(), Duration.ofMillis(elapsedTimeMsSinceLast));
                     status.setAvailable(true);
                     status.setLastUpdateTimeStampMs(System.currentTimeMillis());
                     status.setNextDelayMsToRecover(status.getQuarantineBackoff().next().toMillis());

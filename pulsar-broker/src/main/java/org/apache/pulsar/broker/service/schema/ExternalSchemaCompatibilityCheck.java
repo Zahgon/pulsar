@@ -27,24 +27,16 @@ public class ExternalSchemaCompatibilityCheck implements SchemaCompatibilityChec
 
     @Override
     public SchemaType getSchemaType() {
-        return SchemaType.EXTERNAL;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException {
-        if ((SchemaType.EXTERNAL.equals(from.getType()) || SchemaType.EXTERNAL.equals(to.getType()))
-                && !from.getType().equals(to.getType())) {
-            throw new IncompatibleSchemaException("External schema is not compatible with the other schema types.");
-        }
+    public void checkCompatible(SchemaData from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy)
-            throws IncompatibleSchemaException {
-        for (SchemaData fromSchema : from) {
-            checkCompatible(fromSchema, to, strategy);
-        }
+    public void checkCompatible(Iterable<SchemaData> from, SchemaData to, SchemaCompatibilityStrategy strategy) throws IncompatibleSchemaException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

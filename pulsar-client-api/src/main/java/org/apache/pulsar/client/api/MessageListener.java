@@ -28,6 +28,7 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceAudience.Public
 @InterfaceStability.Stable
 public interface MessageListener<T> extends Serializable {
+
     /**
      * This method is called whenever a new message is received.
      *
@@ -46,13 +47,7 @@ public interface MessageListener<T> extends Serializable {
      */
     void received(Consumer<T> consumer, Message<T> msg);
 
-    /**
-     * Get the notification when a topic is terminated.
-     *
-     * @param consumer
-     *            the Consumer object associated with the terminated topic
-     */
     default void reachedEndOfTopic(Consumer<T> consumer) {
-        // By default ignore the notification
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

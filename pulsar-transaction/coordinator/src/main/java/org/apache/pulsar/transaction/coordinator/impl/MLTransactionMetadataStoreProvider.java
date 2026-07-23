@@ -34,59 +34,25 @@ import org.apache.pulsar.transaction.coordinator.TransactionTimeoutTracker;
  */
 public class MLTransactionMetadataStoreProvider implements TransactionMetadataStoreProvider {
 
+    private static volatile TxnLogBufferedWriterMetricsStats bufferedWriterMetrics = DisabledTxnLogBufferedWriterMetricsStats.DISABLED_BUFFERED_WRITER_METRICS;
 
-    private static volatile TxnLogBufferedWriterMetricsStats bufferedWriterMetrics =
-            DisabledTxnLogBufferedWriterMetricsStats.DISABLED_BUFFERED_WRITER_METRICS;
-
-    public static void initBufferedWriterMetrics(String brokerAdvertisedAddress){
-        if (bufferedWriterMetrics != DisabledTxnLogBufferedWriterMetricsStats.DISABLED_BUFFERED_WRITER_METRICS) {
-            return;
-        }
-        synchronized (MLTransactionMetadataStoreProvider.class){
-            if (bufferedWriterMetrics != DisabledTxnLogBufferedWriterMetricsStats.DISABLED_BUFFERED_WRITER_METRICS) {
-                return;
-            }
-            bufferedWriterMetrics = new MLTransactionMetadataStoreBufferedWriterMetrics(brokerAdvertisedAddress);
-        }
+    public static void initBufferedWriterMetrics(String brokerAdvertisedAddress) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void closeBufferedWriterMetrics() {
-        synchronized (MLTransactionMetadataStoreProvider.class){
-            if (bufferedWriterMetrics == DisabledTxnLogBufferedWriterMetricsStats.DISABLED_BUFFERED_WRITER_METRICS) {
-                return;
-            }
-            bufferedWriterMetrics.close();
-            bufferedWriterMetrics = DisabledTxnLogBufferedWriterMetricsStats.DISABLED_BUFFERED_WRITER_METRICS;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TransactionMetadataStore> openStore(TransactionCoordinatorID transactionCoordinatorId,
-                                                                 ManagedLedgerFactory managedLedgerFactory,
-                                                                 ManagedLedgerConfig managedLedgerConfig,
-                                                                 TransactionTimeoutTracker timeoutTracker,
-                                                                 TransactionRecoverTracker recoverTracker,
-                                                                 long maxActiveTransactionsPerCoordinator,
-                                                                 TxnLogBufferedWriterConfig txnLogBufferedWriterConfig,
-                                                                 Timer timer) {
-        MLTransactionSequenceIdGenerator mlTransactionSequenceIdGenerator = new MLTransactionSequenceIdGenerator();
-        managedLedgerConfig.setManagedLedgerInterceptor(mlTransactionSequenceIdGenerator);
-        MLTransactionLogImpl txnLog = new MLTransactionLogImpl(transactionCoordinatorId,
-                managedLedgerFactory, managedLedgerConfig, txnLogBufferedWriterConfig, timer, bufferedWriterMetrics);
-
-        // MLTransactionLogInterceptor will init sequenceId and update the sequenceId to managedLedger properties.
-        return txnLog.initialize().thenCompose(__ ->
-                new MLTransactionMetadataStore(transactionCoordinatorId, txnLog, timeoutTracker,
-                        mlTransactionSequenceIdGenerator, maxActiveTransactionsPerCoordinator).init(recoverTracker));
+    public CompletableFuture<TransactionMetadataStore> openStore(TransactionCoordinatorID transactionCoordinatorId, ManagedLedgerFactory managedLedgerFactory, ManagedLedgerConfig managedLedgerConfig, TransactionTimeoutTracker timeoutTracker, TransactionRecoverTracker recoverTracker, long maxActiveTransactionsPerCoordinator, TxnLogBufferedWriterConfig txnLogBufferedWriterConfig, Timer timer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class MLTransactionMetadataStoreBufferedWriterMetrics extends TxnLogBufferedWriterMetricsStats {
 
         private MLTransactionMetadataStoreBufferedWriterMetrics(String brokerAdvertisedAddress) {
-            super("pulsar_txn_tc",
-                    new String[]{"broker"},
-                    new String[]{brokerAdvertisedAddress},
-                    CollectorRegistry.defaultRegistry);
+            super("pulsar_txn_tc", new String[] { "broker" }, new String[] { brokerAdvertisedAddress }, CollectorRegistry.defaultRegistry);
         }
     }
 }

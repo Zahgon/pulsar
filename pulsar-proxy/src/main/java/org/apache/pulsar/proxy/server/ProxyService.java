@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.proxy.server;
 
 import static java.util.Objects.requireNonNull;
@@ -85,29 +84,44 @@ import org.slf4j.LoggerFactory;
 public class ProxyService implements Closeable {
 
     private final ProxyConfiguration proxyConfig;
+
     private final Authentication proxyClientAuthentication;
+
     @Getter
     private final DnsAddressResolverGroup dnsAddressResolverGroup;
+
     @Getter
     private final BrokerProxyValidator brokerProxyValidator;
+
     private String serviceUrl;
+
     private String serviceUrlTls;
+
     private final AuthenticationService authenticationService;
+
     private AuthorizationService authorizationService;
+
     private MetadataStoreExtended localMetadataStore;
+
     private MetadataStoreExtended configMetadataStore;
+
     private PulsarResources pulsarResources;
+
     @Getter
     private ProxyExtensions proxyExtensions = null;
 
     private final EventLoopGroup acceptorGroup;
+
     private final EventLoopGroup workerGroup;
+
     private final List<EventLoopGroup> extensionsWorkerGroups = new ArrayList<>();
 
     private Channel listenChannel;
+
     private Channel listenChannelTls;
 
     private final DefaultThreadFactory acceptorThreadFactory = new DefaultThreadFactory("pulsar-proxy-acceptor");
+
     private final DefaultThreadFactory workersThreadFactory = new DefaultThreadFactory("pulsar-proxy-io");
 
     private BrokerDiscoveryProvider discoveryProvider;
@@ -121,35 +135,32 @@ public class ProxyService implements Closeable {
     protected boolean proxyZeroCopyModeEnabled;
 
     private final ScheduledExecutorService statsExecutor;
+
     private ScheduledExecutorService sslContextRefresher;
 
-    static final Gauge ACTIVE_CONNECTIONS = Gauge
-            .build("pulsar_proxy_active_connections", "Number of connections currently active in the proxy").create()
-            .register();
+    static final Gauge ACTIVE_CONNECTIONS = Gauge.build("pulsar_proxy_active_connections", "Number of connections currently active in the proxy").create().register();
 
-    static final Counter NEW_CONNECTIONS = Counter
-            .build("pulsar_proxy_new_connections", "Counter of connections being opened in the proxy").create()
-            .register();
+    static final Counter NEW_CONNECTIONS = Counter.build("pulsar_proxy_new_connections", "Counter of connections being opened in the proxy").create().register();
 
-    static final Counter REJECTED_CONNECTIONS = Counter
-            .build("pulsar_proxy_rejected_connections", "Counter for connections rejected due to throttling").create()
-            .register();
+    static final Counter REJECTED_CONNECTIONS = Counter.build("pulsar_proxy_rejected_connections", "Counter for connections rejected due to throttling").create().register();
 
-    static final Counter OPS_COUNTER = Counter
-            .build("pulsar_proxy_binary_ops", "Counter of proxy operations").create().register();
+    static final Counter OPS_COUNTER = Counter.build("pulsar_proxy_binary_ops", "Counter of proxy operations").create().register();
 
-    static final Counter BYTES_COUNTER = Counter
-            .build("pulsar_proxy_binary_bytes", "Counter of proxy bytes").create().register();
+    static final Counter BYTES_COUNTER = Counter.build("pulsar_proxy_binary_bytes", "Counter of proxy bytes").create().register();
 
     @Getter
     private final Set<ProxyConnection> clientCnxs;
+
     @Getter
     private final Map<String, TopicStats> topicStats;
+
     @Getter
     private AdditionalServlets proxyAdditionalServlets;
 
     private PrometheusMetricsServlet metricsServlet;
+
     private List<PrometheusRawMetricsProvider> pendingMetricsProviders;
+
     @Getter
     private final PulsarProxyOpenTelemetry openTelemetry;
 
@@ -164,50 +175,31 @@ public class ProxyService implements Closeable {
 
     private boolean gracefulShutdown = true;
 
-    public ProxyService(ProxyConfiguration proxyConfig,
-                        AuthenticationService authenticationService,
-                        Authentication proxyClientAuthentication) throws Exception {
+    public ProxyService(ProxyConfiguration proxyConfig, AuthenticationService authenticationService, Authentication proxyClientAuthentication) throws Exception {
         requireNonNull(proxyConfig);
         this.proxyConfig = proxyConfig;
         this.clientCnxs = Sets.newConcurrentHashSet();
         this.topicStats = new ConcurrentHashMap<>();
-
-        this.lookupRequestSemaphore = new AtomicReference<>(
-                new Semaphore(proxyConfig.getMaxConcurrentLookupRequests(), false));
-
+        this.lookupRequestSemaphore = new AtomicReference<>(new Semaphore(proxyConfig.getMaxConcurrentLookupRequests(), false));
         if (proxyConfig.getProxyLogLevel().isPresent()) {
             proxyLogLevel = proxyConfig.getProxyLogLevel().get();
         } else {
             proxyLogLevel = 0;
         }
-        this.acceptorGroup = EventLoopUtil.newEventLoopGroup(proxyConfig.getNumAcceptorThreads(),
-                false, acceptorThreadFactory);
-        this.workerGroup = EventLoopUtil.newEventLoopGroup(proxyConfig.getNumIOThreads(),
-                false, workersThreadFactory);
+        this.acceptorGroup = EventLoopUtil.newEventLoopGroup(proxyConfig.getNumAcceptorThreads(), false, acceptorThreadFactory);
+        this.workerGroup = EventLoopUtil.newEventLoopGroup(proxyConfig.getNumIOThreads(), false, workersThreadFactory);
         this.authenticationService = authenticationService;
-
-        DnsNameResolverBuilder dnsNameResolverBuilder = new DnsNameResolverBuilder()
-                .channelType(EventLoopUtil.getDatagramChannelClass(workerGroup))
-                .socketChannelType(EventLoopUtil.getClientSocketChannelClass(workerGroup), true);
+        DnsNameResolverBuilder dnsNameResolverBuilder = new DnsNameResolverBuilder().channelType(EventLoopUtil.getDatagramChannelClass(workerGroup)).socketChannelType(EventLoopUtil.getClientSocketChannelClass(workerGroup), true);
         DnsResolverUtil.applyJdkDnsCacheSettings(dnsNameResolverBuilder);
-
         dnsAddressResolverGroup = new DnsAddressResolverGroup(dnsNameResolverBuilder);
-
-        brokerProxyValidator = new BrokerProxyValidator(dnsAddressResolverGroup.getResolver(workerGroup.next()),
-                proxyConfig.getBrokerProxyAllowedHostNames(),
-                proxyConfig.getBrokerProxyAllowedIPAddresses(),
-                proxyConfig.getBrokerProxyAllowedTargetPorts());
-
+        brokerProxyValidator = new BrokerProxyValidator(dnsAddressResolverGroup.getResolver(workerGroup.next()), proxyConfig.getBrokerProxyAllowedHostNames(), proxyConfig.getBrokerProxyAllowedIPAddresses(), proxyConfig.getBrokerProxyAllowedTargetPorts());
         // Initialize the message protocol handlers
         proxyExtensions = ProxyExtensions.load(proxyConfig);
         proxyExtensions.initialize(proxyConfig);
-
-        statsExecutor = Executors
-                .newSingleThreadScheduledExecutor(new DefaultThreadFactory("proxy-stats-executor"));
+        statsExecutor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("proxy-stats-executor"));
         statsExecutor.schedule(() -> {
             this.clientCnxs.forEach(cnx -> {
-                if (cnx.getDirectProxyHandler() != null
-                        && cnx.getDirectProxyHandler().getInboundChannelRequestsRate() != null) {
+                if (cnx.getDirectProxyHandler() != null && cnx.getDirectProxyHandler().getInboundChannelRequestsRate() != null) {
                     cnx.getDirectProxyHandler().getInboundChannelRequestsRate().calculateRate();
                 }
             });
@@ -217,109 +209,18 @@ public class ProxyService implements Closeable {
         }, 60, TimeUnit.SECONDS);
         this.proxyAdditionalServlets = AdditionalServlets.load(proxyConfig);
         this.proxyClientAuthentication = proxyClientAuthentication;
-        this.connectionController = new ConnectionController.DefaultConnectionController(
-                proxyConfig.getMaxConcurrentInboundConnections(),
-                proxyConfig.getMaxConcurrentInboundConnectionsPerIp());
-
+        this.connectionController = new ConnectionController.DefaultConnectionController(proxyConfig.getMaxConcurrentInboundConnections(), proxyConfig.getMaxConcurrentInboundConnectionsPerIp());
         this.openTelemetry = new PulsarProxyOpenTelemetry(proxyConfig);
-
         // Initialize topic list memory limiter
-        this.maxTopicListInFlightLimiter = new TopicListMemoryLimiter(
-                CollectorRegistry.defaultRegistry, "pulsar_proxy_", openTelemetry.getMeter(),
-                proxyConfig.getMaxTopicListInFlightHeapMemSizeMB() * 1024L * 1024L,
-                proxyConfig.getMaxTopicListInFlightHeapMemSizePermitsAcquireQueueSize(),
-                proxyConfig.getMaxTopicListInFlightHeapMemSizePermitsAcquireTimeoutMillis(),
-                proxyConfig.getMaxTopicListInFlightDirectMemSizeMB() * 1024L * 1024L,
-                proxyConfig.getMaxTopicListInFlightDirectMemSizePermitsAcquireQueueSize(),
-                proxyConfig.getMaxTopicListInFlightDirectMemSizePermitsAcquireTimeoutMillis());
+        this.maxTopicListInFlightLimiter = new TopicListMemoryLimiter(CollectorRegistry.defaultRegistry, "pulsar_proxy_", openTelemetry.getMeter(), proxyConfig.getMaxTopicListInFlightHeapMemSizeMB() * 1024L * 1024L, proxyConfig.getMaxTopicListInFlightHeapMemSizePermitsAcquireQueueSize(), proxyConfig.getMaxTopicListInFlightHeapMemSizePermitsAcquireTimeoutMillis(), proxyConfig.getMaxTopicListInFlightDirectMemSizeMB() * 1024L * 1024L, proxyConfig.getMaxTopicListInFlightDirectMemSizePermitsAcquireQueueSize(), proxyConfig.getMaxTopicListInFlightDirectMemSizePermitsAcquireTimeoutMillis());
     }
 
     public void start() throws Exception {
-        if (proxyConfig.isAuthorizationEnabled() && !proxyConfig.isAuthenticationEnabled()) {
-            throw new IllegalStateException("Invalid proxy configuration. Authentication must be enabled with "
-                    + "authenticationEnabled=true when authorization is enabled with authorizationEnabled=true.");
-        }
-
-        if (!isBlank(proxyConfig.getMetadataStoreUrl()) && !isBlank(proxyConfig.getConfigurationMetadataStoreUrl())) {
-            localMetadataStore = createLocalMetadataStore();
-            configMetadataStore = createConfigurationMetadataStore();
-            pulsarResources = new PulsarResources(localMetadataStore, configMetadataStore);
-            discoveryProvider = new BrokerDiscoveryProvider(this.proxyConfig, pulsarResources);
-            authorizationService = new AuthorizationService(PulsarConfigurationLoader.convertFrom(proxyConfig),
-                    pulsarResources);
-        }
-
-        ServerBootstrap bootstrap = new ServerBootstrap();
-        bootstrap.option(ChannelOption.SO_REUSEADDR, true);
-        bootstrap.childOption(ChannelOption.ALLOCATOR, PulsarByteBufAllocator.DEFAULT);
-        bootstrap.group(acceptorGroup, workerGroup);
-        bootstrap.childOption(ChannelOption.TCP_NODELAY, true);
-        bootstrap.childOption(ChannelOption.RCVBUF_ALLOCATOR,
-                new AdaptiveRecvByteBufAllocator(1024, 16 * 1024, 1 * 1024 * 1024));
-
-        Class<? extends ServerSocketChannel> serverSocketChannelClass =
-                EventLoopUtil.getServerSocketChannelClass(workerGroup);
-        bootstrap.channel(serverSocketChannelClass);
-        EventLoopUtil.enableTriggeredMode(bootstrap);
-
-        if (proxyConfig.isProxyZeroCopyModeEnabled()
-                && EpollServerSocketChannel.class.isAssignableFrom(serverSocketChannelClass)) {
-            proxyZeroCopyModeEnabled = true;
-        }
-
-        bootstrap.childHandler(new ServiceChannelInitializer(this, proxyConfig, false, null));
-        // Bind and start to accept incoming connections.
-        if (proxyConfig.getServicePort().isPresent()) {
-            try {
-                listenChannel = bootstrap.bind(proxyConfig.getBindAddress(),
-                        proxyConfig.getServicePort().get()).sync().channel();
-                LOG.info("Started Pulsar Proxy at {}", listenChannel.localAddress());
-            } catch (Exception e) {
-                throw new IOException("Failed to bind Pulsar Proxy on port " + proxyConfig.getServicePort().get(), e);
-            }
-        }
-
-        if (proxyConfig.getServicePortTls().isPresent()) {
-            this.sslContextRefresher = Executors
-                    .newSingleThreadScheduledExecutor(
-                            new DefaultThreadFactory("proxy-ssl-context-refresher"));
-            ServerBootstrap tlsBootstrap = bootstrap.clone();
-            tlsBootstrap.childHandler(new ServiceChannelInitializer(this, proxyConfig, true,
-                    sslContextRefresher));
-            listenChannelTls = tlsBootstrap.bind(proxyConfig.getBindAddress(),
-                    proxyConfig.getServicePortTls().get()).sync().channel();
-            LOG.info("Started Pulsar TLS Proxy on {}", listenChannelTls.localAddress());
-        }
-
-        final String hostname =
-                ServiceConfigurationUtils.getDefaultOrConfiguredAddress(proxyConfig.getAdvertisedAddress());
-
-        if (proxyConfig.getServicePort().isPresent()) {
-            this.serviceUrl = String.format("pulsar://%s:%d/", hostname, getListenPort().get());
-        } else {
-            this.serviceUrl = null;
-        }
-
-        if (proxyConfig.getServicePortTls().isPresent()) {
-            this.serviceUrlTls = String.format("pulsar+ssl://%s:%d/", hostname, getListenPortTls().get());
-        } else {
-            this.serviceUrlTls = null;
-        }
-
-        createMetricsServlet();
-
-        // Initialize the message protocol handlers.
-        // start the protocol handlers only after the broker is ready,
-        // so that the protocol handlers can access broker service properly.
-        this.proxyExtensions.start(this);
-        Map<String, Map<InetSocketAddress, ChannelInitializer<SocketChannel>>> protocolHandlerChannelInitializers =
-                this.proxyExtensions.newChannelInitializers();
-        startProxyExtensions(protocolHandlerChannelInitializers, bootstrap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized void createMetricsServlet() {
-        this.metricsServlet =
-                new PrometheusMetricsServlet(proxyConfig.getMetricsServletTimeoutMs(), proxyConfig.getClusterName());
+        this.metricsServlet = new PrometheusMetricsServlet(proxyConfig.getMetricsServletTimeoutMs(), proxyConfig.getClusterName());
         if (pendingMetricsProviders != null) {
             pendingMetricsProviders.forEach(provider -> metricsServlet.addRawMetricsProvider(provider));
             this.pendingMetricsProviders = null;
@@ -327,25 +228,11 @@ public class ProxyService implements Closeable {
     }
 
     // This call is used for starting additional protocol handlers
-    public void startProxyExtensions(Map<String, Map<InetSocketAddress,
-            ChannelInitializer<SocketChannel>>> protocolHandlers, ServerBootstrap serverBootstrap) {
-
-        protocolHandlers.forEach((extensionName, initializers) -> {
-            initializers.forEach((address, initializer) -> {
-                try {
-                    startProxyExtension(extensionName, address, initializer, serverBootstrap);
-                } catch (IOException e) {
-                    LOG.error("{}", e.getMessage(), e.getCause());
-                    throw new RuntimeException(e.getMessage(), e.getCause());
-                }
-            });
-        });
+    public void startProxyExtensions(Map<String, Map<InetSocketAddress, ChannelInitializer<SocketChannel>>> protocolHandlers, ServerBootstrap serverBootstrap) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void startProxyExtension(String extensionName,
-                                     SocketAddress address,
-                                     ChannelInitializer<SocketChannel> initializer,
-                                     ServerBootstrap serverBootstrap) throws IOException {
+    private void startProxyExtension(String extensionName, SocketAddress address, ChannelInitializer<SocketChannel> initializer, ServerBootstrap serverBootstrap) throws IOException {
         ServerBootstrap bootstrap;
         boolean useSeparateThreadPool = proxyConfig.isUseSeparateThreadPoolForProxyExtensions();
         if (useSeparateThreadPool) {
@@ -353,13 +240,10 @@ public class ProxyService implements Closeable {
             bootstrap.option(ChannelOption.SO_REUSEADDR, true);
             bootstrap.childOption(ChannelOption.ALLOCATOR, PulsarByteBufAllocator.DEFAULT);
             bootstrap.childOption(ChannelOption.TCP_NODELAY, true);
-            bootstrap.childOption(ChannelOption.RCVBUF_ALLOCATOR,
-                    new AdaptiveRecvByteBufAllocator(1024, 16 * 1024, 1 * 1024 * 1024));
-
+            bootstrap.childOption(ChannelOption.RCVBUF_ALLOCATOR, new AdaptiveRecvByteBufAllocator(1024, 16 * 1024, 1 * 1024 * 1024));
             EventLoopUtil.enableTriggeredMode(bootstrap);
             DefaultThreadFactory defaultThreadFactory = new DefaultThreadFactory("pulsar-ext-" + extensionName);
-            EventLoopGroup dedicatedWorkerGroup =
-                    EventLoopUtil.newEventLoopGroup(proxyConfig.getNumIOThreads(), false, defaultThreadFactory);
+            EventLoopGroup dedicatedWorkerGroup = EventLoopUtil.newEventLoopGroup(proxyConfig.getNumIOThreads(), false, defaultThreadFactory);
             extensionsWorkerGroups.add(dedicatedWorkerGroup);
             bootstrap.channel(EventLoopUtil.getServerSocketChannelClass(dedicatedWorkerGroup));
             bootstrap.group(this.acceptorGroup, dedicatedWorkerGroup);
@@ -376,93 +260,11 @@ public class ProxyService implements Closeable {
     }
 
     public BrokerDiscoveryProvider getDiscoveryProvider() {
-        return discoveryProvider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() throws IOException {
-        if (listenChannel != null) {
-            try {
-                listenChannel.close().sync();
-            } catch (InterruptedException e) {
-                LOG.info("Shutdown of listenChannel interrupted");
-                Thread.currentThread().interrupt();
-            }
-        }
-
-        if (listenChannelTls != null) {
-            try {
-                listenChannelTls.close().sync();
-            } catch (InterruptedException e) {
-                LOG.info("Shutdown of listenChannelTls interrupted");
-                Thread.currentThread().interrupt();
-            }
-        }
-
-        // Don't accept any new connections
-        try {
-            shutdownEventLoop(acceptorGroup).sync();
-        } catch (InterruptedException e) {
-            LOG.info("Shutdown of acceptorGroup interrupted");
-            Thread.currentThread().interrupt();
-        }
-
-        closeAllConnections();
-
-        dnsAddressResolverGroup.close();
-
-        maxTopicListInFlightLimiter.close();
-
-        if (discoveryProvider != null) {
-            discoveryProvider.close();
-        }
-
-        if (this.sslContextRefresher != null) {
-            this.sslContextRefresher.shutdownNow();
-        }
-
-        if (statsExecutor != null) {
-            statsExecutor.shutdownNow();
-        }
-
-        if (proxyAdditionalServlets != null) {
-            proxyAdditionalServlets.close();
-            proxyAdditionalServlets = null;
-        }
-
-        if (openTelemetry != null) {
-            openTelemetry.close();
-        }
-        resetMetricsServlet();
-
-        if (localMetadataStore != null) {
-            try {
-                localMetadataStore.close();
-            } catch (Exception e) {
-                throw new IOException(e);
-            }
-        }
-        if (configMetadataStore != null) {
-            try {
-                configMetadataStore.close();
-            } catch (Exception e) {
-                throw new IOException(e);
-            }
-        }
-        try {
-            shutdownEventLoop(workerGroup).sync();
-        } catch (InterruptedException e) {
-            LOG.info("Shutdown of workerGroup interrupted");
-            Thread.currentThread().interrupt();
-        }
-        for (EventLoopGroup group : extensionsWorkerGroups) {
-            try {
-                shutdownEventLoop(group).sync();
-            } catch (InterruptedException e) {
-                LOG.info("Shutdown of {} interrupted", group);
-                Thread.currentThread().interrupt();
-            }
-        }
-        LOG.info("ProxyService closed.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void closeAllConnections() {
@@ -489,84 +291,65 @@ public class ProxyService implements Closeable {
     }
 
     public String getServiceUrl() {
-        return serviceUrl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getServiceUrlTls() {
-        return serviceUrlTls;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ProxyConfiguration getConfiguration() {
-        return proxyConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AuthenticationService getAuthenticationService() {
-        return authenticationService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AuthorizationService getAuthorizationService() {
-        return authorizationService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Semaphore getLookupRequestSemaphore() {
-        return lookupRequestSemaphore.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public EventLoopGroup getWorkerGroup() {
-        return workerGroup;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<Integer> getListenPort() {
-        if (listenChannel != null) {
-            return Optional.of(((InetSocketAddress) listenChannel.localAddress()).getPort());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<Integer> getListenPortTls() {
-        if (listenChannelTls != null) {
-            return Optional.of(((InetSocketAddress) listenChannelTls.localAddress()).getPort());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MetadataStoreExtended createLocalMetadataStore() throws MetadataStoreException {
-        return PulsarResources.createLocalMetadataStore(proxyConfig.getMetadataStoreUrl(),
-                proxyConfig.getMetadataStoreSessionTimeoutMillis(),
-                proxyConfig.isMetadataStoreAllowReadOnlyOperations());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MetadataStoreExtended createConfigurationMetadataStore() throws MetadataStoreException {
-        return PulsarResources.createConfigMetadataStore(proxyConfig.getConfigurationMetadataStoreUrl(),
-                proxyConfig.getMetadataStoreSessionTimeoutMillis(),
-                proxyConfig.isMetadataStoreAllowReadOnlyOperations());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Authentication getProxyClientAuthenticationPlugin() {
-        return this.proxyClientAuthentication;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized PrometheusMetricsServlet getMetricsServlet() {
-        return metricsServlet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void addPrometheusRawMetricsProvider(PrometheusRawMetricsProvider metricsProvider) {
-        if (metricsServlet == null) {
-            if (pendingMetricsProviders == null) {
-                pendingMetricsProviders = new LinkedList<>();
-            }
-            pendingMetricsProviders.add(metricsProvider);
-        } else {
-            this.metricsServlet.addRawMetricsProvider(metricsProvider);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(ProxyService.class);
 
     protected LookupProxyHandler newLookupProxyHandler(ProxyConnection proxyConnection) {
-        return new LookupProxyHandler(this, proxyConnection);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Shutdown the event loop.
@@ -582,20 +365,14 @@ public class ProxyService implements Closeable {
     }
 
     public boolean isGracefulShutdown() {
-        return gracefulShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setGracefulShutdown(boolean gracefulShutdown) {
-        this.gracefulShutdown = gracefulShutdown;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setProxyLogLevel(int proxyLogLevel) {
-        this.proxyLogLevel = proxyLogLevel;
-        // clear the topic stats when proxy log level is changed to < 2
-        // this is a way to avoid the proxy consuming too much memory when there are a lot of topics and log level
-        // has been temporarily set to 2
-        if (proxyLogLevel < 2) {
-            topicStats.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

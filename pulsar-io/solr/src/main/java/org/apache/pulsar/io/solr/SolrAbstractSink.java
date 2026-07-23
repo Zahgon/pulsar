@@ -43,88 +43,35 @@ import org.apache.solr.common.SolrInputDocument;
 public abstract class SolrAbstractSink<T> implements Sink<T> {
 
     private SolrSinkConfig solrSinkConfig;
+
     private SolrClient client;
+
     private boolean enableBasicAuth;
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        solrSinkConfig = SolrSinkConfig.load(config, sinkContext);
-        solrSinkConfig.validate();
-
-        enableBasicAuth = !Strings.isNullOrEmpty(solrSinkConfig.getUsername());
-
-        SolrMode solrMode;
-        try {
-            solrMode = SolrMode.valueOf(solrSinkConfig.getSolrMode().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Illegal Solr mode, valid values are: "
-                + Arrays.asList(SolrMode.values()));
-        }
-
-        client = getClient(solrMode, solrSinkConfig.getSolrUrl());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<T> record) {
-        UpdateRequest updateRequest = new UpdateRequest();
-        if (solrSinkConfig.getSolrCommitWithinMs() > 0) {
-            updateRequest.setCommitWithin(solrSinkConfig.getSolrCommitWithinMs());
-        }
-        if (enableBasicAuth) {
-            updateRequest.setBasicAuthCredentials(
-                solrSinkConfig.getUsername(),
-                solrSinkConfig.getPassword()
-            );
-        }
-
-        SolrInputDocument document = convert(record);
-        updateRequest.add(document);
-
-        try {
-            UpdateResponse updateResponse = updateRequest.process(client, solrSinkConfig.getSolrCollection());
-            if (updateResponse.getStatus() == 0) {
-                record.ack();
-            } else {
-                record.fail();
-            }
-        } catch (SolrServerException | IOException e) {
-            record.fail();
-            log.warn("Solr update document exception ", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (client != null) {
-            client.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // convert record as a Solr document
     public abstract SolrInputDocument convert(Record<T> message);
 
     public static SolrClient getClient(SolrMode solrMode, String url) {
-        SolrClient solrClient = null;
-        if (solrMode.equals(SolrMode.STANDALONE)) {
-            HttpSolrClient.Builder builder = new HttpSolrClient.Builder(url);
-            solrClient = builder.build();
-        }
-        if (solrMode.equals(SolrMode.SOLRCLOUD)) {
-            int chrootIndex = url.indexOf("/");
-            Optional<String> chroot = Optional.empty();
-            if (chrootIndex > 0) {
-                chroot = Optional.of(url.substring(chrootIndex));
-            }
-            String zkUrls = chrootIndex > 0 ? url.substring(0, chrootIndex) : url;
-            List<String> zkHosts = Arrays.asList(zkUrls.split(","));
-            CloudSolrClient.Builder builder = new CloudSolrClient.Builder(zkHosts, chroot);
-            solrClient = builder.build();
-        }
-        return solrClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public enum SolrMode {
-        STANDALONE,
-        SOLRCLOUD
+
+        STANDALONE, SOLRCLOUD
     }
 }

@@ -49,32 +49,43 @@ import org.slf4j.LoggerFactory;
 public class PulsarMetadataEventSynchronizer implements MetadataEventSynchronizer {
 
     private static final Logger log = LoggerFactory.getLogger(PulsarMetadataEventSynchronizer.class);
+
     protected PulsarService pulsar;
+
     protected BrokerService brokerService;
+
     @Getter
     protected String topicName;
-    protected volatile PulsarClientImpl client;
-    protected volatile Producer<MetadataEvent> producer;
-    protected volatile Consumer<MetadataEvent> consumer;
-    private final CopyOnWriteArrayList<Function<MetadataEvent, CompletableFuture<Void>>>
-    listeners = new CopyOnWriteArrayList<>();
 
-    protected static final AtomicReferenceFieldUpdater<PulsarMetadataEventSynchronizer, State> STATE_UPDATER =
-            AtomicReferenceFieldUpdater.newUpdater(PulsarMetadataEventSynchronizer.class, State.class, "state");
+    protected volatile PulsarClientImpl client;
+
+    protected volatile Producer<MetadataEvent> producer;
+
+    protected volatile Consumer<MetadataEvent> consumer;
+
+    private final CopyOnWriteArrayList<Function<MetadataEvent, CompletableFuture<Void>>> listeners = new CopyOnWriteArrayList<>();
+
+    protected static final AtomicReferenceFieldUpdater<PulsarMetadataEventSynchronizer, State> STATE_UPDATER = AtomicReferenceFieldUpdater.newUpdater(PulsarMetadataEventSynchronizer.class, State.class, "state");
+
     @Getter
     private volatile State state;
+
     public static final String SUBSCRIPTION_NAME = "metadata-syncer";
+
     private static final int MAX_PRODUCER_PENDING_SIZE = 1000;
+
     protected final Backoff backOff = Backoff.create();
+
     private volatile CompletableFuture<Void> closeFuture;
 
     public enum State {
+
         Init,
         Starting_Producer,
         Starting_Consumer,
         Started,
         Closing,
-        Closed;
+        Closed
     }
 
     public PulsarMetadataEventSynchronizer(PulsarService pulsar, String topicName) {
@@ -88,32 +99,22 @@ public class PulsarMetadataEventSynchronizer implements MetadataEventSynchronize
     }
 
     public void start() throws PulsarServerException {
-        if (StringUtils.isBlank(topicName)) {
-            log.info("metadata topic doesn't exist.. skipping metadata synchronizer init..");
-            return;
-        }
-        log.info("Metadata event synchronizer is starting on topic {}", topicName);
-        this.client = (PulsarClientImpl) pulsar.getClient();
-        if (STATE_UPDATER.compareAndSet(this, State.Init, State.Starting_Producer)) {
-            startProducer();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> notify(MetadataEvent event) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        publishAsync(event, future);
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSyncListener(Function<MetadataEvent, CompletableFuture<Void>> listener) {
-        listeners.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getClusterName() {
-        return pulsar.getConfig().getClusterName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void publishAsync(MetadataEvent event, CompletableFuture<Void> future) {
@@ -127,56 +128,18 @@ public class PulsarMetadataEventSynchronizer implements MetadataEventSynchronize
             future.complete(null);
         }).exceptionally(ex -> {
             log.warn("failed to publish metadata update {}, will retry in {}", topicName, MESSAGE_RATE_BACKOFF_MS, ex);
-            pulsar.getBrokerService().executor().schedule(() -> publishAsync(event, future), MESSAGE_RATE_BACKOFF_MS,
-                    TimeUnit.MILLISECONDS);
+            pulsar.getBrokerService().executor().schedule(() -> publishAsync(event, future), MESSAGE_RATE_BACKOFF_MS, TimeUnit.MILLISECONDS);
             return null;
         });
     }
 
     protected void startProducer() {
-        if (isClosingOrClosed()) {
-            log.info("[{}] Skip to start new producer because the synchronizer is closed", topicName);
-            return;
-        }
-        if (producer != null) {
-            log.error("[{}] Failed to start the producer because the producer has been set, state: {}",
-                    topicName, state);
-            return;
-        }
-        log.info("[{}] Starting producer", topicName);
-        client.newProducer(Schema.AVRO(MetadataEvent.class)).topic(topicName)
-            .messageRoutingMode(MessageRoutingMode.SinglePartition).enableBatching(false).enableBatching(false)
-            .sendTimeout(0, TimeUnit.SECONDS) //
-            .maxPendingMessages(MAX_PRODUCER_PENDING_SIZE).createAsync().thenAccept(prod -> {
-                backOff.reset();
-                if (STATE_UPDATER.compareAndSet(this, State.Starting_Producer, State.Starting_Consumer)) {
-                    producer = prod;
-                    log.info("producer is created successfully {}", topicName);
-                    PulsarMetadataEventSynchronizer.this.startConsumer();
-                } else {
-                    State stateTransient = state;
-                    log.info("[{}] Closing the new producer because the synchronizer state is {}", prod,
-                            stateTransient);
-                    CompletableFuture closeProducer = new CompletableFuture<>();
-                    closeResource(() -> prod.closeAsync(), closeProducer);
-                    closeProducer.thenRun(() -> {
-                        log.info("[{}] Closed the new producer because the synchronizer state is {}", prod,
-                                stateTransient);
-                    });
-                }
-            }).exceptionally(ex -> {
-                long waitTimeMs = backOff.next().toMillis();
-                log.warn("[{}] Failed to create producer ({}), retrying in {} s", topicName, ex.getMessage(),
-                        waitTimeMs / 1000.0);
-                // BackOff before retrying
-                pulsar.getExecutor().schedule(this::startProducer, waitTimeMs, TimeUnit.MILLISECONDS);
-                return null;
-            });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public Producer<MetadataEvent> getProducer() {
-        return producer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void startConsumer() {
@@ -184,42 +147,32 @@ public class PulsarMetadataEventSynchronizer implements MetadataEventSynchronize
             log.info("[{}] Skip to start new consumer because the synchronizer is closed", topicName);
         }
         if (consumer != null) {
-            log.error("[{}] Failed to start the consumer because the consumer has been set, state: {}",
-                    topicName, state);
+            log.error("[{}] Failed to start the consumer because the consumer has been set, state: {}", topicName, state);
             return;
         }
         log.info("[{}] Starting consumer", topicName);
-        ConsumerBuilder<MetadataEvent> consumerBuilder = client.newConsumer(Schema.AVRO(MetadataEvent.class))
-            .topic(topicName).subscriptionName(SUBSCRIPTION_NAME).ackTimeout(60, TimeUnit.SECONDS)
-            .subscriptionType(SubscriptionType.Failover).messageListener((c, msg) -> {
-                log.info("Processing metadata event for {} with listeners {}", msg.getValue().getPath(),
-                        listeners.size());
-                try {
-                    if (listeners.size() == 0) {
-                        c.acknowledgeAsync(msg);
-                        return;
-
-                    }
-                    if (listeners.size() == 1) {
-                        listeners.get(0).apply(msg.getValue()).thenApply(__ -> c.acknowledgeAsync(msg))
-                                .exceptionally(ex -> {
-                                    log.warn("Failed to synchronize {} for {}", msg.getMessageId(), topicName,
-                                            ex.getCause());
-                                    return null;
-                                });
-                    } else {
-                        FutureUtil
-                                .waitForAll(listeners.stream().map(listener -> listener.apply(msg.getValue()))
-                                        .collect(Collectors.toList()))
-                                .thenApply(__ -> c.acknowledgeAsync(msg)).exceptionally(ex -> {
-                                    log.warn("Failed to synchronize {} for {}", msg.getMessageId(), topicName);
-                                    return null;
-                                });
-                    }
-                } catch (Exception e) {
-                    log.warn("Failed to synchronize {} for {}", msg.getMessageId(), topicName);
+        ConsumerBuilder<MetadataEvent> consumerBuilder = client.newConsumer(Schema.AVRO(MetadataEvent.class)).topic(topicName).subscriptionName(SUBSCRIPTION_NAME).ackTimeout(60, TimeUnit.SECONDS).subscriptionType(SubscriptionType.Failover).messageListener((c, msg) -> {
+            log.info("Processing metadata event for {} with listeners {}", msg.getValue().getPath(), listeners.size());
+            try {
+                if (listeners.size() == 0) {
+                    c.acknowledgeAsync(msg);
+                    return;
                 }
-            });
+                if (listeners.size() == 1) {
+                    listeners.get(0).apply(msg.getValue()).thenApply(__ -> c.acknowledgeAsync(msg)).exceptionally(ex -> {
+                        log.warn("Failed to synchronize {} for {}", msg.getMessageId(), topicName, ex.getCause());
+                        return null;
+                    });
+                } else {
+                    FutureUtil.waitForAll(listeners.stream().map(listener -> listener.apply(msg.getValue())).collect(Collectors.toList())).thenApply(__ -> c.acknowledgeAsync(msg)).exceptionally(ex -> {
+                        log.warn("Failed to synchronize {} for {}", msg.getMessageId(), topicName);
+                        return null;
+                    });
+                }
+            } catch (Exception e) {
+                log.warn("Failed to synchronize {} for {}", msg.getMessageId(), topicName);
+            }
+        });
         consumerBuilder.subscribeAsync().thenAccept(consumer -> {
             backOff.reset();
             if (STATE_UPDATER.compareAndSet(this, State.Starting_Consumer, State.Started)) {
@@ -227,19 +180,16 @@ public class PulsarMetadataEventSynchronizer implements MetadataEventSynchronize
                 log.info("successfully created consumer {}", topicName);
             } else {
                 State stateTransient = state;
-                log.info("[{}] Closing the new consumer because the synchronizer state is {}", topicName,
-                        stateTransient);
+                log.info("[{}] Closing the new consumer because the synchronizer state is {}", topicName, stateTransient);
                 CompletableFuture closeConsumer = new CompletableFuture<>();
                 closeResource(() -> consumer.closeAsync(), closeConsumer);
                 closeConsumer.thenRun(() -> {
-                    log.info("[{}] Closed the new consumer because the synchronizer state is {}", topicName,
-                            stateTransient);
+                    log.info("[{}] Closed the new consumer because the synchronizer state is {}", topicName, stateTransient);
                 });
             }
         }).exceptionally(ex -> {
             long waitTimeMs = backOff.next().toMillis();
-            log.warn("[{}] Failed to create consumer ({}), retrying in {} s", topicName, ex.getMessage(),
-                    waitTimeMs / 1000.0);
+            log.warn("[{}] Failed to create consumer ({}), retrying in {} s", topicName, ex.getMessage(), waitTimeMs / 1000.0);
             // BackOff before retrying
             brokerService.executor().schedule(this::startConsumer, waitTimeMs, TimeUnit.MILLISECONDS);
             return null;
@@ -247,65 +197,23 @@ public class PulsarMetadataEventSynchronizer implements MetadataEventSynchronize
     }
 
     public boolean isStarted() {
-        return this.state == State.Started;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isProducerStarted() {
-        return this.state.ordinal() > State.Starting_Producer.ordinal()
-                && this.state.ordinal() < State.Closing.ordinal();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isClosingOrClosed() {
-        return this.state == State.Closing || this.state == State.Closed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized CompletableFuture<Void> closeAsync() {
-        int tryChangeStateCounter = 0;
-        while (true) {
-            if (isClosingOrClosed()) {
-                return closeFuture;
-            }
-            if (STATE_UPDATER.compareAndSet(this, State.Init, State.Closing)
-                || STATE_UPDATER.compareAndSet(this, State.Starting_Producer, State.Closing)
-                || STATE_UPDATER.compareAndSet(this, State.Starting_Consumer, State.Closing)
-                || STATE_UPDATER.compareAndSet(this, State.Started, State.Closing)) {
-                break;
-            }
-            // Just for avoid spinning loop which would cause 100% CPU consumption here.
-            if (++tryChangeStateCounter > 100) {
-                log.error("Unexpected error: the state can not be changed to closing {}, state: {}", topicName, state);
-                return CompletableFuture.failedFuture(new RuntimeException("Unexpected error,"
-                        + " the state can not be changed to closing"));
-            }
-        }
-        CompletableFuture<Void> closeProducer = new CompletableFuture<>();
-        CompletableFuture<Void> closeConsumer = new CompletableFuture<>();
-        if (producer == null) {
-            closeProducer.complete(null);
-        } else {
-            closeResource(() -> producer.closeAsync(), closeProducer);
-        }
-        if (consumer == null) {
-            closeConsumer.complete(null);
-        } else {
-            closeResource(() -> consumer.closeAsync(), closeConsumer);
-        }
-
-        // Add logs.
-        closeProducer.thenRun(() -> log.info("Successfully close producer {}", topicName));
-        closeConsumer.thenRun(() -> log.info("Successfully close consumer {}", topicName));
-
-        closeFuture = FutureUtil.waitForAll(Arrays.asList(closeProducer, closeConsumer));
-        closeFuture.thenRun(() -> {
-            this.state = State.Closed;
-            log.info("Successfully close metadata store synchronizer {}", topicName);
-        });
-        return closeFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void closeResource(final Supplier<CompletableFuture<Void>> asyncCloseable,
-                               final CompletableFuture<Void> future) {
+    private void closeResource(final Supplier<CompletableFuture<Void>> asyncCloseable, final CompletableFuture<Void> future) {
         if (asyncCloseable == null) {
             future.complete(null);
             return;
@@ -318,10 +226,8 @@ public class PulsarMetadataEventSynchronizer implements MetadataEventSynchronize
             }
             // Retry.
             long waitTimeMs = backOff.next().toMillis();
-            log.warn("[{}] Exception: '{}' occurred while trying to close the {}. Retrying again in {} s.",
-                    topicName, ex.getMessage(), asyncCloseable.getClass().getSimpleName(), waitTimeMs / 1000.0, ex);
-            brokerService.executor().schedule(() -> closeResource(asyncCloseable, future), waitTimeMs,
-                    TimeUnit.MILLISECONDS);
+            log.warn("[{}] Exception: '{}' occurred while trying to close the {}. Retrying again in {} s.", topicName, ex.getMessage(), asyncCloseable.getClass().getSimpleName(), waitTimeMs / 1000.0, ex);
+            brokerService.executor().schedule(() -> closeResource(asyncCloseable, future), waitTimeMs, TimeUnit.MILLISECONDS);
         });
     }
 }

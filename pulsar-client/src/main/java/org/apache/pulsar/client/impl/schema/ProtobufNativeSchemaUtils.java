@@ -40,113 +40,45 @@ import org.slf4j.LoggerFactory;
 public class ProtobufNativeSchemaUtils {
 
     public static byte[] serialize(Descriptors.Descriptor descriptor) {
-        byte[] schemaDataBytes;
-        try {
-            Map<String, FileDescriptorProto> fileDescriptorProtoCache = new HashMap<>();
-            //recursively cache all FileDescriptorProto
-            serializeFileDescriptor(descriptor.getFile(), fileDescriptorProtoCache);
-
-            //extract root message path
-            String rootMessageTypeName = descriptor.getFullName();
-            String rootFileDescriptorName = descriptor.getFile().getFullName();
-            //build FileDescriptorSet, this is equal to < protoc --include_imports --descriptor_set_out >
-            byte[] fileDescriptorSet = FileDescriptorSet.newBuilder().addAllFile(fileDescriptorProtoCache.values())
-                    .build().toByteArray();
-
-            //serialize to bytes
-            ProtobufNativeSchemaData schemaData = ProtobufNativeSchemaData.builder()
-                    .fileDescriptorSet(fileDescriptorSet)
-                    .rootFileDescriptorName(rootFileDescriptorName).rootMessageTypeName(rootMessageTypeName).build();
-            schemaDataBytes = ObjectMapperFactory.getMapperWithIncludeAlways().writer().writeValueAsBytes(schemaData);
-            logger.debug("descriptor '{}' serialized to '{}'.", descriptor.getFullName(), schemaDataBytes);
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new SchemaSerializationException(e);
-        }
-        return schemaDataBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void serializeFileDescriptor(Descriptors.FileDescriptor fileDescriptor,
-                                                Map<String, FileDescriptorProto> fileDescriptorCache) {
+    private static void serializeFileDescriptor(Descriptors.FileDescriptor fileDescriptor, Map<String, FileDescriptorProto> fileDescriptorCache) {
         fileDescriptor.getDependencies().forEach(dependency -> {
-                    if (!fileDescriptorCache.containsKey(dependency.getFullName())) {
-                        serializeFileDescriptor(dependency, fileDescriptorCache);
-                    }
-                }
-        );
-        String[] unResolvedFileDescriptNames = fileDescriptor.getDependencies().stream().
-                filter(item -> !fileDescriptorCache.containsKey(item.getFullName()))
-                .map(Descriptors.FileDescriptor::getFullName).toArray(String[]::new);
+            if (!fileDescriptorCache.containsKey(dependency.getFullName())) {
+                serializeFileDescriptor(dependency, fileDescriptorCache);
+            }
+        });
+        String[] unResolvedFileDescriptNames = fileDescriptor.getDependencies().stream().filter(item -> !fileDescriptorCache.containsKey(item.getFullName())).map(Descriptors.FileDescriptor::getFullName).toArray(String[]::new);
         if (unResolvedFileDescriptNames.length == 0) {
             fileDescriptorCache.put(fileDescriptor.getFullName(), fileDescriptor.toProto());
         } else {
-            throw new SchemaSerializationException(fileDescriptor.getFullName() + " can't resolve dependency '"
-                    + Arrays.toString(unResolvedFileDescriptNames) + "'.");
+            throw new SchemaSerializationException(fileDescriptor.getFullName() + " can't resolve dependency '" + Arrays.toString(unResolvedFileDescriptNames) + "'.");
         }
     }
 
-    private static final ObjectReader PROTOBUF_NATIVE_SCHEMADATA_READER = ObjectMapperFactory.getMapper().reader()
-            .forType(ProtobufNativeSchemaData.class);
+    private static final ObjectReader PROTOBUF_NATIVE_SCHEMADATA_READER = ObjectMapperFactory.getMapper().reader().forType(ProtobufNativeSchemaData.class);
 
     public static Descriptors.Descriptor deserialize(byte[] schemaDataBytes) {
-        Descriptors.Descriptor descriptor;
-        try {
-            ProtobufNativeSchemaData schemaData = PROTOBUF_NATIVE_SCHEMADATA_READER.readValue(schemaDataBytes);
-
-            Map<String, FileDescriptorProto> fileDescriptorProtoCache = new HashMap<>();
-            Map<String, Descriptors.FileDescriptor> fileDescriptorCache = new HashMap<>();
-            FileDescriptorSet fileDescriptorSet = FileDescriptorSet.parseFrom(schemaData.getFileDescriptorSet());
-            fileDescriptorSet.getFileList().forEach(fileDescriptorProto ->
-                    fileDescriptorProtoCache.put(fileDescriptorProto.getName(), fileDescriptorProto));
-            FileDescriptorProto rootFileDescriptorProto =
-                    fileDescriptorProtoCache.get(schemaData.getRootFileDescriptorName());
-
-            //recursively build FileDescriptor
-            deserializeFileDescriptor(rootFileDescriptorProto, fileDescriptorCache, fileDescriptorProtoCache);
-            //extract root fileDescriptor
-            Descriptors.FileDescriptor fileDescriptor = fileDescriptorCache.get(schemaData.getRootFileDescriptorName());
-            //trim package
-            String[] paths = StringUtils.removeFirst(schemaData.getRootMessageTypeName(), fileDescriptor.getPackage())
-                    .replaceFirst("\\.", "").split("\\.");
-            //extract root message
-            descriptor = fileDescriptor.findMessageTypeByName(paths[0]);
-            //extract nested message
-            for (int i = 1; i < paths.length; i++) {
-                descriptor = descriptor.findNestedTypeByName(paths[i]);
-            }
-            logger.debug("deserialize '{}' to descriptor: '{}'.", schemaDataBytes, descriptor.getFullName());
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new SchemaSerializationException(e);
-        }
-
-        return descriptor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void deserializeFileDescriptor(FileDescriptorProto fileDescriptorProto,
-                                                  Map<String, Descriptors.FileDescriptor> fileDescriptorCache,
-                                                  Map<String, FileDescriptorProto> fileDescriptorProtoCache) {
+    private static void deserializeFileDescriptor(FileDescriptorProto fileDescriptorProto, Map<String, Descriptors.FileDescriptor> fileDescriptorCache, Map<String, FileDescriptorProto> fileDescriptorProtoCache) {
         fileDescriptorProto.getDependencyList().forEach(dependencyFileDescriptorName -> {
             if (!fileDescriptorCache.containsKey(dependencyFileDescriptorName)) {
-                FileDescriptorProto dependencyFileDescriptor =
-                        fileDescriptorProtoCache.get(dependencyFileDescriptorName);
+                FileDescriptorProto dependencyFileDescriptor = fileDescriptorProtoCache.get(dependencyFileDescriptorName);
                 deserializeFileDescriptor(dependencyFileDescriptor, fileDescriptorCache, fileDescriptorProtoCache);
             }
         });
-
-        Descriptors.FileDescriptor[] dependencyFileDescriptors = fileDescriptorProto.getDependencyList().stream()
-                .map(dependency -> {
+        Descriptors.FileDescriptor[] dependencyFileDescriptors = fileDescriptorProto.getDependencyList().stream().map(dependency -> {
             if (fileDescriptorCache.containsKey(dependency)) {
                 return fileDescriptorCache.get(dependency);
             } else {
-                throw new SchemaSerializationException("'" + fileDescriptorProto.getName()
-                        + "' can't resolve  dependency '" + dependency + "'.");
+                throw new SchemaSerializationException("'" + fileDescriptorProto.getName() + "' can't resolve  dependency '" + dependency + "'.");
             }
         }).toArray(Descriptors.FileDescriptor[]::new);
-
         try {
-            Descriptors.FileDescriptor fileDescriptor = Descriptors.FileDescriptor
-                    .buildFrom(fileDescriptorProto, dependencyFileDescriptors);
+            Descriptors.FileDescriptor fileDescriptor = Descriptors.FileDescriptor.buildFrom(fileDescriptorProto, dependencyFileDescriptors);
             fileDescriptorCache.put(fileDescriptor.getFullName(), fileDescriptor);
         } catch (Descriptors.DescriptorValidationException e) {
             e.printStackTrace();
@@ -155,5 +87,4 @@ public class ProtobufNativeSchemaUtils {
     }
 
     private static final Logger logger = LoggerFactory.getLogger(ProtobufNativeSchemaUtils.class);
-
 }

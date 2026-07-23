@@ -38,8 +38,10 @@ import org.apache.pulsar.common.naming.ServiceUnitId;
 @Slf4j
 @ThreadSafe
 public class LeastResourceUsageWithWeight implements BrokerSelectionStrategy {
+
     // Maintain this list to reduce object creation.
     private final ThreadLocal<ArrayList<String>> bestBrokers;
+
     private final ThreadLocal<HashSet<String>> noLoadDataBrokers;
 
     public LeastResourceUsageWithWeight() {
@@ -48,105 +50,19 @@ public class LeastResourceUsageWithWeight implements BrokerSelectionStrategy {
     }
 
     // A broker's max resource usage with weight using its historical load and short-term load data with weight.
-    private double getMaxResourceUsageWithWeight(final String broker, final BrokerLoadData brokerLoadData,
-                                                 final ServiceConfiguration conf, boolean debugMode) {
+    private double getMaxResourceUsageWithWeight(final String broker, final BrokerLoadData brokerLoadData, final ServiceConfiguration conf, boolean debugMode) {
         final double overloadThreshold = conf.getLoadBalancerBrokerOverloadedThresholdPercentage() / 100.0;
         final var maxUsageWithWeight = brokerLoadData.getWeightedMaxEMA();
-
-
         if (maxUsageWithWeight > overloadThreshold) {
-            log.warn(
-                    "Broker {} is overloaded, brokerLoad({}%) > overloadThreshold({}%). load data:{{}}",
-                    broker,
-                    maxUsageWithWeight * 100,
-                    overloadThreshold * 100,
-                    brokerLoadData.toString(conf));
+            log.warn("Broker {} is overloaded, brokerLoad({}%) > overloadThreshold({}%). load data:{{}}", broker, maxUsageWithWeight * 100, overloadThreshold * 100, brokerLoadData.toString(conf));
         } else if (debugMode) {
             log.info("Broker {} load data:{{}}", broker, brokerLoadData.toString(conf));
         }
-
-
         return maxUsageWithWeight;
     }
 
-
-    /**
-     * Find a suitable broker to assign the given bundle to.
-     *
-     * @param candidates     The candidates for which the bundle may be assigned.
-     * @param bundleToAssign The data for the bundle to assign.
-     * @param context       The load manager context.
-     * @return The name of the selected broker as it appears on ZooKeeper.
-     */
     @Override
-    public Optional<String> select(
-            Set<String> candidates, ServiceUnitId bundleToAssign, LoadManagerContext context) {
-        var conf = context.brokerConfiguration();
-        if (candidates.isEmpty()) {
-            log.warn("There are no available brokers as candidates at this point for bundle: {}", bundleToAssign);
-            return Optional.empty();
-        }
-
-        ArrayList<String> bestBrokers = this.bestBrokers.get();
-        HashSet<String> noLoadDataBrokers = this.noLoadDataBrokers.get();
-
-        bestBrokers.clear();
-        noLoadDataBrokers.clear();
-        // Maintain of list of all the best scoring brokers and then randomly
-        // select one of them at the end.
-        double totalUsage = 0.0d;
-
-        boolean debugMode = log.isDebugEnabled() || conf.isLoadBalancerDebugModeEnabled();
-        for (String broker : candidates) {
-            var brokerLoadDataOptional = context.brokerLoadDataStore().get(broker);
-            if (brokerLoadDataOptional.isEmpty()) {
-                log.warn("There is no broker load data for broker:{}. Skipping this broker. Phase one", broker);
-                noLoadDataBrokers.add(broker);
-                continue;
-            }
-
-            var brokerLoadData = brokerLoadDataOptional.get();
-
-            double usageWithWeight =
-                    getMaxResourceUsageWithWeight(broker, brokerLoadData, context.brokerConfiguration(), debugMode);
-            totalUsage += usageWithWeight;
-        }
-
-        if (candidates.size() > noLoadDataBrokers.size()) {
-            final double avgUsage = totalUsage / (candidates.size() - noLoadDataBrokers.size());
-            final double diffThreshold =
-                    conf.getLoadBalancerAverageResourceUsageDifferenceThresholdPercentage() / 100.0;
-            if (debugMode) {
-                log.info("Computed avgUsage:{}, diffThreshold:{}", avgUsage, diffThreshold);
-            }
-            for (String broker : candidates) {
-                var brokerLoadDataOptional = context.brokerLoadDataStore().get(broker);
-                if (brokerLoadDataOptional.isEmpty()) {
-                    log.warn("There is no broker load data for broker:{}. Skipping this broker. Phase two", broker);
-                    continue;
-                }
-                double avgResUsage = brokerLoadDataOptional.get().getWeightedMaxEMA();
-                if ((avgResUsage + diffThreshold <= avgUsage && !noLoadDataBrokers.contains(broker))) {
-                    bestBrokers.add(broker);
-                }
-            }
-        }
-
-        if (bestBrokers.isEmpty()) {
-            // Assign randomly as all brokers are overloaded.
-            if (debugMode) {
-                log.info("Assign randomly as none of the brokers are underloaded. candidatesSize:{}, "
-                        + "noLoadDataBrokersSize:{}", candidates.size(), noLoadDataBrokers.size());
-            }
-            bestBrokers.addAll(candidates);
-        }
-
-        if (debugMode) {
-            log.info("Selected {} best brokers: {} from candidate brokers: {}, noLoadDataBrokers:{}",
-                    bestBrokers.size(), bestBrokers,
-                    candidates,
-                    noLoadDataBrokers);
-        }
-        return Optional.of(bestBrokers.get(ThreadLocalRandom.current().nextInt(bestBrokers.size())));
+    public Optional<String> select(Set<String> candidates, ServiceUnitId bundleToAssign, LoadManagerContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

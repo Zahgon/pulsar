@@ -29,21 +29,23 @@ import org.apache.pulsar.metadata.api.GetResult;
 public class OpGet implements MetadataOp {
 
     private final String path;
+
     public final long created = System.currentTimeMillis();
+
     private final CompletableFuture<Optional<GetResult>> future = new CompletableFuture<>();
 
     @Override
     public Type getType() {
-        return Type.GET;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return path.length();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long created() {
-        return this.created;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

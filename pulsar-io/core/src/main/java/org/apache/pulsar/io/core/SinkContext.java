@@ -34,6 +34,7 @@ import org.apache.pulsar.functions.api.BaseContext;
 @InterfaceAudience.Public
 @InterfaceStability.Stable
 public interface SinkContext extends BaseContext {
+
     /**
      * The name of the sink that we are executing.
      * @return The Sink name
@@ -54,44 +55,19 @@ public interface SinkContext extends BaseContext {
      */
     SinkConfig getSinkConfig();
 
-    /**
-     * Get subscription type used by the source providing data for the sink.
-     *
-     * @return subscription type
-     */
     default SubscriptionType getSubscriptionType() {
-        throw new UnsupportedOperationException("Context does not provide SubscriptionType");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reset the subscription associated with this topic and partition to a specific message id.
-     *
-     * @param topic - topic name
-     * @param partition - partition id (0 for non-partitioned topics)
-     * @param messageId to reset to
-     * @throws PulsarClientException
-     */
     default void seek(String topic, int partition, MessageId messageId) throws PulsarClientException {
-        throw new UnsupportedOperationException("not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop requesting new messages for given topic and partition until {@link #resume(String topic, int partition)}
-     * is called.
-     *
-     * @param topic - topic name
-     * @param partition - partition id (0 for non-partitioned topics)
-     */
     default void pause(String topic, int partition) throws PulsarClientException {
-        throw new UnsupportedOperationException("not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resume requesting messages.
-     * @param topic - topic name
-     * @param partition - partition id (0 for non-partitioned topics)
-     */
     default void resume(String topic, int partition) throws PulsarClientException {
-        throw new UnsupportedOperationException("not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

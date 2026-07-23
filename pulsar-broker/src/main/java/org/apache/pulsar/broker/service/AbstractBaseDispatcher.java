@@ -58,24 +58,30 @@ import org.jspecify.annotations.Nullable;
 @Slf4j
 public abstract class AbstractBaseDispatcher extends EntryFilterSupport implements Dispatcher {
 
-    private static final Gauge PENDING_BYTES_TO_DISPATCH = Gauge
-            .build()
-            .name("pulsar_broker_pending_bytes_to_dispatch")
-            .help("Amount of bytes loaded in memory to be dispatched to Consumers")
-            .register();
+    private static final Gauge PENDING_BYTES_TO_DISPATCH = Gauge.build().name("pulsar_broker_pending_bytes_to_dispatch").help("Amount of bytes loaded in memory to be dispatched to Consumers").register();
 
     protected final ServiceConfiguration serviceConfig;
+
     protected final boolean dispatchThrottlingOnBatchMessageEnabled;
+
     private final LongAdder filterProcessedMsgs = new LongAdder();
+
     private final LongAdder filterAcceptedMsgs = new LongAdder();
+
     private final LongAdder filterRejectedMsgs = new LongAdder();
+
     private final LongAdder filterRescheduledMsgs = new LongAdder();
 
     private final LongAdder dispatchThrottledMsgEventsBySubscriptionLimit = new LongAdder();
+
     private final LongAdder dispatchThrottledMsgEventsByTopicLimit = new LongAdder();
+
     private final LongAdder dispatchThrottledMsgEventsByBrokerLimit = new LongAdder();
+
     private final LongAdder dispatchThrottledBytesEventsBySubscriptionLimit = new LongAdder();
+
     private final LongAdder dispatchThrottledBytesEventsByTopicLimit = new LongAdder();
+
     private final LongAdder dispatchThrottledBytesEventsByBrokerLimit = new LongAdder();
 
     protected AbstractBaseDispatcher(Subscription subscription, ServiceConfiguration serviceConfig) {
@@ -84,246 +90,12 @@ public abstract class AbstractBaseDispatcher extends EntryFilterSupport implemen
         this.dispatchThrottlingOnBatchMessageEnabled = serviceConfig.isDispatchThrottlingOnBatchMessageEnabled();
     }
 
-
-    /**
-     * Filter messages that are being sent to a consumers.
-     * <p>
-     * Messages can be filtered out for multiple reasons:
-     * <ul>
-     * <li>Checksum or metadata corrupted
-     * <li>Message is an internal marker
-     * <li>Message is not meant to be delivered immediately
-     * </ul>
-     *
-     * @param entries
-     *            a list of entries as read from storage
-     *
-     * @param batchSizes
-     *            an array where the batch size for each entry (the number of messages within an entry) is stored. This
-     *            array needs to be of at least the same size as the entries list
-     *
-     * @param sendMessageInfo
-     *            an object where the total size in messages and bytes will be returned back to the caller
-     */
-    public int filterEntriesForConsumer(List<? extends Entry> entries, EntryBatchSizes batchSizes,
-            SendMessageInfo sendMessageInfo, EntryBatchIndexesAcks indexesAcks,
-            ManagedCursor cursor, boolean isReplayRead, Consumer consumer) {
-        return filterEntriesForConsumer(null, 0, entries, batchSizes,
-                sendMessageInfo, indexesAcks, cursor,
-                isReplayRead, consumer);
+    public int filterEntriesForConsumer(List<? extends Entry> entries, EntryBatchSizes batchSizes, SendMessageInfo sendMessageInfo, EntryBatchIndexesAcks indexesAcks, ManagedCursor cursor, boolean isReplayRead, Consumer consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Filter entries with prefetched message metadata range so that there is no need to peek metadata from Entry.
-     *
-     * @param metadataArray the optional message metadata array. need check if null pass.
-     * @param startOffset the index in `optMetadataArray` of the first Entry's message metadata
-     *
-     * @see AbstractBaseDispatcher#filterEntriesForConsumer(List, EntryBatchSizes, SendMessageInfo,
-     *   EntryBatchIndexesAcks, ManagedCursor, boolean, Consumer)
-     */
-    public int filterEntriesForConsumer(@Nullable MessageMetadata[] metadataArray, int startOffset,
-                                        List<? extends Entry> entries, EntryBatchSizes batchSizes,
-                                        SendMessageInfo sendMessageInfo,
-                                        EntryBatchIndexesAcks indexesAcks, ManagedCursor cursor,
-                                        boolean isReplayRead, Consumer consumer) {
-        int totalMessages = 0;
-        long totalBytes = 0;
-        int totalChunkedMessages = 0;
-        int totalEntries = 0;
-        int filteredMessageCount = 0;
-        int filteredEntryCount = 0;
-        long filteredBytesCount = 0;
-        List<Position> entriesToFiltered = hasFilter ? new ArrayList<>() : null;
-        List<Position> entriesToRedeliver = hasFilter ? new ArrayList<>() : null;
-        for (int i = 0, entriesSize = entries.size(); i < entriesSize; i++) {
-            final Entry entry = entries.get(i);
-            if (entry == null) {
-                continue;
-            }
-            ByteBuf metadataAndPayload = entry.getDataBuffer();
-            final int metadataIndex = i + startOffset;
-
-            MessageMetadata msgMetadata;
-            if (metadataArray != null) {
-                msgMetadata = metadataArray[metadataIndex];
-            } else if (entry instanceof EntryAndMetadata) {
-                msgMetadata = ((EntryAndMetadata) entry).getMetadata();
-            } else if (entry.getMessageMetadata() != null) {
-                msgMetadata = entry.getMessageMetadata();
-            } else {
-                msgMetadata = Commands.peekAndCopyMessageMetadata(metadataAndPayload, subscription.toString(), -1);
-            }
-
-            int entryMsgCnt = msgMetadata == null ? 1 : msgMetadata.getNumMessagesInBatch();
-            if (hasFilter) {
-                this.filterProcessedMsgs.add(entryMsgCnt);
-            }
-
-            EntryFilter.FilterResult filterResult = runFiltersForEntry(entry, msgMetadata, consumer);
-            if (filterResult == EntryFilter.FilterResult.REJECT) {
-                entriesToFiltered.add(entry.getPosition());
-                entries.set(i, null);
-                // FilterResult will be always `ACCEPTED` when there is No Filter
-                // dont need to judge whether `hasFilter` is true or not.
-                this.filterRejectedMsgs.add(entryMsgCnt);
-                filteredEntryCount++;
-                filteredMessageCount += entryMsgCnt;
-                filteredBytesCount += metadataAndPayload.readableBytes();
-                entry.release();
-                continue;
-            } else if (filterResult == EntryFilter.FilterResult.RESCHEDULE) {
-                entriesToRedeliver.add(entry.getPosition());
-                entries.set(i, null);
-                // FilterResult will be always `ACCEPTED` when there is No Filter
-                // dont need to judge whether `hasFilter` is true or not.
-                this.filterRescheduledMsgs.add(entryMsgCnt);
-                filteredEntryCount++;
-                filteredMessageCount += entryMsgCnt;
-                filteredBytesCount += metadataAndPayload.readableBytes();
-                entry.release();
-                continue;
-            }
-            if (msgMetadata != null && msgMetadata.hasTxnidMostBits()
-                    && msgMetadata.hasTxnidLeastBits()) {
-                if (Markers.isTxnMarker(msgMetadata)) {
-                    if (cursor == null || !cursor.getName().equals(Compactor.COMPACTION_SUBSCRIPTION)) {
-                        // because consumer can receive message is smaller than maxReadPosition,
-                        // so this marker is useless for this subscription
-                        individualAcknowledgeMessageIfNeeded(Collections.singletonList(entry.getPosition()),
-                                Collections.emptyMap());
-                        entries.set(i, null);
-                        entry.release();
-                        continue;
-                    }
-                } else if (((PersistentTopic) subscription.getTopic())
-                        .isTxnAborted(new TxnID(msgMetadata.getTxnidMostBits(), msgMetadata.getTxnidLeastBits()),
-                                entry.getPosition())) {
-                    individualAcknowledgeMessageIfNeeded(Collections.singletonList(entry.getPosition()),
-                            Collections.emptyMap());
-                    entries.set(i, null);
-                    entry.release();
-                    continue;
-                }
-            }
-
-            if (msgMetadata == null || (Markers.isServerOnlyMarker(msgMetadata))) {
-                Position pos = entry.getPosition();
-                // Message metadata was corrupted or the messages was a server-only marker
-
-                if (Markers.isReplicatedSubscriptionSnapshotMarker(msgMetadata)) {
-                    final int readerIndex = metadataAndPayload.readerIndex();
-                    processReplicatedSubscriptionSnapshot(pos, metadataAndPayload);
-                    metadataAndPayload.readerIndex(readerIndex);
-                }
-
-                // Deliver marker to __compaction cursor to avoid compaction task stuck,
-                // and filter out them when doing topic compaction.
-                if (msgMetadata == null || cursor == null
-                        || !cursor.getName().equals(Compactor.COMPACTION_SUBSCRIPTION)) {
-                    entries.set(i, null);
-                    entry.release();
-                    individualAcknowledgeMessageIfNeeded(Collections.singletonList(pos),
-                            Collections.emptyMap());
-                    continue;
-                }
-            } else if (trackDelayedDelivery(entry.getLedgerId(), entry.getEntryId(), msgMetadata)) {
-                // The message is marked for delayed delivery. Ignore for now.
-                entries.set(i, null);
-                entry.release();
-                continue;
-            }
-
-            if (hasFilter) {
-                this.filterAcceptedMsgs.add(entryMsgCnt);
-            }
-
-            int batchSize = msgMetadata.getNumMessagesInBatch();
-            long[] ackSet = null;
-            if (indexesAcks != null && cursor != null) {
-                Position position = PositionFactory.create(entry.getLedgerId(), entry.getEntryId());
-                ackSet = cursor
-                        .getDeletedBatchIndexesAsLongArray(position);
-                // some batch messages ack bit sit will be in pendingAck state, so don't send all bit sit to consumer
-                if (subscription instanceof PersistentSubscription
-                        && ((PersistentSubscription) subscription)
-                        .getPendingAckHandle() instanceof PendingAckHandleImpl) {
-                    Position positionInPendingAck =
-                            ((PersistentSubscription) subscription).getPositionInPendingAck(position);
-                    // if this position not in pendingAck state, don't need to do any op
-                    if (positionInPendingAck != null) {
-                        long[] pendingAckSet = AckSetStateUtil.getAckSetArrayOrNull(positionInPendingAck);
-                        if (pendingAckSet != null) {
-                            // need to or ackSet in pendingAck state and cursor ackSet which bit sit has been acked
-                            if (ackSet != null) {
-                                ackSet = andAckSet(ackSet, pendingAckSet);
-                            } else {
-                                // if actSet is null, use pendingAck ackSet
-                                ackSet = pendingAckSet;
-                            }
-                            // if the result of pendingAckSet(in pendingAckHandle) AND the ackSet(in cursor) is empty
-                            // filter this entry
-                            if (isAckSetEmpty(ackSet)) {
-                                entries.set(i, null);
-                                entry.release();
-                                continue;
-                            }
-                        } else {
-                            // filter non-batch message in pendingAck state
-                            entries.set(i, null);
-                            entry.release();
-                            continue;
-                        }
-                    }
-                }
-                if (ackSet != null) {
-                    indexesAcks.setIndexesAcks(i, Pair.of(batchSize, ackSet));
-                } else {
-                    indexesAcks.setIndexesAcks(i, null);
-                }
-            }
-
-            totalEntries++;
-            totalMessages += batchSize;
-            totalBytes += metadataAndPayload.readableBytes();
-            totalChunkedMessages += msgMetadata.hasChunkId() ? 1 : 0;
-            batchSizes.setBatchSize(i, batchSize);
-
-            BrokerInterceptor interceptor = subscription.interceptor();
-            if (null != interceptor) {
-                // keep for compatibility if users has implemented the old interface
-                interceptor.beforeSendMessage(subscription, entry, ackSet, msgMetadata);
-                interceptor.beforeSendMessage(subscription, entry, ackSet, msgMetadata, consumer);
-            }
-        }
-        if (CollectionUtils.isNotEmpty(entriesToFiltered)) {
-            individualAcknowledgeMessageIfNeeded(entriesToFiltered, Collections.emptyMap());
-
-            int filtered = entriesToFiltered.size();
-            Topic topic = subscription.getTopic();
-            if (topic instanceof AbstractTopic) {
-                ((AbstractTopic) topic).addFilteredEntriesCount(filtered);
-            }
-        }
-        if (CollectionUtils.isNotEmpty(entriesToRedeliver)) {
-            this.subscription.getTopic().getBrokerService().getPulsar().getExecutor()
-                    .schedule(() -> {
-                        // simulate the Consumer rejected the message
-                        subscription
-                                .redeliverUnacknowledgedMessages(consumer, entriesToRedeliver);
-                    }, serviceConfig.getDispatcherEntryFilterRescheduledMessageDelay(), TimeUnit.MILLISECONDS);
-
-        }
-
-        if (serviceConfig.isDispatchThrottlingForFilteredEntriesEnabled()) {
-            acquirePermitsForDeliveredMessages(subscription.getTopic(), cursor, filteredEntryCount,
-                    filteredMessageCount, filteredBytesCount);
-        }
-
-        sendMessageInfo.setTotalMessages(totalMessages);
-        sendMessageInfo.setTotalBytes(totalBytes);
-        sendMessageInfo.setTotalChunkedMessages(totalChunkedMessages);
-        return totalEntries;
+    public int filterEntriesForConsumer(@Nullable MessageMetadata[] metadataArray, int startOffset, List<? extends Entry> entries, EntryBatchSizes batchSizes, SendMessageInfo sendMessageInfo, EntryBatchIndexesAcks indexesAcks, ManagedCursor cursor, boolean isReplayRead, Consumer consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void individualAcknowledgeMessageIfNeeded(List<Position> positions, Map<String, Long> properties) {
@@ -332,17 +104,8 @@ public abstract class AbstractBaseDispatcher extends EntryFilterSupport implemen
         }
     }
 
-    protected void acquirePermitsForDeliveredMessages(Topic topic, ManagedCursor cursor, long totalEntries,
-                                                      long totalMessagesSent, long totalBytesSent) {
-        if (serviceConfig.isDispatchThrottlingOnNonBacklogConsumerEnabled()
-                || (cursor != null && !cursor.isActive())) {
-            long permits = dispatchThrottlingOnBatchMessageEnabled ? totalEntries : totalMessagesSent;
-            topic.getBrokerDispatchRateLimiter().ifPresent(rateLimiter ->
-                    rateLimiter.consumeDispatchQuota(permits, totalBytesSent));
-            topic.getDispatchRateLimiter().ifPresent(rateLimter ->
-                    rateLimter.consumeDispatchQuota(permits, totalBytesSent));
-            getRateLimiter().ifPresent(rateLimiter -> rateLimiter.consumeDispatchQuota(permits, totalBytesSent));
-        }
+    protected void acquirePermitsForDeliveredMessages(Topic topic, ManagedCursor cursor, long totalEntries, long totalMessagesSent, long totalBytesSent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -352,18 +115,12 @@ public abstract class AbstractBaseDispatcher extends EntryFilterSupport implemen
     protected abstract boolean isConsumersExceededOnSubscription();
 
     protected boolean isConsumersExceededOnSubscription(AbstractTopic topic, int consumerSize) {
-        if (topic.isSystemTopic()) {
-            return false;
-        }
-        Integer maxConsumersPerSubscription = topic.getHierarchyTopicPolicies().getMaxConsumersPerSubscription().get();
-        return maxConsumersPerSubscription != null && maxConsumersPerSubscription > 0
-                && maxConsumersPerSubscription <= consumerSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void processReplicatedSubscriptionSnapshot(Position pos, ByteBuf headersAndPayload) {
         // Remove the protobuf headers
         Commands.skipMessageMetadata(headersAndPayload);
-
         try {
             ReplicatedSubscriptionsSnapshot snapshot = Markers.parseReplicatedSubscriptionsSnapshot(headersAndPayload);
             subscription.processReplicatedSubscriptionSnapshot(snapshot);
@@ -374,7 +131,7 @@ public abstract class AbstractBaseDispatcher extends EntryFilterSupport implemen
     }
 
     public void resetCloseFuture() {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract void reScheduleRead();
@@ -382,38 +139,14 @@ public abstract class AbstractBaseDispatcher extends EntryFilterSupport implemen
     public abstract String getName();
 
     protected boolean hasAnyDispatchRateLimiter() {
-        return subscription.getTopic().getBrokerDispatchRateLimiter().isPresent()
-                || subscription.getTopic().getDispatchRateLimiter().isPresent()
-                || getRateLimiter().isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Pair<Integer, Long> applyRateLimitsToMessagesAndBytesToRead(int messagesToRead, long bytesToRead) {
-        MutablePair<Integer, Long> readLimits = new MutablePair<>(messagesToRead, bytesToRead);
-        Topic topic = subscription.getTopic();
-
-        boolean success = true;
-
-        if (topic.getBrokerDispatchRateLimiter().isPresent()) {
-            success = applyDispatchRateLimitsToReadLimits(topic.getBrokerDispatchRateLimiter().get(), readLimits,
-                    DispatchRateLimiter.Type.BROKER);
-        }
-
-        if (success && topic.getDispatchRateLimiter().isPresent()) {
-            success = applyDispatchRateLimitsToReadLimits(topic.getDispatchRateLimiter().get(), readLimits,
-                    DispatchRateLimiter.Type.TOPIC);
-        }
-
-        if (success && getRateLimiter().isPresent()) {
-            success = applyDispatchRateLimitsToReadLimits(getRateLimiter().get(), readLimits,
-                    DispatchRateLimiter.Type.SUBSCRIPTION);
-        }
-
-        return readLimits;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private boolean applyDispatchRateLimitsToReadLimits(DispatchRateLimiter rateLimiter,
-                                                        MutablePair<Integer, Long> readLimits,
-                                                        DispatchRateLimiter.Type limiterType) {
+    private boolean applyDispatchRateLimitsToReadLimits(DispatchRateLimiter rateLimiter, MutablePair<Integer, Long> readLimits, DispatchRateLimiter.Type limiterType) {
         int originalMessagesToRead = readLimits.getLeft();
         long originalBytesToRead = readLimits.getRight();
         // update messagesToRead according to available dispatch rate limit.
@@ -426,27 +159,34 @@ public abstract class AbstractBaseDispatcher extends EntryFilterSupport implemen
             readLimits.setRight(Math.min(readLimits.getRight(), availablePermitsOnByte));
         }
         if (readLimits.getLeft() < originalMessagesToRead) {
-            switch (limiterType) {
-                case BROKER -> dispatchThrottledMsgEventsByBrokerLimit.increment();
-                case TOPIC -> dispatchThrottledMsgEventsByTopicLimit.increment();
-                case SUBSCRIPTION -> dispatchThrottledMsgEventsBySubscriptionLimit.increment();
-                default -> {}
+            switch(limiterType) {
+                case BROKER ->
+                    dispatchThrottledMsgEventsByBrokerLimit.increment();
+                case TOPIC ->
+                    dispatchThrottledMsgEventsByTopicLimit.increment();
+                case SUBSCRIPTION ->
+                    dispatchThrottledMsgEventsBySubscriptionLimit.increment();
+                default ->
+                    {
+                    }
             }
         }
         if (readLimits.getRight() < originalBytesToRead) {
-            switch (limiterType) {
-                case BROKER -> dispatchThrottledBytesEventsByBrokerLimit.increment();
-                case TOPIC -> dispatchThrottledBytesEventsByTopicLimit.increment();
-                case SUBSCRIPTION -> dispatchThrottledBytesEventsBySubscriptionLimit.increment();
-                default -> {}
+            switch(limiterType) {
+                case BROKER ->
+                    dispatchThrottledBytesEventsByBrokerLimit.increment();
+                case TOPIC ->
+                    dispatchThrottledBytesEventsByTopicLimit.increment();
+                case SUBSCRIPTION ->
+                    dispatchThrottledBytesEventsBySubscriptionLimit.increment();
+                default ->
+                    {
+                    }
             }
         }
         if (readLimits.getLeft() == 0 || readLimits.getRight() == 0) {
             if (log.isDebugEnabled()) {
-                log.debug("[{}] message-read exceeded {} message-rate {}/{}, schedule after {}ms", getName(),
-                        limiterType.name().toLowerCase(),
-                        rateLimiter.getDispatchRateOnMsg(), rateLimiter.getDispatchRateOnByte(),
-                        MESSAGE_RATE_BACKOFF_MS);
+                log.debug("[{}] message-read exceeded {} message-rate {}/{}, schedule after {}ms", getName(), limiterType.name().toLowerCase(), rateLimiter.getDispatchRateOnMsg(), rateLimiter.getDispatchRateOnByte(), MESSAGE_RATE_BACKOFF_MS);
             }
             reScheduleRead();
             readLimits.setLeft(-1);
@@ -457,100 +197,76 @@ public abstract class AbstractBaseDispatcher extends EntryFilterSupport implemen
     }
 
     protected byte[] peekStickyKey(Entry entry) {
-        if (entry instanceof EntryAndMetadata entryAndMetadata) {
-            return entryAndMetadata.getStickyKey();
-        }
-        MessageMetadata metadata = entry.getMessageMetadata();
-        if (metadata == null) {
-            metadata = Commands.peekMessageMetadata(entry.getDataBuffer(), subscription.toString(), -1);
-        }
-        if (metadata == null) {
-            return Commands.NONE_KEY;
-        }
-        return Commands.resolveStickyKey(metadata);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected String getSubscriptionName() {
-        return subscription == null ? null : subscription.getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void checkAndApplyReachedEndOfTopicOrTopicMigration(List<Consumer> consumers) {
-        PersistentTopic topic = (PersistentTopic) subscription.getTopic();
-        checkAndApplyReachedEndOfTopicOrTopicMigration(topic, consumers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void checkAndApplyReachedEndOfTopicOrTopicMigration(PersistentTopic topic, List<Consumer> consumers) {
-        if (topic.isMigrated()) {
-            topic.getMigratedClusterUrlAsync()
-                    .thenAccept(clusterUrl -> consumers.forEach(c -> c.topicMigrated(clusterUrl)));
-        } else {
-            consumers.forEach(Consumer::reachedEndOfTopic);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getFilterProcessedMsgCount() {
-        return this.filterProcessedMsgs.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getFilterAcceptedMsgCount() {
-        return this.filterAcceptedMsgs.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getFilterRejectedMsgCount() {
-        return this.filterRejectedMsgs.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getFilterRescheduledMsgCount() {
-        return this.filterRescheduledMsgs.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getDispatchThrottledMsgEventsBySubscriptionLimit() {
-        return dispatchThrottledMsgEventsBySubscriptionLimit.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getDispatchThrottledBytesBySubscriptionLimit() {
-        return dispatchThrottledBytesEventsBySubscriptionLimit.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getDispatchThrottledMsgEventsByTopicLimit() {
-        return dispatchThrottledMsgEventsByTopicLimit.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getDispatchThrottledBytesEventsByTopicLimit() {
-        return dispatchThrottledBytesEventsByTopicLimit.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getDispatchThrottledMsgEventsByBrokerLimit() {
-        return dispatchThrottledMsgEventsByBrokerLimit.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getDispatchThrottledBytesEventsByBrokerLimit() {
-        return dispatchThrottledBytesEventsByBrokerLimit.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected final void updatePendingBytesToDispatch(long size) {
-        PENDING_BYTES_TO_DISPATCH.inc(size);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected int getNumberOfMessagesInBatch(Entry entry) {
-        MessageMetadata msgMetadata = entry.getMessageMetadata();
-        if (msgMetadata == null) {
-            msgMetadata = Commands.peekMessageMetadata(entry.getDataBuffer(), subscription.toString(), -1);
-        }
-        if (msgMetadata == null) {
-            return -1;
-        } else {
-            return msgMetadata.getNumMessagesInBatch();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

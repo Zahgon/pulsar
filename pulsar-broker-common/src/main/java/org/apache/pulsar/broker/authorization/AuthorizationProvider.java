@@ -48,44 +48,16 @@ import org.apache.pulsar.metadata.api.MetadataStoreException;
  */
 public interface AuthorizationProvider extends Closeable {
 
-    /**
-     * Check if specified role is a super user.
-     * @param role the role to check
-     * @param authenticationData authentication data related to the role
-     * @return a CompletableFuture containing a boolean in which true means the role is a super user
-     * and false if it is not
-     */
-    default CompletableFuture<Boolean> isSuperUser(String role,
-                                                   AuthenticationDataSource authenticationData,
-                                                   ServiceConfiguration serviceConfiguration) {
-        Set<String> superUserRoles = serviceConfiguration.getSuperUserRoles();
-        return CompletableFuture.completedFuture(role != null && superUserRoles.contains(role));
+    default CompletableFuture<Boolean> isSuperUser(String role, AuthenticationDataSource authenticationData, ServiceConfiguration serviceConfiguration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if specified role is an admin of the tenant.
-     * @param tenant the tenant to check
-     * @param role the role to check
-     * @return a CompletableFuture containing a boolean in which true means the role is an admin user
-     * and false if it is not
-     */
-    default CompletableFuture<Boolean> isTenantAdmin(String tenant, String role, TenantInfo tenantInfo,
-                                                     AuthenticationDataSource authenticationData) {
-        return CompletableFuture.completedFuture(role != null && tenantInfo.getAdminRoles() != null
-                && tenantInfo.getAdminRoles().contains(role));
+    default CompletableFuture<Boolean> isTenantAdmin(String tenant, String role, TenantInfo tenantInfo, AuthenticationDataSource authenticationData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Perform initialization for the authorization provider.
-     *
-     * @param conf
-     *            broker config object
-     * @param pulsarResources
-     *            Resources component for access to metadata
-     * @throws IOException
-     *             if the initialization fails
-     */
     default void initialize(ServiceConfiguration conf, PulsarResources pulsarResources) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -96,8 +68,7 @@ public interface AuthorizationProvider extends Closeable {
      * @param role
      *            the app id used to send messages to the topic.
      */
-    CompletableFuture<Boolean> canProduceAsync(TopicName topicName, String role,
-            AuthenticationDataSource authenticationData);
+    CompletableFuture<Boolean> canProduceAsync(TopicName topicName, String role, AuthenticationDataSource authenticationData);
 
     /**
      * Check if the specified role has permission to receive messages from the specified fully qualified topic name.
@@ -109,8 +80,7 @@ public interface AuthorizationProvider extends Closeable {
      * @param subscription
      *            the subscription name defined by the client
      */
-    CompletableFuture<Boolean> canConsumeAsync(TopicName topicName, String role,
-            AuthenticationDataSource authenticationData, String subscription);
+    CompletableFuture<Boolean> canConsumeAsync(TopicName topicName, String role, AuthenticationDataSource authenticationData, String subscription);
 
     /**
      * Check whether the specified role can perform a lookup for the specified topic.
@@ -122,8 +92,7 @@ public interface AuthorizationProvider extends Closeable {
      * @return
      * @throws Exception
      */
-    CompletableFuture<Boolean> canLookupAsync(TopicName topicName, String role,
-            AuthenticationDataSource authenticationData);
+    CompletableFuture<Boolean> canLookupAsync(TopicName topicName, String role, AuthenticationDataSource authenticationData);
 
     /**
      * Allow all function operations with in this namespace.
@@ -132,8 +101,7 @@ public interface AuthorizationProvider extends Closeable {
      * @param authenticationData authentication data related to the role
      * @return a boolean to determine whether authorized or not
      */
-    CompletableFuture<Boolean> allowFunctionOpsAsync(NamespaceName namespaceName, String role,
-                                                     AuthenticationDataSource authenticationData);
+    CompletableFuture<Boolean> allowFunctionOpsAsync(NamespaceName namespaceName, String role, AuthenticationDataSource authenticationData);
 
     /**
      * Allow all source operations with in this namespace.
@@ -142,8 +110,7 @@ public interface AuthorizationProvider extends Closeable {
      * @param authenticationData authentication data related to the role
      * @return a boolean to determine whether authorized or not
      */
-    CompletableFuture<Boolean> allowSourceOpsAsync(NamespaceName namespaceName, String role,
-                                                   AuthenticationDataSource authenticationData);
+    CompletableFuture<Boolean> allowSourceOpsAsync(NamespaceName namespaceName, String role, AuthenticationDataSource authenticationData);
 
     /**
      * Allow all sink operations with in this namespace.
@@ -152,11 +119,9 @@ public interface AuthorizationProvider extends Closeable {
      * @param authenticationData authentication data related to the role
      * @return a boolean to determine whether authorized or not
      */
-    CompletableFuture<Boolean> allowSinkOpsAsync(NamespaceName namespaceName, String role,
-                                                 AuthenticationDataSource authenticationData);
+    CompletableFuture<Boolean> allowSinkOpsAsync(NamespaceName namespaceName, String role, AuthenticationDataSource authenticationData);
 
     /**
-     *
      * Grant authorization-action permission on a namespace to the given client.
      *
      * NOTE: used to complete with {@link IllegalArgumentException} when namespace not found or with
@@ -172,19 +137,10 @@ public interface AuthorizationProvider extends Closeable {
      * @completesWith null once the permissions are updated successfully.
      * @completesWith {@link MetadataStoreException} when the MetadataStore is not updated.
      */
-    CompletableFuture<Void> grantPermissionAsync(NamespaceName namespace, Set<AuthAction> actions, String role,
-            String authDataJson);
+    CompletableFuture<Void> grantPermissionAsync(NamespaceName namespace, Set<AuthAction> actions, String role, String authDataJson);
 
-    /**
-     * Revoke authorization-action permission on a namespace to the given client.
-     * @param namespace
-     * @param role
-     * @return CompletableFuture<Void>
-     */
     default CompletableFuture<Void> revokePermissionAsync(NamespaceName namespace, String role) {
-        return FutureUtil.failedFuture(new IllegalStateException(
-                String.format("revokePermissionAsync on namespace %s is not supported by the Authorization",
-                        namespace)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -197,8 +153,7 @@ public interface AuthorizationProvider extends Closeable {
      *            additional authdata in json format
      * @return CompletableFuture<Void>
      */
-    CompletableFuture<Void> grantSubscriptionPermissionAsync(NamespaceName namespace, String subscriptionName,
-                                                             Set<String> roles, String authDataJson);
+    CompletableFuture<Void> grantSubscriptionPermissionAsync(NamespaceName namespace, String subscriptionName, Set<String> roles, String authDataJson);
 
     /**
      * Revoke subscription admin-api access for a role.
@@ -207,8 +162,7 @@ public interface AuthorizationProvider extends Closeable {
      * @param role
      * @return CompletableFuture<Void>
      */
-    CompletableFuture<Void> revokeSubscriptionPermissionAsync(NamespaceName namespace, String subscriptionName,
-            String role, String authDataJson);
+    CompletableFuture<Void> revokeSubscriptionPermissionAsync(NamespaceName namespace, String subscriptionName, String role, String authDataJson);
 
     /**
      * Grant authorization-action permission on a topic to the given client.
@@ -225,192 +179,65 @@ public interface AuthorizationProvider extends Closeable {
      * @completesWith null once the permissions are updated successfully.
      * @completesWith {@link MetadataStoreException} when the MetadataStore is not updated.
      */
-    CompletableFuture<Void> grantPermissionAsync(TopicName topicName, Set<AuthAction> actions, String role,
-            String authDataJson);
+    CompletableFuture<Void> grantPermissionAsync(TopicName topicName, Set<AuthAction> actions, String role, String authDataJson);
 
     default CompletableFuture<Void> grantPermissionAsync(List<GrantTopicPermissionOptions> options) {
-        return FutureUtil.failedFuture(new IllegalStateException(
-                String.format("grantPermissionAsync is not supported by the Authorization")));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default CompletableFuture<Void> revokePermissionAsync(List<RevokeTopicPermissionOptions> options) {
-        return FutureUtil.failedFuture(new IllegalStateException(
-                String.format("revokePermissionAsync is not supported by the Authorization")));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    /**
-     * Revoke authorization-action permission on a topic to the given client.
-     * @param topicName
-     * @param role
-     * @return CompletableFuture<Void>
-     */
     default CompletableFuture<Void> revokePermissionAsync(TopicName topicName, String role) {
-        return FutureUtil.failedFuture(new IllegalStateException(
-                String.format("revokePermissionAsync on topicName %s is not supported by the Authorization",
-                        topicName)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if a given <tt>role</tt> is allowed to execute a given <tt>operation</tt> on the tenant.
-     *
-     * @param tenantName tenant name
-     * @param role role name
-     * @param operation tenant operation
-     * @param authData authenticated data of the role
-     * @return a completable future represents check result
-     */
-    default CompletableFuture<Boolean> allowTenantOperationAsync(String tenantName, String role,
-                                                                 TenantOperation operation,
-                                                                 AuthenticationDataSource authData) {
-        return FutureUtil.failedFuture(new IllegalStateException(
-            String.format("allowTenantOperation(%s) on tenant %s is not supported by the Authorization"
-                            + " provider you are using.",
-                operation.toString(), tenantName)));
+    default CompletableFuture<Boolean> allowTenantOperationAsync(String tenantName, String role, TenantOperation operation, AuthenticationDataSource authData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if a given <tt>role</tt> is allowed to execute a given <tt>operation</tt> on the namespace.
-     *
-     * @param namespaceName namespace name
-     * @param role role name
-     * @param operation namespace operation
-     * @param authData authenticated data
-     * @return a completable future represents check result
-     */
-    default CompletableFuture<Boolean> allowNamespaceOperationAsync(NamespaceName namespaceName,
-                                                                    String role,
-                                                                    NamespaceOperation operation,
-                                                                    AuthenticationDataSource authData) {
-        return FutureUtil.failedFuture(
-            new IllegalStateException("NamespaceOperation [" + operation.name() + "] is not supported by "
-                    + "the Authorization provider you are using."));
+    default CompletableFuture<Boolean> allowNamespaceOperationAsync(NamespaceName namespaceName, String role, NamespaceOperation operation, AuthenticationDataSource authData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if a given <tt>role</tt> is allowed to execute a given policy <tt>operation</tt> on the namespace.
-     *
-     * @param namespaceName namespace name
-     * @param policy policy name
-     * @param operation policy operation
-     * @param role role name
-     * @param authData authenticated data
-     * @return a completable future represents check result
-     */
-    default CompletableFuture<Boolean> allowNamespacePolicyOperationAsync(NamespaceName namespaceName,
-                                                                          PolicyName policy,
-                                                                          PolicyOperation operation,
-                                                                          String role,
-                                                                          AuthenticationDataSource authData) {
-        return FutureUtil.failedFuture(
-                new IllegalStateException("NamespacePolicyOperation  [" + policy.name() + "/" + operation.name() + "] "
-                        + "is not supported by is not supported by the Authorization provider you are using."));
+    default CompletableFuture<Boolean> allowNamespacePolicyOperationAsync(NamespaceName namespaceName, PolicyName policy, PolicyOperation operation, String role, AuthenticationDataSource authData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if a given <tt>role</tt> is allowed to execute a given topic <tt>operation</tt> on the topic.
-     *
-     * @param topic topic name
-     * @param role role name
-     * @param operation topic operation
-     * @param authData authenticated data
-     * @return CompletableFuture<Boolean>
-     */
-    default CompletableFuture<Boolean> allowTopicOperationAsync(TopicName topic,
-                                                                String role,
-                                                                TopicOperation operation,
-                                                                AuthenticationDataSource authData) {
-        return FutureUtil.failedFuture(
-            new IllegalStateException("TopicOperation [" + operation.name() + "] is not supported by the Authorization"
-                    + "provider you are using."));
+    default CompletableFuture<Boolean> allowTopicOperationAsync(TopicName topic, String role, TopicOperation operation, AuthenticationDataSource authData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if a given <tt>role</tt> is allowed to execute a given topic <tt>operation</tt> on topic's <tt>policy</tt>.
-     *
-     * @param topic topic name
-     * @param role role name
-     * @param operation topic operation
-     * @param authData authenticated data
-     * @return CompletableFuture<Boolean>
-     */
-    default CompletableFuture<Boolean> allowTopicPolicyOperationAsync(TopicName topic,
-                                                                      String role,
-                                                                      PolicyName policy,
-                                                                      PolicyOperation operation,
-                                                                      AuthenticationDataSource authData) {
-        return FutureUtil.failedFuture(
-                new IllegalStateException("TopicPolicyOperation [" + policy.name() + "/" + operation.name() + "] "
-                        + "is not supported by the Authorization provider you are using."));
+    default CompletableFuture<Boolean> allowTopicPolicyOperationAsync(TopicName topic, String role, PolicyName policy, PolicyOperation operation, AuthenticationDataSource authData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove authorization-action permissions on a topic.
-     * @param topicName
-     * @return CompletableFuture<Void>
-     */
     default CompletableFuture<Void> removePermissionsAsync(TopicName topicName) {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get authorization-action permissions on a topic.
-     * @param topicName
-     * @return CompletableFuture<Map<String, Set<AuthAction>>>
-     */
     default CompletableFuture<Map<String, Set<AuthAction>>> getPermissionsAsync(TopicName topicName) {
-        return FutureUtil.failedFuture(new IllegalStateException(
-                String.format("getPermissionsAsync on topicName %s is not supported by the Authorization",
-                        topicName)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get authorization-action permissions on a topic.
-     * @param namespaceName
-     * @return CompletableFuture<Map<String, Set<String>>>
-     */
     default CompletableFuture<Map<String, Set<String>>> getSubscriptionPermissionsAsync(NamespaceName namespaceName) {
-        return FutureUtil.failedFuture(new IllegalStateException(
-                String.format("getSubscriptionPermissionsAsync on namespace %s is not supported by the Authorization",
-                        namespaceName)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get authorization-action permissions on a namespace.
-     * @param namespaceName
-     * @return CompletableFuture<Map<String, Set<AuthAction>>>
-     */
     default CompletableFuture<Map<String, Set<AuthAction>>> getPermissionsAsync(NamespaceName namespaceName) {
-        return FutureUtil.failedFuture(new IllegalStateException(
-                String.format("getPermissionsAsync on namespaceName %s is not supported by the Authorization",
-                        namespaceName)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    default CompletableFuture<Boolean> allowBrokerOperationAsync(String clusterName,
-                                                                 String brokerId,
-                                                                 BrokerOperation brokerOperation,
-                                                                 String role,
-                                                                 AuthenticationDataSource authData) {
-        return FutureUtil.failedFuture(
-                new UnsupportedOperationException("allowBrokerOperationAsync is not supported yet."));
+    default CompletableFuture<Boolean> allowBrokerOperationAsync(String clusterName, String brokerId, BrokerOperation brokerOperation, String role, AuthenticationDataSource authData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
-    default CompletableFuture<Boolean> allowClusterOperationAsync(String clusterName,
-                                                                  ClusterOperation clusterOperation,
-                                                                  String role,
-                                                                  AuthenticationDataSource authData) {
-        return FutureUtil.failedFuture(
-                new UnsupportedOperationException("allowClusterOperationAsync is not supported yet."));
+    default CompletableFuture<Boolean> allowClusterOperationAsync(String clusterName, ClusterOperation clusterOperation, String role, AuthenticationDataSource authData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    default CompletableFuture<Boolean> allowClusterPolicyOperationAsync(String clusterName,
-                                                                        String role,
-                                                                        PolicyName policy,
-                                                                        PolicyOperation operation,
-                                                                        AuthenticationDataSource authData) {
-        return FutureUtil.failedFuture(
-                new IllegalStateException("ClusterPolicyOperation [" + policy.name() + "/" + operation.name() + "] "
-                                          + "is not supported by the Authorization provider you are using."));
+    default CompletableFuture<Boolean> allowClusterPolicyOperationAsync(String clusterName, String role, PolicyName policy, PolicyOperation operation, AuthenticationDataSource authData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

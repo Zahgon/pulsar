@@ -37,24 +37,23 @@ public class LoadManagerContextImpl implements LoadManagerContext {
 
     private ServiceConfiguration configuration;
 
-
     @Override
     public ServiceConfiguration brokerConfiguration() {
-        return this.configuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LoadDataStore<BrokerLoadData> brokerLoadDataStore() {
-        return this.brokerLoadDataStore;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public LoadDataStore<TopBundlesLoadData> topBundleLoadDataStore() {
-        return this.topBundleLoadDataStore;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public BrokerRegistry brokerRegistry() {
-        return this.brokerRegistry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

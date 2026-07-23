@@ -53,6 +53,7 @@ import org.apache.pulsar.common.policies.data.TopicHashPositions;
  * Admin interface for namespaces management.
  */
 public interface Namespaces {
+
     /**
      * Get the list of namespaces.
      * <p/>
@@ -95,7 +96,6 @@ public interface Namespaces {
      *            Tenant name
      */
     CompletableFuture<List<String>> getNamespacesAsync(String tenant);
-
 
     /**
      * Get the list of topics.
@@ -757,8 +757,7 @@ public interface Namespaces {
      * @param roles
      * @throws PulsarAdminException
      */
-    void grantPermissionOnSubscription(String namespace, String subscription, Set<String> roles)
-            throws PulsarAdminException;
+    void grantPermissionOnSubscription(String namespace, String subscription, Set<String> roles) throws PulsarAdminException;
 
     /**
      * Grant permission to role to access subscription's admin-api asynchronously.
@@ -766,8 +765,7 @@ public interface Namespaces {
      * @param subscription
      * @param roles
      */
-    CompletableFuture<Void> grantPermissionOnSubscriptionAsync(
-            String namespace, String subscription, Set<String> roles);
+    CompletableFuture<Void> grantPermissionOnSubscriptionAsync(String namespace, String subscription, Set<String> roles);
 
     /**
      * Revoke permissions on a subscription's admin-api access.
@@ -857,8 +855,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setNamespaceReplicationClusters(String namespace, Set<String> clusterIds, boolean compareTopicPartitions)
-            throws PulsarAdminException;
+    void setNamespaceReplicationClusters(String namespace, Set<String> clusterIds, boolean compareTopicPartitions) throws PulsarAdminException;
 
     /**
      * Set the replication clusters for a namespace asynchronously.
@@ -883,8 +880,7 @@ public interface Namespaces {
      * @param clusterIds
      *            Pulsar Cluster Ids
      */
-    CompletableFuture<Void> setNamespaceReplicationClustersAsync(String namespace, Set<String> clusterIds,
-                                                                 boolean compareTopicPartitions);
+    CompletableFuture<Void> setNamespaceReplicationClustersAsync(String namespace, Set<String> clusterIds, boolean compareTopicPartitions);
 
     /**
      * Get the message TTL for a namespace.
@@ -1115,8 +1111,7 @@ public interface Namespaces {
      * @return list of namespace grouped under a given anti-affinity group
      * @throws PulsarAdminException
      */
-    List<String> getAntiAffinityNamespaces(String tenant, String cluster, String namespaceAntiAffinityGroup)
-            throws PulsarAdminException;
+    List<String> getAntiAffinityNamespaces(String tenant, String cluster, String namespaceAntiAffinityGroup) throws PulsarAdminException;
 
     /**
      * Get all namespaces that grouped with given anti-affinity group asynchronously.
@@ -1130,8 +1125,7 @@ public interface Namespaces {
      *            Anti-affinity group name
      * @return list of namespace grouped under a given anti-affinity group
      */
-    CompletableFuture<List<String>> getAntiAffinityNamespacesAsync(
-            String tenant, String cluster, String namespaceAntiAffinityGroup);
+    CompletableFuture<List<String>> getAntiAffinityNamespacesAsync(String tenant, String cluster, String namespaceAntiAffinityGroup);
 
     /**
      * Get anti-affinity group name for a namespace.
@@ -1204,6 +1198,7 @@ public interface Namespaces {
      * @return
      */
     CompletableFuture<Void> removeDeduplicationStatusAsync(String namespace);
+
     /**
      * Get the deduplication status for all topics within a namespace .
      * @param namespace
@@ -1218,6 +1213,7 @@ public interface Namespaces {
      * @return
      */
     CompletableFuture<Boolean> getDeduplicationStatusAsync(String namespace);
+
     /**
      * Set the deduplication status for all topics within a namespace.
      * <p/>
@@ -1291,8 +1287,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setAutoTopicCreation(String namespace, AutoTopicCreationOverride autoTopicCreationOverride)
-            throws PulsarAdminException;
+    void setAutoTopicCreation(String namespace, AutoTopicCreationOverride autoTopicCreationOverride) throws PulsarAdminException;
 
     /**
      * Sets the autoTopicCreation policy for a given namespace, overriding broker settings asynchronously.
@@ -1317,8 +1312,7 @@ public interface Namespaces {
      * @param autoTopicCreationOverride
      *            Override policies for auto topic creation
      */
-    CompletableFuture<Void> setAutoTopicCreationAsync(
-            String namespace, AutoTopicCreationOverride autoTopicCreationOverride);
+    CompletableFuture<Void> setAutoTopicCreationAsync(String namespace, AutoTopicCreationOverride autoTopicCreationOverride);
 
     /**
      * Get the autoTopicCreation info within a namespace.
@@ -1394,9 +1388,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setAutoSubscriptionCreation(
-            String namespace, AutoSubscriptionCreationOverride autoSubscriptionCreationOverride)
-            throws PulsarAdminException;
+    void setAutoSubscriptionCreation(String namespace, AutoSubscriptionCreationOverride autoSubscriptionCreationOverride) throws PulsarAdminException;
 
     /**
      * Sets the autoSubscriptionCreation policy for a given namespace, overriding broker settings asynchronously.
@@ -1419,8 +1411,7 @@ public interface Namespaces {
      * @param autoSubscriptionCreationOverride
      *            Override policies for auto subscription creation
      */
-    CompletableFuture<Void> setAutoSubscriptionCreationAsync(
-            String namespace, AutoSubscriptionCreationOverride autoSubscriptionCreationOverride);
+    CompletableFuture<Void> setAutoSubscriptionCreationAsync(String namespace, AutoSubscriptionCreationOverride autoSubscriptionCreationOverride);
 
     /**
      * Get the autoSubscriptionCreation info within a namespace.
@@ -1464,8 +1455,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setSubscriptionTypesEnabled(String namespace,
-                                     Set<SubscriptionType> subscriptionTypesEnabled) throws PulsarAdminException;
+    void setSubscriptionTypesEnabled(String namespace, Set<SubscriptionType> subscriptionTypesEnabled) throws PulsarAdminException;
 
     /**
      * Sets the subscriptionTypesEnabled policy for a given namespace, overriding broker settings.
@@ -1485,8 +1475,7 @@ public interface Namespaces {
      * @param subscriptionTypesEnabled
      *            is enable subscription types
      */
-    CompletableFuture<Void> setSubscriptionTypesEnabledAsync(String namespace,
-                                                        Set<SubscriptionType> subscriptionTypesEnabled);
+    CompletableFuture<Void> setSubscriptionTypesEnabledAsync(String namespace, Set<SubscriptionType> subscriptionTypesEnabled);
 
     /**
      * Get the subscriptionTypesEnabled policy for a given namespace, overriding broker settings.
@@ -1656,7 +1645,6 @@ public interface Namespaces {
      * @HttpCode 412 Namespace is not setup to split in bundles
      */
     // BundlesData getBundlesData(String namespace);
-
     /**
      * Get backlog quota map on a namespace.
      * <p/>
@@ -1748,11 +1736,10 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setBacklogQuota(String namespace, BacklogQuota backlogQuota, BacklogQuota.BacklogQuotaType backlogQuotaType)
-            throws PulsarAdminException;
+    void setBacklogQuota(String namespace, BacklogQuota backlogQuota, BacklogQuota.BacklogQuotaType backlogQuotaType) throws PulsarAdminException;
 
     default void setBacklogQuota(String namespace, BacklogQuota backlogQuota) throws PulsarAdminException {
-        setBacklogQuota(namespace, backlogQuota, BacklogQuota.BacklogQuotaType.destination_storage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1778,11 +1765,10 @@ public interface Namespaces {
      * @param backlogQuota
      *            the new BacklogQuota
      */
-    CompletableFuture<Void> setBacklogQuotaAsync(String namespace, BacklogQuota backlogQuota,
-                                                 BacklogQuota.BacklogQuotaType backlogQuotaType);
+    CompletableFuture<Void> setBacklogQuotaAsync(String namespace, BacklogQuota backlogQuota, BacklogQuota.BacklogQuotaType backlogQuotaType);
 
     default CompletableFuture<Void> setBacklogQuotaAsync(String namespace, BacklogQuota backlogQuota) {
-        return setBacklogQuotaAsync(namespace, backlogQuota, BacklogQuota.BacklogQuotaType.destination_storage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1802,11 +1788,10 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void removeBacklogQuota(String namespace, BacklogQuota.BacklogQuotaType backlogQuotaType)
-            throws PulsarAdminException;
+    void removeBacklogQuota(String namespace, BacklogQuota.BacklogQuotaType backlogQuotaType) throws PulsarAdminException;
 
     default void removeBacklogQuota(String namespace) throws PulsarAdminException {
-        removeBacklogQuota(namespace, BacklogQuota.BacklogQuotaType.destination_storage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1822,9 +1807,8 @@ public interface Namespaces {
     CompletableFuture<Void> removeBacklogQuotaAsync(String namespace, BacklogQuota.BacklogQuotaType backlogQuotaType);
 
     default CompletableFuture<Void> removeBacklogQuotaAsync(String namespace) {
-        return removeBacklogQuotaAsync(namespace, BacklogQuota.BacklogQuotaType.destination_storage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * Remove the persistence configuration on a namespace.
@@ -1971,8 +1955,7 @@ public interface Namespaces {
      *            bookie affinity group
      * @throws PulsarAdminException
      */
-    void setBookieAffinityGroup(String namespace, BookieAffinityGroupData bookieAffinityGroup)
-            throws PulsarAdminException;
+    void setBookieAffinityGroup(String namespace, BookieAffinityGroupData bookieAffinityGroup) throws PulsarAdminException;
 
     /**
      * Set bookie affinity group for a namespace to isolate namespace write to bookies that are part of given affinity
@@ -2203,7 +2186,6 @@ public interface Namespaces {
      */
     void unloadNamespaceBundle(String namespace, String bundle, String destinationBroker) throws PulsarAdminException;
 
-
     /**
      * Unload namespace bundle asynchronously.
      *
@@ -2237,8 +2219,7 @@ public interface Namespaces {
      * @param splitAlgorithmName
      * @throws PulsarAdminException
      */
-    void splitNamespaceBundle(String namespace, String bundle, boolean unloadSplitBundles, String splitAlgorithmName)
-            throws PulsarAdminException;
+    void splitNamespaceBundle(String namespace, String bundle, boolean unloadSplitBundles, String splitAlgorithmName) throws PulsarAdminException;
 
     /**
      * Split namespace bundle asynchronously.
@@ -2248,8 +2229,7 @@ public interface Namespaces {
      * @param unloadSplitBundles
      * @param splitAlgorithmName
      */
-    CompletableFuture<Void> splitNamespaceBundleAsync(
-            String namespace, String bundle, boolean unloadSplitBundles, String splitAlgorithmName);
+    CompletableFuture<Void> splitNamespaceBundleAsync(String namespace, String bundle, boolean unloadSplitBundles, String splitAlgorithmName);
 
     /**
      * Split namespace bundle.
@@ -2261,8 +2241,7 @@ public interface Namespaces {
      * @param splitBoundaries
      * @throws PulsarAdminException
      */
-    void splitNamespaceBundle(String namespace, String bundle, boolean unloadSplitBundles,
-                              String splitAlgorithmName, List<Long> splitBoundaries) throws PulsarAdminException;
+    void splitNamespaceBundle(String namespace, String bundle, boolean unloadSplitBundles, String splitAlgorithmName, List<Long> splitBoundaries) throws PulsarAdminException;
 
     /**
      * Split namespace bundle asynchronously.
@@ -2273,8 +2252,7 @@ public interface Namespaces {
      * @param splitAlgorithmName
      * @param splitBoundaries
      */
-    CompletableFuture<Void> splitNamespaceBundleAsync(String namespace, String bundle, boolean unloadSplitBundles,
-                                                      String splitAlgorithmName, List<Long> splitBoundaries);
+    CompletableFuture<Void> splitNamespaceBundleAsync(String namespace, String bundle, boolean unloadSplitBundles, String splitAlgorithmName, List<Long> splitBoundaries);
 
     /**
      * Get positions for topic list in a bundle.
@@ -2285,8 +2263,7 @@ public interface Namespaces {
      * @return hash positions for all topics in topicList
      * @throws PulsarAdminException
      */
-    TopicHashPositions getTopicHashPositions(String namespace,
-                                             String bundle, List<String> topics) throws PulsarAdminException;
+    TopicHashPositions getTopicHashPositions(String namespace, String bundle, List<String> topics) throws PulsarAdminException;
 
     /**
      * Get positions for topic list in a bundle.
@@ -2297,8 +2274,7 @@ public interface Namespaces {
      * @return hash positions for all topics in topicList
      * @throws PulsarAdminException
      */
-    CompletableFuture<TopicHashPositions> getTopicHashPositionsAsync(String namespace,
-                                                                     String bundle, List<String> topics);
+    CompletableFuture<TopicHashPositions> getTopicHashPositionsAsync(String namespace, String bundle, List<String> topics);
 
     /**
      * Set message-publish-rate (topics under this namespace can publish this many messages per second).
@@ -2367,6 +2343,7 @@ public interface Namespaces {
      * @return
      */
     CompletableFuture<Void> removeDispatchRateAsync(String namespace);
+
     /**
      * Set message-dispatch-rate (topics under this namespace can dispatch this many messages per second).
      *
@@ -2655,8 +2632,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void clearNamespaceBundleBacklogForSubscription(String namespace, String bundle, String subscription)
-            throws PulsarAdminException;
+    void clearNamespaceBundleBacklogForSubscription(String namespace, String bundle, String subscription) throws PulsarAdminException;
 
     /**
      * Clear backlog for a given subscription on all topics on a namespace bundle asynchronously.
@@ -2667,8 +2643,7 @@ public interface Namespaces {
      *
      * @return a future that can be used to track when the bundle is cleared
      */
-    CompletableFuture<Void> clearNamespaceBundleBacklogForSubscriptionAsync(String namespace, String bundle,
-            String subscription);
+    CompletableFuture<Void> clearNamespaceBundleBacklogForSubscriptionAsync(String namespace, String bundle, String subscription);
 
     /**
      * Unsubscribe the given subscription on all topics on a namespace.
@@ -2852,8 +2827,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setDelayedDeliveryMessages(String namespace, DelayedDeliveryPolicies delayedDeliveryPolicies)
-            throws PulsarAdminException;
+    void setDelayedDeliveryMessages(String namespace, DelayedDeliveryPolicies delayedDeliveryPolicies) throws PulsarAdminException;
 
     /**
      * Set the delayed delivery messages for all topics within a namespace asynchronously.
@@ -2877,8 +2851,7 @@ public interface Namespaces {
      * @param delayedDeliveryPolicies
      *            Whether to enable the delayed delivery for messages.
      */
-    CompletableFuture<Void> setDelayedDeliveryMessagesAsync(
-            String namespace, DelayedDeliveryPolicies delayedDeliveryPolicies);
+    CompletableFuture<Void> setDelayedDeliveryMessagesAsync(String namespace, DelayedDeliveryPolicies delayedDeliveryPolicies);
 
     /**
      * Remove the delayed delivery messages for all topics within a namespace.
@@ -2886,6 +2859,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      */
     void removeDelayedDeliveryMessages(String namespace) throws PulsarAdminException;
+
     /**
      * Remove the delayed delivery messages for all topics within a namespace asynchronously.
      * @param namespace
@@ -2927,8 +2901,7 @@ public interface Namespaces {
      * @param namespace
      * @param inactiveTopicPolicies
      */
-    void setInactiveTopicPolicies(
-            String namespace, InactiveTopicPolicies inactiveTopicPolicies) throws PulsarAdminException;
+    void setInactiveTopicPolicies(String namespace, InactiveTopicPolicies inactiveTopicPolicies) throws PulsarAdminException;
 
     /**
      * You can set the inactive deletion strategy at the namespace level.
@@ -2938,8 +2911,8 @@ public interface Namespaces {
      * @param inactiveTopicPolicies
      * @return
      */
-    CompletableFuture<Void> setInactiveTopicPoliciesAsync(
-            String namespace, InactiveTopicPolicies inactiveTopicPolicies);
+    CompletableFuture<Void> setInactiveTopicPoliciesAsync(String namespace, InactiveTopicPolicies inactiveTopicPolicies);
+
     /**
      * Set the given subscription auth mode on all topics on a namespace.
      *
@@ -2947,8 +2920,7 @@ public interface Namespaces {
      * @param subscriptionAuthMode
      * @throws PulsarAdminException
      */
-    void setSubscriptionAuthMode(String namespace, SubscriptionAuthMode subscriptionAuthMode)
-            throws PulsarAdminException;
+    void setSubscriptionAuthMode(String namespace, SubscriptionAuthMode subscriptionAuthMode) throws PulsarAdminException;
 
     /**
      * Set the given subscription auth mode on all topics on a namespace asynchronously.
@@ -3400,8 +3372,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setMaxUnackedMessagesPerConsumer(String namespace, int maxUnackedMessagesPerConsumer)
-            throws PulsarAdminException;
+    void setMaxUnackedMessagesPerConsumer(String namespace, int maxUnackedMessagesPerConsumer) throws PulsarAdminException;
 
     /**
      * Set maxUnackedMessagesPerConsumer for a namespace asynchronously.
@@ -3424,16 +3395,15 @@ public interface Namespaces {
      * @param namespace
      * @throws PulsarAdminException
      */
-    void removeMaxUnackedMessagesPerConsumer(String namespace)
-            throws PulsarAdminException;
+    void removeMaxUnackedMessagesPerConsumer(String namespace) throws PulsarAdminException;
 
     /**
      * Remove maxUnackedMessagesPerConsumer for a namespace asynchronously.
      * @param namespace
      * @return
      */
-    CompletableFuture<Void> removeMaxUnackedMessagesPerConsumerAsync(
-            String namespace);
+    CompletableFuture<Void> removeMaxUnackedMessagesPerConsumerAsync(String namespace);
+
     /**
      * Get the maxUnackedMessagesPerSubscription for a namespace.
      * <p/>
@@ -3490,8 +3460,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setMaxUnackedMessagesPerSubscription(String namespace, int maxUnackedMessagesPerSubscription)
-            throws PulsarAdminException;
+    void setMaxUnackedMessagesPerSubscription(String namespace, int maxUnackedMessagesPerSubscription) throws PulsarAdminException;
 
     /**
      * Set maxUnackedMessagesPerSubscription for a namespace asynchronously.
@@ -3507,24 +3476,21 @@ public interface Namespaces {
      * @param maxUnackedMessagesPerSubscription
      *            Max number of unacknowledged messages allowed per shared subscription.
      */
-    CompletableFuture<Void> setMaxUnackedMessagesPerSubscriptionAsync(
-            String namespace, int maxUnackedMessagesPerSubscription);
+    CompletableFuture<Void> setMaxUnackedMessagesPerSubscriptionAsync(String namespace, int maxUnackedMessagesPerSubscription);
 
     /**
      * Remove maxUnackedMessagesPerSubscription for a namespace.
      * @param namespace
      * @throws PulsarAdminException
      */
-    void removeMaxUnackedMessagesPerSubscription(String namespace)
-            throws PulsarAdminException;
+    void removeMaxUnackedMessagesPerSubscription(String namespace) throws PulsarAdminException;
 
     /**
      * Remove maxUnackedMessagesPerSubscription for a namespace asynchronously.
      * @param namespace
      * @return
      */
-    CompletableFuture<Void> removeMaxUnackedMessagesPerSubscriptionAsync(
-            String namespace);
+    CompletableFuture<Void> removeMaxUnackedMessagesPerSubscriptionAsync(String namespace);
 
     /**
      * Get the compactionThreshold for a namespace. The maximum number of bytes topics in the namespace
@@ -3659,7 +3625,6 @@ public interface Namespaces {
      */
     CompletableFuture<Long> getOffloadThresholdAsync(String namespace);
 
-
     /**
      * Get the offloadThresholdInSeconds for a namespace.
      *
@@ -3681,7 +3646,6 @@ public interface Namespaces {
      *             Unexpected error
      */
     long getOffloadThresholdInSeconds(String namespace) throws PulsarAdminException;
-
 
     /**
      * Get the offloadThresholdInSeconds for a namespace.
@@ -3746,7 +3710,6 @@ public interface Namespaces {
      *            maximum number of bytes stored before offloading is triggered
      */
     CompletableFuture<Void> setOffloadThresholdAsync(String namespace, long offloadThreshold);
-
 
     /**
      * Set the offloadThresholdInSeconds for a namespace.
@@ -3925,8 +3888,7 @@ public interface Namespaces {
      *             Unexpected error
      */
     @Deprecated
-    SchemaAutoUpdateCompatibilityStrategy getSchemaAutoUpdateCompatibilityStrategy(String namespace)
-            throws PulsarAdminException;
+    SchemaAutoUpdateCompatibilityStrategy getSchemaAutoUpdateCompatibilityStrategy(String namespace) throws PulsarAdminException;
 
     /**
      * Set the strategy used to check the a new schema provided by a producer is compatible with the current schema
@@ -3945,9 +3907,7 @@ public interface Namespaces {
      *             Unexpected error
      */
     @Deprecated
-    void setSchemaAutoUpdateCompatibilityStrategy(String namespace,
-                                                  SchemaAutoUpdateCompatibilityStrategy strategy)
-            throws PulsarAdminException;
+    void setSchemaAutoUpdateCompatibilityStrategy(String namespace, SchemaAutoUpdateCompatibilityStrategy strategy) throws PulsarAdminException;
 
     /**
      * Get schema validation enforced for namespace.
@@ -4008,8 +3968,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setSchemaValidationEnforced(String namespace, boolean schemaValidationEnforced)
-            throws PulsarAdminException;
+    void setSchemaValidationEnforced(String namespace, boolean schemaValidationEnforced) throws PulsarAdminException;
 
     /**
      * Set schema validation enforced for namespace asynchronously.
@@ -4035,8 +3994,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    SchemaCompatibilityStrategy getSchemaCompatibilityStrategy(String namespace)
-            throws PulsarAdminException;
+    SchemaCompatibilityStrategy getSchemaCompatibilityStrategy(String namespace) throws PulsarAdminException;
 
     /**
      * Get the strategy used to check the a new schema provided by a producer is compatible with the current schema
@@ -4060,9 +4018,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setSchemaCompatibilityStrategy(String namespace,
-                                               SchemaCompatibilityStrategy strategy)
-            throws PulsarAdminException;
+    void setSchemaCompatibilityStrategy(String namespace, SchemaCompatibilityStrategy strategy) throws PulsarAdminException;
 
     /**
      * Set the strategy used to check the a new schema provided by a producer is compatible with the current schema
@@ -4071,8 +4027,7 @@ public interface Namespaces {
      * @param namespace The namespace in whose policy should be set
      * @param strategy The schema compatibility strategy
      */
-    CompletableFuture<Void> setSchemaCompatibilityStrategyAsync(String namespace,
-                                        SchemaCompatibilityStrategy strategy);
+    CompletableFuture<Void> setSchemaCompatibilityStrategyAsync(String namespace, SchemaCompatibilityStrategy strategy);
 
     /**
      * Get whether allow auto update schema.
@@ -4086,8 +4041,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    boolean getIsAllowAutoUpdateSchema(String namespace)
-            throws PulsarAdminException;
+    boolean getIsAllowAutoUpdateSchema(String namespace) throws PulsarAdminException;
 
     /**
      * Get whether allow auto update schema asynchronously.
@@ -4112,8 +4066,7 @@ public interface Namespaces {
      * @throws PulsarAdminException
      *             Unexpected error
      */
-    void setIsAllowAutoUpdateSchema(String namespace, boolean isAllowAutoUpdateSchema)
-            throws PulsarAdminException;
+    void setIsAllowAutoUpdateSchema(String namespace, boolean isAllowAutoUpdateSchema) throws PulsarAdminException;
 
     /**
      * Set whether to allow automatic schema updates asynchronously.
@@ -4862,5 +4815,4 @@ public interface Namespaces {
      *            Pulsar Cluster Ids
      */
     CompletableFuture<Void> setNamespaceAllowedClustersAsync(String namespace, Set<String> clusterIds);
-
 }

@@ -50,7 +50,9 @@ public class ResourceGroup {
      * Convenience class for bytes and messages counts, which are used together in a lot of the following code.
      */
     public static class BytesAndMessagesCount {
+
         public long bytes;
+
         public long messages;
     }
 
@@ -59,47 +61,39 @@ public class ResourceGroup {
      * ToDo: "class" is vague; is there a better term to call this?
      */
     public enum ResourceGroupMonitoringClass {
-        Publish,
-        Dispatch,
-        // Storage;  // Punt this for now, until we have a clearer idea of the usage, statistics, etc.
+
+        Publish, Dispatch
     }
 
     /**
      * The entities that might reference RGs are tenants, namespaces (and maybe topics, later).
      */
     public enum ResourceGroupRefTypes {
-        Tenants,
-        Namespaces,
-        // Topics;  // Punt this for when we support direct ref/under from topics.
+
+        Tenants, Namespaces
     }
 
     // Default ctor: it is not expected that anything outside of this package will need to directly
     // construct a ResourceGroup (i.e., without going through ResourceGroupService).
-    protected ResourceGroup(ResourceGroupService rgs, String name,
-                            org.apache.pulsar.common.policies.data.ResourceGroup rgConfig) {
+    protected ResourceGroup(ResourceGroupService rgs, String name, org.apache.pulsar.common.policies.data.ResourceGroup rgConfig) {
         this.rgs = rgs;
         this.resourceGroupName = name;
         this.setResourceGroupMonitoringClassFields();
         this.setResourceGroupConfigParameters(rgConfig);
         this.setDefaultResourceUsageTransportHandlers();
-        this.resourceGroupPublishLimiter = new ResourceGroupPublishLimiter(rgConfig, rgs.getPulsar()
-                .getMonotonicClock());
-        log.info("attaching publish rate limiter {} to {} get {}", this.resourceGroupPublishLimiter, name,
-          this.getResourceGroupPublishLimiter());
+        this.resourceGroupPublishLimiter = new ResourceGroupPublishLimiter(rgConfig, rgs.getPulsar().getMonotonicClock());
+        log.info("attaching publish rate limiter {} to {} get {}", this.resourceGroupPublishLimiter, name, this.getResourceGroupPublishLimiter());
     }
 
     // ctor for overriding the transport-manager fill/set buffer.
     // It is not expected that anything outside of this package will need to directly
     // construct a ResourceGroup (i.e., without going through ResourceGroupService).
-    protected ResourceGroup(ResourceGroupService rgs, String rgName,
-                            org.apache.pulsar.common.policies.data.ResourceGroup rgConfig,
-                            ResourceUsagePublisher rgPublisher, ResourceUsageConsumer rgConsumer) {
+    protected ResourceGroup(ResourceGroupService rgs, String rgName, org.apache.pulsar.common.policies.data.ResourceGroup rgConfig, ResourceUsagePublisher rgPublisher, ResourceUsageConsumer rgConsumer) {
         this.rgs = rgs;
         this.resourceGroupName = rgName;
         this.setResourceGroupMonitoringClassFields();
         this.setResourceGroupConfigParameters(rgConfig);
-        this.resourceGroupPublishLimiter = new ResourceGroupPublishLimiter(rgConfig, rgs.getPulsar()
-                .getMonotonicClock());
+        this.resourceGroupPublishLimiter = new ResourceGroupPublishLimiter(rgConfig, rgs.getPulsar().getMonotonicClock());
         this.ruPublisher = rgPublisher;
         this.ruConsumer = rgConsumer;
     }
@@ -111,320 +105,108 @@ public class ResourceGroup {
         this.rgs = other.rgs;
         this.resourceGroupPublishLimiter = other.resourceGroupPublishLimiter;
         this.setResourceGroupMonitoringClassFields();
-
         // ToDo: copy the monitoring class fields, and ruPublisher/ruConsumer from other, if required.
-
         this.resourceGroupNamespaceRefs = other.resourceGroupNamespaceRefs;
         this.resourceGroupTenantRefs = other.resourceGroupTenantRefs;
-
         for (int idx = 0; idx < ResourceGroupMonitoringClass.values().length; idx++) {
             PerMonitoringClassFields thisFields = this.monitoringClassFields[idx];
             PerMonitoringClassFields otherFields = other.monitoringClassFields[idx];
-
             thisFields.configValuesPerPeriod.bytes = otherFields.configValuesPerPeriod.bytes;
             thisFields.configValuesPerPeriod.messages = otherFields.configValuesPerPeriod.messages;
-
             thisFields.quotaForNextPeriod.bytes = otherFields.quotaForNextPeriod.bytes;
             thisFields.quotaForNextPeriod.messages = otherFields.quotaForNextPeriod.messages;
-
             thisFields.usedLocallySinceLastReport.bytes = otherFields.usedLocallySinceLastReport.bytes;
             thisFields.usedLocallySinceLastReport.messages = otherFields.usedLocallySinceLastReport.messages;
-
             thisFields.lastResourceUsageFillTimeMSecsSinceEpoch = otherFields.lastResourceUsageFillTimeMSecsSinceEpoch;
-
             thisFields.numSuppressedUsageReports = otherFields.numSuppressedUsageReports;
-
             thisFields.totalUsedLocally.bytes = otherFields.totalUsedLocally.bytes;
             thisFields.totalUsedLocally.messages = otherFields.totalUsedLocally.messages;
-
             // ToDo: Deep copy instead?
             thisFields.usageFromOtherBrokers = otherFields.usageFromOtherBrokers;
         }
     }
 
     protected void updateResourceGroup(org.apache.pulsar.common.policies.data.ResourceGroup rgConfig) {
-        this.setResourceGroupConfigParameters(rgConfig);
-        val pubBmc = new BytesAndMessagesCount();
-        pubBmc.messages = rgConfig.getPublishRateInMsgs();
-        pubBmc.bytes = rgConfig.getPublishRateInBytes();
-        this.resourceGroupPublishLimiter.update(pubBmc);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected long getResourceGroupNumOfNSRefs() {
-        return this.resourceGroupNamespaceRefs.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected long getResourceGroupNumOfTenantRefs() {
-        return this.resourceGroupTenantRefs.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected ResourceGroupOpStatus registerUsage(String name, ResourceGroupRefTypes refType, boolean ref,
-                                                  ResourceUsageTransportManager transportManager) {
-        Set<String> set;
-
-        switch (refType) {
-            default:
-                return ResourceGroupOpStatus.NotSupported;
-            case Tenants:
-                set = this.resourceGroupTenantRefs;
-                break;
-            case Namespaces:
-                set = this.resourceGroupNamespaceRefs;
-                break;
-        }
-
-        if (ref) {
-            // register operation
-            if (set.contains(name)) {
-                return ResourceGroupOpStatus.Exists;
-            }
-            set.add(name);
-
-            // If this is the first ref, register with the transport manager.
-            if (this.resourceGroupTenantRefs.size() + this.resourceGroupNamespaceRefs.size() == 1) {
-                if (log.isDebugEnabled()) {
-                    log.debug("registerUsage for RG={}: registering with transport-mgr", this.resourceGroupName);
-                }
-                transportManager.registerResourceUsagePublisher(this.ruPublisher);
-                transportManager.registerResourceUsageConsumer(this.ruConsumer);
-            }
-        } else {
-            // unregister operation
-            if (!set.contains(name)) {
-                return ResourceGroupOpStatus.DoesNotExist;
-            }
-            set.remove(name);
-
-            // If this was the last ref, unregister from the transport manager.
-            if (this.resourceGroupTenantRefs.size() + this.resourceGroupNamespaceRefs.size() == 0) {
-                if (log.isDebugEnabled()) {
-                    log.debug("unRegisterUsage for RG={}: un-registering from transport-mgr", this.resourceGroupName);
-                }
-                transportManager.unregisterResourceUsageConsumer(this.ruConsumer);
-                transportManager.unregisterResourceUsagePublisher(this.ruPublisher);
-            }
-        }
-
-        return ResourceGroupOpStatus.OK;
+    protected ResourceGroupOpStatus registerUsage(String name, ResourceGroupRefTypes refType, boolean ref, ResourceUsageTransportManager transportManager) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Transport manager mandated op.
     public String getID() {
-        return this.resourceGroupName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Transport manager mandated op.
     public void rgFillResourceUsage(ResourceUsage resourceUsage) {
-        NetworkUsage p;
-        resourceUsage.setOwner(this.getID());
-
-        p = resourceUsage.setPublish();
-        if (!this.setUsageInMonitoredEntity(ResourceGroupMonitoringClass.Publish, p)) {
-            resourceUsage.clearPublish();
-        }
-
-        p = resourceUsage.setDispatch();
-        if (!this.setUsageInMonitoredEntity(ResourceGroupMonitoringClass.Dispatch, p)) {
-            resourceUsage.clearDispatch();
-        }
-
-        // Punt storage for now.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Transport manager mandated op.
     public void rgResourceUsageListener(String broker, ResourceUsage resourceUsage) {
-        if (resourceUsage.hasPublish()) {
-            this.getUsageFromMonitoredEntity(ResourceGroupMonitoringClass.Publish, resourceUsage.getPublish(), broker);
-        }
-
-        if (resourceUsage.hasDispatch()) {
-            this.getUsageFromMonitoredEntity(ResourceGroupMonitoringClass.Dispatch, resourceUsage.getDispatch(),
-                    broker);
-        }
-        // Punt storage for now.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected BytesAndMessagesCount getConfLimits(ResourceGroupMonitoringClass monClass) throws PulsarAdminException {
-        this.checkMonitoringClass(monClass);
-        BytesAndMessagesCount retval = new BytesAndMessagesCount();
-        final PerMonitoringClassFields monEntity = this.monitoringClassFields[monClass.ordinal()];
-        monEntity.localUsageStatsLock.lock();
-        try {
-            retval.bytes = monEntity.configValuesPerPeriod.bytes;
-            retval.messages = monEntity.configValuesPerPeriod.messages;
-        } finally {
-            monEntity.localUsageStatsLock.unlock();
-        }
-
-        return retval;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected void incrementLocalUsageStats(ResourceGroupMonitoringClass monClass, BytesAndMessagesCount stats)
-                                                                                        throws PulsarAdminException {
-        this.checkMonitoringClass(monClass);
-        final PerMonitoringClassFields monEntity = this.monitoringClassFields[monClass.ordinal()];
-        monEntity.localUsageStatsLock.lock();
-        try {
-            monEntity.usedLocallySinceLastReport.bytes += stats.bytes;
-            monEntity.usedLocallySinceLastReport.messages += stats.messages;
-        } finally {
-            monEntity.localUsageStatsLock.unlock();
-        }
+    protected void incrementLocalUsageStats(ResourceGroupMonitoringClass monClass, BytesAndMessagesCount stats) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected BytesAndMessagesCount getLocalUsageStats(ResourceGroupMonitoringClass monClass)
-                                                                                        throws PulsarAdminException {
-        this.checkMonitoringClass(monClass);
-        BytesAndMessagesCount retval = new BytesAndMessagesCount();
-        final PerMonitoringClassFields monEntity = this.monitoringClassFields[monClass.ordinal()];
-        monEntity.localUsageStatsLock.lock();
-        try {
-            retval.bytes = monEntity.usedLocallySinceLastReport.bytes;
-            retval.messages = monEntity.usedLocallySinceLastReport.messages;
-        } finally {
-            monEntity.localUsageStatsLock.unlock();
-        }
-
-        return retval;
+    protected BytesAndMessagesCount getLocalUsageStats(ResourceGroupMonitoringClass monClass) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected BytesAndMessagesCount getLocalUsageStatsCumulative(ResourceGroupMonitoringClass monClass)
-            throws PulsarAdminException {
-        this.checkMonitoringClass(monClass);
-        BytesAndMessagesCount retval = new BytesAndMessagesCount();
-        final PerMonitoringClassFields monEntity = this.monitoringClassFields[monClass.ordinal()];
-        monEntity.localUsageStatsLock.lock();
-        try {
-            // If the total wasn't accumulated yet (i.e., a report wasn't sent yet), just return the
-            // partial accumulation in usedLocallySinceLastReport.
-            if (monEntity.totalUsedLocally.messages == 0) {
-                retval.bytes = monEntity.usedLocallySinceLastReport.bytes;
-                retval.messages = monEntity.usedLocallySinceLastReport.messages;
-            } else {
-                retval.bytes = monEntity.totalUsedLocally.bytes;
-                retval.messages = monEntity.totalUsedLocally.messages;
-            }
-        } finally {
-            monEntity.localUsageStatsLock.unlock();
-        }
-
-        return retval;
+    protected BytesAndMessagesCount getLocalUsageStatsCumulative(ResourceGroupMonitoringClass monClass) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected BytesAndMessagesCount getLocalUsageStatsFromBrokerReports(ResourceGroupMonitoringClass monClass)
-            throws PulsarAdminException {
-        this.checkMonitoringClass(monClass);
-        val retval = new BytesAndMessagesCount();
-        final PerMonitoringClassFields monEntity = this.monitoringClassFields[monClass.ordinal()];
-        String myBrokerId = this.rgs.getPulsar().getBrokerServiceUrl();
-        PerBrokerUsageStats pbus;
-
-        monEntity.usageFromOtherBrokersLock.lock();
-        try {
-            pbus = monEntity.usageFromOtherBrokers.get(myBrokerId);
-        } finally {
-            monEntity.usageFromOtherBrokersLock.unlock();
-        }
-
-        if (pbus != null) {
-            retval.bytes = pbus.usedValues.bytes;
-            retval.messages = pbus.usedValues.messages;
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("getLocalUsageStatsFromBrokerReports: no usage report found for broker={} and monClass={}",
-                        myBrokerId, monClass);
-            }
-        }
-
-        return retval;
+    protected BytesAndMessagesCount getLocalUsageStatsFromBrokerReports(ResourceGroupMonitoringClass monClass) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected BytesAndMessagesCount getGlobalUsageStats(ResourceGroupMonitoringClass monClass)
-                                                                                        throws PulsarAdminException {
-        this.checkMonitoringClass(monClass);
-
-        final PerMonitoringClassFields monEntity = this.monitoringClassFields[monClass.ordinal()];
-        monEntity.usageFromOtherBrokersLock.lock();
-        BytesAndMessagesCount retStats = new BytesAndMessagesCount();
-        try {
-            monEntity.usageFromOtherBrokers.forEach((broker, brokerUsage) -> {
-                retStats.bytes += brokerUsage.usedValues.bytes;
-                retStats.messages += brokerUsage.usedValues.messages;
-            });
-        } finally {
-            monEntity.usageFromOtherBrokersLock.unlock();
-        }
-
-        return retStats;
+    protected BytesAndMessagesCount getGlobalUsageStats(ResourceGroupMonitoringClass monClass) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected BytesAndMessagesCount updateLocalQuota(ResourceGroupMonitoringClass monClass,
-                                                     BytesAndMessagesCount newQuota) throws PulsarAdminException {
-        // Only the Publish side is functional now; add the Dispatch side code when the consume side is ready.
-        if (!ResourceGroupMonitoringClass.Publish.equals(monClass)) {
-            if (log.isDebugEnabled()) {
-                log.debug("Doing nothing for monClass={}; only Publish is functional", monClass);
-            }
-            return null;
-        }
-
-        this.checkMonitoringClass(monClass);
-        BytesAndMessagesCount oldBMCount;
-
-        final PerMonitoringClassFields monEntity = this.monitoringClassFields[monClass.ordinal()];
-        monEntity.localUsageStatsLock.lock();
-        oldBMCount = monEntity.quotaForNextPeriod;
-        try {
-            monEntity.quotaForNextPeriod = newQuota;
-            this.resourceGroupPublishLimiter.update(newQuota);
-        } finally {
-            monEntity.localUsageStatsLock.unlock();
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("updateLocalQuota for RG={}: set local {} quota to bytes={}, messages={}",
-                    this.resourceGroupName, monClass, newQuota.bytes, newQuota.messages);
-        }
-
-        return oldBMCount;
+    protected BytesAndMessagesCount updateLocalQuota(ResourceGroupMonitoringClass monClass, BytesAndMessagesCount newQuota) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected BytesAndMessagesCount getRgPublishRateLimiterValues() {
-        BytesAndMessagesCount retVal;
-        final PerMonitoringClassFields monEntity =
-                                        this.monitoringClassFields[ResourceGroupMonitoringClass.Publish.ordinal()];
-        monEntity.localUsageStatsLock.lock();
-        try {
-            retVal = this.resourceGroupPublishLimiter.getResourceGroupPublishValues();
-        } finally {
-            monEntity.localUsageStatsLock.unlock();
-        }
-
-        return retVal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Visibility for unit testing
-    protected static double getRgRemoteUsageByteCount (String rgName, String monClassName, String brokerName) {
-        return rgRemoteUsageReportsBytes.labels(rgName, monClassName, brokerName).get();
+    protected static double getRgRemoteUsageByteCount(String rgName, String monClassName, String brokerName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Visibility for unit testing
-    protected static double getRgRemoteUsageMessageCount (String rgName, String monClassName, String brokerName) {
-        return rgRemoteUsageReportsMessages.labels(rgName, monClassName, brokerName).get();
+    protected static double getRgRemoteUsageMessageCount(String rgName, String monClassName, String brokerName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Visibility for unit testing
-    protected static long getRgUsageReportedCount (String rgName, String monClassName) {
-        return (long) rgLocalUsageReportCount.labels(rgName, monClassName).get();
+    protected static long getRgUsageReportedCount(String rgName, String monClassName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Visibility for unit testing
-    protected static BytesAndMessagesCount accumulateBMCount(BytesAndMessagesCount ... bmCounts) {
-        BytesAndMessagesCount retBMCount = new BytesAndMessagesCount();
-        for (int ix = 0; ix < bmCounts.length; ix++) {
-            retBMCount.messages += bmCounts[ix].messages;
-            retBMCount.bytes += bmCounts[ix].bytes;
-        }
-        return retBMCount;
+    protected static BytesAndMessagesCount accumulateBMCount(BytesAndMessagesCount... bmCounts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkMonitoringClass(ResourceGroupMonitoringClass monClass) throws PulsarAdminException {
@@ -439,60 +221,7 @@ public class ResourceGroup {
     // Returns true if something was filled.
     // Visibility for unit testing.
     protected boolean setUsageInMonitoredEntity(ResourceGroupMonitoringClass monClass, NetworkUsage p) {
-        long bytesUsed, messagesUsed;
-        boolean sendReport;
-        int numSuppressions = 0;
-        PerMonitoringClassFields monEntity;
-
-        final int idx = monClass.ordinal();
-        monEntity = this.monitoringClassFields[idx];
-
-        monEntity.localUsageStatsLock.lock();
-        try {
-            sendReport = this.rgs.quotaCalculator.needToReportLocalUsage(
-                    monEntity.usedLocallySinceLastReport.bytes,
-                    monEntity.lastReportedValues.bytes,
-                    monEntity.usedLocallySinceLastReport.messages,
-                    monEntity.lastReportedValues.messages,
-                    monEntity.lastResourceUsageFillTimeMSecsSinceEpoch);
-
-            bytesUsed = monEntity.usedLocallySinceLastReport.bytes;
-            messagesUsed = monEntity.usedLocallySinceLastReport.messages;
-            monEntity.usedLocallySinceLastReport.bytes = monEntity.usedLocallySinceLastReport.messages = 0;
-            if (sendReport) {
-                p.setBytesPerPeriod(bytesUsed);
-                p.setMessagesPerPeriod(messagesUsed);
-                monEntity.lastReportedValues.bytes = bytesUsed;
-                monEntity.lastReportedValues.messages = messagesUsed;
-                monEntity.numSuppressedUsageReports = 0;
-                monEntity.totalUsedLocally.bytes += bytesUsed;
-                monEntity.totalUsedLocally.messages += messagesUsed;
-                monEntity.lastResourceUsageFillTimeMSecsSinceEpoch = System.currentTimeMillis();
-            } else {
-                numSuppressions = monEntity.numSuppressedUsageReports++;
-            }
-
-        } finally {
-            monEntity.localUsageStatsLock.unlock();
-        }
-
-        final String rgName = this.ruPublisher != null ? this.ruPublisher.getID() : this.resourceGroupName;
-        double sentCount = sendReport ? 1 : 0;
-        rgLocalUsageReportCount.labels(rgName, monClass.name()).inc(sentCount);
-        if (sendReport) {
-            if (log.isDebugEnabled()) {
-                log.debug("fillResourceUsage for RG={}: filled a {} update; bytes={}, messages={}",
-                        rgName, monClass, bytesUsed, messagesUsed);
-            }
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("fillResourceUsage for RG={}: report for {} suppressed "
-                    + "(suppressions={} since last sent report)",
-                        rgName, monClass, numSuppressions);
-            }
-        }
-
-        return sendReport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Update fields in a particular monitoring class from a given broker in the
@@ -503,7 +232,6 @@ public class ResourceGroup {
         PerBrokerUsageStats usageStats, oldUsageStats;
         long oldByteCount, oldMessageCount;
         long newByteCount, newMessageCount;
-
         monEntity = this.monitoringClassFields[idx];
         usageStats = monEntity.usageFromOtherBrokers.get(broker);
         if (usageStats == null) {
@@ -523,19 +251,13 @@ public class ResourceGroup {
         }
         rgRemoteUsageReportsBytes.labels(this.ruConsumer.getID(), monClass.name(), broker).inc(newByteCount);
         rgRemoteUsageReportsMessages.labels(this.ruConsumer.getID(), monClass.name(), broker).inc(newMessageCount);
-
         oldByteCount = oldMessageCount = -1;
         if (oldUsageStats != null) {
             oldByteCount = oldUsageStats.usedValues.bytes;
             oldMessageCount = oldUsageStats.usedValues.messages;
         }
-
         if (log.isDebugEnabled()) {
-            log.debug("resourceUsageListener for RG={}: updated {} stats for broker={} "
-                            + "with bytes={} (old ={}), messages={} (old={})",
-                    this.resourceGroupName, monClass, broker,
-                    newByteCount, oldByteCount,
-                    newMessageCount, oldMessageCount);
+            log.debug("resourceUsageListener for RG={}: updated {} stats for broker={} " + "with bytes={} (old ={}), messages={} (old={})", this.resourceGroupName, monClass, broker, newByteCount, oldByteCount, newMessageCount, oldMessageCount);
         }
     }
 
@@ -543,7 +265,6 @@ public class ResourceGroup {
         PerMonitoringClassFields monClassFields;
         for (int idx = 0; idx < ResourceGroupMonitoringClass.values().length; idx++) {
             this.monitoringClassFields[idx] = new PerMonitoringClassFields();
-
             monClassFields = this.monitoringClassFields[idx];
             monClassFields.configValuesPerPeriod = new BytesAndMessagesCount();
             monClassFields.usedLocallySinceLastReport = new BytesAndMessagesCount();
@@ -551,7 +272,6 @@ public class ResourceGroup {
             monClassFields.quotaForNextPeriod = new BytesAndMessagesCount();
             monClassFields.totalUsedLocally = new BytesAndMessagesCount();
             monClassFields.usageFromOtherBrokers = new HashMap<>();
-
             monClassFields.usageFromOtherBrokersLock = new ReentrantLock();
             // ToDo: Change the following to a ReadWrite lock if needed.
             monClassFields.localUsageStatsLock = new ReentrantLock();
@@ -560,55 +280,49 @@ public class ResourceGroup {
 
     private void setResourceGroupConfigParameters(org.apache.pulsar.common.policies.data.ResourceGroup rgConfig) {
         int idx;
-
         idx = ResourceGroupMonitoringClass.Publish.ordinal();
-        this.monitoringClassFields[idx].configValuesPerPeriod.bytes = rgConfig.getPublishRateInBytes() == null
-                ? -1 : rgConfig.getPublishRateInBytes();
-        this.monitoringClassFields[idx].configValuesPerPeriod.messages = rgConfig.getPublishRateInMsgs() == null
-                ? -1 : rgConfig.getPublishRateInMsgs();
-
+        this.monitoringClassFields[idx].configValuesPerPeriod.bytes = rgConfig.getPublishRateInBytes() == null ? -1 : rgConfig.getPublishRateInBytes();
+        this.monitoringClassFields[idx].configValuesPerPeriod.messages = rgConfig.getPublishRateInMsgs() == null ? -1 : rgConfig.getPublishRateInMsgs();
         idx = ResourceGroupMonitoringClass.Dispatch.ordinal();
-        this.monitoringClassFields[idx].configValuesPerPeriod.bytes = rgConfig.getDispatchRateInBytes() == null
-                ? -1 : rgConfig.getDispatchRateInBytes();
-        this.monitoringClassFields[idx].configValuesPerPeriod.messages = rgConfig.getDispatchRateInMsgs() == null
-                ? -1 : rgConfig.getDispatchRateInMsgs();
+        this.monitoringClassFields[idx].configValuesPerPeriod.bytes = rgConfig.getDispatchRateInBytes() == null ? -1 : rgConfig.getDispatchRateInBytes();
+        this.monitoringClassFields[idx].configValuesPerPeriod.messages = rgConfig.getDispatchRateInMsgs() == null ? -1 : rgConfig.getDispatchRateInMsgs();
     }
 
     private void setDefaultResourceUsageTransportHandlers() {
         this.ruPublisher = new ResourceUsagePublisher() {
+
             @Override
             public String getID() {
-                return ResourceGroup.this.getID();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void fillResourceUsage(ResourceUsage resourceUsage) {
-                ResourceGroup.this.rgFillResourceUsage(resourceUsage);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
-
         this.ruConsumer = new ResourceUsageConsumer() {
+
             @Override
             public String getID() {
-                return ResourceGroup.this.getID();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void acceptResourceUsage(String broker, ResourceUsage resourceUsage) {
-                ResourceGroup.this.rgResourceUsageListener(broker, resourceUsage);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
 
     @VisibleForTesting
     PerMonitoringClassFields getMonitoredEntity(ResourceGroupMonitoringClass monClass) {
-        return this.monitoringClassFields[monClass.ordinal()];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final String resourceGroupName;
 
-    public PerMonitoringClassFields[] monitoringClassFields =
-            new PerMonitoringClassFields[ResourceGroupMonitoringClass.values().length];
+    public PerMonitoringClassFields[] monitoringClassFields = new PerMonitoringClassFields[ResourceGroupMonitoringClass.values().length];
 
     private static final Logger log = LoggerFactory.getLogger(ResourceGroupService.class);
 
@@ -616,42 +330,34 @@ public class ResourceGroup {
     // These are not kept on a per-monitoring class basis, since a given NS (for example) references the same RG
     // across all of its usage classes (publish/dispatch/...).
     private Set<String> resourceGroupTenantRefs = ConcurrentHashMap.newKeySet();
+
     private Set<String> resourceGroupNamespaceRefs = ConcurrentHashMap.newKeySet();
 
     // Blobs required for transport manager's resource-usage register/unregister ops.
     ResourceUsageConsumer ruConsumer;
+
     ResourceUsagePublisher ruPublisher;
 
     // The creator resource-group-service [ToDo: remove later with a strict singleton ResourceGroupService]
     ResourceGroupService rgs;
 
     // Labels for the various counters used here.
-    private static final String[] resourceGroupMontoringclassLabels = {"ResourceGroup", "MonitoringClass"};
-    private static final String[] resourceGroupMontoringclassRemotebrokerLabels =
-                                                    {"ResourceGroup", "MonitoringClass", "RemoteBroker"};
+    private static final String[] resourceGroupMontoringclassLabels = { "ResourceGroup", "MonitoringClass" };
 
-    private static final Counter rgRemoteUsageReportsBytes = Counter.build()
-            .name("pulsar_resource_group_remote_usage_bytes_used")
-            .help("Bytes used reported about this <RG, monitoring class> from a remote broker")
-            .labelNames(resourceGroupMontoringclassRemotebrokerLabels)
-            .register();
-    private static final Counter rgRemoteUsageReportsMessages = Counter.build()
-            .name("pulsar_resource_group_remote_usage_messages_used")
-            .help("Messages used reported about this <RG, monitoring class> from a remote broker")
-            .labelNames(resourceGroupMontoringclassRemotebrokerLabels)
-            .register();
+    private static final String[] resourceGroupMontoringclassRemotebrokerLabels = { "ResourceGroup", "MonitoringClass", "RemoteBroker" };
 
-    private static final Counter rgLocalUsageReportCount = Counter.build()
-            .name("pulsar_resource_group_local_usage_reported")
-            .help("Number of times local usage was reported (vs. suppressed due to negligible change)")
-            .labelNames(resourceGroupMontoringclassLabels)
-            .register();
+    private static final Counter rgRemoteUsageReportsBytes = Counter.build().name("pulsar_resource_group_remote_usage_bytes_used").help("Bytes used reported about this <RG, monitoring class> from a remote broker").labelNames(resourceGroupMontoringclassRemotebrokerLabels).register();
+
+    private static final Counter rgRemoteUsageReportsMessages = Counter.build().name("pulsar_resource_group_remote_usage_messages_used").help("Messages used reported about this <RG, monitoring class> from a remote broker").labelNames(resourceGroupMontoringclassRemotebrokerLabels).register();
+
+    private static final Counter rgLocalUsageReportCount = Counter.build().name("pulsar_resource_group_local_usage_reported").help("Number of times local usage was reported (vs. suppressed due to negligible change)").labelNames(resourceGroupMontoringclassLabels).register();
 
     // Publish rate limiter for the resource group
     @Getter
     protected ResourceGroupPublishLimiter resourceGroupPublishLimiter;
 
     protected static class PerMonitoringClassFields {
+
         // This lock covers all the "local" counts (i.e., except for the per-broker usage stats).
         Lock localUsageStatsLock;
 
@@ -679,11 +385,13 @@ public class ResourceGroup {
 
         // This lock covers all the non-local usage counts, received from other brokers.
         Lock usageFromOtherBrokersLock;
+
         public HashMap<String, PerBrokerUsageStats> usageFromOtherBrokers;
     }
 
     // Usage stats for this RG obtained from other brokers.
     protected static class PerBrokerUsageStats {
+
         // Time when we last read about the <RG, broker> in resourceUsageListener; for debugging.
         public long lastResourceUsageReadTimeMSecsSinceEpoch;
 

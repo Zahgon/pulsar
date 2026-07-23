@@ -27,12 +27,10 @@ import org.apache.pulsar.common.schema.SchemaType;
 public class GenericProtobufNativeRecord extends VersionedGenericRecord {
 
     private final DynamicMessage record;
+
     private final Descriptors.Descriptor msgDesc;
 
-    protected GenericProtobufNativeRecord(byte[] schemaVersion,
-                                          Descriptors.Descriptor msgDesc,
-                                          List<Field> fields,
-                                          DynamicMessage record) {
+    protected GenericProtobufNativeRecord(byte[] schemaVersion, Descriptors.Descriptor msgDesc, List<Field> fields, DynamicMessage record) {
         super(schemaVersion, fields);
         this.msgDesc = msgDesc;
         this.record = record;
@@ -40,20 +38,20 @@ public class GenericProtobufNativeRecord extends VersionedGenericRecord {
 
     @Override
     public Object getField(String fieldName) {
-        return record.getField(msgDesc.findFieldByName(fieldName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DynamicMessage getProtobufRecord() {
-        return record;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object getNativeObject() {
-        return record;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SchemaType getSchemaType() {
-        return SchemaType.PROTOBUF_NATIVE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

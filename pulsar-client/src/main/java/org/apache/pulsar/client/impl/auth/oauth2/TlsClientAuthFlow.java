@@ -40,19 +40,25 @@ import org.apache.pulsar.client.impl.auth.oauth2.protocol.TokenResult;
  */
 @Slf4j
 class TlsClientAuthFlow extends FlowBase {
+
     public static final String CONFIG_PARAM_ISSUER_URL = "issuerUrl";
+
     public static final String CONFIG_PARAM_CLIENT_ID = "clientId";
+
     public static final String CONFIG_PARAM_AUDIENCE = "audience";
+
     public static final String CONFIG_PARAM_SCOPE = "scope";
-    public static final String CONFIG_PARAM_AUTO_CERT_REFRESH_DURATION =
-            FlowBase.CONFIG_PARAM_AUTO_CERT_REFRESH_DURATION;
+
+    public static final String CONFIG_PARAM_AUTO_CERT_REFRESH_DURATION = FlowBase.CONFIG_PARAM_AUTO_CERT_REFRESH_DURATION;
 
     private static final String DEFAULT_CLIENT_ID = "pulsar-client";
 
     private static final long serialVersionUID = 1L;
 
     private final String clientId;
+
     private final String audience;
+
     private final String scope;
 
     private transient TokenClient exchanger;
@@ -60,96 +66,33 @@ class TlsClientAuthFlow extends FlowBase {
     private boolean initialized = false;
 
     @Builder
-    public TlsClientAuthFlow(URL issuerUrl, String clientId, String certFile, String keyFile, String audience,
-                             String scope, Duration connectTimeout, Duration readTimeout, String trustCertsFilePath,
-                             String wellKnownMetadataPath, Duration autoCertRefreshDuration) {
-        super(issuerUrl, connectTimeout, readTimeout, trustCertsFilePath, certFile, keyFile, autoCertRefreshDuration,
-                wellKnownMetadataPath);
+    public TlsClientAuthFlow(URL issuerUrl, String clientId, String certFile, String keyFile, String audience, String scope, Duration connectTimeout, Duration readTimeout, String trustCertsFilePath, String wellKnownMetadataPath, Duration autoCertRefreshDuration) {
+        super(issuerUrl, connectTimeout, readTimeout, trustCertsFilePath, certFile, keyFile, autoCertRefreshDuration, wellKnownMetadataPath);
         this.clientId = StringUtils.defaultIfBlank(clientId, DEFAULT_CLIENT_ID);
         this.audience = audience;
         this.scope = scope;
     }
 
-    /**
-     * Constructs a {@link TlsClientAuthFlow} from configuration parameters.
-     *
-     * @param params Configuration parameters
-     * @return A new TlsClientAuthFlow instance
-     */
     public static TlsClientAuthFlow fromParameters(Map<String, String> params) {
-        URL issuerUrl = parseParameterUrl(params, CONFIG_PARAM_ISSUER_URL);
-        // In mTLS-based providers, caller input for client_id can be optional.
-        // Keep sending client_id in token request for RFC compatibility by applying a default value.
-        String clientId = params.getOrDefault(CONFIG_PARAM_CLIENT_ID, DEFAULT_CLIENT_ID);
-        String certFile = parseParameterString(params, CONFIG_PARAM_CERT_FILE);
-        String keyFile = parseParameterString(params, CONFIG_PARAM_TLS_KEY_FILE);
-        // These are optional parameters, so we allow null values
-        String scope = params.get(CONFIG_PARAM_SCOPE);
-        String audience = params.get(CONFIG_PARAM_AUDIENCE);
-        Duration connectTimeout = parseParameterDuration(params, CONFIG_PARAM_CONNECT_TIMEOUT);
-        Duration readTimeout = parseParameterDuration(params, CONFIG_PARAM_READ_TIMEOUT);
-        String trustCertsFilePath = params.get(CONFIG_PARAM_TRUST_CERTS_FILE_PATH);
-        String wellKnownMetadataPath = params.get(CONFIG_PARAM_WELL_KNOWN_METADATA_PATH);
-        Duration autoCertRefreshDuration = parseParameterDuration(params, CONFIG_PARAM_AUTO_CERT_REFRESH_DURATION);
-
-        return TlsClientAuthFlow.builder()
-                .issuerUrl(issuerUrl)
-                .clientId(clientId)
-                .certFile(certFile)
-                .keyFile(keyFile)
-                .audience(audience)
-                .scope(scope)
-                .connectTimeout(connectTimeout)
-                .readTimeout(readTimeout)
-                .trustCertsFilePath(trustCertsFilePath)
-                .wellKnownMetadataPath(wellKnownMetadataPath)
-                .autoCertRefreshDuration(autoCertRefreshDuration)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize() throws PulsarClientException {
-        super.initialize();
-        assert this.metadata != null;
-
-        URL tokenUrl = this.metadata.getTokenEndpoint();
-        this.exchanger = new TokenClient(tokenUrl, httpClient);
-
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenResult authenticate() throws PulsarClientException {
-        // request an access token using TLS client authentication
-        ClientCredentialsExchangeRequest req = ClientCredentialsExchangeRequest.builder()
-                .clientId(this.clientId)
-                .audience(this.audience)
-                .scope(this.scope)
-                .authMethod(TokenEndpointAuthMethod.TLS_CLIENT_AUTH)
-                .build();
-        TokenResult tr;
-        if (!initialized) {
-            initialize();
-        }
-        try {
-            tr = this.exchanger.exchangeClientCredentials(req);
-        } catch (TokenExchangeException | IOException e) {
-            throw new PulsarClientException.AuthenticationException("Unable to obtain an access token: "
-                    + e.getMessage());
-        }
-
-        return tr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        super.close();
-        if (exchanger != null) {
-            exchanger.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     String getClientId() {
-        return clientId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

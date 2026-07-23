@@ -69,25 +69,31 @@ import org.apache.zookeeper.ZooKeeper;
 import org.apache.zookeeper.client.ConnectStringParser;
 
 @Slf4j
-public class ZKMetadataStore extends AbstractBatchedMetadataStore
-        implements MetadataStoreExtended, MetadataStoreLifecycle {
+public class ZKMetadataStore extends AbstractBatchedMetadataStore implements MetadataStoreExtended, MetadataStoreLifecycle {
+
     public static final String ZK_SCHEME = "zk";
+
     public static final String ZK_SCHEME_IDENTIFIER = "zk:";
+
     // ephemeralOwner value for persistent nodes
     private static final long NOT_EPHEMERAL = 0L;
 
     private final String zkConnectString;
+
     private final String rootPath;
+
     private final MetadataStoreConfig metadataStoreConfig;
+
     private final boolean isZkManaged;
+
     private final ZooKeeper zkc;
+
     private final ZKSessionWatcher sessionWatcher;
+
     private final Watcher eventWatcher = this::handleWatchEvent;
 
-    public ZKMetadataStore(String metadataURL, MetadataStoreConfig metadataStoreConfig, boolean enableSessionWatcher)
-            throws MetadataStoreException {
+    public ZKMetadataStore(String metadataURL, MetadataStoreConfig metadataStoreConfig, boolean enableSessionWatcher) throws MetadataStoreException {
         super(metadataStoreConfig);
-
         try {
             if (metadataURL.startsWith(ZK_SCHEME_IDENTIFIER)) {
                 this.zkConnectString = metadataURL.substring(ZK_SCHEME_IDENTIFIER.length());
@@ -96,15 +102,8 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
             }
             this.metadataStoreConfig = metadataStoreConfig;
             this.rootPath = new ConnectStringParser(zkConnectString).getChrootPath();
-
             isZkManaged = true;
-            zkc = PulsarZooKeeperClient.newBuilder().connectString(zkConnectString)
-                    .connectRetryPolicy(new BoundExponentialBackoffRetryPolicy(100, 60_000, Integer.MAX_VALUE))
-                    .allowReadOnlyMode(metadataStoreConfig.isAllowReadOnlyOperations())
-                    .sessionTimeoutMs(metadataStoreConfig.getSessionTimeoutMillis())
-                    .watchers(Collections.singleton(this::processSessionWatcher))
-                    .configPath(metadataStoreConfig.getConfigFilePath())
-                    .build();
+            zkc = PulsarZooKeeperClient.newBuilder().connectString(zkConnectString).connectRetryPolicy(new BoundExponentialBackoffRetryPolicy(100, 60_000, Integer.MAX_VALUE)).allowReadOnlyMode(metadataStoreConfig.isAllowReadOnlyOperations()).sessionTimeoutMs(metadataStoreConfig.getSessionTimeoutMillis()).watchers(Collections.singleton(this::processSessionWatcher)).configPath(metadataStoreConfig.getConfigFilePath()).build();
             if (enableSessionWatcher) {
                 sessionWatcher = new ZKSessionWatcher(zkc, this::receivedSessionEvent);
             } else {
@@ -150,138 +149,24 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
     }
 
     private void initBatchStrategy() {
-        ZKMetadataStoreBatchStrategy batchStrategy =
-                new ZKMetadataStoreBatchStrategy(nodeSizeStats, maxOperations, maxSize, zkc);
+        ZKMetadataStoreBatchStrategy batchStrategy = new ZKMetadataStoreBatchStrategy(nodeSizeStats, maxOperations, maxSize, zkc);
         this.maxSize = batchStrategy.maxSize();
         super.metadataStoreBatchStrategy = batchStrategy;
     }
 
     @Override
     protected void receivedSessionEvent(SessionEvent event) {
-        if (event == SessionEvent.SessionReestablished) {
-            // Recreate the persistent watch on the new session
-            zkc.addWatch("/", eventWatcher, AddWatchMode.PERSISTENT_RECURSIVE,
-                    (rc, path, ctx) -> {
-                        if (rc == Code.OK.intValue()) {
-                            super.receivedSessionEvent(event);
-                        } else {
-                            log.error("Failed to recreate persistent watch on ZooKeeper: {}", Code.get(rc));
-                            if (sessionWatcher != null) {
-                                sessionWatcher.setSessionInvalid();
-                            }
-                            // On the re-connectable client, mark the session as expired to trigger a new reconnect,
-                            // and we will have the chance to set the watch again.
-                            if (zkc instanceof PulsarZooKeeperClient) {
-                                ((PulsarZooKeeperClient) zkc).process(
-                                        new WatchedEvent(Watcher.Event.EventType.None,
-                                                Watcher.Event.KeeperState.Expired,
-                                                null));
-                             }
-                        }
-                    }, null);
-        } else {
-            super.receivedSessionEvent(event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> sync(String path) {
-        CompletableFuture<Void> result = new CompletableFuture<>();
-        zkc.sync(path, new AsyncCallback.VoidCallback() {
-            @Override
-            public void processResult(int rc, String s, Object o) {
-                Code code = Code.get(rc);
-                if (code == Code.OK) {
-                    result.complete(null);
-                } else {
-                    MetadataStoreException e = getException(code, path);
-                    result.completeExceptionally(e);
-                }
-            }
-        }, null);
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void batchOperation(List<MetadataOp> ops) {
-        try {
-            zkc.multi(ops.stream().map(this::convertOp).collect(Collectors.toList()), (rc, path, ctx, results) -> {
-                if (results == null) {
-                    Code code = Code.get(rc);
-                    if (code == Code.CONNECTIONLOSS) {
-                        // There is the chance that we caused a connection reset by sending or requesting a batch
-                        // that passed the max ZK limit.
-
-                        // Build the log warning message
-                        // summarize the operations by type
-                        final int logThresholdPut = maxSize >> 4;
-                        final int logThresholdGet = maxSize >> 4;
-                        String countsByType = ops.stream().collect(
-                                        Collectors.groupingBy(MetadataOp::getType, Collectors.summingInt(op -> 1)))
-                                .entrySet().stream().map(e -> e.getValue() + " " + e.getKey().name())
-                                .collect(Collectors.joining(", "));
-                        boolean shouldLimitLogLen = ops.size() > 16;
-                        List<Triple<String, String, Integer>> opsForLog = ops.stream()
-                                .filter(item -> {
-                                    if (!shouldLimitLogLen) {
-                                        return true;
-                                    }
-                                    return switch (item.getType()) {
-                                        case PUT -> item.asPut().getData().length > logThresholdPut;
-                                        case GET -> nodeSizeStats
-                                                .getMaxSizeOfSameResourceType(item.getPath()) > logThresholdGet;
-                                        case GET_CHILDREN -> nodeSizeStats
-                                                .getMaxChildrenCountOfSameResourceType(item.getPath()) > 512;
-                                        default -> false;
-                                    };
-                                })
-                                .map(op -> Triple.of(op.getPath(), op.getType().toString(), op.size()))
-                                .collect(Collectors.toList());
-                        Long totalSize = ops.stream().collect(Collectors.summingLong(MetadataOp::size));
-                        log.warn("Connection loss while executing batch operation of {} "
-                                + "of total requested data size of {}. "
-                                + "Retrying individual operations one-by-one."
-                                + " ops that maybe large: {}",
-                                countsByType, totalSize, opsForLog);
-
-                        // Retry with the individual operations
-                        scheduleDelayedTask(100, TimeUnit.MILLISECONDS,
-                            () -> ops.forEach(o -> batchOperation(Collections.singletonList(o))));
-                    } else {
-                        MetadataStoreException e = getException(code, path);
-                        ops.forEach(o -> o.getFuture().completeExceptionally(e));
-                    }
-                    return;
-                }
-
-                // Trigger all the futures in the batch
-                safeExecuteCallbacks(() -> {
-                    for (int i = 0; i < ops.size(); i++) {
-                        OpResult opr = results.get(i);
-                        MetadataOp op = ops.get(i);
-                            switch (op.getType()) {
-                                case PUT:
-                                    handlePutResult(op.asPut(), opr);
-                                    break;
-                                case DELETE:
-                                    handleDeleteResult(op.asDelete(), opr);
-                                    break;
-                                case GET:
-                                    handleGetResult(op.asGet(), opr);
-                                    break;
-                                case GET_CHILDREN:
-                                    handleGetChildrenResult(op.asGetChildren(), opr);
-                                    break;
-                                default:
-                                    op.getFuture().completeExceptionally(new MetadataStoreException(
-                                            "Operation type not supported in multi: " + op.getType()));
-                            }
-                        }
-                }, ops);
-            }, null);
-        } catch (Throwable t) {
-            ops.forEach(o -> o.getFuture().completeExceptionally(new MetadataStoreException(t)));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handlePutResult(OpPut op, OpResult opr) {
@@ -360,29 +245,32 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
     }
 
     private Op convertOp(MetadataOp op) {
-        switch (op.getType()) {
-            case GET: {
-                return Op.getData(op.asGet().getPath());
-            }
-            case PUT: {
-                OpPut p = op.asPut();
-                CreateMode createMode = getCreateMode(p.getOptions());
-                if (p.getOptExpectedVersion().isPresent() && p.getOptExpectedVersion().get() == -1L) {
-                    // We are assuming a create operation
-                    return Op.create(p.getPath(), p.getData(), ZooDefs.Ids.OPEN_ACL_UNSAFE, createMode);
-                } else {
-                    // Assuming a set-data
-                    return Op.setData(p.getPath(), p.getData(), p.getOptExpectedVersion().orElse(-1L).intValue());
+        switch(op.getType()) {
+            case GET:
+                {
+                    return Op.getData(op.asGet().getPath());
                 }
-            }
-            case DELETE: {
-                OpDelete d = op.asDelete();
-                return Op.delete(d.getPath(), d.getOptExpectedVersion().orElse(-1L).intValue());
-            }
-            case GET_CHILDREN: {
-                return Op.getChildren(op.asGetChildren().getPath());
-            }
-
+            case PUT:
+                {
+                    OpPut p = op.asPut();
+                    CreateMode createMode = getCreateMode(p.getOptions());
+                    if (p.getOptExpectedVersion().isPresent() && p.getOptExpectedVersion().get() == -1L) {
+                        // We are assuming a create operation
+                        return Op.create(p.getPath(), p.getData(), ZooDefs.Ids.OPEN_ACL_UNSAFE, createMode);
+                    } else {
+                        // Assuming a set-data
+                        return Op.setData(p.getPath(), p.getData(), p.getOptExpectedVersion().orElse(-1L).intValue());
+                    }
+                }
+            case DELETE:
+                {
+                    OpDelete d = op.asDelete();
+                    return Op.delete(d.getPath(), d.getOptExpectedVersion().orElse(-1L).intValue());
+                }
+            case GET_CHILDREN:
+                {
+                    return Op.getChildren(op.asGetChildren().getPath());
+                }
             default:
                 return null;
         }
@@ -390,34 +278,12 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
 
     @Override
     public CompletableFuture<Boolean> existsFromStore(String path) {
-        CompletableFuture<Boolean> future = new CompletableFuture<>();
-
-        try {
-            zkc.exists(path, null, (rc, path1, ctx, stat) -> {
-                safeExecuteCallback(() -> {
-                    Code code = Code.get(rc);
-                    if (code == Code.OK) {
-                        future.complete(true);
-                    } else if (code == Code.NONODE) {
-                        future.complete(false);
-                    } else {
-                        future.completeExceptionally(getException(code, path));
-                    }
-                }, future);
-            }, future);
-        } catch (Throwable t) {
-            future.completeExceptionally(new MetadataStoreException(t));
-
-        }
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void internalStoreDelete(OpDelete op) {
         int expectedVersion = op.getOptExpectedVersion().orElse(-1L).intValue();
-
         CompletableFuture<Void> future = op.getFuture();
-
         try {
             zkc.delete(op.getPath(), expectedVersion, (rc, path1, ctx) -> {
                 safeExecuteCallback(() -> {
@@ -437,26 +303,23 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
     private void internalStorePut(OpPut opPut) {
         boolean hasVersion = opPut.getOptExpectedVersion().isPresent();
         int expectedVersion = opPut.getOptExpectedVersion().orElse(-1L).intValue();
-
         CompletableFuture<Stat> future = opPut.getFuture();
-
         try {
             if (hasVersion && expectedVersion == -1) {
                 CreateMode createMode = getCreateMode(opPut.getOptions());
-                asyncCreateFullPathOptimistic(zkc, opPut.getPath(), opPut.getData(), createMode,
-                        (rc, path1, ctx, name) -> {
-                            safeExecuteCallback(() -> {
-                                Code code = Code.get(rc);
-                                if (code == Code.OK) {
-                                    future.complete(new Stat(name, 0, 0, 0, createMode.isEphemeral(), true));
-                                } else if (code == Code.NODEEXISTS) {
-                                    // We're emulating a request to create node, so the version is invalid
-                                    future.completeExceptionally(getException(Code.BADVERSION, opPut.getPath()));
-                                } else {
-                                    future.completeExceptionally(getException(code, opPut.getPath()));
-                                }
-                            }, future);
-                        });
+                asyncCreateFullPathOptimistic(zkc, opPut.getPath(), opPut.getData(), createMode, (rc, path1, ctx, name) -> {
+                    safeExecuteCallback(() -> {
+                        Code code = Code.get(rc);
+                        if (code == Code.OK) {
+                            future.complete(new Stat(name, 0, 0, 0, createMode.isEphemeral(), true));
+                        } else if (code == Code.NODEEXISTS) {
+                            // We're emulating a request to create node, so the version is invalid
+                            future.completeExceptionally(getException(Code.BADVERSION, opPut.getPath()));
+                        } else {
+                            future.completeExceptionally(getException(code, opPut.getPath()));
+                        }
+                    }, future);
+                });
             } else {
                 zkc.setData(opPut.getPath(), opPut.getData(), expectedVersion, (rc, path1, ctx, stat) -> {
                     safeExecuteCallback(() -> {
@@ -470,18 +333,15 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
                                 future.completeExceptionally(getException(Code.BADVERSION, opPut.getPath()));
                             } else {
                                 // The z-node does not exist, let's create it first
-                                put(opPut.getPath(), opPut.getData(), Optional.of(-1L), opPut.getOptions())
-                                        .thenAccept(s -> future.complete(s))
-                                        .exceptionally(ex -> {
-                                            if (ex.getCause() instanceof BadVersionException) {
-                                                // The z-node exist now, let's overwrite it
-                                                internalStorePut(opPut);
-                                            } else {
-                                                future.completeExceptionally(
-                                                        MetadataStoreException.wrap(ex.getCause()));
-                                            }
-                                            return null;
-                                        });
+                                put(opPut.getPath(), opPut.getData(), Optional.of(-1L), opPut.getOptions()).thenAccept(s -> future.complete(s)).exceptionally(ex -> {
+                                    if (ex.getCause() instanceof BadVersionException) {
+                                        // The z-node exist now, let's overwrite it
+                                        internalStorePut(opPut);
+                                    } else {
+                                        future.completeExceptionally(MetadataStoreException.wrap(ex.getCause()));
+                                    }
+                                    return null;
+                                });
                             }
                         } else {
                             future.completeExceptionally(getException(code, opPut.getPath()));
@@ -496,35 +356,24 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
 
     @Override
     public void close() throws Exception {
-        if (isClosed.compareAndSet(false, true)) {
-            if (isZkManaged) {
-                zkc.close();
-            }
-            if (sessionWatcher != null) {
-                sessionWatcher.close();
-            }
-            super.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Stat getStat(String path, org.apache.zookeeper.data.Stat zkStat) {
-        return new Stat(path, zkStat.getVersion(), zkStat.getCtime(), zkStat.getMtime(),
-                zkStat.getEphemeralOwner() != NOT_EPHEMERAL,
-                zkStat.getEphemeralOwner() == zkc.getSessionId());
+        return new Stat(path, zkStat.getVersion(), zkStat.getCtime(), zkStat.getMtime(), zkStat.getEphemeralOwner() != NOT_EPHEMERAL, zkStat.getEphemeralOwner() == zkc.getSessionId());
     }
 
     private static MetadataStoreException getException(Code code, String path) {
         KeeperException ex = KeeperException.create(code, path);
-
-        switch (code) {
-        case BADVERSION:
-            return new BadVersionException(ex);
-        case NONODE:
-            return new NotFoundException(ex);
-        case NODEEXISTS:
-            return new AlreadyExistsException(ex);
-        default:
-            return new MetadataStoreException(ex);
+        switch(code) {
+            case BADVERSION:
+                return new BadVersionException(ex);
+            case NONODE:
+                return new NotFoundException(ex);
+            case NODEEXISTS:
+                return new AlreadyExistsException(ex);
+            default:
+                return new MetadataStoreException(ex);
         }
     }
 
@@ -537,38 +386,31 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
             // Ignore Session events
             return;
         }
-
         String parent = parent(path);
         Notification childrenChangedNotification = null;
-
         NotificationType type;
-        switch (event.getType()) {
-        case NodeCreated:
-            type = NotificationType.Created;
-            if (parent != null) {
-                childrenChangedNotification = new Notification(NotificationType.ChildrenChanged, parent);
-            }
-            break;
-
-        case NodeDataChanged:
-            type = NotificationType.Modified;
-            break;
-
-        case NodeChildrenChanged:
-            type = NotificationType.ChildrenChanged;
-            break;
-
-        case NodeDeleted:
-            type = NotificationType.Deleted;
-            if (parent != null) {
-                childrenChangedNotification = new Notification(NotificationType.ChildrenChanged, parent);
-            }
-            break;
-
-        default:
-            return;
+        switch(event.getType()) {
+            case NodeCreated:
+                type = NotificationType.Created;
+                if (parent != null) {
+                    childrenChangedNotification = new Notification(NotificationType.ChildrenChanged, parent);
+                }
+                break;
+            case NodeDataChanged:
+                type = NotificationType.Modified;
+                break;
+            case NodeChildrenChanged:
+                type = NotificationType.ChildrenChanged;
+                break;
+            case NodeDeleted:
+                type = NotificationType.Deleted;
+                if (parent != null) {
+                    childrenChangedNotification = new Notification(NotificationType.ChildrenChanged, parent);
+                }
+                break;
+            default:
+                return;
         }
-
         receivedNotification(new Notification(type, event.getPath()));
         if (childrenChangedNotification != null) {
             receivedNotification(childrenChangedNotification);
@@ -590,47 +432,19 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
     }
 
     public long getZkSessionId() {
-        return zkc.getSessionId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ZooKeeper getZkClient() {
-        return zkc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> initializeCluster() {
-        if (this.zkConnectString == null) {
-            return FutureUtil.failedFuture(new MetadataStoreException("metadataURL is not set"));
-        }
-        if (this.metadataStoreConfig == null) {
-            return FutureUtil.failedFuture(new MetadataStoreException("metadataStoreConfig is not set"));
-        }
-        int chrootIndex = zkConnectString.indexOf("/");
-        if (chrootIndex > 0) {
-            String chrootPath = zkConnectString.substring(chrootIndex);
-            String zkConnectForChrootCreation = zkConnectString.substring(0, chrootIndex);
-            try (ZooKeeper chrootZk = PulsarZooKeeperClient.newBuilder()
-                    .connectString(zkConnectForChrootCreation)
-                    .sessionTimeoutMs(metadataStoreConfig.getSessionTimeoutMillis())
-                    .connectRetryPolicy(
-                            new BoundExponentialBackoffRetryPolicy(metadataStoreConfig.getSessionTimeoutMillis(),
-                                    metadataStoreConfig.getSessionTimeoutMillis(), 0))
-                    .configPath(metadataStoreConfig.getConfigFilePath())
-                    .build()) {
-                if (chrootZk.exists(chrootPath, false) == null) {
-                    createFullPathOptimistic(chrootZk, chrootPath, new byte[0], CreateMode.PERSISTENT);
-                    log.info("Created zookeeper chroot path {} successfully", chrootPath);
-                }
-            } catch (Exception e) {
-                return FutureUtil.failedFuture(e);
-            }
-        }
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void asyncCreateFullPathOptimistic(final ZooKeeper zk, final String originalPath, final byte[] data,
-                                                      final CreateMode createMode,
-                                                      final AsyncCallback.StringCallback callback) {
+    private static void asyncCreateFullPathOptimistic(final ZooKeeper zk, final String originalPath, final byte[] data, final CreateMode createMode, final AsyncCallback.StringCallback callback) {
         zk.create(originalPath, data, ZooDefs.Ids.OPEN_ACL_UNSAFE, createMode, (rc, path, ctx, name) -> {
             if (rc != Code.NONODE.intValue()) {
                 callback.processResult(rc, path, ctx, name);
@@ -640,21 +454,18 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
                     parent = "/";
                 }
                 // Create parent nodes as "CONTAINER" so that ZK will automatically delete them when they're empty
-                asyncCreateFullPathOptimistic(zk, parent, new byte[0], CreateMode.CONTAINER,
-                        (rc1, path1, ctx1, name1) -> {
-                            if (rc1 != Code.OK.intValue() && rc1 != Code.NODEEXISTS.intValue()) {
-                                callback.processResult(rc1, path1, ctx1, name1);
-                            } else {
-                                asyncCreateFullPathOptimistic(zk, originalPath, data,
-                                        createMode, callback);
-                            }
-                        });
+                asyncCreateFullPathOptimistic(zk, parent, new byte[0], CreateMode.CONTAINER, (rc1, path1, ctx1, name1) -> {
+                    if (rc1 != Code.OK.intValue() && rc1 != Code.NODEEXISTS.intValue()) {
+                        callback.processResult(rc1, path1, ctx1, name1);
+                    } else {
+                        asyncCreateFullPathOptimistic(zk, originalPath, data, createMode, callback);
+                    }
+                });
             }
         }, null);
     }
 
-    private static void createFullPathOptimistic(ZooKeeper zkc, String path, byte[] data, CreateMode createMode)
-            throws KeeperException, InterruptedException {
+    private static void createFullPathOptimistic(ZooKeeper zkc, String path, byte[] data, CreateMode createMode) throws KeeperException, InterruptedException {
         final CountDownLatch latch = new CountDownLatch(1);
         final AtomicInteger rc = new AtomicInteger(Code.OK.intValue());
         asyncCreateFullPathOptimistic(zkc, path, data, createMode, (rc2, path1, ctx, name) -> {
@@ -668,7 +479,7 @@ public class ZKMetadataStore extends AbstractBatchedMetadataStore
     }
 
     public String getRootPath() {
-        return rootPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
 
@@ -676,20 +487,11 @@ class ZkMetadataStoreProvider implements MetadataStoreProvider {
 
     @Override
     public String urlScheme() {
-        return ZKMetadataStore.ZK_SCHEME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public MetadataStore create(String metadataURL, MetadataStoreConfig metadataStoreConfig,
-                                boolean enableSessionWatcher) throws MetadataStoreException {
-        if (metadataURL.startsWith(ZKMetadataStore.ZK_SCHEME_IDENTIFIER)) {
-            metadataURL = metadataURL.substring(ZKMetadataStore.ZK_SCHEME_IDENTIFIER.length());
-        }
-
-        // Create the ZK metadata store
-        ZKMetadataStore zkStore = new ZKMetadataStore(metadataURL, metadataStoreConfig, enableSessionWatcher);
-
-        // Wrap with DualMetadataStore to enable migration capability
-        return new DualMetadataStore(zkStore, metadataStoreConfig);
+    public MetadataStore create(String metadataURL, MetadataStoreConfig metadataStoreConfig, boolean enableSessionWatcher) throws MetadataStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

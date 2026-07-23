@@ -40,23 +40,27 @@ import org.zeroturnaround.zip.ZipUtil;
  * function package from classloading.
  */
 public class FunctionFilePackage implements AutoCloseable, ValidatableFunctionPackage {
+
     private final File file;
+
     private final ClassFileLocator.Compound classFileLocator;
+
     private final TypePool typePool;
+
     private final boolean isNar;
+
     private final String narExtractionDirectory;
+
     private final boolean enableClassloading;
 
     private ClassLoader classLoader;
 
     private final Object configMetadata;
 
-    public FunctionFilePackage(File file, String narExtractionDirectory, boolean enableClassloading,
-                               Class<?> configClass) {
+    public FunctionFilePackage(File file, String narExtractionDirectory, boolean enableClassloading, Class<?> configClass) {
         this.file = file;
         boolean nonZeroFile = file.isFile() && file.length() > 0;
-        this.isNar = nonZeroFile ? ZipUtil.containsAnyEntry(file,
-                new String[] {"META-INF/services/pulsar-io.yaml", "META-INF/bundled-dependencies"}) : false;
+        this.isNar = nonZeroFile ? ZipUtil.containsAnyEntry(file, new String[] { "META-INF/services/pulsar-io.yaml", "META-INF/bundled-dependencies" }) : false;
         this.narExtractionDirectory = narExtractionDirectory;
         this.enableClassloading = enableClassloading;
         if (isNar) {
@@ -79,8 +83,7 @@ public class FunctionFilePackage implements AutoCloseable, ValidatableFunctionPa
                         }
                         classFileLocators.add(locator);
                     } catch (IOException e) {
-                        throw new UncheckedIOException("Loading '" + classpath + "' failed due to " + e.getMessage(),
-                                e);
+                        throw new UncheckedIOException("Loading '" + classpath + "' failed due to " + e.getMessage(), e);
                     }
                 }
             }
@@ -93,74 +96,60 @@ public class FunctionFilePackage implements AutoCloseable, ValidatableFunctionPa
             }
         } else {
             try {
-                this.classFileLocator = nonZeroFile
-                        ? new ClassFileLocator.Compound(ClassFileLocator.ForClassLoader.ofSystemLoader(),
-                                ClassFileLocator.ForJarFile.of(file)) :
-                        new ClassFileLocator.Compound(ClassFileLocator.ForClassLoader.ofSystemLoader());
+                this.classFileLocator = nonZeroFile ? new ClassFileLocator.Compound(ClassFileLocator.ForClassLoader.ofSystemLoader(), ClassFileLocator.ForJarFile.of(file)) : new ClassFileLocator.Compound(ClassFileLocator.ForClassLoader.ofSystemLoader());
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
-            this.typePool =
-                    TypePool.Default.of(classFileLocator);
+            this.typePool = TypePool.Default.of(classFileLocator);
             this.configMetadata = null;
         }
     }
 
     public TypeDescription resolveType(String className) {
-        return typePool.describe(className).resolve();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isNar() {
-        return isNar;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public File getFile() {
-        return file;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TypePool getTypePool() {
-        return typePool;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> T getFunctionMetaData(Class<T> clazz) {
-        return configMetadata != null ? clazz.cast(configMetadata) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() throws IOException {
-        classFileLocator.close();
-        if (classLoader instanceof Closeable) {
-            ((Closeable) classLoader).close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEnableClassloading() {
-        return enableClassloading;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized ClassLoader getClassLoader() {
-        if (classLoader == null) {
-            classLoader = createClassLoader();
-        }
-        return classLoader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ClassLoader createClassLoader() {
         if (enableClassloading) {
             if (isNar) {
                 try {
-                    return NarClassLoaderBuilder.builder()
-                            .narFile(file)
-                            .extractionDirectory(narExtractionDirectory)
-                            .build();
+                    return NarClassLoaderBuilder.builder().narFile(file).extractionDirectory(narExtractionDirectory).build();
                 } catch (IOException e) {
                     throw new UncheckedIOException(e);
                 }
             } else {
                 try {
-                    return new URLClassLoader(new java.net.URL[] {file.toURI().toURL()},
-                            NarClassLoader.class.getClassLoader());
+                    return new URLClassLoader(new java.net.URL[] { file.toURI().toURL() }, NarClassLoader.class.getClassLoader());
                 } catch (MalformedURLException e) {
                     throw new UncheckedIOException(e);
                 }
@@ -172,9 +161,6 @@ public class FunctionFilePackage implements AutoCloseable, ValidatableFunctionPa
 
     @Override
     public String toString() {
-        return "FunctionFilePackage{"
-                + "file=" + file
-                + ", isNar=" + isNar
-                + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -35,16 +35,18 @@ import org.slf4j.LoggerFactory;
 public class DimensionStats {
 
     private final String name;
-    private final String dimensionSumLabel;
-    private final String dimensionCountLabel;
-    private final Summary summary;
-    private static final double[] QUANTILES = {0.50, 0.75, 0.95, 0.99, 0.999, 0.9999};
-    private static final List<String> QUANTILE_LABEL = Collections.unmodifiableList(Arrays.asList("quantile"));
-    private static final List<List<String>> QUANTILE_LABEL_VALUES = Collections.unmodifiableList(
-            Arrays.stream(QUANTILES).mapToObj(Collector::doubleToGoString)
-                    .map(Collections::singletonList)
-                    .collect(Collectors.toList()));
 
+    private final String dimensionSumLabel;
+
+    private final String dimensionCountLabel;
+
+    private final Summary summary;
+
+    private static final double[] QUANTILES = { 0.50, 0.75, 0.95, 0.99, 0.999, 0.9999 };
+
+    private static final List<String> QUANTILE_LABEL = Collections.unmodifiableList(Arrays.asList("quantile"));
+
+    private static final List<List<String>> QUANTILE_LABEL_VALUES = Collections.unmodifiableList(Arrays.stream(QUANTILES).mapToObj(Collector::doubleToGoString).map(Collections::singletonList).collect(Collectors.toList()));
 
     public DimensionStats(String name, long updateDurationInSec) {
         this(name, updateDurationInSec, true);
@@ -70,15 +72,15 @@ public class DimensionStats {
     }
 
     public void recordDimensionTimeValue(long latency, TimeUnit unit) {
-        summary.observe(unit.toMillis(latency));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DimensionStatsSnapshot getSnapshot() {
-        return new DimensionStatsSnapshot(summary.collect());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public class DimensionStatsSnapshot {
+
         private final List<Collector.MetricFamilySamples> samples;
 
         public DimensionStatsSnapshot(List<Collector.MetricFamilySamples> samples) {
@@ -86,44 +88,39 @@ public class DimensionStats {
         }
 
         public double getMeanDimension() {
-            double sum = getDimensionSum();
-            double count = getDimensionCount();
-            if (!Double.isNaN(sum) && !Double.isNaN(count)) {
-                return sum / count;
-            }
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double getMedianDimension() {
-            return getQuantile(QUANTILE_LABEL_VALUES.get(0));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double getDimension75() {
-            return getQuantile(QUANTILE_LABEL_VALUES.get(1));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double getDimension95() {
-            return getQuantile(QUANTILE_LABEL_VALUES.get(2));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double getDimension99() {
-            return getQuantile(QUANTILE_LABEL_VALUES.get(3));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double getDimension999() {
-            return getQuantile(QUANTILE_LABEL_VALUES.get(4));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double getDimension9999() {
-            return getQuantile(QUANTILE_LABEL_VALUES.get(5));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double getDimensionSum() {
-            return getSampleValue(dimensionSumLabel);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public double getDimensionCount() {
-            return getSampleValue(dimensionCountLabel);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private double getQuantile(List<String> labelValues) {
@@ -137,9 +134,7 @@ public class DimensionStats {
         private double getSampleValue(String name, List<String> labelNames, List<String> labelValues) {
             for (Collector.MetricFamilySamples metricFamilySamples : samples) {
                 for (Collector.MetricFamilySamples.Sample sample : metricFamilySamples.samples) {
-                    if (sample.name.equals(name)
-                            && sample.labelNames.equals(labelNames)
-                            && sample.labelValues.equals(labelValues)) {
+                    if (sample.name.equals(name) && sample.labelNames.equals(labelNames) && sample.labelValues.equals(labelValues)) {
                         return sample.value;
                     }
                 }
@@ -149,7 +144,7 @@ public class DimensionStats {
     }
 
     public void reset() {
-        summary.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(DimensionStats.class);

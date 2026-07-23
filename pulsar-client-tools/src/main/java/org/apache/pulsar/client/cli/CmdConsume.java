@@ -71,8 +71,7 @@ public class CmdConsume extends AbstractCmdConsume {
     @Option(names = { "-s", "--subscription-name" }, required = true, description = "Subscription name.")
     private String subscriptionName;
 
-    @Option(names = { "-n",
-            "--num-messages" }, description = "Number of messages to consume, 0 means to consume forever.")
+    @Option(names = { "-n", "--num-messages" }, description = "Number of messages to consume, 0 means to consume forever.")
     private int numMessagesToConsume = 1;
 
     @Option(names = { "--hex" }, description = "Display binary messages in hex.")
@@ -81,36 +80,31 @@ public class CmdConsume extends AbstractCmdConsume {
     @Option(names = { "--hide-content" }, description = "Do not write the message to console.")
     private boolean hideContent = false;
 
-    @Option(names = { "-r", "--rate" }, description = "Rate (in msg/sec) at which to consume, "
-            + "value 0 means to consume messages as fast as possible.")
+    @Option(names = { "-r", "--rate" }, description = "Rate (in msg/sec) at which to consume, " + "value 0 means to consume messages as fast as possible.")
     private double consumeRate = 0;
 
     @Option(names = { "--regex" }, description = "Indicate the topic name is a regex pattern")
     private boolean isRegex = false;
 
-    @Option(names = {"-q", "--queue-size"}, description = "Consumer receiver queue size.")
+    @Option(names = { "-q", "--queue-size" }, description = "Consumer receiver queue size.")
     private int receiverQueueSize = 0;
 
     @Option(names = { "-mc", "--max_chunked_msg" }, description = "Max pending chunk messages")
     private int maxPendingChunkedMessage = 0;
 
-    @Option(names = { "-ac",
-            "--auto_ack_chunk_q_full" }, description = "Auto ack for oldest message on queue is full")
+    @Option(names = { "-ac", "--auto_ack_chunk_q_full" }, description = "Auto ack for oldest message on queue is full")
     private boolean autoAckOldestChunkedMessageOnQueueFull = false;
 
-    @Option(names = { "-ekv",
-            "--encryption-key-value" }, description = "The URI of private key to decrypt payload, for example "
-                    + "file:///path/to/private.key or data:application/x-pem-file;base64,*****")
+    @Option(names = { "-ekv", "--encryption-key-value" }, description = "The URI of private key to decrypt payload, for example " + "file:///path/to/private.key or data:application/x-pem-file;base64,*****")
     private String encKeyValue;
 
-    @Option(names = { "-st", "--schema-type"},
-            description = "Set a schema type on the consumer, it can be 'bytes' or 'auto_consume'")
+    @Option(names = { "-st", "--schema-type" }, description = "Set a schema type on the consumer, it can be 'bytes' or 'auto_consume'")
     private String schemaType = "bytes";
 
     @Option(names = { "-pm", "--pool-messages" }, description = "Use the pooled message", arity = "1")
     private boolean poolMessages = true;
 
-    @Option(names = {"-rs", "--replicated" }, description = "Whether the subscription status should be replicated")
+    @Option(names = { "-rs", "--replicated" }, description = "Whether the subscription status should be replicated")
     private boolean replicateSubscriptionState = false;
 
     @Option(names = { "-ca", "--crypto-failure-action" }, description = "Crypto Failure Action")
@@ -133,43 +127,13 @@ public class CmdConsume extends AbstractCmdConsume {
     @Spec
     private CommandSpec commandSpec;
 
-    /**
-     * Run the consume command.
-     *
-     * @return 0 for success, < 0 otherwise
-     */
     public int run() throws IOException {
-        if (this.subscriptionName == null || this.subscriptionName.isEmpty()) {
-            throw new CommandLine.ParameterException(commandSpec.commandLine(), "Subscription name is not provided.");
-        }
-        if (this.numMessagesToConsume < 0) {
-            throw new CommandLine.ParameterException(commandSpec.commandLine(),
-                    "Number of messages should be zero or positive.");
-        }
-        if (this.startTimestamp < 0) {
-            throw new CommandLine.ParameterException(commandSpec.commandLine(),
-                    "start timestamp should be positive.");
-        }
-        if (this.endTimestamp < 0) {
-            throw new CommandLine.ParameterException(commandSpec.commandLine(),
-                    "end timestamp should be positive.");
-        }
-        if (this.endTimestamp < startTimestamp) {
-            throw new CommandLine.ParameterException(commandSpec.commandLine(),
-                    "end timestamp should larger than start timestamp.");
-        }
-
-        if (this.serviceURL.startsWith("ws")) {
-            return consumeFromWebSocket(topic);
-        } else {
-            return consume(topic);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int consume(String topic) {
         int numMessagesConsumed = 0;
         int returnCode = 0;
-
         try (PulsarClient client = clientBuilder.build()) {
             ConsumerBuilder<?> builder;
             Schema<?> schema = poolMessages ? Schema.BYTEBUFFER : Schema.BYTES;
@@ -178,35 +142,24 @@ public class CmdConsume extends AbstractCmdConsume {
             } else if (!"bytes".equals(schemaType)) {
                 throw new IllegalArgumentException("schema type must be 'bytes' or 'auto_consume'");
             }
-            builder = client.newConsumer(schema)
-                    .subscriptionName(this.subscriptionName)
-                    .subscriptionType(subscriptionType)
-                    .subscriptionMode(subscriptionMode)
-                    .subscriptionInitialPosition(subscriptionInitialPosition)
-                    .poolMessages(poolMessages)
-                    .replicateSubscriptionState(replicateSubscriptionState);
-
+            builder = client.newConsumer(schema).subscriptionName(this.subscriptionName).subscriptionType(subscriptionType).subscriptionMode(subscriptionMode).subscriptionInitialPosition(subscriptionInitialPosition).poolMessages(poolMessages).replicateSubscriptionState(replicateSubscriptionState);
             if (isRegex) {
                 builder.topicsPattern(Pattern.compile(topic));
             } else {
                 builder.topic(topic);
             }
-
             if (this.maxPendingChunkedMessage > 0) {
                 builder.maxPendingChunkedMessage(this.maxPendingChunkedMessage);
             }
             if (this.receiverQueueSize > 0) {
                 builder.receiverQueueSize(this.receiverQueueSize);
             }
-
             builder.autoAckOldestChunkedMessageOnQueueFull(this.autoAckOldestChunkedMessageOnQueueFull);
             builder.cryptoFailureAction(cryptoFailureAction);
-
             if (isNotBlank(this.encKeyValue)) {
                 builder.defaultCryptoKeyReader(this.encKeyValue);
             }
-
-            try (Consumer<?> consumer = builder.subscribe();) {
+            try (Consumer<?> consumer = builder.subscribe()) {
                 if (startTimestamp > 0L) {
                     consumer.seek(startTimestamp);
                 }
@@ -245,32 +198,19 @@ public class CmdConsume extends AbstractCmdConsume {
         } finally {
             LOG.info("{} messages successfully consumed", numMessagesConsumed);
         }
-
         return returnCode;
-
     }
 
     @VisibleForTesting
     public String getWebSocketConsumeUri(String topic) {
-        String serviceURLWithoutTrailingSlash = serviceURL.substring(0,
-                serviceURL.endsWith("/") ? serviceURL.length() - 1 : serviceURL.length());
-
-        TopicName topicName = TopicName.get(topic);
-        String wsTopic = String.format("%s/%s/%s/%s", topicName.getDomain(), topicName.getTenant(),
-                topicName.getNamespacePortion(), topicName.getLocalName());
-
-        return String.format("%s/ws/v2/consumer/%s/%s?subscriptionType=%s&subscriptionMode=%s",
-                serviceURLWithoutTrailingSlash, wsTopic, subscriptionName,
-                subscriptionType.toString(), subscriptionMode.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("deprecation")
     private int consumeFromWebSocket(String topic) {
         int numMessagesConsumed = 0;
         int returnCode = 0;
-
         URI consumerUri = URI.create(getWebSocketConsumeUri(topic));
-
         HttpClient httpClient = new HttpClient();
         httpClient.setSslContextFactory(new SslContextFactory.Client(true));
         WebSocketClient consumeClient = new WebSocketClient(httpClient);
@@ -298,7 +238,6 @@ public class CmdConsume extends AbstractCmdConsume {
             LOG.error("Failed to start websocket-client", e);
             return -1;
         }
-
         try {
             LOG.info("Trying to create websocket session..{}", consumerUri);
             consumeClient.connect(consumerSocket, consumeRequest);
@@ -307,7 +246,6 @@ public class CmdConsume extends AbstractCmdConsume {
             LOG.error("Failed to create web-socket session", e);
             return -1;
         }
-
         try {
             RateLimiter limiter = (this.consumeRate > 0) ? RateLimiter.create(this.consumeRate) : null;
             while (this.numMessagesToConsume == 0 || numMessagesConsumed < this.numMessagesToConsume) {
@@ -320,7 +258,8 @@ public class CmdConsume extends AbstractCmdConsume {
                 } else {
                     try {
                         String output = interpretByteArray(displayHex, Base64.getDecoder().decode(msg));
-                        System.out.println(output); // print decode
+                        // print decode
+                        System.out.println(output);
                     } catch (Exception e) {
                         System.out.println(msg);
                     }
@@ -335,8 +274,6 @@ public class CmdConsume extends AbstractCmdConsume {
         } finally {
             LOG.info("{} messages successfully consumed", numMessagesConsumed);
         }
-
-
         try {
             consumeClient.stop();
         } catch (Exception e) {
@@ -349,5 +286,4 @@ public class CmdConsume extends AbstractCmdConsume {
         }
         return returnCode;
     }
-
 }

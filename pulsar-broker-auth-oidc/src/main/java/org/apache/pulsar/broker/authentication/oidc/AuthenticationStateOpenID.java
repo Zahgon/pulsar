@@ -32,17 +32,20 @@ import org.apache.pulsar.common.api.AuthData;
  * Class representing the authentication state of a single connection.
  */
 class AuthenticationStateOpenID implements AuthenticationState {
+
     private final AuthenticationProviderOpenID provider;
+
     private AuthenticationDataSource authenticationDataSource;
+
     private volatile String role;
+
     private final SocketAddress remoteAddress;
+
     private final SSLSession sslSession;
+
     private volatile long expiration;
 
-    AuthenticationStateOpenID(
-            AuthenticationProviderOpenID provider,
-            SocketAddress remoteAddress,
-            SSLSession sslSession) {
+    AuthenticationStateOpenID(AuthenticationProviderOpenID provider, SocketAddress remoteAddress, SSLSession sslSession) {
         this.provider = provider;
         this.remoteAddress = remoteAddress;
         this.sslSession = sslSession;
@@ -50,10 +53,7 @@ class AuthenticationStateOpenID implements AuthenticationState {
 
     @Override
     public String getAuthRole() throws AuthenticationException {
-        if (role == null) {
-            throw new AuthenticationException("Authentication has not completed");
-        }
-        return role;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -65,32 +65,21 @@ class AuthenticationStateOpenID implements AuthenticationState {
 
     @Override
     public CompletableFuture<AuthData> authenticateAsync(AuthData authData) {
-        final String token = new String(authData.getBytes(), UTF_8);
-        this.authenticationDataSource = new AuthenticationDataCommand(token, remoteAddress, sslSession);
-        return provider
-                .authenticateTokenAsync(authenticationDataSource)
-                .thenApply(jwt -> {
-                    this.role = provider.getRole(jwt);
-                    // OIDC requires setting the exp claim, so this should never be null.
-                    // We verify it is not null during token validation.
-                    this.expiration = jwt.getExpiresAt().getTime();
-                    // Single stage authentication, so return null here
-                    return null;
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataSource getAuthDataSource() {
-        return authenticationDataSource;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isComplete() {
-        return role != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isExpired() {
-        return System.currentTimeMillis() > expiration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

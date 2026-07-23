@@ -33,79 +33,43 @@ import org.apache.pulsar.common.allocator.PulsarByteBufAllocator;
  */
 public class CompressionCodecSnappy implements CompressionCodec {
 
-    private static final FastThreadLocal<short[]> SNAPPY_TABLE = //
-            new FastThreadLocal<short[]>() {
-                @Override
-                protected short[] initialValue() throws Exception {
-                    return new short[SnappyRawCompressor.MAX_HASH_TABLE_SIZE];
-                }
-            };
+    private static final //
+    FastThreadLocal<short[]> //
+    SNAPPY_TABLE = new FastThreadLocal<short[]>() {
 
-    private static final FastThreadLocal<SnappyCompressor> SNAPPY_COMPRESSOR = //
-            new FastThreadLocal<SnappyCompressor>() {
-                @Override
-                protected SnappyCompressor initialValue() throws Exception {
-                    return new SnappyCompressor();
-                }
-            };
+        @Override
+        protected short[] initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 
-    private static final FastThreadLocal<SnappyDecompressor> SNAPPY_DECOMPRESSOR = //
-            new FastThreadLocal<SnappyDecompressor>() {
-                @Override
-                protected SnappyDecompressor initialValue() throws Exception {
-                    return new SnappyDecompressor();
-                }
-            };
+    private static final //
+    FastThreadLocal<SnappyCompressor> //
+    SNAPPY_COMPRESSOR = new FastThreadLocal<SnappyCompressor>() {
+
+        @Override
+        protected SnappyCompressor initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
+
+    private static final //
+    FastThreadLocal<SnappyDecompressor> //
+    SNAPPY_DECOMPRESSOR = new FastThreadLocal<SnappyDecompressor>() {
+
+        @Override
+        protected SnappyDecompressor initialValue() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    };
 
     @Override
     public ByteBuf encode(ByteBuf source) {
-        int uncompressedLength = source.readableBytes();
-        int maxLength = SnappyRawCompressor.maxCompressedLength(uncompressedLength);
-
-        ByteBuf target = PulsarByteBufAllocator.DEFAULT.buffer(maxLength, maxLength);
-        int compressedLength;
-
-        if (source.hasMemoryAddress() && target.hasMemoryAddress()) {
-            compressedLength = SnappyRawCompressor.compress(
-                    null,
-                    source.memoryAddress() + source.readerIndex(),
-                    source.memoryAddress() + source.writerIndex(),
-                    null,
-                    target.memoryAddress(),
-                    target.memoryAddress() + maxLength,
-                    SNAPPY_TABLE.get());
-        } else {
-            ByteBuffer sourceNio = source.nioBuffer(source.readerIndex(), source.readableBytes());
-            ByteBuffer targetNio = target.nioBuffer(0, maxLength);
-
-            SNAPPY_COMPRESSOR.get().compress(sourceNio, targetNio);
-            compressedLength = targetNio.position();
-        }
-
-        target.writerIndex(compressedLength);
-        return target;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf decode(ByteBuf encoded, int uncompressedLength) throws IOException {
-        ByteBuf uncompressed = PulsarByteBufAllocator.DEFAULT.buffer(uncompressedLength, uncompressedLength);
-
-        if (encoded.hasMemoryAddress() && uncompressed.hasMemoryAddress()) {
-            SnappyRawDecompressor.decompress(
-                    null,
-                    encoded.memoryAddress() + encoded.readerIndex(),
-                    encoded.memoryAddress() + encoded.writerIndex(),
-                    null, uncompressed.memoryAddress(),
-                    uncompressed.memoryAddress() + uncompressedLength);
-        } else {
-            ByteBuffer uncompressedNio = uncompressed.nioBuffer(0, uncompressedLength);
-            ByteBuffer encodedNio = encoded.nioBuffer(encoded.readerIndex(), encoded.readableBytes());
-
-            encodedNio = AirliftUtils.ensureAirliftSupported(encodedNio);
-            SNAPPY_DECOMPRESSOR.get().decompress(encodedNio, uncompressedNio);
-        }
-
-        uncompressed.writerIndex(uncompressedLength);
-        return uncompressed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

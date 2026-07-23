@@ -29,11 +29,15 @@ public class ManagedLedgerFactoryMBeanImpl implements ManagedLedgerFactoryMXBean
     private final ManagedLedgerFactoryImpl factory;
 
     final Rate cacheHits = new Rate();
+
     final Rate cacheMisses = new Rate();
+
     final Rate cacheEvictions = new Rate();
 
     private final LongAdder insertedEntryCount = new LongAdder();
+
     private final LongAdder evictedEntryCount = new LongAdder();
+
     private final LongAdder cacheEntryCount = new LongAdder();
 
     public ManagedLedgerFactoryMBeanImpl(ManagedLedgerFactoryImpl factory) throws Exception {
@@ -41,119 +45,107 @@ public class ManagedLedgerFactoryMBeanImpl implements ManagedLedgerFactoryMXBean
     }
 
     public void refreshStats(long period, TimeUnit unit) {
-        double seconds = unit.toMillis(period) / 1000.0;
-
-        if (seconds <= 0.0) {
-            // skip refreshing stats
-            return;
-        }
-
-        cacheHits.calculateRate(seconds);
-        cacheMisses.calculateRate(seconds);
-        cacheEvictions.calculateRate(seconds);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordCacheHit(long size) {
-        cacheHits.recordEvent(size);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordCacheHits(int count, long totalSize) {
-        cacheHits.recordMultipleEvents(count, totalSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordCacheMiss(int count, long totalSize) {
-        cacheMisses.recordMultipleEvents(count, totalSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordCacheEviction() {
-        cacheEvictions.recordEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordCacheInsertion() {
-        insertedEntryCount.increment();
-        cacheEntryCount.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordNumberOfCacheEntriesEvicted(int count) {
-        evictedEntryCount.add(count);
-        cacheEntryCount.add(-count);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumberOfManagedLedgers() {
-        return factory.ledgers.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCacheUsedSize() {
-        return factory.getEntryCacheManager().getSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCacheMaxSize() {
-        return factory.getEntryCacheManager().getMaxSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getCacheHitsRate() {
-        return cacheHits.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCacheHitsTotal() {
-        return cacheHits.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getCacheMissesRate() {
-        return cacheMisses.getRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCacheMissesTotal() {
-        return cacheMisses.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getCacheHitsThroughput() {
-        return cacheHits.getValueRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCacheHitsBytesTotal() {
-        return cacheHits.getTotalValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getCacheMissesThroughput() {
-        return cacheMisses.getValueRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCacheMissesBytesTotal() {
-        return cacheMisses.getTotalValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfCacheEvictions() {
-        return cacheEvictions.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfCacheEvictionsTotal() {
-        return cacheEvictions.getTotalCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCacheInsertedEntriesCount() {
-        return insertedEntryCount.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCacheEvictedEntriesCount() {
-        return evictedEntryCount.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCacheEntriesCount() {
-        return cacheEntryCount.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

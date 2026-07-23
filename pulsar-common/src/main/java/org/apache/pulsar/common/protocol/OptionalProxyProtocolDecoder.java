@@ -43,39 +43,11 @@ public class OptionalProxyProtocolDecoder extends ChannelInboundHandlerAdapter {
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-        if (msg instanceof ByteBuf) {
-            // Combine cumulated buffers.
-            ByteBuf buf = (ByteBuf) msg;
-            if (cumulatedByteBuf != null) {
-                buf = cumulatedByteBuf.addComponent(true, buf);
-            }
-
-            ProtocolDetectionResult<HAProxyProtocolVersion> result = HAProxyMessageDecoder.detectProtocol(buf);
-            if (result.state() == ProtocolDetectionState.NEEDS_MORE_DATA) {
-                // Accumulate data if need more data to detect the protocol.
-                if (cumulatedByteBuf == null) {
-                    cumulatedByteBuf = new CompositeByteBuf(ctx.alloc(), false, MIN_BYTES_SIZE_TO_DETECT_PROTOCOL, buf);
-                }
-                return;
-            }
-            cumulatedByteBuf = null;
-
-            if (result.state() == ProtocolDetectionState.DETECTED) {
-                ctx.pipeline().addAfter(NAME, null, new HAProxyMessageDecoder());
-            }
-            ctx.pipeline().remove(this);
-            super.channelRead(ctx, buf);
-        } else {
-            super.channelRead(ctx, msg);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-        super.channelInactive(ctx);
-        if (cumulatedByteBuf != null) {
-            log.info("Release cumulated byte buffer when channel inactive.");
-            cumulatedByteBuf = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -49,6 +49,7 @@ import org.apache.pulsar.common.api.AuthData;
 public class AuthenticationProviderToken implements AuthenticationProvider {
 
     static final String HTTP_HEADER_NAME = "Authorization";
+
     static final String HTTP_HEADER_VALUE_PREFIX = "Bearer ";
 
     // When symmetric key is configured
@@ -71,6 +72,7 @@ public class AuthenticationProviderToken implements AuthenticationProvider {
 
     // The token audience stands for this broker. The field `tokenAudienceClaim` of a valid token, need contains this.
     static final String CONF_TOKEN_AUDIENCE = "tokenAudience";
+
     // The amount of time in seconds that a token is allowed to be out of sync with the server's time when performing
     // token validation.
     static final String CONF_TOKEN_ALLOWED_CLOCK_SKEW_SECONDS = "tokenAllowedClockSkewSeconds";
@@ -78,146 +80,86 @@ public class AuthenticationProviderToken implements AuthenticationProvider {
     static final String TOKEN = "token";
 
     private Key validationKey;
+
     private String roleClaim;
+
     private SignatureAlgorithm publicKeyAlg;
+
     private String audienceClaim;
+
     private String audience;
+
     private JwtParser parser;
 
     // config keys
     private String confTokenSecretKeySettingName;
+
     private String confTokenPublicKeySettingName;
+
     private String confTokenAuthClaimSettingName;
+
     private String confTokenPublicAlgSettingName;
+
     private String confTokenAudienceClaimSettingName;
+
     private String confTokenAudienceSettingName;
+
     private String confTokenAllowedClockSkewSecondsSettingName;
 
     private AuthenticationMetricsToken authenticationMetricsToken;
 
     public enum ErrorCode {
-        INVALID_AUTH_DATA,
-        INVALID_TOKEN,
-        INVALID_AUDIENCES,
+
+        INVALID_AUTH_DATA, INVALID_TOKEN, INVALID_AUDIENCES
     }
 
     @Override
     public void close() throws IOException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(ServiceConfiguration config) throws IOException {
-        initialize(Context.builder().config(config).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initialize(Context context) throws IOException {
-        authenticationMetricsToken = new AuthenticationMetricsToken(context.getOpenTelemetry(),
-                getClass().getSimpleName(), getAuthMethodName());
-
-        var config = context.getConfig();
-        String prefix = (String) config.getProperty(CONF_TOKEN_SETTING_PREFIX);
-        if (null == prefix) {
-            prefix = "";
-        }
-        this.confTokenSecretKeySettingName = prefix + CONF_TOKEN_SECRET_KEY;
-        this.confTokenPublicKeySettingName = prefix + CONF_TOKEN_PUBLIC_KEY;
-        this.confTokenAuthClaimSettingName = prefix + CONF_TOKEN_AUTH_CLAIM;
-        this.confTokenPublicAlgSettingName = prefix + CONF_TOKEN_PUBLIC_ALG;
-        this.confTokenAudienceClaimSettingName = prefix + CONF_TOKEN_AUDIENCE_CLAIM;
-        this.confTokenAudienceSettingName = prefix + CONF_TOKEN_AUDIENCE;
-        this.confTokenAllowedClockSkewSecondsSettingName = prefix + CONF_TOKEN_ALLOWED_CLOCK_SKEW_SECONDS;
-
-        // we need to fetch the algorithm before we fetch the key
-        this.publicKeyAlg = getPublicKeyAlgType(config);
-        this.validationKey = getValidationKey(config);
-        this.roleClaim = getTokenRoleClaim(config);
-        this.audienceClaim = getTokenAudienceClaim(config);
-        this.audience = getTokenAudience(config);
-
-        long allowedSkew = getConfTokenAllowedClockSkewSeconds(config);
-
-        this.parser = Jwts.parser()
-                .setAllowedClockSkewSeconds(allowedSkew)
-                .setSigningKey(this.validationKey)
-                .build();
-
-        if (audienceClaim != null && audience == null) {
-            throw new IllegalArgumentException("Token Audience Claim [" + audienceClaim
-                    + "] configured, but Audience stands for this broker not.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAuthMethodName() {
-        return TOKEN;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementFailureMetric(Enum<?> errorCode) {
-        authenticationMetricsToken.recordFailure(errorCode);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String authenticate(AuthenticationDataSource authData) throws AuthenticationException {
-        String token;
-        try {
-            // Get Token
-            token = getToken(authData);
-        } catch (AuthenticationException exception) {
-            incrementFailureMetric(ErrorCode.INVALID_AUTH_DATA);
-            throw exception;
-        }
-        // Parse Token by validating
-        String role = getPrincipal(authenticateToken(token));
-        authenticationMetricsToken.recordSuccess();
-        return role;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean authenticateHttpRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        HttpServletRequestWrapper wrappedRequest = new HttpServletRequestWrapper(request);
-        String httpHeaderValue = wrappedRequest.getHeader(HTTP_HEADER_NAME);
-        if (httpHeaderValue == null || !httpHeaderValue.startsWith(HTTP_HEADER_VALUE_PREFIX)) {
-            throw new AuthenticationException("Invalid HTTP Authorization header");
-        }
-        AuthenticationDataSource authenticationDataSource = new AuthenticationDataHttps(wrappedRequest);
-        String role = authenticate(authenticationDataSource);
-        request.setAttribute(AuthenticatedRoleAttributeName, role);
-        request.setAttribute(AuthenticatedDataAttributeName, authenticationDataSource);
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public AuthenticationState newAuthState(AuthData authData, SocketAddress remoteAddress, SSLSession sslSession)
-            throws AuthenticationException {
-        return new TokenAuthenticationState(this, authData, remoteAddress, sslSession);
+    public AuthenticationState newAuthState(AuthData authData, SocketAddress remoteAddress, SSLSession sslSession) throws AuthenticationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationState newHttpAuthState(HttpServletRequest request) throws AuthenticationException {
-        return new TokenAuthenticationState(this, new HttpServletRequestWrapper(request));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String getToken(AuthenticationDataSource authData) throws AuthenticationException {
-        if (authData.hasDataFromCommand()) {
-            // Authenticate Pulsar binary connection
-            return validateToken(authData.getCommandData());
-        } else if (authData.hasDataFromHttp()) {
-            // Authentication HTTP request. The format here should be compliant to RFC-6750
-            // (https://tools.ietf.org/html/rfc6750#section-2.1). Eg: Authorization: Bearer xxxxxxxxxxxxx
-            String httpHeaderValue = authData.getHttpHeader(HTTP_HEADER_NAME);
-            if (httpHeaderValue == null || !httpHeaderValue.startsWith(HTTP_HEADER_VALUE_PREFIX)) {
-                throw new AuthenticationException("Invalid HTTP Authorization header");
-            }
-
-            // Remove prefix
-            String token = httpHeaderValue.substring(HTTP_HEADER_VALUE_PREFIX.length());
-            return validateToken(token);
-        } else {
-            throw new AuthenticationException("No token credentials passed");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String validateToken(final String token) throws AuthenticationException {
@@ -232,26 +174,22 @@ public class AuthenticationProviderToken implements AuthenticationProvider {
     private Jws<Claims> authenticateToken(final String token) throws AuthenticationException {
         try {
             Jws<Claims> jwt = parser.parseClaimsJws(token);
-
             if (audienceClaim != null) {
                 Object object = jwt.getBody().get(audienceClaim);
                 if (object == null) {
                     throw new JwtException("Found null Audience in token, for claimed field: " + audienceClaim);
                 }
-
                 if (object instanceof Collection) {
                     Collection<String> audiences = (Collection<String>) object;
                     // audience not contains this broker, throw exception.
                     if (audiences.stream().noneMatch(audienceInToken -> audienceInToken.equals(audience))) {
                         incrementFailureMetric(ErrorCode.INVALID_AUDIENCES);
-                        throw new AuthenticationException("Audiences in token: ["
-                                + String.join(", ", audiences) + "] not contains this broker: " + audience);
+                        throw new AuthenticationException("Audiences in token: [" + String.join(", ", audiences) + "] not contains this broker: " + audience);
                     }
                 } else if (object instanceof String) {
                     if (!object.equals(audience)) {
                         incrementFailureMetric(ErrorCode.INVALID_AUDIENCES);
-                        throw new AuthenticationException(
-                                "Audiences in token: [" + object + "] not contains this broker: " + audience);
+                        throw new AuthenticationException("Audiences in token: [" + object + "] not contains this broker: " + audience);
                     }
                 } else {
                     // should not reach here.
@@ -259,7 +197,6 @@ public class AuthenticationProviderToken implements AuthenticationProvider {
                     throw new AuthenticationException("Audiences in token is not in expected format: " + object);
                 }
             }
-
             var expiration = jwt.getBody().getExpiration();
             var tokenRemainingDurationMs = expiration != null ? expiration.getTime() - new Date().getTime() : null;
             authenticationMetricsToken.recordTokenDuration(tokenRemainingDurationMs);
@@ -353,31 +290,29 @@ public class AuthenticationProviderToken implements AuthenticationProvider {
     }
 
     private static final class TokenAuthenticationState implements AuthenticationState {
+
         private final AuthenticationProviderToken provider;
+
         private final SocketAddress remoteAddress;
+
         private final SSLSession sslSession;
+
         private AuthenticationDataSource authenticationDataSource;
+
         private Jws<Claims> jwt;
+
         private long expiration;
 
-        TokenAuthenticationState(
-                AuthenticationProviderToken provider,
-                AuthData authData,
-                SocketAddress remoteAddress,
-                SSLSession sslSession) throws AuthenticationException {
+        TokenAuthenticationState(AuthenticationProviderToken provider, AuthData authData, SocketAddress remoteAddress, SSLSession sslSession) throws AuthenticationException {
             this.provider = provider;
             this.remoteAddress = remoteAddress;
             this.sslSession = sslSession;
         }
 
-        TokenAuthenticationState(
-                AuthenticationProviderToken provider,
-                HttpServletRequest request) throws AuthenticationException {
+        TokenAuthenticationState(AuthenticationProviderToken provider, HttpServletRequest request) throws AuthenticationException {
             this.provider = provider;
-
             // Set this for backwards compatibility with AuthenticationProvider#newHttpAuthState
             this.authenticationDataSource = new AuthenticationDataHttps(request);
-
             // These are not used when this constructor is invoked, set them to null.
             this.sslSession = null;
             this.remoteAddress = null;
@@ -385,23 +320,12 @@ public class AuthenticationProviderToken implements AuthenticationProvider {
 
         @Override
         public String getAuthRole() throws AuthenticationException {
-            if (jwt == null) {
-                throw new AuthenticationException("Must authenticate before calling getAuthRole");
-            }
-            return provider.getPrincipal(jwt);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @param authData Authentication data.
-         * @return null. Explanation of returning null values, {@link AuthenticationState#authenticateAsync(AuthData)}
-         * @throws AuthenticationException
-         */
         @Override
         public AuthData authenticate(AuthData authData) throws AuthenticationException {
-            String token = new String(authData.getBytes(), UTF_8);
-            checkExpiration(token);
-            this.authenticationDataSource = new AuthenticationDataCommand(token, remoteAddress, sslSession);
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void checkExpiration(String token) throws AuthenticationException {
@@ -416,22 +340,22 @@ public class AuthenticationProviderToken implements AuthenticationProvider {
 
         @Override
         public AuthenticationDataSource getAuthDataSource() {
-            return authenticationDataSource;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isComplete() {
-            // The authentication of tokens is always done in one single stage, so once jwt is set, it is "complete"
-            return jwt != null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isExpired() {
-            return expiration < System.currentTimeMillis();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static final class HttpServletRequestWrapper extends javax.servlet.http.HttpServletRequestWrapper {
+
         private final HttpServletRequest request;
 
         public HttpServletRequestWrapper(HttpServletRequest request) {
@@ -441,15 +365,7 @@ public class AuthenticationProviderToken implements AuthenticationProvider {
 
         @Override
         public String getHeader(String name) {
-            // The browser javascript WebSocket client couldn't add the auth param to the request header, use the
-            // query param `token` to transport the auth token for the browser javascript WebSocket client.
-            if (name.equals(HTTP_HEADER_NAME) && request.getHeader(HTTP_HEADER_NAME) == null) {
-                String token = request.getParameter(TOKEN);
-                if (token != null) {
-                    return !token.startsWith(HTTP_HEADER_VALUE_PREFIX) ? HTTP_HEADER_VALUE_PREFIX + token : token;
-                }
-            }
-            return super.getHeader(name);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

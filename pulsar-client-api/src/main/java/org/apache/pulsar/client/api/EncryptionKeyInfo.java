@@ -31,6 +31,7 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 public class EncryptionKeyInfo {
 
     private Map<String, String> metadata;
+
     private byte[] key;
 
     public EncryptionKeyInfo() {
@@ -44,18 +45,18 @@ public class EncryptionKeyInfo {
     }
 
     public byte[] getKey() {
-        return key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setKey(byte[] key) {
-        this.key = key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, String> getMetadata() {
-        return metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMetadata(Map<String, String> metadata) {
-        this.metadata = metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

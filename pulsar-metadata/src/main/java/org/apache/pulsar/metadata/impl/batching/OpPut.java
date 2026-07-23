@@ -29,30 +29,35 @@ import org.apache.pulsar.metadata.api.extended.CreateOption;
 @Data
 @AllArgsConstructor
 public class OpPut implements MetadataOp {
+
     private final String path;
+
     private final byte[] data;
+
     private final Optional<Long> optExpectedVersion;
+
     private final EnumSet<CreateOption> options;
 
     public final long created = System.currentTimeMillis();
+
     private final CompletableFuture<Stat> future = new CompletableFuture<>();
 
     public boolean isEphemeral() {
-        return options.contains(CreateOption.Ephemeral);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Type getType() {
-        return Type.PUT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return path.length() + (data != null ? data.length : 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long created() {
-        return this.created;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

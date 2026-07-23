@@ -41,12 +41,7 @@ import org.apache.pulsar.io.redis.RedisSession;
  * Note that records from Pulsar with null keys or values will be ignored.
  * This class expects records from Pulsar to have a key and value that are stored as bytes or a string.
  */
-@Connector(
-    name = "redis",
-    type = IOType.SINK,
-    help = "A sink connector is used for moving messages from Pulsar to Redis.",
-    configClass = RedisSinkConfig.class
-)
+@Connector(name = "redis", type = IOType.SINK, help = "A sink connector is used for moving messages from Pulsar to Redis.", configClass = RedisSinkConfig.class)
 @Slf4j
 public class RedisSink implements Sink<byte[]> {
 
@@ -66,49 +61,22 @@ public class RedisSink implements Sink<byte[]> {
 
     @Override
     public void open(Map<String, Object> config, SinkContext sinkContext) throws Exception {
-        log.info("Open Redis Sink");
-
-        redisSinkConfig = RedisSinkConfig.load(config, sinkContext);
-        redisSinkConfig.validate();
-
-        redisSession = RedisSession.create(redisSinkConfig);
-
-        operationTimeoutMs = redisSinkConfig.getOperationTimeout();
-
-        batchTimeMs = redisSinkConfig.getBatchTimeMs();
-        batchSize = redisSinkConfig.getBatchSize();
-        incomingList = Lists.newArrayList();
-        flushExecutor = Executors.newScheduledThreadPool(1);
-        flushExecutor.scheduleAtFixedRate(this::flush, batchTimeMs, batchTimeMs, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void write(Record<byte[]> record) throws Exception {
-        int currentSize;
-        synchronized (this) {
-            incomingList.add(record);
-            currentSize = incomingList.size();
-        }
-        if (currentSize == batchSize) {
-            flushExecutor.execute(this::flush);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (null != redisSession) {
-            redisSession.close();
-        }
-
-        if (null != flushExecutor) {
-            flushExecutor.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void flush() {
         final Map<byte[], byte[]> recordsToSet = new ConcurrentHashMap<>();
         final List<Record<byte[]>> recordsToFlush;
-
         synchronized (this) {
             if (incomingList.isEmpty()) {
                 return;
@@ -116,9 +84,8 @@ public class RedisSink implements Sink<byte[]> {
             recordsToFlush = incomingList;
             incomingList = Lists.newArrayList();
         }
-
         if (CollectionUtils.isNotEmpty(recordsToFlush)) {
-            for (Record<byte[]> record: recordsToFlush) {
+            for (Record<byte[]> record : recordsToFlush) {
                 try {
                     // use an empty string as key when the key is null
                     String recordKey = record.getKey().isPresent() ? record.getKey().get() : "";
@@ -132,18 +99,14 @@ public class RedisSink implements Sink<byte[]> {
                 }
             }
         }
-
         try {
             if (recordsToSet.size() > 0) {
                 if (log.isDebugEnabled()) {
                     log.debug("Calling mset with {} values", recordsToSet.size());
                 }
-
                 RedisFuture<?> future = redisSession.asyncCommands().mset(recordsToSet);
-
                 if (!future.await(operationTimeoutMs, TimeUnit.MILLISECONDS) || future.getError() != null) {
-                    log.warn("Operation failed with error {} or timeout {} is exceeded", future.getError(),
-                            operationTimeoutMs);
+                    log.warn("Operation failed with error {} or timeout {} is exceeded", future.getError(), operationTimeoutMs);
                     recordsToFlush.forEach(Record::fail);
                     return;
                 }

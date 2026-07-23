@@ -33,42 +33,34 @@ import java.util.Set;
 public class NarClassLoaderBuilder {
 
     private File narFile;
+
     private Set<String> additionalJars;
+
     private ClassLoader parentClassLoader;
+
     private String extractionDirectory;
 
     public static NarClassLoaderBuilder builder() {
-        return new NarClassLoaderBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public NarClassLoaderBuilder narFile(File narFile) {
-        this.narFile = narFile;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public NarClassLoaderBuilder additionalJars(Set<String> additionalJars) {
-        this.additionalJars = additionalJars;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public NarClassLoaderBuilder parentClassLoader(ClassLoader parentClassLoader) {
-        this.parentClassLoader = parentClassLoader;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     public NarClassLoaderBuilder extractionDirectory(String extractionDirectory) {
-        this.extractionDirectory = extractionDirectory;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public NarClassLoader build() throws IOException {
-        if (parentClassLoader == null) {
-            parentClassLoader = NarClassLoader.class.getClassLoader();
-        }
-        if (extractionDirectory == null) {
-            extractionDirectory = NarClassLoader.DEFAULT_NAR_EXTRACTION_DIR;
-        }
-        Objects.requireNonNull(narFile);
-        return NarClassLoader.getFromArchive(narFile, additionalJars, parentClassLoader, extractionDirectory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

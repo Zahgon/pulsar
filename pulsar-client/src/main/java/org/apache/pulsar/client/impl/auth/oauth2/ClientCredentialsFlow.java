@@ -46,16 +46,22 @@ import org.apache.pulsar.client.impl.auth.oauth2.protocol.TokenResult;
  */
 @Slf4j
 class ClientCredentialsFlow extends FlowBase {
+
     public static final String CONFIG_PARAM_ISSUER_URL = "issuerUrl";
+
     public static final String CONFIG_PARAM_AUDIENCE = "audience";
+
     // Maps to the keyFileUrl
     public static final String CONFIG_PARAM_KEY_FILE = "privateKey";
+
     public static final String CONFIG_PARAM_SCOPE = "scope";
 
     private static final long serialVersionUID = 1L;
 
     private final String audience;
+
     private final String privateKey;
+
     private final String scope;
 
     private transient ClientCredentialsExchanger exchanger;
@@ -63,51 +69,15 @@ class ClientCredentialsFlow extends FlowBase {
     private boolean initialized = false;
 
     @Builder
-    public ClientCredentialsFlow(URL issuerUrl, String audience, String privateKey, String scope,
-                                 Duration connectTimeout, Duration readTimeout, String trustCertsFilePath,
-                                 String certFile, String keyFile, Duration autoCertRefreshDuration,
-                                 String wellKnownMetadataPath) {
-        super(issuerUrl, connectTimeout, readTimeout, trustCertsFilePath, certFile, keyFile, autoCertRefreshDuration,
-                wellKnownMetadataPath);
+    public ClientCredentialsFlow(URL issuerUrl, String audience, String privateKey, String scope, Duration connectTimeout, Duration readTimeout, String trustCertsFilePath, String certFile, String keyFile, Duration autoCertRefreshDuration, String wellKnownMetadataPath) {
+        super(issuerUrl, connectTimeout, readTimeout, trustCertsFilePath, certFile, keyFile, autoCertRefreshDuration, wellKnownMetadataPath);
         this.audience = audience;
         this.privateKey = privateKey;
         this.scope = scope;
     }
 
-
-    /**
-     * Constructs a {@link ClientCredentialsFlow} from configuration parameters.
-     *
-     * @param params
-     * @return
-     */
     public static ClientCredentialsFlow fromParameters(Map<String, String> params) {
-        URL issuerUrl = parseParameterUrl(params, CONFIG_PARAM_ISSUER_URL);
-        String privateKeyUrl = parseParameterString(params, CONFIG_PARAM_KEY_FILE);
-        // These are optional parameters, so we only perform a get
-        String scope = params.get(CONFIG_PARAM_SCOPE);
-        String audience = params.get(CONFIG_PARAM_AUDIENCE);
-        Duration connectTimeout = parseParameterDuration(params, CONFIG_PARAM_CONNECT_TIMEOUT);
-        Duration readTimeout = parseParameterDuration(params, CONFIG_PARAM_READ_TIMEOUT);
-        String trustCertsFilePath = params.get(CONFIG_PARAM_TRUST_CERTS_FILE_PATH);
-        String certFile = params.get(CONFIG_PARAM_CERT_FILE);
-        String keyFile = params.get(CONFIG_PARAM_TLS_KEY_FILE);
-        Duration autoCertRefreshDuration = parseParameterDuration(params, CONFIG_PARAM_AUTO_CERT_REFRESH_DURATION);
-        String wellKnownMetadataPath = params.get(CONFIG_PARAM_WELL_KNOWN_METADATA_PATH);
-
-        return ClientCredentialsFlow.builder()
-                .issuerUrl(issuerUrl)
-                .audience(audience)
-                .privateKey(privateKeyUrl)
-                .scope(scope)
-                .connectTimeout(connectTimeout)
-                .readTimeout(readTimeout)
-                .trustCertsFilePath(trustCertsFilePath)
-                .certFile(certFile)
-                .keyFile(keyFile)
-                .autoCertRefreshDuration(autoCertRefreshDuration)
-                .wellKnownMetadataPath(wellKnownMetadataPath)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -124,12 +94,10 @@ class ClientCredentialsFlow extends FlowBase {
                 String protocol = urlConnection.getURL().getProtocol();
                 String contentType = urlConnection.getContentType();
                 if ("data".equals(protocol) && !"application/json".equals(contentType)) {
-                    throw new IllegalArgumentException(
-                            "Unsupported media type or encoding format: " + urlConnection.getContentType());
+                    throw new IllegalArgumentException("Unsupported media type or encoding format: " + urlConnection.getContentType());
                 }
                 KeyFile privateKey;
-                try (Reader r = new InputStreamReader((InputStream) urlConnection.getContent(),
-                        StandardCharsets.UTF_8)) {
+                try (Reader r = new InputStreamReader((InputStream) urlConnection.getContent(), StandardCharsets.UTF_8)) {
                     privateKey = KeyFile.fromJson(r);
                 }
                 return privateKey;
@@ -143,50 +111,15 @@ class ClientCredentialsFlow extends FlowBase {
 
     @Override
     public void initialize() throws PulsarClientException {
-        super.initialize();
-        assert this.metadata != null;
-
-        URL tokenUrl = this.metadata.getTokenEndpoint();
-        this.exchanger = new TokenClient(tokenUrl, httpClient);
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenResult authenticate() throws PulsarClientException {
-        // read the private key from storage
-        KeyFile keyFile;
-        try {
-            keyFile = loadPrivateKey(this.privateKey);
-        } catch (IOException e) {
-            throw new PulsarClientException.AuthenticationException("Unable to read private key: " + e.getMessage());
-        }
-
-        // request an access token using client credentials
-        ClientCredentialsExchangeRequest req = ClientCredentialsExchangeRequest.builder()
-                .clientId(keyFile.getClientId())
-                .clientSecret(keyFile.getClientSecret())
-                .audience(this.audience)
-                .scope(this.scope)
-                .authMethod(TokenEndpointAuthMethod.CLIENT_SECRET_POST)
-                .build();
-        TokenResult tr;
-        if (!initialized) {
-            initialize();
-        }
-        try {
-            tr = this.exchanger.exchangeClientCredentials(req);
-        } catch (TokenExchangeException | IOException e) {
-            throw new PulsarClientException.AuthenticationException("Unable to obtain an access token: "
-                    + e.getMessage());
-        }
-
-        return tr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        super.close();
-        if (exchanger != null) {
-            exchanger.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

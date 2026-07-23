@@ -28,43 +28,25 @@ package org.apache.pulsar.broker.service;
  * in a map by instance or a value in a set by instance.</p>
  */
 class ConsumerIdentityWrapper {
+
     final Consumer consumer;
 
     public ConsumerIdentityWrapper(Consumer consumer) {
         this.consumer = consumer;
     }
 
-    /**
-     * Compares this wrapper to the specified object. The result is true if and only if
-     * the argument is not null and is a ConsumerIdentityWrapper object that wraps
-     * the same Consumer instance.
-     *
-     * @param obj the object to compare this ConsumerIdentityWrapper against
-     * @return true if the given object represents a ConsumerIdentityWrapper
-     *         equivalent to this wrapper, false otherwise
-     */
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof ConsumerIdentityWrapper) {
-            ConsumerIdentityWrapper other = (ConsumerIdentityWrapper) obj;
-            return consumer == other.consumer;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a hash code for this wrapper. The hash code is computed based on
-     * the wrapped Consumer instance.
-     *
-     * @return a hash code value for this object
-     */
     @Override
     public int hashCode() {
-        return consumer.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return consumer.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

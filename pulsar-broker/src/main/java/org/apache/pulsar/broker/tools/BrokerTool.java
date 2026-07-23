@@ -26,28 +26,17 @@ import picocli.CommandLine.ScopeType;
 /**
  * <b>broker-tool</b> is used for operations on a specific broker.
  */
-@Command(name = "broker-tool", description = "broker-tool is used for operations on a specific broker",
-        showDefaultValues = true, scope = ScopeType.INHERIT)
+@Command(name = "broker-tool", description = "broker-tool is used for operations on a specific broker", showDefaultValues = true, scope = ScopeType.INHERIT)
 public class BrokerTool {
 
-    @Option(
-            names = {"-h", "--help"},
-            description = "Display help information",
-            usageHelp = true
-    )
+    @Option(names = { "-h", "--help" }, description = "Display help information", usageHelp = true)
     public boolean help = false;
 
     public static int run(String[] args) {
-        BrokerTool brokerTool = new BrokerTool();
-        CommandLine commander = new CommandLine(brokerTool);
-        GenerateDocsCommand generateDocsCommand = new GenerateDocsCommand(commander);
-        commander.addSubcommand(LoadReportCommand.class)
-                .addSubcommand(generateDocsCommand);
-        return commander.execute(args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) {
-        int retCode = run(args);
-        Runtime.getRuntime().exit(retCode);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

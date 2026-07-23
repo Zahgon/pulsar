@@ -35,12 +35,6 @@ public class AggregatedTransactionCoordinatorStats {
     public long[] executionLatency;
 
     public void reset() {
-        actives = 0;
-        committedCount = 0;
-        abortedCount = 0;
-        createdCount = 0;
-        timeoutCount = 0;
-        appendLogCount = 0;
-        executionLatency = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

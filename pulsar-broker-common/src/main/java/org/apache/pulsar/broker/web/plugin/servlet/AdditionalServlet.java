@@ -26,11 +26,13 @@ import org.apache.pulsar.common.configuration.PulsarConfiguration;
  */
 @Beta
 public interface AdditionalServlet extends AutoCloseable {
+
     /**
      * The servlet implementation type enum.
      * Currently, only {@link AdditionalServletType#JAVAX_SERVLET} is supported.
      */
     enum AdditionalServletType {
+
         JAVAX_SERVLET
     }
 
@@ -48,11 +50,8 @@ public interface AdditionalServlet extends AutoCloseable {
      */
     String getBasePath();
 
-    /**
-     * Get the servlet type that this implementation uses.
-     */
     default AdditionalServletType getServletType() {
-        return AdditionalServletType.JAVAX_SERVLET;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

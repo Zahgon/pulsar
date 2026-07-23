@@ -49,20 +49,17 @@ public abstract class AbstractDelayedDeliveryTracker implements DelayedDeliveryT
     protected final Clock clock;
 
     private final boolean isDelayedDeliveryDeliverAtTimeStrict;
+
     // Guards the timer state (timeout, currentTimeoutTarget, lastTickRun) against concurrent access from
     // dispatcher threads (updateTimer/rescheduleTimer/close) and the timer thread (run). It is a leaf lock:
     // no subclass method is invoked while holding it.
     private final Object timeoutLock = new Object();
 
-    public AbstractDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer,
-                                          long tickTimeMillis,
-                                          boolean isDelayedDeliveryDeliverAtTimeStrict) {
+    public AbstractDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer, long tickTimeMillis, boolean isDelayedDeliveryDeliverAtTimeStrict) {
         this(dispatcher, timer, tickTimeMillis, Clock.systemUTC(), isDelayedDeliveryDeliverAtTimeStrict);
     }
 
-    public AbstractDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer,
-                                          long tickTimeMillis, Clock clock,
-                                          boolean isDelayedDeliveryDeliverAtTimeStrict) {
+    public AbstractDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer, long tickTimeMillis, Clock clock, boolean isDelayedDeliveryDeliverAtTimeStrict) {
         this.dispatcher = dispatcher;
         this.timer = timer;
         this.tickTimeMillis = tickTimeMillis;
@@ -70,46 +67,20 @@ public abstract class AbstractDelayedDeliveryTracker implements DelayedDeliveryT
         this.isDelayedDeliveryDeliverAtTimeStrict = isDelayedDeliveryDeliverAtTimeStrict;
     }
 
-
-    /**
-     * When {@link #isDelayedDeliveryDeliverAtTimeStrict} is false, we allow for early delivery by as much as the
-     * {@link #tickTimeMillis} because it is a slight optimization to let messages skip going back into the delay
-     * tracker for a brief amount of time when we're already trying to dispatch to the consumer.
-     *
-     * When {@link #isDelayedDeliveryDeliverAtTimeStrict} is true, we use the current time to determine when messages
-     * can be delivered. As a consequence, there are two delays that will affect delivery. The first is the
-     * {@link #tickTimeMillis} and the second is the {@link Timer}'s granularity.
-     *
-     * @return the cutoff time to determine whether a message is ready to deliver to the consumer
-     */
     protected long getCutoffTime() {
-        return isDelayedDeliveryDeliverAtTimeStrict ? clock.millis() : clock.millis() + tickTimeMillis;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean isDeliverAtTimeStrict() {
-        return isDelayedDeliveryDeliverAtTimeStrict;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void resetTickTime(long tickTime) {
-        if (this.tickTimeMillis != tickTime) {
-            this.tickTimeMillis = tickTime;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update the delivery timer to fire when the next message in the tracker becomes due.
-     *
-     * Callers are expected to serialize all tracker state mutations (at the dispatcher or tracker level), so the
-     * snapshot of {@link #getNumberOfDelayedMessages()} and {@link #nextDeliveryTime()} is taken before acquiring
-     * timeoutLock. This keeps timeoutLock a leaf lock that never calls into subclass methods, ruling out lock
-     * ordering deadlocks with subclasses that synchronize those methods on the tracker instance.
-     */
     protected final void updateTimer() {
-        long numberOfDelayedMessages = getNumberOfDelayedMessages();
-        long nextDeliveryTimestamp = numberOfDelayedMessages > 0 ? nextDeliveryTime() : -1;
-        synchronized (timeoutLock) {
-            doUpdateTimer(numberOfDelayedMessages, nextDeliveryTimestamp);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void doUpdateTimer(long numberOfDelayedMessages, long timestamp) {
@@ -125,7 +96,6 @@ public abstract class AbstractDelayedDeliveryTracker implements DelayedDeliveryT
             // The timer is already set to the correct target time
             return;
         }
-
         if (timeout != null) {
             timeout.cancel();
             timeout = null;
@@ -133,10 +103,8 @@ public abstract class AbstractDelayedDeliveryTracker implements DelayedDeliveryT
         // Reset the tracked state so a subsequent updateTimer() call cannot short-circuit on a stale
         // currentTimeoutTarget while no live timer remains. See #25996.
         currentTimeoutTarget = -1;
-
         long now = clock.millis();
         long delayMillis = timestamp - now;
-
         if (delayMillis <= 0) {
             // There are messages that are already ready to be delivered. If
             // the dispatcher is not getting them is because the consumer is
@@ -146,11 +114,9 @@ public abstract class AbstractDelayedDeliveryTracker implements DelayedDeliveryT
             // get these messages.
             return;
         }
-
         // Compute the earliest time that we schedule the timer to run.
         long remainingTickDelayMillis = lastTickRun + tickTimeMillis - now;
         long calculatedDelayMillis = Math.max(delayMillis, remainingTickDelayMillis);
-
         if (log.isDebugEnabled()) {
             log.debug("[{}] Start timer in {} millis", dispatcher.getName(), calculatedDelayMillis);
         }
@@ -162,53 +128,16 @@ public abstract class AbstractDelayedDeliveryTracker implements DelayedDeliveryT
 
     @Override
     public void run(Timeout triggeredTimeout) throws Exception {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Timer triggered", dispatcher.getName());
-        }
-        if (triggeredTimeout == null || triggeredTimeout.isCancelled()) {
-            return;
-        }
-
-        synchronized (timeoutLock) {
-            lastTickRun = clock.millis();
-            // Only reset the timer state if the triggered timeout is the currently armed one. A timeout that
-            // was already superseded by updateTimer()/rescheduleTimer() may still fire if it passed its
-            // isCancelled() check before being cancelled; it must not clear the state of the newer timer.
-            if (triggeredTimeout == this.timeout) {
-                currentTimeoutTarget = -1;
-                this.timeout = null;
-            }
-        }
-
-        synchronized (dispatcher) {
-            dispatcher.readMoreEntriesAsync();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Cancel the current timer (if any) and schedule the timer task to run after the given delay. Used by
-     * subclasses to trigger a dispatch round from asynchronous completions instead of mutating the timer
-     * state directly.
-     */
     protected final void rescheduleTimer(long delayMillis) {
-        synchronized (timeoutLock) {
-            if (timeout != null) {
-                timeout.cancel();
-            }
-            currentTimeoutTarget = -1;
-            timeout = timer.newTimeout(this, delayMillis, TimeUnit.MILLISECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        synchronized (timeoutLock) {
-            if (timeout != null) {
-                timeout.cancel();
-                timeout = null;
-            }
-            currentTimeoutTarget = -1;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract long nextDeliveryTime();

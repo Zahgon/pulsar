@@ -31,15 +31,6 @@ public class UserPublishFunction implements Function<String, Void> {
 
     @Override
     public Void process(String input, Context context) {
-        Optional<Object> topicToWrite = context.getUserConfigValue("topic");
-        if (topicToWrite.isPresent()) {
-            try {
-                context.newOutputMessage((String) topicToWrite.get(), Schema.STRING).value(input).sendAsync();
-            } catch (PulsarClientException e) {
-                e.printStackTrace();
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

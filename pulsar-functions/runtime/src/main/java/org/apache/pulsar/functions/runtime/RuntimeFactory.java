@@ -34,13 +34,7 @@ import org.apache.pulsar.functions.worker.WorkerConfig;
  */
 public interface RuntimeFactory extends AutoCloseable {
 
-    void initialize(WorkerConfig workerConfig,
-                    AuthenticationConfig authenticationConfig,
-                    SecretsProviderConfigurator secretsProviderConfigurator,
-                    ConnectorsManager connectorsManager,
-                    FunctionsManager functionsManager,
-                    Optional<FunctionAuthProvider> authProvider,
-                    Optional<RuntimeCustomizer> runtimeCustomizer) throws Exception;
+    void initialize(WorkerConfig workerConfig, AuthenticationConfig authenticationConfig, SecretsProviderConfigurator secretsProviderConfigurator, ConnectorsManager connectorsManager, FunctionsManager functionsManager, Optional<FunctionAuthProvider> authProvider, Optional<RuntimeCustomizer> runtimeCustomizer) throws Exception;
 
     /**
      * Create a function container to execute a java instance.
@@ -50,33 +44,28 @@ public interface RuntimeFactory extends AutoCloseable {
      * @param expectedHealthCheckInterval expected health check interval in seconds
      * @return function container to start/stop instance
      */
-    Runtime createContainer(
-            InstanceConfig instanceConfig, String codeFile, String originalCodeFileName,
-            String transformFunctionFile, String originalTransformFunctionFileName,
-            Long expectedHealthCheckInterval) throws Exception;
+    Runtime createContainer(InstanceConfig instanceConfig, String codeFile, String originalCodeFileName, String transformFunctionFile, String originalTransformFunctionFileName, Long expectedHealthCheckInterval) throws Exception;
 
     default boolean externallyManaged() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default void doAdmissionChecks(Function.FunctionDetails functionDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default Optional<? extends FunctionAuthProvider> getAuthProvider() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default Optional<? extends RuntimeCustomizer> getRuntimeCustomizer() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void close();
 
     static RuntimeFactory getFuntionRuntimeFactory(String className) {
-        return Reflections
-                .createInstance(className, RuntimeFactory.class, Thread.currentThread().getContextClassLoader());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }
-

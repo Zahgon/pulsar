@@ -38,9 +38,11 @@ import org.apache.pulsar.client.api.PulsarClientException;
  * Token based authentication provider.
  */
 public class AuthenticationToken implements Authentication, EncodedAuthenticationParameterSupport {
+
     static final String AUTH_METHOD_NAME = "token";
 
     private static final long serialVersionUID = 1L;
+
     private Supplier<String> tokenSupplier = null;
 
     public AuthenticationToken() {
@@ -56,53 +58,38 @@ public class AuthenticationToken implements Authentication, EncodedAuthenticatio
 
     @Override
     public void close() throws IOException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAuthMethodName() {
-        return AUTH_METHOD_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataProvider getAuthData() throws PulsarClientException {
-        return new AuthenticationDataToken(tokenSupplier);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(String encodedAuthParamString) {
-        // Interpret the whole param string as the token. If the string contains the notation `token:xxxxx` then strip
-        // the prefix
-        if (encodedAuthParamString.startsWith("token:")) {
-            this.tokenSupplier = new SerializableTokenSupplier(encodedAuthParamString.substring("token:".length()));
-        } else if (encodedAuthParamString.startsWith("file:")) {
-            // Read token from a file
-            URI filePath = URI.create(encodedAuthParamString);
-            this.tokenSupplier = new SerializableURITokenSupplier(filePath);
-        } else {
-            try {
-                // Read token from json string
-                JsonObject authParams = new Gson().fromJson(encodedAuthParamString, JsonObject.class);
-                this.tokenSupplier = new SerializableTokenSupplier(authParams.get("token").getAsString());
-            } catch (JsonSyntaxException e) {
-                this.tokenSupplier = new SerializableTokenSupplier(encodedAuthParamString);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(Map<String, String> authParams) {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() throws PulsarClientException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class SerializableURITokenSupplier implements Supplier<String>, Serializable {
 
         private static final long serialVersionUID = 3160666668166028760L;
+
         private final URI uri;
 
         public SerializableURITokenSupplier(final URI uri) {
@@ -112,17 +99,14 @@ public class AuthenticationToken implements Authentication, EncodedAuthenticatio
 
         @Override
         public String get() {
-            try {
-                return new String(Files.readAllBytes(Paths.get(uri)), StandardCharsets.UTF_8).trim();
-            } catch (IOException e) {
-                throw new RuntimeException("Failed to read token from file", e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private static class SerializableTokenSupplier implements Supplier<String>, Serializable {
 
         private static final long serialVersionUID = 5095234161799506913L;
+
         private final String token;
 
         public SerializableTokenSupplier(final String token) {
@@ -132,8 +116,7 @@ public class AuthenticationToken implements Authentication, EncodedAuthenticatio
 
         @Override
         public String get() {
-            return token;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

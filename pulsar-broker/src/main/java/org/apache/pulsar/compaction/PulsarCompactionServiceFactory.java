@@ -38,54 +38,30 @@ public class PulsarCompactionServiceFactory implements CompactionServiceFactory 
 
     @VisibleForTesting
     public Compactor getCompactor() throws PulsarServerException {
-        if (compactor == null) {
-            synchronized (this) {
-                if (compactor == null) {
-                    compactor = newCompactor();
-                }
-            }
-        }
-        return compactor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     public Compactor getNullableCompactor() {
-        return compactor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Compactor newCompactor() throws PulsarServerException {
-        return new PublishingOrderCompactor(pulsarService.getConfiguration(),
-                pulsarService.getClient(), pulsarService.getBookKeeperClient(),
-                pulsarService.getCompactorExecutor());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> initialize(@NonNull PulsarService pulsarService) {
-        if (pulsarService == null) {
-            return FutureUtil.failedFuture(new NullPointerException("Expected pulsarService should not be null"));
-        }
-        this.pulsarService = pulsarService;
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TopicCompactionService> newTopicCompactionService(@NonNull String topic) {
-        if (topic == null) {
-            return FutureUtil.failedFuture(new NullPointerException("Expected topic should not be null"));
-        }
-        PulsarTopicCompactionService pulsarTopicCompactionService =
-                new PulsarTopicCompactionService(topic, pulsarService.getBookKeeperClient(), () -> {
-                    try {
-                        return this.getCompactor();
-                    } catch (Throwable e) {
-                        throw new CompletionException(e);
-                    }
-                });
-        return CompletableFuture.completedFuture(pulsarTopicCompactionService);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -37,35 +37,8 @@ public class BindAddressValidator {
 
     private static final Pattern BIND_ADDRESSES_PATTERN = Pattern.compile("(?<name>\\w+):(?<url>.+)$");
 
-    /**
-     * Validate the configuration of `bindAddresses`.
-     * @param config the pulsar broker configure.
-     * @param schemes a filter on the schemes of the bind addresses, or null to not apply a filter.
-     * @return a list of bind addresses.
-     */
     public static List<BindAddress> validateBindAddresses(ServiceConfiguration config, Collection<String> schemes) {
-        // migrate the existing configuration properties
-        List<BindAddress> addresses = migrateBindAddresses(config);
-
-        // parse the list of additional bind addresses
-        Arrays
-                .stream(StringUtils.split(StringUtils.defaultString(config.getBindAddresses()), ","))
-                .map(s -> {
-                    Matcher m = BIND_ADDRESSES_PATTERN.matcher(s);
-                    if (!m.matches()) {
-                        throw new IllegalArgumentException("bindAddresses: malformed: " + s);
-                    }
-                    return m;
-                })
-                .map(m -> new BindAddress(m.group("name"), URI.create(m.group("url"))))
-                .forEach(addresses::add);
-
-        // apply the filter
-        if (schemes != null) {
-            addresses.removeIf(a -> !schemes.contains(a.getAddress().getScheme()));
-        }
-
-        return addresses;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -74,24 +47,16 @@ public class BindAddressValidator {
     private static List<BindAddress> migrateBindAddresses(ServiceConfiguration config) {
         List<BindAddress> addresses = new ArrayList<>(2);
         if (config.getBrokerServicePort().isPresent()) {
-            addresses.add(new BindAddress(null, URI.create(
-                    ServiceConfigurationUtils.brokerUrl(config.getBindAddress(),
-                            config.getBrokerServicePort().get()))));
+            addresses.add(new BindAddress(null, URI.create(ServiceConfigurationUtils.brokerUrl(config.getBindAddress(), config.getBrokerServicePort().get()))));
         }
         if (config.getBrokerServicePortTls().isPresent()) {
-            addresses.add(new BindAddress(null, URI.create(
-                    ServiceConfigurationUtils.brokerUrlTls(config.getBindAddress(),
-                            config.getBrokerServicePortTls().get()))));
+            addresses.add(new BindAddress(null, URI.create(ServiceConfigurationUtils.brokerUrlTls(config.getBindAddress(), config.getBrokerServicePortTls().get()))));
         }
         if (config.getWebServicePort().isPresent()) {
-            addresses.add(new BindAddress(null, URI.create(
-                    ServiceConfigurationUtils.webServiceUrl(config.getBindAddress(),
-                            config.getWebServicePort().get()))));
+            addresses.add(new BindAddress(null, URI.create(ServiceConfigurationUtils.webServiceUrl(config.getBindAddress(), config.getWebServicePort().get()))));
         }
         if (config.getWebServicePortTls().isPresent()) {
-            addresses.add(new BindAddress(null, URI.create(
-                    ServiceConfigurationUtils.webServiceUrlTls(config.getBindAddress(),
-                            config.getWebServicePortTls().get()))));
+            addresses.add(new BindAddress(null, URI.create(ServiceConfigurationUtils.webServiceUrlTls(config.getBindAddress(), config.getWebServicePortTls().get()))));
         }
         return addresses;
     }

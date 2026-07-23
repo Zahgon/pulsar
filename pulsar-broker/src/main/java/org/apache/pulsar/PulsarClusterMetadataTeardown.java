@@ -59,21 +59,17 @@ public class PulsarClusterMetadataTeardown {
 
     @Command(name = "delete-cluster-metadata", showDefaultValues = true, scope = ScopeType.INHERIT)
     private static class Arguments {
-        @Option(names = { "-zk",
-                "--zookeeper"}, description = "Local ZooKeeper quorum connection string")
+
+        @Option(names = { "-zk", "--zookeeper" }, description = "Local ZooKeeper quorum connection string")
         private String zookeeper;
 
-        @Option(names = {"-md",
-                "--metadata-store"}, description = "Metadata Store service url. eg: zk:my-zk:2181")
+        @Option(names = { "-md", "--metadata-store" }, description = "Metadata Store service url. eg: zk:my-zk:2181")
         private String metadataStoreUrl;
 
-        @Option(names = {"-mscp",
-                "--metadata-store-config-path"}, description = "Metadata Store config path")
+        @Option(names = { "-mscp", "--metadata-store-config-path" }, description = "Metadata Store config path")
         private String metadataStoreConfigPath;
 
-        @Option(names = {
-                "--zookeeper-session-timeout-ms"
-        }, description = "Local zookeeper session timeout ms")
+        @Option(names = { "--zookeeper-session-timeout-ms" }, description = "Local zookeeper session timeout ms")
         private int zkSessionTimeoutMillis = 30000;
 
         @Option(names = { "-c", "-cluster", "--cluster" }, description = "Cluster name")
@@ -82,9 +78,7 @@ public class PulsarClusterMetadataTeardown {
         @Option(names = { "-cs", "--configuration-store" }, description = "Configuration Store connection string")
         private String configurationStore;
 
-        @Option(names = {"-cmscp",
-                "--configuration-metadata-store-config-path"}, description = "Configuration Metadata Store config path",
-                hidden = false)
+        @Option(names = { "-cmscp", "--configuration-metadata-store-config-path" }, description = "Configuration Metadata Store config path", hidden = false)
         private String configurationStoreConfigPath;
 
         @Option(names = { "--bookkeeper-metadata-service-uri" }, description = "Metadata service uri of BookKeeper")
@@ -93,102 +87,17 @@ public class PulsarClusterMetadataTeardown {
         @Option(names = { "-h", "--help" }, description = "Show this help message")
         private boolean help = false;
 
-        @Option(names = {"-g", "--generate-docs"}, description = "Generate docs")
+        @Option(names = { "-g", "--generate-docs" }, description = "Generate docs")
         private boolean generateDocs = false;
     }
 
-    public static String[] localZkNodes = {
-            "bookies", "counters", "loadbalance", "managed-ledgers", "namespace", "schemas", "stream" };
+    public static String[] localZkNodes = { "bookies", "counters", "loadbalance", "managed-ledgers", "namespace", "schemas", "stream" };
 
     public static void main(String[] args) throws Exception {
-        Arguments arguments = new Arguments();
-        CommandLine commander = new CommandLine(arguments);
-        try {
-            commander.parseArgs(args);
-            if (arguments.help) {
-                commander.usage(commander.getOut());
-                return;
-            }
-            if (arguments.generateDocs) {
-                CmdGenerateDocs cmd = new CmdGenerateDocs("pulsar");
-                cmd.addCommand("delete-cluster-metadata", commander);
-                cmd.run(null);
-                return;
-            }
-        } catch (Exception e) {
-            commander.getErr().println(e);
-            throw e;
-        }
-
-        if (arguments.metadataStoreUrl == null && arguments.zookeeper == null) {
-            commander.usage(commander.getOut());
-            throw new IllegalArgumentException("Metadata store address argument is required (--metadata-store)");
-        }
-
-        if (arguments.metadataStoreUrl == null) {
-            arguments.metadataStoreUrl = ZKMetadataStore.ZK_SCHEME_IDENTIFIER + arguments.zookeeper;
-        }
-
-        @Cleanup
-        MetadataStoreExtended metadataStore = MetadataStoreExtended.create(arguments.metadataStoreUrl,
-                MetadataStoreConfig.builder()
-                        .sessionTimeoutMillis(arguments.zkSessionTimeoutMillis)
-                        .metadataStoreName(MetadataStoreConfig.METADATA_STORE)
-                        .configFilePath(arguments.metadataStoreConfigPath)
-                        .build());
-
-        if (arguments.bkMetadataServiceUri != null) {
-            @Cleanup
-            BookKeeper bookKeeper =
-                    new BookKeeper(new ClientConfiguration().setMetadataServiceUri(arguments.bkMetadataServiceUri));
-
-            @Cleanup("shutdown")
-            ManagedLedgerFactory managedLedgerFactory = new ManagedLedgerFactoryImpl(metadataStore, bookKeeper);
-
-            deleteManagedLedgers(metadataStore, managedLedgerFactory);
-            deleteSchemaLedgers(metadataStore, bookKeeper);
-        }
-
-        for (String localZkNode : localZkNodes) {
-            deleteRecursively(metadataStore, "/" + localZkNode).join();
-        }
-
-        if (arguments.configurationStore != null && arguments.cluster != null) {
-            // Should it be done by REST API before broker is down?
-            @Cleanup
-            MetadataStore configMetadataStore = MetadataStoreFactory.create(arguments.configurationStore,
-                    MetadataStoreConfig.builder().sessionTimeoutMillis(arguments.zkSessionTimeoutMillis)
-                            .configFilePath(arguments.configurationStoreConfigPath)
-                            .metadataStoreName(MetadataStoreConfig.CONFIGURATION_METADATA_STORE).build());
-            PulsarResources resources = new PulsarResources(metadataStore, configMetadataStore);
-            // Cleanup replication cluster from all tenants and namespaces
-            TenantResources tenantResources = resources.getTenantResources();
-            NamespaceResources namespaceResources = resources.getNamespaceResources();
-            List<String> tenants = tenantResources.listTenants();
-            for (String tenant : tenants) {
-                List<String> namespaces = namespaceResources.listNamespacesAsync(tenant).get();
-                for (String namespace : namespaces) {
-                    namespaceResources.setPolicies(NamespaceName.get(tenant, namespace), policies -> {
-                        policies.replication_clusters.remove(arguments.cluster);
-                        return policies;
-                    });
-                }
-                removeCurrentClusterFromAllowedClusters(tenantResources, tenant, arguments.cluster);
-            }
-            try {
-                resources.getClusterResources().deleteCluster(arguments.cluster);
-            } catch (MetadataStoreException.NotFoundException ex) {
-                // Ignore if the cluster does not exist
-                log.info("Cluster metadata for '{}' does not exist.", arguments.cluster);
-            }
-        }
-
-        log.info("Cluster metadata for '{}' teardown.", arguments.cluster);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void removeCurrentClusterFromAllowedClusters(
-            TenantResources tenantResources, String tenant, String curCluster)
-            throws MetadataStoreException, InterruptedException, ExecutionException {
+    private static void removeCurrentClusterFromAllowedClusters(TenantResources tenantResources, String tenant, String curCluster) throws MetadataStoreException, InterruptedException, ExecutionException {
         Optional<TenantInfo> tenantInfoOptional = tenantResources.getTenant(tenant);
         if (tenantInfoOptional.isEmpty()) {
             return;
@@ -200,19 +109,13 @@ public class PulsarClusterMetadataTeardown {
     }
 
     private static CompletableFuture<Void> deleteRecursively(MetadataStore metadataStore, String path) {
-        return metadataStore.getChildren(path)
-                .thenCompose(children -> FutureUtil.waitForAll(
-                        children.stream()
-                                .map(child -> deleteRecursively(metadataStore, path + "/" + child))
-                                .collect(Collectors.toList())))
-                .thenCompose(__ -> metadataStore.exists(path))
-                .thenCompose(exists -> {
-                    if (exists) {
-                        return metadataStore.delete(path, Optional.empty());
-                    } else {
-                        return CompletableFuture.completedFuture(null);
-                    }
-                });
+        return metadataStore.getChildren(path).thenCompose(children -> FutureUtil.waitForAll(children.stream().map(child -> deleteRecursively(metadataStore, path + "/" + child)).collect(Collectors.toList()))).thenCompose(__ -> metadataStore.exists(path)).thenCompose(exists -> {
+            if (exists) {
+                return metadataStore.delete(path, Optional.empty());
+            } else {
+                return CompletableFuture.completedFuture(null);
+            }
+        });
     }
 
     private static void deleteLedger(BookKeeper bookKeeper, long ledgerId) {
@@ -223,11 +126,10 @@ public class PulsarClusterMetadataTeardown {
             }
         } catch (InterruptedException | BKException ex) {
             if (ex instanceof BKException bkException) {
-                switch (bkException.getCode()) {
+                switch(bkException.getCode()) {
                     case BKException.Code.NoSuchLedgerExistsException:
                     case BKException.Code.NoSuchLedgerExistsOnMetadataServerException:
-                        log.warn("Failed to delete deleted ledger. ledgerId={} errorCode={}",
-                                ledgerId, bkException.getCode());
+                        log.warn("Failed to delete deleted ledger. ledgerId={} errorCode={}", ledgerId, bkException.getCode());
                         return;
                 }
             }

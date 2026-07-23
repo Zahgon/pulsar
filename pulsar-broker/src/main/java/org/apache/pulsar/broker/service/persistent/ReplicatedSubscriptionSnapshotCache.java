@@ -37,17 +37,24 @@ import org.apache.pulsar.common.util.StringInterner;
  */
 @Slf4j
 public class ReplicatedSubscriptionSnapshotCache {
+
     private final String subscription;
+
     private final ToLongFunction<Range<Position>> distanceFunction;
+
     private final int maxSnapshotToCache;
+
     private SnapshotEntry head;
+
     private SnapshotEntry tail;
+
     private int numberOfSnapshots = 0;
+
     private SnapshotEntry lastSortedEntry;
+
     private final SortedSet<SnapshotEntry> sortedSnapshots;
 
-    public ReplicatedSubscriptionSnapshotCache(String subscription, int maxSnapshotToCache,
-                                               ToLongFunction<Range<Position>> distanceFunction) {
+    public ReplicatedSubscriptionSnapshotCache(String subscription, int maxSnapshotToCache, ToLongFunction<Range<Position>> distanceFunction) {
         this.subscription = subscription;
         this.distanceFunction = distanceFunction;
         if (maxSnapshotToCache < 3) {
@@ -125,10 +132,15 @@ public class ReplicatedSubscriptionSnapshotCache {
      * - Number of clusters per snapshot (this estimate assumes 2)
      */
     static class SnapshotEntry implements Comparable<SnapshotEntry> {
+
         private final Position position;
+
         private final List<ClusterEntry> clusters;
+
         private long distanceToPrevious = -1;
+
         private SnapshotEntry next;
+
         private SnapshotEntry prev;
 
         SnapshotEntry(Position position, List<ClusterEntry> clusters) {
@@ -137,126 +149,64 @@ public class ReplicatedSubscriptionSnapshotCache {
         }
 
         Position position() {
-            return position;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         List<ClusterEntry> clusters() {
-            return clusters;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long distanceToPrevious() {
-            return distanceToPrevious;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setDistanceToPrevious(long distanceToPrevious) {
-            this.distanceToPrevious = distanceToPrevious;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         SnapshotEntry next() {
-            return next;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setNext(SnapshotEntry next) {
-            this.next = next;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         SnapshotEntry prev() {
-            return prev;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setPrev(SnapshotEntry prev) {
-            this.prev = prev;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long totalDistance() {
-            return distanceToPrevious + (next != null ? next.distanceToPrevious : 0L);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int compareTo(SnapshotEntry o) {
-            int retval = Long.compare(totalDistance(), o.totalDistance());
-            if (retval != 0) {
-                return retval;
-            }
-            retval = position.compareTo(o.position);
-            if (retval != 0) {
-                return retval;
-            }
-            return Integer.compare(System.identityHashCode(this), System.identityHashCode(o));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return String.format("SnapshotEntry(position=%s, clusters=%s, distanceToPrevious=%d)", position, clusters,
-                    distanceToPrevious);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public record ClusterEntry(String cluster, Position position) {}
+    public record ClusterEntry(String cluster, Position position) {
+    }
 
-    public record SnapshotResult(Position position, List<ClusterEntry> clusters) {}
+    public record SnapshotResult(Position position, List<ClusterEntry> clusters) {
+    }
 
     public synchronized void addNewSnapshot(ReplicatedSubscriptionsSnapshot snapshot) {
-        MarkersMessageIdData msgId = snapshot.getLocalMessageId();
-        Position position = PositionFactory.create(msgId.getLedgerId(), msgId.getEntryId());
-
-        if (tail != null && position.compareTo(tail.position) <= 0) {
-            // clear the entries in the cache if the new snapshot is older than the last one
-            // this means that the subscription has been reset
-            head = null;
-            tail = null;
-            numberOfSnapshots = 0;
-            sortedSnapshots.clear();
-            lastSortedEntry = null;
-        }
-
-        List<ClusterEntry> clusterEntryList = snapshot.getClustersList().stream()
-                .map(cmid -> {
-                    Position clusterPosition =
-                            PositionFactory.create(cmid.getMessageId().getLedgerId(), cmid.getMessageId().getEntryId());
-                    if (clusterPosition.equals(position)) {
-                        // reduce memory usage by sharing the same instance for the local cluster
-                        clusterPosition = position;
-                    }
-                    return new ClusterEntry(StringInterner.intern(cmid.getCluster()), clusterPosition);
-                })
-                .toList();
-
-        // optimize heap memory consumption of the cache
-        if (clusterEntryList.size() == 2) {
-            clusterEntryList = List.of(clusterEntryList.get(0), clusterEntryList.get(1));
-        } else if (clusterEntryList.size() == 3) {
-            clusterEntryList = List.of(clusterEntryList.get(0), clusterEntryList.get(1), clusterEntryList.get(2));
-        }
-
-        SnapshotEntry entry = new SnapshotEntry(position, clusterEntryList);
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Added new replicated-subscription snapshot at {} -- {}", subscription, position,
-                    snapshot.getSnapshotId());
-        }
-
-        // append to the double-linked list
-        if (head == null) {
-            head = entry;
-            tail = entry;
-            entry.setDistanceToPrevious(0);
-        } else {
-            tail.setNext(entry);
-            entry.setPrev(tail);
-            tail = entry;
-        }
-        numberOfSnapshots++;
-
-        // Prune the cache
-        if (numberOfSnapshots > maxSnapshotToCache) {
-            removeSingleEntryWithMinimumTotalDistanceToPreviousAndNext();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void removeSingleEntryWithMinimumTotalDistanceToPreviousAndNext() {
         updateSortedEntriesByTotalDistance();
-
         SnapshotEntry minEntry = sortedSnapshots.first();
         // Defensive check: minEntry should never be head or tail, as these are boundary entries that must be preserved
         if (minEntry == head || minEntry == tail) {
@@ -264,10 +214,8 @@ public class ReplicatedSubscriptionSnapshotCache {
         }
         SnapshotEntry minEntryNext = minEntry.next;
         SnapshotEntry minEntryPrevious = minEntry.prev;
-
         // remove minEntry from the sorted set
         sortedSnapshots.remove(minEntry);
-
         // remove minEntryPrevious and minEntryNext from the sorted set since the distance will be updated
         if (minEntryNext != tail) {
             sortedSnapshots.remove(minEntryNext);
@@ -275,20 +223,16 @@ public class ReplicatedSubscriptionSnapshotCache {
         if (minEntryPrevious != head) {
             sortedSnapshots.remove(minEntryPrevious);
         }
-
         // remove minEntry from the linked list
         minEntryPrevious.setNext(minEntryNext);
         minEntryNext.setPrev(minEntryPrevious);
         numberOfSnapshots--;
-
         // handle the case where the entry to remove is the last entry that has been sorted
         if (lastSortedEntry == minEntry) {
             lastSortedEntry = minEntryPrevious;
         }
-
         // update distanceToPrevious for the next entry
         minEntryNext.setDistanceToPrevious(minEntryNext.distanceToPrevious + minEntry.distanceToPrevious);
-
         // add entries back to the sorted set so that entries up to lastSortedEntry are sorted
         if (minEntryNext != tail) {
             sortedSnapshots.add(minEntryNext);
@@ -309,8 +253,7 @@ public class ReplicatedSubscriptionSnapshotCache {
         while (current != null) {
             // calculate the distance to the previous snapshot entry
             if (current.distanceToPrevious == -1) {
-                long distanceToPrevious =
-                        distanceFunction.applyAsLong(Range.open(current.prev.position, current.position));
+                long distanceToPrevious = distanceFunction.applyAsLong(Range.open(current.prev.position, current.position));
                 current.setDistanceToPrevious(distanceToPrevious);
             }
             // Add the entry to the sorted set, which is sorted by total distance to the previous and the next entry.
@@ -325,70 +268,17 @@ public class ReplicatedSubscriptionSnapshotCache {
         }
     }
 
-    /**
-     * Signal that the mark-delete position on the subscription has been advanced. If there is a snapshot that
-     * corresponds to this position, it will be returned; otherwise it will return null.
-     */
     public synchronized SnapshotResult advancedMarkDeletePosition(Position pos) {
-        SnapshotEntry snapshot = null;
-
-        SnapshotEntry current = head;
-
-        while (current != null) {
-            if (current.position.compareTo(pos) > 0) {
-                // Snapshot is associated with a higher position, so it cannot be used now
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Snapshot {} is associated with a higher position {} so it cannot be used for mark "
-                            + "delete position {}", subscription, current, current.position, pos);
-                }
-                break;
-            }
-            // This snapshot is potentially good. Continue the search to see if there is a higher snapshot we
-            // can use
-            snapshot = current;
-            if (current == lastSortedEntry) {
-                lastSortedEntry = null;
-            }
-            current = current.next;
-            head = current;
-            if (head != null) {
-                sortedSnapshots.remove(head);
-            }
-            numberOfSnapshots--;
-        }
-
-        if (head == null) {
-            tail = null;
-        } else {
-            head.setPrev(null);
-            head.setDistanceToPrevious(0L);
-        }
-
-        if (log.isDebugEnabled()) {
-            if (snapshot != null) {
-                log.debug("[{}] Advanced mark-delete position to {} -- found snapshot at {}", subscription, pos,
-                        snapshot.position());
-            } else {
-                log.debug("[{}] Advanced mark-delete position to {} -- snapshot not found", subscription, pos);
-            }
-        }
-
-        return snapshot != null ? new SnapshotResult(snapshot.position(), snapshot.clusters()) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     synchronized List<SnapshotEntry> getSnapshots() {
-        List<SnapshotEntry> snapshots = new ArrayList<>(numberOfSnapshots);
-        SnapshotEntry current = head;
-        while (current != null) {
-            snapshots.add(current);
-            current = current.next;
-        }
-        return snapshots;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     synchronized int size() {
-        return numberOfSnapshots;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

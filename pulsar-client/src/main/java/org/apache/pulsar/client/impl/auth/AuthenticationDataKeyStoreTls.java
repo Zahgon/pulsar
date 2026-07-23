@@ -26,6 +26,7 @@ import org.apache.pulsar.client.api.KeyStoreParams;
 public class AuthenticationDataKeyStoreTls implements AuthenticationDataProvider {
 
     private static final long serialVersionUID = 1L;
+
     private final transient KeyStoreParams keyStoreParams;
 
     public AuthenticationDataKeyStoreTls(KeyStoreParams keyStoreParams) throws Exception {
@@ -37,16 +38,16 @@ public class AuthenticationDataKeyStoreTls implements AuthenticationDataProvider
      */
     @Override
     public boolean hasDataForTls() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public KeyStoreParams getTlsKeyStoreParams() {
-        return this.keyStoreParams;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getCommandData() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

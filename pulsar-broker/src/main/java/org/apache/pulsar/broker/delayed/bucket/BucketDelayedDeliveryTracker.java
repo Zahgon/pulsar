@@ -73,7 +73,8 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
      * Record to represent a snapshot key with ledger ID and entry ID.
      * Avoids overhead of creating String instances for keys.
      */
-    public static record SnapshotKey(long ledgerId, long entryId) {}
+    public static record SnapshotKey(long ledgerId, long entryId) {
+    }
 
     public static final String DELAYED_BUCKET_KEY_PREFIX = CURSOR_INTERNAL_PROPERTY_PREFIX + "delayed.bucket";
 
@@ -95,7 +96,6 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
 
     private final AtomicLong numberDelayedMessages = new AtomicLong(0);
 
-
     @Getter
     @VisibleForTesting
     private final MutableBucket lastMutableBucket;
@@ -116,25 +116,11 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
 
     private volatile CompletableFuture<Void> trimFuture;
 
-    public BucketDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher,
-                                        Timer timer, long tickTimeMillis,
-                                        boolean isDelayedDeliveryDeliverAtTimeStrict,
-                                        BucketSnapshotStorage bucketSnapshotStorage,
-                                        long minIndexCountPerBucket, long timeStepPerBucketSnapshotSegmentInMillis,
-                                        int maxIndexesPerBucketSnapshotSegment, int maxNumBuckets)
-            throws RecoverDelayedDeliveryTrackerException {
-        this(dispatcher, timer, tickTimeMillis, Clock.systemUTC(), isDelayedDeliveryDeliverAtTimeStrict,
-                bucketSnapshotStorage, minIndexCountPerBucket, timeStepPerBucketSnapshotSegmentInMillis,
-                maxIndexesPerBucketSnapshotSegment, maxNumBuckets);
+    public BucketDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer, long tickTimeMillis, boolean isDelayedDeliveryDeliverAtTimeStrict, BucketSnapshotStorage bucketSnapshotStorage, long minIndexCountPerBucket, long timeStepPerBucketSnapshotSegmentInMillis, int maxIndexesPerBucketSnapshotSegment, int maxNumBuckets) throws RecoverDelayedDeliveryTrackerException {
+        this(dispatcher, timer, tickTimeMillis, Clock.systemUTC(), isDelayedDeliveryDeliverAtTimeStrict, bucketSnapshotStorage, minIndexCountPerBucket, timeStepPerBucketSnapshotSegmentInMillis, maxIndexesPerBucketSnapshotSegment, maxNumBuckets);
     }
 
-    public BucketDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher,
-                                        Timer timer, long tickTimeMillis, Clock clock,
-                                        boolean isDelayedDeliveryDeliverAtTimeStrict,
-                                        BucketSnapshotStorage bucketSnapshotStorage,
-                                        long minIndexCountPerBucket, long timeStepPerBucketSnapshotSegmentInMillis,
-                                        int maxIndexesPerBucketSnapshotSegment, int maxNumBuckets)
-            throws RecoverDelayedDeliveryTrackerException {
+    public BucketDelayedDeliveryTracker(AbstractPersistentDispatcherMultipleConsumers dispatcher, Timer timer, long tickTimeMillis, Clock clock, boolean isDelayedDeliveryDeliverAtTimeStrict, BucketSnapshotStorage bucketSnapshotStorage, long minIndexCountPerBucket, long timeStepPerBucketSnapshotSegmentInMillis, int maxIndexesPerBucketSnapshotSegment, int maxNumBuckets) throws RecoverDelayedDeliveryTrackerException {
         super(dispatcher, timer, tickTimeMillis, clock, isDelayedDeliveryDeliverAtTimeStrict);
         this.minIndexCountPerBucket = minIndexCountPerBucket;
         this.timeStepPerBucketSnapshotSegmentInMillis = timeStepPerBucketSnapshotSegmentInMillis;
@@ -143,11 +129,8 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
         this.sharedBucketPriorityQueue = new TripleLongPriorityQueue();
         this.immutableBuckets = TreeRangeMap.create();
         this.snapshotSegmentLastIndexMap = new ConcurrentHashMap<>();
-        this.lastMutableBucket =
-                new MutableBucket(dispatcher.getName(), dispatcher.getCursor(), FutureUtil.Sequencer.create(),
-                        bucketSnapshotStorage);
+        this.lastMutableBucket = new MutableBucket(dispatcher.getName(), dispatcher.getCursor(), FutureUtil.Sequencer.create(), bucketSnapshotStorage);
         this.stats = new BucketDelayedMessageIndexStats();
-
         // Close the tracker if failed to recover.
         try {
             long recoveredMessages = recoverBucketSnapshot();
@@ -162,8 +145,7 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
         ManagedCursor cursor = this.lastMutableBucket.getCursor();
         Map<String, String> cursorProperties = cursor.getCursorProperties();
         if (MapUtils.isEmpty(cursorProperties)) {
-            log.info("[{}] Recover delayed message index bucket snapshot finish, don't find bucket snapshot",
-                    dispatcher.getName());
+            log.info("[{}] Recover delayed message index bucket snapshot finish, don't find bucket snapshot", dispatcher.getName());
             return 0;
         }
         FutureUtil.Sequencer<Void> sequencer = this.lastMutableBucket.getSequencer();
@@ -172,29 +154,20 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
             if (key.startsWith(DELAYED_BUCKET_KEY_PREFIX)) {
                 String[] keys = key.split(DELIMITER);
                 checkArgument(keys.length == 3);
-                ImmutableBucket immutableBucket =
-                        new ImmutableBucket(dispatcher.getName(), cursor, sequencer,
-                                this.lastMutableBucket.bucketSnapshotStorage,
-                                Long.parseLong(keys[1]), Long.parseLong(keys[2]));
-                putAndCleanOverlapRange(Range.closed(immutableBucket.startLedgerId, immutableBucket.endLedgerId),
-                        immutableBucket, toBeDeletedBucketMap);
+                ImmutableBucket immutableBucket = new ImmutableBucket(dispatcher.getName(), cursor, sequencer, this.lastMutableBucket.bucketSnapshotStorage, Long.parseLong(keys[1]), Long.parseLong(keys[2]));
+                putAndCleanOverlapRange(Range.closed(immutableBucket.startLedgerId, immutableBucket.endLedgerId), immutableBucket, toBeDeletedBucketMap);
             }
         });
-
         Map<Range<Long>, ImmutableBucket> immutableBucketMap = immutableBuckets.asMapOfRanges();
         if (immutableBucketMap.isEmpty()) {
-            log.info("[{}] Recover delayed message index bucket snapshot finish, don't find bucket snapshot",
-                    dispatcher.getName());
+            log.info("[{}] Recover delayed message index bucket snapshot finish, don't find bucket snapshot", dispatcher.getName());
             return 0;
         }
-
-        Map<Range<Long>, CompletableFuture<List<DelayedIndex>>>
-                futures = new HashMap<>(immutableBucketMap.size());
+        Map<Range<Long>, CompletableFuture<List<DelayedIndex>>> futures = new HashMap<>(immutableBucketMap.size());
         for (Map.Entry<Range<Long>, ImmutableBucket> entry : immutableBucketMap.entrySet()) {
             Range<Long> key = entry.getKey();
             futures.put(key, handleRecoverBucketSnapshotEntry(entry.getValue()));
         }
-
         try {
             FutureUtil.waitForAll(futures.values()).get(AsyncOperationTimeoutSeconds * 5, TimeUnit.SECONDS);
         } catch (InterruptedException | ExecutionException | TimeoutException e) {
@@ -204,7 +177,6 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
             }
             throw new RecoverDelayedDeliveryTrackerException(e);
         }
-
         for (Map.Entry<Range<Long>, CompletableFuture<List<DelayedIndex>>> entry : futures.entrySet()) {
             Range<Long> key = entry.getKey();
             // the future will always be completed since it was waited for above
@@ -215,16 +187,12 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
                 toBeDeletedBucketMap.put(key, immutableBucket);
             } else {
                 DelayedIndex lastDelayedIndex = indexList.get(indexList.size() - 1);
-                this.snapshotSegmentLastIndexMap.put(
-                        new SnapshotKey(lastDelayedIndex.getLedgerId(), lastDelayedIndex.getEntryId()),
-                        immutableBucket);
+                this.snapshotSegmentLastIndexMap.put(new SnapshotKey(lastDelayedIndex.getLedgerId(), lastDelayedIndex.getEntryId()), immutableBucket);
                 for (DelayedIndex index : indexList) {
-                    this.sharedBucketPriorityQueue.add(index.getTimestamp(), index.getLedgerId(),
-                            index.getEntryId());
+                    this.sharedBucketPriorityQueue.add(index.getTimestamp(), index.getLedgerId(), index.getEntryId());
                 }
             }
         }
-
         for (Map.Entry<Range<Long>, ImmutableBucket> mapEntry : toBeDeletedBucketMap.entrySet()) {
             Range<Long> key = mapEntry.getKey();
             ImmutableBucket immutableBucket = mapEntry.getValue();
@@ -232,15 +200,11 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
             // delete asynchronously without waiting for completion
             immutableBucket.asyncDeleteBucketSnapshot(stats);
         }
-
         MutableLong numberDelayedMessages = new MutableLong(0);
         immutableBucketMap.values().forEach(bucket -> {
             numberDelayedMessages.add(bucket.numberBucketDelayedMessages);
         });
-
-        log.info("[{}] Recover delayed message index bucket snapshot finish, buckets: {}, numberDelayedMessages: {}",
-                dispatcher.getName(), immutableBucketMap.size(), numberDelayedMessages.getValue());
-
+        log.info("[{}] Recover delayed message index bucket snapshot finish, buckets: {}, numberDelayedMessages: {}", dispatcher.getName(), immutableBucketMap.size(), numberDelayedMessages.getValue());
         return numberDelayedMessages.getValue();
     }
 
@@ -254,25 +218,23 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
      */
     private CompletableFuture<List<DelayedIndex>> handleRecoverBucketSnapshotEntry(ImmutableBucket bucket) {
         CompletableFuture<List<DelayedIndex>> f = new CompletableFuture<>();
-        bucket.asyncRecoverBucketSnapshotEntry(this::getCutoffTime)
-                .whenComplete((v, e) -> {
-                    if (e == null) {
-                        f.complete(v);
-                    } else {
-                        if (e instanceof BucketNotExistException) {
-                            // If the bucket does not exist, return an empty list,
-                            // the bucket will be deleted from `immutableBuckets` in the next step.
-                            f.complete(Collections.emptyList());
-                        } else {
-                            f.completeExceptionally(e);
-                        }
-                    }
-                });
+        bucket.asyncRecoverBucketSnapshotEntry(this::getCutoffTime).whenComplete((v, e) -> {
+            if (e == null) {
+                f.complete(v);
+            } else {
+                if (e instanceof BucketNotExistException) {
+                    // If the bucket does not exist, return an empty list,
+                    // the bucket will be deleted from `immutableBuckets` in the next step.
+                    f.complete(Collections.emptyList());
+                } else {
+                    f.completeExceptionally(e);
+                }
+            }
+        });
         return f;
     }
 
-    private synchronized void putAndCleanOverlapRange(Range<Long> range, ImmutableBucket immutableBucket,
-                                                      Map<Range<Long>, ImmutableBucket> toBeDeletedBucketMap) {
+    private synchronized void putAndCleanOverlapRange(Range<Long> range, ImmutableBucket immutableBucket, Map<Range<Long>, ImmutableBucket> toBeDeletedBucketMap) {
         RangeMap<Long, ImmutableBucket> subRangeMap = immutableBuckets.subRangeMap(range);
         boolean canPut = false;
         if (!subRangeMap.asMapOfRanges().isEmpty()) {
@@ -285,7 +247,6 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
         } else {
             canPut = true;
         }
-
         if (canPut) {
             immutableBuckets.put(range, immutableBucket);
         }
@@ -293,70 +254,46 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
 
     @Override
     public void run(Timeout timeout) throws Exception {
-        synchronized (this) {
-            if (timeout == null || timeout.isCancelled()) {
-                return;
-            }
-            lastMutableBucket.moveScheduledMessageToSharedQueue(getCutoffTime(), sharedBucketPriorityQueue);
-        }
-        super.run(timeout);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Optional<ImmutableBucket> findImmutableBucket(long ledgerId) {
         if (immutableBuckets.asMapOfRanges().isEmpty()) {
             return Optional.empty();
         }
-
         return Optional.ofNullable(immutableBuckets.get(ledgerId));
     }
 
-    private void afterCreateImmutableBucket(Pair<ImmutableBucket, DelayedIndex> immutableBucketDelayedIndexPair,
-                                            long startTime) {
+    private void afterCreateImmutableBucket(Pair<ImmutableBucket, DelayedIndex> immutableBucketDelayedIndexPair, long startTime) {
         if (immutableBucketDelayedIndexPair != null) {
             ImmutableBucket immutableBucket = immutableBucketDelayedIndexPair.getLeft();
-            immutableBuckets.put(Range.closed(immutableBucket.startLedgerId, immutableBucket.endLedgerId),
-                    immutableBucket);
-
+            immutableBuckets.put(Range.closed(immutableBucket.startLedgerId, immutableBucket.endLedgerId), immutableBucket);
             DelayedIndex lastDelayedIndex = immutableBucketDelayedIndexPair.getRight();
-            snapshotSegmentLastIndexMap.put(
-                    new SnapshotKey(lastDelayedIndex.getLedgerId(), lastDelayedIndex.getEntryId()),
-                    immutableBucket);
-
+            snapshotSegmentLastIndexMap.put(new SnapshotKey(lastDelayedIndex.getLedgerId(), lastDelayedIndex.getEntryId()), immutableBucket);
             immutableBucket.getSnapshotCreateFuture().ifPresent(createFuture -> {
                 CompletableFuture<Long> future = createFuture.handle((bucketId, ex) -> {
                     if (ex == null) {
                         immutableBucket.setSnapshotSegments(null);
                         immutableBucket.asyncUpdateSnapshotLength();
-                        log.info("[{}] Create bucket snapshot finish, bucketKey: {}", dispatcher.getName(),
-                                immutableBucket.bucketKey());
-
-                        stats.recordSuccessEvent(BucketDelayedMessageIndexStats.Type.create,
-                                System.currentTimeMillis() - startTime);
-
+                        log.info("[{}] Create bucket snapshot finish, bucketKey: {}", dispatcher.getName(), immutableBucket.bucketKey());
+                        stats.recordSuccessEvent(BucketDelayedMessageIndexStats.Type.create, System.currentTimeMillis() - startTime);
                         return bucketId;
                     }
-
-                    log.error("[{}] Failed to create bucket snapshot, bucketKey: {}", dispatcher.getName(),
-                            immutableBucket.bucketKey(), ex);
+                    log.error("[{}] Failed to create bucket snapshot, bucketKey: {}", dispatcher.getName(), immutableBucket.bucketKey(), ex);
                     stats.recordFailEvent(BucketDelayedMessageIndexStats.Type.create);
-
                     // Put indexes back into the shared queue and downgrade to memory mode
                     synchronized (BucketDelayedDeliveryTracker.this) {
                         immutableBucket.getSnapshotSegments().ifPresent(snapshotSegments -> {
                             for (SnapshotSegment snapshotSegment : snapshotSegments) {
                                 for (DelayedIndex delayedIndex : snapshotSegment.getIndexesList()) {
-                                    sharedBucketPriorityQueue.add(delayedIndex.getTimestamp(),
-                                            delayedIndex.getLedgerId(), delayedIndex.getEntryId());
+                                    sharedBucketPriorityQueue.add(delayedIndex.getTimestamp(), delayedIndex.getLedgerId(), delayedIndex.getEntryId());
                                 }
                             }
                             immutableBucket.setSnapshotSegments(null);
                         });
-
                         immutableBucket.setCurrentSegmentEntryId(immutableBucket.lastSegmentEntryId);
-                        immutableBuckets.asMapOfRanges().remove(
-                                Range.closed(immutableBucket.startLedgerId, immutableBucket.endLedgerId));
-                        snapshotSegmentLastIndexMap.remove(
-                                new SnapshotKey(lastDelayedIndex.getLedgerId(), lastDelayedIndex.getEntryId()));
+                        immutableBuckets.asMapOfRanges().remove(Range.closed(immutableBucket.startLedgerId, immutableBucket.endLedgerId));
+                        snapshotSegmentLastIndexMap.remove(new SnapshotKey(lastDelayedIndex.getLedgerId(), lastDelayedIndex.getEntryId()));
                     }
                     return INVALID_BUCKET_ID;
                 });
@@ -367,61 +304,7 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
 
     @Override
     public synchronized boolean addMessage(long ledgerId, long entryId, long deliverAt) {
-        if (containsMessage(ledgerId, entryId)) {
-            return true;
-        }
-
-        if (deliverAt < 0 || deliverAt <= getCutoffTime()) {
-            return false;
-        }
-
-        boolean existBucket = findImmutableBucket(ledgerId).isPresent();
-
-        // Create bucket snapshot
-        if (!existBucket && ledgerId > lastMutableBucket.endLedgerId
-                && lastMutableBucket.size() >= minIndexCountPerBucket
-                && !lastMutableBucket.isEmpty()) {
-            long createStartTime = System.currentTimeMillis();
-            stats.recordTriggerEvent(BucketDelayedMessageIndexStats.Type.create);
-            Pair<ImmutableBucket, DelayedIndex> immutableBucketDelayedIndexPair =
-                    lastMutableBucket.sealBucketAndAsyncPersistent(
-                            this.timeStepPerBucketSnapshotSegmentInMillis,
-                            this.maxIndexesPerBucketSnapshotSegment,
-                            this.sharedBucketPriorityQueue);
-            afterCreateImmutableBucket(immutableBucketDelayedIndexPair, createStartTime);
-            lastMutableBucket.resetLastMutableBucketRange();
-
-            if (maxNumBuckets > 0 && immutableBuckets.asMapOfRanges().size() > maxNumBuckets
-                    && (trimFuture == null || trimFuture.isDone())) {
-                trimFuture = asyncTrimImmutableBuckets()
-                        .thenCompose(ignore -> asyncMergeBucketSnapshot())
-                        .whenComplete((ignore, t) -> {
-                            if (t != null) {
-                                log.warn("Failed to trim or merge bucket snapshots", t);
-                            }
-                        });
-            }
-        }
-
-        if (ledgerId >= lastMutableBucket.endLedgerId && !existBucket) {
-            lastMutableBucket.addMessage(ledgerId, entryId, deliverAt);
-        } else {
-            // Message index belongs to previous bucket range or the current mutable bucket range,
-            // enter sharedBucketPriorityQueue directly
-            sharedBucketPriorityQueue.add(deliverAt, ledgerId, entryId);
-            lastMutableBucket.putIndexBit(ledgerId, entryId);
-        }
-
-        numberDelayedMessages.incrementAndGet();
-
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Add message {}:{} -- Delivery in {} ms ", dispatcher.getName(), ledgerId, entryId,
-                    deliverAt - clock.millis());
-        }
-
-        updateTimer();
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized List<ImmutableBucket> selectMergedBuckets(final List<ImmutableBucket> values, int mergeNum) {
@@ -436,14 +319,10 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
                 // avoid record replicated index.
                 return bucket.lastSegmentEntryId > bucket.currentSegmentEntryId && !bucket.merging;
             })) {
-                long numberMessages = immutableBuckets.stream()
-                        .mapToLong(bucket -> bucket.numberBucketDelayedMessages)
-                        .sum();
+                long numberMessages = immutableBuckets.stream().mapToLong(bucket -> bucket.numberBucketDelayedMessages).sum();
                 if (numberMessages <= minNumberMessages) {
                     minNumberMessages = numberMessages;
-                    long scheduleTimestamp = immutableBuckets.stream()
-                            .mapToLong(bucket -> bucket.firstScheduleTimestamps.get(bucket.currentSegmentEntryId + 1))
-                            .min().getAsLong();
+                    long scheduleTimestamp = immutableBuckets.stream().mapToLong(bucket -> bucket.firstScheduleTimestamps.get(bucket.currentSegmentEntryId + 1)).min().getAsLong();
                     if (scheduleTimestamp < minScheduleTimestamp) {
                         minScheduleTimestamp = scheduleTimestamp;
                         minIndex = i;
@@ -451,10 +330,9 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
                 }
             }
         }
-
         if (minIndex >= 0) {
             return values.subList(minIndex, minIndex + mergeNum);
-        } else if (mergeNum > 2){
+        } else if (mergeNum > 2) {
             return selectMergedBuckets(values, mergeNum - 1);
         } else {
             return Collections.emptyList();
@@ -466,24 +344,18 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
         if (maxNumBuckets <= 0 || immutableBucketList.size() <= maxNumBuckets) {
             return CompletableFuture.completedFuture(null);
         }
-
         List<ImmutableBucket> toBeMergeImmutableBuckets = selectMergedBuckets(immutableBucketList, MAX_MERGE_NUM);
-
         if (toBeMergeImmutableBuckets.isEmpty()) {
             log.warn("[{}] Can't find able merged buckets", dispatcher.getName());
             return CompletableFuture.completedFuture(null);
         }
-
-        final String bucketsStr = toBeMergeImmutableBuckets.stream().map(Bucket::bucketKey).collect(
-                Collectors.joining(",")).replaceAll(DELAYED_BUCKET_KEY_PREFIX + "_", "");
+        final String bucketsStr = toBeMergeImmutableBuckets.stream().map(Bucket::bucketKey).collect(Collectors.joining(",")).replaceAll(DELAYED_BUCKET_KEY_PREFIX + "_", "");
         if (log.isDebugEnabled()) {
             log.info("[{}] Merging bucket snapshot, bucketKeys: {}", dispatcher.getName(), bucketsStr);
         }
-
         for (ImmutableBucket immutableBucket : toBeMergeImmutableBuckets) {
             immutableBucket.merging = true;
         }
-
         long mergeStartTime = System.currentTimeMillis();
         stats.recordTriggerEvent(BucketDelayedMessageIndexStats.Type.merge);
         return asyncMergeBucketSnapshot(toBeMergeImmutableBuckets).whenComplete((__, ex) -> {
@@ -493,242 +365,81 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
                 }
             }
             if (ex != null) {
-                log.error("[{}] Failed to merge bucket snapshot, bucketKeys: {}",
-                        dispatcher.getName(), bucketsStr, ex);
-
+                log.error("[{}] Failed to merge bucket snapshot, bucketKeys: {}", dispatcher.getName(), bucketsStr, ex);
                 stats.recordFailEvent(BucketDelayedMessageIndexStats.Type.merge);
             } else {
-                log.info("[{}] Merge bucket snapshot finish, bucketKeys: {}, bucketNum: {}",
-                        dispatcher.getName(), bucketsStr, immutableBuckets.asMapOfRanges().size());
-
-                stats.recordSuccessEvent(BucketDelayedMessageIndexStats.Type.merge,
-                        System.currentTimeMillis() - mergeStartTime);
+                log.info("[{}] Merge bucket snapshot finish, bucketKeys: {}, bucketNum: {}", dispatcher.getName(), bucketsStr, immutableBuckets.asMapOfRanges().size());
+                stats.recordSuccessEvent(BucketDelayedMessageIndexStats.Type.merge, System.currentTimeMillis() - mergeStartTime);
             }
         });
     }
 
     private synchronized CompletableFuture<Void> asyncMergeBucketSnapshot(List<ImmutableBucket> buckets) {
-        List<CompletableFuture<Long>> createFutures =
-                buckets.stream().map(bucket -> bucket.getSnapshotCreateFuture().orElse(NULL_LONG_PROMISE))
-                        .toList();
-
+        List<CompletableFuture<Long>> createFutures = buckets.stream().map(bucket -> bucket.getSnapshotCreateFuture().orElse(NULL_LONG_PROMISE)).toList();
         return FutureUtil.waitForAll(createFutures).thenCompose(bucketId -> {
             if (createFutures.stream().anyMatch(future -> INVALID_BUCKET_ID.equals(future.join()))) {
                 return FutureUtil.failedFuture(new RuntimeException("Can't merge buckets due to bucket create failed"));
             }
-
-            List<CompletableFuture<List<SnapshotSegment>>> getRemainFutures =
-                    buckets.stream().map(ImmutableBucket::getRemainSnapshotSegment).toList();
-
-            return FutureUtil.waitForAll(getRemainFutures)
-                    .thenApply(__ -> {
-                        return CombinedSegmentDelayedIndexQueue.wrap(
-                                getRemainFutures.stream().map(CompletableFuture::join).toList());
-                    })
-                    .thenAccept(combinedDelayedIndexQueue -> {
-                        synchronized (BucketDelayedDeliveryTracker.this) {
-                            long createStartTime = System.currentTimeMillis();
-                            stats.recordTriggerEvent(BucketDelayedMessageIndexStats.Type.create);
-                            Pair<ImmutableBucket, DelayedIndex> immutableBucketDelayedIndexPair =
-                                    lastMutableBucket.createImmutableBucketAndAsyncPersistent(
-                                            timeStepPerBucketSnapshotSegmentInMillis,
-                                            maxIndexesPerBucketSnapshotSegment,
-                                            sharedBucketPriorityQueue, combinedDelayedIndexQueue,
-                                            buckets.get(0).startLedgerId,
-                                            buckets.get(buckets.size() - 1).endLedgerId);
-
-                            // Merge bit map to new bucket
-                            Map<Long, RoaringBitmap> delayedIndexBitMap =
-                                    new HashMap<>(buckets.get(0).getDelayedIndexBitMap());
-                            for (int i = 1; i < buckets.size(); i++) {
-                                buckets.get(i).delayedIndexBitMap.forEach((ledgerId, bitMapB) -> {
-                                    delayedIndexBitMap.compute(ledgerId, (k, bitMap) -> {
-                                        if (bitMap == null) {
-                                            return bitMapB;
-                                        }
-
-                                        bitMap.or(bitMapB);
-                                        return bitMap;
-                                    });
-                                });
-                            }
-
-                            // optimize bm
-                            delayedIndexBitMap.values().forEach(RoaringBitmap::runOptimize);
-                            immutableBucketDelayedIndexPair.getLeft().setDelayedIndexBitMap(delayedIndexBitMap);
-
-                            afterCreateImmutableBucket(immutableBucketDelayedIndexPair, createStartTime);
-
-                            immutableBucketDelayedIndexPair.getLeft().getSnapshotCreateFuture()
-                                    .orElse(NULL_LONG_PROMISE).thenCompose(___ -> {
-                                        List<CompletableFuture<Void>> removeFutures =
-                                                buckets.stream().map(bucket -> bucket.asyncDeleteBucketSnapshot(stats))
-                                                        .toList();
-                                        return FutureUtil.waitForAll(removeFutures);
-                                    });
-
-                            for (ImmutableBucket bucket : buckets) {
-                                immutableBuckets.asMapOfRanges()
-                                        .remove(Range.closed(bucket.startLedgerId, bucket.endLedgerId));
-                            }
-                        }
+            List<CompletableFuture<List<SnapshotSegment>>> getRemainFutures = buckets.stream().map(ImmutableBucket::getRemainSnapshotSegment).toList();
+            return FutureUtil.waitForAll(getRemainFutures).thenApply(__ -> {
+                return CombinedSegmentDelayedIndexQueue.wrap(getRemainFutures.stream().map(CompletableFuture::join).toList());
+            }).thenAccept(combinedDelayedIndexQueue -> {
+                synchronized (BucketDelayedDeliveryTracker.this) {
+                    long createStartTime = System.currentTimeMillis();
+                    stats.recordTriggerEvent(BucketDelayedMessageIndexStats.Type.create);
+                    Pair<ImmutableBucket, DelayedIndex> immutableBucketDelayedIndexPair = lastMutableBucket.createImmutableBucketAndAsyncPersistent(timeStepPerBucketSnapshotSegmentInMillis, maxIndexesPerBucketSnapshotSegment, sharedBucketPriorityQueue, combinedDelayedIndexQueue, buckets.get(0).startLedgerId, buckets.get(buckets.size() - 1).endLedgerId);
+                    // Merge bit map to new bucket
+                    Map<Long, RoaringBitmap> delayedIndexBitMap = new HashMap<>(buckets.get(0).getDelayedIndexBitMap());
+                    for (int i = 1; i < buckets.size(); i++) {
+                        buckets.get(i).delayedIndexBitMap.forEach((ledgerId, bitMapB) -> {
+                            delayedIndexBitMap.compute(ledgerId, (k, bitMap) -> {
+                                if (bitMap == null) {
+                                    return bitMapB;
+                                }
+                                bitMap.or(bitMapB);
+                                return bitMap;
+                            });
+                        });
+                    }
+                    // optimize bm
+                    delayedIndexBitMap.values().forEach(RoaringBitmap::runOptimize);
+                    immutableBucketDelayedIndexPair.getLeft().setDelayedIndexBitMap(delayedIndexBitMap);
+                    afterCreateImmutableBucket(immutableBucketDelayedIndexPair, createStartTime);
+                    immutableBucketDelayedIndexPair.getLeft().getSnapshotCreateFuture().orElse(NULL_LONG_PROMISE).thenCompose(___ -> {
+                        List<CompletableFuture<Void>> removeFutures = buckets.stream().map(bucket -> bucket.asyncDeleteBucketSnapshot(stats)).toList();
+                        return FutureUtil.waitForAll(removeFutures);
                     });
+                    for (ImmutableBucket bucket : buckets) {
+                        immutableBuckets.asMapOfRanges().remove(Range.closed(bucket.startLedgerId, bucket.endLedgerId));
+                    }
+                }
+            });
         });
     }
 
     @Override
     public synchronized boolean hasMessageAvailable() {
-        long cutoffTime = getCutoffTime();
-
-        boolean hasMessageAvailable = getNumberOfDelayedMessages() > 0 && nextDeliveryTime() <= cutoffTime;
-        if (!hasMessageAvailable) {
-            updateTimer();
-        }
-        return hasMessageAvailable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected synchronized long nextDeliveryTime() {
-        if (lastMutableBucket.isEmpty() && !sharedBucketPriorityQueue.isEmpty()) {
-            return sharedBucketPriorityQueue.peekN1();
-        } else if (sharedBucketPriorityQueue.isEmpty() && !lastMutableBucket.isEmpty()) {
-            return lastMutableBucket.nextDeliveryTime();
-        } else if (lastMutableBucket.isEmpty() && sharedBucketPriorityQueue.isEmpty()) {
-            // numberDelayedMessages can be > 0 while both queues are empty (e.g. remaining
-            // messages live in not-yet-loaded snapshot segments). Returning Long.MAX_VALUE
-            // signals "no imminent delivery" without throwing on the empty queues.
-            return Long.MAX_VALUE;
-        }
-        long timestamp = lastMutableBucket.nextDeliveryTime();
-        long bucketTimestamp = sharedBucketPriorityQueue.peekN1();
-        return Math.min(timestamp, bucketTimestamp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumberOfDelayedMessages() {
-        return numberDelayedMessages.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getBufferMemoryUsage() {
-        return this.lastMutableBucket.getBufferMemoryUsage() + sharedBucketPriorityQueue.bytesCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized NavigableSet<Position> getScheduledMessages(int maxMessages) {
-        if (!checkPendingLoadDone()) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Skip getScheduledMessages to wait for bucket snapshot load finish.",
-                        dispatcher.getName());
-            }
-            return Collections.emptyNavigableSet();
-        }
-
-        long cutoffTime = getCutoffTime();
-        Long firstLiveLedgerId = firstActiveLedgerId();
-
-        lastMutableBucket.moveScheduledMessageToSharedQueue(cutoffTime, sharedBucketPriorityQueue);
-
-        NavigableSet<Position> positions = new TreeSet<>();
-        int n = maxMessages;
-
-        while (n > 0 && !sharedBucketPriorityQueue.isEmpty()) {
-            long timestamp = sharedBucketPriorityQueue.peekN1();
-            long ledgerId = sharedBucketPriorityQueue.peekN2();
-            long entryId = sharedBucketPriorityQueue.peekN3();
-            if (firstLiveLedgerId != null && ledgerId < firstLiveLedgerId) {
-                sharedBucketPriorityQueue.pop();
-                if (removeIndexBit(ledgerId, entryId)) {
-                    numberDelayedMessages.decrementAndGet();
-                }
-                continue;
-            }
-            if (timestamp > cutoffTime) {
-                break;
-            }
-
-            SnapshotKey snapshotKey = new SnapshotKey(ledgerId, entryId);
-
-            ImmutableBucket bucket = snapshotSegmentLastIndexMap.get(snapshotKey);
-            if (bucket != null && immutableBuckets.asMapOfRanges().containsValue(bucket)) {
-                // All message of current snapshot segment are scheduled, try load next snapshot segment
-                if (bucket.merging) {
-                    log.info("[{}] Skip load to wait for bucket snapshot merge finish, bucketKey:{}",
-                            dispatcher.getName(), bucket.bucketKey());
-                    break;
-                }
-
-                final int preSegmentEntryId = bucket.currentSegmentEntryId;
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Loading next bucket snapshot segment, bucketKey: {}, nextSegmentEntryId: {}",
-                            dispatcher.getName(), bucket.bucketKey(), preSegmentEntryId + 1);
-                }
-                boolean createFutureDone = bucket.getSnapshotCreateFuture().orElse(NULL_LONG_PROMISE).isDone();
-                if (!createFutureDone) {
-                    log.info("[{}] Skip load to wait for bucket snapshot create finish, bucketKey:{}",
-                            dispatcher.getName(), bucket.bucketKey());
-                    break;
-                }
-
-                long loadStartTime = System.currentTimeMillis();
-                stats.recordTriggerEvent(BucketDelayedMessageIndexStats.Type.load);
-                CompletableFuture<Void> loadFuture = pendingLoad = bucket.asyncLoadNextBucketSnapshotEntry()
-                        .thenAccept(indexList -> {
-                    synchronized (BucketDelayedDeliveryTracker.this) {
-                        this.snapshotSegmentLastIndexMap.remove(snapshotKey);
-                        if (CollectionUtils.isEmpty(indexList)) {
-                            immutableBuckets.asMapOfRanges()
-                                    .remove(Range.closed(bucket.startLedgerId, bucket.endLedgerId));
-                            bucket.asyncDeleteBucketSnapshot(stats);
-                            return;
-                        }
-                        DelayedIndex
-                                lastDelayedIndex = indexList.get(indexList.size() - 1);
-                        this.snapshotSegmentLastIndexMap.put(
-                                new SnapshotKey(lastDelayedIndex.getLedgerId(), lastDelayedIndex.getEntryId()),
-                                bucket);
-                        for (DelayedIndex index : indexList) {
-                            sharedBucketPriorityQueue.add(index.getTimestamp(), index.getLedgerId(),
-                                    index.getEntryId());
-                        }
-                    }
-                }).whenComplete((__, ex) -> {
-                    if (ex != null) {
-                        // Back bucket state
-                        bucket.setCurrentSegmentEntryId(preSegmentEntryId);
-
-                        log.error("[{}] Failed to load bucket snapshot segment, bucketKey: {}, segmentEntryId: {}",
-                                dispatcher.getName(), bucket.bucketKey(), preSegmentEntryId + 1, ex);
-
-                        stats.recordFailEvent(BucketDelayedMessageIndexStats.Type.load);
-                    } else {
-                        log.info("[{}] Load next bucket snapshot segment finish, bucketKey: {}, segmentEntryId: {}",
-                                dispatcher.getName(), bucket.bucketKey(),
-                                (preSegmentEntryId == bucket.lastSegmentEntryId) ? "-1" : preSegmentEntryId + 1);
-
-                        stats.recordSuccessEvent(BucketDelayedMessageIndexStats.Type.load,
-                                System.currentTimeMillis() - loadStartTime);
-                    }
-                    rescheduleTimer(0);
-                });
-
-                if (!checkPendingLoadDone() || loadFuture.isCompletedExceptionally()) {
-                    break;
-                }
-            }
-
-            positions.add(PositionFactory.create(ledgerId, entryId));
-
-            sharedBucketPriorityQueue.pop();
-            removeIndexBit(ledgerId, entryId);
-
-            --n;
-            numberDelayedMessages.decrementAndGet();
-        }
-
-        updateTimer();
-
-        return positions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private synchronized boolean checkPendingLoadDone() {
@@ -741,54 +452,22 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
 
     @Override
     public boolean shouldPauseAllDeliveries() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized CompletableFuture<Void> clear() {
-        // Wait for any in-flight trim+merge to settle, then clear.
-        // Reuse trimFuture to block new triggers until the clear chain completes.
-        CompletableFuture<Void> before = trimFuture != null && !trimFuture.isDone()
-                ? trimFuture : CompletableFuture.completedFuture(null);
-        trimFuture = before
-                .exceptionally(t -> {
-                    log.warn("Trim/merge buckets failed, but still clear", t);
-                    return null;
-                })
-                .thenCompose(__ -> {
-                    synchronized (BucketDelayedDeliveryTracker.this) {
-                        CompletableFuture<Void> future = cleanImmutableBuckets();
-                        sharedBucketPriorityQueue.clear();
-                        lastMutableBucket.clear();
-                        snapshotSegmentLastIndexMap.clear();
-                        numberDelayedMessages.set(0);
-                        return future;
-                    }
-                });
-        return trimFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        // Block for AutoCloseable / synchronous callers; asynchronous callers should use closeAsync().
-        closeAsync().join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        List<CompletableFuture<Long>> completableFutures;
-        synchronized (this) {
-            super.close();
-            lastMutableBucket.close();
-            sharedBucketPriorityQueue.close();
-            completableFutures = immutableBuckets.asMapOfRanges().values().stream()
-                    .map(bucket -> bucket.getSnapshotCreateFuture().orElse(NULL_LONG_PROMISE)).toList();
-        }
-        return FutureUtil.waitForAll(completableFutures)
-                .exceptionally(e -> {
-                    log.warn("[{}] Failed wait to snapshot generate", dispatcher.getName(), e);
-                    return null;
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CompletableFuture<Void> cleanImmutableBuckets() {
@@ -807,30 +486,15 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
         if (lastMutableBucket.removeIndexBit(ledgerId, entryId)) {
             return true;
         }
-
-        return findImmutableBucket(ledgerId).map(bucket -> bucket.removeIndexBit(ledgerId, entryId))
-                .orElse(false);
+        return findImmutableBucket(ledgerId).map(bucket -> bucket.removeIndexBit(ledgerId, entryId)).orElse(false);
     }
 
     public synchronized boolean containsMessage(long ledgerId, long entryId) {
-        if (lastMutableBucket.containsMessage(ledgerId, entryId)) {
-            return true;
-        }
-
-        return findImmutableBucket(ledgerId).map(bucket -> bucket.containsMessage(ledgerId, entryId))
-                .orElse(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public Map<String, TopicMetricBean> genTopicMetricMap() {
-        stats.recordNumOfBuckets(immutableBuckets.asMapOfRanges().size() + 1);
-        stats.recordDelayedMessageIndexLoaded(this.sharedBucketPriorityQueue.size() + this.lastMutableBucket.size());
-        MutableLong totalSnapshotLength = new MutableLong();
-        immutableBuckets.asMapOfRanges().values().forEach(immutableBucket -> {
-            totalSnapshotLength.add(immutableBucket.getSnapshotLength());
-        });
-        stats.recordBucketSnapshotSizeBytes(totalSnapshotLength.longValue());
-        return stats.genTopicMetricMap();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -844,39 +508,31 @@ public class BucketDelayedDeliveryTracker extends AbstractDelayedDeliveryTracker
             return CompletableFuture.completedFuture(null);
         }
         ManagedLedger ledger = dispatcher.getCursor().getManagedLedger();
-
-        Map<Range<Long>, ImmutableBucket> toBeDeletedBuckets =
-                new HashMap<>(immutableBuckets.subRangeMap(Range.lessThan(firstLedgerId)).asMapOfRanges());
-
+        Map<Range<Long>, ImmutableBucket> toBeDeletedBuckets = new HashMap<>(immutableBuckets.subRangeMap(Range.lessThan(firstLedgerId)).asMapOfRanges());
         if (toBeDeletedBuckets.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
-
         String ledgerName = ledger.getName();
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
         for (Map.Entry<Range<Long>, ImmutableBucket> entry : toBeDeletedBuckets.entrySet()) {
-            chain = chain.thenCompose(__ ->
-                    deleteBucketSnapshot(ledgerName, entry.getKey(), entry.getValue()));
+            chain = chain.thenCompose(__ -> deleteBucketSnapshot(ledgerName, entry.getKey(), entry.getValue()));
         }
         return chain;
     }
 
-    private CompletableFuture<Void> deleteBucketSnapshot(String ledgerName,
-                                                          Range<Long> range, ImmutableBucket bucket) {
-        return bucket.asyncDeleteBucketSnapshot(stats)
-                .handle((__, t) -> {
-                    if (t != null) {
-                        log.warn("Failed to delete bucket snapshot, LedgerName: {}, BucketKey: {}",
-                                ledgerName, bucket.bucketKey());
-                        throw new CompletionException(t);
-                    }
-                    synchronized (this) {
-                        snapshotSegmentLastIndexMap.entrySet().removeIf(entry -> entry.getValue() == bucket);
-                        immutableBuckets.remove(range);
-                        numberDelayedMessages.addAndGet(-bucket.getNumberBucketDelayedMessages());
-                    }
-                    return null;
-                });
+    private CompletableFuture<Void> deleteBucketSnapshot(String ledgerName, Range<Long> range, ImmutableBucket bucket) {
+        return bucket.asyncDeleteBucketSnapshot(stats).handle((__, t) -> {
+            if (t != null) {
+                log.warn("Failed to delete bucket snapshot, LedgerName: {}, BucketKey: {}", ledgerName, bucket.bucketKey());
+                throw new CompletionException(t);
+            }
+            synchronized (this) {
+                snapshotSegmentLastIndexMap.entrySet().removeIf(entry -> entry.getValue() == bucket);
+                immutableBuckets.remove(range);
+                numberDelayedMessages.addAndGet(-bucket.getNumberBucketDelayedMessages());
+            }
+            return null;
+        });
     }
 
     private Long firstActiveLedgerId() {

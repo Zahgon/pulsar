@@ -38,8 +38,10 @@ import org.apache.pulsar.client.api.Range;
  */
 @Slf4j
 public class ConsistentHashingStickyKeyConsumerSelector implements StickyKeyConsumerSelector {
+
     // use NUL character as field separator for hash key calculation
     private static final String KEY_SEPARATOR = "\0";
+
     private final ReadWriteLock rwLock = new ReentrantReadWriteLock();
 
     /**
@@ -47,7 +49,9 @@ public class ConsistentHashingStickyKeyConsumerSelector implements StickyKeyCons
      */
     @ToString
     private static class HashRingPointEntry {
+
         Consumer selectedConsumer;
+
         private List<Consumer> collidingConsumers;
 
         /**
@@ -59,127 +63,48 @@ public class ConsistentHashingStickyKeyConsumerSelector implements StickyKeyCons
             this.collidingConsumers = null;
         }
 
-        /**
-         * Add a colliding consumer to the hash ring entry. Colliding consumers are consumers that have the same hash
-         * ring point. A colliding consumer is selected when the selected consumer is removed from the hash ring.
-         * @param consumer the consumer to add
-         */
         void addCollidingConsumer(Consumer consumer) {
-            if (collidingConsumers == null) {
-                collidingConsumers = new LinkedList<>();
-            }
-            collidingConsumers.add(consumer);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Remove a consumer from the hash ring entry. When the selected consumer is removed, the first colliding
-         * consumer is selected as the new selected consumer and removed from the colliding consumers list.
-         * @param consumer the consumer to remove
-         * @return true if the entry is empty and should be removed from the hash ring
-         */
         boolean removeConsumer(Consumer consumer) {
-            if (selectedConsumer == consumer) {
-                if (collidingConsumers != null) {
-                    selectedConsumer = collidingConsumers.remove(0);
-                    if (collidingConsumers.isEmpty()) {
-                        collidingConsumers = null;
-                    }
-                } else {
-                    selectedConsumer = null;
-                }
-            } else if (collidingConsumers != null) {
-                // remove using identity comparison
-                collidingConsumers.removeIf(c -> c == consumer);
-                if (collidingConsumers.isEmpty()) {
-                    // remove the list instance when there are no more colliding consumers
-                    collidingConsumers = null;
-                }
-            }
-            // return true when the entry is empty and should be removed from the hash ring
-            return selectedConsumer == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     // Consistent-Hash ring
     private final NavigableMap<Integer, HashRingPointEntry> hashRing;
+
     // Tracks the used consumer name indexes for each consumer name
     private final ConsumerNameIndexTracker consumerNameIndexTracker = new ConsumerNameIndexTracker();
 
     private final int numberOfPoints;
+
     private final Range keyHashRange;
+
     private final boolean addOrRemoveReturnsImpactedConsumersResult;
+
     private ConsumerHashAssignmentsSnapshot consumerHashAssignmentsSnapshot;
 
     public ConsistentHashingStickyKeyConsumerSelector(int numberOfPoints) {
         this(numberOfPoints, false);
     }
 
-    public ConsistentHashingStickyKeyConsumerSelector(int numberOfPoints,
-                                                      boolean addOrRemoveReturnsImpactedConsumersResult) {
+    public ConsistentHashingStickyKeyConsumerSelector(int numberOfPoints, boolean addOrRemoveReturnsImpactedConsumersResult) {
         this(numberOfPoints, addOrRemoveReturnsImpactedConsumersResult, DEFAULT_RANGE_SIZE - 1);
     }
 
-    public ConsistentHashingStickyKeyConsumerSelector(int numberOfPoints,
-                                                      boolean addOrRemoveReturnsImpactedConsumersResult,
-                                                      int rangeMaxValue) {
+    public ConsistentHashingStickyKeyConsumerSelector(int numberOfPoints, boolean addOrRemoveReturnsImpactedConsumersResult, int rangeMaxValue) {
         this.addOrRemoveReturnsImpactedConsumersResult = addOrRemoveReturnsImpactedConsumersResult;
         this.hashRing = new TreeMap<>();
         this.numberOfPoints = numberOfPoints;
         this.keyHashRange = Range.of(STICKY_KEY_HASH_NOT_SET + 1, rangeMaxValue);
-        this.consumerHashAssignmentsSnapshot = addOrRemoveReturnsImpactedConsumersResult
-                ? ConsumerHashAssignmentsSnapshot.empty()
-                : null;
+        this.consumerHashAssignmentsSnapshot = addOrRemoveReturnsImpactedConsumersResult ? ConsumerHashAssignmentsSnapshot.empty() : null;
     }
 
     @Override
     public CompletableFuture<Optional<ImpactedConsumersResult>> addConsumer(Consumer consumer) {
-        rwLock.writeLock().lock();
-        try {
-            ConsumerIdentityWrapper consumerIdentityWrapper = new ConsumerIdentityWrapper(consumer);
-            // Insert multiple points on the hash ring for every consumer
-            // The points are deterministically added based on the hash of the consumer name
-            int hashPointsAdded = 0;
-            int hashPointCollisions = 0;
-            for (int i = 0; i < numberOfPoints; i++) {
-                int consumerNameIndex =
-                        consumerNameIndexTracker.increaseConsumerRefCountAndReturnIndex(consumerIdentityWrapper);
-                int hash = calculateHashForConsumerAndIndex(consumer, consumerNameIndex, i);
-                // When there's a collision, the entry won't be selected in the hash ring.
-                // This isn't a problem with the consumerNameIndexTracker solution since the collisions won't align
-                // for all hash ring points when using the same consumer name. This won't affect the overall
-                // distribution significantly when the number of hash ring points is sufficiently large (>100).
-                HashRingPointEntry existing = hashRing.putIfAbsent(hash, new HashRingPointEntry(consumer));
-                if (existing != null) {
-                    hashPointCollisions++;
-                    // Add the consumer to the colliding consumers list. The first colliding consumer is selected
-                    // when the selected consumer is removed from the hash ring.
-                    existing.addCollidingConsumer(consumer);
-                } else {
-                    hashPointsAdded++;
-                }
-            }
-            if (hashPointsAdded == 0) {
-                log.error("Failed to add consumer '{}' to the hash ring. There were {} collisions. Consider increasing "
-                                + "the number of points ({}) per consumer by setting "
-                                + "subscriptionKeySharedConsistentHashingReplicaPoints={}",
-                        consumer, hashPointCollisions, numberOfPoints,
-                        Math.max((int) (numberOfPoints * 1.5d), numberOfPoints + 1));
-            }
-            if (log.isDebugEnabled()) {
-                log.debug("Added consumer '{}' with {} points, {} collisions", consumer, hashPointsAdded,
-                        hashPointCollisions);
-            }
-            if (!addOrRemoveReturnsImpactedConsumersResult) {
-                return CompletableFuture.completedFuture(Optional.empty());
-            }
-            ConsumerHashAssignmentsSnapshot assignmentsAfter = internalGetConsumerHashAssignmentsSnapshot();
-            ImpactedConsumersResult impactedConsumers =
-                    consumerHashAssignmentsSnapshot.resolveImpactedConsumers(assignmentsAfter);
-            consumerHashAssignmentsSnapshot = assignmentsAfter;
-            return CompletableFuture.completedFuture(Optional.of(impactedConsumers));
-        } finally {
-            rwLock.writeLock().unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -192,79 +117,29 @@ public class ConsistentHashingStickyKeyConsumerSelector implements StickyKeyCons
      * @param hashRingPointIndex the index of the hash ring point
      * @return the hash value
      */
-    private int calculateHashForConsumerAndIndex(Consumer consumer, int consumerNameIndex,
-                                                        int hashRingPointIndex) {
+    private int calculateHashForConsumerAndIndex(Consumer consumer, int consumerNameIndex, int hashRingPointIndex) {
         String key = consumer.consumerName() + KEY_SEPARATOR + consumerNameIndex + KEY_SEPARATOR + hashRingPointIndex;
         return makeStickyKeyHash(key.getBytes());
     }
 
     @Override
     public Optional<ImpactedConsumersResult> removeConsumer(Consumer consumer) {
-        rwLock.writeLock().lock();
-        try {
-            ConsumerIdentityWrapper consumerIdentityWrapper = new ConsumerIdentityWrapper(consumer);
-            int consumerNameIndex = consumerNameIndexTracker.getTrackedIndex(consumerIdentityWrapper);
-            if (consumerNameIndex > -1) {
-                // Remove all the points that were added for this consumer
-                for (int i = 0; i < numberOfPoints; i++) {
-                    int hash = calculateHashForConsumerAndIndex(consumer, consumerNameIndex, i);
-                    hashRing.compute(hash, (k, hashRingPointEntry) -> {
-                        assert hashRingPointEntry != null : "hash ring entry wasn't found for hash " + hash;
-                        if (hashRingPointEntry.removeConsumer(consumer)) {
-                            // Remove the entry from the hash ring when there are no more consumers
-                            return null;
-                        }
-                        return hashRingPointEntry;
-                    });
-                    consumerNameIndexTracker.decreaseConsumerRefCount(consumerIdentityWrapper);
-                }
-            }
-            if (!addOrRemoveReturnsImpactedConsumersResult) {
-                return Optional.empty();
-            }
-            ConsumerHashAssignmentsSnapshot assignmentsAfter = internalGetConsumerHashAssignmentsSnapshot();
-            ImpactedConsumersResult impactedConsumers =
-                    consumerHashAssignmentsSnapshot.resolveImpactedConsumers(assignmentsAfter);
-            consumerHashAssignmentsSnapshot = assignmentsAfter;
-            return Optional.of(impactedConsumers);
-        } finally {
-            rwLock.writeLock().unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Consumer select(int hash) {
-        rwLock.readLock().lock();
-        try {
-            if (hashRing.isEmpty()) {
-                return null;
-            }
-            Map.Entry<Integer, HashRingPointEntry> ceilingEntry = hashRing.ceilingEntry(hash);
-            if (ceilingEntry != null) {
-                return ceilingEntry.getValue().selectedConsumer;
-            } else {
-                // Handle wrap-around in the hash ring, return the first consumer
-                return hashRing.firstEntry().getValue().selectedConsumer;
-            }
-        } finally {
-            rwLock.readLock().unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Range getKeyHashRange() {
-        return keyHashRange;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ConsumerHashAssignmentsSnapshot getConsumerHashAssignmentsSnapshot() {
-        rwLock.readLock().lock();
-        try {
-            return consumerHashAssignmentsSnapshot != null ? consumerHashAssignmentsSnapshot
-                    : internalGetConsumerHashAssignmentsSnapshot();
-        } finally {
-            rwLock.readLock().unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ConsumerHashAssignmentsSnapshot internalGetConsumerHashAssignmentsSnapshot() {
@@ -276,7 +151,7 @@ public class ConsistentHashingStickyKeyConsumerSelector implements StickyKeyCons
         int lastKey = -1;
         Consumer previousConsumer = null;
         Range previousRange = null;
-        for (Map.Entry<Integer, HashRingPointEntry> entry: hashRing.entrySet()) {
+        for (Map.Entry<Integer, HashRingPointEntry> entry : hashRing.entrySet()) {
             Consumer consumer = entry.getValue().selectedConsumer;
             Range range;
             if (consumer == previousConsumer) {

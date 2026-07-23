@@ -90,25 +90,38 @@ import org.slf4j.LoggerFactory;
  */
 @NoArgsConstructor
 public class TransferShedder implements NamespaceUnloadStrategy {
+
     private static final Logger log = LoggerFactory.getLogger(TransferShedder.class);
+
     private static final double KB = 1024;
+
     private static final String CANNOT_CONTINUE_UNLOAD_MSG = "Can't continue the unload cycle.";
+
     private static final String CANNOT_UNLOAD_BROKER_MSG = "Can't unload broker:%s.";
+
     private static final String CANNOT_UNLOAD_BUNDLE_MSG = "Can't unload bundle:%s.";
+
     private final LoadStats stats = new LoadStats();
+
     private PulsarService pulsar;
+
     private IsolationPoliciesHelper isolationPoliciesHelper;
+
     private AntiAffinityGroupPolicyHelper antiAffinityGroupPolicyHelper;
+
     private List<BrokerFilter> brokerFilterPipeline;
 
     private Set<UnloadDecision> decisionCache;
+
     @Getter
     private UnloadCounter counter;
+
     private ServiceUnitStateChannel channel;
+
     private int unloadConditionHitCount = 0;
 
     @VisibleForTesting
-    public TransferShedder(UnloadCounter counter){
+    public TransferShedder(UnloadCounter counter) {
         this.pulsar = null;
         this.decisionCache = new HashSet<>();
         this.counter = counter;
@@ -116,11 +129,7 @@ public class TransferShedder implements NamespaceUnloadStrategy {
         this.antiAffinityGroupPolicyHelper = null;
     }
 
-    public TransferShedder(PulsarService pulsar,
-                           UnloadCounter counter,
-                           List<BrokerFilter> brokerFilterPipeline,
-                           IsolationPoliciesHelper isolationPoliciesHelper,
-                           AntiAffinityGroupPolicyHelper antiAffinityGroupPolicyHelper){
+    public TransferShedder(PulsarService pulsar, UnloadCounter counter, List<BrokerFilter> brokerFilterPipeline, IsolationPoliciesHelper isolationPoliciesHelper, AntiAffinityGroupPolicyHelper antiAffinityGroupPolicyHelper) {
         this.pulsar = pulsar;
         this.decisionCache = new HashSet<>();
         this.counter = counter;
@@ -131,32 +140,36 @@ public class TransferShedder implements NamespaceUnloadStrategy {
     }
 
     @Override
-    public void initialize(PulsarService pulsar){
-        this.pulsar = pulsar;
-        this.decisionCache = new HashSet<>();
-        var manager = ExtensibleLoadManagerImpl.get(pulsar.getLoadManager().get());
-        this.counter = manager.getUnloadCounter();
-        this.isolationPoliciesHelper = manager.getIsolationPoliciesHelper();
-        this.antiAffinityGroupPolicyHelper = manager.getAntiAffinityGroupPolicyHelper();
-        this.channel = ServiceUnitStateChannelImpl.get(pulsar);
-        this.brokerFilterPipeline = manager.getBrokerFilterPipeline();
+    public void initialize(PulsarService pulsar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Getter
     @Accessors(fluent = true)
     static class LoadStats {
+
         private double sum;
+
         private double sqSum;
+
         private int totalBrokers;
+
         private double avg;
+
         private double std;
+
         private LoadDataStore<BrokerLoadData> loadDataStore;
+
         private List<Map.Entry<String, BrokerLoadData>> brokersSortedByLoad;
+
         int maxBrokerIndex;
+
         int minBrokerIndex;
+
         int numberOfBrokerSheddingPerCycle;
+
         int maxNumberOfBrokerSheddingPerCycle;
+
         LoadStats() {
             brokersSortedByLoad = new ArrayList<>();
         }
@@ -165,11 +178,9 @@ public class TransferShedder implements NamespaceUnloadStrategy {
             this.sum = sum;
             this.sqSum = sqSum;
             this.totalBrokers = totalBrokers;
-
             if (totalBrokers == 0) {
                 this.avg = 0;
                 this.std = 0;
-
             } else {
                 this.avg = sum / totalBrokers;
                 this.std = Math.sqrt(sqSum / totalBrokers - avg * avg);
@@ -177,518 +188,47 @@ public class TransferShedder implements NamespaceUnloadStrategy {
         }
 
         void offload(double max, double min, double offload) {
-            sqSum -= max * max + min * min;
-            double maxd = Math.max(0, max - offload);
-            double mind = min + offload;
-            sqSum += maxd * maxd + mind * mind;
-            std = Math.sqrt(Math.abs(sqSum / totalBrokers - avg * avg));
-            numberOfBrokerSheddingPerCycle++;
-            minBrokerIndex++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void clear() {
-            sum = 0.0;
-            sqSum = 0.0;
-            totalBrokers = 0;
-            avg = 0.0;
-            std = 0.0;
-            maxBrokerIndex = 0;
-            minBrokerIndex = 0;
-            numberOfBrokerSheddingPerCycle = 0;
-            maxNumberOfBrokerSheddingPerCycle = 0;
-            brokersSortedByLoad.clear();
-            loadDataStore = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        Optional<UnloadDecision.Reason> update(final LoadDataStore<BrokerLoadData> loadStore,
-                                               final Map<String, BrokerLookupData> availableBrokers,
-                                               Map<String, Long> recentlyUnloadedBrokers,
-                                               final ServiceConfiguration conf) {
-
-            maxNumberOfBrokerSheddingPerCycle = conf.getLoadBalancerMaxNumberOfBrokerSheddingPerCycle();
-            var debug = ExtensibleLoadManagerImpl.debug(conf, log);
-            UnloadDecision.Reason decisionReason = null;
-            double sum = 0.0;
-            double sqSum = 0.0;
-            int totalBrokers = 0;
-            long now = System.currentTimeMillis();
-            var missingLoadDataBrokers = new HashSet<>(availableBrokers.keySet());
-            for (Map.Entry<String, BrokerLoadData> entry : loadStore.entrySet()) {
-                BrokerLoadData localBrokerData = entry.getValue();
-                String broker = entry.getKey();
-                missingLoadDataBrokers.remove(broker);
-                // We don't want to use the outdated load data.
-                if (now - localBrokerData.getUpdatedAt()
-                        > conf.getLoadBalancerBrokerLoadDataTTLInSeconds() * 1000) {
-                    log.warn(
-                            "Ignoring broker:{} load update because the load data timestamp:{} is too old.",
-                            broker, localBrokerData.getUpdatedAt());
-                    decisionReason = OutDatedData;
-                    continue;
-                }
-
-                // Also, we should give enough time for each broker to recompute its load after transfers.
-                if (recentlyUnloadedBrokers.containsKey(broker)) {
-                    var elapsed = localBrokerData.getUpdatedAt() - recentlyUnloadedBrokers.get(broker);
-                    if (elapsed < conf.getLoadBalanceSheddingDelayInSeconds() * 1000) {
-                        if (debug) {
-                            log.warn(
-                                    "Broker:{} load data is too early since "
-                                            + "the last transfer. elapsed {} secs < threshold {} secs",
-                                    broker,
-                                    TimeUnit.MILLISECONDS.toSeconds(elapsed),
-                                    conf.getLoadBalanceSheddingDelayInSeconds());
-                        }
-                        update(0.0, 0.0, 0);
-                        return Optional.of(CoolDown);
-                    } else {
-                        recentlyUnloadedBrokers.remove(broker);
-                    }
-                }
-
-                double load = localBrokerData.getWeightedMaxEMA();
-
-                sum += load;
-                sqSum += load * load;
-                totalBrokers++;
-            }
-
-            if (totalBrokers == 0) {
-                if (decisionReason == null) {
-                    decisionReason = NoBrokers;
-                }
-                update(0.0, 0.0, 0);
-                if (debug) {
-                    log.info("There is no broker load data.");
-                }
-                return Optional.of(decisionReason);
-            }
-
-            if (!missingLoadDataBrokers.isEmpty()) {
-                decisionReason = NoLoadData;
-                update(0.0, 0.0, 0);
-                if (debug) {
-                    log.info("There is missing load data from brokers:{}", missingLoadDataBrokers);
-                }
-                return Optional.of(decisionReason);
-            }
-
-            update(sum, sqSum, totalBrokers);
-            return Optional.empty();
+        Optional<UnloadDecision.Reason> update(final LoadDataStore<BrokerLoadData> loadStore, final Map<String, BrokerLookupData> availableBrokers, Map<String, Long> recentlyUnloadedBrokers, final ServiceConfiguration conf) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setLoadDataStore(LoadDataStore<BrokerLoadData> loadDataStore) {
-            this.loadDataStore = loadDataStore;
-            brokersSortedByLoad.addAll(loadDataStore.entrySet());
-            brokersSortedByLoad.sort(Comparator.comparingDouble(
-                    a -> a.getValue().getWeightedMaxEMA()));
-            maxBrokerIndex = brokersSortedByLoad.size() - 1;
-            minBrokerIndex = 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String peekMinBroker() {
-            return brokersSortedByLoad.get(minBrokerIndex).getKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String peekMaxBroker() {
-            return brokersSortedByLoad.get(maxBrokerIndex).getKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String pollMaxBroker() {
-            return brokersSortedByLoad.get(maxBrokerIndex--).getKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return String.format(
-                    "sum:%.2f, sqSum:%.2f, avg:%.2f, std:%.2f, totalBrokers:%d, brokersSortedByLoad:%s",
-                    sum, sqSum, avg, std, totalBrokers,
-                    brokersSortedByLoad.stream().map(v->v.getKey()).collect(Collectors.toList()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
 
         boolean hasTransferableBrokers() {
-            return numberOfBrokerSheddingPerCycle < maxNumberOfBrokerSheddingPerCycle
-                    && minBrokerIndex < maxBrokerIndex;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     @Override
-    public Set<UnloadDecision> findBundlesForUnloading(LoadManagerContext context,
-                                                  Map<String, Long> recentlyUnloadedBundles,
-                                                  Map<String, Long> recentlyUnloadedBrokers) {
-        final var conf = context.brokerConfiguration();
-        decisionCache.clear();
-        stats.clear();
-        Map<String, BrokerLookupData> availableBrokers;
-        try {
-            availableBrokers = context.brokerRegistry().getAvailableBrokerLookupDataAsync()
-                    .get(context.brokerConfiguration().getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS);
-        } catch (ExecutionException | InterruptedException | TimeoutException e) {
-            counter.update(Failure, Unknown);
-            log.warn("Failed to fetch available brokers. Stop unloading.", e);
-            return decisionCache;
-        }
-
-        try {
-            final var loadStore = context.brokerLoadDataStore();
-            stats.setLoadDataStore(loadStore);
-            boolean debugMode = ExtensibleLoadManagerImpl.debug(conf, log);
-
-            var skipReason = stats.update(
-                    context.brokerLoadDataStore(), availableBrokers, recentlyUnloadedBrokers, conf);
-            if (skipReason.isPresent()) {
-                if (debugMode) {
-                    log.warn(CANNOT_CONTINUE_UNLOAD_MSG
-                                    + " Skipped the load stat update. Reason:{}.",
-                            skipReason.get());
-                }
-                counter.update(Skip, skipReason.get());
-                return decisionCache;
-            }
-            counter.updateLoadData(stats.avg, stats.std);
-
-
-
-            if (debugMode) {
-                log.info("brokers' load stats:{}", stats);
-            }
-
-            // skip metrics
-            int numOfBrokersWithEmptyLoadData = 0;
-            int numOfBrokersWithFewBundles = 0;
-
-            final double targetStd = conf.getLoadBalancerBrokerLoadTargetStd();
-            boolean transfer = conf.isLoadBalancerTransferEnabled();
-            if (stats.std() > targetStd
-                    || isUnderLoaded(context, stats.peekMinBroker(), stats)
-                    || isOverLoaded(context, stats.peekMaxBroker(), stats.avg)) {
-                unloadConditionHitCount++;
-            } else {
-                unloadConditionHitCount = 0;
-            }
-
-            if (unloadConditionHitCount <= conf.getLoadBalancerSheddingConditionHitCountThreshold()) {
-                if (debugMode) {
-                    log.info(CANNOT_CONTINUE_UNLOAD_MSG
-                                    + " Shedding condition hit count:{} is less than or equal to the threshold:{}.",
-                            unloadConditionHitCount, conf.getLoadBalancerSheddingConditionHitCountThreshold());
-                }
-                counter.update(Skip, HitCount);
-                return decisionCache;
-            }
-
-            while (true) {
-                if (!stats.hasTransferableBrokers()) {
-                    if (debugMode) {
-                        log.info(CANNOT_CONTINUE_UNLOAD_MSG
-                                + " Exhausted target transfer brokers.");
-                    }
-                    break;
-                }
-                UnloadDecision.Reason reason;
-                if (stats.std() > targetStd) {
-                    reason = Overloaded;
-                } else if (isUnderLoaded(context, stats.peekMinBroker(), stats)) {
-                    reason = Underloaded;
-                    if (debugMode) {
-                        log.info(String.format("broker:%s is underloaded:%s although "
-                                        + "load std:%.2f <= targetStd:%.2f. "
-                                        + "Continuing unload for this underloaded broker.",
-                                stats.peekMinBroker(),
-                                context.brokerLoadDataStore().get(stats.peekMinBroker()).get(),
-                                stats.std(), targetStd));
-                    }
-                } else if (isOverLoaded(context, stats.peekMaxBroker(), stats.avg)) {
-                    reason = Overloaded;
-                    if (debugMode) {
-                        log.info(String.format("broker:%s is overloaded:%s although "
-                                        + "load std:%.2f <= targetStd:%.2f. "
-                                        + "Continuing unload for this overloaded broker.",
-                                stats.peekMaxBroker(),
-                                context.brokerLoadDataStore().get(stats.peekMaxBroker()).get(),
-                                stats.std(), targetStd));
-                    }
-                } else {
-                    if (debugMode) {
-                        log.info(CANNOT_CONTINUE_UNLOAD_MSG
-                                        + "The overall cluster load meets the target, std:{} <= targetStd:{}."
-                                        + "minBroker:{} is not underloaded. maxBroker:{} is not overloaded.",
-                                stats.std(), targetStd, stats.peekMinBroker(), stats.peekMaxBroker());
-                    }
-                    break;
-                }
-
-                String maxBroker = stats.pollMaxBroker();
-                String minBroker = stats.peekMinBroker();
-                Optional<BrokerLoadData> maxBrokerLoadData = context.brokerLoadDataStore().get(maxBroker);
-                Optional<BrokerLoadData> minBrokerLoadData = context.brokerLoadDataStore().get(minBroker);
-                if (maxBrokerLoadData.isEmpty()) {
-                    log.error(String.format(CANNOT_UNLOAD_BROKER_MSG
-                            + " MaxBrokerLoadData is empty.", maxBroker));
-                    numOfBrokersWithEmptyLoadData++;
-                    continue;
-                }
-                if (minBrokerLoadData.isEmpty()) {
-                    log.error("Can't transfer load to broker:{}. MinBrokerLoadData is empty.", minBroker);
-                    numOfBrokersWithEmptyLoadData++;
-                    continue;
-                }
-                double maxLoad = maxBrokerLoadData.get().getWeightedMaxEMA();
-                double minLoad = minBrokerLoadData.get().getWeightedMaxEMA();
-                double offload = (maxLoad - minLoad) / 2;
-                BrokerLoadData brokerLoadData = maxBrokerLoadData.get();
-                double maxBrokerThroughput = brokerLoadData.getMsgThroughputIn()
-                        + brokerLoadData.getMsgThroughputOut();
-                double minBrokerThroughput = minBrokerLoadData.get().getMsgThroughputIn()
-                        + minBrokerLoadData.get().getMsgThroughputOut();
-                double offloadThroughput = maxBrokerThroughput * offload / maxLoad;
-
-                if (debugMode) {
-                    log.info(String.format(
-                            "Attempting to shed load from broker:%s%s, which has the max resource "
-                                    + "usage:%.2f%%, targetStd:%.2f,"
-                                    + " -- Trying to offload %.2f%%, %.2f KByte/s of traffic.",
-                            maxBroker, transfer ? " to broker:" + minBroker : "",
-                            maxLoad * 100,
-                            targetStd,
-                            offload * 100,
-                            offloadThroughput / KB
-                    ));
-                }
-
-                double trafficMarkedToOffload = 0;
-                double trafficMarkedToGain = 0;
-
-                Optional<TopBundlesLoadData> bundlesLoadData = context.topBundleLoadDataStore().get(maxBroker);
-                if (bundlesLoadData.isEmpty() || bundlesLoadData.get().getTopBundlesLoadData().isEmpty()) {
-                    if (debugMode) {
-                        log.info(String.format(CANNOT_UNLOAD_BROKER_MSG
-                                + " TopBundlesLoadData is empty.", maxBroker));
-                    }
-                    numOfBrokersWithEmptyLoadData++;
-                    continue;
-                }
-
-                var maxBrokerTopBundlesLoadData = bundlesLoadData.get().getTopBundlesLoadData();
-                if (maxBrokerTopBundlesLoadData.size() == 1) {
-                    numOfBrokersWithFewBundles++;
-                    log.warn(String.format(CANNOT_UNLOAD_BROKER_MSG
-                                    + " Sole namespace bundle:%s is overloading the broker. ",
-                            maxBroker, maxBrokerTopBundlesLoadData.iterator().next()));
-                    continue;
-                }
-                Optional<TopBundlesLoadData> minBundlesLoadData = context.topBundleLoadDataStore().get(minBroker);
-                var minBrokerTopBundlesLoadDataIter =
-                        minBundlesLoadData.isPresent() ? minBundlesLoadData.get().getTopBundlesLoadData().iterator() :
-                                null;
-
-
-                if (maxBrokerTopBundlesLoadData.isEmpty()) {
-                    numOfBrokersWithFewBundles++;
-                    log.warn(String.format(CANNOT_UNLOAD_BROKER_MSG
-                            + " Broker overloaded despite having no bundles", maxBroker));
-                    continue;
-                }
-
-                int remainingTopBundles = maxBrokerTopBundlesLoadData.size();
-                Set<String> sheddingExcludedNamespaces = conf.getLoadBalancerSheddingExcludedNamespaces();
-                for (var e : maxBrokerTopBundlesLoadData) {
-                    String bundle = e.bundleName();
-                    if (channel != null && !channel.isOwner(bundle, maxBroker)) {
-                        if (debugMode) {
-                            log.warn(String.format(CANNOT_UNLOAD_BUNDLE_MSG
-                                    + " MaxBroker:%s is not the owner.", bundle, maxBroker));
-                        }
-                        continue;
-                    }
-                    final String namespaceName = NamespaceBundle.getBundleNamespace(bundle);
-                    if (sheddingExcludedNamespaces.contains(namespaceName)) {
-                        if (debugMode) {
-                            log.info(String.format(CANNOT_UNLOAD_BUNDLE_MSG
-                                    + " Bundle namespace has been found in sheddingExcludedNamespaces", bundle));
-                        }
-                        continue;
-                    }
-                    if (recentlyUnloadedBundles.containsKey(bundle)) {
-                        if (debugMode) {
-                            log.info(String.format(CANNOT_UNLOAD_BUNDLE_MSG
-                                            + " Bundle has been recently unloaded at ts:%d.",
-                                    bundle, recentlyUnloadedBundles.get(bundle)));
-                        }
-                        continue;
-                    }
-                    if (!isTransferable(context, availableBrokers, bundle, maxBroker, Optional.of(minBroker))) {
-                        if (debugMode) {
-                            log.info(String.format(CANNOT_UNLOAD_BUNDLE_MSG
-                                    + " This unload can't meet "
-                                    + "affinity(isolation) or anti-affinity group policies.", bundle));
-                        }
-                        continue;
-                    }
-                    if (remainingTopBundles <= 1) {
-                        if (debugMode) {
-                            log.info(String.format(CANNOT_UNLOAD_BUNDLE_MSG
-                                            + " The remaining bundles in TopBundlesLoadData from the maxBroker:%s is"
-                                            + " less than or equal to 1.",
-                                    bundle, maxBroker));
-                        }
-                        break;
-                    }
-
-                    var bundleData = e.stats();
-                    double maxBrokerBundleThroughput = bundleData.msgThroughputIn + bundleData.msgThroughputOut;
-                    if (maxBrokerBundleThroughput == 0) {
-                        if (debugMode) {
-                            log.info(String.format(CANNOT_UNLOAD_BUNDLE_MSG
-                                    + " It has zero throughput.", bundle));
-                        }
-                        continue;
-                    }
-                    boolean swap = false;
-                    List<Unload> minToMaxUnloads = new ArrayList<>();
-                    double minBrokerBundleSwapThroughput = 0.0;
-                    if (trafficMarkedToOffload - trafficMarkedToGain + maxBrokerBundleThroughput > offloadThroughput) {
-                        // see if we can swap bundles from min to max broker to balance better.
-                        if (transfer && minBrokerTopBundlesLoadDataIter != null) {
-                            var maxBrokerNewThroughput =
-                                    maxBrokerThroughput - trafficMarkedToOffload + trafficMarkedToGain
-                                            - maxBrokerBundleThroughput;
-                            var minBrokerNewThroughput =
-                                    minBrokerThroughput + trafficMarkedToOffload - trafficMarkedToGain
-                                            + maxBrokerBundleThroughput;
-                            while (minBrokerTopBundlesLoadDataIter.hasNext()) {
-                                var minBrokerBundleData = minBrokerTopBundlesLoadDataIter.next();
-                                if (!isTransferable(context, availableBrokers,
-                                        minBrokerBundleData.bundleName(), minBroker, Optional.of(maxBroker))) {
-                                    continue;
-                                }
-                                var minBrokerBundleThroughput =
-                                        minBrokerBundleData.stats().msgThroughputIn
-                                                + minBrokerBundleData.stats().msgThroughputOut;
-                                if (minBrokerBundleThroughput == 0) {
-                                    continue;
-                                }
-                                var maxBrokerNewThroughputTmp = maxBrokerNewThroughput + minBrokerBundleThroughput;
-                                var minBrokerNewThroughputTmp = minBrokerNewThroughput - minBrokerBundleThroughput;
-                                if (maxBrokerNewThroughputTmp < maxBrokerThroughput
-                                        && minBrokerNewThroughputTmp < maxBrokerThroughput) {
-                                    minToMaxUnloads.add(new Unload(minBroker,
-                                            minBrokerBundleData.bundleName(), Optional.of(maxBroker)));
-                                    maxBrokerNewThroughput = maxBrokerNewThroughputTmp;
-                                    minBrokerNewThroughput = minBrokerNewThroughputTmp;
-                                    minBrokerBundleSwapThroughput += minBrokerBundleThroughput;
-                                    if (minBrokerNewThroughput <= maxBrokerNewThroughput
-                                            && maxBrokerNewThroughput < maxBrokerThroughput * 0.75) {
-                                        swap = true;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                        if (!swap) {
-                            if (debugMode) {
-                                log.info(String.format(CANNOT_UNLOAD_BUNDLE_MSG
-                                                + " The traffic to unload:%.2f - gain:%.2f = %.2f KByte/s is "
-                                                + "greater than the target :%.2f KByte/s.",
-                                        bundle,
-                                        (trafficMarkedToOffload + maxBrokerBundleThroughput) / KB,
-                                        trafficMarkedToGain / KB,
-                                        (trafficMarkedToOffload - trafficMarkedToGain + maxBrokerBundleThroughput) / KB,
-                                        offloadThroughput / KB));
-                            }
-                            break;
-                        }
-                    }
-                    Unload unload;
-                    if (transfer) {
-                        if (swap) {
-                            minToMaxUnloads.forEach(minToMaxUnload -> {
-                                if (debugMode) {
-                                    log.info("Decided to gain bundle:{} from min broker:{}",
-                                            minToMaxUnload.serviceUnit(), minToMaxUnload.sourceBroker());
-                                }
-                                var decision = new UnloadDecision();
-                                decision.setUnload(minToMaxUnload);
-                                decision.succeed(reason);
-                                decisionCache.add(decision);
-                            });
-                            if (debugMode) {
-                                log.info(String.format(
-                                        "Total traffic %.2f KByte/s to transfer from min broker:%s to max broker:%s.",
-                                        minBrokerBundleSwapThroughput / KB, minBroker, maxBroker));
-                                trafficMarkedToGain += minBrokerBundleSwapThroughput;
-                            }
-                        }
-                        unload = new Unload(maxBroker, bundle, Optional.of(minBroker));
-                    } else {
-                        unload = new Unload(maxBroker, bundle);
-                    }
-                    var decision = new UnloadDecision();
-                    decision.setUnload(unload);
-                    decision.succeed(reason);
-                    decisionCache.add(decision);
-                    trafficMarkedToOffload += maxBrokerBundleThroughput;
-                    remainingTopBundles--;
-
-                    if (debugMode) {
-                        log.info(String.format("Decided to unload bundle:%s, throughput:%.2f KByte/s."
-                                        + " The traffic marked to unload:%.2f - gain:%.2f = %.2f KByte/s."
-                                        + " Target:%.2f KByte/s.",
-                                bundle, maxBrokerBundleThroughput / KB,
-                                trafficMarkedToOffload / KB,
-                                trafficMarkedToGain / KB,
-                                (trafficMarkedToOffload - trafficMarkedToGain) / KB,
-                                offloadThroughput / KB));
-                    }
-                }
-                if (trafficMarkedToOffload > 0) {
-                    var adjustedOffload =
-                            (trafficMarkedToOffload - trafficMarkedToGain) * maxLoad / maxBrokerThroughput;
-                    stats.offload(maxLoad, minLoad, adjustedOffload);
-                    if (debugMode) {
-                        log.info(
-                                String.format("brokers' load stats:%s, after offload{max:%.2f, min:%.2f, offload:%.2f}",
-                                        stats, maxLoad, minLoad, adjustedOffload));
-                    }
-                } else {
-                    numOfBrokersWithFewBundles++;
-                    log.warn(String.format(CANNOT_UNLOAD_BROKER_MSG
-                            + " There is no bundle that can be unloaded in top bundles load data. "
-                            + "Consider splitting bundles owned by the broker "
-                            + "to make each bundle serve less traffic "
-                            + "or increasing loadBalancerMaxNumberOfBundlesInBundleLoadReport"
-                            + " to report more bundles in the top bundles load data.", maxBroker));
-                }
-
-            } // while end
-
-            if (debugMode) {
-                log.info("decisionCache:{}", decisionCache);
-            }
-
-            if (decisionCache.isEmpty()) {
-                UnloadDecision.Reason reason;
-                if (numOfBrokersWithEmptyLoadData > 0) {
-                    reason = NoLoadData;
-                } else if (numOfBrokersWithFewBundles > 0) {
-                    reason = NoBundles;
-                } else {
-                    reason = HitCount;
-                }
-                counter.update(Skip, reason);
-            } else {
-                unloadConditionHitCount = 0;
-            }
-
-        } catch (Throwable e) {
-            log.error("Failed to process unloading. ", e);
-            this.counter.update(Failure, Unknown);
-        }
-        return decisionCache;
+    public Set<UnloadDecision> findBundlesForUnloading(LoadManagerContext context, Map<String, Long> recentlyUnloadedBundles, Map<String, Long> recentlyUnloadedBrokers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     private boolean isUnderLoaded(LoadManagerContext context, String broker, LoadStats stats) {
         var brokerLoadDataOptional = context.brokerLoadDataStore().get(broker);
@@ -696,21 +236,15 @@ public class TransferShedder implements NamespaceUnloadStrategy {
             return false;
         }
         var brokerLoadData = brokerLoadDataOptional.get();
-
-        var underLoadedMultiplier =
-                Math.min(0.5, Math.max(0.0, context.brokerConfiguration().getLoadBalancerBrokerLoadTargetStd() / 2.0));
-
+        var underLoadedMultiplier = Math.min(0.5, Math.max(0.0, context.brokerConfiguration().getLoadBalancerBrokerLoadTargetStd() / 2.0));
         if (brokerLoadData.getWeightedMaxEMA() < stats.avg * underLoadedMultiplier) {
             return true;
         }
-
         var maxBrokerLoadDataOptional = context.brokerLoadDataStore().get(stats.peekMaxBroker());
         if (maxBrokerLoadDataOptional.isEmpty()) {
             return false;
         }
-
-        return brokerLoadData.getMsgThroughputEMA()
-                < maxBrokerLoadDataOptional.get().getMsgThroughputEMA() * underLoadedMultiplier;
+        return brokerLoadData.getMsgThroughputEMA() < maxBrokerLoadDataOptional.get().getMsgThroughputEMA() * underLoadedMultiplier;
     }
 
     private boolean isOverLoaded(LoadManagerContext context, String broker, double avgLoad) {
@@ -726,47 +260,33 @@ public class TransferShedder implements NamespaceUnloadStrategy {
         return load > overloadThreshold && load > avgLoad + targetStd;
     }
 
-
-    private boolean isTransferable(LoadManagerContext context,
-                                   Map<String, BrokerLookupData> availableBrokers,
-                                   String bundle,
-                                   String srcBroker,
-                                   Optional<String> dstBroker) {
+    private boolean isTransferable(LoadManagerContext context, Map<String, BrokerLookupData> availableBrokers, String bundle, String srcBroker, Optional<String> dstBroker) {
         if (pulsar == null) {
             return true;
         }
-
         String namespace = LoadManagerShared.getNamespaceNameFromBundleName(bundle);
         final String bundleRange = LoadManagerShared.getBundleRangeFromBundleName(bundle);
-        NamespaceBundle namespaceBundle =
-                pulsar.getNamespaceService().getNamespaceBundleFactory().getBundle(namespace, bundleRange);
-
+        NamespaceBundle namespaceBundle = pulsar.getNamespaceService().getNamespaceBundleFactory().getBundle(namespace, bundleRange);
         if (!isLoadBalancerSheddingBundlesWithPoliciesEnabled(context, namespaceBundle)) {
             return false;
         }
-
         Map<String, BrokerLookupData> candidates = new HashMap<>(availableBrokers);
         for (var filter : brokerFilterPipeline) {
             try {
-                filter.filterAsync(candidates, namespaceBundle, context)
-                        .get(context.brokerConfiguration().getMetadataStoreOperationTimeoutSeconds(),
-                                TimeUnit.SECONDS);
+                filter.filterAsync(candidates, namespaceBundle, context).get(context.brokerConfiguration().getMetadataStoreOperationTimeoutSeconds(), TimeUnit.SECONDS);
             } catch (InterruptedException | ExecutionException | TimeoutException e) {
                 log.error("Failed to filter brokers with filter: {}", filter.getClass().getName(), e);
                 return false;
             }
         }
-
         if (dstBroker.isPresent()) {
             if (!candidates.containsKey(dstBroker.get())) {
                 return false;
             }
         }
-
         // Remove the current bundle owner broker.
         candidates.remove(srcBroker);
         boolean transfer = context.brokerConfiguration().isLoadBalancerTransferEnabled();
-
         // Unload: Check if there are any more candidates available for selection.
         if (dstBroker.isEmpty() || !transfer) {
             return !candidates.isEmpty();
@@ -775,18 +295,7 @@ public class TransferShedder implements NamespaceUnloadStrategy {
         return candidates.containsKey(dstBroker.get());
     }
 
-    protected boolean isLoadBalancerSheddingBundlesWithPoliciesEnabled(LoadManagerContext context,
-                                                                       NamespaceBundle namespaceBundle) {
-        if (isolationPoliciesHelper != null
-                && isolationPoliciesHelper.hasIsolationPolicy(namespaceBundle.getNamespaceObject())) {
-            return context.brokerConfiguration().isLoadBalancerSheddingBundlesWithPoliciesEnabled();
-        }
-
-        if (antiAffinityGroupPolicyHelper != null
-                && antiAffinityGroupPolicyHelper.hasAntiAffinityGroupPolicy(namespaceBundle.toString())) {
-            return context.brokerConfiguration().isLoadBalancerSheddingBundlesWithPoliciesEnabled();
-        }
-
-        return true;
+    protected boolean isLoadBalancerSheddingBundlesWithPoliciesEnabled(LoadManagerContext context, NamespaceBundle namespaceBundle) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

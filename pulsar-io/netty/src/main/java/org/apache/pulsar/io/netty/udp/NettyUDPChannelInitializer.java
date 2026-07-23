@@ -35,7 +35,6 @@ public class NettyUDPChannelInitializer extends ChannelInitializer<Channel> {
 
     @Override
     protected void initChannel(Channel channel) throws Exception {
-        channel.pipeline().addLast(this.handler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

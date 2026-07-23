@@ -59,16 +59,13 @@ public class CmdRead extends AbstractCmdConsume {
     @Parameters(description = "TopicName", arity = "1")
     private String topic;
 
-    @Option(names = { "-m", "--start-message-id" },
-            description = "Initial reader position, it can be 'latest', 'earliest' or '<ledgerId>:<entryId>'")
+    @Option(names = { "-m", "--start-message-id" }, description = "Initial reader position, it can be 'latest', 'earliest' or '<ledgerId>:<entryId>'")
     private String startMessageId = "latest";
 
-    @Option(names = { "-i", "--start-message-id-inclusive" },
-            description = "Whether to include the position specified by -m option.")
+    @Option(names = { "-i", "--start-message-id-inclusive" }, description = "Whether to include the position specified by -m option.")
     private boolean startMessageIdInclusive = false;
 
-    @Option(names = { "-n",
-            "--num-messages" }, description = "Number of messages to read, 0 means to read forever.")
+    @Option(names = { "-n", "--num-messages" }, description = "Number of messages to read, 0 means to read forever.")
     private int numMessagesToRead = 1;
 
     @Option(names = { "--hex" }, description = "Display binary messages in hex.")
@@ -77,8 +74,7 @@ public class CmdRead extends AbstractCmdConsume {
     @Option(names = { "--hide-content" }, description = "Do not write the message to console.")
     private boolean hideContent = false;
 
-    @Option(names = { "-r", "--rate" }, description = "Rate (in msg/sec) at which to read, "
-            + "value 0 means to read messages as fast as possible.")
+    @Option(names = { "-r", "--rate" }, description = "Rate (in msg/sec) at which to read, " + "value 0 means to read messages as fast as possible.")
     private double readRate = 0;
 
     @Option(names = { "-q", "--queue-size" }, description = "Reader receiver queue size.")
@@ -87,17 +83,13 @@ public class CmdRead extends AbstractCmdConsume {
     @Option(names = { "-mc", "--max_chunked_msg" }, description = "Max pending chunk messages")
     private int maxPendingChunkedMessage = 0;
 
-    @Option(names = { "-ac",
-            "--auto_ack_chunk_q_full" }, description = "Auto ack for oldest message on queue is full")
+    @Option(names = { "-ac", "--auto_ack_chunk_q_full" }, description = "Auto ack for oldest message on queue is full")
     private boolean autoAckOldestChunkedMessageOnQueueFull = false;
 
-    @Option(names = { "-ekv",
-            "--encryption-key-value" }, description = "The URI of private key to decrypt payload, for example "
-            + "file:///path/to/private.key or data:application/x-pem-file;base64,*****")
+    @Option(names = { "-ekv", "--encryption-key-value" }, description = "The URI of private key to decrypt payload, for example " + "file:///path/to/private.key or data:application/x-pem-file;base64,*****")
     private String encKeyValue;
 
-    @Option(names = { "-st", "--schema-type" },
-            description = "Set a schema type on the reader, it can be 'bytes' or 'auto_consume'")
+    @Option(names = { "-st", "--schema-type" }, description = "Set a schema type on the reader, it can be 'bytes' or 'auto_consume'")
     private String schemaType = "bytes";
 
     @Option(names = { "-pm", "--pool-messages" }, description = "Use the pooled message", arity = "1")
@@ -114,42 +106,22 @@ public class CmdRead extends AbstractCmdConsume {
         super();
     }
 
-    /**
-     * Run the read command.
-     *
-     * @return 0 for success, < 0 otherwise
-     */
     public int run() throws PulsarClientException, IOException {
-        if (this.numMessagesToRead < 0) {
-            throw (new IllegalArgumentException("Number of messages should be zero or positive."));
-        }
-
-
-        if (this.serviceURL.startsWith("ws")) {
-            return readFromWebSocket(topic);
-        } else {
-            return read(topic);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int read(String topic) {
         int numMessagesRead = 0;
         int returnCode = 0;
-
-        try (PulsarClient client = clientBuilder.build()){
+        try (PulsarClient client = clientBuilder.build()) {
             ReaderBuilder<?> builder;
-
             Schema<?> schema = poolMessages ? Schema.BYTEBUFFER : Schema.BYTES;
             if ("auto_consume".equals(schemaType)) {
                 schema = Schema.AUTO_CONSUME();
             } else if (!"bytes".equals(schemaType)) {
                 throw new IllegalArgumentException("schema type must be 'bytes' or 'auto_consume'");
             }
-            builder = client.newReader(schema)
-                    .topic(topic)
-                    .startMessageId(parseMessageId(startMessageId))
-                    .poolMessages(poolMessages);
-
+            builder = client.newReader(schema).topic(topic).startMessageId(parseMessageId(startMessageId)).poolMessages(poolMessages);
             if (this.startMessageIdInclusive) {
                 builder.startMessageIdInclusive();
             }
@@ -159,21 +131,17 @@ public class CmdRead extends AbstractCmdConsume {
             if (this.receiverQueueSize > 0) {
                 builder.receiverQueueSize(this.receiverQueueSize);
             }
-
             builder.autoAckOldestChunkedMessageOnQueueFull(this.autoAckOldestChunkedMessageOnQueueFull);
             builder.cryptoFailureAction(cryptoFailureAction);
-
             if (isNotBlank(this.encKeyValue)) {
                 builder.defaultCryptoKeyReader(this.encKeyValue);
             }
-
             try (Reader<?> reader = builder.create()) {
                 RateLimiter limiter = (this.readRate > 0) ? RateLimiter.create(this.readRate) : null;
                 while (this.numMessagesToRead == 0 || numMessagesRead < this.numMessagesToRead) {
                     if (limiter != null) {
                         limiter.acquire();
                     }
-
                     Message<?> msg = reader.readNext(5, TimeUnit.SECONDS);
                     if (msg == null) {
                         LOG.debug("No message to read after waiting for 5 seconds.");
@@ -200,39 +168,19 @@ public class CmdRead extends AbstractCmdConsume {
         } finally {
             LOG.info("{} messages successfully read", numMessagesRead);
         }
-
         return returnCode;
-
     }
 
     @VisibleForTesting
     public String getWebSocketReadUri(String topic) {
-        String serviceURLWithoutTrailingSlash = serviceURL.substring(0,
-                serviceURL.endsWith("/") ? serviceURL.length() - 1 : serviceURL.length());
-
-        TopicName topicName = TopicName.get(topic);
-        String wsTopic = String.format("%s/%s/%s/%s", topicName.getDomain(), topicName.getTenant(),
-                topicName.getNamespacePortion(), topicName.getLocalName());
-
-        String msgIdQueryParam;
-        if ("latest".equals(startMessageId) || "earliest".equals(startMessageId)) {
-            msgIdQueryParam = startMessageId;
-        } else {
-            MessageId msgId = parseMessageId(startMessageId);
-            msgIdQueryParam = Base64.getEncoder().encodeToString(msgId.toByteArray());
-        }
-
-        return String.format("%s/ws/v2/reader/%s?messageId=%s", serviceURLWithoutTrailingSlash, wsTopic,
-                msgIdQueryParam);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("deprecation")
     private int readFromWebSocket(String topic) {
         int numMessagesRead = 0;
         int returnCode = 0;
-
         URI readerUri = URI.create(getWebSocketReadUri(topic));
-
         HttpClient httpClient = new HttpClient();
         httpClient.setSslContextFactory(new SslContextFactory.Client(true));
         WebSocketClient readClient = new WebSocketClient(httpClient);
@@ -259,7 +207,6 @@ public class CmdRead extends AbstractCmdConsume {
             LOG.error("Failed to start websocket-client", e);
             return -1;
         }
-
         try {
             LOG.info("Trying to create websocket session..{}", readerUri);
             readClient.connect(readerSocket, readRequest);
@@ -268,7 +215,6 @@ public class CmdRead extends AbstractCmdConsume {
             LOG.error("Failed to create web-socket session", e);
             return -1;
         }
-
         try {
             RateLimiter limiter = (this.readRate > 0) ? RateLimiter.create(this.readRate) : null;
             while (this.numMessagesToRead == 0 || numMessagesRead < this.numMessagesToRead) {
@@ -281,7 +227,8 @@ public class CmdRead extends AbstractCmdConsume {
                 } else {
                     try {
                         String output = interpretByteArray(displayHex, Base64.getDecoder().decode(msg));
-                        System.out.println(output); // print decode
+                        // print decode
+                        System.out.println(output);
                     } catch (Exception e) {
                         System.out.println(msg);
                     }
@@ -296,7 +243,6 @@ public class CmdRead extends AbstractCmdConsume {
         } finally {
             LOG.info("{} messages successfully read", numMessagesRead);
         }
-
         try {
             readClient.stop();
         } catch (Exception e) {
@@ -307,26 +253,11 @@ public class CmdRead extends AbstractCmdConsume {
         } catch (Exception e) {
             LOG.error("Failed to stop http-client", e);
         }
-
         return returnCode;
     }
 
     @VisibleForTesting
     static MessageId parseMessageId(String msgIdStr) {
-        MessageId msgId;
-        if ("latest".equals(msgIdStr)) {
-            msgId = MessageId.latest;
-        } else if ("earliest".equals(msgIdStr)) {
-            msgId = MessageId.earliest;
-        } else {
-            Matcher matcher = MSG_ID_PATTERN.matcher(msgIdStr);
-            if (matcher.find()) {
-                msgId = new MessageIdImpl(Long.parseLong(matcher.group(1)), Long.parseLong(matcher.group(2)), -1);
-            } else {
-                throw new IllegalArgumentException("Message ID must be 'latest', 'earliest' or '<ledgerId>:<entryId>'");
-            }
-        }
-        return msgId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

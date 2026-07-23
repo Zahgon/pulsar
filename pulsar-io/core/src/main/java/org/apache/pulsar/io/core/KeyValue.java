@@ -27,7 +27,9 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceAudience.Public
 @InterfaceStability.Stable
 public class KeyValue<K, V> {
+
     private K key;
+
     private V value;
 
     public KeyValue(K key, V value) {
@@ -36,18 +38,18 @@ public class KeyValue<K, V> {
     }
 
     public K getKey() {
-        return key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public V getValue() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setKey(K key) {
-        this.key = key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setValue(V value) {
-        this.value = value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -29,11 +29,13 @@ public interface BookiesClusterInfo {
     List<RawBookieInfo> getBookies();
 
     interface Builder {
+
         Builder bookies(List<RawBookieInfo> bookies);
+
         BookiesClusterInfo build();
     }
 
     static Builder builder() {
-        return BookiesClusterInfoImpl.builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

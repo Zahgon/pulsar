@@ -44,87 +44,72 @@ public class NonPersistentTopicsImpl extends BaseResource implements NonPersiste
 
     @Override
     public void createPartitionedTopic(String topic, int numPartitions) throws PulsarAdminException {
-        sync(() -> createPartitionedTopicAsync(topic, numPartitions));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> createPartitionedTopicAsync(String topic, int numPartitions) {
-        checkArgument(numPartitions > 0, "Number of partitions should be more than 0");
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "partitions");
-        return asyncPutRequest(path, Entity.entity(numPartitions, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PartitionedTopicMetadata getPartitionedTopicMetadata(String topic) throws PulsarAdminException {
-        return sync(() -> getPartitionedTopicMetadataAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PartitionedTopicMetadata> getPartitionedTopicMetadataAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "partitions");
-        return asyncGetRequest(path, new FutureCallback<PartitionedTopicMetadata>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public NonPersistentTopicStats getStats(String topic) throws PulsarAdminException {
-        return sync(() -> getStatsAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<NonPersistentTopicStats> getStatsAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "stats");
-        return asyncGetRequest(path, new FutureCallback<NonPersistentTopicStats>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PersistentTopicInternalStats getInternalStats(String topic) throws PulsarAdminException {
-        return sync(() -> getInternalStatsAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PersistentTopicInternalStats> getInternalStatsAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "internalStats");
-        return asyncGetRequest(path, new FutureCallback<PersistentTopicInternalStats>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void unload(String topic) throws PulsarAdminException {
-        sync(() -> unloadAsync(topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> unloadAsync(String topic) {
-        TopicName topicName = validateTopic(topic);
-        WebTarget path = topicPath(topicName, "unload");
-        return asyncPutRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getListInBundle(String namespace, String bundleRange) throws PulsarAdminException {
-        return sync(() ->  getListInBundleAsync(namespace, bundleRange));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getListInBundleAsync(String namespace, String bundleRange) {
-        NamespaceName ns = NamespaceName.get(namespace);
-        WebTarget path = namespacePath("non-persistent", ns, bundleRange);
-        return asyncGetRequest(path, new FutureCallback<List<String>>() {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getList(String namespace) throws PulsarAdminException {
-        return sync(() -> getListAsync(namespace));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<String>> getListAsync(String namespace) {
-        NamespaceName ns = NamespaceName.get(namespace);
-        WebTarget path = namespacePath("non-persistent", ns);
-        return asyncGetRequest(path, new FutureCallback<List<String>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*

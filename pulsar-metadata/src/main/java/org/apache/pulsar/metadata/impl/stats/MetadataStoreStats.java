@@ -27,50 +27,59 @@ import io.prometheus.client.Histogram;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class MetadataStoreStats implements AutoCloseable {
-    private static final double[] BUCKETS = new double[]{1, 3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000};
+
+    private static final double[] BUCKETS = new double[] { 1, 3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000 };
+
     private static final String OPS_TYPE_LABEL_NAME = "type";
+
     private static final String METADATA_STORE_LABEL_NAME = "name";
+
     private static final String STATUS = "status";
 
     private static final String OPS_TYPE_GET = "get";
+
     private static final String OPS_TYPE_DEL = "del";
+
     private static final String OPS_TYPE_PUT = "put";
+
     private static final String STATUS_SUCCESS = "success";
+
     private static final String STATUS_FAIL = "fail";
 
     protected static final String PREFIX = "pulsar_metadata_store_";
 
-    private static final Histogram OPS_LATENCY = Histogram
-            .build(PREFIX + "ops_latency", "-")
-            .unit("ms")
-            .buckets(BUCKETS)
-            .labelNames(METADATA_STORE_LABEL_NAME, OPS_TYPE_LABEL_NAME, STATUS)
-            .register();
-    private static final Counter PUT_BYTES = Counter
-            .build(PREFIX + "put", "-")
-            .unit("bytes")
-            .labelNames(METADATA_STORE_LABEL_NAME)
-            .register();
+    private static final Histogram OPS_LATENCY = Histogram.build(PREFIX + "ops_latency", "-").unit("ms").buckets(BUCKETS).labelNames(METADATA_STORE_LABEL_NAME, OPS_TYPE_LABEL_NAME, STATUS).register();
+
+    private static final Counter PUT_BYTES = Counter.build(PREFIX + "put", "-").unit("bytes").labelNames(METADATA_STORE_LABEL_NAME).register();
 
     public static final AttributeKey<String> METADATA_STORE_NAME = AttributeKey.stringKey("pulsar.metadata.store.name");
-    public static final String METADATA_STORE_PUT_BYTES_COUNTER_METRIC_NAME =
-            "pulsar.broker.metadata.store.outgoing.size";
+
+    public static final String METADATA_STORE_PUT_BYTES_COUNTER_METRIC_NAME = "pulsar.broker.metadata.store.outgoing.size";
+
     private final Attributes attributes;
+
     private final LongCounter putBytesCounter;
 
     private final Histogram.Child getOpsSucceedChild;
+
     private final Histogram.Child delOpsSucceedChild;
+
     private final Histogram.Child putOpsSucceedChild;
+
     private final Histogram.Child getOpsFailedChild;
+
     private final Histogram.Child delOpsFailedChild;
+
     private final Histogram.Child putOpsFailedChild;
+
     private final Counter.Child putBytesChild;
+
     private final String metadataStoreName;
+
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
     public MetadataStoreStats(String metadataStoreName, OpenTelemetry openTelemetry) {
         this.metadataStoreName = metadataStoreName;
-
         this.getOpsSucceedChild = OPS_LATENCY.labels(metadataStoreName, OPS_TYPE_GET, STATUS_SUCCESS);
         this.delOpsSucceedChild = OPS_LATENCY.labels(metadataStoreName, OPS_TYPE_DEL, STATUS_SUCCESS);
         this.putOpsSucceedChild = OPS_LATENCY.labels(metadataStoreName, OPS_TYPE_PUT, STATUS_SUCCESS);
@@ -78,51 +87,36 @@ public final class MetadataStoreStats implements AutoCloseable {
         this.delOpsFailedChild = OPS_LATENCY.labels(metadataStoreName, OPS_TYPE_DEL, STATUS_FAIL);
         this.putOpsFailedChild = OPS_LATENCY.labels(metadataStoreName, OPS_TYPE_PUT, STATUS_FAIL);
         this.putBytesChild = PUT_BYTES.labels(metadataStoreName);
-
         attributes = Attributes.of(METADATA_STORE_NAME, metadataStoreName);
-        putBytesCounter = openTelemetry.getMeter("org.apache.pulsar")
-                .counterBuilder(METADATA_STORE_PUT_BYTES_COUNTER_METRIC_NAME)
-                .setDescription("The total amount of data written to the metadata store")
-                .setUnit("{By}")
-                .build();
+        putBytesCounter = openTelemetry.getMeter("org.apache.pulsar").counterBuilder(METADATA_STORE_PUT_BYTES_COUNTER_METRIC_NAME).setDescription("The total amount of data written to the metadata store").setUnit("{By}").build();
     }
 
     public void recordGetOpsSucceeded(long millis) {
-        this.getOpsSucceedChild.observe(millis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordDelOpsSucceeded(long millis) {
-        this.delOpsSucceedChild.observe(millis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordPutOpsSucceeded(long millis, int bytes) {
-        this.putOpsSucceedChild.observe(millis);
-        this.putBytesChild.inc(bytes);
-        this.putBytesCounter.add(bytes, attributes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordGetOpsFailed(long millis) {
-        this.getOpsFailedChild.observe(millis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordDelOpsFailed(long millis) {
-        this.delOpsFailedChild.observe(millis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recordPutOpsFailed(long millis) {
-        this.putOpsFailedChild.observe(millis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws Exception {
-        if (this.closed.compareAndSet(false, true)) {
-            OPS_LATENCY.remove(this.metadataStoreName, OPS_TYPE_GET, STATUS_SUCCESS);
-            OPS_LATENCY.remove(this.metadataStoreName, OPS_TYPE_DEL, STATUS_SUCCESS);
-            OPS_LATENCY.remove(this.metadataStoreName, OPS_TYPE_PUT, STATUS_SUCCESS);
-            OPS_LATENCY.remove(this.metadataStoreName, OPS_TYPE_GET, STATUS_FAIL);
-            OPS_LATENCY.remove(this.metadataStoreName, OPS_TYPE_DEL, STATUS_FAIL);
-            OPS_LATENCY.remove(this.metadataStoreName, OPS_TYPE_PUT, STATUS_FAIL);
-            PUT_BYTES.remove(this.metadataStoreName);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

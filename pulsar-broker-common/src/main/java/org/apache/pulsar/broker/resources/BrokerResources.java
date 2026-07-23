@@ -31,6 +31,6 @@ public class BrokerResources extends BaseResources<ClusterData> {
     }
 
     public Set<String> listActiveBrokers() throws MetadataStoreException {
-        return new HashSet<>(super.getChildren(BASE_CLUSTERS_PATH));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

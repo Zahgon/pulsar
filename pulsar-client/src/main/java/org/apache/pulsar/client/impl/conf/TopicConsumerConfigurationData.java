@@ -30,55 +30,58 @@ import lombok.RequiredArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TopicConsumerConfigurationData implements Serializable {
+
     private static final long serialVersionUID = 1L;
 
     private TopicNameMatcher topicNameMatcher;
+
     private int priorityLevel;
 
     public static TopicConsumerConfigurationData ofTopicsPattern(@NonNull Pattern topicsPattern, int priorityLevel) {
-        return of(new TopicNameMatcher.TopicsPattern(topicsPattern), priorityLevel);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static TopicConsumerConfigurationData ofTopicsPattern(@NonNull Pattern topicsPattern,
-                                                                 ConsumerConfigurationData<?> conf) {
-        return ofTopicsPattern(topicsPattern, conf.getPriorityLevel());
+    public static TopicConsumerConfigurationData ofTopicsPattern(@NonNull Pattern topicsPattern, ConsumerConfigurationData<?> conf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static TopicConsumerConfigurationData ofTopicName(@NonNull String topicName, int priorityLevel) {
-        return of(new TopicNameMatcher.TopicName(topicName), priorityLevel);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static TopicConsumerConfigurationData ofTopicName(@NonNull String topicName,
-                                                             ConsumerConfigurationData<?> conf) {
-        return ofTopicName(topicName, conf.getPriorityLevel());
+    public static TopicConsumerConfigurationData ofTopicName(@NonNull String topicName, ConsumerConfigurationData<?> conf) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static TopicConsumerConfigurationData of(@NonNull TopicNameMatcher topicNameMatcher, int priorityLevel) {
-        return new TopicConsumerConfigurationData(topicNameMatcher, priorityLevel);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public interface TopicNameMatcher extends Serializable {
+
         boolean matches(String topicName);
 
         @RequiredArgsConstructor
         class TopicsPattern implements TopicNameMatcher {
+
             @NonNull
             private final Pattern topicsPattern;
 
             @Override
             public boolean matches(String topicName) {
-                return topicsPattern.matcher(topicName).matches();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         @RequiredArgsConstructor
         class TopicName implements TopicNameMatcher {
+
             @NonNull
             private final String topicName;
 
             @Override
             public boolean matches(String topicName) {
-                return this.topicName.equals(topicName);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

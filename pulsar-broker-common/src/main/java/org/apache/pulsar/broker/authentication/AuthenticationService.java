@@ -42,11 +42,13 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Authentication service.
- *
  */
 public class AuthenticationService implements Closeable {
+
     private static final Logger LOG = LoggerFactory.getLogger(AuthenticationService.class);
+
     private final String anonymousUserRole;
+
     private final boolean strictAuthMethod;
 
     private final Map<String, AuthenticationProvider> providers = new LinkedHashMap<>();
@@ -55,8 +57,7 @@ public class AuthenticationService implements Closeable {
         this(conf, OpenTelemetry.noop());
     }
 
-    public AuthenticationService(ServiceConfiguration conf, OpenTelemetry openTelemetry)
-            throws PulsarServerException {
+    public AuthenticationService(ServiceConfiguration conf, OpenTelemetry openTelemetry) throws PulsarServerException {
         anonymousUserRole = conf.getAnonymousUserRole();
         strictAuthMethod = conf.isStrictAuthMethod();
         if (conf.isAuthenticationEnabled()) {
@@ -66,9 +67,7 @@ public class AuthenticationService implements Closeable {
                     if (className.isEmpty()) {
                         continue;
                     }
-                    AuthenticationProvider provider = (AuthenticationProvider) Class.forName(className)
-                            .getDeclaredConstructor().newInstance();
-
+                    AuthenticationProvider provider = (AuthenticationProvider) Class.forName(className).getDeclaredConstructor().newInstance();
                     List<AuthenticationProvider> providerList = providerMap.get(provider.getAuthMethodName());
                     if (null == providerList) {
                         providerList = new ArrayList<>(1);
@@ -76,11 +75,7 @@ public class AuthenticationService implements Closeable {
                     }
                     providerList.add(provider);
                 }
-
-                var authenticationProviderContext = AuthenticationProvider.Context.builder()
-                        .config(conf)
-                        .openTelemetry(openTelemetry)
-                        .build();
+                var authenticationProviderContext = AuthenticationProvider.Context.builder().config(conf).openTelemetry(openTelemetry).build();
                 for (Map.Entry<String, List<AuthenticationProvider>> entry : providerMap.entrySet()) {
                     AuthenticationProvider provider;
                     if (entry.getValue().size() == 1) {
@@ -90,11 +85,8 @@ public class AuthenticationService implements Closeable {
                     }
                     provider.initialize(authenticationProviderContext);
                     providers.put(provider.getAuthMethodName(), provider);
-                    LOG.info("[{}] has been loaded.",
-                        entry.getValue().stream().map(
-                            p -> p.getClass().getName()).collect(Collectors.joining(",")));
+                    LOG.info("[{}] has been loaded.", entry.getValue().stream().map(p -> p.getClass().getName()).collect(Collectors.joining(",")));
                 }
-
                 if (providers.isEmpty()) {
                     LOG.warn("No authentication providers are loaded.");
                 }
@@ -113,74 +105,21 @@ public class AuthenticationService implements Closeable {
     private AuthenticationProvider getAuthProvider(String authMethodName) throws AuthenticationException {
         AuthenticationProvider providerToUse = providers.get(authMethodName);
         if (providerToUse == null) {
-            throw new AuthenticationException(
-                    String.format("Unsupported authentication method: [%s].", authMethodName));
+            throw new AuthenticationException(String.format("Unsupported authentication method: [%s].", authMethodName));
         }
         return providerToUse;
     }
 
-    public boolean authenticateHttpRequest(HttpServletRequest request, HttpServletResponse response)
-            throws Exception {
-        String authMethodName = getAuthMethodName(request);
-        if (authMethodName == null
-                && SaslConstants.SASL_TYPE_VALUE.equalsIgnoreCase(request.getHeader(SaslConstants.SASL_HEADER_TYPE))) {
-            // This edge case must be handled because the Pulsar SASL implementation does not add the
-            // X-Pulsar-Auth-Method-Name header.
-            authMethodName = SaslConstants.AUTH_METHOD_NAME;
-        }
-        if (authMethodName != null) {
-            AuthenticationProvider providerToUse = getAuthProvider(authMethodName);
-            try {
-                return providerToUse.authenticateHttpRequest(request, response);
-            } catch (Exception e) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Authentication failed for provider " + providerToUse.getAuthMethodName() + " : "
-                            + e.getMessage(), e);
-                }
-                throw e;
-            }
-        } else {
-            if (strictAuthMethod) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("No authentication method provided while one was is required");
-                }
-                throw new AuthenticationException("Authentication method missing");
-            }
-            for (AuthenticationProvider provider : providers.values()) {
-                try {
-                    return provider.authenticateHttpRequest(request, response);
-                } catch (Exception e) {
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("Authentication failed for provider " + provider.getAuthMethodName() + ": "
-                                + e.getMessage(), e);
-                    }
-                    // Ignore the exception because we don't know which authentication method is expected here.
-                }
-            }
-            // No authentication provided
-            if (!providers.isEmpty()) {
-                if (StringUtils.isNotBlank(anonymousUserRole)) {
-                    request.setAttribute(AuthenticatedRoleAttributeName, anonymousUserRole);
-                    request.setAttribute(AuthenticatedDataAttributeName, new AuthenticationDataHttps(request));
-                    return true;
-                }
-                // If at least a provider was configured, then the authentication needs to be provider
-                throw new AuthenticationException("Authentication required");
-            } else {
-                // No authentication required
-                return true;
-            }
-        }
+    public boolean authenticateHttpRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @deprecated use {@link #authenticateHttpRequest(HttpServletRequest, HttpServletResponse)}
      */
     @Deprecated(since = "3.0.0")
-    public String authenticateHttpRequest(HttpServletRequest request, AuthenticationDataSource authData)
-            throws AuthenticationException {
+    public String authenticateHttpRequest(HttpServletRequest request, AuthenticationDataSource authData) throws AuthenticationException {
         String authMethodName = getAuthMethodName(request);
-
         if (authMethodName != null) {
             AuthenticationProvider providerToUse = getAuthProvider(authMethodName);
             try {
@@ -192,8 +131,7 @@ public class AuthenticationService implements Closeable {
                 return providerToUse.authenticateAsync(authData).get();
             } catch (Exception e) {
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Authentication failed for provider " + providerToUse.getAuthMethodName() + " : "
-                            + e.getMessage(), e);
+                    LOG.debug("Authentication failed for provider " + providerToUse.getAuthMethodName() + " : " + e.getMessage(), e);
                 }
             }
         } else {
@@ -203,14 +141,12 @@ public class AuthenticationService implements Closeable {
                     return provider.authenticateAsync(authenticationState.getAuthDataSource()).get();
                 } catch (Exception e) {
                     if (LOG.isDebugEnabled()) {
-                        LOG.debug("Authentication failed for provider " + provider.getAuthMethodName() + ": "
-                                + e.getMessage(), e);
+                        LOG.debug("Authentication failed for provider " + provider.getAuthMethodName() + ": " + e.getMessage(), e);
                     }
                     // Ignore the exception because we don't know which authentication method is expected here.
                 }
             }
         }
-
         // No authentication provided
         if (!providers.isEmpty()) {
             if (StringUtils.isNotBlank(anonymousUserRole)) {
@@ -235,21 +171,16 @@ public class AuthenticationService implements Closeable {
     }
 
     public AuthenticationProvider getAuthenticationProvider(String authMethodName) {
-        return providers.get(authMethodName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // called when authn enabled, but no authentication provided
     public Optional<String> getAnonymousUserRole() {
-        if (StringUtils.isNotBlank(anonymousUserRole)) {
-            return Optional.of(anonymousUserRole);
-        }
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        for (AuthenticationProvider provider : providers.values()) {
-            provider.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

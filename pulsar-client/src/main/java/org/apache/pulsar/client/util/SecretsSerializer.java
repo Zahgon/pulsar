@@ -26,14 +26,7 @@ import java.io.IOException;
 public class SecretsSerializer extends JsonSerializer<Object> {
 
     @Override
-    public void serialize(final Object value,
-                          final JsonGenerator jsonGenerator,
-                          final SerializerProvider serializerProvider) throws IOException {
-        if (value == null) {
-            serializerProvider.defaultSerializeNull(jsonGenerator);
-            return;
-        }
-
-        jsonGenerator.writeObject("*****");
+    public void serialize(final Object value, final JsonGenerator jsonGenerator, final SerializerProvider serializerProvider) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

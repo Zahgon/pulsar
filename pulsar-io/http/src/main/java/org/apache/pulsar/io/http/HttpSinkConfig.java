@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.io.http;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -36,31 +35,25 @@ public class HttpSinkConfig implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @FieldDoc(
-        defaultValue = "http://localhost",
-        help = "The URL of the HTTP server")
+    @FieldDoc(defaultValue = "http://localhost", help = "The URL of the HTTP server")
     private String url = "http://localhost";
 
-    @FieldDoc(
-        defaultValue = "",
-        help = "The list of default headers added to each request")
+    @FieldDoc(defaultValue = "", help = "The list of default headers added to each request")
     private Map<String, String> headers = new HashMap<>();
 
-    @FieldDoc(defaultValue = "POST",
-            help = "The HTTP method to use in the request,support POST/PUT")
+    @FieldDoc(defaultValue = "POST", help = "The HTTP method to use in the request,support POST/PUT")
     private HttpMethod httpMethod = HttpMethod.POST;
 
     public enum HttpMethod {
-        POST,
-        PUT
+
+        POST, PUT
     }
+
     public static HttpSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), HttpSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static HttpSinkConfig load(Map<String, Object> map) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.readValue(mapper.writeValueAsString(map), HttpSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

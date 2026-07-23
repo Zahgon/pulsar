@@ -25,8 +25,9 @@ import org.apache.pulsar.common.classification.InterfaceStability;
 @InterfaceAudience.Public
 @InterfaceStability.Stable
 public class IdentityFunction implements Function<Object, Object> {
+
     @Override
     public Object apply(Object o) {
-        return o;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

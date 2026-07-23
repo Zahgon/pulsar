@@ -44,19 +44,21 @@ import org.slf4j.LoggerFactory;
 
 /**
  */
-public class NonPersistentDispatcherMultipleConsumers extends AbstractDispatcherMultipleConsumers
-        implements NonPersistentDispatcher {
+public class NonPersistentDispatcherMultipleConsumers extends AbstractDispatcherMultipleConsumers implements NonPersistentDispatcher {
 
     private final NonPersistentTopic topic;
+
     protected final Subscription subscription;
 
     private CompletableFuture<Void> closeFuture = null;
+
     @Getter
     protected final String name;
+
     protected final Rate msgDrop;
-    protected static final AtomicIntegerFieldUpdater<NonPersistentDispatcherMultipleConsumers>
-            TOTAL_AVAILABLE_PERMITS_UPDATER = AtomicIntegerFieldUpdater
-            .newUpdater(NonPersistentDispatcherMultipleConsumers.class, "totalAvailablePermits");
+
+    protected static final AtomicIntegerFieldUpdater<NonPersistentDispatcherMultipleConsumers> TOTAL_AVAILABLE_PERMITS_UPDATER = AtomicIntegerFieldUpdater.newUpdater(NonPersistentDispatcherMultipleConsumers.class, "totalAvailablePermits");
+
     @SuppressWarnings("unused")
     private volatile int totalAvailablePermits = 0;
 
@@ -73,168 +75,98 @@ public class NonPersistentDispatcherMultipleConsumers extends AbstractDispatcher
 
     @Override
     public synchronized CompletableFuture<Void> addConsumer(Consumer consumer) {
-        if (IS_CLOSED_UPDATER.get(this) == TRUE) {
-            log.warn("[{}] Dispatcher is already closed. Closing consumer {}", name, consumer);
-            consumer.disconnect();
-            return CompletableFuture.completedFuture(null);
-        }
-
-        if (isConsumersExceededOnSubscription()) {
-            log.warn("[{}] Attempting to add consumer to subscription which reached max consumers limit", name);
-            return FutureUtil.failedFuture(new ConsumerBusyException("Subscription reached max consumers limit"));
-        }
-
-        consumerList.add(consumer);
-        consumerSet.add(consumer);
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected boolean isConsumersExceededOnSubscription() {
-        return isConsumersExceededOnSubscription(topic, consumerList.size());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void removeConsumer(Consumer consumer) throws BrokerServiceException {
-        if (consumerSet.removeAll(consumer) == 1) {
-            consumerList.remove(consumer);
-            log.info("Removed consumer {}", consumer);
-            if (consumerList.isEmpty()) {
-                if (closeFuture != null) {
-                    log.info("[{}] All consumers removed. Subscription is disconnected", name);
-                    closeFuture.complete(null);
-                }
-                TOTAL_AVAILABLE_PERMITS_UPDATER.set(this, 0);
-            } else {
-                TOTAL_AVAILABLE_PERMITS_UPDATER.addAndGet(this, -consumer.getAvailablePermits());
-            }
-        } else {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Trying to remove a non-connected consumer: {}", name, consumer);
-            }
-            TOTAL_AVAILABLE_PERMITS_UPDATER.addAndGet(this, -consumer.getAvailablePermits());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isConsumerConnected() {
-        return !consumerList.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CopyOnWriteArrayList<Consumer> getConsumers() {
-        return consumerList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized boolean canUnsubscribe(Consumer consumer) {
-        return consumerList.size() == 1 && consumerSet.contains(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> close(boolean disconnectConsumers,
-                                         Optional<BrokerLookupData> assignedBrokerLookupData) {
-        IS_CLOSED_UPDATER.set(this, TRUE);
-        getRateLimiter().ifPresent(DispatchRateLimiter::close);
-        return disconnectConsumers
-                ? disconnectAllConsumers(false, assignedBrokerLookupData) : CompletableFuture.completedFuture(null);
+    public CompletableFuture<Void> close(boolean disconnectConsumers, Optional<BrokerLookupData> assignedBrokerLookupData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void consumerFlow(Consumer consumer, int additionalNumberOfMessages) {
-        if (!consumerSet.contains(consumer)) {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Ignoring flow control from disconnected consumer {}", name, consumer);
-            }
-            return;
-        }
-
-        TOTAL_AVAILABLE_PERMITS_UPDATER.addAndGet(this, additionalNumberOfMessages);
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Trigger new read after receiving flow control message", consumer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public synchronized CompletableFuture<Void> disconnectAllConsumers(
-            boolean isResetCursor, Optional<BrokerLookupData> assignedBrokerLookupData) {
-        closeFuture = new CompletableFuture<>();
-        if (consumerList.isEmpty()) {
-            closeFuture.complete(null);
-        } else {
-            consumerList.forEach(consumer -> consumer.disconnect(isResetCursor, assignedBrokerLookupData));
-        }
-        return closeFuture;
+    public synchronized CompletableFuture<Void> disconnectAllConsumers(boolean isResetCursor, Optional<BrokerLookupData> assignedBrokerLookupData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> disconnectActiveConsumers(boolean isResetCursor) {
-        return disconnectAllConsumers(isResetCursor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void resetCloseFuture() {
-        closeFuture = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        resetCloseFuture();
-        IS_CLOSED_UPDATER.set(this, FALSE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SubType getType() {
-        return SubType.Shared;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RedeliveryTracker getRedeliveryTracker() {
-        return redeliveryTracker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void sendMessages(List<Entry> entries) {
-        Consumer consumer = TOTAL_AVAILABLE_PERMITS_UPDATER.get(this) > 0 ? getNextConsumer() : null;
-        if (consumer != null) {
-            SendMessageInfo sendMessageInfo = SendMessageInfo.getThreadLocal();
-            EntryBatchSizes batchSizes = EntryBatchSizes.get(entries.size());
-            filterEntriesForConsumer(entries, batchSizes, sendMessageInfo, null, null, false, consumer);
-            consumer.sendMessages(entries, batchSizes, null, sendMessageInfo.getTotalMessages(),
-                    sendMessageInfo.getTotalBytes(), sendMessageInfo.getTotalChunkedMessages(), getRedeliveryTracker());
-
-            TOTAL_AVAILABLE_PERMITS_UPDATER.addAndGet(this, -sendMessageInfo.getTotalMessages());
-        } else {
-            entries.forEach(entry -> {
-                int totalMsgs = getNumberOfMessagesInBatch(entry);
-                if (totalMsgs > 0) {
-                    msgDrop.recordEvent(totalMsgs);
-                }
-                entry.release();
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasPermits() {
-        return TOTAL_AVAILABLE_PERMITS_UPDATER.get(this) > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Rate getMessageDropRate() {
-        return msgDrop;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isConsumerAvailable(Consumer consumer) {
-        return consumer != null && consumer.getAvailablePermits() > 0 && consumer.isWritable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reScheduleRead() {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(NonPersistentDispatcherMultipleConsumers.class);
-
 }

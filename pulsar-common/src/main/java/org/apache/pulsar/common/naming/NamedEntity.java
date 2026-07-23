@@ -33,13 +33,10 @@ public class NamedEntity {
     public static final Pattern NAMED_ENTITY_PATTERN = Pattern.compile("^[-=:.\\w]*$");
 
     public static void checkName(String name) throws IllegalArgumentException {
-        if (!isAllowed(name)) {
-            throw new IllegalArgumentException("Invalid named entity: " + name);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isAllowed(String name) {
-        Matcher m = NAMED_ENTITY_PATTERN.matcher(name);
-        return m.matches();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

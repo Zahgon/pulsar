@@ -22,7 +22,9 @@ import lombok.Getter;
 
 @Getter
 public class ValidateResult {
+
     private final boolean success;
+
     private final String errorInfo;
 
     private ValidateResult(boolean success, String errorInfo) {
@@ -31,10 +33,10 @@ public class ValidateResult {
     }
 
     public static ValidateResult fail(String errorInfo) {
-        return new ValidateResult(false, errorInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ValidateResult success() {
-        return new ValidateResult(true, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

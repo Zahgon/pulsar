@@ -26,7 +26,6 @@ import org.apache.pulsar.broker.loadbalance.extensions.data.BrokerLookupData;
 import org.apache.pulsar.broker.loadbalance.extensions.policies.IsolationPoliciesHelper;
 import org.apache.pulsar.common.naming.ServiceUnitId;
 
-
 @Slf4j
 public class BrokerIsolationPoliciesFilter implements BrokerFilter {
 
@@ -40,17 +39,11 @@ public class BrokerIsolationPoliciesFilter implements BrokerFilter {
 
     @Override
     public String name() {
-        return FILTER_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Map<String, BrokerLookupData>> filterAsync(Map<String, BrokerLookupData> availableBrokers,
-                                                                        ServiceUnitId serviceUnit,
-                                                                        LoadManagerContext context) {
-        return isolationPoliciesHelper.applyIsolationPoliciesAsync(availableBrokers, serviceUnit)
-                .thenApply(brokerCandidateCache -> {
-                    availableBrokers.keySet().retainAll(brokerCandidateCache);
-                    return availableBrokers;
-                });
+    public CompletableFuture<Map<String, BrokerLookupData>> filterAsync(Map<String, BrokerLookupData> availableBrokers, ServiceUnitId serviceUnit, LoadManagerContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -28,8 +28,11 @@ import org.apache.pulsar.common.nar.NarClassLoader;
 @Slf4j
 @ToString
 public class EntryFilterWithClassLoader implements EntryFilter {
+
     private final EntryFilter entryFilter;
+
     private final NarClassLoader classLoader;
+
     private final boolean classLoaderOwned;
 
     public EntryFilterWithClassLoader(EntryFilter entryFilter, NarClassLoader classLoader, boolean classLoaderOwned) {
@@ -40,36 +43,16 @@ public class EntryFilterWithClassLoader implements EntryFilter {
 
     @Override
     public FilterResult filterEntry(Entry entry, FilterContext context) {
-        ClassLoader currentClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            return entryFilter.filterEntry(entry, context);
-        } finally {
-            Thread.currentThread().setContextClassLoader(currentClassLoader);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public EntryFilter getEntryFilter() {
-        return entryFilter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        ClassLoader currentClassLoader = Thread.currentThread().getContextClassLoader();
-        try {
-            Thread.currentThread().setContextClassLoader(classLoader);
-            entryFilter.close();
-        } finally {
-            Thread.currentThread().setContextClassLoader(currentClassLoader);
-        }
-        if (classLoaderOwned) {
-            log.info("Closing classloader {} for EntryFilter {}", classLoader, entryFilter.getClass().getName());
-            try {
-                classLoader.close();
-            } catch (IOException e) {
-                log.error("close EntryFilterWithClassLoader failed", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

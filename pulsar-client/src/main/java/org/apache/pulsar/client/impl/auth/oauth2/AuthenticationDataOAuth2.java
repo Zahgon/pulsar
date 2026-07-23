@@ -28,9 +28,11 @@ import org.apache.pulsar.client.api.AuthenticationDataProvider;
  * Provide OAuth 2.0 authentication data.
  */
 class AuthenticationDataOAuth2 implements AuthenticationDataProvider {
+
     public static final String HTTP_HEADER_NAME = "Authorization";
 
     private final String accessToken;
+
     private Map<String, String> headers = new HashMap<>();
 
     public AuthenticationDataOAuth2(String accessToken) {
@@ -42,22 +44,21 @@ class AuthenticationDataOAuth2 implements AuthenticationDataProvider {
 
     @Override
     public boolean hasDataForHttp() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<Map.Entry<String, String>> getHttpHeaders() {
-        return this.headers.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasDataFromCommand() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getCommandData() {
-        return this.accessToken;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -48,7 +48,6 @@ import java.util.List;
  *      3. The user code classloader, a child of the root classloader, that loads all user code dependencies
  *
  * This class should not use any other dependencies!
- *
  */
 public class JavaInstanceMain {
 
@@ -60,8 +59,7 @@ public class JavaInstanceMain {
         // use reflection to find org.apache.logging.log4j.LogManager.shutdown method
         Method shutdownMethod = null;
         try {
-            shutdownMethod = Class.forName("org.apache.logging.log4j.LogManager")
-                    .getMethod("shutdown");
+            shutdownMethod = Class.forName("org.apache.logging.log4j.LogManager").getMethod("shutdown");
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             // ignore
         }
@@ -72,109 +70,19 @@ public class JavaInstanceMain {
     }
 
     public static void main(String[] args) throws Exception {
-
-        // Set root classloader to current classpath
-        ClassLoader root = Thread.currentThread().getContextClassLoader();
-
-        // Get classpath for function instance
-        String functionInstanceClasspath = System.getProperty(FUNCTIONS_INSTANCE_CLASSPATH);
-        if (functionInstanceClasspath == null) {
-            throw new IllegalArgumentException("Property " + FUNCTIONS_INSTANCE_CLASSPATH + " is not set!");
-        }
-
-        List<File> files = new LinkedList<>();
-        for (String entry : functionInstanceClasspath.split(":")) {
-            if (isBlank(entry)) {
-                continue;
-            }
-            // replace any asterisks i.e. wildcards as they don't work with url classloader
-            File f = new File(entry.replace("*", ""));
-            if (f.exists()) {
-                if (f.isDirectory()) {
-                    files.addAll(Arrays.asList(f.listFiles()));
-                } else {
-                    files.add(new File(entry));
-                }
-            } else {
-                System.out.println(
-                        String.format("[WARN] %s on functions instance classpath does not exist", f.getAbsolutePath()));
-            }
-        }
-
-        ClassLoader functionInstanceClsLoader = loadJar(root, files.toArray(new File[files.size()]));
-
-        System.out.println("Using function root classloader: " + root);
-        System.out.println("Using function instance classloader: " + functionInstanceClsLoader);
-        try {
-            // use the function instance classloader to create org.apache.pulsar.functions.runtime.JavaInstanceStarter
-            Object main =
-                    createInstance("org.apache.pulsar.functions.runtime.JavaInstanceStarter",
-                            functionInstanceClsLoader);
-
-            // Invoke start method of JavaInstanceStarter to start the function instance code
-            Method method =
-                    main.getClass().getDeclaredMethod("start", String[].class, ClassLoader.class, ClassLoader.class);
-
-            System.out.println("Starting function instance...");
-            method.invoke(main, args, functionInstanceClsLoader, root);
-        } catch (Throwable e) {
-            try {
-                shutdownLogging();
-            } finally {
-                System.out.println("Failed to start function instance.");
-                e.printStackTrace();
-                Runtime.getRuntime().halt(1);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Object createInstance(String userClassName,
-                                        ClassLoader classLoader) {
-        Class<?> theCls;
-        try {
-            theCls = Class.forName(userClassName, true, classLoader);
-        } catch (ClassNotFoundException | NoClassDefFoundError cnfe) {
-            throw new RuntimeException("Class " + userClassName + " must be in class path", cnfe);
-        }
-        Object result;
-        try {
-            Constructor<?> meth = theCls.getDeclaredConstructor();
-            meth.setAccessible(true);
-
-            result = meth.newInstance();
-        } catch (InstantiationException ie) {
-            throw new RuntimeException("User class must be concrete", ie);
-        } catch (NoSuchMethodException e) {
-            throw new RuntimeException("Class " + userClassName + " doesn't have such method", e);
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException("Class " + userClassName + " must have a no-arg constructor", e);
-        } catch (InvocationTargetException e) {
-            throw new RuntimeException("Class " + userClassName + " constructor throws exception", e);
-        }
-        return result;
+    public static Object createInstance(String userClassName, ClassLoader classLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ClassLoader loadJar(ClassLoader parent, File[] jars) throws MalformedURLException {
-        URL[] urls = new URL[jars.length];
-        for (int i = 0; i < jars.length; i++) {
-            urls[i] = jars[i].toURI().toURL();
-        }
-        return new URLClassLoader(urls, parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean isBlank(String str) {
-        int strLen;
-        if (str != null && (strLen = str.length()) != 0) {
-            for (int i = 0; i < strLen; ++i) {
-                if (!Character.isWhitespace(str.charAt(i))) {
-                    return false;
-                }
-            }
-
-            return true;
-        } else {
-            return true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void shutdownLogging() {

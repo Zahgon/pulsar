@@ -42,25 +42,27 @@ import org.apache.pulsar.proxy.stats.TopicStats;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 public class ParserProxyHandler extends ChannelInboundHandlerAdapter {
-
 
     //inbound
     protected static final String FRONTEND_CONN = "frontendconn";
+
     //outbound
     protected static final String BACKEND_CONN = "backendconn";
 
     private final String connType;
 
     private final int maxMessageSize;
+
     private final ChannelId peerChannelId;
+
     @Getter
     private final Context context;
+
     private final ProxyService service;
 
-
     public static class Context {
+
         /**
          * producerid as key.
          */
@@ -77,8 +79,7 @@ public class ParserProxyHandler extends ChannelInboundHandlerAdapter {
         }
     }
 
-    public ParserProxyHandler(Context context, ProxyService service, String type, int maxMessageSize,
-                              ChannelId peerChannelId) {
+    public ParserProxyHandler(Context context, ProxyService service, String type, int maxMessageSize, ChannelId peerChannelId) {
         this.context = context;
         this.service = service;
         this.connType = type;
@@ -87,29 +88,25 @@ public class ParserProxyHandler extends ChannelInboundHandlerAdapter {
     }
 
     public static Context createContext() {
-        return new Context();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void logging(Channel conn, BaseCommand.Type cmdtype, String info, List<RawMessage> messages) {
-
         if (messages != null) {
             // lag
             StringBuilder infoBuilder = new StringBuilder(info);
             for (RawMessage message : messages) {
-                infoBuilder.append("[").append(System.currentTimeMillis() - message.getPublishTime()).append("] ")
-                        .append(new String(ByteBufUtil.getBytes(message.getData()), StandardCharsets.UTF_8));
+                infoBuilder.append("[").append(System.currentTimeMillis() - message.getPublishTime()).append("] ").append(new String(ByteBufUtil.getBytes(message.getData()), StandardCharsets.UTF_8));
             }
             info = infoBuilder.toString();
         }
         // log conn format is like from source to target
-        switch (this.connType) {
+        switch(this.connType) {
             case ParserProxyHandler.FRONTEND_CONN:
-                log.info(ParserProxyHandler.FRONTEND_CONN + ":{} cmd:{} msg:{}", "[" + conn.remoteAddress()
-                        + conn.localAddress() + "]", cmdtype, info);
+                log.info(ParserProxyHandler.FRONTEND_CONN + ":{} cmd:{} msg:{}", "[" + conn.remoteAddress() + conn.localAddress() + "]", cmdtype, info);
                 break;
             case ParserProxyHandler.BACKEND_CONN:
-                log.info(ParserProxyHandler.BACKEND_CONN + ":{} cmd:{} msg:{}", "[" + conn.localAddress()
-                        + conn.remoteAddress() + "]", cmdtype, info);
+                log.info(ParserProxyHandler.BACKEND_CONN + ":{} cmd:{} msg:{}", "[" + conn.localAddress() + conn.remoteAddress() + "]", cmdtype, info);
                 break;
         }
     }
@@ -117,124 +114,7 @@ public class ParserProxyHandler extends ChannelInboundHandlerAdapter {
     private final BaseCommand cmd = new BaseCommand();
 
     public void channelRead(ChannelHandlerContext ctx, Object msg) {
-        String key;
-        String topicName;
-        List<RawMessage> messages = new ArrayList<>();
-        ByteBuf buffer = (ByteBuf) (msg);
-
-        try {
-            buffer.markReaderIndex();
-            buffer.markWriterIndex();
-
-            int cmdSize = (int) buffer.readUnsignedInt();
-            cmd.parseFrom(buffer,  cmdSize);
-
-            switch (cmd.getType()) {
-                case PRODUCER:
-                    topicName = StringInterner.intern(cmd.getProducer().getTopic());
-                    context.producerIdToTopicName.put(cmd.getProducer().getProducerId(), topicName);
-
-                    String producerName = "";
-                    if (cmd.getProducer().hasProducerName()){
-                        producerName = cmd.getProducer().getProducerName();
-                    }
-                    logging(ctx.channel(), cmd.getType(), "{producer:" + producerName
-                            + ",topic:" + topicName + "}", null);
-                    break;
-                case CLOSE_PRODUCER:
-                    context.producerIdToTopicName.remove(cmd.getCloseProducer().getProducerId());
-                    logging(ctx.channel(), cmd.getType(), "", null);
-                    break;
-                case SEND:
-                    if (service.getProxyLogLevel() != 2) {
-                        logging(ctx.channel(), cmd.getType(), "", null);
-                        break;
-                    }
-                    long producerId = cmd.getSend().getProducerId();
-                    String topicForProducer = context.producerIdToTopicName.get(producerId);
-                    if (topicForProducer != null) {
-                        topicName = TopicName.toFullTopicName(topicForProducer);
-                        MutableLong msgBytes = new MutableLong(0);
-                        MessageParser.parseMessage(topicName, -1L,
-                                -1L, buffer, (message) -> {
-                                    messages.add(message);
-                                    msgBytes.add(message.getData().readableBytes());
-                                }, maxMessageSize);
-                        // update topic stats
-                        TopicStats topicStats = this.service.getTopicStats().computeIfAbsent(topicName,
-                                topic -> new TopicStats());
-                        topicStats.getMsgInRate().recordMultipleEvents(messages.size(), msgBytes.longValue());
-                        logging(ctx.channel(), cmd.getType(), "", messages);
-                    } else {
-                        logging(ctx.channel(), cmd.getType(),
-                                "Cannot find topic name for producerId " + producerId, null);
-                    }
-                    break;
-
-                case SUBSCRIBE:
-                    topicName = StringInterner.intern(cmd.getSubscribe().getTopic());
-                    context.consumerIdToTopicName.put(cmd.getSubscribe().getConsumerId(), topicName);
-
-                    logging(ctx.channel(), cmd.getType(), "{consumer:" + cmd.getSubscribe().getConsumerName()
-                            + ",topic:" + topicName + "}", null);
-                    break;
-                case CLOSE_CONSUMER:
-                    context.consumerIdToTopicName.remove(cmd.getCloseConsumer().getConsumerId());
-                    logging(ctx.channel(), cmd.getType(), "", null);
-                    break;
-                case UNSUBSCRIBE:
-                    context.consumerIdToTopicName.remove(cmd.getUnsubscribe().getConsumerId());
-                    logging(ctx.channel(), cmd.getType(), "", null);
-                    break;
-                case MESSAGE:
-                    if (service.getProxyLogLevel() != 2) {
-                        logging(ctx.channel(), cmd.getType(), "", null);
-                        break;
-                    }
-                    long consumerId = cmd.getMessage().getConsumerId();
-                    String topicForConsumer = context.consumerIdToTopicName.get(consumerId);
-                    if (topicForConsumer != null) {
-                        topicName = TopicName.toFullTopicName(topicForConsumer);
-
-                        MutableLong msgBytes = new MutableLong(0);
-                        MessageParser.parseMessage(topicName, -1L,
-                                -1L, buffer, (message) -> {
-                                    messages.add(message);
-                                    msgBytes.add(message.getData().readableBytes());
-                                }, maxMessageSize);
-                        // update topic stats
-                        TopicStats topicStats = this.service.getTopicStats().computeIfAbsent(topicName.toString(),
-                                topic -> new TopicStats());
-                        topicStats.getMsgOutRate().recordMultipleEvents(messages.size(), msgBytes.longValue());
-                        logging(ctx.channel(), cmd.getType(), "", messages);
-                    } else {
-                        logging(ctx.channel(), cmd.getType(), "Cannot find topic name for consumerId " + consumerId,
-                                null);
-                    }
-                    break;
-
-                 default:
-                    logging(ctx.channel(), cmd.getType(), "", null);
-                    break;
-            }
-        } catch (Exception e){
-            log.error("channelRead error ", e);
-        } finally {
-            buffer.resetReaderIndex();
-            buffer.resetWriterIndex();
-
-            // add totalSize to buffer Head
-            ByteBuf totalSizeBuf = Unpooled.buffer(4);
-            totalSizeBuf.writeInt(buffer.readableBytes());
-            CompositeByteBuf compBuf = Unpooled.compositeBuffer();
-            compBuf.addComponents(totalSizeBuf, buffer);
-            compBuf.writerIndex(totalSizeBuf.capacity() + buffer.capacity());
-
-            // Release mssages
-            messages.forEach(RawMessage::release);
-            //next handler
-            ctx.fireChannelRead(compBuf);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(ParserProxyHandler.class);

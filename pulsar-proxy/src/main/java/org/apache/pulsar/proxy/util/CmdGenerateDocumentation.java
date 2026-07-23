@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.proxy.util;
 
 import lombok.extern.slf4j.Slf4j;
@@ -34,27 +33,10 @@ public class CmdGenerateDocumentation extends BaseGenerateDocumentation {
 
     @Override
     public String generateDocumentByClassName(String className) throws Exception {
-        if (ProxyConfiguration.class.getName().equals(className)) {
-            return generateDocByFieldContext(className, "Pulsar proxy");
-        } else if (ServiceConfiguration.class.getName().equals(className)) {
-            return generateDocByFieldContext(className, "Broker");
-        } else if (ClientConfigurationData.class.getName().equals(className)) {
-            return generateDocByApiModelProperty(className, "Client");
-        } else if (WebSocketProxyConfiguration.class.getName().equals(className)) {
-            return generateDocByFieldContext(className, "WebSocket");
-        } else if (ProducerConfigurationData.class.getName().equals(className)) {
-            return generateDocByApiModelProperty(className, "Producer");
-        } else if (ConsumerConfigurationData.class.getName().equals(className)) {
-            return generateDocByApiModelProperty(className, "Consumer");
-        } else if (ReaderConfigurationData.class.getName().equals(className)) {
-            return generateDocByApiModelProperty(className, "Reader");
-        } else {
-            return "Class [" + className + "] not found";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) throws Exception {
-        CmdGenerateDocumentation generateDocumentation = new CmdGenerateDocumentation();
-        generateDocumentation.run(args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

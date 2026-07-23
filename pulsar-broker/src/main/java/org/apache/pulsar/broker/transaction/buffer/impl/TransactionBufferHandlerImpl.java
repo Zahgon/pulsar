@@ -55,21 +55,26 @@ import org.apache.pulsar.common.util.collections.GrowableArrayBlockingQueue;
 public class TransactionBufferHandlerImpl implements TransactionBufferHandler {
 
     private final ConcurrentSkipListMap<Long, OpRequestSend> outstandingRequests;
+
     private final GrowableArrayBlockingQueue<OpRequestSend> pendingRequests;
+
     private final AtomicLong requestIdGenerator = new AtomicLong();
+
     private final long operationTimeoutInMills;
+
     private final HashedWheelTimer timer;
+
     private final PulsarService pulsarService;
+
     private final PulsarClientImpl pulsarClient;
 
     private final int randomKeyForSelectConnection;
 
-    private static final AtomicIntegerFieldUpdater<TransactionBufferHandlerImpl> REQUEST_CREDITS_UPDATER =
-            AtomicIntegerFieldUpdater.newUpdater(TransactionBufferHandlerImpl.class, "requestCredits");
+    private static final AtomicIntegerFieldUpdater<TransactionBufferHandlerImpl> REQUEST_CREDITS_UPDATER = AtomicIntegerFieldUpdater.newUpdater(TransactionBufferHandlerImpl.class, "requestCredits");
+
     private volatile int requestCredits;
 
-    public TransactionBufferHandlerImpl(PulsarService pulsarService, HashedWheelTimer timer,
-        int maxConcurrentRequests, long operationTimeoutInMills) throws PulsarServerException {
+    public TransactionBufferHandlerImpl(PulsarService pulsarService, HashedWheelTimer timer, int maxConcurrentRequests, long operationTimeoutInMills) throws PulsarServerException {
         this.pulsarService = pulsarService;
         this.pulsarClient = (PulsarClientImpl) pulsarService.getClient();
         this.outstandingRequests = new ConcurrentSkipListMap<>();
@@ -81,41 +86,13 @@ public class TransactionBufferHandlerImpl implements TransactionBufferHandler {
     }
 
     @Override
-    public CompletableFuture<TxnID> endTxnOnTopic(String topic, long txnIdMostBits, long txnIdLeastBits,
-                                                  TxnAction action, long lowWaterMark) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] endTxnOnTopic txnId: [{}], txnAction: [{}]",
-                    topic, new TxnID(txnIdMostBits, txnIdLeastBits), action.getValue());
-        }
-        CompletableFuture<TxnID> cb = new CompletableFuture<>();
-        long requestId = requestIdGenerator.getAndIncrement();
-        ByteBuf cmd = Commands.newEndTxnOnPartition(requestId, txnIdLeastBits, txnIdMostBits,
-                topic, action, lowWaterMark);
-
-        OpRequestSend op = OpRequestSend.create(requestId, topic, cmd, cb, getClientCnx(topic));
-        if (checkRequestCredits(op)) {
-            endTxn(op);
-        }
-        return cb;
+    public CompletableFuture<TxnID> endTxnOnTopic(String topic, long txnIdMostBits, long txnIdLeastBits, TxnAction action, long lowWaterMark) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TxnID> endTxnOnSubscription(String topic, String subscription,
-                                                                      long txnIdMostBits, long txnIdLeastBits,
-                                                                      TxnAction action, long lowWaterMark) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] endTxnOnSubscription txnId: [{}], txnAction: [{}]",
-                    topic, new TxnID(txnIdMostBits, txnIdLeastBits), action.getValue());
-        }
-        CompletableFuture<TxnID> cb = new CompletableFuture<>();
-        long requestId = requestIdGenerator.getAndIncrement();
-        ByteBuf cmd = Commands.newEndTxnOnSubscription(requestId, txnIdLeastBits, txnIdMostBits,
-                topic, subscription, action, lowWaterMark);
-        OpRequestSend op = OpRequestSend.create(requestId, topic, cmd, cb, getClientCnx(topic));
-        if (checkRequestCredits(op)) {
-            endTxn(op);
-        }
-        return cb;
+    public CompletableFuture<TxnID> endTxnOnSubscription(String topic, String subscription, long txnIdMostBits, long txnIdLeastBits, TxnAction action, long lowWaterMark) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean checkRequestCredits(OpRequestSend op) {
@@ -136,107 +113,21 @@ public class TransactionBufferHandlerImpl implements TransactionBufferHandler {
     }
 
     public void endTxn(OpRequestSend op) {
-        op.cnx.whenComplete((clientCnx, ex) -> {
-            if (ex == null) {
-                if (clientCnx.ctx().channel().isActive()) {
-                    clientCnx.registerTransactionBufferHandler(TransactionBufferHandlerImpl.this);
-                    outstandingRequests.put(op.requestId, op);
-                    final long requestId = op.requestId;
-                    timer.newTimeout(timeout -> {
-                        OpRequestSend peek = outstandingRequests.remove(requestId);
-                        if (peek != null && !peek.cb.isDone() && !peek.cb.isCompletedExceptionally()) {
-                            peek.cb.completeExceptionally(new TransactionBufferClientException
-                                    .RequestTimeoutException());
-                            onResponse(peek);
-                        }
-                    }, operationTimeoutInMills, TimeUnit.MILLISECONDS);
-                    op.cmd.retain();
-                    clientCnx.ctx().writeAndFlush(op.cmd, clientCnx.ctx().voidPromise());
-                } else {
-                    op.cb.completeExceptionally(
-                            new PulsarClientException.LookupException(op.topic + " endTxn channel is not active"));
-                    onResponse(op);
-                }
-            } else {
-                Throwable cause = FutureUtil.unwrapCompletionException(ex);
-                log.error("endTxn error topic: [{}]", op.topic, cause);
-                if (cause instanceof PulsarClientException.BrokerMetadataException) {
-                    op.cb.complete(null);
-                } else {
-                    op.cb.completeExceptionally(
-                            new PulsarClientException.LookupException(cause.getMessage()));
-                }
-                onResponse(op);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handleEndTxnOnTopicResponse(long requestId, CommandEndTxnOnPartitionResponse response) {
-        OpRequestSend op = outstandingRequests.remove(requestId);
-        if (op == null) {
-            if (log.isDebugEnabled()) {
-                log.debug("Got end txn on topic response for timeout {} - {}", response.getTxnidMostBits(),
-                        response.getTxnidLeastBits());
-            }
-            return;
-        }
-        try {
-            if (!response.hasError()) {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Got end txn on topic response for for request {}", op.topic,
-                            response.getRequestId());
-                }
-                op.cb.complete(new TxnID(response.getTxnidMostBits(), response.getTxnidLeastBits()));
-            } else {
-                log.error("[{}] Got end txn on topic response for request {} error {}", op.topic,
-                        response.getRequestId(),
-                        response.getError());
-                op.cb.completeExceptionally(ClientCnx.getPulsarClientException(response.getError(),
-                        response.getMessage()));
-            }
-        } finally {
-            onResponse(op);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void handleEndTxnOnSubscriptionResponse(long requestId,
-                                                   CommandEndTxnOnSubscriptionResponse response) {
-        OpRequestSend op = outstandingRequests.remove(requestId);
-        if (op == null) {
-            if (log.isDebugEnabled()) {
-                log.debug("Got end txn on subscription response for timeout {} - {}", response.getTxnidMostBits(),
-                        response.getTxnidLeastBits());
-            }
-            return;
-        }
-
-        try {
-            if (!response.hasError()) {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Got end txn on subscription response for for request {}",
-                            op.topic, response.getRequestId());
-                }
-                op.cb.complete(new TxnID(response.getTxnidMostBits(), response.getTxnidLeastBits()));
-            } else {
-                log.error("[{}] Got end txn on subscription response for request {} error {}",
-                        op.topic, response.getRequestId(), response.getError());
-                op.cb.completeExceptionally(ClientCnx.getPulsarClientException(response.getError(),
-                        response.getMessage()));
-            }
-        } finally {
-            onResponse(op);
-        }
+    public void handleEndTxnOnSubscriptionResponse(long requestId, CommandEndTxnOnSubscriptionResponse response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void onResponse(OpRequestSend op) {
-        REQUEST_CREDITS_UPDATER.incrementAndGet(this);
-        if (op != null) {
-            ReferenceCountUtil.safeRelease(op.cmd);
-            op.recycle();
-        }
-        checkPendingRequests();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkPendingRequests() {
@@ -249,8 +140,7 @@ public class TransactionBufferHandlerImpl implements TransactionBufferHandler {
                         CompletableFuture<ClientCnx> clientCnx = getClientCnx(polled.topic);
                         if (polled.cnx != clientCnx) {
                             OpRequestSend invalid = polled;
-                            polled = OpRequestSend.create(invalid.requestId, invalid.topic, invalid.cmd, invalid.cb,
-                                    clientCnx);
+                            polled = OpRequestSend.create(invalid.requestId, invalid.topic, invalid.cmd, invalid.cb, clientCnx);
                             invalid.recycle();
                         }
                         endTxn(polled);
@@ -268,26 +158,23 @@ public class TransactionBufferHandlerImpl implements TransactionBufferHandler {
     public static final class OpRequestSend {
 
         long requestId;
+
         String topic;
+
         ByteBuf cmd;
+
         CompletableFuture<TxnID> cb;
+
         long createdAt;
+
         CompletableFuture<ClientCnx> cnx;
 
-        static OpRequestSend create(long requestId, String topic, ByteBuf cmd, CompletableFuture<TxnID> cb,
-                CompletableFuture<ClientCnx> cnx) {
-            OpRequestSend op = RECYCLER.get();
-            op.requestId = requestId;
-            op.topic = topic;
-            op.cmd = cmd;
-            op.cb = cb;
-            op.createdAt = System.currentTimeMillis();
-            op.cnx = cnx;
-            return op;
+        static OpRequestSend create(long requestId, String topic, ByteBuf cmd, CompletableFuture<TxnID> cb, CompletableFuture<ClientCnx> cnx) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void recycle() {
-            recyclerHandle.recycle(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private OpRequestSend(Recycler.Handle<OpRequestSend> recyclerHandle) {
@@ -297,64 +184,34 @@ public class TransactionBufferHandlerImpl implements TransactionBufferHandler {
         private final Recycler.Handle<OpRequestSend> recyclerHandle;
 
         private static final Recycler<OpRequestSend> RECYCLER = new Recycler<OpRequestSend>() {
+
             @Override
             protected OpRequestSend newObject(Handle<OpRequestSend> handle) {
-                return new OpRequestSend(handle);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
 
     public CompletableFuture<ClientCnx> getClientCnxWithLookup(String topic) {
-        return pulsarClient.getConnection(topic, randomKeyForSelectConnection).thenApply(Pair::getLeft);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<ClientCnx> getClientCnx(String topic) {
-        NamespaceService namespaceService = pulsarService.getNamespaceService();
-        CompletableFuture<NamespaceBundle> nsBundle = namespaceService.getBundleAsync(TopicName.get(topic));
-        return nsBundle
-                .thenCompose(bundle -> namespaceService.getOwnerAsync(bundle))
-                .thenCompose(data -> {
-                    if (data.isPresent()) {
-                        NamespaceEphemeralData ephemeralData = data.get();
-                        try {
-                            if (!ephemeralData.isDisabled()) {
-                                URI uri;
-                                if (pulsarClient.getConfiguration().isUseTls()) {
-                                    uri = new URI(ephemeralData.getNativeUrlTls());
-                                } else {
-                                    uri = new URI(ephemeralData.getNativeUrl());
-                                }
-                                InetSocketAddress brokerAddress =
-                                        InetSocketAddress.createUnresolved(uri.getHost(), uri.getPort());
-                                return pulsarClient.getConnection(brokerAddress, brokerAddress,
-                                        randomKeyForSelectConnection);
-                            } else {
-                                // Bundle is unloading, lookup topic
-                                return getClientCnxWithLookup(topic);
-                            }
-                        } catch (URISyntaxException e) {
-                            // Should never go here
-                            return getClientCnxWithLookup(topic);
-                        }
-                    } else {
-                        // Bundle is not loaded yet, lookup topic
-                        return getClientCnxWithLookup(topic);
-                    }
-                });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        this.timer.stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getAvailableRequestCredits() {
-        return REQUEST_CREDITS_UPDATER.get(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPendingRequestsCount() {
-        return pendingRequests.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

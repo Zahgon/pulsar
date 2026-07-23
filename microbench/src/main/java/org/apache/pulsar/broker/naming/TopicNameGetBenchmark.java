@@ -65,24 +65,19 @@ public class TopicNameGetBenchmark {
      * 50 threads × 10,000 = 500,000 total entries per invocation — well within memory.
      */
     private static final int BATCH_SIZE = 10_000;
+
     private static final AtomicInteger COUNTER = new AtomicInteger();
 
     private String[] topics;
 
     @Setup(Level.Invocation)
     public void prepare() {
-        int base = COUNTER.getAndAdd(BATCH_SIZE);
-        topics = new String[BATCH_SIZE];
-        for (int i = 0; i < BATCH_SIZE; i++) {
-            topics[i] = "persistent://public/default/topic-" + (base + i);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Benchmark
     @OperationsPerInvocation(BATCH_SIZE)
     public void coldStartGet(Blackhole bh) {
-        for (int i = 0; i < BATCH_SIZE; i++) {
-            bh.consume(TopicName.get(topics[i]));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

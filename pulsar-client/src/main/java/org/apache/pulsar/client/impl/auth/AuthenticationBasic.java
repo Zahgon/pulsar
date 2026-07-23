@@ -28,44 +28,40 @@ import org.apache.pulsar.client.api.EncodedAuthenticationParameterSupport;
 import org.apache.pulsar.client.api.PulsarClientException;
 
 public class AuthenticationBasic implements Authentication, EncodedAuthenticationParameterSupport {
+
     static final String AUTH_METHOD_NAME = "basic";
+
     private String userId;
+
     private String password;
 
     @Override
     public void close() throws IOException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAuthMethodName() {
-        return AUTH_METHOD_NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataProvider getAuthData() throws PulsarClientException {
-        try {
-            return new AuthenticationDataBasic(userId, password);
-        } catch (Exception e) {
-            throw PulsarClientException.unwrap(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(Map<String, String> authParams) {
-        configure(new Gson().toJson(authParams));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void configure(String encodedAuthParamString) {
-        JsonObject params = new Gson().fromJson(encodedAuthParamString, JsonObject.class);
-        userId = params.get("userId").getAsString();
-        password = params.get("password").getAsString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() throws PulsarClientException {
-        // noop
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

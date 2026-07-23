@@ -30,31 +30,28 @@ import org.apache.pulsar.common.api.EncryptionContext;
 
 public class TopicMessageImpl<T> implements TraceableMessage, Message<T> {
 
-    /** This topicPartitionName is get from ConsumerImpl, it contains partition part. */
+    /**
+     * This topicPartitionName is get from ConsumerImpl, it contains partition part.
+     */
     private final String topicPartitionName;
 
     private final Message<T> msg;
+
     private final TopicMessageIdImpl messageId;
+
     // consumer if this message is received by that consumer
     final ConsumerImpl receivedByconsumer;
 
-    TopicMessageImpl(String topicPartitionName,
-                     Message<T> msg,
-                     ConsumerImpl receivedByConsumer) {
+    TopicMessageImpl(String topicPartitionName, Message<T> msg, ConsumerImpl receivedByConsumer) {
         this.topicPartitionName = topicPartitionName;
         this.receivedByconsumer = receivedByConsumer;
-
         this.msg = msg;
         this.messageId = new TopicMessageIdImpl(topicPartitionName, (MessageIdAdv) msg.getMessageId());
     }
 
-    /**
-     * Get the topic name with partition part of this message.
-     * @return the name of the topic on which this message was published
-     */
     @Override
     public String getTopicName() {
-        return msg.getTopicName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,7 +66,7 @@ public class TopicMessageImpl<T> implements TraceableMessage, Message<T> {
     @Override
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "messageId is immutable")
     public MessageId getMessageId() {
-        return messageId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -79,172 +76,161 @@ public class TopicMessageImpl<T> implements TraceableMessage, Message<T> {
 
     @Override
     public Map<String, String> getProperties() {
-        return msg.getProperties();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasProperty(String name) {
-        return msg.hasProperty(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getProperty(String name) {
-        return msg.getProperty(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getData() {
-        return msg.getData();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int size() {
-        return msg.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getPublishTime() {
-        return msg.getPublishTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getEventTime() {
-        return msg.getEventTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getSequenceId() {
-        return msg.getSequenceId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getProducerName() {
-        return msg.getProducerName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasKey() {
-        return msg.hasKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getKey() {
-        return msg.getKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasBase64EncodedKey() {
-        return msg.hasBase64EncodedKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getKeyBytes() {
-        return msg.getKeyBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasOrderingKey() {
-        return msg.hasOrderingKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getOrderingKey() {
-        return msg.getOrderingKey();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T getValue() {
-        return msg.getValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<EncryptionContext> getEncryptionCtx() {
-        return msg.getEncryptionCtx();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getRedeliveryCount() {
-        return msg.getRedeliveryCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getSchemaVersion() {
-        return msg.getSchemaVersion();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<byte[]> getSchemaId() {
-        return msg.getSchemaId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isReplicated() {
-        return msg.isReplicated();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getReplicatedFrom() {
-        return msg.getReplicatedFrom();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Message<T> getMessage() {
-        return msg;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Schema<T> getSchemaInternal() {
-        if (this.msg instanceof MessageImpl) {
-            MessageImpl message = (MessageImpl) this.msg;
-            return message.getSchemaInternal();
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Schema<?>> getReaderSchema() {
-        return msg.getReaderSchema();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void release() {
-        msg.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasBrokerPublishTime() {
-        return msg.hasBrokerPublishTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Long> getBrokerPublishTime() {
-        return msg.getBrokerPublishTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasIndex() {
-        return msg.hasIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Long> getIndex() {
-        return msg.getIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // TraceableMessage implementation for OpenTelemetry support
     // Delegates to the wrapped message if it implements TraceableMessage
-
     @Override
     public void setTracingSpan(io.opentelemetry.api.trace.Span span) {
-        if (msg instanceof TraceableMessage) {
-            ((TraceableMessage) msg).setTracingSpan(span);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public io.opentelemetry.api.trace.Span getTracingSpan() {
-        if (msg instanceof TraceableMessage) {
-            return ((TraceableMessage) msg).getTracingSpan();
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

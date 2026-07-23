@@ -25,83 +25,68 @@ import org.apache.pulsar.opentelemetry.annotations.PulsarDeprecatedMetric;
 
 @Deprecated
 class WebExecutorStats implements AutoCloseable {
+
     private static final AtomicBoolean CLOSED = new AtomicBoolean(false);
 
     @PulsarDeprecatedMetric(newMetricName = WebExecutorThreadPoolStats.LIMIT_COUNTER)
     private final Gauge maxThreads;
+
     @PulsarDeprecatedMetric(newMetricName = WebExecutorThreadPoolStats.LIMIT_COUNTER)
     private final Gauge minThreads;
+
     @PulsarDeprecatedMetric(newMetricName = WebExecutorThreadPoolStats.USAGE_COUNTER)
     private final Gauge idleThreads;
+
     @PulsarDeprecatedMetric(newMetricName = WebExecutorThreadPoolStats.USAGE_COUNTER)
     private final Gauge activeThreads;
+
     @PulsarDeprecatedMetric(newMetricName = WebExecutorThreadPoolStats.USAGE_COUNTER)
     private final Gauge currentThreads;
+
     private final WebExecutorThreadPool executor;
 
     private static volatile WebExecutorStats instance;
 
     static synchronized WebExecutorStats getStats(WebExecutorThreadPool executor) {
-        if (null == instance) {
-            instance = new WebExecutorStats(executor);
-        }
-
-        return instance;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private WebExecutorStats(WebExecutorThreadPool executor) {
         this.executor = executor;
+        this.maxThreads = Gauge.build("pulsar_web_executor_max_threads", "-").create().setChild(new Gauge.Child() {
 
-        this.maxThreads = Gauge.build("pulsar_web_executor_max_threads", "-").create()
-                .setChild(new Gauge.Child() {
-                    public double get() {
-                        return WebExecutorStats.this.executor.getMaxThreads();
-                    }
-                })
-                .register();
+            public double get() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }).register();
+        this.minThreads = Gauge.build("pulsar_web_executor_min_threads", "-").create().setChild(new Gauge.Child() {
 
-        this.minThreads = Gauge.build("pulsar_web_executor_min_threads", "-").create()
-                .setChild(new Gauge.Child() {
-                    public double get() {
-                        return WebExecutorStats.this.executor.getMinThreads();
-                    }
-                })
-                .register();
+            public double get() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }).register();
+        this.idleThreads = Gauge.build("pulsar_web_executor_idle_threads", "-").create().setChild(new Gauge.Child() {
 
-        this.idleThreads = Gauge.build("pulsar_web_executor_idle_threads", "-").create()
-                .setChild(new Gauge.Child() {
-                    public double get() {
-                        return WebExecutorStats.this.executor.getIdleThreads();
-                    }
-                })
-                .register();
+            public double get() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }).register();
+        this.activeThreads = Gauge.build("pulsar_web_executor_active_threads", "-").create().setChild(new Gauge.Child() {
 
-        this.activeThreads = Gauge.build("pulsar_web_executor_active_threads", "-").create()
-                .setChild(new Gauge.Child() {
-                    public double get() {
-                        return WebExecutorStats.this.executor.getThreads()
-                                - WebExecutorStats.this.executor.getIdleThreads();
-                    }
-                })
-                .register();
+            public double get() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }).register();
+        this.currentThreads = Gauge.build("pulsar_web_executor_current_threads", "-").create().setChild(new Gauge.Child() {
 
-        this.currentThreads = Gauge.build("pulsar_web_executor_current_threads", "-").create()
-                .setChild(new Gauge.Child() {
-                    public double get() {
-                        return WebExecutorStats.this.executor.getThreads();
-                    }
-                })
-                .register();
+            public double get() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }).register();
     }
 
     @Override
     public void close() throws Exception {
-        if (CLOSED.compareAndSet(false, true)) {
-            CollectorRegistry.defaultRegistry.unregister(this.activeThreads);
-            CollectorRegistry.defaultRegistry.unregister(this.maxThreads);
-            CollectorRegistry.defaultRegistry.unregister(this.minThreads);
-            CollectorRegistry.defaultRegistry.unregister(this.idleThreads);
-            CollectorRegistry.defaultRegistry.unregister(this.currentThreads);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -29,7 +29,9 @@ import lombok.Data;
 public class FunctionStatus {
 
     public int numInstances;
+
     public int numRunning;
+
     public List<FunctionInstanceStatus> instances = new LinkedList<>();
 
     /**
@@ -37,7 +39,9 @@ public class FunctionStatus {
      */
     @Data
     public static class FunctionInstanceStatus {
+
         public int instanceId;
+
         public FunctionInstanceStatusData status;
 
         /**
@@ -70,11 +74,9 @@ public class FunctionStatus {
 
             public String workerId;
         }
-
     }
 
     public void addInstance(FunctionInstanceStatus functionInstanceStatus) {
-        instances.add(functionInstanceStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

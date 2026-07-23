@@ -39,68 +39,28 @@ import org.apache.pulsar.common.stats.Metrics;
 public class SplitCounter {
 
     private long splitCount = 0;
+
     private final Map<SplitDecision.Label, Map<SplitDecision.Reason, AtomicLong>> breakdownCounters;
+
     private volatile long updatedAt = 0;
 
     public SplitCounter() {
-        breakdownCounters = Map.of(
-                Success, Map.of(
-                        Topics, new AtomicLong(),
-                        Sessions, new AtomicLong(),
-                        MsgRate, new AtomicLong(),
-                        Bandwidth, new AtomicLong(),
-                        Admin, new AtomicLong()),
-                Failure, Map.of(
-                        Unknown, new AtomicLong())
-        );
+        breakdownCounters = Map.of(Success, Map.of(Topics, new AtomicLong(), Sessions, new AtomicLong(), MsgRate, new AtomicLong(), Bandwidth, new AtomicLong(), Admin, new AtomicLong()), Failure, Map.of(Unknown, new AtomicLong()));
     }
 
     public void update(SplitDecision decision) {
-        if (decision.label == Success) {
-            splitCount++;
-        }
-        breakdownCounters.get(decision.getLabel()).get(decision.getReason()).incrementAndGet();
-        updatedAt = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(SplitDecision.Label label, SplitDecision.Reason reason) {
-        if (label == Success) {
-            splitCount++;
-        }
-        breakdownCounters.get(label).get(reason).incrementAndGet();
-        updatedAt = System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<Metrics> toMetrics(String advertisedBrokerAddress) {
-        List<Metrics> metrics = new ArrayList<>();
-        Map<String, String> dimensions = new HashMap<>();
-
-        dimensions.put("metric", "bundlesSplit");
-        dimensions.put("broker", advertisedBrokerAddress);
-        Metrics m = Metrics.create(dimensions);
-        m.put("brk_lb_bundles_split_total", splitCount);
-        metrics.add(m);
-
-
-        for (Map.Entry<SplitDecision.Label, Map<SplitDecision.Reason, AtomicLong>> etr
-                : breakdownCounters.entrySet()) {
-            var result = etr.getKey();
-            for (Map.Entry<SplitDecision.Reason, AtomicLong> counter : etr.getValue().entrySet()) {
-                var reason = counter.getKey();
-                var count = counter.getValue();
-                Map<String, String> breakdownDims = new HashMap<>(dimensions);
-                breakdownDims.put("result", result.toString());
-                breakdownDims.put("reason", reason.toString());
-                Metrics breakdownMetric = Metrics.create(breakdownDims);
-                breakdownMetric.put("brk_lb_bundles_split_breakdown_total", count.get());
-                metrics.add(breakdownMetric);
-            }
-        }
-
-        return metrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long updatedAt() {
-        return updatedAt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

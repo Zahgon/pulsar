@@ -56,25 +56,26 @@ import org.slf4j.LoggerFactory;
 /**
  * Handler for transaction meta store.
  */
-public class TransactionMetaStoreHandler extends HandlerState
-        implements ConnectionHandler.Connection, Closeable, TimerTask {
+public class TransactionMetaStoreHandler extends HandlerState implements ConnectionHandler.Connection, Closeable, TimerTask {
 
     private static final Logger LOG = LoggerFactory.getLogger(TransactionMetaStoreHandler.class);
 
     private final long transactionCoordinatorId;
+
     private final ConnectionHandler connectionHandler;
-    private final ConcurrentLongHashMap<OpBase<?>> pendingRequests =
-            ConcurrentLongHashMap.<OpBase<?>>newBuilder()
-                    .expectedItems(16)
-                    .concurrencyLevel(1)
-                    .build();
+
+    private final ConcurrentLongHashMap<OpBase<?>> pendingRequests = ConcurrentLongHashMap.<OpBase<?>>newBuilder().expectedItems(16).concurrencyLevel(1).build();
+
     private final ConcurrentLinkedQueue<RequestTime> timeoutQueue;
 
     protected final Timer timer;
+
     private final ExecutorService internalPinnedExecutor;
 
     private static class RequestTime {
+
         final long creationTimeMs;
+
         final long requestId;
 
         public RequestTime(long creationTime, long requestId) {
@@ -84,34 +85,25 @@ public class TransactionMetaStoreHandler extends HandlerState
     }
 
     private final boolean blockIfReachMaxPendingOps;
+
     private final Semaphore semaphore;
 
     private Timeout requestTimeout;
 
     private final CompletableFuture<Void> connectFuture;
+
     private final long lookupDeadline;
+
     private final AtomicInteger previousExceptionCount = new AtomicInteger();
 
-
-
-    public TransactionMetaStoreHandler(long transactionCoordinatorId, PulsarClientImpl pulsarClient, String topic,
-                                       CompletableFuture<Void> connectFuture) {
+    public TransactionMetaStoreHandler(long transactionCoordinatorId, PulsarClientImpl pulsarClient, String topic, CompletableFuture<Void> connectFuture) {
         super(pulsarClient, topic);
         this.transactionCoordinatorId = transactionCoordinatorId;
         this.timeoutQueue = new ConcurrentLinkedQueue<>();
         this.blockIfReachMaxPendingOps = true;
         this.semaphore = new Semaphore(1000);
-        this.requestTimeout = pulsarClient.timer().newTimeout(this,
-                pulsarClient.getConfiguration().getOperationTimeoutMs(), TimeUnit.MILLISECONDS);
-        this.connectionHandler = new ConnectionHandler(
-            this,
-            Backoff.builder()
-                .initialDelay(Duration.ofNanos(pulsarClient.getConfiguration()
-                        .getInitialBackoffIntervalNanos()))
-                .maxBackoff(Duration.ofNanos(pulsarClient.getConfiguration().getMaxBackoffIntervalNanos()))
-                .mandatoryStop(Duration.ofMillis(100))
-                .build(),
-            this);
+        this.requestTimeout = pulsarClient.timer().newTimeout(this, pulsarClient.getConfiguration().getOperationTimeoutMs(), TimeUnit.MILLISECONDS);
+        this.connectionHandler = new ConnectionHandler(this, Backoff.builder().initialDelay(Duration.ofNanos(pulsarClient.getConfiguration().getInitialBackoffIntervalNanos())).maxBackoff(Duration.ofNanos(pulsarClient.getConfiguration().getMaxBackoffIntervalNanos())).mandatoryStop(Duration.ofMillis(100)).build(), this);
         this.connectFuture = connectFuture;
         this.internalPinnedExecutor = pulsarClient.getInternalExecutorService();
         this.timer = pulsarClient.timer();
@@ -119,84 +111,17 @@ public class TransactionMetaStoreHandler extends HandlerState
     }
 
     public void start() {
-        this.connectionHandler.grabCnx();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean connectionFailed(PulsarClientException exception) {
-        boolean nonRetriableError = !PulsarClientException.isRetriableError(exception);
-        boolean timeout = System.currentTimeMillis() > lookupDeadline;
-        if (nonRetriableError || timeout) {
-            exception.setPreviousExceptionCount(previousExceptionCount);
-            if (connectFuture.completeExceptionally(exception)) {
-                if (nonRetriableError) {
-                    LOG.error("Transaction meta handler with transaction coordinator id {} connection failed.",
-                            transactionCoordinatorId, exception);
-                } else {
-                    LOG.error("Transaction meta handler with transaction coordinator id {} connection failed after "
-                            + "timeout", transactionCoordinatorId, exception);
-                }
-                setState(State.Failed);
-                return false;
-            }
-        } else {
-            previousExceptionCount.getAndIncrement();
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> connectionOpened(ClientCnx cnx) {
-        final CompletableFuture<Void> future = new CompletableFuture<>();
-        internalPinnedExecutor.execute(() -> {
-            LOG.info("Transaction meta handler with transaction coordinator id {} connection opened.",
-                    transactionCoordinatorId);
-
-            State state = getState();
-            if (state == State.Closing || state == State.Closed) {
-                setState(State.Closed);
-                failPendingRequest();
-                future.complete(null);
-                return;
-            }
-
-            // if broker protocol version < 19, don't send TcClientConnectRequest to broker.
-            if (cnx.getRemoteEndpointProtocolVersion() > ProtocolVersion.v18.getValue()) {
-                long requestId = client.newRequestId();
-                ByteBuf request = Commands.newTcClientConnectRequest(transactionCoordinatorId, requestId);
-
-                cnx.sendRequestWithId(request, requestId).thenRun(() -> {
-                    internalPinnedExecutor.execute(() -> {
-                        LOG.info("Transaction coordinator client connect success! tcId : {}", transactionCoordinatorId);
-                        if (registerToConnection(cnx)) {
-                            this.connectionHandler.resetBackoff();
-                            pendingRequests.forEach((requestID, opBase) -> checkStateAndSendRequest(opBase));
-                        }
-                        future.complete(null);
-                    });
-                }).exceptionally((e) -> {
-                    internalPinnedExecutor.execute(() -> {
-                        LOG.error("Transaction coordinator client connect fail! tcId : {}",
-                                transactionCoordinatorId, e.getCause());
-                        if (getState() == State.Closing || getState() == State.Closed
-                                || e.getCause() instanceof PulsarClientException.NotAllowedException) {
-                            setState(State.Closed);
-                            cnx.channel().close();
-                            future.complete(null);
-                        } else {
-                            future.completeExceptionally(e.getCause());
-                        }
-                    });
-                    return null;
-                });
-            } else {
-                LOG.warn("Can not connect to the transaction coordinator because the protocol version {} is "
-                                + "lower than 19", cnx.getRemoteEndpointProtocolVersion());
-                registerToConnection(cnx);
-                future.complete(null);
-            }
-        });
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean registerToConnection(ClientCnx cnx) {
@@ -208,8 +133,7 @@ public class TransactionMetaStoreHandler extends HandlerState
         } else {
             State state = getState();
             cnx.channel().close();
-            connectFuture.completeExceptionally(
-                    new IllegalStateException("Failed to change the state from " + state + " to Ready"));
+            connectFuture.completeExceptionally(new IllegalStateException("Failed to change the state from " + state + " to Ready"));
             return false;
         }
     }
@@ -218,9 +142,7 @@ public class TransactionMetaStoreHandler extends HandlerState
         // this method is executed in internalPinnedExecutor.
         pendingRequests.forEach((k, op) -> {
             if (op != null && !op.callback.isDone()) {
-                op.callback.completeExceptionally(new PulsarClientException.AlreadyClosedException(
-                        "Could not get response from transaction meta store when "
-                                + "the transaction meta store has already close."));
+                op.callback.completeExceptionally(new PulsarClientException.AlreadyClosedException("Could not get response from transaction meta store when " + "the transaction meta store has already close."));
                 onResponse(op);
             }
         });
@@ -228,195 +150,23 @@ public class TransactionMetaStoreHandler extends HandlerState
     }
 
     public CompletableFuture<TxnID> newTransactionAsync(long timeout, TimeUnit unit) {
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("New transaction with timeout in ms {}", unit.toMillis(timeout));
-        }
-        CompletableFuture<TxnID> callback = new CompletableFuture<>();
-        if (!canSendRequest(callback)) {
-            return callback;
-        }
-        long requestId = client.newRequestId();
-        ByteBuf cmd = Commands.newTxn(transactionCoordinatorId, requestId, unit.toMillis(timeout));
-        String description = String.format("Create new transaction %s", transactionCoordinatorId);
-        OpForTxnIdCallBack op = OpForTxnIdCallBack.create(cmd, callback, client, description, cnx());
-        internalPinnedExecutor.execute(() -> {
-            pendingRequests.put(requestId, op);
-            timeoutQueue.add(new RequestTime(System.currentTimeMillis(), requestId));
-            if (!checkStateAndSendRequest(op)) {
-                pendingRequests.remove(requestId);
-            }
-        });
-        return callback;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void handleNewTxnResponse(CommandNewTxnResponse response) {
-        final boolean hasError = response.hasError();
-        final ServerError error;
-        final String message;
-        if (hasError) {
-             error = response.getError();
-             message = response.getMessage();
-        } else {
-            error = null;
-            message = null;
-        }
-        final TxnID txnID = new TxnID(response.getTxnidMostBits(), response.getTxnidLeastBits());
-        final long requestId = response.getRequestId();
-        internalPinnedExecutor.execute(() -> {
-            OpForTxnIdCallBack op = (OpForTxnIdCallBack) pendingRequests.remove(requestId);
-            if (op == null) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Got new txn response for transaction {}", txnID);
-                }
-                return;
-            }
-
-            if (!hasError) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Got new txn response {} for request {}", txnID, requestId);
-                }
-                op.callback.complete(txnID);
-            } else {
-                if (checkIfNeedRetryByError(error, message, op)) {
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("Get a response for the {}  request {} error "
-                                        + "TransactionCoordinatorNotFound and try it again",
-                                BaseCommand.Type.NEW_TXN.name(), requestId);
-                    }
-                    pendingRequests.put(requestId, op);
-                    timer.newTimeout(timeout -> {
-                                internalPinnedExecutor.execute(() -> {
-                                    if (!pendingRequests.containsKey(requestId)) {
-                                        if (LOG.isDebugEnabled()) {
-                                            LOG.debug("The request {} already timeout", requestId);
-                                        }
-                                        return;
-                                    }
-                                    if (!checkStateAndSendRequest(op)) {
-                                        pendingRequests.remove(requestId);
-                                    }
-                                });
-                            }
-                            , op.backoff.next().toMillis(), TimeUnit.MILLISECONDS);
-                    return;
-                }
-                LOG.error("Got {} for request {} error {}", BaseCommand.Type.NEW_TXN.name(),
-                        requestId, error);
-            }
-
-            onResponse(op);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> addPublishPartitionToTxnAsync(TxnID txnID, List<String> partitions) {
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("Add publish partition {} to txn {}", partitions, txnID);
-        }
-        CompletableFuture<Void> callback = new CompletableFuture<>();
-        if (!canSendRequest(callback)) {
-            return callback;
-        }
-        long requestId = client.newRequestId();
-        ByteBuf cmd = Commands.newAddPartitionToTxn(
-                requestId, txnID.getLeastSigBits(), txnID.getMostSigBits(), partitions);
-        String description = String.format("Add partition %s to TXN %s", String.valueOf(partitions),
-                String.valueOf(txnID));
-        OpForVoidCallBack op = OpForVoidCallBack
-                .create(cmd, callback, client, description, cnx());
-        internalPinnedExecutor.execute(() -> {
-            pendingRequests.put(requestId, op);
-            timeoutQueue.add(new RequestTime(System.currentTimeMillis(), requestId));
-            if (!checkStateAndSendRequest(op)) {
-                pendingRequests.remove(requestId);
-            }
-        });
-
-        return callback;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void handleAddPublishPartitionToTxnResponse(CommandAddPartitionToTxnResponse response) {
-        final boolean hasError = response.hasError();
-        final ServerError error;
-        final String message;
-        if (hasError) {
-            error = response.getError();
-            message = response.getMessage();
-        } else {
-            error = null;
-            message = null;
-        }
-        final TxnID txnID = new TxnID(response.getTxnidMostBits(), response.getTxnidLeastBits());
-        final long requestId = response.getRequestId();
-        internalPinnedExecutor.execute(() -> {
-            OpForVoidCallBack op = (OpForVoidCallBack) pendingRequests.remove(requestId);
-            if (op == null) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Got add publish partition to txn response for transaction {}", txnID);
-                }
-                return;
-            }
-
-            if (!hasError) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Add publish partition for request {} success.", requestId);
-                }
-                op.callback.complete(null);
-            } else {
-                if (checkIfNeedRetryByError(error, message, op)) {
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("Get a response for the {} request {} "
-                                        + " error TransactionCoordinatorNotFound and try it again",
-                                BaseCommand.Type.ADD_PARTITION_TO_TXN.name(), requestId);
-                    }
-                    pendingRequests.put(requestId, op);
-                    timer.newTimeout(timeout -> {
-                                internalPinnedExecutor.execute(() -> {
-                                    if (!pendingRequests.containsKey(requestId)) {
-                                        if (LOG.isDebugEnabled()) {
-                                            LOG.debug("The request {} already timeout", requestId);
-                                        }
-                                        return;
-                                    }
-                                    if (!checkStateAndSendRequest(op)) {
-                                        pendingRequests.remove(requestId);
-                                    }
-                                });
-                            }
-                            , op.backoff.next().toMillis(), TimeUnit.MILLISECONDS);
-                    return;
-                }
-                LOG.error("{} for request {}, transaction {}, error: {}",
-                        BaseCommand.Type.ADD_PARTITION_TO_TXN.name(), requestId, txnID, error);
-
-            }
-
-            onResponse(op);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> addSubscriptionToTxn(TxnID txnID, List<Subscription> subscriptionList) {
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("Add subscription {} to txn {}.", subscriptionList, txnID);
-        }
-
-        CompletableFuture<Void> callback = new CompletableFuture<>();
-        if (!canSendRequest(callback)) {
-            return callback;
-        }
-        long requestId = client.newRequestId();
-        ByteBuf cmd = Commands.newAddSubscriptionToTxn(
-                requestId, txnID.getLeastSigBits(), txnID.getMostSigBits(), subscriptionList);
-        String description = String.format("Add subscription %s to TXN %s", toStringSubscriptionList(subscriptionList),
-                String.valueOf(txnID));
-        OpForVoidCallBack op = OpForVoidCallBack.create(cmd, callback, client, description, cnx());
-        internalPinnedExecutor.execute(() -> {
-            pendingRequests.put(requestId, op);
-            timeoutQueue.add(new RequestTime(System.currentTimeMillis(), requestId));
-            if (!checkStateAndSendRequest(op)) {
-                pendingRequests.remove(requestId);
-            }
-        });
-        return callback;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String toStringSubscriptionList(List<Subscription> list) {
@@ -431,157 +181,24 @@ public class TransactionMetaStoreHandler extends HandlerState
     }
 
     public void handleAddSubscriptionToTxnResponse(CommandAddSubscriptionToTxnResponse response) {
-        final boolean hasError = response.hasError();
-        final ServerError error;
-        final String message;
-        if (hasError) {
-            error = response.getError();
-            message = response.getMessage();
-        } else {
-            error = null;
-            message = null;
-        }
-        final long requestId = response.getRequestId();
-        final TxnID txnID = new TxnID(response.getTxnidMostBits(), response.getTxnidLeastBits());
-        internalPinnedExecutor.execute(() -> {
-            OpForVoidCallBack op = (OpForVoidCallBack) pendingRequests.remove(requestId);
-            if (op == null) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Add subscription to txn timeout for request {}.", requestId);
-                }
-                return;
-            }
-
-            if (!hasError) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Add subscription to txn success for request {}.", requestId);
-                }
-                op.callback.complete(null);
-            } else {
-                LOG.error("Add subscription to txn failed for request {}, transaction {}, error: {}",
-                        requestId, txnID, error);
-                if (checkIfNeedRetryByError(error, message, op)) {
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("Get a response for {} request {} error TransactionCoordinatorNotFound and try it"
-                                        + " again", BaseCommand.Type.ADD_SUBSCRIPTION_TO_TXN.name(), requestId);
-                    }
-                    pendingRequests.put(requestId, op);
-                    timer.newTimeout(timeout -> {
-                                internalPinnedExecutor.execute(() -> {
-                                    if (!pendingRequests.containsKey(requestId)) {
-                                        if (LOG.isDebugEnabled()) {
-                                            LOG.debug("The request {} already timeout", requestId);
-                                        }
-                                        return;
-                                    }
-                                    if (!checkStateAndSendRequest(op)) {
-                                        pendingRequests.remove(requestId);
-                                    }
-                                });
-                            }
-                            , op.backoff.next().toMillis(), TimeUnit.MILLISECONDS);
-                    return;
-                }
-                LOG.error("{} failed for request {} error {}.", BaseCommand.Type.ADD_SUBSCRIPTION_TO_TXN.name(),
-                       requestId, error);
-
-            }
-            onResponse(op);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompletableFuture<Void> endTxnAsync(TxnID txnID, TxnAction action) {
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("End txn {}, action {}", txnID, action);
-        }
-        CompletableFuture<Void> callback = new CompletableFuture<>();
-        if (!canSendRequest(callback)) {
-            return callback;
-        }
-        long requestId = client.newRequestId();
-        BaseCommand cmd = Commands.newEndTxn(requestId, txnID.getLeastSigBits(), txnID.getMostSigBits(), action);
-        ByteBuf buf = Commands.serializeWithSize(cmd);
-        String description = String.format("End [%s] TXN %s", String.valueOf(action), String.valueOf(txnID));
-        OpForVoidCallBack op = OpForVoidCallBack.create(buf, callback, client, description, cnx());
-        internalPinnedExecutor.execute(() -> {
-            pendingRequests.put(requestId, op);
-            timeoutQueue.add(new RequestTime(System.currentTimeMillis(), requestId));
-            if (!checkStateAndSendRequest(op)) {
-                pendingRequests.remove(requestId);
-            }
-        });
-        return callback;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void handleEndTxnResponse(CommandEndTxnResponse response) {
-        final boolean hasError = response.hasError();
-        final ServerError error;
-        final String message;
-        if (hasError) {
-            error = response.getError();
-            message = response.getMessage();
-        } else {
-            error = null;
-            message = null;
-        }
-        final TxnID txnID = new TxnID(response.getTxnidMostBits(), response.getTxnidLeastBits());
-        final long requestId = response.getRequestId();
-        internalPinnedExecutor.execute(() -> {
-            OpForVoidCallBack op = (OpForVoidCallBack) pendingRequests.remove(requestId);
-            if (op == null) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Got end txn response for transaction but no requests pending for txn {}", txnID);
-                }
-                return;
-            }
-
-            if (!hasError) {
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Got end txn response success for request {}, txn {}", requestId, txnID);
-                }
-                op.callback.complete(null);
-            } else {
-                if (checkIfNeedRetryByError(error, message, op)) {
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("Get a response for the {} request {} error "
-                                        + "TransactionCoordinatorNotFound and try it again",
-                                BaseCommand.Type.END_TXN.name(), requestId);
-                    }
-                    pendingRequests.put(requestId, op);
-                    timer.newTimeout(timeout -> {
-                                internalPinnedExecutor.execute(() -> {
-                                    if (!pendingRequests.containsKey(requestId)) {
-                                        if (LOG.isDebugEnabled()) {
-                                            LOG.debug("The request {} already timeout", requestId);
-                                        }
-                                        return;
-                                    }
-                                    if (!checkStateAndSendRequest(op)) {
-                                        pendingRequests.remove(requestId);
-                                    }
-                                });
-                            }
-                            , op.backoff.next().toMillis(), TimeUnit.MILLISECONDS);
-                    return;
-                }
-                LOG.error("Got {} response for request {}, transaction {}, error: {}",
-                        BaseCommand.Type.END_TXN.name(), requestId, txnID, error);
-
-            }
-            onResponse(op);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     private boolean checkIfNeedRetryByError(ServerError error, String message, OpBase<?> op) {
         if (error == ServerError.TransactionCoordinatorNotFound) {
             if (getState() != State.Connecting) {
-                connectionHandler.reconnectLater(new TransactionCoordinatorClientException
-                        .CoordinatorNotFoundException(message));
+                connectionHandler.reconnectLater(new TransactionCoordinatorClientException.CoordinatorNotFoundException(message));
             }
             return true;
         }
-
         if (op != null) {
             op.callback.completeExceptionally(getExceptionByServerError(error, message));
         }
@@ -589,10 +206,15 @@ public class TransactionMetaStoreHandler extends HandlerState
     }
 
     private abstract static class OpBase<T> {
+
         protected ByteBuf cmd;
+
         protected CompletableFuture<T> callback;
+
         protected Backoff backoff;
+
         protected String description;
+
         protected ClientCnx clientCnx;
 
         abstract void recycle();
@@ -600,19 +222,8 @@ public class TransactionMetaStoreHandler extends HandlerState
 
     private static class OpForTxnIdCallBack extends OpBase<TxnID> {
 
-        static OpForTxnIdCallBack create(ByteBuf cmd, CompletableFuture<TxnID> callback, PulsarClientImpl client,
-                                         String description, ClientCnx clientCnx) {
-            OpForTxnIdCallBack op = RECYCLER.get();
-            op.callback = callback;
-            op.cmd = cmd;
-            op.backoff = Backoff.builder()
-                    .initialDelay(Duration.ofNanos(client.getConfiguration()
-                            .getInitialBackoffIntervalNanos()))
-                    .maxBackoff(Duration.ofNanos(client.getConfiguration().getMaxBackoffIntervalNanos() / 10))
-                    .build();
-            op.description = description;
-            op.clientCnx = clientCnx;
-            return op;
+        static OpForTxnIdCallBack create(ByteBuf cmd, CompletableFuture<TxnID> callback, PulsarClientImpl client, String description, ClientCnx clientCnx) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private OpForTxnIdCallBack(Recycler.Handle<OpForTxnIdCallBack> recyclerHandle) {
@@ -621,39 +232,24 @@ public class TransactionMetaStoreHandler extends HandlerState
 
         @Override
         void recycle() {
-            this.backoff = null;
-            this.cmd = null;
-            this.callback = null;
-            this.description = null;
-            this.clientCnx = null;
-            recyclerHandle.recycle(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private final Recycler.Handle<OpForTxnIdCallBack> recyclerHandle;
+
         private static final Recycler<OpForTxnIdCallBack> RECYCLER = new Recycler<OpForTxnIdCallBack>() {
+
             @Override
             protected OpForTxnIdCallBack newObject(Handle<OpForTxnIdCallBack> handle) {
-                return new OpForTxnIdCallBack(handle);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
 
     private static class OpForVoidCallBack extends OpBase<Void> {
 
-
-        static OpForVoidCallBack create(ByteBuf cmd, CompletableFuture<Void> callback, PulsarClientImpl client,
-                                        String description, ClientCnx clientCnx) {
-            OpForVoidCallBack op = RECYCLER.get();
-            op.callback = callback;
-            op.cmd = cmd;
-            op.backoff = Backoff.builder()
-                    .initialDelay(Duration.ofNanos(client.getConfiguration()
-                            .getInitialBackoffIntervalNanos()))
-                    .maxBackoff(Duration.ofNanos(client.getConfiguration().getMaxBackoffIntervalNanos() / 10))
-                    .build();
-            op.description = description;
-            op.clientCnx = clientCnx;
-            return op;
+        static OpForVoidCallBack create(ByteBuf cmd, CompletableFuture<Void> callback, PulsarClientImpl client, String description, ClientCnx clientCnx) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private OpForVoidCallBack(Recycler.Handle<OpForVoidCallBack> recyclerHandle) {
@@ -662,34 +258,22 @@ public class TransactionMetaStoreHandler extends HandlerState
 
         @Override
         void recycle() {
-            this.backoff = null;
-            this.cmd = null;
-            this.callback = null;
-            this.description = null;
-            this.clientCnx = null;
-            recyclerHandle.recycle(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private final Recycler.Handle<OpForVoidCallBack> recyclerHandle;
+
         private static final Recycler<OpForVoidCallBack> RECYCLER = new Recycler<OpForVoidCallBack>() {
+
             @Override
             protected OpForVoidCallBack newObject(Handle<OpForVoidCallBack> handle) {
-                return new OpForVoidCallBack(handle);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
 
     public static TransactionCoordinatorClientException getExceptionByServerError(ServerError serverError, String msg) {
-        switch (serverError) {
-            case TransactionCoordinatorNotFound:
-                return new TransactionCoordinatorClientException.CoordinatorNotFoundException(msg);
-            case InvalidTxnStatus:
-                return new TransactionCoordinatorClientException.InvalidTxnStatusException(msg);
-            case TransactionNotFound:
-                return new TransactionCoordinatorClientException.TransactionNotFoundException(msg);
-            default:
-                return new TransactionCoordinatorClientException(msg);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void onResponse(OpBase<?> op) {
@@ -717,7 +301,7 @@ public class TransactionMetaStoreHandler extends HandlerState
     }
 
     private boolean checkStateAndSendRequest(OpBase<?> op) {
-        switch (getState()) {
+        switch(getState()) {
             case Ready:
                 ClientCnx cnx = cnx();
                 if (cnx != null) {
@@ -731,26 +315,16 @@ public class TransactionMetaStoreHandler extends HandlerState
                 return true;
             case Closing:
             case Closed:
-                op.callback.completeExceptionally(
-                        new TransactionCoordinatorClientException.MetaStoreHandlerNotReadyException(
-                                "Transaction meta store handler for tcId "
-                                        + transactionCoordinatorId
-                                        + " is closing or closed."));
+                op.callback.completeExceptionally(new TransactionCoordinatorClientException.MetaStoreHandlerNotReadyException("Transaction meta store handler for tcId " + transactionCoordinatorId + " is closing or closed."));
                 onResponse(op);
                 return false;
             case Failed:
             case Uninitialized:
-                op.callback.completeExceptionally(
-                        new TransactionCoordinatorClientException.MetaStoreHandlerNotReadyException(
-                                "Transaction meta store handler for tcId "
-                                        + transactionCoordinatorId
-                                        + " not connected."));
+                op.callback.completeExceptionally(new TransactionCoordinatorClientException.MetaStoreHandlerNotReadyException("Transaction meta store handler for tcId " + transactionCoordinatorId + " not connected."));
                 onResponse(op);
                 return false;
             default:
-                op.callback.completeExceptionally(
-                        new TransactionCoordinatorClientException.MetaStoreHandlerNotReadyException(
-                                transactionCoordinatorId));
+                op.callback.completeExceptionally(new TransactionCoordinatorClientException.MetaStoreHandlerNotReadyException(transactionCoordinatorId));
                 onResponse(op);
                 return false;
         }
@@ -758,48 +332,7 @@ public class TransactionMetaStoreHandler extends HandlerState
 
     @Override
     public void run(Timeout timeout) throws Exception {
-        internalPinnedExecutor.execute(() -> {
-            if (timeout.isCancelled()) {
-                return;
-            }
-            long timeToWaitMs;
-            if (getState() == State.Closing || getState() == State.Closed) {
-                return;
-            }
-            RequestTime peeked = timeoutQueue.peek();
-            while (peeked != null && peeked.creationTimeMs + client.getConfiguration().getOperationTimeoutMs()
-                    - System.currentTimeMillis() <= 0) {
-                RequestTime lastPolled = timeoutQueue.poll();
-                if (lastPolled != null) {
-                    OpBase<?> op = pendingRequests.remove(lastPolled.requestId);
-                    if (op != null && !op.callback.isDone()) {
-                        op.callback.completeExceptionally(new PulsarClientException.TimeoutException(
-                            String.format("%s failed due to timeout. connection: %s. pending-queue: %s",
-                                op.description, op.clientCnx, pendingRequests.size())));
-                        if (LOG.isDebugEnabled()) {
-                            LOG.debug("Transaction coordinator request {} is timeout.", lastPolled.requestId);
-                        }
-                        onResponse(op);
-                    }
-                } else {
-                    break;
-                }
-                peeked = timeoutQueue.peek();
-            }
-
-            if (peeked == null) {
-                timeToWaitMs = client.getConfiguration().getOperationTimeoutMs();
-            } else {
-                long diff = (peeked.creationTimeMs + client.getConfiguration().getOperationTimeoutMs())
-                        - System.currentTimeMillis();
-                if (diff <= 0) {
-                    timeToWaitMs = client.getConfiguration().getOperationTimeoutMs();
-                } else {
-                    timeToWaitMs = diff;
-                }
-            }
-            requestTimeout = client.timer().newTimeout(this, timeToWaitMs, TimeUnit.MILLISECONDS);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ClientCnx cnx() {
@@ -807,22 +340,21 @@ public class TransactionMetaStoreHandler extends HandlerState
     }
 
     void connectionClosed(ClientCnx cnx) {
-        this.connectionHandler.connectionClosed(cnx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        this.requestTimeout.cancel();
-        this.setState(State.Closed);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     public State getConnectHandleState() {
-        return getState();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getHandlerName() {
-        return "Transaction meta store handler [" + transactionCoordinatorId + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -63,36 +63,39 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ProxyServer {
+
     private static final String MATCH_ALL = "/*";
+
     private final Server server;
+
     private final List<Handler> handlers = new ArrayList<>();
+
     private final WebSocketProxyConfiguration conf;
+
     private final WebExecutorThreadPool executorService;
 
     private ServerConnector connector;
+
     private ServerConnector connectorTls;
+
     private PulsarSslFactory sslFactory;
+
     private ScheduledExecutorService scheduledExecutorService;
 
-    public ProxyServer(WebSocketProxyConfiguration config)
-            throws PulsarClientException, MalformedURLException, PulsarServerException {
+    public ProxyServer(WebSocketProxyConfiguration config) throws PulsarClientException, MalformedURLException, PulsarServerException {
         this.conf = config;
-        executorService = new WebExecutorThreadPool(config.getNumHttpServerThreads(), "pulsar-websocket-web",
-                config.getHttpServerThreadPoolQueueSize());
+        executorService = new WebExecutorThreadPool(config.getNumHttpServerThreads(), "pulsar-websocket-web", config.getHttpServerThreadPoolQueueSize());
         this.server = new Server(executorService);
         if (config.getMaxHttpServerConnections() > 0) {
             server.addBean(new NetworkConnectionLimit(config.getMaxHttpServerConnections(), server));
         }
-
         HttpConfiguration httpConfig = new HttpConfiguration();
         httpConfig.setUriCompliance(UriCompliance.LEGACY);
         if (config.isWebServiceTrustXForwardedFor()) {
             httpConfig.addCustomizer(new ForwardedRequestCustomizer());
         }
         HttpConnectionFactory httpConnectionFactory = new HttpConnectionFactory(httpConfig);
-
         List<ServerConnector> connectors = new ArrayList<>();
-
         if (config.getWebServicePort().isPresent()) {
             List<ConnectionFactory> connectionFactories = new ArrayList<>();
             if (config.isWebServiceHaProxyProtocolEnabled()) {
@@ -110,19 +113,11 @@ public class ProxyServer {
                 this.sslFactory = new DefaultPulsarSslFactory();
                 this.sslFactory.initialize(sslConfiguration);
                 this.sslFactory.createInternalSslContext();
-                this.scheduledExecutorService = Executors
-                        .newSingleThreadScheduledExecutor(new ExecutorProvider
-                                .ExtendedThreadFactory("proxy-websocket-ssl-refresh"));
+                this.scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(new ExecutorProvider.ExtendedThreadFactory("proxy-websocket-ssl-refresh"));
                 if (config.getTlsCertRefreshCheckDurationSec() > 0) {
-                    this.scheduledExecutorService.scheduleWithFixedDelay(this::refreshSslContext,
-                            config.getTlsCertRefreshCheckDurationSec(),
-                            config.getTlsCertRefreshCheckDurationSec(),
-                            TimeUnit.SECONDS);
+                    this.scheduledExecutorService.scheduleWithFixedDelay(this::refreshSslContext, config.getTlsCertRefreshCheckDurationSec(), config.getTlsCertRefreshCheckDurationSec(), TimeUnit.SECONDS);
                 }
-                SslContextFactory.Server sslCtxFactory =
-                        JettySslContextFactory.createSslContextFactory(config.getTlsProvider(),
-                                sslFactory, config.isTlsRequireTrustedClientCertOnConnect(),
-                                config.getWebServiceTlsCiphers(), config.getWebServiceTlsProtocols());
+                SslContextFactory.Server sslCtxFactory = JettySslContextFactory.createSslContextFactory(config.getTlsProvider(), sslFactory, config.isTlsRequireTrustedClientCertOnConnect(), config.getWebServiceTlsCiphers(), config.getWebServiceTlsProtocols());
                 List<ConnectionFactory> connectionFactories = new ArrayList<>();
                 if (config.isWebServiceHaProxyProtocolEnabled()) {
                     connectionFactories.add(new ProxyConnectionFactory());
@@ -143,113 +138,42 @@ public class ProxyServer {
                 throw new PulsarServerException(e);
             }
         }
-
         // Limit number of concurrent HTTP connections to avoid getting out of
         // file descriptors
         connectors.stream().forEach(c -> c.setAcceptQueueSize(config.getHttpServerAcceptQueueSize()));
         server.setConnectors(connectors.toArray(new ServerConnector[connectors.size()]));
     }
 
-    public void addWebSocketServlet(String basePath, Servlet socketServlet)
-            throws ServletException {
-        ServletHolder servletHolder = new ServletHolder("ws-events", socketServlet);
-        ServletContextHandler context = new ServletContextHandler(ServletContextHandler.SESSIONS);
-        context.setContextPath(basePath);
-        context.addServlet(servletHolder, MATCH_ALL);
-        JettyWebSocketServletContainerInitializer.configure(context, null);
-        handlers.add(context.get());
+    public void addWebSocketServlet(String basePath, Servlet socketServlet) throws ServletException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addRestResource(String basePath, String attribute, Object attributeValue, Class<?> resourceClass) {
-        ResourceConfig config = new ResourceConfig();
-        config.register(resourceClass);
-        config.register(JsonMapperProvider.class);
-        ServletHolder servletHolder = new ServletHolder(new ServletContainer(config));
-        servletHolder.setAsyncSupported(true);
-        ServletContextHandler context = new ServletContextHandler(ServletContextHandler.SESSIONS);
-        context.setContextPath(basePath);
-        context.addServlet(servletHolder, MATCH_ALL);
-        context.setAttribute(attribute, attributeValue);
-        handlers.add(context.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void start() throws PulsarServerException {
-        log.info("Starting web socket proxy at port {}", Arrays.stream(server.getConnectors())
-                .map(ServerConnector.class::cast).map(ServerConnector::getPort).map(Object::toString)
-                .collect(Collectors.joining(",")));
-        boolean showDetailedAddresses = conf.getWebServiceLogDetailedAddresses() != null
-                ? conf.getWebServiceLogDetailedAddresses() :
-                (conf.isWebServiceHaProxyProtocolEnabled() || conf.isWebServiceTrustXForwardedFor());
-        server.setRequestLog(JettyRequestLogFactory.createRequestLogger(showDetailedAddresses, server));
-
-        ContextHandlerCollection contexts = new ContextHandlerCollection();
-        contexts.setHandlers(handlers);
-        Handler serverHandler = contexts;
-        if (conf.getMaxConcurrentHttpRequests() > 0) {
-            QoSHandler qoSHandler = new QoSHandler(serverHandler);
-            qoSHandler.setMaxRequestCount(conf.getMaxConcurrentHttpRequests());
-            serverHandler = qoSHandler;
-        }
-        server.setHandler(serverHandler);
-
-        try {
-            server.start();
-        } catch (Exception e) {
-            throw new PulsarServerException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void stop() throws Exception {
-        server.stop();
-        executorService.stop();
-        if (scheduledExecutorService != null) {
-            scheduledExecutorService.shutdownNow();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<Integer> getListenPortHTTP() {
-        if (connector != null) {
-            return Optional.of(connector.getLocalPort());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<Integer> getListenPortHTTPS() {
-        if (connectorTls != null) {
-            return Optional.of(connectorTls.getLocalPort());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected PulsarSslConfiguration buildSslConfiguration(WebSocketProxyConfiguration config) {
-        return PulsarSslConfiguration.builder()
-                .tlsKeyStoreType(config.getTlsKeyStoreType())
-                .tlsKeyStorePath(config.getTlsKeyStore())
-                .tlsKeyStorePassword(config.getTlsKeyStorePassword())
-                .tlsTrustStoreType(config.getTlsTrustStoreType())
-                .tlsTrustStorePath(config.getTlsTrustStore())
-                .tlsTrustStorePassword(config.getTlsTrustStorePassword())
-                .tlsCiphers(config.getWebServiceTlsCiphers())
-                .tlsProtocols(config.getWebServiceTlsProtocols())
-                .tlsTrustCertsFilePath(config.getTlsTrustCertsFilePath())
-                .tlsCertificateFilePath(config.getTlsCertificateFilePath())
-                .tlsKeyFilePath(config.getTlsKeyFilePath())
-                .allowInsecureConnection(config.isTlsAllowInsecureConnection())
-                .requireTrustedClientCertOnConnect(config.isTlsRequireTrustedClientCertOnConnect())
-                .tlsEnabledWithKeystore(config.isTlsEnabledWithKeyStore())
-                .serverMode(true)
-                .isHttps(true)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void refreshSslContext() {
-        try {
-            this.sslFactory.update();
-        } catch (Exception e) {
-            log.error("Failed to refresh SSL context", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(ProxyServer.class);

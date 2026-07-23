@@ -32,67 +32,19 @@ import org.jspecify.annotations.Nullable;
 @ThreadSafe
 public class URIPreconditions {
 
-    /**
-     * Check whether the given string is a legal URI and passes the user's check.
-     *
-     * @param uri       URI String
-     * @param predicate User defined rule
-     * @throws IllegalArgumentException Illegal URI or failed in the user's rules
-     */
-    public static void checkURI(@NonNull String uri,
-                                @NonNull Predicate<URI> predicate) throws IllegalArgumentException {
-        checkURI(uri, predicate, null);
+    public static void checkURI(@NonNull String uri, @NonNull Predicate<URI> predicate) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check whether the given string is a legal URI and passes the user's check.
-     *
-     * @param uri       URI String
-     * @param predicate User defined rule
-     * @throws IllegalArgumentException Illegal URI or failed in the user's rules
-     */
-    public static void checkURIIfPresent(@Nullable String uri,
-                                         @NonNull Predicate<URI> predicate) throws IllegalArgumentException {
-        checkURIIfPresent(uri, predicate, null);
+    public static void checkURIIfPresent(@Nullable String uri, @NonNull Predicate<URI> predicate) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check whether the given string is a legal URI and passes the user's check.
-     *
-     * @param uri          URI String
-     * @param predicate    User defined rule
-     * @param errorMessage Error message
-     * @throws IllegalArgumentException Illegal URI or failed in the user's rules
-     */
-    public static void checkURIIfPresent(@Nullable String uri,
-                                         @NonNull Predicate<URI> predicate,
-                                         @Nullable String errorMessage) throws IllegalArgumentException {
-        if (uri == null || uri.length() == 0) {
-            return;
-        }
-        checkURI(uri, predicate, errorMessage);
+    public static void checkURIIfPresent(@Nullable String uri, @NonNull Predicate<URI> predicate, @Nullable String errorMessage) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check whether the given string is a legal URI and passes the user's check.
-     *
-     * @param uri          URI String
-     * @param predicate    User defined rule
-     * @param errorMessage Error message
-     * @throws IllegalArgumentException Illegal URI or failed in the user's rules
-     */
-    public static void checkURI(@NonNull String uri,
-                                @NonNull Predicate<URI> predicate,
-                                @Nullable String errorMessage) throws IllegalArgumentException {
-        requireNonNull(uri, "uri");
-        requireNonNull(predicate, "predicate");
-        try {
-            URI u = new URI(uri);
-            if (!predicate.test(u)) {
-                throw new IllegalArgumentException(errorMessage == null ? "Illegal syntax: " + uri : errorMessage);
-            }
-        } catch (URISyntaxException e) {
-            throw new IllegalArgumentException(errorMessage == null ? "Illegal syntax: " + uri : errorMessage);
-        }
+    public static void checkURI(@NonNull String uri, @NonNull Predicate<URI> predicate, @Nullable String errorMessage) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

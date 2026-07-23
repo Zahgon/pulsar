@@ -86,50 +86,54 @@ public class WebService implements AutoCloseable {
     private static final String MATCH_ALL = "/*";
 
     public static final String ATTRIBUTE_PULSAR_NAME = "pulsar";
+
     public static final String HANDLER_CACHE_CONTROL = "max-age=3600";
 
     private final PulsarService pulsar;
+
     private final Server server;
+
     private final List<Handler> handlers;
+
     @Deprecated
     private final WebExecutorStats executorStats;
+
     private final WebExecutorThreadPoolStats webExecutorThreadPoolStats;
+
     private final WebExecutorThreadPool webServiceExecutor;
 
     private final ServerConnector httpConnector;
+
     private final ServerConnector httpsConnector;
+
     private final FilterInitializer filterInitializer;
+
     private JettyStatisticsCollector jettyStatisticsCollector;
+
     private PulsarSslFactory sslFactory;
+
     private ScheduledFuture<?> sslContextRefreshTask;
 
     @Getter
-    private static final DynamicSkipUnknownPropertyHandler sharedUnknownPropertyHandler =
-            new DynamicSkipUnknownPropertyHandler();
+    private static final DynamicSkipUnknownPropertyHandler sharedUnknownPropertyHandler = new DynamicSkipUnknownPropertyHandler();
 
-    public void updateHttpRequestsFailOnUnknownPropertiesEnabled(boolean httpRequestsFailOnUnknownPropertiesEnabled){
-        sharedUnknownPropertyHandler
-                .setSkipUnknownProperty(!httpRequestsFailOnUnknownPropertiesEnabled);
+    public void updateHttpRequestsFailOnUnknownPropertiesEnabled(boolean httpRequestsFailOnUnknownPropertiesEnabled) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public WebService(PulsarService pulsar) throws PulsarServerException {
         this.handlers = new ArrayList<>();
         this.pulsar = pulsar;
         ServiceConfiguration config = pulsar.getConfiguration();
-        this.webServiceExecutor = new WebExecutorThreadPool(
-                config.getNumHttpServerThreads(),
-                "pulsar-web",
-                config.getHttpServerThreadPoolQueueSize());
+        this.webServiceExecutor = new WebExecutorThreadPool(config.getNumHttpServerThreads(), "pulsar-web", config.getHttpServerThreadPoolQueueSize());
         this.executorStats = WebExecutorStats.getStats(webServiceExecutor);
-        this.webExecutorThreadPoolStats =
-                new WebExecutorThreadPoolStats(pulsar.getOpenTelemetry().getMeter(), webServiceExecutor);
+        this.webExecutorThreadPoolStats = new WebExecutorThreadPoolStats(pulsar.getOpenTelemetry().getMeter(), webServiceExecutor);
         this.server = new Server(webServiceExecutor);
         if (config.getMaxHttpServerConnections() > 0) {
             server.addBean(new NetworkConnectionLimit(config.getMaxHttpServerConnections(), server));
         }
         server.setStopTimeout(config.getBrokerShutdownTimeoutMs());
         List<ServerConnector> connectors = new ArrayList<>();
-
         Optional<Integer> port = config.getWebServicePort();
         HttpConfiguration httpConfig = new HttpConfiguration();
         httpConfig.setUriCompliance(UriCompliance.LEGACY);
@@ -152,26 +156,17 @@ public class WebService implements AutoCloseable {
         } else {
             httpConnector = null;
         }
-
         Optional<Integer> tlsPort = config.getWebServicePortTls();
         if (tlsPort.isPresent()) {
             try {
                 PulsarSslConfiguration sslConfiguration = buildSslConfiguration(config);
-                this.sslFactory = (PulsarSslFactory) Class.forName(config.getSslFactoryPlugin())
-                        .getConstructor().newInstance();
+                this.sslFactory = (PulsarSslFactory) Class.forName(config.getSslFactoryPlugin()).getConstructor().newInstance();
                 this.sslFactory.initialize(sslConfiguration);
                 this.sslFactory.createInternalSslContext();
                 if (config.getTlsCertRefreshCheckDurationSec() > 0) {
-                    this.sslContextRefreshTask = this.pulsar.getExecutor()
-                            .scheduleWithFixedDelay(this::refreshSslContext,
-                                    config.getTlsCertRefreshCheckDurationSec(),
-                                    config.getTlsCertRefreshCheckDurationSec(),
-                                    TimeUnit.SECONDS);
+                    this.sslContextRefreshTask = this.pulsar.getExecutor().scheduleWithFixedDelay(this::refreshSslContext, config.getTlsCertRefreshCheckDurationSec(), config.getTlsCertRefreshCheckDurationSec(), TimeUnit.SECONDS);
                 }
-                SslContextFactory.Server sslCtxFactory =
-                        JettySslContextFactory.createSslContextFactory(config.getWebServiceTlsProvider(),
-                                this.sslFactory, config.isTlsRequireTrustedClientCertOnConnect(),
-                                config.getTlsCiphers(), config.getTlsProtocols());
+                SslContextFactory.Server sslCtxFactory = JettySslContextFactory.createSslContextFactory(config.getWebServiceTlsProvider(), this.sslFactory, config.isTlsRequireTrustedClientCertOnConnect(), config.getTlsCiphers(), config.getTlsProtocols());
                 List<ConnectionFactory> connectionFactories = new ArrayList<>();
                 if (config.isWebServiceHaProxyProtocolEnabled()) {
                     connectionFactories.add(new ProxyConnectionFactory());
@@ -195,40 +190,27 @@ public class WebService implements AutoCloseable {
         } else {
             httpsConnector = null;
         }
-
         // Limit number of concurrent HTTP connections to avoid getting out of file descriptors
         connectors.forEach(c -> {
             c.setAcceptQueueSize(config.getHttpServerAcceptQueueSize());
             c.setIdleTimeout(pulsar.getConfig().getHttpServerIdleTimeout());
         });
         server.setConnectors(connectors.toArray(new ServerConnector[connectors.size()]));
-
         filterInitializer = new FilterInitializer(pulsar);
         // Whether to reject requests with unknown attributes.
         sharedUnknownPropertyHandler.setSkipUnknownProperty(!config.isHttpRequestsFailOnUnknownPropertiesEnabled());
     }
 
-    public void addRestResources(String basePath, boolean requiresAuthentication, Map<String, Object> attributeMap,
-                                 boolean useSharedJsonMapperProvider, String... javaPackages) {
-        ResourceConfig config = new ResourceConfig();
-        for (String javaPackage : javaPackages) {
-            config.packages(false, javaPackage);
-        }
-        addResourceServlet(basePath, requiresAuthentication, attributeMap, config, useSharedJsonMapperProvider);
+    public void addRestResources(String basePath, boolean requiresAuthentication, Map<String, Object> attributeMap, boolean useSharedJsonMapperProvider, String... javaPackages) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void addRestResource(String basePath, boolean requiresAuthentication, Map<String, Object> attributeMap,
-                                boolean useSharedJsonMapperProvider, Class<?>... resourceClasses) {
-        ResourceConfig config = new ResourceConfig();
-        for (Class<?> resourceClass : resourceClasses) {
-            config.register(resourceClass);
-        }
-        addResourceServlet(basePath, requiresAuthentication, attributeMap, config, useSharedJsonMapperProvider);
+    public void addRestResource(String basePath, boolean requiresAuthentication, Map<String, Object> attributeMap, boolean useSharedJsonMapperProvider, Class<?>... resourceClasses) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void addResourceServlet(String basePath, boolean requiresAuthentication, Map<String, Object> attributeMap,
-                                    ResourceConfig config, boolean useSharedJsonMapperProvider) {
-        if (useSharedJsonMapperProvider){
+    private void addResourceServlet(String basePath, boolean requiresAuthentication, Map<String, Object> attributeMap, ResourceConfig config, boolean useSharedJsonMapperProvider) {
+        if (useSharedJsonMapperProvider) {
             JsonMapperProvider jsonMapperProvider = new JsonMapperProvider(sharedUnknownPropertyHandler);
             config.register(jsonMapperProvider);
             config.register(UnrecognizedPropertyExceptionMapper.class);
@@ -242,74 +224,58 @@ public class WebService implements AutoCloseable {
     }
 
     private static class FilterInitializer {
+
         private final List<FilterHolder> filterHolders = new ArrayList<>();
+
         private final FilterHolder authenticationFilterHolder;
+
         FilterInitializer(PulsarService pulsarService) {
             ServiceConfiguration config = pulsarService.getConfiguration();
-
             if (config.isHttpRequestsLimitEnabled()) {
-                filterHolders.add(new FilterHolder(
-                        new RateLimitingFilter(config.getHttpRequestsMaxPerSecond(),
-                                pulsarService.getOpenTelemetry().getMeter())));
+                filterHolders.add(new FilterHolder(new RateLimitingFilter(config.getHttpRequestsMaxPerSecond(), pulsarService.getOpenTelemetry().getMeter())));
             }
-
             // wait until the PulsarService is ready to serve incoming requests
-            filterHolders.add(
-                    new FilterHolder(new WaitUntilPulsarServiceIsReadyForIncomingRequestsFilter(pulsarService)));
-
+            filterHolders.add(new FilterHolder(new WaitUntilPulsarServiceIsReadyForIncomingRequestsFilter(pulsarService)));
             boolean brokerInterceptorEnabled = pulsarService.getBrokerInterceptor() != null;
             if (brokerInterceptorEnabled) {
                 ExceptionHandler handler = new ExceptionHandler();
                 // Enable PreInterceptFilter only when interceptors are enabled
-                filterHolders.add(
-                        new FilterHolder(new PreInterceptFilter(pulsarService.getBrokerInterceptor(), handler)));
+                filterHolders.add(new FilterHolder(new PreInterceptFilter(pulsarService.getBrokerInterceptor(), handler)));
                 // The `ProcessHandlerFilter` is used to overwrite `doFilter` method, which cannot be called multiple
                 // times inside one `Filter`, so we cannot use one `ProcessHandlerFilter` with a `BrokerInterceptors` to
                 // hold all interceptors, instead we need to create a `ProcessHandlerFilter` for each `interceptor`.
                 if (pulsarService.getBrokerInterceptor() instanceof BrokerInterceptors) {
-                    for (BrokerInterceptor interceptor: ((BrokerInterceptors) pulsarService.getBrokerInterceptor())
-                            .getInterceptors().values()) {
+                    for (BrokerInterceptor interceptor : ((BrokerInterceptors) pulsarService.getBrokerInterceptor()).getInterceptors().values()) {
                         filterHolders.add(new FilterHolder(new ProcessHandlerFilter(interceptor)));
                     }
                 } else {
                     filterHolders.add(new FilterHolder(new ProcessHandlerFilter(pulsarService.getBrokerInterceptor())));
                 }
             }
-
             if (config.isAuthenticationEnabled()) {
-                authenticationFilterHolder = new FilterHolder(new AuthenticationFilter(
-                        pulsarService.getBrokerService().getAuthenticationService()));
+                authenticationFilterHolder = new FilterHolder(new AuthenticationFilter(pulsarService.getBrokerService().getAuthenticationService()));
                 filterHolders.add(authenticationFilterHolder);
             } else {
                 authenticationFilterHolder = null;
             }
-
             if (config.isDisableHttpDebugMethods()) {
                 filterHolders.add(new FilterHolder(new DisableDebugHttpMethodFilter(config)));
             }
-
             if (config.getHttpMaxRequestSize() > 0) {
-                filterHolders.add(new FilterHolder(
-                        new MaxRequestSizeFilter(
-                                config.getHttpMaxRequestSize())));
+                filterHolders.add(new FilterHolder(new MaxRequestSizeFilter(config.getHttpMaxRequestSize())));
             }
-
             if (brokerInterceptorEnabled) {
                 filterHolders.add(new FilterHolder(new ResponseHandlerFilter(pulsarService)));
             }
         }
 
         public void addFilters(ServletContextHandler context, boolean requiresAuthentication) {
-            for (FilterHolder filterHolder : filterHolders) {
-                if (requiresAuthentication || filterHolder != authenticationFilterHolder) {
-                    context.addFilter(filterHolder,
-                            MATCH_ALL, EnumSet.allOf(DispatcherType.class));
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // Filter that waits until the PulsarService is ready to serve incoming requests
         private static class WaitUntilPulsarServiceIsReadyForIncomingRequestsFilter implements Filter {
+
             private final PulsarService pulsarService;
 
             public WaitUntilPulsarServiceIsReadyForIncomingRequestsFilter(PulsarService pulsarService) {
@@ -318,149 +284,44 @@ public class WebService implements AutoCloseable {
 
             @Override
             public void init(FilterConfig filterConfig) throws ServletException {
-
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
-            public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
-                    throws IOException, ServletException {
-                try {
-                    // Wait until the PulsarService is ready to serve incoming requests
-                    pulsarService.waitUntilReadyForIncomingRequests();
-                } catch (ExecutionException e) {
-                    ((HttpServletResponse) response).sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE,
-                            "PulsarService failed to start.");
-                    return;
-                } catch (InterruptedException e) {
-                    ((HttpServletResponse) response).sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE,
-                            "PulsarService is not ready.");
-                    return;
-                }
-                chain.doFilter(request, response);
+            public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void destroy() {
-
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
-    public void addServlet(String path, ServletHolder servletHolder, boolean requiresAuthentication,
-                           Map<String, Object> attributeMap) {
-        ServletContextHandler servletContextHandler = new ServletContextHandler(ServletContextHandler.SESSIONS);
-        // Notice: each context path should be unique, but there's nothing here to verify that
-        servletContextHandler.setContextPath(path);
-        servletContextHandler.addServlet(servletHolder, MATCH_ALL);
-        if (attributeMap != null) {
-            attributeMap.forEach(servletContextHandler::setAttribute);
-        }
-        filterInitializer.addFilters(servletContextHandler, requiresAuthentication);
-
-        handlers.add(servletContextHandler.get());
+    public void addServlet(String path, ServletHolder servletHolder, boolean requiresAuthentication, Map<String, Object> attributeMap) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void addWebSocketServlet(String path, JettyWebSocketServlet webSocketServlet,
-                                    Map<String, Object> attributeMap) {
-        ServletContextHandler servletContextHandler = new ServletContextHandler(ServletContextHandler.SESSIONS);
-        servletContextHandler.setContextPath(path);
-        JettyWebSocketServletContainerInitializer.configure(servletContextHandler, null);
-        ServletHolder servletHolder = new ServletHolder(webSocketServlet);
-        servletContextHandler.addServlet(servletHolder, MATCH_ALL);
-        handlers.add(servletContextHandler.get());
+    public void addWebSocketServlet(String path, JettyWebSocketServlet webSocketServlet, Map<String, Object> attributeMap) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addStaticResources(String basePath, String resourcePath) {
-        ContextHandler capHandler = new ContextHandler();
-        capHandler.setContextPath(basePath);
-        ResourceHandler resHandler = new ResourceHandler();
-        ResourceFactory resourceFactory = ResourceFactory.root();
-        resHandler.setBaseResource(resourceFactory.newClassLoaderResource(resourcePath, true));
-        resHandler.setEtags(true);
-        resHandler.setCacheControl(WebService.HANDLER_CACHE_CONTROL);
-        capHandler.setHandler(resHandler);
-        handlers.add(capHandler.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void start() throws PulsarServerException {
-        try {
-            boolean showDetailedAddresses = pulsar.getConfiguration().getWebServiceLogDetailedAddresses() != null
-                    ? pulsar.getConfiguration().getWebServiceLogDetailedAddresses() :
-                    (pulsar.getConfiguration().isWebServiceHaProxyProtocolEnabled()
-                            || pulsar.getConfiguration().isWebServiceTrustXForwardedFor());
-            RequestLog requestLogger = JettyRequestLogFactory.createRequestLogger(showDetailedAddresses, server);
-            server.setRequestLog(requestLogger);
-
-            ContextHandlerCollection contexts = new ContextHandlerCollection();
-            contexts.setHandlers(handlers);
-
-            Handler handlerForContexts = GzipHandlerUtil.wrapWithGzipHandler(contexts,
-                    pulsar.getConfig().getHttpServerGzipCompressionExcludedPaths());
-            Handler.Collection  handlerCollection = new Handler.Sequence();
-            handlerCollection.setHandlers(handlerForContexts, new DefaultHandler());
-
-            // Metrics handler
-            StatisticsHandler stats = new StatisticsHandler();
-            stats.setHandler(handlerCollection);
-            try {
-                jettyStatisticsCollector = new JettyStatisticsCollector(stats);
-                jettyStatisticsCollector.register();
-            } catch (IllegalArgumentException e) {
-                // Already registered. Eg: in unit tests
-            }
-
-            Handler serverHandler = stats;
-            if (pulsar.getConfiguration().getMaxConcurrentHttpRequests() > 0) {
-                QoSHandler qoSHandler = new QoSHandler(serverHandler);
-                qoSHandler.setMaxRequestCount(pulsar.getConfiguration().getMaxConcurrentHttpRequests());
-                serverHandler = qoSHandler;
-            }
-            server.setHandler(serverHandler);
-
-            server.start();
-
-            if (httpConnector != null) {
-                log.info("HTTP Service started at http://{}:{}", httpConnector.getHost(), httpConnector.getLocalPort());
-                pulsar.getConfiguration().setWebServicePort(Optional.of(httpConnector.getLocalPort()));
-            } else {
-                log.info("HTTP Service disabled");
-            }
-
-            if (httpsConnector != null) {
-                log.info("HTTPS Service started at https://{}:{}", httpsConnector.getHost(),
-                        httpsConnector.getLocalPort());
-                pulsar.getConfiguration().setWebServicePortTls(Optional.of(httpsConnector.getLocalPort()));
-            } else {
-                log.info("HTTPS Service disabled");
-            }
-        } catch (Exception e) {
-            throw new PulsarServerException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws PulsarServerException {
-        close(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close(boolean waitUtilServerStopped) throws PulsarServerException {
-        try {
-            if (waitUtilServerStopped) {
-                doClose();
-            } else {
-                Thread webServiceTerminator = new Thread(() -> {
-                    try {
-                        doClose();
-                    } catch (Exception e) {
-                        log.error("Error while closing web service", e);
-                    }
-                });
-                webServiceTerminator.setName("pulsar-web-service-terminator");
-                webServiceTerminator.start();
-            }
-        } catch (Exception e) {
-            throw new PulsarServerException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void doClose() throws Exception {
@@ -487,49 +348,19 @@ public class WebService implements AutoCloseable {
     }
 
     public Optional<Integer> getListenPortHTTP() {
-        if (httpConnector != null) {
-            return Optional.of(httpConnector.getLocalPort());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<Integer> getListenPortHTTPS() {
-        if (httpsConnector != null) {
-            return Optional.of(httpsConnector.getLocalPort());
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected PulsarSslConfiguration buildSslConfiguration(ServiceConfiguration serviceConfig) {
-        return PulsarSslConfiguration.builder()
-                .tlsKeyStoreType(serviceConfig.getTlsKeyStoreType())
-                .tlsKeyStorePath(serviceConfig.getTlsKeyStore())
-                .tlsKeyStorePassword(serviceConfig.getTlsKeyStorePassword())
-                .tlsTrustStoreType(serviceConfig.getTlsTrustStoreType())
-                .tlsTrustStorePath(serviceConfig.getTlsTrustStore())
-                .tlsTrustStorePassword(serviceConfig.getTlsTrustStorePassword())
-                .tlsCiphers(serviceConfig.getTlsCiphers())
-                .tlsProtocols(serviceConfig.getTlsProtocols())
-                .tlsTrustCertsFilePath(serviceConfig.getTlsTrustCertsFilePath())
-                .tlsCertificateFilePath(serviceConfig.getTlsCertificateFilePath())
-                .tlsKeyFilePath(serviceConfig.getTlsKeyFilePath())
-                .allowInsecureConnection(serviceConfig.isTlsAllowInsecureConnection())
-                .requireTrustedClientCertOnConnect(serviceConfig.isTlsRequireTrustedClientCertOnConnect())
-                .tlsEnabledWithKeystore(serviceConfig.isTlsEnabledWithKeyStore())
-                .tlsCustomParams(serviceConfig.getSslFactoryPluginParams())
-                .serverMode(true)
-                .isHttps(true)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void refreshSslContext() {
-        try {
-            this.sslFactory.update();
-        } catch (Exception e) {
-            log.error("Failed to refresh SSL context", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(WebService.class);

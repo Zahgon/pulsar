@@ -41,44 +41,18 @@ public class BundleRangeCache {
     private final Map<String, Map<String, Set<String>>> data = new ConcurrentHashMap<>();
 
     public void reloadFromBundles(String broker, Stream<String> bundles) {
-        final var namespaceToBundleRange = data.computeIfAbsent(broker, __ -> new HashMap<>());
-        synchronized (namespaceToBundleRange) {
-            namespaceToBundleRange.clear();
-            bundles.forEach(bundleName -> {
-                final String namespace = LoadManagerShared.getNamespaceNameFromBundleName(bundleName);
-                final String bundleRange = LoadManagerShared.getBundleRangeFromBundleName(bundleName);
-                namespaceToBundleRange.computeIfAbsent(namespace, __ -> new HashSet<>()).add(bundleRange);
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void add(String broker, String namespace, String bundleRange) {
-        final var namespaceToBundleRange = data.computeIfAbsent(broker, __ -> new HashMap<>());
-        synchronized (namespaceToBundleRange) {
-            namespaceToBundleRange.computeIfAbsent(namespace, __ -> new HashSet<>()).add(bundleRange);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getBundleRangeCount(String broker, String namespace) {
-        final var namespaceToBundleRange = data.computeIfAbsent(broker, __ -> new HashMap<>());
-        synchronized (namespaceToBundleRange) {
-            final var bundleRangeSet = namespaceToBundleRange.get(namespace);
-            return bundleRangeSet != null ? bundleRangeSet.size() : 0;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the map whose key is the broker and value is the namespace that has at least 1 cached bundle range.
-     */
     public Map<String, List<String>> getBrokerToNamespacesMap() {
-        final var brokerToNamespaces = new HashMap<String, List<String>>();
-        for (var entry : data.entrySet()) {
-            final var broker = entry.getKey();
-            final var namespaceToBundleRange = entry.getValue();
-            synchronized (namespaceToBundleRange) {
-                brokerToNamespaces.put(broker, namespaceToBundleRange.keySet().stream().toList());
-            }
-        }
-        return brokerToNamespaces;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -61,29 +61,51 @@ public class AuthenticationAthenz implements Authentication, EncodedAuthenticati
     private static final String APPLICATION_X_PEM_FILE = "application/x-pem-file";
 
     private transient KeyRefresher keyRefresher = null;
+
     private transient ZTSClient ztsClient = null;
+
     private String ztsUrl = null;
+
     private String ztsProxyUrl = null;
+
     private String tenantDomain;
+
     private String tenantService;
+
     private String providerDomain;
+
     private PrivateKey privateKey = null;
+
     private String keyId = "0";
+
     private String privateKeyPath = null;
+
     private String x509CertChainPath = null;
+
     private String caCertPath = null;
+
     private String roleHeader = null;
+
     // If auto prefetching is enabled, application will not complete until the static method
     // ZTSClient.cancelPrefetch() is called.
     // cf. https://github.com/AthenZ/athenz/issues/544
     private boolean autoPrefetchEnabled = false;
+
     private volatile long cachedRoleTokenTimestamp;
+
     private String roleToken;
+
     // athenz will only give this token if it's at least valid for 2hrs
     private static final int minValidity = 2 * 60 * 60;
-    private static final int maxValidity = 24 * 60 * 60; // token has upto 24 hours validity
-    private static final int cacheDurationInMinutes = 90; // role token is cached for 90 minutes
-    private static final int retryFrequencyInMillis = 60 * 60 * 1000; // key refresher scans files every hour
+
+    // token has upto 24 hours validity
+    private static final int maxValidity = 24 * 60 * 60;
+
+    // role token is cached for 90 minutes
+    private static final int cacheDurationInMinutes = 90;
+
+    // key refresher scans files every hour
+    private static final int retryFrequencyInMillis = 60 * 60 * 1000;
 
     private final ReadWriteLock cachedRoleTokenLock = new ReentrantReadWriteLock();
 
@@ -92,37 +114,12 @@ public class AuthenticationAthenz implements Authentication, EncodedAuthenticati
 
     @Override
     public String getAuthMethodName() {
-        return "athenz";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AuthenticationDataProvider getAuthData() throws PulsarClientException {
-        Lock readLock = cachedRoleTokenLock.readLock();
-        readLock.lock();
-        try {
-            if (cachedRoleTokenIsValid()) {
-                return new AuthenticationDataAthenz(roleToken,
-                        isNotBlank(roleHeader) ? roleHeader : ZTSClient.getHeader());
-            }
-        } finally {
-            readLock.unlock();
-        }
-
-        Lock writeLock = cachedRoleTokenLock.writeLock();
-        writeLock.lock();
-        try {
-            // the following would set up the API call that requests tokens from the server
-            // that can only be used if they are 10 minutes from expiration and last twenty
-            // four hours
-            RoleToken token = getZtsClient().getRoleToken(providerDomain, null, minValidity, maxValidity, false);
-            roleToken = token.getToken();
-            cachedRoleTokenTimestamp = System.nanoTime();
-            return new AuthenticationDataAthenz(roleToken, isNotBlank(roleHeader) ? roleHeader : ZTSClient.getHeader());
-        } catch (Throwable t) {
-            throw new GettingAuthenticationDataException(t);
-        } finally {
-            writeLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean cachedRoleTokenIsValid() {
@@ -136,13 +133,7 @@ public class AuthenticationAthenz implements Authentication, EncodedAuthenticati
 
     @Override
     public void configure(String encodedAuthParamString) {
-        checkArgument(isNotBlank(encodedAuthParamString), "authParams must not be empty");
-
-        try {
-            setAuthParams(AuthenticationUtil.configureFromJsonString(encodedAuthParamString));
-        } catch (IOException e) {
-            throw new IllegalArgumentException("Failed to parse authParams", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -157,7 +148,6 @@ public class AuthenticationAthenz implements Authentication, EncodedAuthenticati
         this.providerDomain = authParams.get("providerDomain");
         this.keyId = authParams.getOrDefault("keyId", "0");
         this.autoPrefetchEnabled = Boolean.parseBoolean(authParams.getOrDefault("autoPrefetchEnabled", "false"));
-
         if (isNotBlank(authParams.get("x509CertChain"))) {
             // When using Copper Argos
             checkRequiredParams(authParams, "privateKey", "caCert", "providerDomain");
@@ -167,20 +157,16 @@ public class AuthenticationAthenz implements Authentication, EncodedAuthenticati
             this.caCertPath = getAbsolutePathFromUrl(authParams.get("caCert"));
         } else {
             checkRequiredParams(authParams, "tenantDomain", "tenantService", "providerDomain");
-
             // privateKeyPath is deprecated, this is for compatibility
             if (isBlank(authParams.get("privateKey")) && isNotBlank(authParams.get("privateKeyPath"))) {
                 this.privateKey = loadPrivateKey(authParams.get("privateKeyPath"));
             } else {
                 this.privateKey = loadPrivateKey(authParams.get("privateKey"));
             }
-
             if (this.privateKey == null) {
-                throw new IllegalArgumentException(
-                        "Failed to load private key from privateKey or privateKeyPath field");
+                throw new IllegalArgumentException("Failed to load private key from privateKey or privateKeyPath field");
             }
         }
-
         if (isNotBlank(authParams.get("athenzConfPath"))) {
             System.setProperty("athenz.athenz_conf", authParams.get("athenzConfPath"));
         }
@@ -201,16 +187,12 @@ public class AuthenticationAthenz implements Authentication, EncodedAuthenticati
 
     @Override
     public void start() throws PulsarClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        if (ztsClient != null) {
-            ztsClient.close();
-        }
-        if (keyRefresher != null) {
-            keyRefresher.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ZTSClient getZtsClient() throws InterruptedException, IOException, KeyRefresherException {
@@ -221,12 +203,10 @@ public class AuthenticationAthenz implements Authentication, EncodedAuthenticati
                     keyRefresher = Utils.generateKeyRefresherFromCaCert(caCertPath, x509CertChainPath, privateKeyPath);
                     keyRefresher.startup(retryFrequencyInMillis);
                 }
-                final SSLContext sslContext = Utils.buildSSLContext(keyRefresher.getKeyManagerProxy(),
-                        keyRefresher.getTrustManagerProxy());
+                final SSLContext sslContext = Utils.buildSSLContext(keyRefresher.getKeyManagerProxy(), keyRefresher.getTrustManagerProxy());
                 ztsClient = new ZTSClient(ztsUrl, ztsProxyUrl, sslContext);
             } else {
-                ServiceIdentityProvider siaProvider = new SimpleServiceIdentityProvider(tenantDomain, tenantService,
-                        privateKey, keyId);
+                ServiceIdentityProvider siaProvider = new SimpleServiceIdentityProvider(tenantDomain, tenantService, privateKey, keyId);
                 ztsClient = new ZTSClient(ztsUrl, ztsProxyUrl, tenantDomain, tenantService, siaProvider);
             }
             ztsClient.setPrefetchAutoEnable(this.autoPrefetchEnabled);
@@ -259,11 +239,9 @@ public class AuthenticationAthenz implements Authentication, EncodedAuthenticati
             URLConnection urlConnection = new URL(privateKeyURL).openConnection();
             String protocol = urlConnection.getURL().getProtocol();
             if ("data".equals(protocol) && !APPLICATION_X_PEM_FILE.equals(urlConnection.getContentType())) {
-                throw new IllegalArgumentException(
-                        "Unsupported media type or encoding format: " + urlConnection.getContentType());
+                throw new IllegalArgumentException("Unsupported media type or encoding format: " + urlConnection.getContentType());
             }
-            String keyData = CharStreams.toString(new InputStreamReader((InputStream) urlConnection.getContent(),
-                    Charset.defaultCharset()));
+            String keyData = CharStreams.toString(new InputStreamReader((InputStream) urlConnection.getContent(), Charset.defaultCharset()));
             privateKey = Crypto.loadPrivateKey(keyData);
         } catch (URISyntaxException e) {
             throw new IllegalArgumentException("Invalid privateKey format", e);

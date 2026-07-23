@@ -36,30 +36,53 @@ import org.slf4j.LoggerFactory;
 public class ProducerStatsRecorderImpl implements ProducerStatsRecorder {
 
     private static final long serialVersionUID = 1L;
+
     private transient TimerTask stat;
+
     private transient Timeout statTimeout;
+
     private transient ProducerImpl<?> producer;
+
     private transient PulsarClientImpl pulsarClient;
+
     private long oldTime;
+
     private long statsIntervalSeconds;
+
     private final LongAdder numMsgsSent;
+
     private final LongAdder numBytesSent;
+
     private final LongAdder numSendFailed;
+
     private final LongAdder numAcksReceived;
+
     private final LongAdder totalMsgsSent;
+
     private final LongAdder totalBytesSent;
+
     private final LongAdder totalSendFailed;
+
     private final LongAdder totalAcksReceived;
+
     private static final DecimalFormat DEC = new DecimalFormat("0.000");
+
     private static final DecimalFormat THROUGHPUT_FORMAT = new DecimalFormat("0.00");
+
     private final transient DoublesSketch ds;
+
     private final transient DoublesSketch batchSizeDs;
+
     private final transient DoublesSketch msgSizeDs;
 
     private volatile double sendMsgsRate;
+
     private volatile double sendBytesRate;
+
     private volatile double[] latencyPctValues = new double[PERCENTILES.length];
+
     private volatile double[] batchSizePctValues = new double[PERCENTILES.length];
+
     private volatile double[] msgSizePctValues = new double[PERCENTILES.length];
 
     private static final double[] PERCENTILES = { 0.5, 0.75, 0.95, 0.99, 0.999, 1.0 };
@@ -78,8 +101,7 @@ public class ProducerStatsRecorderImpl implements ProducerStatsRecorder {
         msgSizeDs = DoublesSketch.builder().build(256);
     }
 
-    public ProducerStatsRecorderImpl(PulsarClientImpl pulsarClient, ProducerConfigurationData conf,
-            ProducerImpl<?> producer) {
+    public ProducerStatsRecorderImpl(PulsarClientImpl pulsarClient, ProducerConfigurationData conf, ProducerImpl<?> producer) {
         this.pulsarClient = pulsarClient;
         this.statsIntervalSeconds = pulsarClient.getConfiguration().getStatsIntervalSeconds();
         this.producer = producer;
@@ -98,22 +120,17 @@ public class ProducerStatsRecorderImpl implements ProducerStatsRecorder {
     }
 
     private void init(ProducerConfigurationData conf) {
-        ObjectWriter w = ObjectMapperFactory.getMapperWithIncludeAlways().writer()
-                .without(SerializationFeature.FAIL_ON_EMPTY_BEANS);
-
+        ObjectWriter w = ObjectMapperFactory.getMapperWithIncludeAlways().writer().without(SerializationFeature.FAIL_ON_EMPTY_BEANS);
         try {
             log.info("Starting Pulsar producer perf with config: {}", w.writeValueAsString(conf));
             log.info("Pulsar client config: {}", w.writeValueAsString(pulsarClient.getConfiguration()));
         } catch (IOException e) {
             log.error("Failed to dump config info", e);
         }
-
         stat = (timeout) -> {
-
             if (timeout.isCancelled()) {
                 return;
             }
-
             try {
                 updateStats();
             } catch (Exception e) {
@@ -122,225 +139,130 @@ public class ProducerStatsRecorderImpl implements ProducerStatsRecorder {
                 // schedule the next stat info
                 statTimeout = pulsarClient.timer().newTimeout(stat, statsIntervalSeconds, TimeUnit.SECONDS);
             }
-
         };
-
         oldTime = System.nanoTime();
         statTimeout = pulsarClient.timer().newTimeout(stat, statsIntervalSeconds, TimeUnit.SECONDS);
     }
 
     Timeout getStatTimeout() {
-        return statTimeout;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void updateStats() {
-        long now = System.nanoTime();
-        double elapsed = (now - oldTime) / 1e9;
-        oldTime = now;
-
-        long currentNumMsgsSent = numMsgsSent.sumThenReset();
-        long currentNumBytesSent = numBytesSent.sumThenReset();
-        long currentNumSendFailedMsgs = numSendFailed.sumThenReset();
-        long currentNumAcksReceived = numAcksReceived.sumThenReset();
-
-        totalMsgsSent.add(currentNumMsgsSent);
-        totalBytesSent.add(currentNumBytesSent);
-        totalSendFailed.add(currentNumSendFailedMsgs);
-        totalAcksReceived.add(currentNumAcksReceived);
-
-        synchronized (ds) {
-            latencyPctValues = ds.getQuantiles(PERCENTILES);
-            ds.reset();
-        }
-
-        synchronized (batchSizeDs) {
-            batchSizePctValues = batchSizeDs.getQuantiles(PERCENTILES);
-            batchSizeDs.reset();
-        }
-
-        synchronized (msgSizeDs) {
-            msgSizePctValues = msgSizeDs.getQuantiles(PERCENTILES);
-            msgSizeDs.reset();
-        }
-
-        sendMsgsRate = currentNumMsgsSent / elapsed;
-        sendBytesRate = currentNumBytesSent / elapsed;
-
-        if ((currentNumMsgsSent | currentNumSendFailedMsgs | currentNumAcksReceived
-                | currentNumMsgsSent) != 0) {
-
-            for (int i = 0; i < latencyPctValues.length; i++) {
-                if (Double.isNaN(latencyPctValues[i])) {
-                    latencyPctValues[i] = 0;
-                }
-            }
-
-            log.info("[{}] [{}] --- Publish throughput: {} msg/s --- {} Mbit/s --- "
-                            + "Latency: med: {} ms - 95pct: {} ms - 99pct: {} ms - 99.9pct: {} ms - max: {} ms --- "
-                            + "BatchSize: med: {} - 95pct: {} - 99pct: {} - 99.9pct: {} - max: {} --- "
-                            + "MsgSize: med: {} bytes - 95pct: {} bytes - 99pct: {} bytes - 99.9pct: {} bytes "
-                            + "- max: {} bytes --- "
-                            + "Ack received rate: {} ack/s --- Failed messages: {} --- Pending messages: {}",
-                    producer.getTopic(),
-                    producer.getProducerName(),
-                    THROUGHPUT_FORMAT.format(sendMsgsRate),
-                    THROUGHPUT_FORMAT.format(sendBytesRate / 1024 / 1024 * 8),
-                    DEC.format(latencyPctValues[0]), DEC.format(latencyPctValues[2]),
-                    DEC.format(latencyPctValues[3]), DEC.format(latencyPctValues[4]),
-                    DEC.format(latencyPctValues[5]),
-                    DEC.format(batchSizePctValues[0]), DEC.format(batchSizePctValues[2]),
-                    DEC.format(batchSizePctValues[3]), DEC.format(batchSizePctValues[4]),
-                    DEC.format(batchSizePctValues[5]),
-                    DEC.format(msgSizePctValues[0]), DEC.format(msgSizePctValues[2]),
-                    DEC.format(msgSizePctValues[3]), DEC.format(msgSizePctValues[4]),
-                    DEC.format(msgSizePctValues[5]),
-                    THROUGHPUT_FORMAT.format(currentNumAcksReceived / elapsed), currentNumSendFailedMsgs,
-                    getPendingQueueSize());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateNumMsgsSent(long numMsgs, long totalMsgsSize) {
-        numMsgsSent.add(numMsgs);
-        numBytesSent.add(totalMsgsSize);
-        synchronized (batchSizeDs) {
-            batchSizeDs.update(numMsgs);
-        }
-        synchronized (msgSizeDs) {
-            msgSizeDs.update(totalMsgsSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementSendFailed() {
-        numSendFailed.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementSendFailed(long numMsgs) {
-        numSendFailed.add(numMsgs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementNumAcksReceived(long latencyNs) {
-        numAcksReceived.increment();
-        synchronized (ds) {
-            ds.update(TimeUnit.NANOSECONDS.toMillis(latencyNs));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void reset() {
-        numMsgsSent.reset();
-        numBytesSent.reset();
-        numSendFailed.reset();
-        numAcksReceived.reset();
-        totalMsgsSent.reset();
-        totalBytesSent.reset();
-        totalSendFailed.reset();
-        totalAcksReceived.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void updateCumulativeStats(ProducerStats stats) {
-        if (stats == null) {
-            return;
-        }
-        numMsgsSent.add(stats.getNumMsgsSent());
-        numBytesSent.add(stats.getNumBytesSent());
-        numSendFailed.add(stats.getNumSendFailed());
-        numAcksReceived.add(stats.getNumAcksReceived());
-        totalMsgsSent.add(stats.getTotalMsgsSent());
-        totalBytesSent.add(stats.getTotalBytesSent());
-        totalSendFailed.add(stats.getTotalSendFailed());
-        totalAcksReceived.add(stats.getTotalAcksReceived());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumMsgsSent() {
-        return numMsgsSent.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumBytesSent() {
-        return numBytesSent.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumSendFailed() {
-        return numSendFailed.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumAcksReceived() {
-        return numAcksReceived.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalMsgsSent() {
-        return totalMsgsSent.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalBytesSent() {
-        return totalBytesSent.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalSendFailed() {
-        return totalSendFailed.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalAcksReceived() {
-        return totalAcksReceived.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendMsgsRate() {
-        return sendMsgsRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendBytesRate() {
-        return sendBytesRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis50pct() {
-        return latencyPctValues[0];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis75pct() {
-        return latencyPctValues[1];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis95pct() {
-        return latencyPctValues[2];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis99pct() {
-        return latencyPctValues[3];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillis999pct() {
-        return latencyPctValues[4];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double getSendLatencyMillisMax() {
-        return latencyPctValues[5];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getPendingQueueSize() {
-        return producer != null ? producer.getPendingQueueSize() : 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void cancelStatsTimeout() {
-        this.updateStats();
-        if (statTimeout != null) {
-            statTimeout.cancel();
-            statTimeout = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Logger log = LoggerFactory.getLogger(ProducerStatsRecorderImpl.class);

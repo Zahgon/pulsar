@@ -26,33 +26,9 @@ import org.apache.pulsar.functions.api.Function;
 import org.slf4j.Logger;
 
 public class AsyncContextFunction implements Function<String, CompletableFuture<Void>> {
+
     @Override
     public CompletableFuture<Void> process(String input, Context context) {
-        Logger log = context.getLogger();
-        CompletableFuture<Void> future = new CompletableFuture();
-
-        // this method only delay a function execute.
-        Executors.newCachedThreadPool().submit(() -> {
-            try {
-                Thread.sleep(500);
-            } catch (Exception e) {
-                log.error("Exception when Thread.sleep", e);
-                future.completeExceptionally(e);
-            }
-
-            String inputTopics = context.getInputTopics().stream().collect(Collectors.joining(", "));
-            String funcName = context.getFunctionName();
-
-            String logMessage = String.format("A message with value of \"%s\" has arrived on "
-                    + "one of the following topics: %s %n", input, inputTopics);
-            log.info(logMessage);
-
-            String metricName = String.format("function-%s-messages-received", funcName);
-            context.recordMetric(metricName, 1);
-
-            future.complete(null);
-        });
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

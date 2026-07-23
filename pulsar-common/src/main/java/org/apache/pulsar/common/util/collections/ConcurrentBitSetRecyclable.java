@@ -21,7 +21,6 @@ package org.apache.pulsar.common.util.collections;
 import io.netty.util.Recycler;
 import io.netty.util.Recycler.Handle;
 import lombok.EqualsAndHashCode;
-
 import java.util.BitSet;
 
 /**
@@ -34,8 +33,9 @@ public class ConcurrentBitSetRecyclable extends ConcurrentBitSet {
     private final Handle<ConcurrentBitSetRecyclable> recyclerHandle;
 
     private static final Recycler<ConcurrentBitSetRecyclable> RECYCLER = new Recycler<ConcurrentBitSetRecyclable>() {
+
         protected ConcurrentBitSetRecyclable newObject(Handle<ConcurrentBitSetRecyclable> recyclerHandle) {
-            return new ConcurrentBitSetRecyclable(recyclerHandle);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -45,17 +45,14 @@ public class ConcurrentBitSetRecyclable extends ConcurrentBitSet {
     }
 
     public static ConcurrentBitSetRecyclable create() {
-        return RECYCLER.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ConcurrentBitSetRecyclable create(BitSet bitSet) {
-        ConcurrentBitSetRecyclable recyclable = RECYCLER.get();
-        recyclable.or(bitSet);
-        return recyclable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void recycle() {
-        this.clear();
-        recyclerHandle.recycle(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

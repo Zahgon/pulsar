@@ -73,26 +73,30 @@ import org.slf4j.LoggerFactory;
  * <p>
  * On every produced message from client it calls broker to persists it.
  * </p>
- *
  */
-
 public class ProducerHandler extends AbstractWebSocketHandler {
 
     private WebSocketService service;
-    private Producer<byte[]> producer;
-    private final LongAdder numMsgsSent;
-    private final LongAdder numMsgsFailed;
-    private final LongAdder numBytesSent;
-    private final StatsBuckets publishLatencyStatsUSec;
-    private volatile long msgPublishedCounter = 0;
-    private boolean clientSideEncrypt;
-    private static final AtomicLongFieldUpdater<ProducerHandler> MSG_PUBLISHED_COUNTER_UPDATER =
-            AtomicLongFieldUpdater.newUpdater(ProducerHandler.class, "msgPublishedCounter");
 
-    public static final List<Long> ENTRY_LATENCY_BUCKETS_USEC = Collections.unmodifiableList(Arrays.asList(
-            500L, 1_000L, 5_000L, 10_000L, 20_000L, 50_000L, 100_000L, 200_000L, 1000_000L));
-    private final ObjectReader producerMessageReader =
-            ObjectMapperFactory.getMapper().reader().forType(ProducerMessage.class);
+    private Producer<byte[]> producer;
+
+    private final LongAdder numMsgsSent;
+
+    private final LongAdder numMsgsFailed;
+
+    private final LongAdder numBytesSent;
+
+    private final StatsBuckets publishLatencyStatsUSec;
+
+    private volatile long msgPublishedCounter = 0;
+
+    private boolean clientSideEncrypt;
+
+    private static final AtomicLongFieldUpdater<ProducerHandler> MSG_PUBLISHED_COUNTER_UPDATER = AtomicLongFieldUpdater.newUpdater(ProducerHandler.class, "msgPublishedCounter");
+
+    public static final List<Long> ENTRY_LATENCY_BUCKETS_USEC = Collections.unmodifiableList(Arrays.asList(500L, 1_000L, 5_000L, 10_000L, 20_000L, 50_000L, 100_000L, 200_000L, 1000_000L));
+
+    private final ObjectReader producerMessageReader = ObjectMapperFactory.getMapper().reader().forType(ProducerMessage.class);
 
     public ProducerHandler(WebSocketService service, HttpServletRequest request, JettyServerUpgradeResponse response) {
         super(service, request, response);
@@ -101,235 +105,90 @@ public class ProducerHandler extends AbstractWebSocketHandler {
         this.numMsgsFailed = new LongAdder();
         this.publishLatencyStatsUSec = new StatsBuckets(ENTRY_LATENCY_BUCKETS_USEC);
         this.service = service;
-
         if (!checkAuth(response)) {
             return;
         }
-
         try {
             this.producer = getProducerBuilder(service.getPulsarClient()).topic(topic.toString()).create();
             if (clientSideEncrypt) {
-                log.info("[{}] [{}] The producer session is created with param encryptionKeyValues, which means that"
-                                + " message encryption will be done on the client side, then the server will skip "
-                                + "batch message processing, message compression processing, and message encryption"
-                                + " processing", producer.getTopic(), producer.getProducerName());
+                log.info("[{}] [{}] The producer session is created with param encryptionKeyValues, which means that" + " message encryption will be done on the client side, then the server will skip " + "batch message processing, message compression processing, and message encryption" + " processing", producer.getTopic(), producer.getProducerName());
             }
             if (!this.service.addProducer(this)) {
-                log.warn("[{}:{}] Failed to add producer handler for topic {}", request.getRemoteAddr(),
-                        request.getRemotePort(), topic);
+                log.warn("[{}:{}] Failed to add producer handler for topic {}", request.getRemoteAddr(), request.getRemotePort(), topic);
             }
             allowConnect = true;
         } catch (Exception e) {
             int errorCode = getErrorCode(e);
             boolean isKnownError = errorCode != HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
             if (isKnownError) {
-                log.warn("[{}:{}] Failed in creating producer on topic {}: {}", request.getRemoteAddr(),
-                        request.getRemotePort(), topic, e.getMessage());
+                log.warn("[{}:{}] Failed in creating producer on topic {}: {}", request.getRemoteAddr(), request.getRemotePort(), topic, e.getMessage());
             } else {
-                log.error("[{}:{}] Failed in creating producer on topic {}: {}", request.getRemoteAddr(),
-                        request.getRemotePort(), topic, e.getMessage(), e);
+                log.error("[{}:{}] Failed in creating producer on topic {}: {}", request.getRemoteAddr(), request.getRemotePort(), topic, e.getMessage(), e);
             }
-
             try {
                 response.sendError(errorCode, getErrorMessage(e));
             } catch (IOException e1) {
-                log.warn("[{}:{}] Failed to send error: {}", request.getRemoteAddr(), request.getRemotePort(),
-                        e1.getMessage(), e1);
+                log.warn("[{}:{}] Failed to send error: {}", request.getRemoteAddr(), request.getRemotePort(), e1.getMessage(), e1);
             }
         }
     }
 
     @Override
     public void close() throws IOException {
-        if (producer != null) {
-            if (!this.service.removeProducer(this)) {
-                log.warn("[{}] Failed to remove producer handler", producer.getTopic());
-            }
-            producer.closeAsync().thenAccept(x -> {
-                if (log.isDebugEnabled()) {
-                    log.debug("[{}] Closed producer asynchronously", producer.getTopic());
-                }
-            }).exceptionally(exception -> {
-                log.warn("[{}] Failed to close producer", producer.getTopic(), exception);
-                return null;
-            });
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onWebSocketText(String message) {
-        if (log.isDebugEnabled()) {
-            log.debug("[{}] Received new message from producer {} ", producer.getTopic(),
-                    getRemote().getRemoteAddress().toString());
-        }
-        ProducerMessage sendRequest;
-        byte[] rawPayload = null;
-        String requestContext = null;
-        try {
-            sendRequest = producerMessageReader.readValue(message);
-            requestContext = sendRequest.context;
-            rawPayload = Base64.getDecoder().decode(sendRequest.payload);
-        } catch (IOException e) {
-            sendAckResponse(new ProducerAck(FailedToDeserializeFromJSON, e.getMessage(), null, null));
-            return;
-        } catch (IllegalArgumentException e) {
-            String msg = format("Invalid Base64 message-payload error=%s", e.getMessage());
-            sendAckResponse(new ProducerAck(PayloadEncodingError, msg, null, requestContext));
-            return;
-        } catch (NullPointerException e) {
-            // Null payload
-            sendAckResponse(new ProducerAck(PayloadEncodingError, e.getMessage(), null, requestContext));
-            return;
-        }
-
-        final long msgSize = rawPayload.length;
-        TypedMessageBuilderImpl<byte[]> builder = (TypedMessageBuilderImpl<byte[]>) producer.newMessage();
-
-        try {
-            builder.value(rawPayload);
-        } catch (SchemaSerializationException e) {
-            sendAckResponse(new ProducerAck(PayloadEncodingError, e.getMessage(), null, requestContext));
-            return;
-        }
-
-        if (sendRequest.properties != null) {
-            builder.properties(sendRequest.properties);
-        }
-        if (sendRequest.key != null) {
-            builder.key(sendRequest.key);
-        }
-        if (sendRequest.replicationClusters != null) {
-            builder.replicationClusters(sendRequest.replicationClusters);
-        }
-        if (sendRequest.eventTime != null) {
-            try {
-                builder.eventTime(DateFormatter.parse(sendRequest.eventTime));
-            } catch (DateTimeParseException e) {
-                sendAckResponse(new ProducerAck(PayloadEncodingError, e.getMessage(), null, requestContext));
-                return;
-            }
-        }
-        if (sendRequest.deliverAt > 0) {
-            builder.deliverAt(sendRequest.deliverAt);
-        }
-        if (sendRequest.deliverAfterMs > 0) {
-            builder.deliverAfter(sendRequest.deliverAfterMs, TimeUnit.MILLISECONDS);
-        }
-
-        // If client-side encryption is enabled, the attributes "encryptParam", "uncompressedMessageSize",
-        // "uncompressedMessageSize" and "batchSize" of message metadata must be set according to the parameters
-        // when the client sends messages.
-        if (clientSideEncrypt) {
-            try {
-                if (!StringUtils.isBlank(sendRequest.encryptionParam)) {
-                    builder.getMetadataBuilder().setEncryptionParam(Base64.getDecoder()
-                            .decode(sendRequest.encryptionParam));
-                }
-            } catch (Exception e){
-                String msg = format("Invalid Base64 encryptionParam error=%s", e.getMessage());
-                sendAckResponse(new ProducerAck(PayloadEncodingError, msg, null, requestContext));
-                return;
-            }
-            if (sendRequest.compressionType != null && sendRequest.uncompressedMessageSize != null) {
-                // Set compression information.
-                builder.getMetadataBuilder().setCompression(sendRequest.compressionType);
-                builder.getMetadataBuilder().setUncompressedSize(sendRequest.uncompressedMessageSize);
-            } else if ((org.apache.pulsar.common.api.proto.CompressionType.NONE.equals(sendRequest.compressionType)
-                    || sendRequest.compressionType == null)
-                    && sendRequest.uncompressedMessageSize == null) {
-                // Nothing to do, the method send async will set these two attributes.
-            } else {
-                // Only one param is set.
-                sendAckResponse(new ProducerAck(PayloadEncodingError, "the params compressionType and"
-                        + " uncompressedMessageSize should both empty or both non-empty",
-                        null, requestContext));
-                return;
-            }
-        }
-
-        final long now = System.nanoTime();
-
-        builder.sendAsync().thenAccept(msgId -> {
-            if (log.isDebugEnabled()) {
-                log.debug("[{}] Success fully write the message to broker with returned message ID {} from producer {}",
-                        producer.getTopic(), msgId, getRemote().getRemoteAddress().toString());
-            }
-            updateSentMsgStats(msgSize, TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - now));
-            if (isConnected()) {
-                String messageId = Base64.getEncoder().encodeToString(msgId.toByteArray());
-                sendAckResponse(new ProducerAck(messageId, sendRequest.context));
-            }
-        }).exceptionally(exception -> {
-            log.warn("[{}] Error occurred while producer handler was sending msg from {}", producer.getTopic(),
-                    getRemote().getRemoteAddress().toString(), exception);
-            numMsgsFailed.increment();
-            sendAckResponse(
-                    new ProducerAck(UnknownError, exception.getMessage(), null, sendRequest.context));
-            return null;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Producer<byte[]> getProducer() {
-        return this.producer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndResetNumMsgsSent() {
-        return numMsgsSent.sumThenReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndResetNumBytesSent() {
-        return numBytesSent.sumThenReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndResetNumMsgsFailed() {
-        return numMsgsFailed.sumThenReset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long[] getAndResetPublishLatencyStatsUSec() {
-        publishLatencyStatsUSec.refresh();
-        return publishLatencyStatsUSec.getBuckets();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatsBuckets getPublishLatencyStatsUSec() {
-        return this.publishLatencyStatsUSec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgPublishedCounter() {
-        return msgPublishedCounter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Boolean isAuthorized(String authRole, AuthenticationDataSource authenticationData) throws Exception {
-        try {
-            return service.getAuthorizationService()
-                    .allowTopicOperationAsync(topic, TopicOperation.PRODUCE, authRole, authenticationData)
-                    .get(service.getConfig().getMetadataStoreOperationTimeoutSeconds(), SECONDS);
-        } catch (TimeoutException e) {
-            log.warn("Time-out {} sec while checking authorization on {} ",
-                    service.getConfig().getMetadataStoreOperationTimeoutSeconds(), topic);
-            throw e;
-        } catch (Exception e) {
-            log.warn("Producer-client  with Role - {} failed to get permissions for topic - {}. {}", authRole, topic,
-                    e.getMessage());
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void sendAckResponse(ProducerAck response) {
         try {
             String msg = objectWriter().writeValueAsString(response);
             getSession().getRemote().sendString(msg, new WriteCallback() {
+
                 @Override
                 public void writeFailed(Throwable th) {
-                    log.warn("[{}] Failed to send ack: {}", producer.getTopic(), th.getMessage());
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public void writeSuccess() {
-                    if (log.isDebugEnabled()) {
-                        log.debug("[{}] Ack was sent successfully to {}", producer.getTopic(),
-                                getRemote().getRemoteAddress().toString());
-                    }
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         } catch (JsonProcessingException e) {
@@ -347,46 +206,7 @@ public class ProducerHandler extends AbstractWebSocketHandler {
     }
 
     protected ProducerBuilder<byte[]> getProducerBuilder(PulsarClient client) {
-        ProducerBuilder<byte[]> builder = client.newProducer()
-            .enableBatching(false)
-            .messageRoutingMode(MessageRoutingMode.SinglePartition);
-
-        // Set to false to prevent the server thread from being blocked if a lot of messages are pending.
-        builder.blockIfQueueFull(false);
-
-        if (queryParams.containsKey("producerName")) {
-            builder.producerName(queryParams.get("producerName"));
-        }
-
-        if (queryParams.containsKey("initialSequenceId")) {
-            builder.initialSequenceId(Long.parseLong(queryParams.get("initialSequenceId")));
-        }
-
-        if (queryParams.containsKey("hashingScheme")) {
-            builder.hashingScheme(HashingScheme.valueOf(queryParams.get("hashingScheme")));
-        }
-
-        if (queryParams.containsKey("sendTimeoutMillis")) {
-            builder.sendTimeout(Integer.parseInt(queryParams.get("sendTimeoutMillis")), TimeUnit.MILLISECONDS);
-        }
-
-        if (queryParams.containsKey("messageRoutingMode")) {
-            checkArgument(
-                    Enums.getIfPresent(MessageRoutingMode.class, queryParams.get("messageRoutingMode")).isPresent(),
-                    "Invalid messageRoutingMode %s", queryParams.get("messageRoutingMode"));
-            MessageRoutingMode routingMode = MessageRoutingMode.valueOf(queryParams.get("messageRoutingMode"));
-            if (!MessageRoutingMode.CustomPartition.equals(routingMode)) {
-                builder.messageRoutingMode(routingMode);
-            }
-        }
-
-        Map<String, EncryptionKey> encryptionKeyMap = tryToExtractJsonEncryptionKeys();
-        if (encryptionKeyMap != null) {
-            popularProducerBuilderForClientSideEncrypt(builder, encryptionKeyMap);
-        } else {
-            popularProducerBuilderForServerSideEncrypt(builder);
-        }
-        return builder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Map<String, EncryptionKey> tryToExtractJsonEncryptionKeys() {
@@ -401,8 +221,8 @@ public class ProducerHandler extends AbstractWebSocketHandler {
             return null;
         }
         try {
-            Map<String, EncryptionKey> keys = ObjectMapperFactory.getMapper().getObjectMapper()
-                    .readValue(param, new TypeReference<Map<String, EncryptionKey>>() {});
+            Map<String, EncryptionKey> keys = ObjectMapperFactory.getMapper().getObjectMapper().readValue(param, new TypeReference<Map<String, EncryptionKey>>() {
+            });
             if (keys.isEmpty()) {
                 return null;
             }
@@ -415,8 +235,7 @@ public class ProducerHandler extends AbstractWebSocketHandler {
         }
     }
 
-    private void popularProducerBuilderForClientSideEncrypt(ProducerBuilder<byte[]> builder,
-                                                            Map<String, EncryptionKey> encryptionKeyMap) {
+    private void popularProducerBuilderForClientSideEncrypt(ProducerBuilder<byte[]> builder, Map<String, EncryptionKey> encryptionKeyMap) {
         this.clientSideEncrypt = true;
         int keysLen = encryptionKeyMap.size();
         final String[] keyNameArray = new String[keysLen];
@@ -433,9 +252,7 @@ public class ProducerHandler extends AbstractWebSocketHandler {
             if (entry.getValue().getMetadata() == null) {
                 keyMetadataArray[index] = Collections.emptyList();
             } else {
-                keyMetadataArray[index] = entry.getValue().getMetadata().entrySet().stream()
-                        .map(e -> new KeyValue().setKey(e.getKey()).setValue(e.getValue()))
-                        .collect(Collectors.toList());
+                keyMetadataArray[index] = entry.getValue().getMetadata().entrySet().stream().map(e -> new KeyValue().setKey(e.getKey()).setValue(e.getValue())).collect(Collectors.toList());
             }
             builder.addEncryptionKey(keyNameArray[index]);
         }
@@ -461,8 +278,7 @@ public class ProducerHandler extends AbstractWebSocketHandler {
         // Inject encryption metadata decorator.
         builder.messageCrypto(new WSSDummyMessageCryptoImpl(msgMetadata -> {
             for (int i = 0; i < keyNameArray.length; i++) {
-                msgMetadata.addEncryptionKey().setKey(keyNameArray[i]).setValue(keyValueArray[i])
-                        .addAllMetadatas(keyMetadataArray[i]);
+                msgMetadata.addEncryptionKey().setKey(keyNameArray[i]).setValue(keyValueArray[i]).addAllMetadatas(keyMetadataArray[i]);
             }
         }));
         // Do warning param check and print warning log.
@@ -479,30 +295,23 @@ public class ProducerHandler extends AbstractWebSocketHandler {
                 if (queryParams.containsKey("batchingMaxMessages")) {
                     builder.batchingMaxMessages(Integer.parseInt(queryParams.get("batchingMaxMessages")));
                 }
-
                 if (queryParams.containsKey("maxPendingMessages")) {
                     builder.maxPendingMessages(Integer.parseInt(queryParams.get("maxPendingMessages")));
                 }
-
                 if (queryParams.containsKey("batchingMaxPublishDelay")) {
-                    builder.batchingMaxPublishDelay(Integer.parseInt(queryParams.get("batchingMaxPublishDelay")),
-                            TimeUnit.MILLISECONDS);
+                    builder.batchingMaxPublishDelay(Integer.parseInt(queryParams.get("batchingMaxPublishDelay")), TimeUnit.MILLISECONDS);
                 }
             } else {
                 builder.enableBatching(false);
                 printLogIfSettingDiscardedBatchedParams();
             }
         }
-
         if (queryParams.containsKey("compressionType")) {
-            checkArgument(Enums.getIfPresent(CompressionType.class, queryParams.get("compressionType")).isPresent(),
-                    "Invalid compressionType %s", queryParams.get("compressionType"));
+            checkArgument(Enums.getIfPresent(CompressionType.class, queryParams.get("compressionType")).isPresent(), "Invalid compressionType %s", queryParams.get("compressionType"));
             builder.compressionType(CompressionType.valueOf(queryParams.get("compressionType")));
         }
-
         if (queryParams.containsKey("encryptionKeys")) {
-            builder.cryptoKeyReader(service.getCryptoKeyReader().orElseThrow(() -> new IllegalStateException(
-                    "Can't add encryption key without configuring cryptoKeyReaderFactoryClassName")));
+            builder.cryptoKeyReader(service.getCryptoKeyReader().orElseThrow(() -> new IllegalStateException("Can't add encryption key without configuring cryptoKeyReaderFactoryClassName")));
             String[] keys = queryParams.get("encryptionKeys").split(",");
             for (String key : keys) {
                 builder.addEncryptionKey(key);
@@ -532,5 +341,4 @@ public class ProducerHandler extends AbstractWebSocketHandler {
     }
 
     private static final Logger log = LoggerFactory.getLogger(ProducerHandler.class);
-
 }

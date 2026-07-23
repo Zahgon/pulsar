@@ -28,13 +28,11 @@ public class CompressionCodecNone implements CompressionCodec {
 
     @Override
     public ByteBuf encode(ByteBuf raw) {
-        // Provides an encoder that simply returns the same uncompressed buffer
-        return raw.retain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ByteBuf decode(ByteBuf encoded, int uncompressedSize) throws IOException {
-        // No decompression is required for this codec
-        return encoded.retain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

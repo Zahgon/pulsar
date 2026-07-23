@@ -25,20 +25,21 @@ public class DisabledPublishRateLimiter implements PublishRateLimiter {
 
     public static final DisabledPublishRateLimiter INSTANCE = new DisabledPublishRateLimiter();
 
-    private DisabledPublishRateLimiter() {}
+    private DisabledPublishRateLimiter() {
+    }
 
     @Override
     public void handlePublishThrottling(Producer producer, int numOfMessages, long msgSizeInBytes) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void update(Policies policies, String clusterName) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void update(PublishRate maxPublishRate) {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

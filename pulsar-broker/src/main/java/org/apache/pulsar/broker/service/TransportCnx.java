@@ -30,6 +30,7 @@ import org.apache.pulsar.common.api.proto.FeatureFlags;
 public interface TransportCnx {
 
     String getClientVersion();
+
     String getProxyVersion();
 
     SocketAddress clientAddress();
@@ -60,6 +61,7 @@ public interface TransportCnx {
     void removedProducer(Producer producer);
 
     void closeProducer(Producer producer);
+
     void closeProducer(Producer producer, Optional<BrokerLookupData> assignedBrokerLookupData);
 
     void execute(Runnable runnable);
@@ -78,7 +80,7 @@ public interface TransportCnx {
 
     String clientSourceAddress();
 
-    /***
+    /**
      * Check if the connection is still alive
      * by actively sending a Ping message to the client.
      *
@@ -95,7 +97,6 @@ public interface TransportCnx {
     FeatureFlags getFeatures();
 
     default boolean isClientSupportsReplDedupByLidAndEid() {
-        return getFeatures() != null && getFeatures().hasSupportsReplDedupByLidAndEid()
-                && getFeatures().isSupportsReplDedupByLidAndEid();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

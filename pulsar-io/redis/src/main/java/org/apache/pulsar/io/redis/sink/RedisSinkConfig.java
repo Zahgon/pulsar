@@ -40,39 +40,25 @@ public class RedisSinkConfig extends RedisAbstractConfig implements Serializable
 
     private static final long serialVersionUID = 4686456460365805717L;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "10000",
-        help = "The amount of time in milliseconds before an operation is marked as timed out")
+    @FieldDoc(required = false, defaultValue = "10000", help = "The amount of time in milliseconds before an operation is marked as timed out")
     private long operationTimeout = 10000L;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "1000",
-        help = "The Redis operation time in milliseconds")
+    @FieldDoc(required = false, defaultValue = "1000", help = "The Redis operation time in milliseconds")
     private long batchTimeMs = 1000L;
 
-    @FieldDoc(
-        required = false,
-        defaultValue = "200",
-        help = "The batch size of write to Redis database"
-    )
+    @FieldDoc(required = false, defaultValue = "200", help = "The batch size of write to Redis database")
     private int batchSize = 200;
 
     public static RedisSinkConfig load(String yamlFile) throws IOException {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        return mapper.readValue(new File(yamlFile), RedisSinkConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static RedisSinkConfig load(Map<String, Object> map, SinkContext sinkContext) throws IOException {
-        return IOConfigUtils.loadWithSecrets(map, RedisSinkConfig.class, sinkContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate() {
-        super.validate();
-        Preconditions.checkArgument(operationTimeout > 0, "operationTimeout must be a positive long.");
-        Preconditions.checkArgument(batchTimeMs > 0, "batchTimeMs must be a positive long.");
-        Preconditions.checkArgument(batchSize > 0, "batchSize must be a positive integer.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

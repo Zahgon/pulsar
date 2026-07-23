@@ -33,6 +33,7 @@ import org.apache.pulsar.client.api.CompressionType;
  */
 @UtilityClass
 public class CompressionCodecProvider {
+
     private static final EnumMap<org.apache.pulsar.common.api.proto.CompressionType, CompressionCodec> codecs;
 
     static {
@@ -45,48 +46,18 @@ public class CompressionCodecProvider {
     }
 
     public static CompressionCodec getCompressionCodec(org.apache.pulsar.common.api.proto.CompressionType type) {
-        return codecs.get(type);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static CompressionCodec getCompressionCodec(CompressionType type) {
-        return codecs.get(convertToWireProtocol(type));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static org.apache.pulsar.common.api.proto.CompressionType convertToWireProtocol(
-            CompressionType compressionType) {
-        switch (compressionType) {
-        case NONE:
-            return org.apache.pulsar.common.api.proto.CompressionType.NONE;
-        case LZ4:
-            return org.apache.pulsar.common.api.proto.CompressionType.LZ4;
-        case ZLIB:
-            return org.apache.pulsar.common.api.proto.CompressionType.ZLIB;
-        case ZSTD:
-            return org.apache.pulsar.common.api.proto.CompressionType.ZSTD;
-        case SNAPPY:
-            return org.apache.pulsar.common.api.proto.CompressionType.SNAPPY;
-
-        default:
-            throw new RuntimeException("Invalid compression type");
-        }
+    public static org.apache.pulsar.common.api.proto.CompressionType convertToWireProtocol(CompressionType compressionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static CompressionType convertFromWireProtocol(
-            org.apache.pulsar.common.api.proto.CompressionType compressionType) {
-        switch (compressionType) {
-        case NONE:
-            return CompressionType.NONE;
-        case LZ4:
-            return CompressionType.LZ4;
-        case ZLIB:
-            return CompressionType.ZLIB;
-        case ZSTD:
-            return CompressionType.ZSTD;
-        case SNAPPY:
-            return CompressionType.SNAPPY;
-
-        default:
-            throw new RuntimeException("Invalid compression type");
-        }
+    public static CompressionType convertFromWireProtocol(org.apache.pulsar.common.api.proto.CompressionType compressionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

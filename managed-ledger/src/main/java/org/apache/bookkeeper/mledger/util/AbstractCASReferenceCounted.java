@@ -22,7 +22,6 @@ package org.apache.bookkeeper.mledger.util;
  *
  * The semantic was changed in https://github.com/netty/netty/commit/83a19d565064ee36998eb94f946e5a4264001065#diff-b9443e2689a46b3647fe6a8de0fdf3b2
  */
-
 import io.netty.util.IllegalReferenceCountException;
 import io.netty.util.ReferenceCounted;
 import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
@@ -30,40 +29,35 @@ import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 /**
  * Abstract base class for classes wants to implement {@link ReferenceCounted}.
  */
-
 public abstract class AbstractCASReferenceCounted implements ReferenceCounted {
-    private static final AtomicIntegerFieldUpdater<AbstractCASReferenceCounted> refCntUpdater =
-            AtomicIntegerFieldUpdater.newUpdater(AbstractCASReferenceCounted.class, "refCnt");
+
+    private static final AtomicIntegerFieldUpdater<AbstractCASReferenceCounted> refCntUpdater = AtomicIntegerFieldUpdater.newUpdater(AbstractCASReferenceCounted.class, "refCnt");
 
     private volatile int refCnt = 1;
 
     @Override
     public final int refCnt() {
-        return refCnt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * An unsafe operation intended for use by a subclass that sets the reference count of the buffer directly.
-     */
     protected final void setRefCnt(int refCnt) {
-        refCntUpdater.set(this, refCnt);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ReferenceCounted retain() {
-        return retain0(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ReferenceCounted retain(int increment) {
-        return retain0(io.netty.util.internal.ObjectUtil.checkPositive(increment, "increment"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ReferenceCounted retain0(int increment) {
-        for (;;) {
+        for (; ; ) {
             int refCnt = this.refCnt;
             final int nextCnt = refCnt + increment;
-
             // Ensure we not resurrect (which means the refCnt was 0) and also that we encountered an overflow.
             if (nextCnt <= increment) {
                 throw new IllegalReferenceCountException(refCnt, increment);
@@ -77,26 +71,25 @@ public abstract class AbstractCASReferenceCounted implements ReferenceCounted {
 
     @Override
     public ReferenceCounted touch() {
-        return touch(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean release() {
-        return release0(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean release(int decrement) {
-        return release0(io.netty.util.internal.ObjectUtil.checkPositive(decrement, "decrement"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean release0(int decrement) {
-        for (;;) {
+        for (; ; ) {
             int refCnt = this.refCnt;
             if (refCnt < decrement) {
                 throw new IllegalReferenceCountException(refCnt, -decrement);
             }
-
             if (refCntUpdater.compareAndSet(this, refCnt, refCnt - decrement)) {
                 if (refCnt == decrement) {
                     deallocate();

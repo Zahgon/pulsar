@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.pulsar.client.impl.metrics;
 
 import org.apache.pulsar.client.impl.MemoryLimitController;
@@ -24,40 +23,32 @@ import org.apache.pulsar.client.impl.MemoryLimitController;
 public class MemoryBufferStats implements AutoCloseable {
 
     public static final String BUFFER_USAGE_COUNTER = "pulsar.client.memory.buffer.usage";
+
     private final ObservableUpDownCounter bufferUsageCounter;
 
     public static final String BUFFER_LIMIT_COUNTER = "pulsar.client.memory.buffer.limit";
+
     private final ObservableUpDownCounter bufferLimitCounter;
 
     public MemoryBufferStats(InstrumentProvider instrumentProvider, MemoryLimitController memoryLimitController) {
-        bufferUsageCounter = instrumentProvider.newObservableUpDownCounter(
-                BUFFER_USAGE_COUNTER,
-                Unit.Bytes,
-                "Current memory buffer usage by the client",
-                null, // no topic
-                null, // no extra attributes
-                measurement -> {
-                    if (memoryLimitController.isMemoryLimited()) {
-                        measurement.record(memoryLimitController.currentUsage());
-                    }
-                });
-
-        bufferLimitCounter = instrumentProvider.newObservableUpDownCounter(
-                BUFFER_LIMIT_COUNTER,
-                Unit.Bytes,
-                "Memory buffer limit configured for the client",
-                null, // no topic
-                null, // no extra attributes
-                measurement -> {
-                    if (memoryLimitController.isMemoryLimited()) {
-                        measurement.record(memoryLimitController.memoryLimit());
-                    }
-                });
+        bufferUsageCounter = instrumentProvider.newObservableUpDownCounter(BUFFER_USAGE_COUNTER, Unit.Bytes, "Current memory buffer usage by the client", // no topic
+        null, // no extra attributes
+        null, measurement -> {
+            if (memoryLimitController.isMemoryLimited()) {
+                measurement.record(memoryLimitController.currentUsage());
+            }
+        });
+        bufferLimitCounter = instrumentProvider.newObservableUpDownCounter(BUFFER_LIMIT_COUNTER, Unit.Bytes, "Memory buffer limit configured for the client", // no topic
+        null, // no extra attributes
+        null, measurement -> {
+            if (memoryLimitController.isMemoryLimited()) {
+                measurement.record(memoryLimitController.memoryLimit());
+            }
+        });
     }
 
     @Override
     public void close() {
-        bufferUsageCounter.close();
-        bufferLimitCounter.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

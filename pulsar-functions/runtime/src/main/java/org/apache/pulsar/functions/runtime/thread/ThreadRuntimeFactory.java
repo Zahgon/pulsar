@@ -55,19 +55,33 @@ public class ThreadRuntimeFactory implements RuntimeFactory {
 
     @Getter
     private ThreadGroup threadGroup;
+
     private FunctionCacheManager fnCache;
+
     private ClientBuilder clientBuilder;
+
     private PulsarClient pulsarClient;
+
     private PulsarAdmin pulsarAdmin;
+
     private String stateStorageImplClass;
+
     private String storageServiceUrl;
+
     private SecretsProvider defaultSecretsProvider;
+
     private FunctionCollectorRegistry collectorRegistry;
+
     private String narExtractionDirectory;
+
     private volatile boolean closed;
+
     private SecretsProviderConfigurator secretsProviderConfigurator;
+
     private ClassLoader rootClassLoader;
+
     private Optional<ConnectorsManager> connectorsManager;
+
     private Optional<FunctionsManager> functionsManager;
 
     /**
@@ -75,48 +89,18 @@ public class ThreadRuntimeFactory implements RuntimeFactory {
      * that rely on ThreadRuntime to actually run an instance of the function.
      * When used by other runtimes, the arguments such as secretsProvider and rootClassLoader will be provided.
      */
-    public ThreadRuntimeFactory(String threadGroupName, String pulsarServiceUrl,
-                                String stateStorageImplClass,
-                                String storageServiceUrl,
-                                AuthenticationConfig authConfig, SecretsProvider secretsProvider,
-                                FunctionCollectorRegistry collectorRegistry, String narExtractionDirectory,
-                                ClassLoader rootClassLoader, boolean exposePulsarAdminClientEnabled,
-                                String pulsarWebServiceUrl) throws Exception {
-        initialize(threadGroupName, Optional.empty(), pulsarServiceUrl, authConfig,
-                stateStorageImplClass, storageServiceUrl, null, secretsProvider, collectorRegistry,
-                narExtractionDirectory,
-                rootClassLoader, exposePulsarAdminClientEnabled, pulsarWebServiceUrl, Optional.empty(),
-                Optional.empty(), null);
+    public ThreadRuntimeFactory(String threadGroupName, String pulsarServiceUrl, String stateStorageImplClass, String storageServiceUrl, AuthenticationConfig authConfig, SecretsProvider secretsProvider, FunctionCollectorRegistry collectorRegistry, String narExtractionDirectory, ClassLoader rootClassLoader, boolean exposePulsarAdminClientEnabled, String pulsarWebServiceUrl) throws Exception {
+        initialize(threadGroupName, Optional.empty(), pulsarServiceUrl, authConfig, stateStorageImplClass, storageServiceUrl, null, secretsProvider, collectorRegistry, narExtractionDirectory, rootClassLoader, exposePulsarAdminClientEnabled, pulsarWebServiceUrl, Optional.empty(), Optional.empty(), null);
     }
 
-    public ThreadRuntimeFactory(String threadGroupName, String pulsarServiceUrl,
-                                String stateStorageImplClass,
-                                String storageServiceUrl,
-                                AuthenticationConfig authConfig, SecretsProvider secretsProvider,
-                                FunctionCollectorRegistry collectorRegistry, String narExtractionDirectory,
-                                ClassLoader rootClassLoader, boolean exposePulsarAdminClientEnabled,
-                                String pulsarWebServiceUrl, FunctionCacheManager fnCache) throws Exception {
-        initialize(threadGroupName, Optional.empty(), pulsarServiceUrl, authConfig,
-                stateStorageImplClass, storageServiceUrl, null, secretsProvider, collectorRegistry,
-                narExtractionDirectory,
-                rootClassLoader, exposePulsarAdminClientEnabled, pulsarWebServiceUrl, Optional.empty(),
-                Optional.empty(), fnCache);
+    public ThreadRuntimeFactory(String threadGroupName, String pulsarServiceUrl, String stateStorageImplClass, String storageServiceUrl, AuthenticationConfig authConfig, SecretsProvider secretsProvider, FunctionCollectorRegistry collectorRegistry, String narExtractionDirectory, ClassLoader rootClassLoader, boolean exposePulsarAdminClientEnabled, String pulsarWebServiceUrl, FunctionCacheManager fnCache) throws Exception {
+        initialize(threadGroupName, Optional.empty(), pulsarServiceUrl, authConfig, stateStorageImplClass, storageServiceUrl, null, secretsProvider, collectorRegistry, narExtractionDirectory, rootClassLoader, exposePulsarAdminClientEnabled, pulsarWebServiceUrl, Optional.empty(), Optional.empty(), fnCache);
     }
 
-    private void initialize(String threadGroupName, Optional<ThreadRuntimeFactoryConfig.MemoryLimit> memoryLimit,
-                            String pulsarServiceUrl, AuthenticationConfig authConfig, String stateStorageImplClass,
-                            String storageServiceUrl,
-                            SecretsProviderConfigurator secretsProviderConfigurator, SecretsProvider secretsProvider,
-                            FunctionCollectorRegistry collectorRegistry, String narExtractionDirectory,
-                            ClassLoader rootClassLoader, boolean exposePulsarAdminClientEnabled,
-                            String pulsarWebServiceUrl, Optional<ConnectorsManager> connectorsManager,
-                            Optional<FunctionsManager> functionsManager, FunctionCacheManager fnCache)
-            throws PulsarClientException {
-
+    private void initialize(String threadGroupName, Optional<ThreadRuntimeFactoryConfig.MemoryLimit> memoryLimit, String pulsarServiceUrl, AuthenticationConfig authConfig, String stateStorageImplClass, String storageServiceUrl, SecretsProviderConfigurator secretsProviderConfigurator, SecretsProvider secretsProvider, FunctionCollectorRegistry collectorRegistry, String narExtractionDirectory, ClassLoader rootClassLoader, boolean exposePulsarAdminClientEnabled, String pulsarWebServiceUrl, Optional<ConnectorsManager> connectorsManager, Optional<FunctionsManager> functionsManager, FunctionCacheManager fnCache) throws PulsarClientException {
         if (rootClassLoader == null) {
             rootClassLoader = Thread.currentThread().getContextClassLoader();
         }
-
         this.rootClassLoader = rootClassLoader;
         this.secretsProviderConfigurator = secretsProviderConfigurator;
         this.defaultSecretsProvider = secretsProvider;
@@ -125,11 +109,8 @@ public class ThreadRuntimeFactory implements RuntimeFactory {
             this.fnCache = new FunctionCacheManagerImpl(rootClassLoader);
         }
         this.threadGroup = new ThreadGroup(threadGroupName);
-        this.pulsarAdmin =
-                exposePulsarAdminClientEnabled ? InstanceUtils.createPulsarAdminClient(pulsarWebServiceUrl, authConfig)
-                        : null;
-        this.clientBuilder = InstanceUtils
-                .createPulsarClientBuilder(pulsarServiceUrl, authConfig, calculateClientMemoryLimit(memoryLimit));
+        this.pulsarAdmin = exposePulsarAdminClientEnabled ? InstanceUtils.createPulsarAdminClient(pulsarWebServiceUrl, authConfig) : null;
+        this.clientBuilder = InstanceUtils.createPulsarClientBuilder(pulsarServiceUrl, authConfig, calculateClientMemoryLimit(memoryLimit));
         this.pulsarClient = this.clientBuilder.build();
         this.stateStorageImplClass = stateStorageImplClass;
         this.storageServiceUrl = storageServiceUrl;
@@ -141,25 +122,20 @@ public class ThreadRuntimeFactory implements RuntimeFactory {
 
     private Optional<Long> calculateClientMemoryLimit(Optional<ThreadRuntimeFactoryConfig.MemoryLimit> memoryLimit) {
         if (memoryLimit.isPresent()) {
-
             Long absolute = memoryLimit.get().getAbsoluteValue();
             Double percentOfDirectMem = memoryLimit.get().getPercentOfMaxDirectMemory();
             if (absolute != null) {
                 checkArgument(absolute > 0, "Absolute memory limit for Pulsar client has to be positive");
             }
             if (percentOfDirectMem != null) {
-                checkArgument(percentOfDirectMem > 0 && percentOfDirectMem <= 100,
-                        "Percent of max direct memory limit for Pulsar client must be between 0 and 100");
+                checkArgument(percentOfDirectMem > 0 && percentOfDirectMem <= 100, "Percent of max direct memory limit for Pulsar client must be between 0 and 100");
             }
-
             if (absolute != null && percentOfDirectMem != null) {
                 return Optional.of(Math.min(absolute, getBytesPercentDirectMem(percentOfDirectMem)));
             }
-
             if (absolute != null) {
                 return Optional.of(absolute);
             }
-
             if (percentOfDirectMem != null) {
                 return Optional.of(getBytesPercentDirectMem(percentOfDirectMem));
             }
@@ -171,83 +147,18 @@ public class ThreadRuntimeFactory implements RuntimeFactory {
         return (long) (DirectMemoryUtils.jvmMaxDirectMemory() * (percent / 100));
     }
 
-
     @Override
-    public void initialize(WorkerConfig workerConfig, AuthenticationConfig authenticationConfig,
-                           SecretsProviderConfigurator secretsProviderConfigurator,
-                           ConnectorsManager connectorsManager,
-                           FunctionsManager functionsManager,
-                           Optional<FunctionAuthProvider> functionAuthProvider,
-                           Optional<RuntimeCustomizer> runtimeCustomizer) throws Exception {
-        ThreadRuntimeFactoryConfig factoryConfig = RuntimeUtils.getRuntimeFunctionConfig(
-                workerConfig.getFunctionRuntimeFactoryConfigs(), ThreadRuntimeFactoryConfig.class);
-
-        initialize(factoryConfig.getThreadGroupName(), Optional.ofNullable(factoryConfig.getPulsarClientMemoryLimit()),
-                workerConfig.getPulsarServiceUrl(), authenticationConfig,
-                workerConfig.getStateStorageProviderImplementation(),
-                workerConfig.getStateStorageServiceUrl(), secretsProviderConfigurator, null,
-                null, workerConfig.getNarExtractionDirectory(), null,
-                workerConfig.isExposeAdminClientEnabled(),
-                workerConfig.getPulsarWebServiceUrl(), Optional.of(connectorsManager), Optional.of(functionsManager),
-                null);
+    public void initialize(WorkerConfig workerConfig, AuthenticationConfig authenticationConfig, SecretsProviderConfigurator secretsProviderConfigurator, ConnectorsManager connectorsManager, FunctionsManager functionsManager, Optional<FunctionAuthProvider> functionAuthProvider, Optional<RuntimeCustomizer> runtimeCustomizer) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ThreadRuntime createContainer(InstanceConfig instanceConfig, String jarFile,
-                                         String originalCodeFileName,
-                                         String transformFunctionFile,
-                                         String originalTransformFunctionFileName,
-                                         Long expectedHealthCheckInterval) {
-        SecretsProvider secretsProvider = defaultSecretsProvider;
-        if (secretsProvider == null) {
-            String secretsProviderClassName =
-                    secretsProviderConfigurator.getSecretsProviderClassName(instanceConfig.getFunctionDetails());
-            secretsProvider =
-                    (SecretsProvider) Reflections.createInstance(secretsProviderClassName, this.rootClassLoader);
-            log.info("Initializing secrets provider {} with configs: {}",
-                    secretsProvider.getClass().getName(),
-                    secretsProviderConfigurator.getSecretsProviderConfig(instanceConfig.getFunctionDetails()));
-            secretsProvider
-                    .init(secretsProviderConfigurator.getSecretsProviderConfig(instanceConfig.getFunctionDetails()));
-        }
-
-        return new ThreadRuntime(
-            instanceConfig,
-            fnCache,
-            threadGroup,
-            jarFile,
-            transformFunctionFile,
-            pulsarClient,
-            clientBuilder,
-            pulsarAdmin,
-            stateStorageImplClass,
-            storageServiceUrl,
-            secretsProvider,
-            collectorRegistry,
-            narExtractionDirectory,
-            connectorsManager,
-            functionsManager);
+    public ThreadRuntime createContainer(InstanceConfig instanceConfig, String jarFile, String originalCodeFileName, String transformFunctionFile, String originalTransformFunctionFileName, Long expectedHealthCheckInterval) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (closed) {
-            return;
-        }
-        closed = true;
-
-        threadGroup.interrupt();
-        fnCache.close();
-        try {
-            pulsarClient.close();
-        } catch (PulsarClientException e) {
-            log.warn("Failed to close pulsar client when closing function container factory", e);
-        }
-        if (pulsarAdmin != null) {
-            pulsarAdmin.close();
-        }
-
-        // Shutdown instance cache
-        InstanceCache.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

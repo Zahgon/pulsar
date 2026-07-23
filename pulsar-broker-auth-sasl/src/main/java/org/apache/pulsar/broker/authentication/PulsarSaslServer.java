@@ -44,19 +44,20 @@ import org.apache.pulsar.common.sasl.SaslConstants;
 public class PulsarSaslServer {
 
     private final SaslServer saslServer;
+
     private final Pattern allowedIdsPattern;
+
     private final Subject serverSubject;
+
     private static final String GSSAPI = "GSSAPI";
 
-    public PulsarSaslServer(Subject subject, Pattern allowedIdsPattern)
-        throws IOException, LoginException {
+    public PulsarSaslServer(Subject subject, Pattern allowedIdsPattern) throws IOException, LoginException {
         this.serverSubject = subject;
         this.allowedIdsPattern = allowedIdsPattern;
         saslServer = createSaslServer(serverSubject);
     }
 
-    private SaslServer createSaslServer(final Subject subject)
-        throws IOException {
+    private SaslServer createSaslServer(final Subject subject) throws IOException {
         SaslServerCallbackHandler callbackHandler = new SaslServerCallbackHandler(allowedIdsPattern);
         if (subject.getPrincipals().size() > 0) {
             try {
@@ -65,16 +66,12 @@ public class PulsarSaslServer {
                 if (log.isDebugEnabled()) {
                     log.debug("Authentication will use SASL/JAAS/Kerberos, servicePrincipal is {}", servicePrincipal);
                 }
-
                 // e.g. servicePrincipalNameAndHostname := "broker/myhost.foo.com@EXAMPLE.COM"
                 final String servicePrincipalNameAndHostname = servicePrincipal.getName();
                 int indexOf = servicePrincipalNameAndHostname.indexOf("/");
-
                 // e.g. serviceHostnameAndKerbDomain := "myhost.foo.com@EXAMPLE.COM"
-                final String serviceHostnameAndKerbDomain = servicePrincipalNameAndHostname.substring(indexOf + 1
-                );
+                final String serviceHostnameAndKerbDomain = servicePrincipalNameAndHostname.substring(indexOf + 1);
                 int indexOfAt = serviceHostnameAndKerbDomain.indexOf("@");
-
                 // Handle Kerberos Service as well as User Principal Names
                 final String servicePrincipalName, serviceHostname;
                 if (indexOf > 0) {
@@ -86,27 +83,17 @@ public class PulsarSaslServer {
                     servicePrincipalName = servicePrincipalNameAndHostname.substring(0, indexOfAt);
                     serviceHostname = null;
                 }
-
                 if (log.isDebugEnabled()) {
-                    log.debug("serviceHostname is '{}', servicePrincipalName is '{}', SASL mechanism(mech) is '{}'.",
-                        serviceHostname, servicePrincipalName, GSSAPI);
+                    log.debug("serviceHostname is '{}', servicePrincipalName is '{}', SASL mechanism(mech) is '{}'.", serviceHostname, servicePrincipalName, GSSAPI);
                 }
-
                 try {
                     return Subject.doAs(subject, new PrivilegedExceptionAction<SaslServer>() {
-                            @Override
-                            public SaslServer run() {
-                                try {
-                                    SaslServer saslServer;
-                                    saslServer = Sasl.createSaslServer(GSSAPI, servicePrincipalName, serviceHostname,
-                                        null, callbackHandler);
-                                    return saslServer;
-                                } catch (SaslException e) {
-                                    throw new RuntimeException(e);
-                                }
-                            }
+
+                        @Override
+                        public SaslServer run() {
+                            throw new UnsupportedOperationException("STUB: not implemented");
                         }
-                    );
+                    });
                 } catch (PrivilegedActionException e) {
                     throw new SaslException("error on GSSAPI boot", e.getCause());
                 }
@@ -121,30 +108,19 @@ public class PulsarSaslServer {
     }
 
     public boolean isComplete() {
-        return saslServer.isComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reports the authorization ID in effect for the client of this
-     * session.
-     * This method can only be called if isComplete() returns true.
-     * @return The authorization ID of the client.
-     * @exception IllegalStateException if this authentication session has not completed
-     */
     public String getAuthorizationID() throws IllegalStateException {
-        return saslServer.getAuthorizationID();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AuthData response(AuthData token) throws AuthenticationException {
-        try {
-            return AuthData.of(saslServer.evaluateResponse(token.getBytes()));
-        } catch (SaslException e) {
-            log.error("response: Failed to evaluate client token:", e);
-            throw new AuthenticationException(e.getMessage());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static class SaslServerCallbackHandler implements CallbackHandler {
+
         Pattern allowedIdsPattern;
 
         public SaslServerCallbackHandler(Pattern pattern) {
@@ -153,13 +129,7 @@ public class PulsarSaslServer {
 
         @Override
         public void handle(Callback[] callbacks) throws UnsupportedCallbackException {
-            for (Callback callback : callbacks) {
-                if (callback instanceof AuthorizeCallback) {
-                    handleAuthorizeCallback((AuthorizeCallback) callback);
-                } else {
-                    throw new UnsupportedCallbackException(callback, "Unrecognized SASL GSSAPI Server Callback.");
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void handleAuthorizeCallback(AuthorizeCallback ac) {
@@ -167,20 +137,16 @@ public class PulsarSaslServer {
             String authorizationID = ac.getAuthorizationID();
             if (!authenticationID.equals(authorizationID)) {
                 ac.setAuthorized(false);
-                log.info("Forbidden access to client: authenticationID: {} is different from authorizationID: {}",
-                    authenticationID, authorizationID);
+                log.info("Forbidden access to client: authenticationID: {} is different from authorizationID: {}", authenticationID, authorizationID);
                 return;
             }
             if (!allowedIdsPattern.matcher(authenticationID).matches()) {
                 ac.setAuthorized(false);
-                log.info("Forbidden access to client: authenticationID {}, is not allowed (see {} property).",
-                    authenticationID, SaslConstants.JAAS_CLIENT_ALLOWED_IDS);
+                log.info("Forbidden access to client: authenticationID {}, is not allowed (see {} property).", authenticationID, SaslConstants.JAAS_CLIENT_ALLOWED_IDS);
                 return;
             }
-
             ac.setAuthorized(true);
-            log.info("Successfully authenticated client: authenticationID: {};  authorizationID: {}.",
-                authenticationID, authorizationID);
+            log.info("Successfully authenticated client: authenticationID: {};  authorizationID: {}.", authenticationID, authorizationID);
         }
     }
 }

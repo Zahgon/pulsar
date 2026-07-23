@@ -38,80 +38,79 @@ import org.apache.pulsar.common.util.FutureUtil;
  */
 public class PendingAckHandleDisabled implements PendingAckHandle {
 
-    private final CompletableFuture<PendingAckHandle> pendingAckHandleCompletableFuture =
-            CompletableFuture.completedFuture(PendingAckHandleDisabled.this);
+    private final CompletableFuture<PendingAckHandle> pendingAckHandleCompletableFuture = CompletableFuture.completedFuture(PendingAckHandleDisabled.this);
 
     @Override
-    public CompletableFuture<Void> individualAcknowledgeMessage(TxnID txnID,
-                                                                List<MutablePair<Position, Integer>> positions) {
-        return FutureUtil.failedFuture(new NotAllowedException("The transaction is disabled"));
+    public CompletableFuture<Void> individualAcknowledgeMessage(TxnID txnID, List<MutablePair<Position, Integer>> positions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> cumulativeAcknowledgeMessage(TxnID txnID, List<Position> positions) {
-        return FutureUtil.failedFuture(new NotAllowedException("The transaction is disabled"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> commitTxn(TxnID txnID, Map<String, Long> properties, long lowWaterMark) {
-        return FutureUtil.failedFuture(new NotAllowedException("The transaction is disabled"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> abortTxn(TxnID txnId, Consumer consumer, long lowWaterMark) {
-        return FutureUtil.failedFuture(new NotAllowedException("The transaction is disabled"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void syncBatchPositionAckSetForTransaction(Position position) {
-        //no operation
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean checkIsCanDeleteConsumerPendingAck(Position position) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clearIndividualPosition(Position position) {
-        //no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<PendingAckHandle> pendingAckHandleFuture() {
-        return pendingAckHandleCompletableFuture;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionInPendingAckStats getTransactionInPendingAckStats(TxnID txnID) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionPendingAckStats getStats(boolean lowWaterMarks) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public PendingAckHandleStats getPendingAckHandleStats() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> closeAsync() {
-        return CompletableFuture.completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean checkIfPendingAckStoreInit() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Position getPositionInPendingAck(Position position) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     public PositionInPendingAckStats checkPositionInPendingAckState(Position position, Integer batchIndex) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -38,51 +38,21 @@ import java.util.zip.GZIPInputStream;
  */
 public class GZipFiles {
 
-    /**
-     * Returns true if the given file is a gzip file.
-     */
     public static boolean isGzip(File f) {
-        try (InputStream input = new FileInputStream(f);
-             PushbackInputStream pb = new PushbackInputStream(input, 2)) {
-            byte[] signature = new byte[2];
-            int len = pb.read(signature); //read the signature
-            pb.unread(signature, 0, len); //push back the signature to the stream
-            // check if matches standard gzip magic number
-            return (signature[0] == (byte) 0x1f && signature[1] == (byte) 0x8b);
-        } catch (final Exception e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a lazily loaded stream of lines from a gzipped file, similar to
-     * {@link Files#lines(java.nio.file.Path)}.
-     *
-     * @param path
-     *          The path to the gzipped file.
-     * @return stream with lines.
-     */
     public static Stream<String> lines(Path path) {
-      GZIPInputStream gzipStream = null;
-
-      try {
-        gzipStream = new GZIPInputStream(Files.newInputStream(path));
-      } catch (IOException e) {
-        closeSafely(gzipStream);
-        throw new UncheckedIOException(e);
-      }
-
-      BufferedReader reader = new BufferedReader(new InputStreamReader(gzipStream));
-      return reader.lines().onClose(() -> closeSafely(reader));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void closeSafely(Closeable closeable) {
-      if (closeable != null) {
-        try {
-          closeable.close();
-        } catch (IOException e) {
-          // Ignore
+        if (closeable != null) {
+            try {
+                closeable.close();
+            } catch (IOException e) {
+                // Ignore
+            }
         }
-      }
     }
 }

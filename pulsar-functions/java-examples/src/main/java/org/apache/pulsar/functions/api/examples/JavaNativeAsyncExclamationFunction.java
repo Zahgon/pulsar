@@ -23,19 +23,9 @@ import java.util.concurrent.Executors;
 import java.util.function.Function;
 
 public class JavaNativeAsyncExclamationFunction implements Function<String, CompletableFuture<String>> {
+
     @Override
     public CompletableFuture<String> apply(String input) {
-        CompletableFuture<String> future = new CompletableFuture();
-
-        Executors.newCachedThreadPool().submit(() -> {
-            try {
-                Thread.sleep(500);
-                future.complete(String.format("%s-!!", input));
-            } catch (Exception e) {
-                future.completeExceptionally(e);
-            }
-        });
-
-        return future;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

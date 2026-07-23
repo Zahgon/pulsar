@@ -27,76 +27,46 @@ public enum SchemaCompatibilityStrategy {
      * Undefined.
      */
     UNDEFINED,
-
     /**
      * Always incompatible.
      */
     ALWAYS_INCOMPATIBLE,
-
     /**
      * Always compatible.
      */
     ALWAYS_COMPATIBLE,
-
     /**
      * Messages written by an old schema can be read by a new schema.
      */
     BACKWARD,
-
     /**
      * Messages written by a new schema can be read by an old schema.
      */
     FORWARD,
-
     /**
      * Equivalent to both FORWARD and BACKWARD.
      */
     FULL,
-
     /**
      * Be similar to BACKWARD, BACKWARD_TRANSITIVE ensure all previous version schema can
      * be read by the new schema.
      */
     BACKWARD_TRANSITIVE,
-
     /**
      * Be similar to FORWARD, FORWARD_TRANSITIVE ensure new schema can be ready by all previous
      * version schema.
      */
     FORWARD_TRANSITIVE,
-
     /**
      * Equivalent to both FORWARD_TRANSITIVE and BACKWARD_TRANSITIVE.
      */
     FULL_TRANSITIVE;
 
-
     public static boolean isUndefined(SchemaCompatibilityStrategy strategy) {
-        return strategy == null || strategy == SchemaCompatibilityStrategy.UNDEFINED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchemaCompatibilityStrategy fromAutoUpdatePolicy(SchemaAutoUpdateCompatibilityStrategy strategy) {
-        if (strategy == null) {
-            return null;
-        }
-        switch (strategy) {
-            case Backward:
-                return BACKWARD;
-            case Forward:
-                return FORWARD;
-            case Full:
-                return FULL;
-            case AlwaysCompatible:
-                return ALWAYS_COMPATIBLE;
-            case ForwardTransitive:
-                return FORWARD_TRANSITIVE;
-            case BackwardTransitive:
-                return BACKWARD_TRANSITIVE;
-            case FullTransitive:
-                return FULL_TRANSITIVE;
-            case AutoUpdateDisabled:
-            default:
-                return ALWAYS_INCOMPATIBLE;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -25,15 +25,19 @@ import java.util.concurrent.atomic.LongAdder;
 
 /**
  * Create stats buckets to have frequency distribution of samples.
- *
  */
 public class StatsBuckets {
+
     private final long[] boundaries;
+
     private final LongAdder sumCounter;
+
     private final LongAdder[] buckets;
 
     private final long[] values;
+
     private long count = 0;
+
     private long sum = 0;
 
     public StatsBuckets(List<Long> boundaries) {
@@ -46,74 +50,48 @@ public class StatsBuckets {
         this.boundaries = boundaries;
         this.sumCounter = new LongAdder();
         this.buckets = new LongAdder[boundaries.length + 1];
-
         for (int i = 0; i < buckets.length; i++) {
             buckets[i] = new LongAdder();
         }
-
         this.values = new long[buckets.length];
     }
 
     public void addAll(StatsBuckets other) {
-        checkArgument(boundaries.length == other.boundaries.length);
-        checkArgument(isSorted(other.boundaries), "Boundaries array must be sorted");
-        for (int i = 0; i < buckets.length; i++) {
-            buckets[i].add(other.values[i]);
-        }
-        sumCounter.add(other.sum);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addValue(long value) {
-        int idx = Arrays.binarySearch(boundaries, value);
-        if (idx < 0) {
-            // If the precise value is not found, binary search is returning the negated insertion point
-            idx = ~idx;
-        }
-
-        buckets[idx].increment();
-        sumCounter.add(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void refresh() {
-        long count = 0;
-        sum = sumCounter.sumThenReset();
-
-        for (int i = 0; i < buckets.length; i++) {
-            long value = buckets[i].sumThenReset();
-            count += value;
-            values[i] = value;
-        }
-
-        this.count = count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long[] getBuckets() {
-        return values.clone();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCount() {
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getSum() {
-        return sum;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double getAvg() {
-        return sum / (double) count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isSorted(long[] array) {
         long previous = Long.MIN_VALUE;
-
         for (long value : array) {
             if (value < previous) {
                 return false;
             }
-
             previous = value;
         }
-
         return true;
     }
 }

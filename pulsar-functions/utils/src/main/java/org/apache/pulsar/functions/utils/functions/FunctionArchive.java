@@ -26,17 +26,25 @@ import org.apache.pulsar.functions.utils.FunctionFilePackage;
 import org.apache.pulsar.functions.utils.ValidatableFunctionPackage;
 
 public class FunctionArchive implements AutoCloseable {
+
     private final Path archivePath;
-    /** MD5 hex of archive file contents; empty when {@link #archivePath} is null (test doubles). */
+
+    /**
+     * MD5 hex of archive file contents; empty when {@link #archivePath} is null (test doubles).
+     */
     private final String archiveMd5Hex;
+
     private final FunctionDefinition functionDefinition;
+
     private final String narExtractionDirectory;
+
     private final boolean enableClassloading;
+
     private ValidatableFunctionPackage functionPackage;
+
     private boolean closed;
 
-    public FunctionArchive(Path archivePath, FunctionDefinition functionDefinition, String narExtractionDirectory,
-                           boolean enableClassloading) {
+    public FunctionArchive(Path archivePath, FunctionDefinition functionDefinition, String narExtractionDirectory, boolean enableClassloading) {
         this(archivePath, functionDefinition, narExtractionDirectory, enableClassloading, null);
     }
 
@@ -44,17 +52,14 @@ public class FunctionArchive implements AutoCloseable {
      * @param precomputedArchiveMd5Hex MD5 hex of {@code archivePath} contents; if null and path is non-null,
      *                                   the hash is computed once at construction time.
      */
-    public FunctionArchive(Path archivePath, FunctionDefinition functionDefinition, String narExtractionDirectory,
-                           boolean enableClassloading, String precomputedArchiveMd5Hex) {
+    public FunctionArchive(Path archivePath, FunctionDefinition functionDefinition, String narExtractionDirectory, boolean enableClassloading, String precomputedArchiveMd5Hex) {
         this.archivePath = archivePath;
         this.functionDefinition = functionDefinition;
         this.narExtractionDirectory = narExtractionDirectory;
         this.enableClassloading = enableClassloading;
         if (archivePath != null) {
             try {
-                this.archiveMd5Hex = precomputedArchiveMd5Hex != null
-                        ? precomputedArchiveMd5Hex
-                        : FunctionUtils.computeArchiveMd5Hex(archivePath);
+                this.archiveMd5Hex = precomputedArchiveMd5Hex != null ? precomputedArchiveMd5Hex : FunctionUtils.computeArchiveMd5Hex(archivePath);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
@@ -64,33 +69,23 @@ public class FunctionArchive implements AutoCloseable {
     }
 
     public Path getArchivePath() {
-        return archivePath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getArchiveMd5Hex() {
-        return archiveMd5Hex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized ValidatableFunctionPackage getFunctionPackage() {
-        if (closed) {
-            throw new IllegalStateException("FunctionArchive is already closed");
-        }
-        if (functionPackage == null) {
-            functionPackage = new FunctionFilePackage(archivePath.toFile(), narExtractionDirectory, enableClassloading,
-                    FunctionDefinition.class);
-        }
-        return functionPackage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FunctionDefinition getFunctionDefinition() {
-        return functionDefinition;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() throws Exception {
-        closed = true;
-        if (functionPackage instanceof AutoCloseable) {
-            ((AutoCloseable) functionPackage).close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

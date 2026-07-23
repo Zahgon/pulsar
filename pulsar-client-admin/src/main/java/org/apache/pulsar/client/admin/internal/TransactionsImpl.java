@@ -44,6 +44,7 @@ import org.apache.pulsar.common.policies.data.TransactionPendingAckStats;
 import org.apache.pulsar.common.stats.PositionInPendingAckStats;
 
 public class TransactionsImpl extends BaseResource implements Transactions {
+
     private final WebTarget adminV3Transactions;
 
     public TransactionsImpl(WebTarget web, Authentication auth, long requestTimeoutMs) {
@@ -53,247 +54,161 @@ public class TransactionsImpl extends BaseResource implements Transactions {
 
     @Override
     public List<TransactionCoordinatorInfo> listTransactionCoordinators() throws PulsarAdminException {
-        return sync(() -> listTransactionCoordinatorsAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<List<TransactionCoordinatorInfo>> listTransactionCoordinatorsAsync() {
-        WebTarget path = adminV3Transactions.path("coordinators");
-        return asyncGetRequest(path, new FutureCallback<List<TransactionCoordinatorInfo>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TransactionCoordinatorStats> getCoordinatorStatsByIdAsync(int coordinatorId) {
-        WebTarget path = adminV3Transactions.path("coordinatorStats");
-        path = path.queryParam("coordinatorId", coordinatorId);
-        return asyncGetRequest(path, new FutureCallback<TransactionCoordinatorStats>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionCoordinatorStats getCoordinatorStatsById(int coordinatorId) throws PulsarAdminException {
-        return sync(() -> getCoordinatorStatsByIdAsync(coordinatorId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Map<Integer, TransactionCoordinatorStats>> getCoordinatorStatsAsync() {
-        WebTarget path = adminV3Transactions.path("coordinatorStats");
-        return asyncGetRequest(path, new FutureCallback<Map<Integer, TransactionCoordinatorStats>>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<Integer, TransactionCoordinatorStats> getCoordinatorStats() throws PulsarAdminException {
-        return sync(() -> getCoordinatorStatsAsync());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TransactionInBufferStats> getTransactionInBufferStatsAsync(TxnID txnID, String topic) {
-        TopicName topicName = TopicName.get(topic);
-        WebTarget path = adminV3Transactions.path("transactionInBufferStats");
-        path = path.path(topicName.getRestPath(false));
-        path = path.path(txnID.getMostSigBits() + "");
-        path = path.path(txnID.getLeastSigBits() + "");
-        return asyncGetRequest(path, new FutureCallback<TransactionInBufferStats>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionInBufferStats getTransactionInBufferStats(TxnID txnID, String topic) throws PulsarAdminException {
-        return sync(() -> getTransactionInBufferStatsAsync(txnID, topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TransactionInPendingAckStats> getTransactionInPendingAckStatsAsync(TxnID txnID,
-                                                                                                String topic,
-                                                                                                String subName) {
-        WebTarget path = adminV3Transactions.path("transactionInPendingAckStats");
-        path = path.path(TopicName.get(topic).getRestPath(false));
-        path = path.path(subName);
-        path = path.path(txnID.getMostSigBits() + "");
-        path = path.path(txnID.getLeastSigBits() + "");
-        return asyncGetRequest(path, new FutureCallback<TransactionInPendingAckStats>(){});
+    public CompletableFuture<TransactionInPendingAckStats> getTransactionInPendingAckStatsAsync(TxnID txnID, String topic, String subName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public TransactionInPendingAckStats getTransactionInPendingAckStats(TxnID txnID, String topic,
-                                                                        String subName) throws PulsarAdminException {
-        return sync(() -> getTransactionInPendingAckStatsAsync(txnID, topic, subName));
+    public TransactionInPendingAckStats getTransactionInPendingAckStats(TxnID txnID, String topic, String subName) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<TransactionMetadata> getTransactionMetadataAsync(TxnID txnID) {
-        WebTarget path = adminV3Transactions.path("transactionMetadata");
-        path = path.path(txnID.getMostSigBits() + "");
-        path = path.path(txnID.getLeastSigBits() + "");
-        return asyncGetRequest(path, new FutureCallback<TransactionMetadata>(){});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionMetadata getTransactionMetadata(TxnID txnID) throws PulsarAdminException {
-        return sync(() -> getTransactionMetadataAsync(txnID));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TransactionBufferStats> getTransactionBufferStatsAsync(String topic,
-                                                                                    boolean lowWaterMarks,
-                                                                                    boolean segmentStats) {
-        WebTarget path = adminV3Transactions.path("transactionBufferStats");
-        path = path.path(TopicName.get(topic).getRestPath(false));
-        path = path.queryParam("lowWaterMarks", lowWaterMarks);
-        path = path.queryParam("segmentStats", segmentStats);
-        return asyncGetRequest(path, new FutureCallback<TransactionBufferStats>(){});
+    public CompletableFuture<TransactionBufferStats> getTransactionBufferStatsAsync(String topic, boolean lowWaterMarks, boolean segmentStats) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public TransactionBufferStats getTransactionBufferStats(String topic,
-                                                            boolean lowWaterMarks,
-                                                            boolean segmentStats) throws PulsarAdminException {
-        return sync(() -> getTransactionBufferStatsAsync(topic, lowWaterMarks, segmentStats));
+    public TransactionBufferStats getTransactionBufferStats(String topic, boolean lowWaterMarks, boolean segmentStats) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TransactionPendingAckStats> getPendingAckStatsAsync(String topic, String subName,
-                                                                                 boolean lowWaterMarks) {
-        WebTarget path = adminV3Transactions.path("pendingAckStats");
-        path = path.path(TopicName.get(topic).getRestPath(false));
-        path = path.path(subName);
-        path = path.queryParam("lowWaterMarks", lowWaterMarks);
-        return asyncGetRequest(path, new FutureCallback<TransactionPendingAckStats>(){});
+    public CompletableFuture<TransactionPendingAckStats> getPendingAckStatsAsync(String topic, String subName, boolean lowWaterMarks) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public TransactionPendingAckStats getPendingAckStats(String topic, String subName, boolean lowWaterMarks)
-            throws PulsarAdminException {
-        return sync(() -> getPendingAckStatsAsync(topic, subName, lowWaterMarks));
+    public TransactionPendingAckStats getPendingAckStats(String topic, String subName, boolean lowWaterMarks) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Map<String, TransactionMetadata>> getSlowTransactionsByCoordinatorIdAsync(
-            Integer coordinatorId, long timeout, TimeUnit timeUnit) {
-        WebTarget path = adminV3Transactions.path("slowTransactions");
-        path = path.path(timeUnit.toMillis(timeout) + "");
-        if (coordinatorId != null) {
-            path = path.queryParam("coordinatorId", coordinatorId);
-        }
-        return asyncGetRequest(path, new FutureCallback<Map<String, TransactionMetadata>>(){});
+    public CompletableFuture<Map<String, TransactionMetadata>> getSlowTransactionsByCoordinatorIdAsync(Integer coordinatorId, long timeout, TimeUnit timeUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Map<String, TransactionMetadata> getSlowTransactionsByCoordinatorId(Integer coordinatorId,
-                                                                               long timeout,
-                                                                               TimeUnit timeUnit)
-            throws PulsarAdminException {
-        return sync(() -> getSlowTransactionsByCoordinatorIdAsync(coordinatorId, timeout, timeUnit));
+    public Map<String, TransactionMetadata> getSlowTransactionsByCoordinatorId(Integer coordinatorId, long timeout, TimeUnit timeUnit) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Map<String, TransactionMetadata>> getSlowTransactionsAsync(long timeout,
-                                                                                        TimeUnit timeUnit) {
-        return getSlowTransactionsByCoordinatorIdAsync(null, timeout, timeUnit);
+    public CompletableFuture<Map<String, TransactionMetadata>> getSlowTransactionsAsync(long timeout, TimeUnit timeUnit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Map<String, TransactionMetadata> getSlowTransactions(long timeout,
-                                                                TimeUnit timeUnit) throws PulsarAdminException {
-        return sync(() -> getSlowTransactionsAsync(timeout, timeUnit));
+    public Map<String, TransactionMetadata> getSlowTransactions(long timeout, TimeUnit timeUnit) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TransactionCoordinatorInternalStats> getCoordinatorInternalStatsAsync(int coordinatorId,
-                                                                                                   boolean metadata) {
-        WebTarget path = adminV3Transactions.path("coordinatorInternalStats");
-        path = path.path(coordinatorId + "");
-        path = path.queryParam("metadata", metadata);
-        return asyncGetRequest(path, new FutureCallback<TransactionCoordinatorInternalStats>(){});
+    public CompletableFuture<TransactionCoordinatorInternalStats> getCoordinatorInternalStatsAsync(int coordinatorId, boolean metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public TransactionCoordinatorInternalStats getCoordinatorInternalStats(int coordinatorId,
-                                                                           boolean metadata)
-            throws PulsarAdminException {
-        return sync(() -> getCoordinatorInternalStatsAsync(coordinatorId, metadata));
+    public TransactionCoordinatorInternalStats getCoordinatorInternalStats(int coordinatorId, boolean metadata) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TransactionPendingAckInternalStats> getPendingAckInternalStatsAsync(String topic,
-                                                                                                 String subName,
-                                                                                                 boolean metadata) {
-        TopicName tn = TopicName.get(topic);
-        WebTarget path = adminV3Transactions.path("pendingAckInternalStats");
-        path = path.path(tn.getRestPath(false));
-        path = path.path(subName);
-        path = path.queryParam("metadata", metadata);
-        return asyncGetRequest(path, new FutureCallback<TransactionPendingAckInternalStats>(){});
+    public CompletableFuture<TransactionPendingAckInternalStats> getPendingAckInternalStatsAsync(String topic, String subName, boolean metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public TransactionPendingAckInternalStats getPendingAckInternalStats(String topic,
-                                                                         String subName,
-                                                                         boolean metadata) throws PulsarAdminException {
-        return sync(() -> getPendingAckInternalStatsAsync(topic, subName, metadata));
+    public TransactionPendingAckInternalStats getPendingAckInternalStats(String topic, String subName, boolean metadata) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<TransactionBufferInternalStats> getTransactionBufferInternalStatsAsync(String topic,
-                                                                                                    boolean metadata) {
-        TopicName tn = TopicName.get(topic);
-        WebTarget path = adminV3Transactions.path("transactionBufferInternalStats");
-        path = path.path(tn.getRestPath(false));
-        path = path.queryParam("metadata", metadata);
-        return asyncGetRequest(path, new FutureCallback<TransactionBufferInternalStats>(){});
+    public CompletableFuture<TransactionBufferInternalStats> getTransactionBufferInternalStatsAsync(String topic, boolean metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public TransactionBufferInternalStats getTransactionBufferInternalStats(String topic, boolean metadata)
-            throws PulsarAdminException {
-        return sync(() -> getTransactionBufferInternalStatsAsync(topic, metadata));
+    public TransactionBufferInternalStats getTransactionBufferInternalStats(String topic, boolean metadata) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void scaleTransactionCoordinators(int replicas) throws PulsarAdminException {
-         sync(() -> scaleTransactionCoordinatorsAsync(replicas));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CompletableFuture<Void> scaleTransactionCoordinatorsAsync(int replicas) {
-        checkArgument(replicas > 0, "Number of transaction coordinators must be more than 0");
-        WebTarget path = adminV3Transactions.path("transactionCoordinator");
-        path = path.path("replicas");
-        return asyncPostRequest(path, Entity.entity(replicas, MediaType.APPLICATION_JSON));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<PositionInPendingAckStats> getPositionStatsInPendingAckAsync(String topic,
-                                                                                          String subName,
-                                                                                          Long ledgerId,
-                                                                                          Long entryId,
-                                                                                          Integer batchIndex) {
-        TopicName tn = TopicName.get(topic);
-        WebTarget path = adminV3Transactions.path("positionStatsInPendingAck");
-        path = path.path(tn.getRestPath(false));
-        path = path.path(subName);
-        path = path.path(ledgerId.toString());
-        path = path.path(entryId.toString());
-        path = path.queryParam("batchIndex", batchIndex);
-        return asyncGetRequest(path, new FutureCallback<PositionInPendingAckStats>() {});
-    }
-
-
-    @Override
-    public PositionInPendingAckStats getPositionStatsInPendingAck(String topic, String subName, Long ledgerId,
-                                                                  Long entryId, Integer batchIndex)
-            throws PulsarAdminException {
-        return sync(() -> getPositionStatsInPendingAckAsync(topic, subName, ledgerId, entryId, batchIndex));
+    public CompletableFuture<PositionInPendingAckStats> getPositionStatsInPendingAckAsync(String topic, String subName, Long ledgerId, Long entryId, Integer batchIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public CompletableFuture<Void> abortTransactionAsync(TxnID txnID)  {
-        WebTarget path = adminV3Transactions.path("abortTransaction");
-        path = path.path(String.valueOf(txnID.getMostSigBits()));
-        path = path.path(String.valueOf(txnID.getLeastSigBits()));
-        return asyncPostRequest(path, Entity.entity("", MediaType.APPLICATION_JSON));
+    public PositionInPendingAckStats getPositionStatsInPendingAck(String topic, String subName, Long ledgerId, Long entryId, Integer batchIndex) throws PulsarAdminException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CompletableFuture<Void> abortTransactionAsync(TxnID txnID) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void abortTransaction(TxnID txnID) throws PulsarAdminException {
-        sync(() -> abortTransactionAsync(txnID));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

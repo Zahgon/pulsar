@@ -38,26 +38,26 @@ public class AdminShell extends PulsarAdminTool implements ShellCommandsProvider
 
     @Override
     public String getName() {
-        return "admin";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getServiceUrl() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getAdminUrl() {
-        return super.getAdminUrl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CommandLine getCommander() {
-        return commander;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
     boolean runCommand(String[] args) {
-        return run(args);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

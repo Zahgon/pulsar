@@ -59,205 +59,89 @@ public class FunctionsImplV2 implements FunctionsV2<PulsarWorkerService> {
     }
 
     @Override
-    public Response getFunctionInfo(final String tenant, final String namespace,
-                                    final String functionName, AuthenticationParameters authParams)
-            throws IOException {
-
-        // run just for parameter checks
-        delegate.getFunctionInfo(tenant, namespace, functionName, authParams);
-
-        FunctionMetaDataManager functionMetaDataManager = delegate.worker().getFunctionMetaDataManager();
-
-        Function.FunctionMetaData functionMetaData = functionMetaDataManager.getFunctionMetaData(tenant, namespace,
-                functionName);
-        String functionDetailsJson = FunctionCommon.printJson(functionMetaData.getFunctionDetails());
-        return Response.status(Response.Status.OK).entity(functionDetailsJson).build();
+    public Response getFunctionInfo(final String tenant, final String namespace, final String functionName, AuthenticationParameters authParams) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response getFunctionInstanceStatus(final String tenant, final String namespace, final String functionName,
-                                              final String instanceId, URI uri,
-                                              AuthenticationParameters authParams) throws IOException {
-
-        org.apache.pulsar.common.policies.data.FunctionStatus.FunctionInstanceStatus.FunctionInstanceStatusData
-                functionInstanceStatus = delegate.getFunctionInstanceStatus(tenant, namespace,
-                functionName, instanceId, uri, authParams);
-
-        String jsonResponse = FunctionCommon.printJson(toProto(functionInstanceStatus, instanceId));
-        return Response.status(Response.Status.OK).entity(jsonResponse).build();
+    public Response getFunctionInstanceStatus(final String tenant, final String namespace, final String functionName, final String instanceId, URI uri, AuthenticationParameters authParams) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response getFunctionStatusV2(String tenant, String namespace, String functionName,
-                                        URI requestUri, AuthenticationParameters authParams) throws
-            IOException {
-        FunctionStatus functionStatus = delegate.getFunctionStatus(tenant, namespace,
-                functionName, requestUri, authParams);
-        InstanceCommunication.FunctionStatusList.Builder functionStatusList =
-                InstanceCommunication.FunctionStatusList.newBuilder();
-        functionStatus.instances.forEach(functionInstanceStatus -> functionStatusList.addFunctionStatusList(
-                toProto(functionInstanceStatus.getStatus(),
-                        String.valueOf(functionInstanceStatus.getInstanceId()))));
-        String jsonResponse = FunctionCommon.printJson(functionStatusList);
-        return Response.status(Response.Status.OK).entity(jsonResponse).build();
+    public Response getFunctionStatusV2(String tenant, String namespace, String functionName, URI requestUri, AuthenticationParameters authParams) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response registerFunction(String tenant, String namespace, String functionName, InputStream
-            uploadedInputStream, FormDataContentDisposition fileDetail, String functionPkgUrl, String
-                                             functionDetailsJson, AuthenticationParameters authParams) {
-
-        Function.FunctionDetails.Builder functionDetailsBuilder = Function.FunctionDetails.newBuilder();
-        try {
-            FunctionCommon.mergeJson(functionDetailsJson, functionDetailsBuilder);
-        } catch (IOException e) {
-            throw new RestException(Response.Status.BAD_REQUEST, e.getMessage());
-        }
-        FunctionConfig functionConfig = FunctionConfigUtils.convertFromDetails(functionDetailsBuilder.build());
-
-        delegate.registerFunction(tenant, namespace, functionName, uploadedInputStream, fileDetail,
-                functionPkgUrl, functionConfig, authParams);
-        return Response.ok().build();
+    public Response registerFunction(String tenant, String namespace, String functionName, InputStream uploadedInputStream, FormDataContentDisposition fileDetail, String functionPkgUrl, String functionDetailsJson, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response updateFunction(String tenant, String namespace, String functionName,
-                                   InputStream uploadedInputStream, FormDataContentDisposition fileDetail,
-                                   String functionPkgUrl, String functionDetailsJson,
-                                   AuthenticationParameters authParams) {
-
-        Function.FunctionDetails.Builder functionDetailsBuilder = Function.FunctionDetails.newBuilder();
-        try {
-            FunctionCommon.mergeJson(functionDetailsJson, functionDetailsBuilder);
-        } catch (IOException e) {
-            throw new RestException(Response.Status.BAD_REQUEST, e.getMessage());
-        }
-        FunctionConfig functionConfig = FunctionConfigUtils.convertFromDetails(functionDetailsBuilder.build());
-
-        delegate.updateFunction(tenant, namespace, functionName, uploadedInputStream, fileDetail,
-                functionPkgUrl, functionConfig, authParams, null);
-        return Response.ok().build();
+    public Response updateFunction(String tenant, String namespace, String functionName, InputStream uploadedInputStream, FormDataContentDisposition fileDetail, String functionPkgUrl, String functionDetailsJson, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response deregisterFunction(String tenant, String namespace, String functionName,
-                                       AuthenticationParameters authParams) {
-        delegate.deregisterFunction(tenant, namespace, functionName, authParams);
-        return Response.ok().build();
+    public Response deregisterFunction(String tenant, String namespace, String functionName, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response listFunctions(String tenant, String namespace, AuthenticationParameters authParams) {
-        Collection<String> functionStateList = delegate.listFunctions(tenant, namespace, authParams);
-        return Response.status(Response.Status.OK).entity(new Gson().toJson(functionStateList.toArray())).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response triggerFunction(String tenant, String namespace, String functionName, String triggerValue,
-                                    InputStream triggerStream, String topic, AuthenticationParameters authParams) {
-        String result = delegate.triggerFunction(tenant, namespace, functionName,
-                triggerValue, triggerStream, topic, authParams);
-        return Response.status(Response.Status.OK).entity(result).build();
+    public Response triggerFunction(String tenant, String namespace, String functionName, String triggerValue, InputStream triggerStream, String topic, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response getFunctionState(String tenant, String namespace, String functionName,
-                                     String key, AuthenticationParameters authParams) {
-        FunctionState functionState = delegate.getFunctionState(
-                tenant, namespace, functionName, key, authParams);
-
-        String value;
-        if (functionState.getNumberValue() != null) {
-            value = "value : " + functionState.getNumberValue() + ", version : " + functionState.getVersion();
-        } else {
-            value = "value : " + functionState.getStringValue() + ", version : " + functionState.getVersion();
-        }
-        return Response.status(Response.Status.OK)
-                .entity(value)
-                .build();
+    public Response getFunctionState(String tenant, String namespace, String functionName, String key, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response restartFunctionInstance(String tenant, String namespace, String functionName, String instanceId, URI
-            uri, AuthenticationParameters authParams) {
-        delegate.restartFunctionInstance(tenant, namespace, functionName, instanceId, uri, authParams);
-        return Response.ok().build();
+    public Response restartFunctionInstance(String tenant, String namespace, String functionName, String instanceId, URI uri, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response restartFunctionInstances(String tenant, String namespace, String functionName,
-                                             AuthenticationParameters authParams) {
-        delegate.restartFunctionInstances(tenant, namespace, functionName, authParams);
-        return Response.ok().build();
+    public Response restartFunctionInstances(String tenant, String namespace, String functionName, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response stopFunctionInstance(String tenant, String namespace, String functionName, String instanceId, URI
-            uri, AuthenticationParameters authParams) {
-        delegate.stopFunctionInstance(tenant, namespace, functionName, instanceId, uri, authParams);
-        return Response.ok().build();
+    public Response stopFunctionInstance(String tenant, String namespace, String functionName, String instanceId, URI uri, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Response stopFunctionInstances(String tenant, String namespace, String functionName,
-                                          AuthenticationParameters authParams) {
-        delegate.stopFunctionInstances(tenant, namespace, functionName, authParams);
-        return Response.ok().build();
+    public Response stopFunctionInstances(String tenant, String namespace, String functionName, AuthenticationParameters authParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response uploadFunction(InputStream uploadedInputStream, String path, AuthenticationParameters authParams) {
-        delegate.uploadFunction(uploadedInputStream, path, authParams);
-        return Response.ok().build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response downloadFunction(String path, AuthenticationParameters authParams) {
-        return Response.status(Response.Status.OK).entity(delegate.downloadFunction(path, authParams)).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<ConnectorDefinition> getListOfConnectors() {
-        return delegate.getListOfConnectors();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private InstanceCommunication.FunctionStatus toProto(
-            org.apache.pulsar.common.policies.data.FunctionStatus.FunctionInstanceStatus.FunctionInstanceStatusData
-                    functionInstanceStatus, String instanceId) {
-        List<InstanceCommunication.FunctionStatus.ExceptionInformation> latestSysExceptions =
-                functionInstanceStatus.getLatestSystemExceptions()
-                .stream()
-                .map(exceptionInformation -> InstanceCommunication.FunctionStatus.ExceptionInformation.newBuilder()
-                        .setExceptionString(exceptionInformation.getExceptionString())
-                        .setMsSinceEpoch(exceptionInformation.getTimestampMs())
-                        .build())
-                .collect(Collectors.toList());
-
-        List<InstanceCommunication.FunctionStatus.ExceptionInformation> latestUserExceptions =
-                functionInstanceStatus.getLatestUserExceptions()
-                .stream()
-                .map(exceptionInformation -> InstanceCommunication.FunctionStatus.ExceptionInformation.newBuilder()
-                        .setExceptionString(exceptionInformation.getExceptionString())
-                        .setMsSinceEpoch(exceptionInformation.getTimestampMs())
-                        .build())
-                .collect(Collectors.toList());
-
-
-        InstanceCommunication.FunctionStatus functionStatus = InstanceCommunication.FunctionStatus.newBuilder()
-                .setRunning(functionInstanceStatus.isRunning())
-                .setFailureException(functionInstanceStatus.getError())
-                .setNumRestarts(functionInstanceStatus.getNumRestarts())
-                .setNumSuccessfullyProcessed(functionInstanceStatus.getNumSuccessfullyProcessed())
-                .setNumUserExceptions(functionInstanceStatus.getNumUserExceptions())
-                .addAllLatestUserExceptions(latestUserExceptions)
-                .setNumSystemExceptions(functionInstanceStatus.getNumSystemExceptions())
-                .addAllLatestSystemExceptions(latestSysExceptions)
-                .setAverageLatency(functionInstanceStatus.getAverageLatency())
-                .setLastInvocationTime(functionInstanceStatus.getLastInvocationTime())
-                .setInstanceId(instanceId)
-                .setWorkerId(delegate.worker().getWorkerConfig().getWorkerId())
-                .build();
-
+    private InstanceCommunication.FunctionStatus toProto(org.apache.pulsar.common.policies.data.FunctionStatus.FunctionInstanceStatus.FunctionInstanceStatusData functionInstanceStatus, String instanceId) {
+        List<InstanceCommunication.FunctionStatus.ExceptionInformation> latestSysExceptions = functionInstanceStatus.getLatestSystemExceptions().stream().map(exceptionInformation -> InstanceCommunication.FunctionStatus.ExceptionInformation.newBuilder().setExceptionString(exceptionInformation.getExceptionString()).setMsSinceEpoch(exceptionInformation.getTimestampMs()).build()).collect(Collectors.toList());
+        List<InstanceCommunication.FunctionStatus.ExceptionInformation> latestUserExceptions = functionInstanceStatus.getLatestUserExceptions().stream().map(exceptionInformation -> InstanceCommunication.FunctionStatus.ExceptionInformation.newBuilder().setExceptionString(exceptionInformation.getExceptionString()).setMsSinceEpoch(exceptionInformation.getTimestampMs()).build()).collect(Collectors.toList());
+        InstanceCommunication.FunctionStatus functionStatus = InstanceCommunication.FunctionStatus.newBuilder().setRunning(functionInstanceStatus.isRunning()).setFailureException(functionInstanceStatus.getError()).setNumRestarts(functionInstanceStatus.getNumRestarts()).setNumSuccessfullyProcessed(functionInstanceStatus.getNumSuccessfullyProcessed()).setNumUserExceptions(functionInstanceStatus.getNumUserExceptions()).addAllLatestUserExceptions(latestUserExceptions).setNumSystemExceptions(functionInstanceStatus.getNumSystemExceptions()).addAllLatestSystemExceptions(latestSysExceptions).setAverageLatency(functionInstanceStatus.getAverageLatency()).setLastInvocationTime(functionInstanceStatus.getLastInvocationTime()).setInstanceId(instanceId).setWorkerId(delegate.worker().getWorkerConfig().getWorkerId()).build();
         return functionStatus;
     }
 }

@@ -56,73 +56,76 @@ import java.util.function.LongFunction;
 public class ConcurrentLongHashMap<V> {
 
     private static final Object EmptyValue = null;
+
     private static final Object DeletedValue = new Object();
 
     private static final int DefaultExpectedItems = 256;
+
     private static final int DefaultConcurrencyLevel = 16;
 
     private static final float DefaultMapFillFactor = 0.66f;
+
     private static final float DefaultMapIdleFactor = 0.15f;
 
     private static final float DefaultExpandFactor = 2;
+
     private static final float DefaultShrinkFactor = 2;
 
     private static final boolean DefaultAutoShrink = false;
 
     public static <V> Builder<V> newBuilder() {
-        return new Builder<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Builder of ConcurrentLongHashMap.
      */
     public static class Builder<T> {
+
         int expectedItems = DefaultExpectedItems;
+
         int concurrencyLevel = DefaultConcurrencyLevel;
+
         float mapFillFactor = DefaultMapFillFactor;
+
         float mapIdleFactor = DefaultMapIdleFactor;
+
         float expandFactor = DefaultExpandFactor;
+
         float shrinkFactor = DefaultShrinkFactor;
+
         boolean autoShrink = DefaultAutoShrink;
 
         public Builder<T> expectedItems(int expectedItems) {
-            this.expectedItems = expectedItems;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder<T> concurrencyLevel(int concurrencyLevel) {
-            this.concurrencyLevel = concurrencyLevel;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder<T> mapFillFactor(float mapFillFactor) {
-            this.mapFillFactor = mapFillFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder<T> mapIdleFactor(float mapIdleFactor) {
-            this.mapIdleFactor = mapIdleFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder<T> expandFactor(float expandFactor) {
-            this.expandFactor = expandFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder<T> shrinkFactor(float shrinkFactor) {
-            this.shrinkFactor = shrinkFactor;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder<T> autoShrink(boolean autoShrink) {
-            this.autoShrink = autoShrink;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ConcurrentLongHashMap<T> build() {
-            return new ConcurrentLongHashMap<>(expectedItems, concurrencyLevel,
-                    mapFillFactor, mapIdleFactor, autoShrink, expandFactor, shrinkFactor);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -140,13 +143,10 @@ public class ConcurrentLongHashMap<V> {
 
     @Deprecated
     public ConcurrentLongHashMap(int expectedItems, int concurrencyLevel) {
-        this(expectedItems, concurrencyLevel, DefaultMapFillFactor, DefaultMapIdleFactor,
-                DefaultAutoShrink, DefaultExpandFactor, DefaultShrinkFactor);
+        this(expectedItems, concurrencyLevel, DefaultMapFillFactor, DefaultMapIdleFactor, DefaultAutoShrink, DefaultExpandFactor, DefaultShrinkFactor);
     }
 
-    public ConcurrentLongHashMap(int expectedItems, int concurrencyLevel,
-                                 float mapFillFactor, float mapIdleFactor,
-                                 boolean autoShrink, float expandFactor, float shrinkFactor) {
+    public ConcurrentLongHashMap(int expectedItems, int concurrencyLevel, float mapFillFactor, float mapIdleFactor, boolean autoShrink, float expandFactor, float shrinkFactor) {
         checkArgument(expectedItems > 0);
         checkArgument(concurrencyLevel > 0);
         checkArgument(expectedItems >= concurrencyLevel);
@@ -155,88 +155,57 @@ public class ConcurrentLongHashMap<V> {
         checkArgument(mapFillFactor > mapIdleFactor);
         checkArgument(expandFactor > 1);
         checkArgument(shrinkFactor > 1);
-
         int numSections = concurrencyLevel;
         int perSectionExpectedItems = expectedItems / numSections;
         int perSectionCapacity = (int) (perSectionExpectedItems / mapFillFactor);
         this.sections = (Section<V>[]) new Section[numSections];
-
         for (int i = 0; i < numSections; i++) {
-            sections[i] = new Section<>(perSectionCapacity, mapFillFactor, mapIdleFactor,
-                    autoShrink, expandFactor, shrinkFactor);
+            sections[i] = new Section<>(perSectionCapacity, mapFillFactor, mapIdleFactor, autoShrink, expandFactor, shrinkFactor);
         }
     }
 
     public long size() {
-        long size = 0;
-        for (Section<V> s : sections) {
-            size += s.size;
-        }
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getUsedBucketCount() {
-        long usedBucketCount = 0;
-        for (Section<V> s : sections) {
-            usedBucketCount += s.usedBuckets;
-        }
-        return usedBucketCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long capacity() {
-        long capacity = 0;
-        for (Section<V> s : sections) {
-            capacity += s.table.capacity();
-        }
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEmpty() {
-        for (Section<V> s : sections) {
-            if (s.size != 0) {
-                return false;
-            }
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public V get(long key) {
-        long h = hash(key);
-        return getSection(h).get(key, (int) h);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean containsKey(long key) {
-        return get(key) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public V put(long key, V value) {
-        requireNonNull(value);
-        long h = hash(key);
-        return getSection(h).put(key, value, (int) h, false, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public V putIfAbsent(long key, V value) {
-        requireNonNull(value);
-        long h = hash(key);
-        return getSection(h).put(key, value, (int) h, true, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public V computeIfAbsent(long key, LongFunction<V> provider) {
-        requireNonNull(provider);
-        long h = hash(key);
-        return getSection(h).put(key, null, (int) h, true, provider);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public V remove(long key) {
-        long h = hash(key);
-        return getSection(h).remove(key, null, (int) h);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean remove(long key, Object value) {
-        requireNonNull(value);
-        long h = hash(key);
-        return getSection(h).remove(key, value, (int) h) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Section<V> getSection(long hash) {
@@ -246,36 +215,19 @@ public class ConcurrentLongHashMap<V> {
     }
 
     public void clear() {
-        for (int i = 0; i < sections.length; i++) {
-            sections[i].clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Iterate over all the entries in the map and apply the processor function to each of them.
-     * <p>
-     * <b>Warning: Do Not Guarantee Thread-Safety.</b>
-     * @param processor the processor to apply to each entry
-     */
     public void forEach(EntryProcessor<V> processor) {
-        for (int i = 0; i < sections.length; i++) {
-            sections[i].forEach(processor);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a new list of all keys (makes a copy)
-     */
     public List<Long> keys() {
-        List<Long> keys = Lists.newArrayListWithExpectedSize((int) size());
-        forEach((key, value) -> keys.add(key));
-        return keys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<V> values() {
-        List<V> values = Lists.newArrayListWithExpectedSize((int) size());
-        forEach((key, value) -> values.add(value));
-        return values;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -284,6 +236,7 @@ public class ConcurrentLongHashMap<V> {
      * @param <V> type of the value.
      */
     public interface EntryProcessor<V> {
+
         void accept(long key, V value);
     }
 
@@ -293,28 +246,37 @@ public class ConcurrentLongHashMap<V> {
     // previous design had to paper over with Math.min(keys.length, values.length).
     @SuppressWarnings("serial")
     private static final class Section<V> extends StampedLock {
-        private record Table<V>(long[] keys, V[] values, int capacity) { }
+
+        private record Table<V>(long[] keys, V[] values, int capacity) {
+        }
 
         // Section is Serializable only by inheritance from StampedLock; never actually serialized.
         @SuppressFBWarnings("SE_BAD_FIELD")
         private volatile Table<V> table;
 
         private final int initCapacity;
-        private static final AtomicIntegerFieldUpdater<Section> SIZE_UPDATER =
-                AtomicIntegerFieldUpdater.newUpdater(Section.class, "size");
+
+        private static final AtomicIntegerFieldUpdater<Section> SIZE_UPDATER = AtomicIntegerFieldUpdater.newUpdater(Section.class, "size");
 
         private volatile int size;
+
         private int usedBuckets;
+
         private int resizeThresholdUp;
+
         private int resizeThresholdBelow;
+
         private final float mapFillFactor;
+
         private final float mapIdleFactor;
+
         private final float expandFactor;
+
         private final float shrinkFactor;
+
         private final boolean autoShrink;
 
-        Section(int capacity, float mapFillFactor, float mapIdleFactor, boolean autoShrink,
-                float expandFactor, float shrinkFactor) {
+        Section(int capacity, float mapFillFactor, float mapIdleFactor, boolean autoShrink, float expandFactor, float shrinkFactor) {
             int initial = alignToPowerOfTwo(capacity);
             this.initCapacity = initial;
             this.table = new Table<>(new long[initial], (V[]) new Object[initial], initial);
@@ -330,128 +292,11 @@ public class ConcurrentLongHashMap<V> {
         }
 
         V get(long key, int keyHash) {
-            long stamp = tryOptimisticRead();
-            boolean acquiredLock = false;
-
-            Table<V> table = this.table;
-            long[] keys = table.keys();
-            V[] values = table.values();
-            int bucket = signSafeMod(keyHash, table.capacity());
-
-            try {
-                while (true) {
-                    // First try optimistic locking
-                    long storedKey = keys[bucket];
-                    V storedValue = values[bucket];
-
-                    if (!acquiredLock && validate(stamp)) {
-                        // The values we have read are consistent
-                        if (storedKey == key) {
-                            return storedValue != DeletedValue ? storedValue : null;
-                        } else if (storedValue == EmptyValue) {
-                            // Not found
-                            return null;
-                        }
-                    } else {
-                        // Fallback to acquiring read lock
-                        if (!acquiredLock) {
-                            stamp = readLock();
-                            acquiredLock = true;
-
-                            table = this.table;
-                            keys = table.keys();
-                            values = table.values();
-                            bucket = signSafeMod(keyHash, table.capacity());
-                            storedKey = keys[bucket];
-                            storedValue = values[bucket];
-                        }
-
-                        if (storedKey == key) {
-                            return storedValue != DeletedValue ? storedValue : null;
-                        } else if (storedValue == EmptyValue) {
-                            // Not found
-                            return null;
-                        }
-                    }
-                    bucket = (bucket + 1) & (table.capacity() - 1);
-                }
-            } finally {
-                if (acquiredLock) {
-                    unlockRead(stamp);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         V put(long key, V value, int keyHash, boolean onlyIfAbsent, LongFunction<V> valueProvider) {
-            int bucket = keyHash;
-
-            long stamp = writeLock();
-            Table<V> table = this.table;
-            long[] keys = table.keys();
-            V[] values = table.values();
-            int capacity = table.capacity();
-
-            // Remember where we find the first available spot
-            int firstDeletedKey = -1;
-
-            try {
-                while (true) {
-                    bucket = signSafeMod(bucket, capacity);
-
-                    long storedKey = keys[bucket];
-                    V storedValue = values[bucket];
-
-                    if (storedKey == key) {
-                        if (storedValue == EmptyValue) {
-                            values[bucket] = value != null ? value : valueProvider.apply(key);
-                            SIZE_UPDATER.incrementAndGet(this);
-                            ++usedBuckets;
-                            return valueProvider != null ? values[bucket] : null;
-                        } else if (storedValue == DeletedValue) {
-                            values[bucket] = value != null ? value : valueProvider.apply(key);
-                            SIZE_UPDATER.incrementAndGet(this);
-                            return valueProvider != null ? values[bucket] : null;
-                        } else if (!onlyIfAbsent) {
-                            // Over written an old value for same key
-                            values[bucket] = value;
-                            return storedValue;
-                        } else {
-                            return storedValue;
-                        }
-                    } else if (storedValue == EmptyValue) {
-                        // Found an empty bucket. This means the key is not in the map. If we've already seen a deleted
-                        // key, we should write at that position
-                        if (firstDeletedKey != -1) {
-                            bucket = firstDeletedKey;
-                        } else {
-                            ++usedBuckets;
-                        }
-
-                        keys[bucket] = key;
-                        values[bucket] = value != null ? value : valueProvider.apply(key);
-                        SIZE_UPDATER.incrementAndGet(this);
-                        return valueProvider != null ? values[bucket] : null;
-                    } else if (storedValue == DeletedValue) {
-                        // The bucket contained a different deleted key
-                        if (firstDeletedKey == -1) {
-                            firstDeletedKey = bucket;
-                        }
-                    }
-
-                    ++bucket;
-                }
-            } finally {
-                if (usedBuckets > resizeThresholdUp) {
-                    try {
-                        int newCapacity = alignToPowerOfTwo((int) (capacity * expandFactor));
-                        rehash(newCapacity);
-                    } finally {
-                        unlockWrite(stamp);
-                    }
-                } else {
-                    unlockWrite(stamp);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private V remove(long key, Object value, int keyHash) {
@@ -461,11 +306,9 @@ public class ConcurrentLongHashMap<V> {
             long[] keys = table.keys();
             V[] values = table.values();
             int capacity = table.capacity();
-
             try {
                 while (true) {
                     bucket = signSafeMod(bucket, capacity);
-
                     long storedKey = keys[bucket];
                     V storedValue = values[bucket];
                     if (storedKey == key) {
@@ -473,26 +316,22 @@ public class ConcurrentLongHashMap<V> {
                             if (storedValue == EmptyValue || storedValue == DeletedValue) {
                                 return null;
                             }
-
                             SIZE_UPDATER.decrementAndGet(this);
                             V nextValueInArray = values[signSafeMod(bucket + 1, capacity)];
                             if (nextValueInArray == EmptyValue) {
                                 values[bucket] = (V) EmptyValue;
                                 --usedBuckets;
-
                                 // Cleanup all the buckets that were in `DeletedValue` state,
                                 // so that we can reduce unnecessary expansions
                                 int lastBucket = signSafeMod(bucket - 1, capacity);
                                 while (values[lastBucket] == DeletedValue) {
                                     values[lastBucket] = (V) EmptyValue;
                                     --usedBuckets;
-
                                     lastBucket = signSafeMod(lastBucket - 1, capacity);
                                 }
                             } else {
                                 values[bucket] = (V) DeletedValue;
                             }
-
                             return storedValue;
                         } else {
                             return null;
@@ -501,10 +340,8 @@ public class ConcurrentLongHashMap<V> {
                         // Key wasn't found
                         return null;
                     }
-
                     ++bucket;
                 }
-
             } finally {
                 if (autoShrink && size < resizeThresholdBelow) {
                     try {
@@ -528,71 +365,11 @@ public class ConcurrentLongHashMap<V> {
         }
 
         void clear() {
-            long stamp = writeLock();
-
-            try {
-                Table<V> table = this.table;
-                if (autoShrink && table.capacity() > initCapacity) {
-                    shrinkToInitCapacity();
-                } else {
-                    Arrays.fill(table.keys(), 0);
-                    Arrays.fill(table.values(), EmptyValue);
-                    this.size = 0;
-                    this.usedBuckets = 0;
-                }
-            } finally {
-                unlockWrite(stamp);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void forEach(EntryProcessor<V> processor) {
-            long stamp = tryOptimisticRead();
-
-            Table<V> table = this.table;
-            int capacity = table.capacity();
-            long[] keys = table.keys();
-            V[] values = table.values();
-
-            // Validate no rehashing
-            if (!validate(stamp)) {
-                // Fallback to read lock
-                stamp = readLock();
-
-                table = this.table;
-                capacity = table.capacity();
-                keys = table.keys();
-                values = table.values();
-                unlockRead(stamp);
-            }
-
-            // Go through all the buckets for this section. We try to renew the stamp only after a validation
-            // error, otherwise we keep going with the same.
-            for (int bucket = 0; bucket < capacity; bucket++) {
-                if (stamp == 0) {
-                    stamp = tryOptimisticRead();
-                }
-
-                long storedKey = keys[bucket];
-                V storedValue = values[bucket];
-
-                if (!validate(stamp)) {
-                    // Fallback to acquiring read lock
-                    stamp = readLock();
-
-                    try {
-                        storedKey = keys[bucket];
-                        storedValue = values[bucket];
-                    } finally {
-                        unlockRead(stamp);
-                    }
-
-                    stamp = 0;
-                }
-
-                if (storedValue != DeletedValue && storedValue != EmptyValue) {
-                    processor.accept(storedKey, storedValue);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void rehash(int newCapacity) {
@@ -602,7 +379,6 @@ public class ConcurrentLongHashMap<V> {
             Table<V> table = this.table;
             long[] keys = table.keys();
             V[] values = table.values();
-
             // Re-hash table
             for (int i = 0; i < keys.length; i++) {
                 long storedKey = keys[i];
@@ -611,7 +387,6 @@ public class ConcurrentLongHashMap<V> {
                     insertKeyValueNoLock(newKeys, newValues, storedKey, storedValue);
                 }
             }
-
             this.table = new Table<>(newKeys, newValues, newCapacity);
             usedBuckets = size;
             resizeThresholdUp = (int) (newCapacity * mapFillFactor);
@@ -621,7 +396,6 @@ public class ConcurrentLongHashMap<V> {
         private void shrinkToInitCapacity() {
             long[] newKeys = new long[initCapacity];
             V[] newValues = (V[]) new Object[initCapacity];
-
             table = new Table<>(newKeys, newValues, initCapacity);
             size = 0;
             usedBuckets = 0;
@@ -631,36 +405,30 @@ public class ConcurrentLongHashMap<V> {
 
         private static <V> void insertKeyValueNoLock(long[] keys, V[] values, long key, V value) {
             int bucket = (int) hash(key);
-
             while (true) {
                 bucket = signSafeMod(bucket, keys.length);
-
                 V storedValue = values[bucket];
-
                 if (storedValue == EmptyValue) {
                     // The bucket is empty, so we can use it
                     keys[bucket] = key;
                     values[bucket] = value;
                     return;
                 }
-
                 ++bucket;
             }
         }
     }
 
     private static final long HashMixer = 0xc6a4a7935bd1e995L;
+
     private static final int R = 47;
 
     static final long hash(long key) {
-        long hash = key * HashMixer;
-        hash ^= hash >>> R;
-        hash *= HashMixer;
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final int signSafeMod(long n, int max) {
-        return (int) n & (max - 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int alignToPowerOfTwo(int n) {

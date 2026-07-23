@@ -44,73 +44,16 @@ public class MetadataMigrationBase extends AdminResource {
     @GET
     @Path("/status")
     @ApiOperation(value = "Get current migration status", response = MigrationState.class)
-    @ApiResponses(value = {
-            @ApiResponse(code = 200, message = "Migration status retrieved successfully"),
-            @ApiResponse(code = 500, message = "Internal server error")
-    })
+    @ApiResponses(value = { @ApiResponse(code = 200, message = "Migration status retrieved successfully"), @ApiResponse(code = 500, message = "Internal server error") })
     public MigrationState getStatus() {
-        validateSuperUserAccess();
-
-        try {
-            var ogr = pulsar().getLocalMetadataStore().get(MigrationState.MIGRATION_FLAG_PATH).get();
-            if (ogr.isPresent()) {
-                return ObjectMapperFactory.getMapper().reader().readValue(ogr.get().getValue(), MigrationState.class);
-            } else {
-                return MigrationState.NOT_STARTED;
-            }
-        } catch (Exception e) {
-            log.error("Failed to get migration status", e);
-            throw new RestException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @POST
     @Path("/start")
     @ApiOperation(value = "Start metadata store migration")
-    @ApiResponses(value = {
-            @ApiResponse(code = 204, message = "Migration started successfully"),
-            @ApiResponse(code = 400, message = "Invalid target URL"),
-            @ApiResponse(code = 409, message = "Migration already in progress"),
-            @ApiResponse(code = 500, message = "Internal server error")
-    })
-    public void startMigration(
-            @ApiParam(value = "Target metadata store URL", required = true)
-            @QueryParam("target")
-            String targetUrl) {
-        validateSuperUserAccess();
-
-        if (targetUrl == null || targetUrl.trim().isEmpty()) {
-            throw new RestException(Response.Status.BAD_REQUEST, "Target URL is required");
-        }
-
-        try {
-            // Check if metadata store is wrapped with DualMetadataStore
-            if (!(pulsar().getLocalMetadataStore() instanceof DualMetadataStore)) {
-                throw new RestException(Response.Status.BAD_REQUEST, "Metadata store is not configured for migration. "
-                        + "Please ensure you're using a supported source metadata store (e.g., ZooKeeper).");
-            }
-
-            // Create coordinator
-            MigrationCoordinator coordinator = new MigrationCoordinator(pulsar().getLocalMetadataStore(), targetUrl);
-
-            // Start migration in background thread
-            pulsar().getExecutor().submit(() -> {
-                try {
-                    log.info("Starting metadata migration to: {}", targetUrl);
-                    coordinator.startMigration();
-                    log.info("Metadata migration completed successfully");
-                } catch (Exception e) {
-                    log.error("Metadata migration failed", e);
-                }
-            });
-
-            log.info("Migration initiated to target: {}", targetUrl);
-
-        } catch (RestException e) {
-            throw e;
-        } catch (Exception e) {
-            log.error("Failed to start migration", e);
-            throw new RestException(e);
-        }
+    @ApiResponses(value = { @ApiResponse(code = 204, message = "Migration started successfully"), @ApiResponse(code = 400, message = "Invalid target URL"), @ApiResponse(code = 409, message = "Migration already in progress"), @ApiResponse(code = 500, message = "Internal server error") })
+    public void startMigration(@ApiParam(value = "Target metadata store URL", required = true) @QueryParam("target") String targetUrl) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

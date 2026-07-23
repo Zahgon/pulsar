@@ -29,16 +29,6 @@ public class RecordFunction implements Function<String, Record<String>> {
 
     @Override
     public Record<String> process(String input, Context context) throws Exception {
-        String publishTopic = (String) context.getUserConfigValueOrDefault("publish-topic", "publishtopic");
-        String output = String.format("%s!", input);
-
-        Map<String, String> properties = new HashMap<>(context.getCurrentRecord().getProperties());
-        context.getCurrentRecord().getTopicName().ifPresent(topic -> properties.put("input_topic", topic));
-
-        return context.newOutputRecordBuilder(Schema.STRING)
-                .destinationTopic(publishTopic)
-                .value(output)
-                .properties(properties)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
